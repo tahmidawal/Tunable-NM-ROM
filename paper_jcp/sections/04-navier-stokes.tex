@@ -64,7 +64,7 @@ times the head error.}
 
 \paragraph{Vortex position}
 We compared energy-weighted centroids to see whether a difference in the position of the
-vortices explains the error (definitions in \ref{app:setup:ns}). It does not. The centroids of
+vortices explains the error (definitions in \ref{app:setup:ns}). The centroids of
 both models stay within \numFreshPhaseWorstPct\,\% of the domain length of the reference
 centroid, far below one grid spacing. The head is closer in \numFreshPhaseWins{} of
 \numFreshCases{} held-out cases and farther in the other \numFreshPhaseLosses. After each
@@ -121,8 +121,8 @@ displacement of the span solution from the head solution.}
 
 \paragraph{Test enrichment}
 Corollary~\ref{cor:tests} suggests enriching the tests. On two development cases we doubled and
-quadrupled $M$ (Table~\ref{tab:ns-richer} in \ref{app:more}). The head error changes by at most
-\numRicherHeadMaxChangePct\,\% of its value. The span error changes irregularly and stays
+quadrupled $M$ (Table~\ref{tab:ns-richer} in \ref{app:more}). The head error changes by about
+\numRicherHeadMaxChangePct\,\% of its value at most. The span error changes irregularly and stays
 between \numRicherSpanMinRatio{} and \numRicherSpanMaxRatio{} times the head error; in one case
 it grows with $M$. In these two cases the enrichments we tried did not remove the accuracy
 deficit of the span. Two cases do not support a general statement.
@@ -132,8 +132,8 @@ deficit of the span. Two cases do not support a general statement.
 The comparison concerns one trained bank and head, one solution family, a horizon of $0.2$ time
 units, and a discrete reference on the same grid. We do not estimate the variation across
 independently trained models. The result establishes a benefit of this learned constraint over
-the unrestricted span of the same bank. It does not distinguish the nonlinear geometry of the
-head from other ways of removing freedom, such as a low-dimensional linear subspace of the bank
-or a span solve with regularisation of the weakly observed directions, which we did not test. A
+the unrestricted span of the same bank. It does not isolate the benefit of the nonlinear geometry of the
+head. We did not test a low-dimensional linear subspace of the bank or a span solve that
+regularises the weakly observed directions. A
 POD basis with a head of the same size, used as a comparator in \S\ref{sec:cost}, reaches
 similar accuracy. The harder flows of the earlier paper were not rerun under these controls.

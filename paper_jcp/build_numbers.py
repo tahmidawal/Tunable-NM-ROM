@@ -181,11 +181,13 @@ def main():
                      f"{d['upwind_advection_error']['worst_percent']:.1f}", f"{d['gradient_error']['worst_percent']:.1f}",
                      f"{d['laplacian_error']['worst_percent']:.0f}"])
     table("burgers-width", "@{}rrrrrrr@{}",
-          "$R'$ & $M$ & \\multicolumn{2}{c}{field error (\\%)} & \\multicolumn{3}{c}{worst derivative error (\\%)} \\\\\n"
+          "$R'$ & $M$ & \\multicolumn{2}{c}{field error (\\%)} & \\multicolumn{3}{c}{worst operator error (\\%)} \\\\\n"
           " & & median & worst & advection & gradient & Laplacian",
           rows,
           "Burgers, six development cases: error of the span of width $R'$ with $M$ tests (maximum over time, "
-          "including $t=0$), and the worst relative errors of three discrete derivatives of the reduced solution.",
+          "including $t=0$, relative to the norm of the initial field), and the largest errors of three discrete "
+          "operators applied to the reduced solution, each relative to the norm of the operator applied to the "
+          "reference at the same time.",
           "tab:burgers-width")
     d512 = dv["R512-M8192"]
     m["DerivAdvWorst"] = f"{d512['upwind_advection_error']['worst_percent']:.1f}"
@@ -240,10 +242,10 @@ def main():
           "support & nodes with weight & fit converged & moments & residual & Jacobian action & initial projection & nodes read (\\%)",
           rows,
           "Two sparse on-mesh rules for the Burgers model with $R'=512$, $M=8192$ ($255^2=65025$ interior nodes). Weights "
-          "were fitted on states of three development cases and checked on states of the other three: largest relative error "
-          "of moments not used in the fit, largest discrepancy of residual, Jacobian action (along three random directions) "
-          "and initial projection from evaluation at all nodes, and the fraction of nodes read once both possible upwind "
-          "neighbours are included. No trajectory was run with either rule.",
+          "were fitted on the first three development cases and checked on the other three. Columns give the largest "
+          "relative error of moments not used in the fit and the largest discrepancies of residual, Jacobian action and "
+          "initial projection from evaluation at all nodes. Jacobian actions use three random directions. The last column "
+          "counts the nodes read when both possible upwind neighbours are included. No trajectory was run with either rule.",
           "tab:sparse", pos="h")
 
     # ------------------------------------------------------------------ quadrature
@@ -341,6 +343,10 @@ def main():
         m[f"Cand{tag}Done"] = str(sum(v["complete"] for k, v in sel.items() if k.startswith(pre)))
         m[f"Cand{tag}All"] = str(sum(1 for k in sel if k.startswith(pre)))
     assert (m["CandFomAll"], m["CandPodAll"]) == ("90", "13")
+    cand = [v for k, v in sel.items() if k.startswith(("fom_", "pod_"))]
+    m["CostHidden"] = str(sum(v["complete"] and 100 * v["worst_evolved_error"] > 3 for v in cand))
+    m["CostIncomplete"] = str(sum(not v["complete"] for v in cand))
+    assert all(v["complete"] and 100 * v["worst_evolved_error"] <= 3 for k, v in sel.items() if k.startswith("learned_"))
     m["OutlierHead"] = str(get(cheap, "pod")["target_timing_outlier_count"])
     m["OutlierPod"] = str(get(cheap, "pod")["comparator_timing_outlier_count"])
     m["OutlierSame"] = str(get(cheap, "same_mesh_classical")["comparator_timing_outlier_count"])

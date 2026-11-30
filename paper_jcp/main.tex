@@ -29,27 +29,27 @@ computational cost}
 \address[1]{Affiliation to be confirmed}
 
 \begin{abstract}
-We study approximation, projected dynamics and cost in a nonlinear-manifold reduced-order model
-built on a learned bank of continuous spatial functions. The bank coefficients come either from a
-small nonlinear head or from a linear combination of the first functions of the ordered bank, and
-the reduced equations minimise a fixed set of residual moments. On a three-dimensional
-Navier--Stokes family we compare an eight-coordinate head with the 64-function span that contains
-it, using the same bank, tests, time step, initial field and solver tolerance. The median ratio
-of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases and
-\numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all choices were fixed, and
-the head is more accurate in every case. Span steps taken from head states lower the tested
-residual and raise the field error. A local linearised analysis and singular values of the tested
-Jacobian are consistent with an explanation by weakly observed directions of the span, without
-proving it. On a two-dimensional Burgers family, increasing the width of the span together with
-the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
+We study approximation, projected dynamics and cost in a reduced-order model built from a
+learned bank of continuous spatial functions. A small nonlinear head restricts the coefficients
+of the bank, whereas a linear span of the first functions of the ordered bank leaves them free.
+Both models minimise a fixed set of residual moments. For a three-dimensional Navier--Stokes
+family, an eight-coordinate head is more accurate than the 64-function span that contains it
+when both use the same bank, tests, time step, initial field and solver tolerance. The median
+ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases
+and \numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all choices were fixed,
+and the head is more accurate in every case. Single span steps taken from head states lower
+the tested residual and raise the field error. A local linearised analysis and singular values
+of the tested Jacobian support an explanation by weakly observed directions of the span without
+establishing it. For a two-dimensional Burgers family, raising the width of the span together
+with the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
 \numWidthWideWorstPct\,\% on development cases and from \numFreshWidthNarrowWorstPct\,\% to
 \numFreshWidthWideWorstPct\,\% on new cases. Widening at fixed tests can raise the error at
 intermediate times, and the Laplacian of the reduced solution is far less accurate than the
-field. Classical quadrature at off-mesh points needs less storage than a tensor at large width
-but is slower at small width. Timed from the initial field to the returned fields on development
-cases, the fastest head configuration takes \numCostHeadMs\,ms, a POD model with a head of the
-same size \numCostPodMs\,ms, and a coarse-mesh spectral solver of matching accuracy
-\numCostCoarseMs\,ms. The head improves accuracy but gives no speed advantage over that solver.
+field. Off-mesh quadrature needs less storage than a tensor at large width but is slower at
+small width. On development cases, with the initial fit used before a later correction, a
+complete query takes \numCostHeadMs\,ms for the fastest head configuration, \numCostPodMs\,ms
+for a POD model with a head, and \numCostCoarseMs\,ms for a coarse-mesh spectral solver that is
+at least as accurate.
 \end{abstract}
 
 \begin{keyword}

@@ -36,12 +36,16 @@ integer wavevectors with $\norm{\kappa}_\infty\le4$, which gives 364 wavevectors
 features that are not trained. It has four hidden layers of width 512 with SiLU activations and
 returns a vector potential with $3\times64$ components. The 64 bank functions are the curls of
 these potentials and are therefore divergence-free and periodic. Training used snapshots of the
-512 training cases at six times. Each snapshot was translated to its energy centroid and
-resampled to $48^3$ points. The loss is the relative projection error of the snapshots onto the
-span of the bank, plus the relative energy of the bank above wavenumber 10 with weight 1, plus
-the squared departure of the bank from orthonormality with weight $0.01$. It was minimised by
-Adam followed by L-BFGS. After training the bank is ordered as in
-\S\ref{sec:method:manifold}. On each mesh it is sampled, projected onto divergence-free fields
+512 training cases at six times. Each snapshot was translated to its energy centroid,
+resampled to $48^3$ points and weighted by the inverse mean square of its initial velocity,
+and the snapshot matrix was compressed to its 512 leading singular components. The loss is
+the relative squared projection error of these components onto the span of the bank, plus the
+relative energy of the bank above wavenumber 10 with weight 1, plus the squared departure of
+the bank from orthonormality with weight $0.01$. A first bank was trained without the last
+term by Adam followed by L-BFGS; the bank used here was obtained from it by L-BFGS on the full
+loss. After training the bank is ordered as in
+\S\ref{sec:method:manifold}, with normalised projected training snapshots in place of the
+training coefficients. On each mesh it is sampled, projected onto divergence-free fields
 and orthonormalised.
 
 \paragraph{Head}
@@ -78,9 +82,10 @@ Fourier space by the displacement of its centroid from that of the reference bef
 is computed.
 
 \paragraph{POD comparator}
-The POD basis of \S\ref{sec:cost} is computed from 128 trajectories of the training
-distribution, with six snapshots per trajectory at $t=0,0.04,\dots,0.2$, each translated to its
-centroid. We keep 64 modes from the eigendecomposition of the snapshot Gram matrix. A separate
+The POD basis of \S\ref{sec:cost} is computed from 128 trajectories of seed 202609201,
+advanced with $\Delta t=10^{-3}$, with six snapshots per trajectory at $t=0,0.04,\dots,0.2$,
+each translated to its centroid. We keep 64 modes from the eigendecomposition of the snapshot
+Gram matrix, followed by a QR factorisation. A separate
 head with $k=8$ is trained on the POD coefficients. The reduced operators, tests and solver
 are those of the learned bank.
 
@@ -103,8 +108,8 @@ $\Delta t=0.005$ to $T=0.25$, which gives 51 saved states. Each step is solved b
 method. The reference for errors is this model, solved with a Newton tolerance of $10^{-14}$.
 
 \paragraph{Bank and tests}
-The coordinate network has 256 random Fourier features, hidden layers of width 1024 with SiLU
-activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as described in the
+The coordinate network has 256 random Fourier features, two hidden layers of width 1024 with
+SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as described in the
 earlier paper. The ordered bank has orthonormal columns on the grid. The tests are the sine
 modes $\psi_k=2\sin(k_x\pi x)\sin(k_y\pi y)$ in order of increasing eigenvalue $\lambda_k$ of
 the discrete Laplacian, with $P_k=\psi_k\T\mathsf M$. With $L=P\widehat G_{R'}$, the scaled
@@ -118,9 +123,12 @@ nodes. The initial coefficients are the $L^2$ projection of $u_0$ onto the prefi
 
 \paragraph{Off-mesh models of \S\ref{sec:quad}}
 The quadrature studies use the two- and three-dimensional Burgers span models of the earlier
-paper, with the same scalar equation, homogeneous Dirichlet conditions and Gaussian initial
-data on the unit square or cube. Their training and the construction of their references are
-described there and are not repeated here.
+paper. In dimension $d$ the equation is $u_t+u\sum_{j=1}^{d}\partial_{x_j}u=\nu\Delta u$ on
+$(0,1)^d$ with homogeneous Dirichlet conditions and Gaussian initial data. The studies of
+\S\ref{sec:quad} on the role of the derivative, the number of points, the fixed rules and the
+scaling with the mesh were run under separate protocols, and their settings are not those of
+\S\ref{sec:burgers}. Their training and the construction of their references are described in
+the earlier paper and are not repeated here.
 
 \section{Numerical checks}\label{app:checks}
 
@@ -178,8 +186,8 @@ the changes of both are computed as
 for $|q|\le\tfrac12$, and by direct subtraction otherwise. Propagating increments through both
 layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. From each of the
 four starting codes we run the two variants of the original solver, which gives eight
-endpoints. The anchor $z_*$ is the endpoint of lowest objective among them and is not moved
-during the fit. Each start is then refined on the anchored residual, and the final code is
+endpoints. The anchor $z_*$ is the endpoint with the lowest freshly evaluated objective among them
+and is not moved during the fit. Each start is then refined on the anchored residual, and the final code is
 selected by the rule of \S\ref{sec:method:init}. The fit must satisfy the stationarity
 criterion \eqref{eq:stationarity} for the residual evaluated in both ways. Its field must
 differ from that of the original procedure by at most $10^{-6}\norm{u_0}_2$, and the fields at
@@ -226,9 +234,10 @@ Table~\ref{tab:sparse} gives the measurements behind \S\ref{sec:quad:sparse}.
 \input{tables/sparse}
 
 \paragraph{Candidates of the cost study}
-The classical candidates combine the meshes $24^3$, $28^3$, $32^3$, $40^3$, $42^3$, $44^3$,
-$46^3$, $48^3$ and $64^3$ with the Crank--Nicolson/Adams--Bashforth scheme at 20, 25, 40, 50,
-60 or 80 steps or the fourth-order Runge--Kutta scheme at 5, 10, 15 or 20 steps. The POD
+The classical candidates use the meshes $24^3$, $28^3$, $32^3$, $40^3$, $42^3$, $44^3$,
+$46^3$, $48^3$ and $64^3$. Each mesh is combined with the Crank--Nicolson/Adams--Bashforth
+scheme at 20, 25, 40, 50, 60 or 80 steps, or with the fourth-order Runge--Kutta scheme at 5,
+10, 15 or 20 steps. The POD
 candidates are the POD model with a head at $M\in\{292,584,1168\}$ and
 $\Delta t\in\{0.02,0.01,0.005\}$, and the linear span of the first 8, 16, 32 or 64 modes at
 $M=584$ and $\Delta t=0.01$.

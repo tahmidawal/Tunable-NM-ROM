@@ -28,7 +28,9 @@ spatial functions times coefficients,
   \tilde u = G\,h(z),\qquad G_{x,:}=\mu(x)\,g_\phi(x)\T .
   \label{eq:bank}
 \end{equation}
-Here $g_\phi:\Omega\to\Real^{R}$ is a coordinate network. The fixed factor $\mu$ vanishes on
+Here $g_\phi:\Omega\to\Real^{R}$ is a coordinate network for a scalar field. For a vector
+field each bank function has one component per velocity component, and the rows of $G$ are
+indexed by grid point and component. The fixed factor $\mu$ vanishes on
 Dirichlet boundaries and is omitted on periodic domains. Sampling the $R$ output channels of
 the network at the grid nodes gives the columns of the \emph{bank} $G\in\Real^{N\times R}$. The
 \emph{head} $h:\Real^{k}\to\Real^{R}$ is a shallow network with a linear skip connection,
@@ -37,8 +39,9 @@ be computed at any point of $\Omega$, on or off the grid, and the same trained n
 on every mesh.
 
 Training does not rank the columns of $G$. After training they are replaced by combinations
-ordered by their importance for the training data, $\widehat G=G\,T$, where $T$ comes from one QR
-factorisation of $G$ and one singular value decomposition of the training coefficients. A query
+ordered by their importance for the training data, $\widehat G=G\,T$. With the QR factorisation $G=QR_G$, let $V$
+hold the right singular vectors of the matrix whose rows are the normalised training
+coefficients $(R_Gc_i)\T/\norm{R_Gc_i}_2$; then $T=R_G^{-1}V$. A query
 is then solved on one of two trial sets,
 \begin{equation}
   \tilde u = G\,h(z),\;\; z\in\Real^{k}\quad(\text{head}),
@@ -63,25 +66,29 @@ $P\in\Real^{M\times N}$, which we call tests, and each step solves
 for the head, and the same problem in $c$ for the span. Here $S$ is a fixed diagonal scaling of
 the rows, given per problem below. This is a least-squares Petrov--Galerkin projection in the
 sense of \citet{Carlberg2011LSPG,LeeCarlberg2020}, applied to $M$ moments of the residual
-instead of the full residual. The matrix $P$ does not depend on the state, although the test
-vectors $(SP\,\partial R/\partial u)\T SP$ of the equivalent Petrov--Galerkin condition do, and
-the objective is a seminorm of the full residual. We solve \eqref{eq:objective} by
+instead of the full residual. The matrix $P$ does not depend on the state, and the objective is a
+seminorm of the full residual. With $R_u=\partial R/\partial u$, stationarity requires
+$J_{\mathcal D}\T R_u\T P\T S\T S P\,R=0$, so the test vectors of the equivalent
+Petrov--Galerkin condition are the columns of $P\T S\T SP\,R_uJ_{\mathcal D}$, which do depend
+on the state. We solve \eqref{eq:objective} by
 Levenberg--Marquardt iteration \citep{Marquardt1963} with the analytic Jacobian
 $J=SP\,(\partial R/\partial u)\,J_{\mathcal D}$, where $J_{\mathcal D}=G\,J_h(z)$ for the head
-and $J_{\mathcal D}=\widehat G_{R'}$ for the span. Where a moving frame is used
-(\S\ref{sec:method:variants}), the increment of the shift is a further unknown of
-\eqref{eq:objective} with its own columns in $J$.
+and $J_{\mathcal D}=\widehat G_{R'}$ for the span. These formulas describe a fixed
+frame. Where a moving frame is used (\S\ref{sec:method:variants}), the objective is minimised
+jointly over $z$ (or $c$) and the increment $\delta$ of the shift, with the residual given in
+\ref{app:setup:ns}, and $J$ has three further columns for $\delta$.
 
-Each reduced step in this paper is iterated to a stationary point. For Navier--Stokes the
-criterion is
+In the trajectory studies of \S\ref{sec:ns} and \S\ref{sec:burgers}, every reduced step is
+iterated to a stationary point. The earlier studies collected in \S\ref{sec:quad} use their
+own solver settings. For Navier--Stokes the criterion is
 \begin{equation}
   \max_j \frac{|J_j\T r|}{\norm{J_j}_2\,\norm{r}_2}\le \varepsilon_{\mathrm g},
   \qquad r=SP\,R(\tilde u),
   \label{eq:stationarity}
 \end{equation}
 with $J_j$ the $j$-th column of $J$, and for Burgers it is
-$\norm{J\T r}_2/(\norm{J}_F\norm{r}_2)\le\varepsilon_{\mathrm g}$. A stationary point is not
-certified to be a global minimiser. The earlier paper used a fixed number of iterations per
+$\norm{J\T r}_2/(\norm{J}_F\norm{r}_2)\le\varepsilon_{\mathrm g}$. (The implementations guard
+the denominators against zero.) A stationary point is not certified to be a global minimiser. The earlier paper used a fixed number of iterations per
 step, and the difference matters for the comparison in \S\ref{sec:ns}.
 
 \subsection{Evaluating the residual}\label{sec:method:hyper}
@@ -175,8 +182,9 @@ coefficients $a_0$. The head needs a code, obtained from
 The Navier--Stokes bank is orthonormal on the grid, so distances between coefficient vectors
 equal distances between fields. The problem is small but not convex. We start
 Levenberg--Marquardt from the four stored training codes whose images $h(z)$ are nearest to
-$a_0$ and select the endpoint of lowest objective; a stationary endpoint may replace a
-non-stationary one only if the two objectives agree to round-off.
+$a_0$ and select the endpoint of lowest objective $f_{\min}$. A stationary endpoint may replace a
+non-stationary one only if its objective is at most $f_{\min}(1+1024\,\epsilon)$, with
+$\epsilon$ the double-precision unit round-off; otherwise the fit fails.
 
 Evaluating $h(z)-a_0$ near a good fit subtracts nearly equal numbers and loses relative
 accuracy. With the original implementation, two of sixteen new cases ended at a point that

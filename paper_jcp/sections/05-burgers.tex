@@ -78,10 +78,10 @@ effect of width alone.
 \paragraph{Error at intermediate times}
 The maximum over time can conceal increases at individual times. Among the 18 pairs of runs
 that differ only in width at equal tests, \numRegFixedCount{} have a larger error for the wider
-model at some saved time. In the pair with the largest increase
-(Fig.~\ref{fig:burgers-width}c), the model with $R'=512$ and $M=2048$ starts from a smaller
-initial error than the model with $R'=256$ and is then less accurate at every later saved time,
-by up to \numRegFixedMaxPP{} percentage points. Proposition~\ref{prop:onestep} permits this, as
+model at some saved time. Figure~\ref{fig:burgers-width}(c) shows the pair with the
+largest increase. At $M=2048$ the model with $R'=512$ starts from a smaller initial error than
+the model with $R'=256$. It is then less accurate at every later saved time, by up to
+\numRegFixedMaxPP{} percentage points. Proposition~\ref{prop:onestep} permits this, as
 a wider space tested by the same rows can contain directions of lower visibility. We did not
 compute singular values for these runs, so the explanation is untested here. Enriching the
 tests at fixed width also raises the error at a few times, by much smaller amounts
@@ -91,7 +91,8 @@ tests at fixed width also raises the error at a few times, by much smaller amoun
 
 A field error below one per cent does not ensure accurate derivatives. For the widest
 combination we applied three discrete operators to the reduced solution and to the reference:
-the centred gradient, the upwind advection term and the five-point Laplacian. Each difference is
+the gradient on the zero-padded grid (centred differences, one-sided at the boundary), the
+upwind advection term and the five-point Laplacian. Each difference is
 normalised by the norm of the operator applied to the reference at the same time
 (Fig.~\ref{fig:burgers-deriv}, Table~\ref{tab:burgers-width}). On the development cases the
 worst field error is \numWidthWideWorstPct\,\%, the worst error of the advection term is
@@ -111,19 +112,19 @@ this property of neural fields by regularisation during training, which our bank
 \begin{figure}[t]
 \centering
 \includegraphics[width=.8\linewidth]{fig-burgers-derivatives}
-\caption{Burgers, $R'=512$, $M=8192$, six development cases: error of the field, relative to the
-norm of the initial field, and of three discrete operators applied to it, each relative to the
-norm of the same operator applied to the reference at the same time (median over cases and
-range from smallest to largest case).}
+\caption{Burgers, $R'=512$, $M=8192$, six development cases. The field error is relative to
+the norm of the initial field. The error of each discrete operator is relative to the norm of
+that operator applied to the reference at the same time. Lines are medians over cases and
+shading runs from the smallest to the largest case.}
 \label{fig:burgers-deriv}
 \end{figure}
 
 \subsection{Scope}\label{sec:burgers:scope}
 
 These runs evaluate advection at all $255^2$ interior nodes and therefore do not assess
-computational savings. The wide combinations are useful in practice only with a quadrature rule
-that preserves their accuracy at lower cost, and \S\ref{sec:quad:sparse} reports that the two
-sparse rules we tried did not. Errors are measured against the discrete full-order model;
+computational savings. A computational advantage for the wide combinations would require a cheaper
+evaluation that preserves their accuracy, and \S\ref{sec:quad:sparse} reports that the two
+sparse rules we tried did not provide one. Errors are measured against the discrete full-order model;
 accuracy with respect to the continuous equation was not assessed. We did not compare the
 ordered prefixes with unordered subsets of the bank or with banks trained separately at each
 width.

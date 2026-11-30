@@ -1,0 +1,24 @@
+\section{Analysis and verification}\label{sec:analysis}
+
+\subsection{Structural facts}\label{sec:analysis:structure}
+In a fixed common frame the head manifold lies in the affine span of the full bank,
+\begin{equation}
+\mathcal M_k=\{\,b+G_R h_\theta(z): z\in\mathbb R^k\,\}\subseteq b+\operatorname{range}(G_R).
+\end{equation}
+Allowing both models the same frame family preserves this inclusion after the same union over
+frames, although that union need not be a linear span. The head therefore cannot beat the full
+span's optimal reconstruction in the same norm; any advantage concerns evolution, compression or
+conditioning. Nested prefixes likewise give nonincreasing optimal projection error, not guaranteed
+improvement in trajectory error or cost.
+\todo[inline]{Concise proofs. Label nonlinear fitted distances as best-found upper bounds.}
+
+\subsection{Local residual visibility}\label{sec:analysis:visibility}
+\todo[inline]{Tested PDE Jacobian on a mass-orthonormal tangent basis; small singular values flag
+physically normalised perturbations the objective barely detects. State the assumptions a local
+error estimate needs (positive lower sensitivity bound, controlled remainder). The sampled
+diagnostics are not a uniform stability theorem.}
+
+\subsection{Numerical qualification}\label{sec:analysis:qualification}
+\todo[inline]{Reference refinement, tight/tighter solver comparisons, action/derivative checks,
+dense/sparse consistency; distinguish qualification from accuracy ranking. Heat and Poisson as
+brief correctness context; ladders in Appendix~\ref{app:verification}.}

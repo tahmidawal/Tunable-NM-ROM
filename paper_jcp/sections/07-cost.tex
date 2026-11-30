@@ -1,0 +1,22 @@
+\section{Complete-query comparisons}\label{sec:cost}
+
+We count physical input preparation, frame finding, initial fitting, evolution and the required
+output, and admit a comparator only if it meets the cohort median-and-worst accuracy rule. On the
+development cohort, at matched eligibility and on the same allocation, the cheapest admitted head
+has a median complete-query time of \numCostHeadMs\,ms, against \numCostPodMs\,ms for POD and
+\numCostCoarseMs\,ms for the selected coarse classical solver; no head setting is faster than the
+coarse classical solver on any case.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.49\linewidth]{F8a-complete-query.png}\hfill
+\includegraphics[width=.49\linewidth]{F8b-cost-selection.pdf}
+\caption{Complete-query accuracy and cost. Fair accounting shows where the method is competitive
+and where alternatives remain better.}
+\label{fig:cost}
+\end{figure}
+
+\todo[inline]{OPEN EXPERIMENT: these timings predate the repaired NS initializer, which adds control
+solves. Run one paired same-allocation cost job with the repaired initializer before freezing this
+section. Table~3: every qualified head setting, span control, eligible comparator, accuracy, median
+runtime, paired ratios, failures; same-mesh and any-mesh classical separately.}

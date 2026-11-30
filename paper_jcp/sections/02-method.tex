@@ -1,0 +1,283 @@
+\section{Method}\label{sec:method}
+% INHERITED from the ICLR manuscript (iclr-source/main.tex lines 311--582); attribute it as prior work.
+\todo[inline]{JCP outline \S2: add the common-frame definitions
+$u_h=b+G_R h_\theta(z)$ and $u_{R'}=b+G_{R'}a$; a symbol table ($R$, $R'$, $k$, $M$, $m$, $N$, frame
+unknowns); labels for the operator variants (dense discrete-upwind, sampled, continuous weak); the
+repaired Navier--Stokes initializer (new, \S\ref{sec:method:init}); and Table~1 (benchmarks and
+input/output contracts). Trim ICLR-specific framing.}
+
+\begin{figure}[!htb]
+\centering
+\input{figs/F1-method}
+\caption{Offline and online work. The bank and head are trained once and frozen; the prefix width
+$R'$ is chosen per query without retraining; tests and quadrature are fixed offline; only the span
+coefficients $a$ or head coordinates $z$ are solved online.}
+\label{fig:method}
+\end{figure}
+
+A full-order solve has one unknown per grid node, so its cost grows with
+the mesh size $N$. For each query we instead solve the same discretised
+PDE in a few unknowns, at a cost that barely depends on $N$ \rev{apart
+from forming the output field}. This needs
+three ingredients. First, a compact set of candidate solutions, the trial
+manifold (\S\ref{sec:method:manifold}): the solution is a weighted sum of
+the functions in the spatial bank, and its weights are either produced by
+the nonlinear head from a few latent unknowns or solved for directly on
+the first $R'$ bank functions. Second, a way to choose the right
+candidate without knowing the answer (\S\ref{sec:method:weak}). Third, a
+way to evaluate the PDE without visiting all $N$ nodes
+(\S\ref{sec:method:precomp}): linear terms are computed once offline, and
+the nonlinear term is sampled at a few nodes (in three dimensions, it is
+evaluated with a precomputed quadratic tensor). Figure~\ref{fig:decoder} shows the whole pipeline. Throughout, $u\in\Real^{N}$ is the full-order discrete state
+on a uniform grid and $K\in\Real^{N\times N}$ is the sparse
+finite-difference matrix of $-\Delta$.
+
+
+
+\subsection{Trial Manifold with Exact Dirichlet Enforcement}
+\label{sec:method:manifold}
+
+Solutions of one PDE family share their spatial structure, so a few
+learned functions of space can describe all of them; the nonlinear head
+lets their combination follow features, such as moving fronts, that a
+small fixed combination misses. We do not use an encoder. The decoder writes the state as a fixed set of
+spatial functions times coefficients produced by a small network,
+\begin{equation}
+  \tilde u(z) = \mathcal D(z) = G\,h(z),
+  \qquad
+  G_{x,:} = \mu(x)\,g_\phi(x)\T,
+  \qquad
+  \mu(x) = 16\,x_1(1-x_1)\,x_2(1-x_2).
+  \label{eq:bank}
+\end{equation}
+Each column of the bank $G\in\Real^{N\times R}$ is one spatial function.
+The function comes from a small network $g_\phi$ that takes the
+coordinates of a point and returns a value there, so a column is simply
+that network evaluated at every grid node. The head
+$h:\Real^{k}\to\Real^{R}$ takes the latent state $z$ and returns one
+weight per column. Because $\mu$ is zero on the boundary $\Gamma$, every
+column of $G$ is zero there too. The boundary values therefore never
+change when $z$ changes, on any mesh, and the boundary equations do not enter the solve. 
+%The cube and the L-shaped domain use their own factor, which is zero on their boundaries in the same way. 
+The cube and the L-shaped domain define their own boundary factor (Appendix~ \ref{app:method}), zero on their boundaries in the same way. \rev{On the cylinder the factor is a product of smooth distance factors to the inlet, the channel walls and the cylinder surface, which can be formed for any boundary whose distance can be computed; the inflow is carried by a lift function and the bank represents the remainder (Appendix~\ref{app:method:cyl}).}
+%For each new problem, we find $z$ by solving the PDE 
+Each query then solves for $z$ (head) or $c$ (span) by solving the PDE
+(\S\ref{sec:method:weak}).
+
+\paragraph{Ordering the bank.}
+\label{sec:method:ladder}\label{sec:method:ordered}
+Training does not rank the columns of $G$, so after training we replace
+them by combinations sorted from most to least important,
+\begin{equation}
+  \widehat G = G\,T .
+  \label{eq:ordered}
+\end{equation}
+The matrix $T$ comes from a principal component analysis of the training
+fields written in the bank (Appendix~\ref{app:method:ordered}). Keeping
+the first $R'$ columns gives the best $R'$-dimensional subspace of the bank for the training data. At full width nothing changes: $\widehat G$
+spans the same space as $G$, and no weight is retrained.
+A query then solves in one of two ways,
+\begin{equation}
+  \tilde u = G\,h(z),\;\; z\in\Real^{k}
+  \quad(\text{head}),
+  \qquad
+  \tilde u = \widehat G_{R'}\,c,\;\; c\in\Real^{R'}
+  \quad(\text{span}),
+  \label{eq:modes}
+\end{equation}
+where $\widehat G_{R'}$ holds the first $R'\le R$ columns. The head is a
+nonlinear manifold with $k$ unknowns; the span is a linear space with $R'$
+unknowns. The width $R'$ is the accuracy knob. The columns are nested, so
+narrowing the span needs no retraining, and cheaper to solve and to convert back to a field.
+
+\subsection{Projecting the PDE onto the Manifold}
+\label{sec:method:weak}
+
+At query time the solution is unknown but the PDE is known, so we choose
+the candidate that best satisfies the discretised equations; no solution
+data is needed at query time. Each PDE we consider gives a discretised residual $R(u)$ that vanishes at
+the discrete solution. We substitute the trial manifold into $R$ and,
+%instead of projecting with the decoder Jacobian, 
+instead of pulling the residual back through the decoder Jacobian,
+test it against $M$ fixed
+vectors, the rows of $P\in\Real^{M\times N}$. On the square these are the
+$M$ lowest sine modes, which are eigenvectors of $K$. 
+%
+% A query solves
+A head query solves
+\begin{equation}
+  z^{\star} = \argmin_{z}\;\tfrac12\,\norm{P\,R\big(\tilde u(z)\big)}_2^2;
+  \label{eq:objective}
+\end{equation}
+a span query solves the same problem in $c$.
+We choose $M$ with the width: $M\ge k$ for the head and $M\ge R'$ for the span ($M=4R'$ for Burgers). 
+%
+This is least-squares Petrov--Galerkin projection \citep{Carlberg2011LSPG,LeeCarlberg2020} with fixed rather than state-dependent tests; each
+row of $PR$ is also scaled by a fixed factor that puts the tests on a
+common scale (Appendix~\ref{app:method}); we leave this scaling out of the
+notation. We solve \eqref{eq:objective} by
+damped Gauss--Newton (Levenberg--Marquardt) \citep{Marquardt1963},
+\begin{equation}
+  \Delta z = -\big(J\T J+\lambda\,\diag(J\T J)\big)^{-1}J\T P\,R\big(\tilde u(z)\big),
+  \qquad
+  J = P\,\frac{\partial R}{\partial u}\,J_{\mathcal D}(z),
+  \label{eq:lm}
+\end{equation}
+and keep a step only if the residual decreases. Here
+$J_{\mathcal D}(z)=G\,J_h(z)$ for the head and $J_{\mathcal D}=\widehat
+G_{R'}$, a constant, for the span. Unlike $J_{\mathcal D}(z)\T$, the tests
+$P$ do not change with $z$, which is what lets every linear term be
+computed once (\S\ref{sec:method:precomp}). For Poisson in the span,
+\eqref{eq:objective} is a linear least-squares problem solved once, and for
+heat in the span each step is linear; the iteration is needed only for the
+head and for the nonlinear PDEs.
+
+\paragraph{Elliptic (Poisson).}
+In the span the Poisson residual $R(u)=Ku-F$ is linear in $c$, so a query
+is one least-squares solve with the fixed matrix $PK\widehat G_{R'}$
+(Appendix~\ref{app:method:poisson}).
+
+\paragraph{Time-dependent problems.}
+Heat (Crank--Nicolson), Burgers (backward Euler with a sign-upwind
+stencil) and Navier--Stokes (implicit midpoint on the periodic cube) each
+give a residual $R(u_{n+1})$ for one time step; their forms are in
+Appendix~\ref{app:method}. Each step solves
+\begin{equation}
+  z_{n+1} = \argmin_{z}\;\norm{P\,R\big(\tilde u(z)\big)}_2,
+  \qquad u_n=\tilde u(z_n),
+  \label{eq:step}
+\end{equation}
+by \eqref{eq:lm}, warm-started from the previous step; the span solves the
+same problem in $c_{n+1}$. The heat residual is linear, so in the span the
+rollout applies one fixed $R'\times R'$ matrix per step. Burgers and
+Navier--Stokes add a nonlinear advection term $A(u)$, so both the head and
+the span iterate \eqref{eq:lm} at every step. For Navier--Stokes the tests
+$P$ are divergence-free Fourier modes, so the pressure drops out of $PR$;
+because the vortices travel, the bank is evaluated in a frame centred on
+the flow whose shift is solved at each step (Appendix~\ref{app:method:ns}).
+
+\subsection{Hyper-reduction}
+\label{sec:method:precomp}
+
+The manifold reduces the unknowns from $N$ to $k$ or $R'$, but the tested
+residual $P\,R(\tilde u)$ still visits every node, so each evaluation costs
+$O(NR)$, which would erase the wall-clock benefit. We remove this cost in two
+ways, one for linear terms and one for the nonlinear term.
+
+\paragraph{Linear terms: computed once and exact.}
+A linear term is tested once, offline. For the Laplacian,
+\begin{equation}
+  P K\tilde u = \big(PKG\big)\,h(z),
+  \qquad PKG\in\Real^{M\times R},
+  \label{eq:preassembled}
+\end{equation}
+and the span uses $PK\widehat G_{R'}$, the first $R'$ columns of
+$PKG\,T$. Online a linear term costs $O(MR)$ and is exact. For Poisson and
+heat this is the whole residual, so their reduced solves make no
+approximation beyond the trial space.
+
+\paragraph{The nonlinear term: Empirical Quadrature.}
+The advection terms of Burgers and Navier--Stokes cannot be computed once. We use Empirical Quadrature
+\citep{Hernandez2017EQ,YanoPatera2019LPEQ} to select a non-negative
+per-node weight vector $w$, independent of the state, such that
+\begin{equation}
+  P A(\tilde u) = \sum_{i=1}^{N} P_{:,i}\,A_i(\tilde u)
+  \;\approx\; \sum_{i\in\mathcal S} w_i\,P_{:,i}\,A_i(\tilde u).
+  \label{eq:eq-rule}
+\end{equation}
+It is fitted by non-negative least squares on states the solver reaches on training trajectories (Appendix~\ref{app:method:eq}), giving a support $\mathcal S$ of $N_{\mathrm{eq}}\ll N$ nodes. \rev{Where a
+simpler rule passes the same check we use it instead: the Burgers 2D rows
+of Table~\ref{tab:headline} use a fixed uniform $63{\times}63$ interior
+lattice with equal weights and no fit, which reduces the query at
+$1024^2$ from 1,263 to 49.3\,ms at unchanged error.} The decoder is evaluated only on $\mathcal S$ and its stencil
+neighbours, $\mathcal S^{+}$; those rows of the bank are computed once and
+cached.
+
+\paragraph{Cost.}
+With linear terms computed once and advection on $\mathcal S^{+}$, one
+iteration of \eqref{eq:lm} costs
+\begin{equation}
+  \mathcal O\big(MR\,(N_{\mathrm{eq}}+k)\big),
+  \label{eq:cost}
+\end{equation}
+with $k$ replaced by $R'$ in the span, plus the cost of the head and of
+the small normal-equation solve, none of which depends on $N$. Returning the
+field at an output time is one further $O(NR')$ product.
+
+\paragraph{Checking the rule.}
+Each rule is checked on the states the reduced solver reaches on
+held-out trajectories, against an error bar fixed in advance\rev{; the
+lattice of the Burgers rows and the quadratic tensors of the 3D rows pass
+it (Appendix~\ref{app:method:eq})}.
+
+\subsection{Model Architecture}
+\label{sec:decoder}
+
+Two requirements shape the model in Figure~\ref{fig:decoder}: the head
+solve needs a usable Jacobian at its stored starting code, and a sparse
+node set saves time only if the decoder can be evaluated at one node
+without the others\rev{; the learned functions are then also shared by the
+meshes of a series, while the reduced operators are assembled once per
+mesh}.
+Widths and training
+settings are in Appendix~\ref{app:training-schedule}.
+
+\paragraph{Linear skip, for the latent solve.}
+The head is a shallow network plus a linear map,
+\begin{equation}
+  \head(\latent) \;=\; W_{\mathrm{dir}}\latent \;+\; \varphi_\theta(\latent),
+  \qquad
+  \varphi_\theta(\latent)=W_3\,\sigma\big(W_2\,\sigma(W_1\latent+b_1)+b_2\big)+b_3,
+  \label{eq:head}
+\end{equation}
+with $\sigma$ the SiLU activation. Its Jacobian is
+$\dhead(\latent)=W_{\mathrm{dir}}+J_{\varphi}(\latent)$. The first term does not
+depend on $\latent$, so \rev{the first Levenberg--Marquardt step from a
+stored code has a non-zero linear direction even where $J_\varphi$ is
+small (this does not guarantee convergence)}, while $\varphi_\theta$
+supplies the curvature of the manifold. The head acts on the $R$ bank
+coefficients, not on the $N$ nodes, so its cost and its parameter count do
+not depend on the mesh.
+
+\paragraph{Coordinate-network bank, for node-local evaluation.}
+Each column of the bank is a coordinate network read at the node and
+multiplied by the boundary factor of \eqref{eq:bank},
+\begin{equation}
+  \bank_{x,r}=\bcmask(x)\,g_{\phi,r}(x),
+  \qquad
+  g_\phi(x)=\mathrm{MLP}_\phi\big(\gamma(x)\big),
+  \quad
+  \gamma(x)=\big[\cos(2\pi\Omega x),\;\sin(2\pi\Omega x)\big],
+  \label{eq:coordnet}
+\end{equation}
+where $\gamma$ is a random-Fourier-feature embedding
+\citep{Tancik2020FourierFeatures} \rev{whose frequency matrix $\Omega$
+is initialised at random and then trained for Burgers 2D, Poisson 2D and
+the L-shape, and kept fixed for the other problems (Appendix~\ref{app:bank-loss})}. Because
+$g_\phi$ reads a coordinate, a row of $\bank$ is computed from its node
+alone. A quadrature rule therefore needs only the rows of $\mathcal S^{+}$,
+and the same trained network is sampled on every mesh.
+
+\label{sec:method:tuning}\label{sec:method:layers}
+\subsection{Implementation and Training}
+\label{sec:impl}
+Online, $J=PKG\,J_h(z)$ with the head Jacobian from forward-mode
+automatic differentiation in JAX \citep{Bradbury2018JAX}, and each accepted
+step solves the small damped normal equation directly. Training uses training data only: the
+coordinate network $g_\phi$ is fitted \rev{by minimising the relative
+reconstruction error of the training states in its span, with a small
+conditioning penalty on its columns (\eqref{eq:bank-loss-joint} and
+\eqref{eq:bank-loss-vp} in Appendix~\ref{app:bank-loss})}, and frozen; the
+head is then fitted to the \rev{exact least-squares} bank
+coefficients of those states, with one stored code per training state (an
+auto-decoder); last, the bank is ordered once by \eqref{eq:ordered}, with
+one QR and one SVD. \rev{At query time the coefficients come from the
+projected PDE solve, never from the reference.} Widths, cohorts and offline costs are in
+Appendix~\ref{app:training-schedule}.
+
+% =====================================================================
+
+\subsection{Initial fit on the manifold}\label{sec:method:init}
+\todo[inline]{NEW for JCP. Describe the repaired Navier--Stokes initializer (QR/SVD stage plus the
+fixed-anchor stable evaluation of the unchanged network) and its qualification contract. Source:
+\texttt{reports/2026-11-23-jcp-ns-initializer-repair.md}. Report the failed first repair (324/384) as well.}

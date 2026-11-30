@@ -1,0 +1,27 @@
+\section{Verification}\label{app:verification}
+\todo[inline]{Heat/Poisson correctness ladders; reference refinement.}
+
+\section{Head diagnostics and the repaired initializer}\label{app:head}
+The first initializer repair qualified \numInitFirstRepairQualified{} of \numInitChecks{} checks;
+the frozen stable-arithmetic repair qualified \numInitFreshQualified{} of \numInitChecks{} on
+untouched cases (Fig.~\ref{fig:app-init}).
+\begin{figure}[h]
+\centering
+\includegraphics[width=.7\linewidth]{FB-initializer-qualification.pdf}
+\caption{Initializer qualification matrix, untouched cohort.}
+\label{fig:app-init}
+\end{figure}
+
+\section{Tunability details}\label{app:tunability}
+\todo[inline]{Pointwise regressions, failed controls, historical prefix and head-dimension studies.}
+
+\section{Sparse admission}\label{app:sparse}
+\begin{figure}[h]
+\centering
+\includegraphics[width=.7\linewidth]{FA-sparse-qualification.pdf}
+\caption{Both tested sparse rules fail admission; sparse rollout and timing were therefore not run.}
+\label{fig:app-sparse}
+\end{figure}
+
+\section{Cost accounting and reproduction}\label{app:cost}
+\todo[inline]{Prepared-input timings, activation records, lifetime-cost estimates with their contracts.}

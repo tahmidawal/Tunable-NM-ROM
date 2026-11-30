@@ -1,0 +1,47 @@
+\section{Introduction}\label{sec:intro}
+
+Compressing a family of fields is only the first problem a reduced-order model must solve. The
+reduced model must also \emph{evolve} accurately, its residual must \emph{see} the errors that
+matter physically, and the requested answer must be delivered at a cost a user would accept. These
+are different questions, and a model can succeed at one while failing another. This paper asks
+them separately for one continuous nonlinear-manifold reduced-order model (NM-ROM) whose
+representation can be tuned when it is used.
+
+The framework is inherited from our earlier work~\captodo{cite conference paper}: a learned,
+importance-ordered bank of continuous spatial functions; a compact nonlinear head that produces
+restricted bank coefficients; and a least-squares Petrov--Galerkin solve of a weak residual on fixed
+tests. The contribution of this article is the controlled explanation, qualification and comparison
+of how that model behaves. We do not claim continuous neural bases, nonlinear coefficient maps, or
+cubature as new ideas.
+
+\todo[inline]{Related-work progression (outline \S1): nonlinear-manifold projection and the
+approximation/evolution distinction \citep{LeeCarlberg2020}; sampled decoder/Jacobian work
+\citep{KimChoi2022NMROM}; quadratic manifolds as a non-neural alternative \citep{BarnettFarhat2022};
+nonlinear coefficient corrections inside a linear basis \citep{Barnett2023NNPROM}; continuous neural
+banks with cached cubature \citep{Chang2023LiCROM}; neural-field evolution \citep{Puri2025SNFROM};
+reconstruction versus evolution and unfavourable cost regimes \citep{Romor2025Explicable};
+empirical cubature \citep{Hernandez2017EQ}. Do not claim a neural head is uniquely necessary.}
+
+\paragraph{Contributions} The paper makes four bounded claims.
+\begin{enumerate}
+\item \textbf{Constrained dynamics.} With the bank, tests, time grid and initial field held fixed,
+the nonlinear head evolves more accurately than its own containing linear span on a
+three-dimensional Navier--Stokes family. The median paired span-to-head error ratio is
+\numDevSpanHeadRatio{} on development cases and \numFreshSpanHeadRatio{} on
+\numFreshCases{} untouched cases, where the head is more accurate in \numFreshHeadWins{} of
+\numFreshCases{}. Same-state probes show how minimising the tested residual can favour physically
+inaccurate directions (\S\ref{sec:ns}).
+\item \textbf{Qualified tunability.} Frozen ordered prefixes give different representation
+capacities without retraining, but reliable evolution also depends on the tests: best-approximation
+nesting does not imply monotone rollout accuracy (\S\ref{sec:burgers}).
+\item \textbf{Qualified integration.} Continuous evaluation admits alternative integration rules
+whose adequacy depends on the operator, reference, states and configuration; storage and runtime
+savings are separate findings (\S\ref{sec:quad}).
+\item \textbf{Complete cost.} Counting all work from physical input to requested output, against
+eligible classical and POD alternatives, the cheapest admitted head is effectively tied with POD
+and slower than a coarse classical solver (\S\ref{sec:cost}). We report this boundary rather than
+a speedup.
+\end{enumerate}
+
+\todo[inline]{Close with the prior-work / extension distinction and an overlap statement consistent
+with the cover letter (open coauthor decision).}

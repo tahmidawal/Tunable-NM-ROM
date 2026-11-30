@@ -1,0 +1,61 @@
+% JCP manuscript draft. Started 2026-11-30 from the ICLR rebuttal source (iclr-source/).
+% Structure follows reports/2026-11-18-jcp-manuscript-outline.md on main.
+% Numbers: only via \num... macros from numbers.tex (python3 build_numbers.py). Never type a number.
+% Build: latexmk -pdf main.tex
+\documentclass[preprint,12pt]{elsarticle}
+
+\input{preamble}
+\usepackage{lmodern}  % scalable fonts (microtype expansion needs them)
+\input{numbers}
+\usetikzlibrary{positioning,calc,matrix}
+
+% ICLR revision markup is neutralised in the journal draft
+\newcommand{\rev}[1]{#1}
+\newenvironment{revblock}{\par}{\par}
+\newcommand{\evolved}{\emph{evolved}}
+\newcommand{\alltimes}{\emph{all-times}}
+\newcommand{\captodo}[1]{\textcolor{red}{[TODO: #1]}}  % safe inside captions/floats
+
+\journal{Journal of Computational Physics}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Tunable nonlinear-manifold reduced models: approximation, weak-residual dynamics, and computational cost}
+
+% TODO: authors, affiliations, corresponding author (open coauthor decision, incl. Hari's role)
+\author{Author list to be agreed}
+
+\begin{abstract}
+\todo[inline]{Write last (outline \S1): problem, inherited framework, new controlled analyses,
+principal measured outcomes, and their scope. No headline speedup.}
+\end{abstract}
+
+\begin{keyword}
+reduced-order modelling \sep nonlinear manifolds \sep least-squares Petrov--Galerkin \sep
+hyper-reduction \sep neural fields \sep quadrature
+\end{keyword}
+\end{frontmatter}
+
+\input{sections/01-introduction}
+\input{sections/02-method}
+\input{sections/03-analysis}
+\input{sections/04-navier-stokes}
+\input{sections/05-burgers}
+\input{sections/06-quadrature}
+\input{sections/07-cost}
+\input{sections/08-conclusions}
+
+\section*{Data and code availability}
+\todo[inline]{Archive DOI, code-only mirror, per-case JSONs, seeds, checksums, small end-to-end reproduction.}
+
+\section*{Declaration of generative AI in the research and writing process}
+\todo[inline]{Describe AI-assisted research coding (Methods) and manuscript assistance, per the JCP guide.}
+
+\bibliographystyle{elsarticle-num-names}
+\input{references}
+
+\appendix
+\input{sections/appendices}
+
+\end{document}

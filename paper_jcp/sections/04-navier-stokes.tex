@@ -1,0 +1,51 @@
+\section{Navier--Stokes: representation versus trajectory drift}\label{sec:ns}
+
+\subsection{Approximation versus evolution}
+We compare the head and its own full span on the same learned bank, from a common reconstructed
+initial state, with equal tests ($M=\numDevRows$), time grid, frame freedom and converged solves.
+On \numDevCases{} development cases the median maximum evolved error is \numDevHeadMedianPct\,\%
+for the head and \numDevSpanMedianPct\,\% for the span (median paired ratio \numDevSpanHeadRatio;
+head better in \numDevHeadWins/\numDevCases). After the initializer repair of
+\S\ref{sec:method:init} was frozen, \numFreshCases{} untouched cases reproduced the result: the
+median paired ratio is \numFreshSpanHeadRatio{} (\numFreshSpanHeadRatioAligned{} after declared
+centroid alignment), and the head is more accurate in all \numFreshHeadWins{} cases.
+The head's smaller trajectory error is compatible with its more restricted approximation space;
+the matched comparison supports a constrained-dynamics explanation on this family and horizon.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.49\linewidth]{F2b-head-span-trajectories.png}\hfill
+\includegraphics[width=.49\linewidth]{F2c-fresh-head-span-all-cases.pdf}
+\caption{Head versus span on the same bank. Left: matched development trajectories (common
+initial field, tests, time grid). Right: all \numFreshCases{} untouched cases with the frozen
+repaired initializer. \captodo{Assemble as one figure; add the historical fit/trajectory panel
+(\texttt{F2a}) with its distinct cohort labelled; do not present historical and new panels as
+paired.}}
+\label{fig:ns-head-span}
+\end{figure}
+
+Centroid displacement is lower for the head in \numFreshPhaseWins{} of \numFreshCases{} cases, so
+drift is a distinct finding rather than the whole explanation; the four counterexamples are kept
+(Fig.~\ref{fig:ns-phase}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.7\linewidth]{F2d-fresh-phase-displacement.pdf}
+\caption{Paired phase (centroid) displacement, head versus span, untouched cohort.
+Counterexample cases are shown, not removed.}
+\label{fig:ns-phase}
+\end{figure}
+
+\subsection{Why the residual can reward drift}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.49\linewidth]{F3a-residual-vs-error.png}\hfill
+\includegraphics[width=.49\linewidth]{F3b-richer-tests.png}
+\caption{A smaller tested residual need not imply a more accurate field; restricting accessible
+directions changes the resulting trajectory. Left: same-previous-state residual versus physical
+error. Right: richer-test control. Shading is a case range, not a confidence interval; probes within
+a trajectory are correlated.}
+\label{fig:ns-residual}
+\end{figure}
+\todo[inline]{Prose for the residual/visibility argument; solver failures and repairs to
+Appendix~\ref{app:head}; harder-flow POD-bank results cannot substitute for this learned-bank control.}

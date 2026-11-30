@@ -1,0 +1,33 @@
+\section{Burgers: tests and width control different errors}\label{sec:burgers}
+
+\subsection{More tests with the representation frozen}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.8\linewidth]{F4-test-enrichment.png}
+\caption{Test enrichment with the bank frozen: physical error, independent residual, and distance
+from the reference's mass projection. Adding equations can reduce an evolution error without
+repairing a deficient representation. Dense evaluation of the discrete-upwind target.}
+\label{fig:burgers-tests}
+\end{figure}
+\todo[inline]{Prose; pointwise regressions and earlier failed controls to Appendix~\ref{app:tunability}.}
+
+\subsection{More frozen-prefix capacity, rechecked dynamics}
+Widening the frozen prefix from $R'=\numWidthNarrowR$ to $R'=\numWidthWideR$ while enriching the
+tests from $M=\numWidthNarrowM$ to $M=\numWidthWideM$ lowers the worst initialization-inclusive
+error from \numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\% on development cases
+(\numWidthQualified{} qualify). The frozen setting was confirmed on fresh cases: worst error falls
+from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% (\numFreshWidthCases{}
+qualify). Width alone, at fixed tests, can worsen intermediate times
+(Fig.~\ref{fig:burgers-width}, right).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.32\linewidth]{F5a-projection-floors.png}\hfill
+\includegraphics[width=.32\linewidth]{F5b-width-dynamics.png}\hfill
+\includegraphics[width=.32\linewidth]{F5c-width-counterexample.png}
+\caption{Nested prefixes improve available approximation, but reliable trajectories require
+sufficiently informative tests. Left: projection floors. Centre: qualified width dynamics. Right:
+fixed-test transient counterexample. Dense linear-span evidence; neither a nonlinear-head result nor
+a sparse-deployment speed result.}
+\label{fig:burgers-width}
+\end{figure}

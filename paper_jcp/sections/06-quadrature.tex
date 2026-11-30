@@ -1,0 +1,28 @@
+\section{Quadrature and mesh transfer}\label{sec:quad}
+
+\subsection{Operator change versus node placement}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.49\linewidth]{F6a-derivative-time.pdf}\hfill
+\includegraphics[width=.49\linewidth]{F6b-derivative-maxima.pdf}
+\caption{Saved Burgers field and derivative-error histories. \captodo{Combine with the rule-size
+ladders; panel labels must name operator, quadrature and reference.}}
+\label{fig:quad-derivative}
+\end{figure}
+\todo[inline]{Derivative/node-placement attribution; preliminary references limit strong claims; do
+not connect silently to the dense discrete-upwind width result.}
+
+\subsection{Selecting and qualifying a rule}
+\todo[inline]{Table~2 from \texttt{four-rule-decisions.json} (primary space-and-time vs secondary
+space-only) and per-case ladders (\texttt{reports/2026-11-05-quadrature-per-case/data.json}). Add
+these sources to build\_numbers.py; no typed numbers.}
+
+\subsection{Reduced evolution, storage and field delivery}
+\begin{figure}[t]
+\centering
+\includegraphics[width=.6\linewidth]{F7-iclr-cost-vs-mesh.pdf}
+\caption{\captodo{PLACEHOLDER from the conference paper. Assemble Figure~7: error and recorded cost
+components versus output size, stored operator bytes separate from peak memory, the small-rank
+tensor counterexample and continuous-POD controls.}}
+\label{fig:quad-storage}
+\end{figure}

@@ -1,0 +1,49 @@
+% Figure 1: what is trained offline, what is frozen, and what is solved per query.
+% Colour roles: trained offline (blue), fixed/assembled offline (grey), solved online (orange), output (green).
+\begin{tikzpicture}[
+  font=\small, >=latex, node distance=6mm and 9mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, text width=#1},
+  box/.default=31mm,
+  trained/.style={box, fill=blue!12, draw=blue!60!black},
+  fixed/.style={box, fill=black!7, draw=black!55},
+  solved/.style={box, fill=orange!18, draw=orange!70!black},
+  outbox/.style={box, fill=green!12, draw=green!45!black},
+  lab/.style={font=\footnotesize\itshape, text=black!65},
+]
+% offline column
+\node[trained] (bank) {Coordinate network\\ bank $G_R(x)\in\mathbb{R}^{R}$};
+\node[fixed, below=of bank] (order) {Order once by\\ importance; keep\\ prefix $G_{R'}$, $R'\le R$};
+\node[trained, below=of order] (head) {Nonlinear head\\ $h_\theta:\mathbb{R}^{k}\to\mathbb{R}^{R}$};
+\node[fixed, below=of head] (assemble) {Tests ($M$) and\\ quadrature ($m$);\\ exact linear terms};
+\node[lab, above=1mm of bank] {offline (once)};
+
+% online column
+\node[solved, right=22mm of order] (span) {Span coefficients\\ $a\in\mathbb{R}^{R'}$};
+\node[solved, right=22mm of head] (latent) {Head coordinates\\ $z\in\mathbb{R}^{k}$};
+\node[box=40mm, draw=black!55, right=12mm of span, yshift=-7.5mm] (trial)
+  {Trial field\\ $u=b+G_{R'}a$\\ or $u=b+G_R h_\theta(z)$};
+\node[solved, box=46mm, below=of trial] (lm) {Least-squares weak residual\\[2pt]
+  $\displaystyle\min_q\ \tfrac12\bigl\|S\,\hat r_{M,m}^{\,n}\bigl(u(q)\bigr)\bigr\|_2^2$\\[2pt]
+  Gauss--Newton / Levenberg--Marquardt};
+\node[outbox, box=40mm, below=of lm] (output) {Field on any requested\\ mesh, $N$ points};
+\node[lab, above=1mm of span] {online (per query, per step)};
+
+\draw[->] (bank) -- (order);
+\draw[->] (order) -- node[above, lab] {span} (span);
+\draw[->] (head) -- node[above, lab] {head} (latent);
+\draw[->] (span) -- (trial);
+\draw[->] (latent) -- (trial);
+\draw[->] (trial) -- (lm);
+\draw[->] (assemble.east) -- ++(6mm,0) |- (lm.west);
+\draw[->, dashed] (lm.east) -- ++(4mm,0) |- node[pos=.25, right, lab] {update $q$} (trial.east);
+\draw[->] (lm) -- node[right, lab] {after last step} (output);
+
+% legend
+\matrix[anchor=north] at ([yshift=-4mm]current bounding box.south) [ column sep=2mm, row sep=0mm,
+        nodes={font=\footnotesize, anchor=west}, column sep=2mm] {
+  \node[trained, text width=3mm, minimum height=3mm]{}; & \node{trained offline, frozen online}; &
+  \node[fixed, text width=3mm, minimum height=3mm]{}; & \node{fixed offline}; &
+  \node[solved, text width=3mm, minimum height=3mm]{}; & \node{solved online}; &
+  \node[outbox, text width=3mm, minimum height=3mm]{}; & \node{output}; \\
+};
+\end{tikzpicture}

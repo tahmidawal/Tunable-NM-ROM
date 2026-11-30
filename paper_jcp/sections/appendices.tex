@@ -4,186 +4,240 @@
 
 \paragraph{Equations and family}
 We solve the incompressible Navier--Stokes equations without forcing on the periodic unit cube
-for a velocity of zero mean. A case is a vector of six parameters: a centre $c\in[0,1)^3$
-(uniform), a separation $s\in[0.12,0.24]$ (uniform), a relative strength
+for a velocity of zero mean. A case is a vector of six parameters: a centre $x_c\in[0,1)^3$
+(uniform), a separation $d\in[0.12,0.24]$ (uniform), a relative strength
 $\gamma\in[0.6,1.4]$ (uniform) and a viscosity $\nu\in[0.002,0.01]$ (log-uniform). The initial
 field is built from two periodic vector potentials centred at
-$c\mp\tfrac12 s\,(1,1,1)/\sqrt3$,
+$x_{c,1},x_{c,2}=x_c\mp\tfrac12 d\,(1,1,1)/\sqrt3$,
 \begin{align*}
-  \phi_i(x)&=\exp\Bigl(2\sum_{j=1}^{3}\bigl(\cos 2\pi(x_j-c_{i,j})-1\bigr)\Bigr),\\
+  \phi_i(x)&=\exp\Bigl(2\sum_{j=1}^{3}\bigl(\cos 2\pi(x_j-x_{c,i,j})-1\bigr)\Bigr),\\
   u_0&=0.2\,\Pi\bigl(\nabla\phi_1\times d_1+\gamma\,\nabla\phi_2\times d_2\bigr),
 \end{align*}
 with $d_1=(0,0,1)$, $d_2=(1,1,0)/\sqrt2$ and $\Pi$ the projection onto divergence-free fields.
-Training used 512 cases from one random seed, development the first 16 cases of a second seed,
-and the held-out set 32 cases from a third seed chosen after all settings were fixed. No
-held-out case coincides with a training or development case, compared exactly and after
-rounding to twelve decimals.
+Cases are drawn with NumPy's default generator. The bank was trained on 512 cases from seed
+202609201. The development cases are the first 16 of seed 202609202. The 32 held-out cases come
+from seed 2026112301, chosen after all numerical parameters were fixed. No held-out case
+coincides with a training or development case, compared exactly and after rounding to twelve
+decimals.
 
 \paragraph{Full-order model and reference}
 The full-order model is a Fourier pseudo-spectral Galerkin method on $64^3$ points in rotational
-form with 2/3 dealiasing, in double precision. Time integration is second-order: Crank--Nicolson
-for diffusion and Adams--Bashforth for advection. References use
-$\Delta t=2.5\times10^{-4}$ (development) or $1.25\times10^{-4}$ (held-out) and are accepted
-when the solution with half the step differs by less than
-$\min(10^{-5},\,0.01\,e)$ relative to $\norm{u_0}_2$, where $e$ is the smallest error being
-measured against that reference.
+form with 2/3 dealiasing, in double precision. Time integration is second-order, with
+Crank--Nicolson for diffusion and Adams--Bashforth for advection. References use
+$\Delta t=2.5\times10^{-4}$ (development) or $1.25\times10^{-4}$ (held-out). A reference is
+admitted when the solution with half the step differs from it by less than
+$\min(10^{-5},\,0.01\,e)$ relative to $\norm{u_0}_2$, where $e$ is the smallest error measured
+against it.
 
 \paragraph{Bank}
-The coordinate network takes fixed Fourier features of the position (all integer wavevectors of
-maximum norm at most 4, giving 728 features), has four hidden layers of width 512 with SiLU
-activations, and returns a vector potential with $3\times64$ components. The 64 bank functions
-are the curls of these potentials and are therefore divergence-free and periodic. The network
-was trained on snapshots of the 512 training cases at six times, each translated to its energy
-centroid and resampled to $48^3$ points, by minimising the relative projection error of the
-snapshots onto the span of the bank, with a penalty on energy above wavenumber 10 and a penalty
-on the departure of the bank from orthonormality. After training the bank is ordered as in
-\S\ref{sec:method:manifold}; on each mesh it is sampled, projected onto divergence-free fields
+The coordinate network takes Fourier features $\sin(2\pi\kappa\cdot x)$ and
+$\cos(2\pi\kappa\cdot x)$ for one representative $\kappa$ of each pair $\pm\kappa$ of non-zero
+integer wavevectors with $\norm{\kappa}_\infty\le4$, which gives 364 wavevectors and 728
+features that are not trained. It has four hidden layers of width 512 with SiLU activations and
+returns a vector potential with $3\times64$ components. The 64 bank functions are the curls of
+these potentials and are therefore divergence-free and periodic. Training used snapshots of the
+512 training cases at six times. Each snapshot was translated to its energy centroid and
+resampled to $48^3$ points. The loss is the relative projection error of the snapshots onto the
+span of the bank, plus the relative energy of the bank above wavenumber 10 with weight 1, plus
+the squared departure of the bank from orthonormality with weight $0.01$. It was minimised by
+Adam followed by L-BFGS. After training the bank is ordered as in
+\S\ref{sec:method:manifold}. On each mesh it is sampled, projected onto divergence-free fields
 and orthonormalised.
 
 \paragraph{Head}
 $h(z)=W_3\,\sigma\bigl(W_2\,\sigma(W_1z+b_1)+b_2\bigr)+b_3+W_s z$ with $z\in\Real^8$, hidden
 width 256 and $\sigma$ the SiLU function. It was trained as an auto-decoder, with one code per
-training snapshot, to reproduce the bank coefficients of the snapshots (Adam, $10^5$ steps).
+training snapshot, to reproduce the bank coefficients of the snapshots. The training recipe
+sets aside every eighth of the 512 cases for validation, uses 21 snapshots of each remaining
+case, and runs $10^5$ steps of Adam.
 
 \paragraph{Reduced step}
 With $a$ the bank coefficients, $\bar a=\tfrac12(a+a^n)$, $\delta$ the increment of the frame
-shift, $A=PG$, $T$ the advection tensor, $D_d=P\,\partial_dG$ and $\lambda_m$ the eigenvalue of
-$-\Delta$ for test $m$, the scaled residual of one implicit midpoint step is
+shift, $L=PG$, $\mathcal T_{mjk}=P_m\bigl[g_j\times(\nabla\times g_k)\bigr]$ the advection
+tensor, $D_d=P\,\partial_dG$ and $\lambda_m$ the eigenvalue of $-\Delta$ for test $m$, the
+scaled residual of one implicit midpoint step is
 \[
-  r_m=\frac{[A(a-a^n)]_m-\Delta t\,T_m[\bar a,\bar a]+\Delta t\,\nu\lambda_m[A\bar a]_m
+  r_m=\frac{[L(a-a^n)]_m-\Delta t\,\mathcal T_m[\bar a,\bar a]+\Delta t\,\nu\lambda_m[L\bar a]_m
             -\sum_{d=1}^{3}\delta_d\,[D_d\bar a]_m}{1+\tfrac12\Delta t\,\nu\lambda_m}.
 \]
-For the head, $a=h(z)$. The tests are real divergence-free Fourier modes: for each wavevector
-of a half-space, in order of increasing length, two polarisations times a cosine and a sine,
-so four scalar rows per wavevector; $M=292$, 584, 1168 and 2336 correspond to 73, 146, 292 and
-584 wavevectors. The frame shift starts at the energy centroid of the initial field. No
-additional phase condition is imposed. Each step is solved by Levenberg--Marquardt from a
-linear extrapolation of the two previous states, with at most 250 iterations.
+For the head, $a=h(z)$. The tests are real divergence-free Fourier modes, with wavevectors
+taken from a half-space in order of increasing length. Two polarisations, each with a cosine
+and a sine, give four scalar rows per wavevector, so that $M=292$, 584, 1168 and 2336
+correspond to 73, 146, 292 and 584 wavevectors. The frame shift starts at the energy centroid
+of the initial field, and no additional phase condition is imposed. Each step is solved by
+Levenberg--Marquardt from a linear extrapolation of the two previous states, with at most 250
+iterations.
+
+\paragraph{Centroid and alignment}
+For each coordinate direction, the squared velocity is summed over the other two directions to
+give a profile $\rho_j$ on the $N_1=64$ points of that direction. The centroid coordinate is
+the angle of $\sum_j\rho_j\,e^{2\pi\mathrm i j/N_1}$ divided by $2\pi$. The displacement between
+two centroids is wrapped to $[-\tfrac12,\tfrac12)$ per direction, and we report its Euclidean
+norm as a fraction of the domain length. For the aligned error, the prediction is shifted in
+Fourier space by the displacement of its centroid from that of the reference before the error
+is computed.
+
+\paragraph{POD comparator}
+The POD basis of \S\ref{sec:cost} is computed from 128 trajectories of the training
+distribution, with six snapshots per trajectory at $t=0,0.04,\dots,0.2$, each translated to its
+centroid. We keep 64 modes from the eigendecomposition of the snapshot Gram matrix. A separate
+head with $k=8$ is trained on the POD coefficients. The reduced operators, tests and solver
+are those of the learned bank.
 
 \subsection{Burgers}\label{app:setup:burgers}
 
 \paragraph{Equations and family}
 $u_t+u\,(u_x+u_y)=\nu\Delta u$ on $(0,1)^2$ with $u=0$ on the boundary and
-$u_0(x,y)=a\exp\bigl(-((x-c_x)^2+(y-c_y)^2)/(2w^2)\bigr)$. A case is
-$(c_x,c_y,w,a,\nu)$ with $c_x,c_y\in[0.15,0.85]$, $w\in[0.05,0.20]$, $a\in[0.5,2]$ (uniform) and
-$\nu\in[0.01,0.1]$ (log-uniform). The bank was trained on 576 trajectories. The six development
-cases come from two further seeds and the eight held-out cases from a seed fixed before their
-solutions were computed; no held-out case coincides with a training or development case.
+$u_0(x,y)=a\exp\bigl(-((x-c_x)^2+(y-c_y)^2)/(2w^2)\bigr)$ at interior nodes; boundary nodes are
+set to zero. A case is $(c_x,c_y,w,a,\nu)$ with $c_x,c_y\in[0.15,0.85]$, $w\in[0.05,0.20]$,
+$a\in[0.5,2]$ (uniform) and $\nu\in[0.01,0.1]$ (log-uniform). The bank was trained on 576
+trajectories from seed 0. The six development cases are four cases of seed 7090702 and two of
+seed 911702. The eight held-out cases come from seed 2026111902, fixed before their solutions
+were computed. No held-out case coincides with a training or development case.
 
 \paragraph{Full-order model}
-A uniform grid with $256$ cells per side ($255^2$ interior unknowns), first-order upwind
-differences for advection with the direction chosen by the sign of $u$ at the node, the
-five-point Laplacian, and backward Euler with $\Delta t=0.005$ to $T=0.25$ (51 saved states).
-Each step is solved by Newton's method to a relative residual of $10^{-14}$. The reference
-for errors is this model.
+The model uses a uniform grid with $256$ cells per side ($255^2$ interior unknowns). Advection
+uses first-order upwind differences, with the direction determined by the sign of $u$ at the
+node, and diffusion uses the five-point Laplacian. Backward Euler advances the solution with
+$\Delta t=0.005$ to $T=0.25$, which gives 51 saved states. Each step is solved by Newton's
+method. The reference for errors is this model, solved with a Newton tolerance of $10^{-14}$.
 
 \paragraph{Bank and tests}
-The coordinate network has 256 random Fourier features, hidden layers of width 1024 and 512
-outputs, multiplied by $16x(1-x)y(1-y)$. The ordered bank has orthonormal columns on the grid.
-The tests are the sine modes $2\sin(k_x\pi x)\sin(k_y\pi y)$ in order of increasing eigenvalue
-$\lambda_k$ of the discrete Laplacian. With $A=PG$, the scaled residual of one step is
+The coordinate network has 256 random Fourier features, hidden layers of width 1024 with SiLU
+activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as described in the
+earlier paper. The ordered bank has orthonormal columns on the grid. The tests are the sine
+modes $\psi_k=2\sin(k_x\pi x)\sin(k_y\pi y)$ in order of increasing eigenvalue $\lambda_k$ of
+the discrete Laplacian, with $P_k=\psi_k\T\mathsf M$. With $L=P\widehat G_{R'}$, the scaled
+residual of one step is
 \[
-  r_k(c)=\frac{[A(c-c^n)]_k+\Delta t\bigl(P_k\,\mathrm{adv}(\widehat G_{R'}c)
-         +\nu\lambda_k[Ac]_k\bigr)}{1+\Delta t\,\nu\lambda_k},
+  r_k(c)=\frac{[L(c-c^n)]_k+\Delta t\bigl(P_k\,\mathrm{adv}(\widehat G_{R'}c)
+         +\nu\lambda_k[Lc]_k\bigr)}{1+\Delta t\,\nu\lambda_k},
 \]
 where $\mathrm{adv}$ is the upwind advection term of the full-order model evaluated at all
 nodes. The initial coefficients are the $L^2$ projection of $u_0$ onto the prefix.
 
+\paragraph{Off-mesh models of \S\ref{sec:quad}}
+The quadrature studies use the two- and three-dimensional Burgers span models of the earlier
+paper, with the same scalar equation, homogeneous Dirichlet conditions and Gaussian initial
+data on the unit square or cube. Their training and the construction of their references are
+described there and are not repeated here.
+
 \section{Numerical checks}\label{app:checks}
 
-Table~\ref{tab:checks} lists the conditions under which a run was accepted. All were fixed
-before the corresponding runs. Runs in double precision on GPUs; the device was verified at the
-start of each job.
+Table~\ref{tab:checks} lists the conditions applied to the runs of \S\ref{sec:ns} and
+\S\ref{sec:burgers}, which were fixed before the corresponding runs. All runs used double
+precision on GPUs, and the device was verified at the start of each job.
 
 \begin{table}[h]
 \centering\small
-\caption{Acceptance conditions. Differences of fields are relative to $\norm{u_0}_2$; $e$ is the
+\caption{Numerical conditions. Differences of fields are relative to $\norm{u_0}_2$; $e$ is the
 error being measured.}
 \label{tab:checks}
 \begin{adjustbox}{max width=\linewidth}
-\begin{tabular}{@{}p{.27\linewidth}p{.33\linewidth}p{.33\linewidth}@{}}
+\begin{tabular}{@{}p{.24\linewidth}p{.36\linewidth}p{.36\linewidth}@{}}
 \toprule
 Check & Navier--Stokes (\S\ref{sec:ns}) & Burgers (\S\ref{sec:burgers}) \\
 \midrule
 Reference & half time step changes the solution by $\le\min(10^{-5},0.01e)$ &
  two Newton tolerances agree to $10^{-8}$ \\
 Each reduced step & stationary, \eqref{eq:stationarity} at $10^{-7}$ and at $10^{-9}$ &
- stationary at $10^{-7}$ and at $10^{-8}$ \\
+ stationary, $\norm{J\T r}_2/(\norm{J}_F\norm{r}_2)$ at $10^{-7}$ and at $10^{-8}$ \\
 Solver tolerance & trajectories at the two tolerances differ by $\le\min(10^{-6},0.01e)$ &
- same \\
-Jacobian & agrees with central differences to $10^{-6}$ at every step & to $10^{-5}$ \\
-Operators & tensor, tests and derivative operators agree with dense evaluation to $10^{-9}$ &
- residual agrees with an explicit sum to $10^{-10}$ \\
+ the same, with the bound $10^{-6}$ when $e<10^{-4}$ \\
+Jacobian & products with random directions agree with central differences to $10^{-6}$ at
+ every step & to $10^{-5}$ \\
+Operators & tensor, tests and derivative operators agree with dense evaluation to $10^{-9}$ on
+ sampled rows & residual agrees with an explicit sum to $10^{-10}$ \\
 Common initial field & head and span fields equal to $10^{-12}$ & not applicable \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
-\paragraph{Runs that were not accepted}
-We list them because they shaped the protocol. For Navier--Stokes, a first two-case run
-failed the reference and stationarity conditions and led to the tolerances above. A first
-sixteen-case run was rejected because the initial fit of one case missed its tolerance; a rule
-for choosing between starting codes of numerically equal objective was added before the run
-reported in Table~\ref{tab:ns-dev}. A separate set of sixteen new cases was run before the
-initial fit was repaired. There, two initial fits missed the stationarity tolerance, so we do
-not report that set as a held-out result; its observed median error ratio was
-\numUnqualRatio{} and all \numUnqualProbes{} of its probes showed the pattern of
-Fig.~\ref{fig:ns-mechanism}(a). For Burgers, one reference solution exceeded the Newton
-iteration limit at the tighter tolerance until the Laplacian was evaluated as a sum of
-neighbour differences, which changes no result above round-off.
+\paragraph{Runs that failed a check}
+The following runs led to changes in the checks or in the initial fit. For Navier--Stokes, a
+first run on two cases failed the reference and stationarity conditions and led to the
+tolerances above. A first run on sixteen cases failed because the initial fit of one case
+missed its tolerance; the rule for choosing between endpoints of numerically equal objective
+(\S\ref{sec:method:init}) was added before the run reported in Table~\ref{tab:ns-dev}. A
+separate set of sixteen new cases was run before the initial fit was modified. Two of its
+initial fits missed the stationarity tolerance, so we do not report that set as a held-out
+result; its observed median error ratio was \numUnqualRatio. For Burgers, one reference
+solution exceeded the Newton iteration limit at the tighter tolerance until the Laplacian was
+evaluated as a sum of neighbour differences, which changes no result above round-off.
 
 \section{The initial fit in stable arithmetic}\label{app:init}
 
-For the head of Appendix~\ref{app:setup:ns}, write a pre-activation as $p$ at the anchor and
-$p+q$ at the trial code. The change of the logistic function $s(p)=1/(1+e^{-p})$ and of
-$\sigma(p)=p\,s(p)$ are computed as
+For the head of \ref{app:setup:ns}, write a pre-activation as $p$ at the anchor and $p+q$ at
+the trial code. With $\ell(p)=1/(1+e^{-p})$ the logistic function and $\sigma(p)=p\,\ell(p)$,
+the changes of both are computed as
 \[
-  \Delta s=\frac{s(1-s)\,\operatorname{expm1}(q)}{1+s\,\operatorname{expm1}(q)},\qquad
-  \Delta\sigma=q\,s(p+q)+p\,\Delta s ,
+  \Delta\ell=\frac{\ell(1-\ell)\,\operatorname{expm1}(q)}{1+\ell\,\operatorname{expm1}(q)},\qquad
+  \Delta\sigma=q\,\ell(p+q)+p\,\Delta\ell ,\qquad \ell=\ell(p),
 \]
 for $|q|\le\tfrac12$, and by direct subtraction otherwise. Propagating increments through both
-layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. The anchor
-$z_*$ is the best endpoint of the original solver from the four starting codes and is not
-moved during the fit. The fit is accepted when the stationarity test \eqref{eq:stationarity}
-holds for the residual evaluated in both ways, the fitted field differs from that of the
-original procedure by at most $10^{-6}\norm{u_0}_2$, and the fields at two tolerances agree to
-the same bound.
+layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. From each of the
+four starting codes we run the two variants of the original solver, which gives eight
+endpoints. The anchor $z_*$ is the endpoint of lowest objective among them and is not moved
+during the fit. Each start is then refined on the anchored residual, and the final code is
+selected by the rule of \S\ref{sec:method:init}. The fit must satisfy the stationarity
+criterion \eqref{eq:stationarity} for the residual evaluated in both ways. Its field must
+differ from that of the original procedure by at most $10^{-6}\norm{u_0}_2$, and the fields at
+two tolerances must agree within the same bound.
 
-The first repair kept the original evaluation and replaced the normal equations of the
+The first modification kept the original evaluation and replaced the normal equations of the
 iteration by a QR factorisation followed by truncated-SVD Gauss--Newton steps. On development
 cases it met all conditions in \numInitFirstRepairQualified{} of \numInitChecks{} combinations.
-The anchored evaluation met them in \numInitDevQualified{} of \numInitChecks{} on development
-cases and in \numInitFreshQualified{} of \numInitChecks{} on the \numFreshCases{} held-out cases
-(32 cases, the learned and the POD head, two ways of supplying the input, three tolerances down
-to $10^{-11}$). The accepted procedure differs from the original in two respects, the anchored
-evaluation and the use of both original solver variants to produce starting points, and we did
-not test them separately. In ordinary double precision the objective values of competing
-endpoints still differ by amounts below round-off in many fits; we resolved the ordering in
-those cases by evaluating the original network in extended precision, which confirmed the
-selected endpoint in every case.
+The anchored evaluation met them in \numInitDevQualified{} of \numInitChecks{} combinations on
+development cases and in \numInitFreshQualified{} of \numInitChecks{} on the held-out cases.
+The combinations are the \numFreshCases{} cases, the learned and the POD head, two forms of the
+input (the initial field as generated, and after one further spectral projection), and three
+tolerances down to $10^{-11}$. The final procedure differs from the original in two respects,
+the anchored evaluation and the use of both solver variants to produce starting points. Their
+separate effects were not tested.
+
+In many fits the objective values of competing endpoints differ by less than round-off in
+double precision. We therefore re-evaluated the original network in extended precision at all
+eight endpoints and at the returned code. In every fit the returned objective was within the
+round-off allowance of the smallest endpoint objective. This check does not establish a global
+minimum.
 
 \section{Additional results}\label{app:more}
 
+\paragraph{Test enrichment for Navier--Stokes}
+Table~\ref{tab:ns-richer} gives the errors behind the paragraph on test enrichment in
+\S\ref{sec:ns:why}.
+
+\input{tables/ns-richer}
+
 \paragraph{Times at which enrichment or widening increases the Burgers error}
 Among 18 pairs of runs that differ by one step of test enrichment at $R'=128$,
-\numRegTestsCount{} have a larger error for the richer tests at some saved time; the largest
-increase is \numRegTestsMaxPP{} percentage points. In the width study, \numRegAllCount{} of 60
-compared pairs show an increase at some time (\numRegFixedCount{} of 18 for width at equal
-tests, \numRegWithinCount{} of 12 for tests at equal width, \numRegJointCount{} of 30 for both
-together), with a largest increase of \numRegAllMaxPP{} percentage points. In no pair does the
-maximum over time increase by more than 2\,\%.
+\numRegTestsCount{} have a larger error for the richer tests at some saved time, and the
+largest increase is \numRegTestsMaxPP{} percentage points. In the width study,
+\numRegAllCount{} of 60 compared pairs show an increase at some time, with a largest increase
+of \numRegAllMaxPP{} percentage points. The counts are \numRegFixedCount{} of 18 for a change
+of width at equal tests, \numRegWithinCount{} of 12 for a change of tests at equal width, and
+\numRegJointCount{} of 30 for a change of both. In no pair does the maximum over time increase
+by more than 2\,\%.
 
 \paragraph{Sparse on-mesh rules}
 Table~\ref{tab:sparse} gives the measurements behind \S\ref{sec:quad:sparse}.
 
 \input{tables/sparse}
 
+\paragraph{Candidates of the cost study}
+The classical candidates combine the meshes $24^3$, $28^3$, $32^3$, $40^3$, $42^3$, $44^3$,
+$46^3$, $48^3$ and $64^3$ with the Crank--Nicolson/Adams--Bashforth scheme at 20, 25, 40, 50,
+60 or 80 steps or the fourth-order Runge--Kutta scheme at 5, 10, 15 or 20 steps. The POD
+candidates are the POD model with a head at $M\in\{292,584,1168\}$ and
+$\Delta t\in\{0.02,0.01,0.005\}$, and the linear span of the first 8, 16, 32 or 64 modes at
+$M=584$ and $\Delta t=0.01$.
+
 \paragraph{Complete cost on new cases}
-Sixteen new Navier--Stokes cases were run with the comparators of Table~\ref{tab:cost} frozen
-and the original initial fit. No comparison was accepted. The observed median and worst errors
-were \numFcHeadMed\,\% and \numFcHeadWorst\,\% for the cheapest head setting,
-\numFcPodMed\,\% and \numFcPodWorst\,\% for its POD comparator, and \numFcFomMed\,\% and
-\numFcFomWorst\,\% for the $40^3$ classical solver, all with a worst error above the
+Sixteen new Navier--Stokes cases were run with the comparators of Table~\ref{tab:cost} and the
+original initial fit. No comparison met the numerical checks. The observed median and largest
+errors were \numFcHeadMed\,\% and \numFcHeadWorst\,\% for the fastest head configuration, and
+\numFcPodMed\,\% and \numFcPodWorst\,\% for its POD comparator. The $40^3$ classical solver had
+\numFcFomMed\,\% and \numFcFomWorst\,\%. Every method exceeded the largest error of
 \numCostHeadWorstPct\,\% recorded on the development cases. The head runs did not complete on
 all cases, so no time is reported for them.

@@ -1,14 +1,13 @@
 \section{Analysis}\label{sec:analysis}
 
-This section states what the construction guarantees and what it does not. The statements are
-elementary, but they fix the vocabulary of the experiments: \emph{projection error} is a
-property of a trial set, \emph{trajectory error} is a property of the projected dynamics, and the
-two can rank models in opposite orders. Throughout, $\|v\|_{\mathsf M}^2=v\T\mathsf M v$ is the
-discrete $L^2$ norm with the diagonal matrix $\mathsf M$ of cell volumes, and for a set
-$\mathcal V\subset\Real^N$ we write
+We distinguish the \emph{projection error} of a trial set, which is the error of the best
+approximation it contains, from the \emph{trajectory error} of the solution that the projected
+dynamics produce. A model can have the smaller projection error and the larger trajectory
+error. Throughout, $\|v\|_{\mathsf M}^2=v\T\mathsf M v$ is the discrete $L^2$ norm with the
+diagonal matrix $\mathsf M$ of cell volumes, and for a set $\mathcal V\subset\Real^N$ we write
 $\operatorname{dist}(u,\mathcal V)=\inf_{v\in\mathcal V}\|u-v\|_{\mathsf M}$.
 
-\subsection{Approximation: the span is never worse}\label{sec:analysis:structure}
+\subsection{Projection error of nested trial sets}\label{sec:analysis:structure}
 
 \begin{proposition}[Head inside span]\label{prop:inclusion}
 Let $\mathcal M_k=\{G\,h(z):z\in\Real^k\}$ be the head manifold and
@@ -30,71 +29,83 @@ bank functions. For $R'\le R''\le R$, $\mathcal V_{R'}\subseteq\mathcal V_{R''}$
 $\operatorname{dist}(u,\mathcal V_{R''})\le\operatorname{dist}(u,\mathcal V_{R'})$ for every $u$.
 \end{proposition}
 
-Both statements concern the best approximation of a known field. The head therefore cannot
-represent a solution better than the full span, and a wider prefix cannot represent it worse.
-Neither statement says anything about the field a reduced solver returns, because that field is
-the minimiser of a tested residual and not the best approximation. Sections~\ref{sec:ns}
-and~\ref{sec:burgers} contain measured examples in which the model with the larger projection
-error has the smaller trajectory error (head against span), and in which a wider prefix has a
-larger error at some times.
+Both statements concern the best approximation of a known field. The head cannot represent a
+solution better than the full span, and a wider prefix cannot represent it worse. These results
+do not determine the error of a reduced solution, which is obtained by minimising a tested
+residual. Sections~\ref{sec:ns} and~\ref{sec:burgers} contain measured examples in which the
+model with the larger projection error has the smaller trajectory error (head and span), and in
+which a wider prefix has a larger error at some times.
 
-\subsection{Dynamics: what the tests can see}\label{sec:analysis:visibility}
+\subsection{Sensitivity of the tests and a one-step error identity}\label{sec:analysis:visibility}
 
 Consider one time step from a given previous state. Let $u^\star$ be the full-order solution of
 the step, $R(u^\star)=0$, and let the reduced step minimise the tested residual over a trial
-set, $\tilde u=\argmin_{v}\tfrac12\|W R(v)\|_2^2$ with $W=SP\in\Real^{M\times N}$ the scaled
-tests. We analyse the linearised problem, in which $R(v)=A\,(v-u^\star)$ with
-$A=\partial R/\partial u$ evaluated at $u^\star$. For Poisson and heat this is exact; for
-Burgers and Navier--Stokes it holds up to a remainder that is quadratic in $\|v-u^\star\|$.
+set, $\tilde u=\argmin_{v}\tfrac12\|W R(v)\|_2^2$ with $W=SP\in\Real^{M\times N}$. We analyse
+the linearised problem, in which $R(v)=\mathcal J\,(v-u^\star)$ with
+$\mathcal J=\partial R/\partial u$ evaluated at $u^\star$. For linear problems this is exact.
+For Navier--Stokes it holds up to a remainder that is quadratic in $\|v-u^\star\|$. For Burgers
+with an upwind stencil the same is true as long as no nodal value changes sign between $v$ and
+$u^\star$, since the stencil switches with the sign.
 
 Let $\mathcal V$ be a linear trial space of dimension $n$ with an $\mathsf M$-orthonormal basis
 $\Phi\in\Real^{N\times n}$, let $p=\Phi\Phi\T\mathsf M u^\star$ be the $\mathsf M$-orthogonal
 projection of $u^\star$ onto $\mathcal V$, and let $d=u^\star-p$ be the projection error. Define
 the tested Jacobian on the trial space and its smallest singular value,
 \begin{equation}
-  B = W A\,\Phi\in\Real^{M\times n},
+  B = W \mathcal J\,\Phi\in\Real^{M\times n},
   \qquad
   \sigma_{\min}(B)=\min_{\|a\|_2=1}\|Ba\|_2 .
   \label{eq:visibility}
 \end{equation}
 Because $\Phi$ is $\mathsf M$-orthonormal, $\sigma_{\min}(B)$ is the smallest tested residual
 that a trial-space perturbation of unit physical norm can produce. We call it the
-\emph{visibility} of the trial space under the tests; it does not depend on how the coordinates
+\emph{visibility} of the trial space under the tests. It does not depend on how the coordinates
 of $\mathcal V$ are scaled.
 
 \begin{proposition}[One-step error]\label{prop:onestep}
 Assume $M\ge n$ and $\sigma_{\min}(B)>0$. The minimiser of the linearised tested residual over
 $\mathcal V$ satisfies
 \begin{align}
-  \tilde u-p &= \Phi\,B^{+}\,W A\,d, \label{eq:drift}\\
+  \tilde u-p &= \Phi\,B^{+}\,W \mathcal J\,d, \label{eq:drift}\\
   \|\tilde u-u^\star\|_{\mathsf M}^2
-   &= \|d\|_{\mathsf M}^2+\|B^{+}WA\,d\|_2^2
+   &= \|d\|_{\mathsf M}^2+\|B^{+}W\mathcal J\,d\|_2^2
    \;\le\; \|d\|_{\mathsf M}^2
      \Bigl(1+\frac{\gamma^2}{\sigma_{\min}(B)^2}\Bigr), \label{eq:bound}
 \end{align}
 where $B^{+}$ is the pseudo-inverse and
-$\gamma=\sup\{\|WAe\|_2:\ e\perp_{\mathsf M}\mathcal V,\ \|e\|_{\mathsf M}=1\}$. Moreover
-$\|WR(\tilde u)\|_2\le\|WR(p)\|_2$.
+$\gamma=\sup\{\|W\mathcal Je\|_2:\ e\perp_{\mathsf M}\mathcal V,\ \|e\|_{\mathsf M}=1\}$
+(with $\gamma=0$ if $\mathcal V=\Real^N$). Moreover $\|WR(\tilde u)\|_2\le\|WR(p)\|_2$.
 \end{proposition}
 \begin{proof}
-Write $v=\Phi a$ and $p=\Phi a_p$. Then $WR(v)=B(a-a_p)-WAd$, whose least-squares solution is
-$a-a_p=B^{+}WAd$, which is \eqref{eq:drift}. Since $\tilde u-p\in\mathcal V$ and
-$d\perp_{\mathsf M}\mathcal V$, the two parts of the error are orthogonal, and
-$\|\Phi b\|_{\mathsf M}=\|b\|_2$ gives the equality in \eqref{eq:bound}. The inequality uses
-$\|B^{+}\|_2=1/\sigma_{\min}(B)$ and the definition of $\gamma$. The last claim holds because $p$
-is admissible in the minimisation.
+Write $v=\Phi a$ and $p=\Phi a_p$. Then $WR(v)=B(a-a_p)-W\mathcal Jd$, whose least-squares
+solution is $a-a_p=B^{+}W\mathcal Jd$, which is \eqref{eq:drift}. Since
+$\tilde u-p\in\mathcal V$ and $d\perp_{\mathsf M}\mathcal V$, the two parts of the error are
+orthogonal, and $\|\Phi b\|_{\mathsf M}=\|b\|_2$ gives the equality in \eqref{eq:bound}. The
+inequality uses $\|B^{+}\|_2=1/\sigma_{\min}(B)$ and the definition of $\gamma$. The last claim
+holds because $p$ is admissible in the minimisation.
 \end{proof}
 
-The proposition separates the two errors named above. The first term, $\|d\|_{\mathsf M}$, is
-the projection error of \S\ref{sec:analysis:structure}. The second, $\|\tilde u-p\|_{\mathsf M}$,
-is the distance the solver moves \emph{inside} the trial space away from the best approximation
-in order to cancel the tested image of the part of the solution it cannot represent. We call it
-the \emph{in-space drift}. It is large when the trial space contains directions of small
-visibility. The final claim says that this drift lowers the tested residual: a smaller residual
-and a larger physical error occur together. Section~\ref{sec:ns} measures exactly this at
-common previous states, and \S\ref{sec:burgers} reports the in-space drift directly.
+The first term, $\|d\|_{\mathsf M}$, is the projection error of
+\S\ref{sec:analysis:structure}. The second, $\|\tilde u-p\|_{\mathsf M}$, measures the
+displacement of the reduced solution within the trial space away from the best approximation.
+We call it the \emph{in-space drift}. It arises because the solver cancels the tested image of
+the component of the solution that the trial space cannot represent. The bound is one-sided.
+Small visibility permits a large drift when $W\mathcal Jd$ excites the corresponding singular
+directions, but it does not force one. By the last claim of the proposition, any drift lowers
+the tested residual relative to $p$ while raising the physical error relative to $p$.
 
-Two consequences bear on the choices a user can make.
+The decomposition into projection error and drift does not depend on the linearisation. For any
+field $\tilde u$ in a linear trial space and any reference $u_{\mathrm{ref}}$ with projection
+$p$,
+\begin{equation}
+  \|\tilde u-u_{\mathrm{ref}}\|_{\mathsf M}^2
+  =\|p-u_{\mathrm{ref}}\|_{\mathsf M}^2+\|\tilde u-p\|_{\mathsf M}^2 ,
+  \label{eq:pythagoras}
+\end{equation}
+which we use in \S\ref{sec:burgers} to report the drift along trajectories. The comparisons of
+\S\ref{sec:ns:why} examine the qualitative implication, a lower residual together with a higher
+error, in a related setting: they compare a span step with a head step and not with the
+projection $p$.
 
 \begin{corollary}[More tests]\label{cor:tests}
 Appending rows to $W$ does not decrease $\sigma_{\min}(B)$.
@@ -106,44 +117,48 @@ $B'^{\mathsf T}B'=B\T B+C\T C\succeq B\T B$.
 
 \begin{corollary}[Fewer directions]\label{cor:subspace}
 If $\mathcal V'\subseteq\mathcal V$ has $\mathsf M$-orthonormal basis $\Phi'=\Phi Q$ with
-$Q\T Q=I$, then $\sigma_{\min}(WA\Phi')\ge\sigma_{\min}(WA\Phi)$.
+$Q\T Q=I$, then $\sigma_{\min}(W\mathcal J\Phi')\ge\sigma_{\min}(W\mathcal J\Phi)$.
 \end{corollary}
 \begin{proof}
 $\min_{\|b\|=1}\|BQb\|\ge\min_{\|a\|=1}\|Ba\|$ because $\|Qb\|=\|b\|$.
 \end{proof}
 
-Corollary~\ref{cor:tests} explains why enriching the tests can reduce drift, and also why it
-cannot reduce the projection term. It does not promise a smaller error, since $\gamma$ changes
-with the tests as well. Corollary~\ref{cor:subspace} is the linear model of the head. At a head
-state the reachable perturbations span the tangent space of the manifold (together with the frame
-directions, where a frame is used), which is a subspace of the tangent space of the full span.
-Restricting to it cannot reduce visibility, and it removes the least visible directions if these
-lie outside it. The price is a larger projection term, by
-Proposition~\ref{prop:inclusion}. Which effect dominates is an empirical matter that depends on
-the trained head, and \S\ref{sec:ns} measures both.
+Corollary~\ref{cor:tests} shows that enriching the tests can reduce drift and cannot reduce the
+projection term. It does not promise a smaller error, since $\gamma$ changes with the tests as
+well. Corollary~\ref{cor:subspace} is the linear model of the head. At a state shared by the
+two models, the first-order perturbations the head can make span the range of its derivative,
+together with the frame directions where a frame is used. This range is contained in the
+corresponding range for the span. We call these ranges the tangent spaces. Under the same
+linearised residual, restricting to the smaller one cannot reduce visibility, and it removes
+the least visible directions if these lie outside it. The statement concerns first-order
+perturbations at one state and does not say which fields the head can reach by a finite change
+of $z$. The restriction comes at the price of a projection error that is at least as large
+(Proposition~\ref{prop:inclusion}). Which effect dominates depends on the trained head;
+\S\ref{sec:ns} reports the resulting trajectory errors and the sampled visibilities.
 
 \paragraph{Limits of the analysis}
-The bound is local and holds for one step. It assumes that the solver reaches the minimiser, it
-ignores the nonlinear remainder, and it gives no control of error accumulated over a
-trajectory. The singular values that we report are sampled at states the solver visited; they
-are diagnostics and not a uniform stability constant. A result of the Lee--Carlberg
-type~\citep{LeeCarlberg2020} for trajectories would need a lower bound on the visibility along
-the whole reduced trajectory, which we do not have.
+The identity is local and holds for one step. It assumes a minimiser of the linearised problem,
+excludes the nonlinear remainder, and does not bound the error accumulated over a trajectory.
+The singular values that we report are evaluated at states visited by the solver and are local
+diagnostics. A trajectory result of the Lee--Carlberg type~\citep{LeeCarlberg2020} would need a
+lower bound on the visibility along the whole reduced trajectory together with control of the
+propagated error and of the nonlinear remainder, and we have none of these.
 
-\subsection{What is checked numerically}\label{sec:analysis:checks}
+\subsection{Numerical checks}\label{sec:analysis:checks}
 
-A comparison of two reduced models is meaningful only if each returned field is the solution of
-its own reduced problem and the reference is itself resolved. Every comparison in
-\S\S\ref{sec:ns}--\ref{sec:cost} was therefore accepted only after the following checks, with
-thresholds fixed before the runs (Appendix~\ref{app:checks}):
-the reference changes by less than a set tolerance when its time step is halved;
-each reduced step ends at a stationary point of its objective, measured by a normalised
-gradient, and the trajectory is unchanged within tolerance when the solver tolerance is
-tightened;
-Jacobian--vector products agree with finite differences;
-and, where two arms are meant to share an initial field or an operator, the two are equal to
-round-off.
-Runs that failed a check are listed with the reason in Appendix~\ref{app:checks} and are not
-used for comparisons. These checks establish that the numbers are what they claim to be. They
-do not establish accuracy with respect to the continuous PDE: all references here are discrete
-solutions on the stated grid.
+A comparison of two reduced models is meaningful only if each returned field solves its own
+reduced problem and the reference is itself resolved. The comparisons of \S\ref{sec:ns} and
+\S\ref{sec:burgers} were therefore subject to checks with thresholds fixed before the runs
+(\ref{app:checks}). The reference must change by less than a set tolerance when it is refined:
+its time step is halved for Navier--Stokes, and its algebraic tolerances are tightened for
+Burgers, where the time step is part of the target. Each reduced step must end at a stationary
+point, and the trajectory must be unchanged within tolerance when the solver tolerance is
+tightened. Jacobian--vector products must agree with finite differences. Where two models are
+meant to share an initial field or an operator, the two must be equal to round-off. Runs that
+failed a check are listed with the reason in \ref{app:checks} and are not used for
+comparisons. The earlier studies of \S\ref{sec:quad} and the timings of \S\ref{sec:cost} have
+their own checks, described there.
+
+These checks concern numerical convergence and the consistency of the implementation. The
+references of \S\ref{sec:ns} and \S\ref{sec:burgers} are discrete solutions on the stated
+grids, so those sections do not measure accuracy with respect to the continuous equations.

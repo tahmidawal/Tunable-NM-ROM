@@ -1,33 +1,36 @@
 \section{Method}\label{sec:method}
 
-This section restates the model of \citet{AwalTunable2026} in the notation used there and then
-defines the three concrete variants on which the experiments are run. Nothing in
-\S\ref{sec:method:manifold}--\S\ref{sec:method:hyper} is new. Figure~\ref{fig:method} separates
-what is trained, what is fixed offline, and what is solved for each query.
+Sections~\ref{sec:method:manifold}--\ref{sec:method:hyper} summarise the model of
+\citet{AwalTunable2026} in its original notation. Section~\ref{sec:method:variants} defines the
+three variants used in the experiments, and \S\ref{sec:method:init} describes the initial fit
+of the head, which was modified for this paper. Figure~\ref{fig:method} distinguishes training,
+offline preparation and the solution of a query.
 
 \begin{figure}[t]
 \centering
 \begin{adjustbox}{max width=\linewidth}
 \input{figs/F1-method}
 \end{adjustbox}
-\caption{Offline and online work. The bank and the head are trained once and then frozen. The
-bank is ordered once, so the width $R'$ of the span is chosen per query without retraining. Tests
-and the integration rule for the nonlinear term are fixed offline. Online, only the head
-coordinates $z$ or the span coefficients $c$ are solved for.}
+\caption{Offline and online work. The bank and the head are trained once, and their parameters
+do not change afterwards. The bank is ordered once, so the width $R'$ of the span is chosen per
+query without retraining. Tests and the integration rule for the nonlinear term are fixed
+offline. Online, the head coordinates $z$ or the span coefficients $c$ are solved for, together
+with the increment $\delta$ of the frame shift where a moving frame is used.}
 \label{fig:method}
 \end{figure}
 
 \subsection{Trial sets: bank, head and span}\label{sec:method:manifold}
 
-Let $u\in\Real^{N}$ be the full-order discrete state on a grid with $N$ nodes. The decoder
-writes the state as a fixed set of spatial functions times coefficients,
+Let $u\in\Real^{N}$ be the full-order discrete state, with $N$ the number of scalar unknowns
+(three per grid point for a velocity field). The decoder writes the state as a fixed set of
+spatial functions times coefficients,
 \begin{equation}
-  \tilde u = G\,h(z),\qquad G_{x,:}=\mu(x)\,g_\phi(x)\T,
+  \tilde u = G\,h(z),\qquad G_{x,:}=\mu(x)\,g_\phi(x)\T .
   \label{eq:bank}
 \end{equation}
-where $g_\phi:\Omega\to\Real^{R}$ is a coordinate network, $\mu$ is a fixed factor that vanishes
-on Dirichlet boundaries (and is absent on periodic domains), and the columns of the \emph{bank}
-$G\in\Real^{N\times R}$ are the $R$ output channels of the network sampled at the grid nodes. The
+Here $g_\phi:\Omega\to\Real^{R}$ is a coordinate network. The fixed factor $\mu$ vanishes on
+Dirichlet boundaries and is omitted on periodic domains. Sampling the $R$ output channels of
+the network at the grid nodes gives the columns of the \emph{bank} $G\in\Real^{N\times R}$. The
 \emph{head} $h:\Real^{k}\to\Real^{R}$ is a shallow network with a linear skip connection,
 $h(z)=W_{\mathrm{dir}}z+\varphi_\theta(z)$. Because $g_\phi$ reads a coordinate, a row of $G$ can
 be computed at any point of $\Omega$, on or off the grid, and the same trained network is sampled
@@ -43,52 +46,63 @@ is then solved on one of two trial sets,
   \tilde u = \widehat G_{R'}\,c,\;\; c\in\Real^{R'}\quad(\text{span}),
   \label{eq:modes}
 \end{equation}
-where $\widehat G_{R'}$ holds the first $R'\le R$ ordered columns. The head is a $k$-dimensional
-nonlinear manifold inside the span of the full bank. The span is a linear space whose width $R'$
-can be changed without retraining because the columns are nested.
+where $\widehat G_{R'}$ holds the first $R'\le R$ ordered columns. The head parameterises a
+nonlinear trial set of dimension at most $k$ inside the span of the full bank; we call it the
+head manifold. The span is a linear space whose width $R'$ can be changed without retraining
+because the columns are nested.
 
 \subsection{Reduced equations}\label{sec:method:weak}
 
 Each problem supplies a discrete residual $R(u)$ for one time step that vanishes at the
-full-order solution of that step. We test it against $M$ fixed vectors, the rows of
-$P\in\Real^{M\times N}$, and each step solves
+full-order solution of that step. We observe it through $M$ fixed vectors, the rows of
+$P\in\Real^{M\times N}$, which we call tests, and each step solves
 \begin{equation}
   z_{n+1}=\argmin_{z}\ \tfrac12\,\norm{S\,P\,R\big(\tilde u(z)\big)}_2^2
   \label{eq:objective}
 \end{equation}
 for the head, and the same problem in $c$ for the span. Here $S$ is a fixed diagonal scaling of
-the rows, given per problem below. This is a least-squares Petrov--Galerkin projection
-\citep{Carlberg2011LSPG,LeeCarlberg2020} with tests that do not depend on the state. We solve
-\eqref{eq:objective} by Levenberg--Marquardt iteration \citep{Marquardt1963} with the analytic
-Jacobian $J=SP\,(\partial R/\partial u)\,J_{\mathcal D}$, where $J_{\mathcal D}=G\,J_h(z)$ for the
-head and $J_{\mathcal D}=\widehat G_{R'}$ for the span. In the experiments below a step is
-accepted as solved only when it reaches a stationary point, measured by the normalised gradient
+the rows, given per problem below. This is a least-squares Petrov--Galerkin projection in the
+sense of \citet{Carlberg2011LSPG,LeeCarlberg2020}, applied to $M$ moments of the residual
+instead of the full residual. The matrix $P$ does not depend on the state, although the test
+vectors $(SP\,\partial R/\partial u)\T SP$ of the equivalent Petrov--Galerkin condition do, and
+the objective is a seminorm of the full residual. We solve \eqref{eq:objective} by
+Levenberg--Marquardt iteration \citep{Marquardt1963} with the analytic Jacobian
+$J=SP\,(\partial R/\partial u)\,J_{\mathcal D}$, where $J_{\mathcal D}=G\,J_h(z)$ for the head
+and $J_{\mathcal D}=\widehat G_{R'}$ for the span. Where a moving frame is used
+(\S\ref{sec:method:variants}), the increment of the shift is a further unknown of
+\eqref{eq:objective} with its own columns in $J$.
+
+Each reduced step in this paper is iterated to a stationary point. For Navier--Stokes the
+criterion is
 \begin{equation}
   \max_j \frac{|J_j\T r|}{\norm{J_j}_2\,\norm{r}_2}\le \varepsilon_{\mathrm g},
   \qquad r=SP\,R(\tilde u),
   \label{eq:stationarity}
 \end{equation}
-with $J_j$ the $j$-th column of $J$. Earlier results used a fixed number of iterations instead;
-the difference matters for the comparison in \S\ref{sec:ns}.
+with $J_j$ the $j$-th column of $J$, and for Burgers it is
+$\norm{J\T r}_2/(\norm{J}_F\norm{r}_2)\le\varepsilon_{\mathrm g}$. A stationary point is not
+certified to be a global minimiser. The earlier paper used a fixed number of iterations per
+step, and the difference matters for the comparison in \S\ref{sec:ns}.
 
 \subsection{Evaluating the residual}\label{sec:method:hyper}
 
-Because the tests are fixed, every linear term is tested once offline: $PK\tilde u=(PKG)\,h(z)$
-for a linear operator $K$, with $PKG\in\Real^{M\times R}$, which is exact and costs $O(MR)$
-online. The quadratic advection term $A(\tilde u)$ is treated in one of three ways.
+Because $P$ is fixed, every linear term is tested once offline: $PK\tilde u=(PKG)\,h(z)$ for a
+linear operator $K$, with $PKG\in\Real^{M\times R}$, which is exact and costs $O(MR)$ online. The
+quadratic advection term $A(\tilde u)$ is treated in one of three ways.
 \begin{enumerate}
 \item[(T)] \emph{Stored tensor.} For a quadratic term, $P A(G a)$ is a quadratic form in the
-coefficients $a$ with a tensor of $M R^2$ entries computed once. It is exact for the discrete
-operator and costs $O(MR^2)$ per evaluation and in storage.
-\item[(D)] \emph{All nodes.} The term is evaluated with the full-order stencil at every node and
-then tested. It is exact and costs $O(NR)$, so it is useful as a control but not as a fast
-method.
+coefficients $a$ with a tensor $\mathcal T$ of $M R^2$ entries computed once. It is exact for
+the discrete operator and costs $O(MR^2)$ per evaluation and in storage.
+\item[(D)] \emph{All nodes.} The term is evaluated with the full-order stencil at every node
+and then tested. This is exact. It costs $O(NR)$ to form the field plus the cost of applying
+the tests, $O(N\log N)$ with the sine transform used here, so it serves as a control and not as
+a fast method.
 \item[(Q)] \emph{Quadrature.} $P A(\tilde u)\approx\sum_{i=1}^{m} w_i\,P(x_i)\,A(\tilde u)(x_i)$
 with $m\ll N$ points. On a subset of grid nodes with fitted non-negative weights this is
 empirical quadrature \citep{Hernandez2017EQ,YanoPatera2019LPEQ}. Because the bank is continuous,
-the points $x_i$ may also be the nodes of a classical rule (Gauss--Legendre, a rank-1 lattice)
-that are not grid nodes, with derivatives of the bank taken analytically; we call this
-\emph{off-mesh} evaluation.
+the points $x_i$ may also be the nodes of a classical rule, such as a Gauss--Legendre rule or a
+rank-1 lattice, that are not grid nodes, with derivatives of the bank taken analytically. We
+call this \emph{off-mesh} evaluation.
 \end{enumerate}
 Variants (T) and (D) change only the cost. Variant (Q) is an approximation, and off-mesh
 evaluation with analytic derivatives also replaces the discrete stencil by a different operator.
@@ -96,20 +110,20 @@ Section~\ref{sec:quad} separates those two effects.
 
 \subsection{The three variants used in this paper}\label{sec:method:variants}
 
-Table~\ref{tab:setup} summarises the experiments. Full definitions of the solution families,
-networks and training are in Appendix~\ref{app:setup}.
+Table~\ref{tab:setup} lists the experiments. \ref{app:setup} defines the solution families,
+networks and training for the first two variants; the third is taken from the earlier paper.
 
 \paragraph{Navier--Stokes in three dimensions (\S\ref{sec:ns}, \S\ref{sec:cost})}
 The incompressible equations are solved on the periodic unit cube for a family of two
 interacting vortices with viscosity $\nu\in[0.002,0.01]$. The bank has $R=64$ divergence-free
 vector functions, each the curl of one output of a coordinate network, and the head has $k=8$.
 Because the vortices travel, the bank is evaluated in a moving frame,
-$\tilde u(x,t)=\sum_j a_j(t)\,g_j\big(x-s(t)\big)$, and the three components of the increment of
-the shift $s$ over a step are unknowns of that step in addition to $z$ or $c$. The head model
-therefore has $k+3=11$ unknowns per step and the span model $R+3=67$. The tests are real
-divergence-free Fourier modes ordered by wavenumber, so the pressure drops out; $M$ counts scalar
-test rows. Time stepping is the implicit midpoint rule, and row $m$ is scaled by
-$1/(1+\tfrac12\Delta t\,\nu\lambda_m)$ with $\lambda_m$ the eigenvalue of $-\Delta$ for that
+$\tilde u(x,t)=\sum_j a_j(t)\,g_j\big(x-s(t)\big)$. The three components of the increment
+$\delta$ of the shift $s$ over a step are unknowns of that step in addition to $z$ or $c$, so
+the head model has $k+3=11$ unknowns per step and the span model $R+3=67$. The tests are real
+divergence-free Fourier modes ordered by wavenumber, which removes the pressure, and $M$ counts
+scalar test rows. Time stepping is the implicit midpoint rule. Row $m$ is scaled by
+$1/(1+\tfrac12\Delta t\,\nu\lambda_m)$, with $\lambda_m$ the eigenvalue of $-\Delta$ for that
 mode. Advection uses the stored tensor (T).
 
 \paragraph{Burgers in two dimensions, discrete target (\S\ref{sec:burgers})}
@@ -120,18 +134,19 @@ $256^2$ cells. The bank has $R=512$ functions. We use the span only, at
 $R'\in\{128,256,512\}$, with no head and no frame. The tests are the $M$ lowest discrete sine
 modes, row $m$ is scaled by $1/(1+\Delta t\,\nu\lambda_m)$, and advection is evaluated at all
 nodes (D) with the stencil of the full-order model. The reduced model therefore approximates the
-full-order model itself, and the reference for errors is the full-order solution on the same
+full-order model itself, and errors are measured against the full-order solution on the same
 grid with the same time step.
 
 \paragraph{Burgers in two and three dimensions, off-mesh (\S\ref{sec:quad})}
-The quadrature studies use span models of the same equation ($R'$ up to 384 in two dimensions and
-512 in three) in which advection is evaluated by rule (Q) at off-mesh points with analytic
-derivatives. Their errors are measured against references refined in space and time.
+The quadrature studies use the span models of the earlier paper for the same scalar equation in
+two and three dimensions ($R'$ up to 384 and 512). Advection is evaluated by rule (Q) at
+off-mesh points with analytic derivatives. Errors are measured against references refined in
+space and time.
 
 \begin{table}[t]
 \centering\small
-\caption{The experiments. Development cases were available while settings were chosen;
-held-out cases were generated after all settings were fixed. $M$ is the number of scalar
+\caption{The experiments. Development cases were available while numerical parameters were
+chosen; held-out cases were generated after all choices were fixed. $M$ is the number of scalar
 tests.}
 \label{tab:setup}
 \begin{adjustbox}{max width=\linewidth}
@@ -141,33 +156,38 @@ Section & Problem & Reduced model & Advection & Cases \\
 \midrule
 \S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & head $k=8$; span $R=64$ & tensor (T) & 16 development, 32 held-out \\
 \S\ref{sec:burgers} & Burgers 2D, $256^2$ & span $R'=128$ to $512$ & all nodes (D) & 6 development, 8 held-out \\
-\S\ref{sec:quad} & Burgers 2D and 3D & span $R'\le512$ & quadrature (Q) & earlier studies, see text \\
+\S\ref{sec:quad:points} & Burgers 2D, $256^2$ to $4096^2$ & span $R'=384$ & quadrature (Q) & \numQuadLadderNTwo{} development, \numQuadAllTwo{} held-out \\
+\S\ref{sec:quad:points} & Burgers 3D, $64^3$ to $256^3$ & span $R'=512$ & quadrature (Q) & \numQuadLadderNThree{} development, \numQuadAllThree{} held-out \\
 \S\ref{sec:cost} & Navier--Stokes 3D, $64^3$ & head, span, POD & tensor (T) & 16 development \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
-\subsection{Initial fit on the head manifold}\label{sec:method:init}
+\subsection{Initial fit of the head}\label{sec:method:init}
 
-The span starts from the projection of the initial field onto the bank, with coefficients
-$a_0$. The head needs a code, obtained from
+A span run started on its own takes the projection of the initial field onto the bank, with
+coefficients $a_0$. The head needs a code, obtained from
 \begin{equation}
   z_0=\argmin_{z}\ \tfrac12\,\norm{h(z)-a_0}_2^2 .
   \label{eq:initfit}
 \end{equation}
-This problem is small but not convex. We start Levenberg--Marquardt from the four stored
-training codes whose images $h(z)$ are nearest to $a_0$ and keep the stationary endpoint of
-lowest objective. In double precision the objective near a good fit is a difference of nearly
-equal numbers, and with the original implementation two of sixteen new cases ended at a point
-that missed the stationarity tolerance $\varepsilon_{\mathrm g}=10^{-9}$ by a small factor,
-although the fitted fields at two tolerances were identical. We therefore evaluate the residual
-of \eqref{eq:initfit} about a fixed anchor code $z_*$ as
-$h(z_*)-a_0+\big(h(z)-h(z_*)\big)$, with the increment propagated through the network in a form
-that avoids cancellation (Appendix~\ref{app:init}). The network, the starting codes and the
-tolerance are unchanged, and the fitted initial fields differ from the original ones by less
-than \numInitMaxGap{} of the norm of the initial field. With this evaluation the fit reaches
-stationarity in all \numInitChecks{} combinations of case, model, input path and tolerance that
-we tested on \numFreshCases{} held-out cases; a first attempt at a repair, which changed only
-the linear algebra of the iteration, did so in \numInitFirstRepairQualified{} of
-\numInitChecks{} combinations on development cases (Appendix~\ref{app:init}).
+The Navier--Stokes bank is orthonormal on the grid, so distances between coefficient vectors
+equal distances between fields. The problem is small but not convex. We start
+Levenberg--Marquardt from the four stored training codes whose images $h(z)$ are nearest to
+$a_0$ and select the endpoint of lowest objective; a stationary endpoint may replace a
+non-stationary one only if the two objectives agree to round-off.
+
+Evaluating $h(z)-a_0$ near a good fit subtracts nearly equal numbers and loses relative
+accuracy. With the original implementation, two of sixteen new cases ended at a point that
+missed the stationarity tolerance $\varepsilon_{\mathrm g}=10^{-9}$ by a small factor, although
+their fitted fields at two tolerances were identical. We therefore evaluate the residual of
+\eqref{eq:initfit} about a fixed anchor code $z_*$ as $h(z_*)-a_0+\big(h(z)-h(z_*)\big)$, with
+the increment propagated through the network in a form that avoids the cancellation
+(\ref{app:init}). The network, the starting codes and the tolerance are unchanged, and the
+fitted initial fields differ from the original ones by less than \numInitMaxGap{} of the norm
+of the initial field. With this evaluation the fit met its conditions in all \numInitChecks{}
+tested combinations of case, model, form of the input and tolerance on \numFreshCases{}
+held-out cases. An earlier modification, which changed only the linear algebra of the
+iteration, met them in \numInitFirstRepairQualified{} of \numInitChecks{} combinations on
+development cases (\ref{app:init}).

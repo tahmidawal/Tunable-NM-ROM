@@ -29,33 +29,27 @@ computational cost}
 \address[1]{Affiliation to be confirmed}
 
 \begin{abstract}
-A nonlinear-manifold reduced-order model must represent the solution, evolve it accurately,
-observe the errors that matter through its test functions, and return an answer at acceptable
-cost. We examine these four requirements separately for a model whose decoder is a learned bank
-of continuous spatial functions combined either by a small nonlinear head or linearly on an
-ordered prefix of the bank, and whose equations are a least-squares Petrov--Galerkin projection
-onto fixed tests. On a three-dimensional Navier--Stokes family, with the bank, tests, time step,
-initial field and solver tolerance held equal, the eight-dimensional head is more accurate than
-the 64-dimensional span that contains it: the median ratio of span error to head error is
-\numDevSpanHeadRatio{} on \numDevCases{} development cases and \numFreshSpanHeadRatio{} on
-\numFreshCases{} held-out cases, and the head is more accurate in every case. A one-step error
-bound attributes this to directions of the span that the tests barely detect; measured at
-states along the trajectories, the smallest singular value of the tested Jacobian is about
-\numProbeSigmaRatio{} times larger on the tangent space of the head than on the span. On a
-two-dimensional Burgers family, adding tests at fixed width removes drift but not the
-projection error of the initial field, and widening a frozen prefix together with the tests
-lowers the worst error from \numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\%
-(\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% on held-out cases);
-widening at fixed tests can increase the error at intermediate times, and second derivatives of
-the reduced solution are far less accurate than the field. Classical quadrature at points off
-the mesh integrates the advection term with a number of points that does not depend on the mesh
-and with an order of magnitude less storage than a tensor at width 512, but it is slower than
-the tensor at width 64, and two sparse on-mesh rules for the wide model were not accurate enough
-to use. Timed from the initial field to the returned fields, the cheapest head setting takes
-\numCostHeadMs\,ms, a matching POD model \numCostPodMs\,ms, a matching classical solver on the
-output mesh \numCostSameMeshMs\,ms and one on a coarser mesh \numCostCoarseMs\,ms. The head
-improves accuracy; it does not make the model faster than a classical solver that is free to
-coarsen.
+We study approximation, projected dynamics and cost in a nonlinear-manifold reduced-order model
+built on a learned bank of continuous spatial functions. The bank coefficients come either from a
+small nonlinear head or from a linear combination of the first functions of the ordered bank, and
+the reduced equations minimise a fixed set of residual moments. On a three-dimensional
+Navier--Stokes family we compare an eight-coordinate head with the 64-function span that contains
+it, using the same bank, tests, time step, initial field and solver tolerance. The median ratio
+of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases and
+\numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all choices were fixed, and
+the head is more accurate in every case. Span steps taken from head states lower the tested
+residual and raise the field error. A local linearised analysis and singular values of the tested
+Jacobian are consistent with an explanation by weakly observed directions of the span, without
+proving it. On a two-dimensional Burgers family, increasing the width of the span together with
+the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
+\numWidthWideWorstPct\,\% on development cases and from \numFreshWidthNarrowWorstPct\,\% to
+\numFreshWidthWideWorstPct\,\% on new cases. Widening at fixed tests can raise the error at
+intermediate times, and the Laplacian of the reduced solution is far less accurate than the
+field. Classical quadrature at off-mesh points needs less storage than a tensor at large width
+but is slower at small width. Timed from the initial field to the returned fields on development
+cases, the fastest head configuration takes \numCostHeadMs\,ms, a POD model with a head of the
+same size \numCostPodMs\,ms, and a coarse-mesh spectral solver of matching accuracy
+\numCostCoarseMs\,ms. The head improves accuracy but gives no speed advantage over that solver.
 \end{abstract}
 
 \begin{keyword}

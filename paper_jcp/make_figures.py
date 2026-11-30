@@ -81,9 +81,9 @@ def fig_burgers_tests():
 
     agg = d["aggregate"]
     x = np.arange(len(Ms))
-    series = [("maximum_error_worst", "worst case, max over $t$", INK, "s", "-"),
-              ("maximum_error_median", "median case, max over $t$", C_TESTS[1024], "o", "-"),
-              ("evolution_distance_worst", "worst in-space drift", C_SPAN, "^", "--")]
+    series = [("maximum_error_worst", "largest case error", INK, "s", "-"),
+              ("maximum_error_median", "median case error", C_TESTS[1024], "o", "-"),
+              ("evolution_distance_worst", "largest in-space drift", C_SPAN, "^", "--")]
     for key, lab, col, mk, ls in series:
         b.plot(x, [100 * agg[str(M)][key] for M in Ms], color=col, marker=mk, ls=ls, label=lab)
     b.set_xticks(x, [str(M) for M in Ms]); b.set_xlabel("number of tests $M$")
@@ -111,13 +111,13 @@ def fig_burgers_width():
     a.plot(x, [100 * agg[f"R{r}-M{enr[r]}"]["maximum_error_worst"] for r in R], color=C_WIDTH[512],
            marker="s", label="tests enriched, $M=16R'$")
     a.set_yscale("log"); a.set_xticks(x, [str(r) for r in R]); a.set_xlabel("width $R'$")
-    a.set_ylabel("worst-case error, max over $t$ (%)"); a.legend(loc="upper right"); panel(a, "a")
+    a.set_ylabel("largest case error (%)"); a.legend(loc="upper right"); panel(a, "a")
     a.set_yticks([0.4, 1, 2, 4], ["0.4", "1", "2", "4"]); a.minorticks_off()
 
     # (b) histories for the three enriched settings
     for r in R:
         arr = 100 * np.array([w["cases"][f"R{r}-case{i}"]["arms"][str(enr[r])]["error"] for i in range(6)])
-        band(b, t, arr, C_WIDTH[r], f"$R'={r}$, $M={enr[r]}$")
+        band(b, t, arr, C_WIDTH[r], f"$R'={r}$, $M={enr[r]}$", ls={128: ":", 256: "--", 512: "-"}[r])
     b.set_yscale("log"); b.set_xlabel("time $t$"); b.set_ylabel("field error (%)"); b.set_xlim(0, 0.25)
     b.legend(loc="upper right", ncols=1); panel(b, "b")
 
@@ -143,7 +143,7 @@ def fig_burgers_width():
               marker="s", edgecolor="white", linewidth=0.6)
     e.set_yscale("log"); e.set_xlim(-0.4, 1.4)
     e.set_xticks([0, 1], ["$R'=128$\n$M=2048$", "$R'=512$\n$M=8192$"])
-    e.set_ylabel("error, max over $t$ (%)"); e.grid(axis="x", visible=False); panel(e, "d")
+    e.set_ylabel("case error (%)"); e.grid(axis="x", visible=False); panel(e, "d")
     save(fig, "fig-burgers-width")
 
 
@@ -213,7 +213,7 @@ def fig_ns_head_span():
 
 def fig_ns_mechanism():
     P = load("ns-dev-probes.json")["probes"]
-    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.3))
+    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH + 0.5, 2.4))
     a, b, c = axs
     rr = np.array([p["span_residual"] / p["head_residual"] for p in P])
     er = np.array([p["span_error"] / p["head_error"] for p in P])
@@ -226,14 +226,15 @@ def fig_ns_mechanism():
     bins = np.logspace(0, 3, 46)
     b.hist([p["span_sigma_min"] for p in P], bins=bins, color=C_SPAN, alpha=0.85, label="span")
     b.hist([p["head_sigma_min"] for p in P], bins=bins, color=C_HEAD, alpha=0.85, label="head")
-    b.set_xscale("log"); b.set_xlabel(r"visibility $\sigma_{\min}$"); b.set_ylabel("number of probes")
+    b.set_xscale("log"); b.set_xlabel(r"visibility $\sigma_{\min}$"); b.set_ylabel("number of steps")
     b.legend(loc="upper center"); panel(b, "b")
     # (c) where the least visible span direction lies
     f1 = np.array([p["least_visible_outside_head"] for p in P]); f2 = np.array([p["step_outside_head"] for p in P])
     bins = np.linspace(0.88, 1.0, 37)
-    c.hist(f2, bins=bins, color=MUTED, alpha=0.8, label="span step")
+    c.hist(f2, bins=bins, color=MUTED, alpha=0.8, label="span displacement")
     c.hist(f1, bins=bins, color=C_SPAN, alpha=0.9, label="least visible\nspan direction")
-    c.set_xlabel("fraction outside head tangent"); c.set_ylabel("number of probes"); c.set_xlim(0.88, 1.0)
+    c.set_xlabel("fraction outside tangent"); c.set_ylabel("number of steps"); c.set_xlim(0.88, 1.0)
+    c.set_xticks([0.9, 0.95, 1.0])
     c.legend(loc="upper left"); panel(c, "c")
     save(fig, "fig-ns-mechanism")
 
@@ -256,8 +257,8 @@ def fig_ns_cost():
     a.set_xscale("log"); a.set_yscale("log"); a.set_ylim(0.03, 3); a.set_xlim(12, 110)
     a.set_xticks([15, 20, 30, 50, 100], ["15", "20", "30", "50", "100"]); a.minorticks_off()
     a.set_yticks([0.03, 0.1, 0.3, 1, 3], ["0.03", "0.1", "0.3", "1", "3"])
-    a.set_xlabel("time per query (ms)"); a.set_ylabel("worst-case error (%)")
-    a.legend(loc="lower left"); panel(a, "a")
+    a.set_xlabel("time per query (ms)"); a.set_ylabel("largest case error (%)")
+    a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2, columnspacing=1.0); panel(a, "a")
     # (b) paired ratios for the cheapest head
     tgt = "learned_head_m292_dt0.02"
     rows = [("any_mesh_classical", "coarse-mesh\nclassical", C_FOM), ("pod", "POD", C_POD),
@@ -282,9 +283,9 @@ def fig_quadrature():
     q = load("quad-ladders-per-case.json")
     sc = load("quad-mesh-scaling.json")["timing"]["h_cost_n"]
     fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.35))
-    spec = [(axs[0], "burgers", "2D", 1024, [("fibonacci", "Fibonacci lattice", C_HEAD, "o", "-"),
+    spec = [(axs[0], "burgers", "2D", 1024, [("fibonacci", "lattice", C_HEAD, "o", "-"),
                                              ("gauss", "Gauss--Legendre", C_SPAN, "s", "--")], "a"),
-            (axs[1], "burgers", "3D", 128, [("lattice", "rank-1 lattice", C_HEAD, "o", "-"),
+            (axs[1], "burgers", "3D", 128, [("lattice", "lattice", C_HEAD, "o", "-"),
                                             ("gauss", "Gauss--Legendre", C_SPAN, "s", "--")], "b")]
     for ax, pde, dim, mesh, fams, letter in spec:
         p = next(x for x in q if x["pde"] == pde and x["dim"] == dim and x["mesh"] == mesh)
@@ -295,8 +296,12 @@ def fig_quadrature():
             i = f["m"].index(f["mstar"])
             ax.scatter([f["m"][i]], [f["W"][i]], s=70, facecolor="none", edgecolor=col, linewidth=1.0, zorder=4)
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("number of points $m$")
-        ax.set_title(f"Burgers {dim}, ${mesh}^{dim[0]}$", loc="left"); ax.legend(loc="upper right"); panel(ax, letter)
-    axs[0].set_ylabel("worst-case error (%)")
+        ax.set_title(f"Burgers {dim}, ${mesh}^{dim[0]}$", loc="left"); panel(ax, letter)
+        if letter == "a":
+            ax.legend(loc="upper right")
+    axs[0].set_ylabel("largest case error (%)")
+    axs[0].set_yticks([3, 5, 10, 20, 40], ["3", "5", "10", "20", "40"]); axs[0].minorticks_off()
+    axs[1].set_yticks([5, 10, 20, 50, 100], ["5", "10", "20", "50", "100"]); axs[1].minorticks_off()
     c = axs[2]
     meshes = ["256", "1024", "4096"]
     for R, col in ((128, C_WIDTH[128]), (256, C_WIDTH[256]), (384, C_WIDTH[512])):

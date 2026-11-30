@@ -11,73 +11,77 @@ features such as fronts and travelling vortices can require a large basis
 \citep{GeelenWrightWillcox2022,BarnettFarhat2022} and neural corrections to a linear basis
 \citep{Barnett2023NNPROM} are intermediate constructions.
 
-Lee and Carlberg \citep{LeeCarlberg2020} already separate two errors of such a model: how well
-the manifold can represent a solution, and how well the projected dynamics follow it. Three
-further questions decide whether an NM-ROM is useful in practice. The residual is observed through
-a finite set of test functions, so some physically relevant errors may be nearly invisible to the
-solver. The nonlinear term must be integrated by a rule cheaper than a pass over the mesh, and
-the adequacy of that rule depends on the operator and on the states the solver reaches
-\citep{Hernandez2017EQ,YanoPatera2019LPEQ,Farhat2014ECSW}. Finally, the user pays for the whole
-computation from the supplied initial field to the returned solution, and a coarse classical
-solver is often a strong competitor at moderate accuracy
+Lee and Carlberg \citep{LeeCarlberg2020} separate two errors of such a model, the error of the
+best approximation on the manifold and the error of the projected dynamics, and give error
+bounds for both Galerkin and least-squares Petrov--Galerkin (LSPG) projection. Three further
+issues affect practical use. First, the residual enters the reduced equations through a finite
+set of test functions, and the stability of a Petrov--Galerkin scheme depends on how well the
+test space observes the trial space \citep{Dahmen2014DoubleGreedy}. Second, the nonlinear term
+must be evaluated at a cost below a pass over the mesh, by interpolation \citep{Chaturantabut2010DEIM},
+by sampling the residual \citep{Carlberg2013GNAT}, or by a fitted quadrature
+\citep{Farhat2014ECSW,Hernandez2017EQ,YanoPatera2019LPEQ,Hernandez2024CECM}; the shallow
+masked decoder of \citet{KimChoi2022NMROM} makes this possible for an autoencoder. Third, the
+user pays for the whole computation from the initial field to the returned solution, and a
+coarse classical solver is a strong competitor at moderate accuracy
 \citep{McGreivy2024Weak,Romor2025Explicable}.
 
-This paper studies those questions for one model. In earlier work~\citep{AwalTunable2026} we
-introduced an NM-ROM whose decoder is the product of a \emph{spatial bank}, a set of $R$
-functions of space given by a coordinate network, and a small nonlinear \emph{head} that maps
-$k$ latent coordinates to bank coefficients. The bank is ordered once after training, so a query
-can also be solved directly in the linear span of the first $R'\le R$ bank functions without
-retraining. The reduced equations are a least-squares Petrov--Galerkin projection
-\citep{Carlberg2011LSPG} onto fixed tests. Because the bank is a function of the coordinate, it
-can be evaluated at any point, which permits integration rules that are not tied to mesh nodes.
-Continuous neural bases appear in CROM \citep{Chen2023CROM}, LiCROM \citep{Chang2023LiCROM},
-CoLoRA \citep{Berman2024CoLoRA} and SNF-ROM \citep{Puri2025SNFROM}; a nonlinear map inside an
-outer linear basis appears in \citet{Barnett2023NNPROM}; and fitted cubature is established
-\citep{Hernandez2017EQ,Hernandez2024CECM}. We claim none of these ingredients as new here.
+This paper studies these issues for one model. In earlier work~\citep{AwalTunable2026} we
+introduced an NM-ROM whose decoder is formed from a \emph{spatial bank} and a \emph{head}. A
+coordinate network defines the $R$ spatial functions of the bank, and the head is a small
+network that maps $k$ latent coordinates to bank coefficients. The bank is ordered once after
+training, so a query can also be solved in the linear span of the first $R'\le R$ bank
+functions without retraining. The reduced equations minimise fixed moments of the discrete
+residual. Because the bank is a function of the coordinate, it can be evaluated at any point,
+which permits integration rules that are not tied to mesh nodes.
 
-The earlier paper reported accuracy and timings across a suite of problems. It could not say
-\emph{why} the head was more accurate than the wider linear span that contains it, because the
+None of these ingredients is new here. The combination of a linear outer basis with a nonlinear
+coefficient map is that of \citet{Barnett2023NNPROM}, and \citet{Romor2025Explicable} compress
+linear approximants with an autoencoder inside a hyper-reduced LSPG scheme, which is close to
+the POD-with-head comparator we use in \S\ref{sec:cost}. Coordinate networks give continuous
+nonlinear decoders in CROM \citep{Chen2023CROM} and CoLoRA \citep{Berman2024CoLoRA} and a
+continuous linear basis in LiCROM \citep{Chang2023LiCROM}. SNF-ROM \citep{Puri2025SNFROM}
+regularises a neural field so that its derivatives are smooth enough for projection, which
+bears on the derivative errors we report in \S\ref{sec:burgers:deriv}. Fitted cubature,
+including rules with movable points \citep{Hernandez2024CECM}, is established.
+
+Our contribution is a controlled empirical study of this model, with a local analysis to
+organise it. The earlier paper reported accuracy and timings across a suite of problems. It
+could not say why the head was more accurate than the wider span that contains it, because the
 two were run with different tests, time steps and iteration budgets. It also left open how far
-the width can be tuned before the tests, rather than the basis, limit accuracy, and what the
-method costs when every stage of a query is counted. The present paper answers these with
-controlled experiments in which one ingredient changes at a time. Settings were chosen on
-development cases; the two main accuracy results were then repeated on cases generated after all
-choices had been fixed.
+the width can be raised before the tests limit accuracy, and what a query costs when every
+stage is counted. We address these questions with matched comparisons. We used development
+cases to choose numerical parameters, and then repeated the two main accuracy comparisons on new
+cases generated after those choices were fixed; we call the latter held-out cases. All results
+are for one trained model per problem.
 
-\paragraph{Contributions}
+The findings are as follows.
 \begin{enumerate}
-\item \textbf{The head evolves more accurately than its own span.} On a three-dimensional
-Navier--Stokes family we evolve the head ($k=8$) and the full span of the same bank ($R=64$)
-from an identical initial field with identical tests, time step and converged solves. The median
-ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases
-and \numFreshSpanHeadRatio{} on \numFreshCases{} held-out cases, and the head is more accurate
-in every case (\S\ref{sec:ns}). The span has the smaller approximation error by construction
-(\S\ref{sec:analysis:structure}), so the gain comes from the dynamics. A one-step bound
-(\S\ref{sec:analysis:visibility}) and probes at common states show the mechanism: the span
-lowers the tested residual by moving along directions that the tests barely see, and those
-directions lie almost entirely outside the tangent space of the head.
-\item \textbf{Width and tests must be tuned together.} On a two-dimensional Burgers family,
-adding tests at fixed width lowers the median error but leaves the worst case at the projection
-error of the initial field; widening the frozen prefix lowers that floor, and widening together
-with enriching the tests lowers the worst error from \numWidthNarrowWorstPct\,\% to
-\numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% on
-held-out cases). Wider is not uniformly better: at fixed tests some widenings increase the error
-at intermediate times, and derivative errors remain far larger than field errors
-(\S\ref{sec:burgers}).
-\item \textbf{Quadrature saves storage more reliably than time.} We collect the evidence on
-integration rules for the continuous bank: which change accounts for the accuracy difference
-between on-mesh and off-mesh evaluation, how many points suffice, and when a rule is preferable
-to a stored tensor. Two sparse on-mesh rules that we tried for the wide Burgers model did not pass
-our acceptance checks, and we report that outcome (\S\ref{sec:quad}).
-\item \textbf{Complete cost.} Timing every stage from the initial field to six returned
-fields, the cheapest head setting takes \numCostHeadMs\,ms, a POD model of matching accuracy
-\numCostPodMs\,ms, and a coarse-mesh classical solver of matching accuracy
-\numCostCoarseMs\,ms. The head is \numCostSameMeshRatio{} times faster than the classical
-solver on the output mesh, but no head setting is faster than the coarse-mesh solver on any
-case (\S\ref{sec:cost}).
+\item \emph{Head and span.} On a three-dimensional Navier--Stokes family, the head ($k=8$) is
+more accurate than the span of the same bank ($R=64$) in every development and held-out case
+when both start from the same field and use the same tests, time step and solver tolerance
+(\S\ref{sec:ns}). The span has the smaller approximation error by construction
+(\S\ref{sec:analysis:structure}), so the difference arises in the dynamics. A one-step identity
+for the linearised problem (\S\ref{sec:analysis:visibility}) shows how directions that the
+tests observe weakly can amplify the error. Span steps taken from states of the head
+trajectories lower the tested residual and raise the field error, and the least observed
+direction of the span lies almost entirely outside the tangent space of the head.
+\item \emph{Width and tests.} On a two-dimensional Burgers family, adding tests at fixed width
+lowers the median error but leaves the largest error at the projection error of the initial
+field. Raising the width and the number of tests together lowers the largest error by an
+order of magnitude on development cases and on held-out cases. At fixed tests, some increases
+of width raise the error at intermediate times, and derivative errors are much larger than
+field errors (\S\ref{sec:burgers}).
+\item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the
+effect of the derivative from that of the point placement, determine point counts under a
+stated trajectory-error criterion, and compare storage and time with a stored tensor. Two
+sparse on-mesh rules tested for the wide Burgers model failed their accuracy or node-count
+conditions (\S\ref{sec:quad}).
+\item \emph{Complete cost.} With every stage of a query timed, the fastest head configuration
+is about twice as fast as a classical solver of matching accuracy on the output mesh, as fast
+as a POD model with a head of the same size, and slower than a classical solver on a coarser
+mesh (\S\ref{sec:cost}).
 \end{enumerate}
 
-The results are specific to the tested families, horizons and discretisations, and
-\S\ref{sec:conclusion} lists what they do not establish. Section~\ref{sec:method} restates the
-method and defines the variants used here; \S\ref{sec:analysis} gives the structural facts and the
-one-step bound; \S\S\ref{sec:ns}--\ref{sec:cost} report the experiments.
+Section~\ref{sec:method} summarises the method and defines the variants used here,
+\S\ref{sec:analysis} gives the analysis, and \S\S\ref{sec:ns}--\ref{sec:cost} report the
+experiments. Section~\ref{sec:conclusion} states the limitations.

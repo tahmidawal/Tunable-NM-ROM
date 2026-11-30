@@ -1,124 +1,139 @@
-\section{Navier--Stokes: the head against its own span}\label{sec:ns}
+\section{Navier--Stokes: the head and its span}\label{sec:ns}
 
-The earlier paper found the head more accurate than the span of the full bank on
-three-dimensional Navier--Stokes flows, but the two were run with different numbers of tests,
-different time steps and a fixed budget of three nonlinear iterations per step. Any of those
-differences could have produced the gap. Here everything except the trial set is held equal.
+The earlier paper found lower errors for the head than for the span of the full bank on
+three-dimensional Navier--Stokes flows. That comparison used different numbers of tests and
+different time steps for the two models, with three nonlinear iterations per step. The present
+comparison holds these numerical choices fixed and changes only the trial set.
 
 \subsection{A matched comparison}\label{sec:ns:matched}
 
 \paragraph{Setup}
 A case is one initial condition of two vortices and one viscosity, drawn from the distribution
-on which the bank and the head were trained (Appendix~\ref{app:setup:ns}). The reference is a
-dealiased Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson /
-Adams--Bashforth scheme with a time step at least forty times smaller than that of the
-reduced models, and checked by halving that step. Both reduced models use the same bank
-($R=64$), the same frame rule, the same $M$ tests with the same row scaling, the same time step
-and the same solver, run until the stationarity test \eqref{eq:stationarity} is met at
+on which the bank and the head were trained (\ref{app:setup:ns}). The reference is a dealiased
+Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson /
+Adams--Bashforth scheme with a time step at least forty times smaller than that of the reduced
+models and checked by halving that step. Both reduced models use the same bank ($R=64$), the
+same frame rule, the same $M$ tests with the same row scaling, the same time step and the same
+solver, iterated until the stationarity criterion \eqref{eq:stationarity} is met at
 $\varepsilon_{\mathrm g}=10^{-9}$. The head ($k=8$) starts from its fitted code $z_0$. The span
-starts from the coefficients $h(z_0)$, so the two initial fields are the same to round-off
-(we verify a relative difference below $10^{-12}$). We also ran the span from its own
-projection of the initial field. The error of a case is
+starts from the coefficients $h(z_0)$, so the two initial fields are equal to round-off; we
+verify a relative difference below $10^{-12}$. We also ran the span from its own projection of
+the initial field. The error of a case is
 \begin{equation}
   e=\max_{0<t\le T}\ \frac{\norm{\tilde u(t)-u_{\mathrm{ref}}(t)}_2}{\norm{u_{\mathrm{ref}}(0)}_2},
-  \qquad T=0.2 .
+  \qquad T=0.2 ,
   \label{eq:ns-error}
 \end{equation}
+with the maximum taken over the time steps of the reduced model. `Worst' below means the
+largest $e$ over the cases of a set.
 
 \paragraph{Development cases}
-Table~\ref{tab:ns-dev} gives the result for sixteen development cases at three settings of
+Table~\ref{tab:ns-dev} gives the result for sixteen development cases at three combinations of
 tests and time step. At $M=\numDevRows$ and $\Delta t=0.01$ the median error is
 \numDevHeadMedianPct\,\% for the head and \numDevSpanMedianPct\,\% for the span. The median over
 cases of the ratio of span error to head error is \numDevSpanHeadRatio, and the head is the more
 accurate model in \numDevHeadWins{} of \numDevCases{} cases. Starting the span from its own
-projection instead of the head's field changes its median error from \numDevSpanMedianPct\,\% to
-\numDevSpanNativeMedianPct\,\%, so the initial field is not the cause.
+projection changes its median error from \numDevSpanMedianPct\,\% to
+\numDevSpanNativeMedianPct\,\%, so the choice of initial field does not cause the difference.
 
 \input{tables/ns-dev}
 
 \paragraph{Held-out cases}
-After these runs we fixed the code and all settings ($M=\numDevRows$, $\Delta t=0.01$), repaired
-the initial fit as described in \S\ref{sec:method:init}, and drew \numFreshCases{} new cases
-from a new random seed, checking that none coincides with a training or development case. All
-\numFreshCases{} pass every numerical check of \S\ref{sec:analysis:checks}. The median error is
-\numFreshHeadMedianPct\,\% for the head and \numFreshSpanMedianPct\,\% for the span, the worst
-errors are \numFreshHeadWorstPct\,\% and \numFreshSpanWorstPct\,\%, the median ratio is
-\numFreshSpanHeadRatio, and the head is more accurate in all \numFreshHeadWins{} cases
-(Fig.~\ref{fig:ns-head-span}).
+After these runs we chose $M=\numDevRows$ and $\Delta t=0.01$, completed the change to the
+initial fit described in \S\ref{sec:method:init}, and made no further change to the code. We
+then drew \numFreshCases{} cases from a new random seed and verified that none coincides with a
+training or development case. All \numFreshCases{} passed the numerical checks of
+\S\ref{sec:analysis:checks}. The median error is \numFreshHeadMedianPct\,\% for the head and
+\numFreshSpanMedianPct\,\% for the span, the worst errors are \numFreshHeadWorstPct\,\% and
+\numFreshSpanWorstPct\,\%, the median ratio is \numFreshSpanHeadRatio, and the head is more
+accurate in all \numFreshHeadWins{} cases (Fig.~\ref{fig:ns-head-span}, last row of
+Table~\ref{tab:ns-dev}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-ns-head-span}
 \caption{Head ($k=8$) and span ($R=64$) of the same bank on three-dimensional Navier--Stokes,
 started from the same initial field with the same tests ($M=\numDevRows$), time step
-($\Delta t=0.01$) and solver. (a,\,b) Velocity error over time: median over cases (line) and
-range over cases (shading, not a confidence interval). (c) The error \eqref{eq:ns-error} of each
-case for the two models; every point lies above the line of equal error.}
+($\Delta t=0.01$) and solver. Errors are relative to the norm of the initial field. (a,\,b)
+Velocity error over time for 16 development and 32 held-out cases: median over cases (line) and
+range from smallest to largest case (shading). (c) The error \eqref{eq:ns-error} of each case
+for the two models. The solid line marks equal errors and the dotted line a span error five
+times the head error.}
 \label{fig:ns-head-span}
 \end{figure}
 
-\paragraph{Is it position error?}
-A plausible explanation would be that the span lets the vortices drift, and that the head merely
-keeps them in place. We measured the energy-weighted centroid of each field and found that it
-does not explain the gap. The centroid of both models stays within \numFreshPhaseWorstPct\,\% of
-the domain length of the reference centroid, which is far below one grid spacing. The head is
-closer in \numFreshPhaseWins{} of \numFreshCases{} held-out cases and farther in the other
-\numFreshPhaseLosses. Translating each prediction so that its centroid matches the reference
-leaves the median ratio at \numFreshSpanHeadRatioAligned. The error of the span is therefore an
-error of shape.
+\paragraph{Vortex position}
+We compared energy-weighted centroids to see whether a difference in the position of the
+vortices explains the error (definitions in \ref{app:setup:ns}). It does not. The centroids of
+both models stay within \numFreshPhaseWorstPct\,\% of the domain length of the reference
+centroid, far below one grid spacing. The head is closer in \numFreshPhaseWins{} of
+\numFreshCases{} held-out cases and farther in the other \numFreshPhaseLosses. After each
+prediction is translated so that its centroid coincides with that of the reference, the median
+error ratio is \numFreshSpanHeadRatioAligned. A displacement of the global centroid therefore
+does not account for the difference. This diagnostic does not separate local displacement of
+flow features from deformation or amplitude error.
 
-\subsection{Why the span is less accurate}\label{sec:ns:why}
+\subsection{Residual and error of single steps}\label{sec:ns:why}
 
-Proposition~\ref{prop:onestep} predicts that a trial space with poorly visible directions moves
-along them to reduce the tested residual, and that this increases the physical error. We tested
-the prediction directly on the development cases. At every step of every head trajectory we
+Proposition~\ref{prop:onestep} suggests that a trial space with poorly visible directions can
+move along them to reduce the tested residual, and that this increases the physical error. We
+looked for this behaviour on the development cases. At every step of every head trajectory we
 solved one \emph{span} step from the head's previous state, with the head's solution as the
 initial guess, and compared the two results of the same step.
 
-In all \numProbeCount{} such probes the span step converged, its tested residual was lower than
-that of the head, and its error against the reference at the end of the step was higher
-(Fig.~\ref{fig:ns-mechanism}a). The median residual ratio is \numProbeResidualRatio{} and the
-median error ratio \numProbeErrorRatio. Consecutive steps of one trajectory are correlated, so
-these are not \numProbeCount{} independent observations; the sixteen cases are.
+In all \numProbeCount{} such single-step comparisons the span solve converged, its tested
+residual was lower than that of the head, and its error against the reference at the end of the
+step was higher (Fig.~\ref{fig:ns-mechanism}a). The median residual ratio is
+\numProbeResidualRatio{} and the median error ratio \numProbeErrorRatio. Consecutive steps of
+one trajectory are correlated, so the independent observations are the sixteen cases and not
+the \numProbeCount{} steps.
 
-At the same states we computed the singular values of the tested Jacobian on
-mass-orthonormal bases of the two tangent spaces, including the three frame directions in both.
-The visibility $\sigma_{\min}$ of \eqref{eq:visibility} has median \numProbeSigmaSpan{} for the
-span and \numProbeSigmaHead{} for the head, a ratio of \numProbeSigmaRatio, while the largest
-singular values of the two differ by a few percent (Fig.~\ref{fig:ns-mechanism}b). The least
-visible direction of the span has a median fraction \numProbeOutsideLeast{} of its norm outside
-the tangent space of the head, and the step that the span actually took away from the head
-solution has a median fraction \numProbeOutsideStep{} outside it
-(Fig.~\ref{fig:ns-mechanism}c). The head cannot take that step.
+At the same states we computed the singular values of the tested Jacobian on mass-orthonormal
+bases of the two tangent spaces, including the three frame directions in both. The head is at
+least as visible as the span at every state, as Corollary~\ref{cor:subspace} requires. The
+median of $\sigma_{\min}$ in \eqref{eq:visibility} is \numProbeSigmaSpan{} for the span and
+\numProbeSigmaHead{} for the head. The ratio of the two at the same state has median
+\numProbeSigmaRatio{} and is never below \numProbeSigmaRatioMin{}
+(Fig.~\ref{fig:ns-mechanism}b). The largest singular values of the two differ by a few per
+cent. The least visible direction of the span has a median fraction \numProbeOutsideLeast{} of
+its norm outside the tangent space of the head. The displacement of the span solution from the
+head solution, mapped to fields by the linearised decoder, has a median fraction
+\numProbeOutsideStep{} outside it (Fig.~\ref{fig:ns-mechanism}c). To first order, the head
+cannot make that displacement.
+
+These measurements are consistent with the explanation that the span drifts along weakly
+observed directions which the head excludes. They do not prove it: we did not decompose the
+displacement in the singular vectors of the span, and we did not test a span from which the
+weakly observed directions had been removed.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-ns-mechanism}
-\caption{One span step taken from each state of the head trajectories (\numProbeCount{} probes,
-16 development cases, three settings). (a) Ratio of tested residuals against ratio of field
-errors after the step: the span always reaches a lower residual and a higher error. (b)
-Visibility $\sigma_{\min}$ of the two tangent spaces under the same tests. (c) Fraction of the
-norm lying outside the head tangent space, for the least visible span direction and for the
-step the span took.}
+\caption{One span step taken from each state of the head trajectories: \numProbeCount{}
+single-step comparisons from 16 development cases at the three combinations of $M$ and
+$\Delta t$ of Table~\ref{tab:ns-dev}, pooled. Steps of one trajectory are correlated. (a) Ratio
+of tested residuals against ratio of field errors after the step. (b) Smallest singular value
+$\sigma_{\min}$ of the tested Jacobian on the two tangent spaces. (c) Fraction of the norm
+outside the head tangent space, for the least visible span direction and for the linearised
+displacement of the span solution from the head solution.}
 \label{fig:ns-mechanism}
 \end{figure}
 
-\paragraph{More tests do not close the gap}
+\paragraph{Test enrichment}
 Corollary~\ref{cor:tests} suggests enriching the tests. On two development cases we doubled and
-quadrupled $M$ (Table~\ref{tab:ns-richer}). The head error does not change. The span error
-changes irregularly and stays between \numRicherSpanMinRatio{} and \numRicherSpanMaxRatio{}
-times the head error; in one case it grows with $M$. Enrichment raises the visibility, but it
-also changes the quantity $\gamma$ in \eqref{eq:bound}, and with only two cases we draw no
-conclusion beyond the fact that the tests we tried do not repair the span.
-
-\input{tables/ns-richer}
+quadrupled $M$ (Table~\ref{tab:ns-richer} in \ref{app:more}). The head error changes by at most
+\numRicherHeadMaxChangePct\,\% of its value. The span error changes irregularly and stays
+between \numRicherSpanMinRatio{} and \numRicherSpanMaxRatio{} times the head error; in one case
+it grows with $M$. In these two cases the enrichments we tried did not remove the accuracy
+deficit of the span. Two cases do not support a general statement.
 
 \subsection{Scope}\label{sec:ns:scope}
 
 The comparison concerns one trained bank and head, one solution family, a horizon of $0.2$ time
-units, and a discrete reference on the same grid. It shows that for this model the restriction
-imposed by the head improves the dynamics by more than it costs in approximation. It does not
-show that a head is necessary. A span with a better-conditioned bank, a different test space
-or added stabilisation might behave differently; a POD basis with a head of the same size,
-which we use as a comparator in \S\ref{sec:cost}, reaches similar accuracy. The harder flows of
-the earlier paper were not rerun under these controls.
+units, and a discrete reference on the same grid. We do not estimate the variation across
+independently trained models. The result establishes a benefit of this learned constraint over
+the unrestricted span of the same bank. It does not distinguish the nonlinear geometry of the
+head from other ways of removing freedom, such as a low-dimensional linear subspace of the bank
+or a span solve with regularisation of the weakly observed directions, which we did not test. A
+POD basis with a head of the same size, used as a comparator in \S\ref{sec:cost}, reaches
+similar accuracy. The harder flows of the earlier paper were not rerun under these controls.

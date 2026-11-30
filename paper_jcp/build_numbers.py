@@ -67,13 +67,7 @@ def main():
         rows.append([str(v["rows"]), f"{v['dt']:g}", f"{v['head_median_percent']:.3f}", f"{v['head_worst_percent']:.3f}",
                      f"{v['span_median_percent']:.3f}", f"{v['span_worst_percent']:.3f}",
                      f"{v['paired_ratio_median']:.2f}", f"{v['head_lower_count']}/{len(v['cases'])}"])
-    table("ns-dev", "@{}rrrrrrrr@{}",
-          "$M$ & $\\Delta t$ & \\multicolumn{2}{c}{head error (\\%)} & \\multicolumn{2}{c}{span error (\\%)} & ratio & head better \\\\\n"
-          " & & median & worst & median & worst & (median) & (cases)",
-          rows,
-          "Navier--Stokes, 16 development cases: error \\eqref{eq:ns-error} of the head ($k=8$) and of the span "
-          "($R=64$) from a common initial field. The ratio is the median over cases of span error divided by head error.",
-          "tab:ns-dev")
+    ns_dev_rows = rows
 
     # richer tests on two cases
     p04 = mv18["head-p04"]
@@ -87,8 +81,16 @@ def main():
             rows.append([str(case + 1), str(M), f"{h:.3f}", f"{s:.3f}", f"{s / h:.1f}"])
     m["RicherSpanMinRatio"] = f"{min(ratios):.1f}"
     m["RicherSpanMaxRatio"] = f"{max(ratios):.1f}"
+    hch = []
+    for case in (0, 1):
+        h0 = next(v for v in p04 if v["case"] == case and v["rows"] == 584 and v["arm"] == "head_common")["error_percent"]
+        hch += [abs(v["error_percent"] / h0 - 1) for v in p04 if v["case"] == case and v["arm"] == "head_common"]
+    assert max(hch) < 0.01
+    m["RicherHeadMaxChangePct"] = f"{100 * max(hch):.1f}"
     table("ns-richer", "@{}rrrrr@{}", "case & $M$ & head error (\\%) & span error (\\%) & ratio", rows,
-          "Navier--Stokes, two development cases, $\\Delta t=0.01$: more tests.", "tab:ns-richer")
+          "Navier--Stokes, two development cases, $\\Delta t=0.01$, head $k=8$ and span $R=64$ from a common initial "
+          "field: error \\eqref{eq:ns-error} as the number of tests grows. The ratio is span error divided by head error.",
+          "tab:ns-richer", pos="h")
 
     # probes
     P = load("ns-dev-probes.json")["probes"]
@@ -101,6 +103,7 @@ def main():
     m["ProbeSigmaSpan"] = f"{st.median(p['span_sigma_min'] for p in P):.1f}"
     m["ProbeSigmaHead"] = f"{st.median(p['head_sigma_min'] for p in P):.0f}"
     m["ProbeSigmaRatio"] = f"{st.median(p['head_sigma_min'] / p['span_sigma_min'] for p in P):.0f}"
+    m["ProbeSigmaRatioMin"] = f"{min(p['head_sigma_min'] / p['span_sigma_min'] for p in P):.0f}"
     assert max(abs(p["span_sigma_max"] / p["head_sigma_max"] - 1) for p in P) < 0.08
     m["ProbeOutsideLeast"] = f"{st.median(p['least_visible_outside_head'] for p in P):.4f}"
     m["ProbeOutsideStep"] = f"{st.median(p['step_outside_head'] for p in P):.3f}"
@@ -128,13 +131,23 @@ def main():
     m["FreshSpanMedianPct"] = pct(pm["field_max"]["span_median"], 3)
     m["FreshHeadWorstPct"] = pct(pm["field_max"]["head_worst"], 3)
     m["FreshSpanWorstPct"] = pct(pm["field_max"]["span_worst"], 3)
+    ns_dev_rows.append(["\\midrule"])
+    ns_dev_rows.append(["584", "0.01", m["FreshHeadMedianPct"], m["FreshHeadWorstPct"], m["FreshSpanMedianPct"],
+                        m["FreshSpanWorstPct"], m["FreshSpanHeadRatio"], f"{pm['field_max']['head_lower_count']}/{ph['case_count']}"])
+    table("ns-dev", "@{}rrrrrrrr@{}",
+          "$M$ & $\\Delta t$ & \\multicolumn{2}{c}{head error (\\%)} & \\multicolumn{2}{c}{span error (\\%)} & ratio & head better \\\\\n"
+          " & & median & worst & median & worst & (median) & (cases)",
+          ns_dev_rows,
+          "Navier--Stokes on $64^3$, $T=0.2$: error \\eqref{eq:ns-error} of the head ($k=8$) and of the span ($R=64$) "
+          "started from the same initial field. Upper block: 16 development cases; last row: 32 held-out cases. "
+          "`Worst' is the largest error over the cases. The ratio is the median over cases of span error divided by head error.",
+          "tab:ns-dev")
 
     # the earlier 16-case set whose initial fits did not all meet tolerance
     fh = {v["arm"]: v for v in mv19["fresh-head"] if v["rows"] == 584 and v["dt"] == .01}
     r = [s["field_max"] / h["field_max"] for h, s in zip(fh["head_common"]["cases"], fh["span_common"]["cases"])]
     m["UnqualRatio"] = f"{st.median(r):.2f}"
-    m["UnqualProbes"] = "320"  # asserted against the report record below
-    rep19 = (HERE / "data" / "measured-2026-11-19.json").read_text()
+    assert [c["case"] for c in fh["head_common"]["cases"]] == [c["case"] for c in fh["span_common"]["cases"]]
     assert abs(st.median(r) - 7.245) < 0.01, st.median(r)
 
     # ------------------------------------------------------------------ Burgers tests
@@ -186,6 +199,12 @@ def main():
     m["FreshWidthWideWorstPct"] = pct(hi["worst_max_error"], 2)
     m["FreshWidthNarrowMedianPct"] = pct(lo["median_max_error"], 2)
     m["FreshWidthWideMedianPct"] = pct(hi["median_max_error"], 3)
+    assert [c["case"] for c in lo["cases"]] == [c["case"] for c in hi["cases"]]
+    m["FreshWidthWideInitMaxCount"] = str(sum(c["max_error_time"] == 0 for c in hi["cases"]))
+    lapl = load("burgers-width-plotted.json")["arms"]["R512-M8192"]["laplacian_error"]
+    med = [100 * st.median(c[i] for c in lapl) for i in range(1, 51)]
+    assert all(min(range(51), key=lambda i: c[i]) == 0 for c in lapl)
+    m["DerivLapMedMin"], m["DerivLapMedMax"] = f"{min(med):.0f}", f"{max(med):.0f}"
 
     reg = load("burgers-width-counterexamples.json")["comparisons"]
     kinds = {"common_M_width_change": "Fixed", "within_width_test_change": "Within", "joint_width_and_test_change": "Joint"}
@@ -198,6 +217,7 @@ def main():
     worst_fixed = max((x for x in reg if x["comparison_kind"] == "common_M_width_change"), key=lambda x: x["maximum_increase"])
     assert worst_fixed["increased_time_count"] == 50 and (worst_fixed["previous_R"], worst_fixed["R"]) == (256, 512)
     m["RegFixedMaxPP"] = f"{100 * worst_fixed['maximum_increase']:.2f}"
+    assert worst_fixed["case"] == 5  # "development case 6" in the caption of the width figure
     rt = load("burgers-tests-counterexamples.json")["comparisons"]
     assert len(rt) == 18
     m["RegTestsCount"] = str(sum(x["increased_time_count"] > 0 for x in rt))
@@ -210,17 +230,20 @@ def main():
     for k, lab in names.items():
         r_ = sb[k]
         assert not r_["admitted"] and r_["stencil_fraction"] == 1.0
-        rows.append([lab, f"{r_['sample_count']}", sci(r_["probe_residual_max"]), sci(r_["probe_action_max"]),
+        rows.append([lab, f"{r_['sample_count']}", "yes" if r_["fit"]["success"] else "no (500 iterations)",
+                     sci(r_["heldout_moment_max"]), sci(r_["probe_residual_max"]), sci(r_["probe_action_max"]),
                      sci(r_["cold_start_max"]), f"{100 * r_['stencil_fraction']:.0f}"])
     rows.append(["\\midrule"])
-    rows.append(["required", "", "$\\le10^{-5}$", "$\\le10^{-3}$", "$\\le10^{-4}$", "$\\le80$"])
-    table("sparse", "@{}lrrrrr@{}",
-          "support & weighted nodes & residual & Jacobian action & initial projection & nodes read (\\%)",
+    assert sb["three_quarters"]["fit"]["iterations"] == 500
+    rows.append(["required", "", "", "$\\le10^{-2}$", "$\\le10^{-5}$", "$\\le10^{-3}$", "$\\le10^{-4}$", "$\\le80$"])
+    table("sparse", "@{}lrlrrrrr@{}",
+          "support & nodes with weight & fit converged & moments & residual & Jacobian action & initial projection & nodes read (\\%)",
           rows,
-          "Two sparse on-mesh rules for the Burgers model with $R'=512$, $M=8192$ ($255^2=65025$ interior nodes): largest "
-          "discrepancy from evaluation at all nodes on development states, and the fraction of nodes read once "
-          "stencil neighbours are included. Residual and initial projection are relative to the norm of the initial "
-          "field, the Jacobian action to the norm of the exact action.",
+          "Two sparse on-mesh rules for the Burgers model with $R'=512$, $M=8192$ ($255^2=65025$ interior nodes). Weights "
+          "were fitted on states of three development cases and checked on states of the other three: largest relative error "
+          "of moments not used in the fit, largest discrepancy of residual, Jacobian action (along three random directions) "
+          "and initial projection from evaluation at all nodes, and the fraction of nodes read once both possible upwind "
+          "neighbours are included. No trajectory was run with either rule.",
           "tab:sparse", pos="h")
 
     # ------------------------------------------------------------------ quadrature
@@ -241,6 +264,21 @@ def main():
     dec = load("quad-four-rule-decisions.json")
     labels = [("fib987", "Fibonacci lattice", "2D", 987), ("gauss45", "Gauss--Legendre $45^2$", "2D", 2025),
               ("lat4096", "rank-1 lattice", "3D", 4096), ("gl20", "Gauss--Legendre $20^3$", "3D", 8000)]
+    elig = {"2D": load("quad-sealed2d256-decision.json")["kinds"], "3D": load("quad-sealed3d65-decision.json")["kinds"]}
+    for dim, tag in (("2D", "Two"), ("3D", "Three")):
+        m[f"QuadAll{tag}"] = str(elig[dim]["ST"]["n_all"])
+        m[f"QuadEligST{tag}"] = str(len(elig[dim]["ST"]["eligible_cases"]))
+        m[f"QuadEligS{tag}"] = str(len(elig[dim]["S"]["eligible_cases"]))
+    for dim, tag in (("2D", "Two"), ("3D", "Three")):
+        ns = {(p["n"], p["n_all"]) for p in lad if p["pde"] == "burgers" and p["dim"] == dim}
+        assert len(ns) == 1
+        m[f"QuadLadderN{tag}"], m[f"QuadLadderAll{tag}"] = map(str, ns.pop())
+    for f_, tag in (("quad-native-2d-paired-ranks.json", "Two"), ("quad-native-3d-paired-ranks.json", "Three")):
+        sub = load(f_)["subjects"]["bank"]
+        pl = {v["ST"]["all_pairs"].get("pod_lower", 0) for v in sub.values()}
+        ol = {v["ST"]["all_pairs"].get("other_lower", 0) for v in sub.values()}
+        assert len(pl) == 1 and len(ol) == 1
+        m[f"PodLower{tag}"] = str(pl.pop()); m[f"PodElig{tag}"] = str(int(m[f"PodLower{tag}"]) + ol.pop())
     rows = []
     for key, lab, dim, pts in labels:
         cell = []
@@ -248,14 +286,15 @@ def main():
             bm = dec[key][kind]["by_mesh"]
             n = sum(v == "PASS" for v in bm.values())
             assert (n == len(bm)) == (dec[key][kind]["decision"] == "PASS")
-            cell.append(f"{n} of {len(bm)}")
+            cell.append(f"{n} of {len(bm)} ({len(elig[dim][kind]['eligible_cases'])})")
         rows.append([lab, dim, str(pts)] + cell)
     table("quad-rules", "@{}llrcc@{}",
           "rule & dimension & points & \\multicolumn{2}{c}{meshes on which the rule is sufficient} \\\\\n"
           " & & & space--time reference & space-only reference",
           rows,
-          "Four fixed rules evaluated once on cases set aside for the purpose (Burgers, off-mesh models). "
-          "Meshes: $256^2$ to $4096^2$ (five) and $64^3$ to $256^3$ (three).",
+          "Four fixed rules evaluated once on cases set aside for the purpose (Burgers, off-mesh models): number of "
+          "meshes on which the rule meets the 5\\,\\% criterion of \\S\\ref{sec:quad:points}, and in parentheses the "
+          "number of cases with an admissible reference. Meshes: $256^2$ to $4096^2$ (five) and $64^3$ to $256^3$ (three).",
           "tab:quad-rules")
     M3, R3 = 2052, 512
     m["StoreTensorGB"] = f"{8 * M3 * R3 * R3 / 1e9:.2f}"
@@ -276,7 +315,7 @@ def main():
         d = sc[f"R{R_}|BE|frozen"]["descriptive_seconds"]
         ev += [abs(d["t_evolve"][k] / d["t_evolve"]["256"] - 1) for k in ("1024", "4096")]
         de.append(d["t_decode"]["4096"] / d["t_decode"]["256"])
-    m["ScaleEvolveChange"] = f"{100 * max(ev):.0f}"
+    m["ScaleEvolveChange"] = f"{100 * max(ev):.1f}"
     m["ScaleDecodeMin"], m["ScaleDecodeMax"] = f"{min(de):.0f}", f"{max(de):.0f}"
     fom = [p["confirm_rom_over_fom"] for p in load("quad-matched-fom-timing.json")["panels"].values() if p["qualified"]]
     assert len(fom) == 5
@@ -296,6 +335,16 @@ def main():
     assert get(cheap, "pod")["comparator"].startswith("pod_head")
     m["CostHeadMs"] = f"{get(cheap, 'pod')['target_median_ms']:.1f}"
     m["CostHeadWorstPct"] = f"{get(cheap, 'pod')['target_worst_error_percent']:.2f}"
+    m["CostHeadMedPct"] = f"{get(cheap, 'pod')['target_median_error_percent']:.2f}"
+    sel = load("ns-cost-p04-selection.json")
+    for pre, tag in (("fom_", "Fom"), ("pod_", "Pod")):
+        m[f"Cand{tag}Done"] = str(sum(v["complete"] for k, v in sel.items() if k.startswith(pre)))
+        m[f"Cand{tag}All"] = str(sum(1 for k in sel if k.startswith(pre)))
+    assert (m["CandFomAll"], m["CandPodAll"]) == ("90", "13")
+    m["OutlierHead"] = str(get(cheap, "pod")["target_timing_outlier_count"])
+    m["OutlierPod"] = str(get(cheap, "pod")["comparator_timing_outlier_count"])
+    m["OutlierSame"] = str(get(cheap, "same_mesh_classical")["comparator_timing_outlier_count"])
+    m["OutlierCoarse"] = str(get(cheap, "any_mesh_classical")["comparator_timing_outlier_count"])
     m["CostPodMs"] = f"{get(cheap, 'pod')['comparator_median_ms']:.1f}"
     m["CostCoarseMs"] = f"{get(cheap, 'any_mesh_classical')['comparator_median_ms']:.1f}"
     m["CostSameMeshMs"] = f"{get(cheap, 'same_mesh_classical')['comparator_median_ms']:.1f}"
@@ -311,24 +360,27 @@ def main():
              heads[2]: "head, $M=584$, $\\Delta t=0.01$", "learned_span64": "span $R=64$, $M=584$, $\\Delta t=0.01$"}
     rows = []
     for t, lab in names.items():
-        rows.append([lab, f"{get(t, 'pod')['target_worst_error_percent']:.2f}", f"{get(t, 'pod')['target_median_ms']:.1f}"] +
+        rows.append([lab, f"{get(t, 'pod')['target_median_error_percent']:.2f}", f"{get(t, 'pod')['target_worst_error_percent']:.2f}", f"{get(t, 'pod')['target_median_ms']:.1f}"] +
                     [f"{get(t, g)['comparator_over_target']:.2f}" for g in ("same_mesh_classical", "any_mesh_classical", "pod")])
     rows.append(["\\midrule"])
-    cn = {"fom_m64_cnab2_s50": "classical $64^3$, 50 steps", "fom_m64_cnab2_s40": "classical $64^3$, 40 steps",
-          "fom_m40_rk4_s10": "classical $40^3$, 10 steps", "fom_m32_cnab2_s20": "classical $32^3$, 20 steps",
-          "pod_head_m292_dt0.02": "POD with head, $\\Delta t=0.02$", "pod_head_m292_dt0.01": "POD with head, $\\Delta t=0.01$",
-          "pod_span32": "POD span, 32 modes"}
+    cn = {"fom_m64_cnab2_s50": "classical $64^3$, CN--AB2, 50 steps", "fom_m64_cnab2_s40": "classical $64^3$, CN--AB2, 40 steps",
+          "fom_m40_rk4_s10": "classical $40^3$, RK4, 10 steps", "fom_m32_cnab2_s20": "classical $32^3$, CN--AB2, 20 steps",
+          "pod_head_m292_dt0.02": "POD with head, $M=292$, $\\Delta t=0.02$",
+          "pod_head_m292_dt0.01": "POD with head, $M=292$, $\\Delta t=0.01$",
+          "pod_span32": "POD span, 32 modes, $M=584$, $\\Delta t=0.01$"}
     used = {v["comparator"] for v in costs}
     assert used == set(cn), used
     for k, lab in cn.items():
-        rows.append([lab, pct(conf[k]["worst_evolved_error"], 2), f"{conf[k]['median_case_ms']:.1f}", "", "", ""])
-    table("cost", "@{}lrrrrr@{}",
-          "setting & worst error & time & \\multicolumn{3}{c}{time of fastest matching comparator / time of setting} \\\\\n"
-          " & (\\%) & (ms) & classical, $64^3$ & classical, any mesh & POD",
+        rows.append([lab, pct(conf[k]["median_case_evolved_max_error"], 2), pct(conf[k]["worst_evolved_error"], 2),
+                     f"{conf[k]['median_case_ms']:.1f}", "", "", ""])
+    table("cost", "@{}lrrrrrr@{}",
+          "setting & \\multicolumn{2}{c}{error (\\%)} & time & \\multicolumn{3}{c}{comparator time / setting time} \\\\\n"
+          " & median & worst & (ms) & classical, $64^3$ & classical, any mesh & POD",
           rows,
-          "Complete-query cost on Navier--Stokes, 16 development cases. Upper block: the four reduced settings and, "
-          "for each, the time ratio to the fastest matching comparator of each group (above 1: the setting is faster). "
-          "Lower block: the comparators that were selected.",
+          "Complete-query cost on Navier--Stokes, 16 development cases, original initial fit. Upper block: the four reduced "
+          "settings and, for each, the ratio of the time of the fastest matching comparator of each group to the time of the "
+          "setting (above 1: the setting is faster); times are medians over cases. Lower block: the comparators that were "
+          "selected. CN--AB2: Crank--Nicolson/Adams--Bashforth; RK4: fourth-order Runge--Kutta.",
           "tab:cost")
     cold = {c["subject"]: c["elapsed_ms"] / 1e3 for c in load("ns-cost-p04-cold.json")}
     hc = [cold[t] for t in heads]

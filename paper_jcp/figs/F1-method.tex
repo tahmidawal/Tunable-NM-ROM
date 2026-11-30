@@ -23,7 +23,7 @@
 \node[box=40mm, draw=black!55, right=12mm of span, yshift=-7.5mm] (trial)
   {Trial field\\ $\tilde u=\widehat G_{R'}c$ (span)\\ or $\tilde u=G\,h(z)$ (head)};
 \node[solved, box=46mm, below=of trial] (lm) {Least-squares weak residual\\[2pt]
-  $\displaystyle\min_{z\ \mathrm{or}\ c}\ \tfrac12\bigl\|P\,R\bigl(\tilde u\bigr)\bigr\|_2^2$\\[2pt]
+  $\displaystyle\min_{z\ \mathrm{or}\ c\ (\mathrm{and}\ \delta)}\ \tfrac12\bigl\|S\,P\,R\bigl(\tilde u\bigr)\bigr\|_2^2$\\[2pt]
   Gauss--Newton / Levenberg--Marquardt};
 \node[outbox, box=40mm, below=of lm] (output) {Field on any requested\\ mesh, $N$ points};
 \node[lab, above=1mm of span] {online (per query, per step)};

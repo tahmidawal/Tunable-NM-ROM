@@ -1,123 +1,145 @@
 \section{Integration rules for a continuous bank}\label{sec:quad}
 
-Sections~\ref{sec:ns} and~\ref{sec:burgers} avoided quadrature error on purpose. A fast model
-cannot: with advection evaluated at all nodes the cost grows with the mesh, and with a stored
-tensor the storage grows as $MR'^2$. This section collects what we have measured about the
-alternative, rule (Q) of \S\ref{sec:method:hyper}, in which advection is evaluated at $m$ points
-with fixed weights. The studies were run before those of \S\S\ref{sec:ns}--\ref{sec:burgers}, on
-Burgers span models whose advection is evaluated off-mesh with analytic derivatives
-(\S\ref{sec:method:variants}). Their models and references differ from those of
+The experiments of \S\ref{sec:ns} and \S\ref{sec:burgers} evaluate the discrete advection term
+exactly. Evaluation at all nodes has a cost that grows with the mesh, and a stored tensor needs
+$MR'^2$ entries, which is large at large width. We now turn to rule (Q) of
+\S\ref{sec:method:hyper}, which approximates the tested advection term with $m$ points and
+fixed weights. The studies of \S\S\ref{sec:quad:mechanism}--\ref{sec:quad:cost} were run before
+those of \S\S\ref{sec:ns}--\ref{sec:burgers}, on the off-mesh Burgers span models of the earlier
+paper (\S\ref{sec:method:variants}). Their models and references differ from those of
 \S\ref{sec:burgers}, and the numbers should not be compared across sections.
 
-\subsection{What changes when evaluation leaves the mesh}\label{sec:quad:mechanism}
+\subsection{Point placement and derivative evaluation}\label{sec:quad:mechanism}
 
-Moving from a stencil on mesh nodes to a classical rule at off-mesh points changes two things at
-once: where the integrand is sampled, and how the derivative in the advection term is computed
-(a finite-difference stencil on the mesh, the exact derivative of the network off it). To
-separate them we ran a third arm that keeps the mesh nodes and equal weights but uses the exact
-derivative. In three dimensions ($64^3$ and $128^3$, $R'\in\{256,512\}$, 64 cases) this arm
-reproduces the off-mesh trajectories: the median fraction of the difference between the stencil
-model and the off-mesh model that it recovers is \numMechRecovered, while the two differ from
-the stencil model by a median of \numMechSepCoarse\,\% of the initial norm on the coarse mesh
-and \numMechSepFine\,\% on the fine one. The change of derivative, not the placement of the
-points, accounts for the difference. In two dimensions the three arms differ by less than
-one percent in the median and there is nothing to attribute. The physical references in this
-study were first-order accurate, so we use it only to identify which change matters, and make no
-claim from it about which model is closer to the continuous solution.
+Replacing a stencil on mesh nodes by a classical rule at off-mesh points changes both where the
+integrand is sampled and how the derivative in the advection term is computed. On the mesh the
+derivative is a finite difference; off the mesh it is the exact derivative of the network. To
+separate the two effects we evaluated a third variant that keeps the mesh nodes and equal
+weights but uses the exact derivative. In three dimensions ($64^3$ and $128^3$,
+$R'\in\{256,512\}$, 64 cases) this variant reproduces the off-mesh trajectories. It recovers a
+median fraction \numMechRecovered{} of the difference between the stencil model and the
+off-mesh model. Both variants with exact derivatives differ from the stencil model by a median
+of \numMechSepCoarse\,\% of the initial norm on the coarse mesh and \numMechSepFine\,\% on the
+fine mesh. In these runs the trajectory difference is thus due to the derivative and not to the
+placement of the points. In two dimensions the three variants differ by less than one per cent
+in the median, and the comparison resolves no effect.
 
-This has a consequence for how results should be read. A model that uses the exact derivative
-of the bank is no longer a discretisation of the full-order stencil model. Its error against a
-reference refined in space and time can be smaller than that of the stencil model on the same
-mesh, and it changes little with the mesh, but it must be judged against such a reference and
-not against the full-order model on the same grid.
+Two limitations apply. The solver-tolerance check was not repeated on the $128^3$ mesh. The
+physical references of this study were first-order accurate, so we use it only to identify
+which change matters and draw no conclusion about which model is closer to the continuous
+solution.
 
-\subsection{How many points}\label{sec:quad:points}
+A model that uses the exact derivative of the bank is no longer a discretisation of the
+full-order stencil model. Its error must be measured against a reference refined in space and
+time, and not against the full-order model on the same grid.
 
-For a frozen model we increased the number of points of several rule families until the error
-of the whole trajectory stopped changing. We call a rule sufficient when it and every larger
-rule of its family keep both the median and the worst error over the cases within 5\,\% of the
-value reached by the largest rule. Figure~\ref{fig:quad}(a,\,b) shows the worst error against
-the number of points for one mesh in each dimension. In two dimensions ($R'=384$) a Fibonacci
+\subsection{Number of points}\label{sec:quad:points}
+
+With the trained model unchanged, we increased the number of points in several families of
+rules and measured the error of the whole trajectory. We call a rule \emph{sufficient} if it
+and every larger tested rule of its family keep both the median and the largest error over the
+cases within 5\,\% of the values obtained with a designated dense rule (a Gauss rule with
+$256^2$ points in two dimensions and a lattice with 32768 points in three), after allowing for
+the uncertainty of the reference. Figure~\ref{fig:quad}(a,\,b) shows the largest error against
+the number of points for one mesh in each dimension. In two dimensions ($R'=384$,
+\numQuadLadderNTwo{} of \numQuadLadderAllTwo{} cases with an admissible reference) a Fibonacci
 lattice is sufficient at $m=\numQuadFibM$ points and a tensor-product Gauss--Legendre rule at
-$\numQuadGaussTwoM$. In three dimensions ($R'=512$) a rank-1 lattice is sufficient at
-$m=\numQuadLatM$ points and Gauss--Legendre at $\numQuadGaussThreeM$. These counts are the same
-on every mesh we tried, from $256^2$ to $4096^2$ and from $64^3$ to $256^3$, because neither
-the model nor the rule refers to the mesh.
+$\numQuadGaussTwoM$. In three dimensions ($R'=512$, \numQuadLadderNThree{} cases) a rank-1
+lattice is sufficient at $m=\numQuadLatM$ points and Gauss--Legendre at $\numQuadGaussThreeM$.
+The same counts were found on every tested mesh, from $256^2$ to $4096^2$ and from $64^3$ to
+$256^3$.
 
-We then fixed these four rules and evaluated them once on cases that had been set aside
-(128 in two dimensions, 64 in three), against two references: one refined in space and time,
-and one refined in space only at the time step of the reduced model
-(Table~\ref{tab:quad-rules}). All four rules are sufficient on every mesh against the first
-reference. Against the second, the two three-dimensional rules remain sufficient and the two
-two-dimensional rules do not. Sufficiency is thus a statement relative to a reference and to
-the 5\,\% criterion; it is not a convergence result, and we do not have an a priori estimate of
-the number of points.
+We then fixed these four rules and evaluated them once on cases reserved for the purpose,
+\numQuadAllTwo{} in two dimensions and \numQuadAllThree{} in three
+(Table~\ref{tab:quad-rules}). Two references were used: one refined in space and time, and one
+refined in space only at the time step of the reduced model. In two dimensions
+\numQuadEligSTTwo{} cases had an admissible reference of the first kind and \numQuadEligSTwo{}
+of the second, so the two comparisons use different sets of cases. All four rules are
+sufficient on every mesh against the first reference. Against the second, the two
+three-dimensional rules remain sufficient and the two two-dimensional rules do not. The result
+therefore depends on the reference and on the 5\,\% criterion. It is not a convergence result,
+and we have no a priori estimate of the number of points.
+
+Sufficiency also says nothing about the size of the error. On the same reserved cases, POD
+models built on the native mesh had a lower error against the space--time reference than the
+off-mesh model in \numPodLowerTwo{} of \numPodEligTwo{} two-dimensional cases and in
+\numPodLowerThree{} of \numPodEligThree{} three-dimensional cases. Their numerical settings
+differ from those of the off-mesh models, so this is not a comparison of bases alone.
 
 \input{tables/quad-rules}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-quadrature}
-\caption{(a,\,b) Worst-case trajectory error of off-mesh Burgers models against the number of
-quadrature points, for two rule families. The grey band is $\pm5\,\%$ around the value of the
-largest rule; circles mark the smallest sufficient rule. (c) Time of the reduced evolution
-(circles, solid) and of forming the output field (triangles, dashed) against the output mesh for
-three widths.}
+\caption{(a,\,b) Largest trajectory error over the cases for off-mesh Burgers models, against
+the number of quadrature points, for a lattice rule (a Fibonacci lattice in two dimensions, a
+rank-1 lattice in three) and a tensor-product Gauss--Legendre rule. The grey band is $\pm5\,\%$ around
+the value for the dense rule; circles mark the smallest sufficient rule. (c) Time of the reduced
+evolution (circles, solid) and of forming the six output fields (triangles, dashed) against the
+output mesh for three widths; medians over six cases and three repetitions on one GPU.}
 \label{fig:quad}
 \end{figure}
 
 \subsection{Storage, time and the mesh}\label{sec:quad:cost}
 
 \paragraph{Storage}
-The stored tensor has $MR'^2$ entries; a rule with $m$ points stores $m(2R'+M)$ numbers (the
-bank, its derivative and the tests at the points). For the three-dimensional Burgers model at
-$R'=512$ and $M=2052$ this is \numStoreTensorGB\,GB against \numStoreGaussGB\,GB for a Gauss
-rule with $24^3$ points and \numStoreLatGB\,GB for the lattice with \numQuadLatM{} points, in
-double precision. These figures follow from the counts and cover the advection data only. The
-tensor grows quadratically with the width and the rule linearly, so the saving increases with
-$R'$.
+The stored tensor has $MR'^2$ entries. A rule with $m$ points stores $m(2R'+M)$ numbers: the
+bank, its derivative and the tests at the points. For the three-dimensional Burgers model at
+$R'=512$ and $M=2052$ this is \numStoreTensorGB\,GB for the tensor, \numStoreGaussGB\,GB for a
+Gauss rule with $24^3$ points and \numStoreLatGB\,GB for the lattice with \numQuadLatM{}
+points, in double precision. These figures follow from the counts and cover the advection data
+only. At fixed $M$ and $m$ the tensor grows quadratically with the width and the rule linearly.
 
 \paragraph{Time}
-A smaller store is not a faster evaluation. For the Navier--Stokes head model of
+Lower storage does not imply a shorter evaluation. For the Navier--Stokes head model of
 \S\ref{sec:ns} ($R=64$, $M=292$) we replaced the tensor by off-mesh rules and found the
-smallest rule that keeps the error within 5\,\% of the tensor model. A rollout with that
-rule took \numNsQuadSlowMin{} to \numNsQuadSlowMax{} times as long as with the tensor on the
-three meshes tested ($32^3$, $64^3$, $96^3$; one case timed). At this width the tensor
-contraction costs about $2MR^2$ operations and the rule about $6mMR$, so the rule can be cheaper
-only when $m$ is below roughly $R/3$, far fewer points than accuracy requires. Quadrature
-pays in time only for wide models.
+smallest rule that keeps the error within 5\,\% of the tensor model. A rollout with that rule
+took \numNsQuadSlowMin{} to \numNsQuadSlowMax{} times as long as with the tensor on the three
+meshes tested ($32^3$, $64^3$, $96^3$; one case timed). In our implementation the Jacobian of
+the advection term costs about $2MR^2$ operations with the tensor and about $6mMR$ with a rule.
+The rule has the lower count only when $m$ is below roughly $R/3$, far fewer points than
+accuracy requires at $R=64$. Operation counts are not run times, but here the measured times
+point the same way.
 
 \paragraph{The mesh}
-With either a tensor or an off-mesh rule the reduced evolution does not refer to the mesh.
-Figure~\ref{fig:quad}(c) shows this for the two-dimensional Burgers models: from $256^2$ to
-$4096^2$ the evolution time changes by at most \numScaleEvolveChange\,\%, while the time to form
-one output field grows by a factor of \numScaleDecodeMin{} to \numScaleDecodeMax. Memory for the
-sampled bank grows in proportion to the mesh as well. A flat reduced solve does not make the
-query cheap if the user needs the full field. On the same Burgers problems a sine pseudo-spectral
-solver chosen to match the accuracy of the reduced model, on cases set aside for the purpose,
-was \numFomFasterMin{} to \numFomFasterMax{} times faster than the lattice model on the five
-panels whose timings passed our drift checks; both timings exclude the preparation of the
-input. Smooth solutions on a box are the most favourable setting for a spectral method, and the
-comparison shows that the off-mesh model has no speed advantage there.
+Once the reduced operators are assembled, the online evolution with a tensor or an off-mesh
+rule involves no loop over mesh nodes. Figure~\ref{fig:quad}(c) shows the consequence for the
+two-dimensional Burgers models. From $256^2$ to $4096^2$ the evolution time changes by at most
+\numScaleEvolveChange\,\%, while the time to form the six output fields grows by a factor of
+\numScaleDecodeMin{} to \numScaleDecodeMax. Memory for the sampled bank grows in proportion to
+the mesh as well. A reduced evolution that is independent of the mesh therefore does not remove
+the cost of producing full fields.
 
-\subsection{Two sparse on-mesh rules that were not accepted}\label{sec:quad:sparse}
+On the reserved Burgers cases we also timed a sine pseudo-spectral solver chosen to match the
+median and largest error of the off-mesh model. It was \numFomFasterMin{} to
+\numFomFasterMax{} times faster than the lattice model in the five combinations of dimension
+and mesh whose timings were stable between the start and the end of the measurement. Both
+timings exclude the preparation of the input. Smooth solutions on a box are the most favourable
+setting for a spectral method, and there the off-mesh model has no speed advantage.
+
+\subsection{Two sparse on-mesh rules for the wide Burgers model}\label{sec:quad:sparse}
 
 For the wide Burgers model of \S\ref{sec:burgers} ($R'=512$, $M=8192$) we tried to replace
 evaluation at all nodes by a rule on a subset of nodes, keeping the upwind stencil so that the
-target operator is unchanged. Non-negative weights were fitted so that the rule integrates the
-tests against snapshots of the reduced solution, on two fixed supports: every second node in a
-checkerboard pattern, and three nodes out of four. We set five conditions before the fit: the
-weights reproduce held-out moments; the residual and the Jacobian action at states reached by
-the solver agree with those of full evaluation; the initial projection computed with the rule
-agrees with the exact one; and the nodes actually read, including stencil neighbours, are at
-most 80\,\% of the mesh.
+target operator is unchanged. These were tests of two fixed supports and not of a cubature
+method that optimises its support. The supports were every second node in a checkerboard
+pattern, and three nodes out of four. Non-negative weights were fitted by bounded least squares
+so that the rule integrates the tests against snapshots of the reduced solution from three
+development cases.
 
-Neither rule met all five (Table~\ref{tab:sparse} in Appendix~\ref{app:more}). The
-checkerboard rule reproduced the residual and the Jacobian action but missed the tolerance on
-the initial projection. The other rule also missed the tolerances on the residual and the
-Jacobian action. Both read every node of the mesh once the upwind neighbours in either
-direction are included, so neither would have saved work even if it had been accurate. We
-therefore ran no trajectories with them. This rules out these two recipes and nothing more. A
-rule fitted jointly with its support, or the off-mesh evaluation of this section applied to the
-wide model, remains to be tested, and until one of them passes, the accuracy of
-\S\ref{sec:burgers} is not available at reduced cost.
+Before fitting we set five conditions, checked on states of the other three development cases.
+The rule must reproduce moments that were not used in the fit. Its residual must agree with
+full evaluation at states reached by the solver, and so must its Jacobian action. The initial
+projection computed with the rule must agree with the exact one. The nodes actually read,
+including stencil neighbours, must be at most 80\,\% of the mesh.
+
+Neither rule met all five (Table~\ref{tab:sparse} in \ref{app:more}). The checkerboard rule
+reproduced the residual and the Jacobian action but missed the tolerance on the initial
+projection. The fit of the other rule stopped at its iteration limit, and that rule also missed
+the tolerances on the residual and the Jacobian action. Both rules read every node of the mesh
+once the upwind neighbours in either direction are included, which could have been determined
+before the fit. Neither would therefore have saved work even if it had been accurate, and we
+ran no trajectories with them. The outcome applies to these two supports only. A rule fitted
+jointly with its support, or the off-mesh evaluation of this section applied to the wide model,
+remains to be tested. Until one of them passes, the accuracy of \S\ref{sec:burgers} is not
+available at reduced cost.

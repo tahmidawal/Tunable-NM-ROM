@@ -1,118 +1,129 @@
-\section{Burgers: tuning the width and the tests}\label{sec:burgers}
+\section{Burgers: width and tests}\label{sec:burgers}
 
-The width $R'$ of the span is the setting a user can change without retraining. This section
-asks what else has to change with it. We use the two-dimensional Burgers variant of
-\S\ref{sec:method:variants}: a linear span of the first $R'$ functions of one frozen bank
+The width $R'$ of the span can be changed without retraining. This section examines what the
+number of tests must do when the width changes. We use the two-dimensional Burgers variant of
+\S\ref{sec:method:variants}: a linear span of the first $R'$ functions of one trained bank
 ($R=512$), tested against the $M$ lowest sine modes, with advection evaluated at every node by
-the stencil of the full-order model. With this choice the reduced model has no quadrature error
-and no operator mismatch, so its error against the full-order solution on the same grid and time
-step has exactly the two parts of Proposition~\ref{prop:onestep}, accumulated over the
-trajectory: the projection error of the span and the in-space drift. Both can be computed from
-the saved fields, because the best approximation $p(t)$ of the reference in the span is
-available at every time.
+the stencil of the full-order model. This evaluation introduces neither quadrature error nor a
+change of operator. At each saved time, the error against the full-order solution on the same
+grid and time step separates by \eqref{eq:pythagoras} into the projection error of the span and
+the in-space drift, and both can be computed from the saved fields.
 
-Each case is one initial bump and one viscosity (Appendix~\ref{app:setup:burgers}). The error of
-a case is the maximum over all saved times, including $t=0$, of
+Each case is one initial bump and one viscosity (\ref{app:setup:burgers}). The error of a case
+is the maximum over all saved times, including $t=0$, of
 $\norm{\tilde u(t)-u_{\mathrm{ref}}(t)}_2/\norm{u_{\mathrm{ref}}(0)}_2$, with $T=0.25$ and
-$\Delta t=0.005$. Including $t=0$ matters here: the initial bump is the sharpest field of the
-trajectory and is the hardest to represent. Settings were chosen on six development cases.
+$\Delta t=0.005$. We include $t=0$ because the largest projection error over the development
+cases occurs there, although in individual cases it occurs later. Numerical parameters were
+chosen on six development cases.
 
 \subsection{More tests at fixed width}\label{sec:burgers:tests}
 
 At $R'=128$ we increased $M$ from 256 to 2048 (Fig.~\ref{fig:burgers-tests}). The median error
 over cases falls from \numTestsMedianLo\,\% to \numTestsMedianHi\,\%, and the worst in-space
-drift falls from \numTestsDriftLo\,\% to \numTestsDriftHi\,\%. The worst-case error does not
-move: it is \numWidthNarrowWorstPct\,\% for every $M$, because in the worst case the maximum is
-attained at $t=0$, where the error is the projection error of the initial field. At $M=2048$ the
-maximum is attained at $t=0$ in \numTestsInitMaxCount{} of 6 cases, and the error curve of the
-reduced model lies close to the projection error throughout (Fig.~\ref{fig:burgers-tests}a).
-More tests therefore remove drift, as Corollary~\ref{cor:tests} allows, and leave the projection
-term untouched.
+drift falls from \numTestsDriftLo\,\% to \numTestsDriftHi\,\%. The worst-case error remains
+\numWidthNarrowWorstPct\,\% for every $M$. In that case the maximum occurs at $t=0$ and equals
+the projection error of the initial field. At $M=2048$ the maximum is attained at $t=0$ in
+\numTestsInitMaxCount{} of 6 cases, and the median error curve of the reduced model lies close
+to the median projection error (Fig.~\ref{fig:burgers-tests}a). More tests thus reduce the
+drift, in line with Corollary~\ref{cor:tests}, and leave the projection error unchanged.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-burgers-tests}
-\caption{Burgers, span of width $R'=128$, six development cases. (a) Field error over time for
-the smallest and largest number of tests (median and range over cases), with the median
-projection error of the span. (b) Error summaries against the number of tests. The worst case is
-fixed by the projection error of the initial field.}
+\caption{Burgers, span of width $R'=128$, six development cases. Errors are relative to the
+norm of the initial field. (a) Field error over time for the smallest and largest number of
+tests (median over cases and range from smallest to largest case), with the median projection
+error of the span. (b) Largest and median case error (maximum over time, including $t=0$) and
+the largest in-space drift $\norm{\tilde u-p}/\norm{u_{\mathrm{ref}}(0)}$, against the number
+of tests.}
 \label{fig:burgers-tests}
 \end{figure}
 
 \subsection{Wider prefixes of the same bank}\label{sec:burgers:width}
 
-Widening the prefix lowers the projection error (Proposition~\ref{prop:nested}): its worst value
-over cases and times is \numFloorA\,\%, \numFloorB\,\% and \numFloorC\,\% at $R'=128$, 256 and
-512. Whether the reduced solver attains this depends on the tests
-(Table~\ref{tab:burgers-width}, Fig.~\ref{fig:burgers-width}a). With the tests held at
-$M=2048$, the worst error at $R'=512$ is \numWidthWideFixedWorstPct\,\%, well above the
-projection error. With $M=16R'$ it is \numWidthWideWorstPct\,\%, equal to the projection error
-of the initial field, and the worst error over the development cases has fallen by a factor of
-\numWidthGain{} from the starting point $(R',M)=(128,2048)$.
+The largest projection error over cases and times is \numFloorA\,\%, \numFloorB\,\% and
+\numFloorC\,\% at $R'=128$, 256 and 512, as Proposition~\ref{prop:nested} allows. Whether the
+reduced solver attains this depends on the tests (Table~\ref{tab:burgers-width},
+Fig.~\ref{fig:burgers-width}a). With the tests held at $M=2048$, the worst error at $R'=512$ is
+\numWidthWideFixedWorstPct\,\%, well above the projection error. With $M=16R'$ it is
+\numWidthWideWorstPct\,\%, which equals the projection error of the initial field. Relative to
+$(R',M)=(128,2048)$, the worst error over the development cases has fallen by a factor of
+\numWidthGain.
 
 \input{tables/burgers-width}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-burgers-width}
-\caption{Burgers, frozen prefixes of one bank. (a) Worst-case error against width with the tests
-fixed and with the tests enriched in proportion, and the projection error of the span. (b) Error
-over time for the three enriched settings (median and range over six development cases). (c)
-One development case in which widening at fixed tests increases the error at every time after
-$t=0$. (d) Eight held-out cases at the narrowest and widest setting; lines join the same case.}
+\caption{Burgers, prefixes of one ordered bank. Errors are relative to the norm of the initial
+field and include $t=0$. (a) Largest case error against width with the tests fixed and with the
+tests enriched in proportion, and the projection error of the span. (b) Error over time for the
+three enriched combinations (median and range over six development cases). (c) Development
+case 6, the pair with the largest increase of error under widening at fixed tests. (d) Eight
+held-out cases at the narrowest and widest combination; lines join the same case.}
 \label{fig:burgers-width}
 \end{figure}
 
 \paragraph{Held-out cases}
-We then fixed the two settings $(128,2048)$ and $(512,8192)$ and drew eight new cases, none of
-which coincides with a training or development case. All sixteen runs pass the numerical checks.
-The worst error falls from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% and
-the median from \numFreshWidthNarrowMedianPct\,\% to \numFreshWidthWideMedianPct\,\%, and every
-case improves (Fig.~\ref{fig:burgers-width}d). This confirms the joint change of width and
-tests. It does not isolate the effect of width alone.
+We then fixed the two combinations $(128,2048)$ and $(512,8192)$ and drew eight new cases, none
+of which coincides with a training or development case. All sixteen runs passed the numerical
+checks. The worst error falls from \numFreshWidthNarrowWorstPct\,\% to
+\numFreshWidthWideWorstPct\,\% and the median from \numFreshWidthNarrowMedianPct\,\% to
+\numFreshWidthWideMedianPct\,\%, and every case improves (Fig.~\ref{fig:burgers-width}d). On
+these cases the wide model does not reach the projection error of the initial field: the
+maximum is attained at $t=0$ in only \numFreshWidthWideInitMaxCount{} of 8 cases. The held-out
+cases confirm the improvement from raising width and tests together. They do not measure the
+effect of width alone.
 
-\paragraph{Wider is not better at every time}
-The maximum over time hides behaviour that a user of the model should know about. Among the 18
-pairs of runs that differ only in width at equal tests, \numRegFixedCount{} have a larger error
-for the wider model at some time. In the clearest example (Fig.~\ref{fig:burgers-width}c) the
-model with $R'=512$ and $M=2048$ starts from a smaller initial error than the model with
-$R'=256$, and is then less accurate at every later saved time, by up to
-\numRegFixedMaxPP{} percentage points. This is consistent with Proposition~\ref{prop:onestep}: a wider space tested by the same
-rows can contain directions of lower visibility, although we did not compute the singular values
-for these runs.
-Enriching the tests at fixed width also raises the error at a few times, by much smaller amounts
-(Appendix~\ref{app:more}).
+\paragraph{Error at intermediate times}
+The maximum over time can conceal increases at individual times. Among the 18 pairs of runs
+that differ only in width at equal tests, \numRegFixedCount{} have a larger error for the wider
+model at some saved time. In the pair with the largest increase
+(Fig.~\ref{fig:burgers-width}c), the model with $R'=512$ and $M=2048$ starts from a smaller
+initial error than the model with $R'=256$ and is then less accurate at every later saved time,
+by up to \numRegFixedMaxPP{} percentage points. Proposition~\ref{prop:onestep} permits this, as
+a wider space tested by the same rows can contain directions of lower visibility. We did not
+compute singular values for these runs, so the explanation is untested here. Enriching the
+tests at fixed width also raises the error at a few times, by much smaller amounts
+(\ref{app:more}).
 
-\subsection{Derivatives are much less accurate than the field}\label{sec:burgers:deriv}
+\subsection{Field and derivative errors}\label{sec:burgers:deriv}
 
-A field error of a fraction of a percent says little about derivatives of the solution. For
-the widest setting we compared discrete derivatives of the reduced solution and of the
-reference, each normalised by the norm of the reference derivative at the same time
-(Fig.~\ref{fig:burgers-deriv}, Table~\ref{tab:burgers-width}). On the development cases the worst
-field error is \numWidthWideWorstPct\,\%, the worst error of the upwind advection term is
-\numDerivAdvWorst\,\%, of the gradient \numDerivGradWorst\,\%, and of the five-point Laplacian
+A field error below one per cent does not ensure accurate derivatives. For the widest
+combination we applied three discrete operators to the reduced solution and to the reference:
+the centred gradient, the upwind advection term and the five-point Laplacian. Each difference is
+normalised by the norm of the operator applied to the reference at the same time
+(Fig.~\ref{fig:burgers-deriv}, Table~\ref{tab:burgers-width}). On the development cases the
+worst field error is \numWidthWideWorstPct\,\%, the worst error of the advection term is
+\numDerivAdvWorst\,\%, of the gradient \numDerivGradWorst\,\%, and of the Laplacian
 \numDerivLapWorst\,\%. The reference Laplacian is not small where this occurs, so the last
-figure is not an artefact of the normalisation. The Laplacian error is largest at early times,
-when the solution is sharpest, and it does not decrease monotonically with width
-(Table~\ref{tab:burgers-width}). The reduced equations do not use these pointwise derivatives:
-the diffusion term enters only through its tested form, which is exact. A user who needs
-second derivatives of the returned field, for example to evaluate a flux or a residual
-pointwise, should not take them from this model.
+figure is not an artefact of the normalisation. In every case the Laplacian error is smallest
+at $t=0$, where the reduced field is a projection. Afterwards its median over cases stays
+between \numDerivLapMedMin\,\% and \numDerivLapMedMax\,\%. It does not decrease monotonically
+with width (Table~\ref{tab:burgers-width}).
+
+In the reduced equations, diffusion enters through its tested form, which is exact for the
+discrete Laplacian, and not through a pointwise Laplacian of the decoded field. Advection does
+use pointwise upwind differences of the decoded field. The returned field is therefore not a reliable source of second derivatives, for
+example for evaluating a flux or a residual pointwise. SNF-ROM \citep{Puri2025SNFROM} addresses
+this property of neural fields by regularisation during training, which our bank does not use.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.72\linewidth]{fig-burgers-derivatives}
-\caption{Burgers, $R'=512$, $M=8192$, six development cases. Relative error of the field and of
-three discrete derivatives of it (median and range over cases).}
+\includegraphics[width=.8\linewidth]{fig-burgers-derivatives}
+\caption{Burgers, $R'=512$, $M=8192$, six development cases: error of the field, relative to the
+norm of the initial field, and of three discrete operators applied to it, each relative to the
+norm of the same operator applied to the reference at the same time (median over cases and
+range from smallest to largest case).}
 \label{fig:burgers-deriv}
 \end{figure}
 
 \subsection{Scope}\label{sec:burgers:scope}
 
-These runs evaluate advection at all $255^2$ interior nodes, so they establish accuracy and say
-nothing about speed. The wide settings are useful in practice only with a quadrature rule that
-preserves this accuracy at lower cost, and \S\ref{sec:quad:sparse} reports that the two sparse
-rules we tried did not. The reference is the discrete full-order model, so the results concern
-how well the reduced model reproduces that model, not the continuous equation. We did not
-compare the ordered prefixes with unordered subsets of the bank or with banks trained separately
-at each width.
+These runs evaluate advection at all $255^2$ interior nodes and therefore do not assess
+computational savings. The wide combinations are useful in practice only with a quadrature rule
+that preserves their accuracy at lower cost, and \S\ref{sec:quad:sparse} reports that the two
+sparse rules we tried did not. Errors are measured against the discrete full-order model;
+accuracy with respect to the continuous equation was not assessed. We did not compare the
+ordered prefixes with unordered subsets of the bank or with banks trained separately at each
+width.

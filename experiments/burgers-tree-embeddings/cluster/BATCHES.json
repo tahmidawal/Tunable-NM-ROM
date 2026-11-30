@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 78863,
+  "cumulative_ceiling_gpu_seconds": 73761,
   "batches": [
     {
       "id": "B0",
@@ -195,11 +195,31 @@
       "max_concurrent": 2,
       "max_seconds_per_job": 7200,
       "configuration": "configs/B8-NONLINEAR-CHILDREN.md",
-      "status": "ACTIVE",
+      "status": "CLOSED_WRONG_REGIME_SCOPED_NEGATIVE",
       "purpose": "New nonlinear child training and expanded ridge/two-pulse cohorts; subsequent qualified embedding PDE and matched native comparators",
       "registered_utc": "2026-11-20T00:58:11.106509+00:00",
       "repair_limit": null,
-      "user_authorization": "Explicit continuation, no two-repair stop; independent ideation and train nonlinear children with expanded independent cohorts"
+      "user_authorization": "Explicit continuation, no two-repair stop; independent ideation and train nonlinear children with expanded independent cohorts",
+      "actual_additional_gpu_seconds": 12898,
+      "cumulative_actual_gpu_seconds": 62961,
+      "review": "configs/B8-REVIEW.md",
+      "accounting": "manifests/allocation-audit-B8-FINAL.json",
+      "archive": "manifests/archive-closeout-B8-FINAL.json",
+      "closed_utc": "2026-11-30T20:52:05.391097+00:00",
+      "closed_by": "Claude Code session, at the user's explicit 2026-11-30 instruction; original Codex owner session no longer active"
+    },
+    {
+      "id": "B9",
+      "baseline_allocated_gpu_seconds": 62961,
+      "max_additional_gpu_seconds": 10800,
+      "cumulative_ceiling_gpu_seconds": 73761,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 5400,
+      "configuration": "configs/B9-REGIME-SWEEP.md",
+      "status": "ACTIVE",
+      "registered_utc": "2026-11-30T20:52:05.391097+00:00",
+      "purpose": "Classical-only viscosity sweep: uniform resolution needed for 1% error; no ROM, no training",
+      "user_authorization": "2026-11-30: user approved close-out of B8 followed by the classical regime sweep, autonomous execution"
     }
   ]
 }

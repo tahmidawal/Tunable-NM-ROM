@@ -1,22 +1,101 @@
-\section{Complete-query comparisons}\label{sec:cost}
+\section{Cost of a complete query}\label{sec:cost}
 
-We count physical input preparation, frame finding, initial fitting, evolution and the required
-output, and admit a comparator only if it meets the cohort median-and-worst accuracy rule. On the
-development cohort, at matched eligibility and on the same allocation, the cheapest admitted head
-has a median complete-query time of \numCostHeadMs\,ms, against \numCostPodMs\,ms for POD and
-\numCostCoarseMs\,ms for the selected coarse classical solver; no head setting is faster than the
-coarse classical solver on any case.
+The reduced solve is only part of what a user waits for. This section times the whole
+computation for the Navier--Stokes models of \S\ref{sec:ns} and compares it with a POD model
+and with classical solvers that are allowed to choose their own resolution.
+
+\subsection{What is timed and what counts as a match}\label{sec:cost:protocol}
+
+\paragraph{Query}
+The input is the initial velocity field on the $64^3$ grid and the viscosity, held in host
+memory. The output is six velocity fields on the same grid at $t=0,0.04,\dots,0.2$, returned to
+host memory. One timed call includes the transfer to the device, finding the frame, projecting
+onto the bank, the initial fit of the head, the reduced evolution, forming the six fields, and
+the transfer back. Training, assembly of the reduced operators and compilation are excluded;
+timings are of repeated calls on a warm process. All methods run in double precision on the same
+GPU (NVIDIA L40S) in one job, in randomised interleaved order.
+
+\paragraph{Comparators}
+The classical candidates are dealiased Fourier pseudo-spectral solvers on meshes from $24^3$ to
+$64^3$ with two time integrators and several step counts, 90 settings in all. A solver on a
+coarser mesh receives the $64^3$ input, restricts it spectrally, and pads its output back to
+$64^3$; both transforms are timed. The POD candidates use a rank-64 POD basis built from the
+same training distribution with the same tests and solver, either as a linear span of the first
+$r$ modes or with a head of the same size ($k=8$) trained on POD coefficients, 13 settings in
+all.
+
+\paragraph{Matching rule}
+The error of a method is \eqref{eq:ns-error} evaluated at the five returned times after $t=0$.
+A comparator \emph{matches} a target setting if both its median and its worst error over the 16
+development cases are no larger than the target's. For each target we selected the fastest
+matching comparator in three groups (classical on the output mesh, classical on any mesh, POD)
+from three timing repetitions, then froze the choice and timed five new repetitions; the numbers
+below are from the second block. The time of a method is the median over cases of the per-case
+median over repetitions. The cases are development cases, and the candidate grids are finite,
+so a faster comparator outside the grids may exist.
+
+\subsection{Results}\label{sec:cost:results}
+
+Table~\ref{tab:cost} and Fig.~\ref{fig:cost} give the outcome. The cheapest head setting
+($M=292$, $\Delta t=0.02$) takes \numCostHeadMs\,ms per query with a worst error of
+\numCostHeadWorstPct\,\%.
+\begin{itemize}
+\item The fastest matching classical solver \emph{on the output mesh} takes
+\numCostSameMeshMs\,ms. The head is \numCostSameMeshRatio{} times faster, in all 16 cases.
+\item The fastest matching classical solver \emph{on any mesh} is a $40^3$ fourth-order
+Runge--Kutta solver with ten steps. It takes \numCostCoarseMs\,ms, and it is faster than the
+head in all 16 cases. The same holds for the other two head settings.
+\item The fastest matching POD model is the POD basis with a head. It takes
+\numCostPodMs\,ms; per case the ratio of the two times lies between \numCostPodRatioMin{} and
+\numCostPodRatioMax, and the learned bank is faster in \numCostPodWins{} of 16 cases. The two
+are indistinguishable in cost.
+\item The span of the full bank is both slower and less accurate than every head setting.
+\end{itemize}
+
+\input{tables/cost}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.49\linewidth]{F8a-complete-query.png}\hfill
-\includegraphics[width=.49\linewidth]{F8b-cost-selection.pdf}
-\caption{Complete-query accuracy and cost. Fair accounting shows where the method is competitive
-and where alternatives remain better.}
+\includegraphics[width=\linewidth]{fig-ns-cost}
+\caption{Complete-query cost on three-dimensional Navier--Stokes, 16 development cases, one
+GPU. (a) Time against worst-case error for every setting that completed all cases in the
+selection block (settings with error above 3\,\% are omitted). (b) Per-case ratio of comparator
+time to head time for the cheapest head setting and its three matched comparators; bars mark
+medians.}
 \label{fig:cost}
 \end{figure}
 
-\todo[inline]{OPEN EXPERIMENT: these timings predate the repaired NS initializer, which adds control
-solves. Run one paired same-allocation cost job with the repaired initializer before freezing this
-section. Table~3: every qualified head setting, span control, eligible comparator, accuracy, median
-runtime, paired ratios, failures; same-mesh and any-mesh classical separately.}
+\paragraph{Where the time goes}
+The classical solver on $64^3$ needs 50 time steps to match the head, and each step is a few
+three-dimensional transforms. At $40^3$ the transforms are four times cheaper and ten
+Runge--Kutta steps are stable, so resolution, not the number of unknowns, sets its cost. For a
+solution this smooth, a classical user would not solve on the output mesh, and the comparison
+with a coarse mesh is the relevant one. The reduced models pay for the initial fit and for forming six full fields
+in addition to the evolution; we did not time these parts separately.
+
+\paragraph{Start-up}
+The first call of a method in a process, which includes loading its arrays and compilation,
+took \numColdHeadMin{} to \numColdHeadMax\,s for the head settings and \numColdFomMin{} to
+\numColdFomMax\,s for the classical solvers (one measurement each). A reduced model also
+carries the offline cost of training, which no number of queries repays when the cost per
+query is not lower.
+
+\subsection{Limits of the cost evidence}\label{sec:cost:limits}
+
+Three limits apply. First, the measurements use development cases. We repeated the comparison on
+16 new cases with the comparators frozen, but with the original initial fit, and no comparison
+there met our own acceptance rules: the initial fit of the head missed its tolerance on one
+case, every method exceeded the worst-error threshold carried over from the development cases,
+and the coarse solver failed a reference check on five cases
+(Appendix~\ref{app:more}). We do not count that run as confirmation of anything. Second, the timings above use the original initial fit. The repaired
+fit of \S\ref{sec:method:init} runs additional solves from each starting code, and its cost
+within a complete query has not been measured; it can only add to the head's time. Third, the
+models use the stored tensor, which is the fastest option at $R=64$
+(\S\ref{sec:quad:cost}); nothing here bears on wide models.
+
+Within these limits the conclusion is clear enough to state. On this problem the head
+model is faster than a classical solver confined to the output mesh, equal to a POD model of
+the same structure, and slower than a classical solver that may coarsen. The benefit of the
+learned bank over POD in this setting is not speed. It is that one network serves every mesh
+and can be evaluated off the mesh, which matters for the storage and transfer questions of
+\S\ref{sec:quad} and not for this timing.

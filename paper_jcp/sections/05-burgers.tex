@@ -1,33 +1,118 @@
-\section{Burgers: tests and width control different errors}\label{sec:burgers}
+\section{Burgers: tuning the width and the tests}\label{sec:burgers}
 
-\subsection{More tests with the representation frozen}
+The width $R'$ of the span is the setting a user can change without retraining. This section
+asks what else has to change with it. We use the two-dimensional Burgers variant of
+\S\ref{sec:method:variants}: a linear span of the first $R'$ functions of one frozen bank
+($R=512$), tested against the $M$ lowest sine modes, with advection evaluated at every node by
+the stencil of the full-order model. With this choice the reduced model has no quadrature error
+and no operator mismatch, so its error against the full-order solution on the same grid and time
+step has exactly the two parts of Proposition~\ref{prop:onestep}, accumulated over the
+trajectory: the projection error of the span and the in-space drift. Both can be computed from
+the saved fields, because the best approximation $p(t)$ of the reference in the span is
+available at every time.
+
+Each case is one initial bump and one viscosity (Appendix~\ref{app:setup:burgers}). The error of
+a case is the maximum over all saved times, including $t=0$, of
+$\norm{\tilde u(t)-u_{\mathrm{ref}}(t)}_2/\norm{u_{\mathrm{ref}}(0)}_2$, with $T=0.25$ and
+$\Delta t=0.005$. Including $t=0$ matters here: the initial bump is the sharpest field of the
+trajectory and is the hardest to represent. Settings were chosen on six development cases.
+
+\subsection{More tests at fixed width}\label{sec:burgers:tests}
+
+At $R'=128$ we increased $M$ from 256 to 2048 (Fig.~\ref{fig:burgers-tests}). The median error
+over cases falls from \numTestsMedianLo\,\% to \numTestsMedianHi\,\%, and the worst in-space
+drift falls from \numTestsDriftLo\,\% to \numTestsDriftHi\,\%. The worst-case error does not
+move: it is \numWidthNarrowWorstPct\,\% for every $M$, because in the worst case the maximum is
+attained at $t=0$, where the error is the projection error of the initial field. At $M=2048$ the
+maximum is attained at $t=0$ in \numTestsInitMaxCount{} of 6 cases, and the error curve of the
+reduced model lies close to the projection error throughout (Fig.~\ref{fig:burgers-tests}a).
+More tests therefore remove drift, as Corollary~\ref{cor:tests} allows, and leave the projection
+term untouched.
+
 \begin{figure}[t]
 \centering
-\includegraphics[width=.8\linewidth]{F4-test-enrichment.png}
-\caption{Test enrichment with the bank frozen: physical error, independent residual, and distance
-from the reference's mass projection. Adding equations can reduce an evolution error without
-repairing a deficient representation. Dense evaluation of the discrete-upwind target.}
+\includegraphics[width=\linewidth]{fig-burgers-tests}
+\caption{Burgers, span of width $R'=128$, six development cases. (a) Field error over time for
+the smallest and largest number of tests (median and range over cases), with the median
+projection error of the span. (b) Error summaries against the number of tests. The worst case is
+fixed by the projection error of the initial field.}
 \label{fig:burgers-tests}
 \end{figure}
-\todo[inline]{Prose; pointwise regressions and earlier failed controls to Appendix~\ref{app:tunability}.}
 
-\subsection{More frozen-prefix capacity, rechecked dynamics}
-Widening the frozen prefix from $R'=\numWidthNarrowR$ to $R'=\numWidthWideR$ while enriching the
-tests from $M=\numWidthNarrowM$ to $M=\numWidthWideM$ lowers the worst initialization-inclusive
-error from \numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\% on development cases
-(\numWidthQualified{} qualify). The frozen setting was confirmed on fresh cases: worst error falls
-from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% (\numFreshWidthCases{}
-qualify). Width alone, at fixed tests, can worsen intermediate times
-(Fig.~\ref{fig:burgers-width}, right).
+\subsection{Wider prefixes of the same bank}\label{sec:burgers:width}
+
+Widening the prefix lowers the projection error (Proposition~\ref{prop:nested}): its worst value
+over cases and times is \numFloorA\,\%, \numFloorB\,\% and \numFloorC\,\% at $R'=128$, 256 and
+512. Whether the reduced solver attains this depends on the tests
+(Table~\ref{tab:burgers-width}, Fig.~\ref{fig:burgers-width}a). With the tests held at
+$M=2048$, the worst error at $R'=512$ is \numWidthWideFixedWorstPct\,\%, well above the
+projection error. With $M=16R'$ it is \numWidthWideWorstPct\,\%, equal to the projection error
+of the initial field, and the worst error over the development cases has fallen by a factor of
+\numWidthGain{} from the starting point $(R',M)=(128,2048)$.
+
+\input{tables/burgers-width}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.32\linewidth]{F5a-projection-floors.png}\hfill
-\includegraphics[width=.32\linewidth]{F5b-width-dynamics.png}\hfill
-\includegraphics[width=.32\linewidth]{F5c-width-counterexample.png}
-\caption{Nested prefixes improve available approximation, but reliable trajectories require
-sufficiently informative tests. Left: projection floors. Centre: qualified width dynamics. Right:
-fixed-test transient counterexample. Dense linear-span evidence; neither a nonlinear-head result nor
-a sparse-deployment speed result.}
+\includegraphics[width=\linewidth]{fig-burgers-width}
+\caption{Burgers, frozen prefixes of one bank. (a) Worst-case error against width with the tests
+fixed and with the tests enriched in proportion, and the projection error of the span. (b) Error
+over time for the three enriched settings (median and range over six development cases). (c)
+One development case in which widening at fixed tests increases the error at every time after
+$t=0$. (d) Eight held-out cases at the narrowest and widest setting; lines join the same case.}
 \label{fig:burgers-width}
 \end{figure}
+
+\paragraph{Held-out cases}
+We then fixed the two settings $(128,2048)$ and $(512,8192)$ and drew eight new cases, none of
+which coincides with a training or development case. All sixteen runs pass the numerical checks.
+The worst error falls from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% and
+the median from \numFreshWidthNarrowMedianPct\,\% to \numFreshWidthWideMedianPct\,\%, and every
+case improves (Fig.~\ref{fig:burgers-width}d). This confirms the joint change of width and
+tests. It does not isolate the effect of width alone.
+
+\paragraph{Wider is not better at every time}
+The maximum over time hides behaviour that a user of the model should know about. Among the 18
+pairs of runs that differ only in width at equal tests, \numRegFixedCount{} have a larger error
+for the wider model at some time. In the clearest example (Fig.~\ref{fig:burgers-width}c) the
+model with $R'=512$ and $M=2048$ starts from a smaller initial error than the model with
+$R'=256$, and is then less accurate at every later saved time, by up to
+\numRegFixedMaxPP{} percentage points. This is consistent with Proposition~\ref{prop:onestep}: a wider space tested by the same
+rows can contain directions of lower visibility, although we did not compute the singular values
+for these runs.
+Enriching the tests at fixed width also raises the error at a few times, by much smaller amounts
+(Appendix~\ref{app:more}).
+
+\subsection{Derivatives are much less accurate than the field}\label{sec:burgers:deriv}
+
+A field error of a fraction of a percent says little about derivatives of the solution. For
+the widest setting we compared discrete derivatives of the reduced solution and of the
+reference, each normalised by the norm of the reference derivative at the same time
+(Fig.~\ref{fig:burgers-deriv}, Table~\ref{tab:burgers-width}). On the development cases the worst
+field error is \numWidthWideWorstPct\,\%, the worst error of the upwind advection term is
+\numDerivAdvWorst\,\%, of the gradient \numDerivGradWorst\,\%, and of the five-point Laplacian
+\numDerivLapWorst\,\%. The reference Laplacian is not small where this occurs, so the last
+figure is not an artefact of the normalisation. The Laplacian error is largest at early times,
+when the solution is sharpest, and it does not decrease monotonically with width
+(Table~\ref{tab:burgers-width}). The reduced equations do not use these pointwise derivatives:
+the diffusion term enters only through its tested form, which is exact. A user who needs
+second derivatives of the returned field, for example to evaluate a flux or a residual
+pointwise, should not take them from this model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.72\linewidth]{fig-burgers-derivatives}
+\caption{Burgers, $R'=512$, $M=8192$, six development cases. Relative error of the field and of
+three discrete derivatives of it (median and range over cases).}
+\label{fig:burgers-deriv}
+\end{figure}
+
+\subsection{Scope}\label{sec:burgers:scope}
+
+These runs evaluate advection at all $255^2$ interior nodes, so they establish accuracy and say
+nothing about speed. The wide settings are useful in practice only with a quadrature rule that
+preserves this accuracy at lower cost, and \S\ref{sec:quad:sparse} reports that the two sparse
+rules we tried did not. The reference is the discrete full-order model, so the results concern
+how well the reduced model reproduces that model, not the continuous equation. We did not
+compare the ordered prefixes with unordered subsets of the bank or with banks trained separately
+at each width.

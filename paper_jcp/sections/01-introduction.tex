@@ -1,47 +1,83 @@
 \section{Introduction}\label{sec:intro}
 
-Compressing a family of fields is only the first problem a reduced-order model must solve. The
-reduced model must also \emph{evolve} accurately, its residual must \emph{see} the errors that
-matter physically, and the requested answer must be delivered at a cost a user would accept. These
-are different questions, and a model can succeed at one while failing another. This paper asks
-them separately for one continuous nonlinear-manifold reduced-order model (NM-ROM) whose
-representation can be tuned when it is used.
+A projection-based reduced-order model (ROM) replaces the unknowns of a discretised partial
+differential equation by a few coordinates on a trial set and solves the governing equations in
+those coordinates \citep{BennerGugercinWillcox2015}. When the trial set is a linear subspace, for
+example one built by proper orthogonal decomposition (POD) \citep{Sirovich1987POD}, transported
+features such as fronts and travelling vortices can require a large basis
+\citep{CohenDeVore2015,GreifUrban2019,Peherstorfer2022Kolmogorov}. Nonlinear-manifold ROMs
+(NM-ROMs) replace the subspace by a learned manifold and keep the residual projection
+\citep{LeeCarlberg2020,KimChoi2022NMROM,Romor2023NMROM,Diaz2024DDNMROM}. Quadratic manifolds
+\citep{GeelenWrightWillcox2022,BarnettFarhat2022} and neural corrections to a linear basis
+\citep{Barnett2023NNPROM} are intermediate constructions.
 
-The framework is inherited from our earlier work~\captodo{cite conference paper}: a learned,
-importance-ordered bank of continuous spatial functions; a compact nonlinear head that produces
-restricted bank coefficients; and a least-squares Petrov--Galerkin solve of a weak residual on fixed
-tests. The contribution of this article is the controlled explanation, qualification and comparison
-of how that model behaves. We do not claim continuous neural bases, nonlinear coefficient maps, or
-cubature as new ideas.
+Lee and Carlberg \citep{LeeCarlberg2020} already separate two errors of such a model: how well
+the manifold can represent a solution, and how well the projected dynamics follow it. Three
+further questions decide whether an NM-ROM is useful in practice. The residual is observed through
+a finite set of test functions, so some physically relevant errors may be nearly invisible to the
+solver. The nonlinear term must be integrated by a rule cheaper than a pass over the mesh, and
+the adequacy of that rule depends on the operator and on the states the solver reaches
+\citep{Hernandez2017EQ,YanoPatera2019LPEQ,Farhat2014ECSW}. Finally, the user pays for the whole
+computation from the supplied initial field to the returned solution, and a coarse classical
+solver is often a strong competitor at moderate accuracy
+\citep{McGreivy2024Weak,Romor2025Explicable}.
 
-\todo[inline]{Related-work progression (outline \S1): nonlinear-manifold projection and the
-approximation/evolution distinction \citep{LeeCarlberg2020}; sampled decoder/Jacobian work
-\citep{KimChoi2022NMROM}; quadratic manifolds as a non-neural alternative \citep{BarnettFarhat2022};
-nonlinear coefficient corrections inside a linear basis \citep{Barnett2023NNPROM}; continuous neural
-banks with cached cubature \citep{Chang2023LiCROM}; neural-field evolution \citep{Puri2025SNFROM};
-reconstruction versus evolution and unfavourable cost regimes \citep{Romor2025Explicable};
-empirical cubature \citep{Hernandez2017EQ}. Do not claim a neural head is uniquely necessary.}
+This paper studies those questions for one model. In earlier work~\citep{AwalTunable2026} we
+introduced an NM-ROM whose decoder is the product of a \emph{spatial bank}, a set of $R$
+functions of space given by a coordinate network, and a small nonlinear \emph{head} that maps
+$k$ latent coordinates to bank coefficients. The bank is ordered once after training, so a query
+can also be solved directly in the linear span of the first $R'\le R$ bank functions without
+retraining. The reduced equations are a least-squares Petrov--Galerkin projection
+\citep{Carlberg2011LSPG} onto fixed tests. Because the bank is a function of the coordinate, it
+can be evaluated at any point, which permits integration rules that are not tied to mesh nodes.
+Continuous neural bases appear in CROM \citep{Chen2023CROM}, LiCROM \citep{Chang2023LiCROM},
+CoLoRA \citep{Berman2024CoLoRA} and SNF-ROM \citep{Puri2025SNFROM}; a nonlinear map inside an
+outer linear basis appears in \citet{Barnett2023NNPROM}; and fitted cubature is established
+\citep{Hernandez2017EQ,Hernandez2024CECM}. We claim none of these ingredients as new here.
 
-\paragraph{Contributions} The paper makes four bounded claims.
+The earlier paper reported accuracy and timings across a suite of problems. It could not say
+\emph{why} the head was more accurate than the wider linear span that contains it, because the
+two were run with different tests, time steps and iteration budgets. It also left open how far
+the width can be tuned before the tests, rather than the basis, limit accuracy, and what the
+method costs when every stage of a query is counted. The present paper answers these with
+controlled experiments in which one ingredient changes at a time. Settings were chosen on
+development cases; the two main accuracy results were then repeated on cases generated after all
+choices had been fixed.
+
+\paragraph{Contributions}
 \begin{enumerate}
-\item \textbf{Constrained dynamics.} With the bank, tests, time grid and initial field held fixed,
-the nonlinear head evolves more accurately than its own containing linear span on a
-three-dimensional Navier--Stokes family. The median paired span-to-head error ratio is
-\numDevSpanHeadRatio{} on development cases and \numFreshSpanHeadRatio{} on
-\numFreshCases{} untouched cases, where the head is more accurate in \numFreshHeadWins{} of
-\numFreshCases{}. Same-state probes show how minimising the tested residual can favour physically
-inaccurate directions (\S\ref{sec:ns}).
-\item \textbf{Qualified tunability.} Frozen ordered prefixes give different representation
-capacities without retraining, but reliable evolution also depends on the tests: best-approximation
-nesting does not imply monotone rollout accuracy (\S\ref{sec:burgers}).
-\item \textbf{Qualified integration.} Continuous evaluation admits alternative integration rules
-whose adequacy depends on the operator, reference, states and configuration; storage and runtime
-savings are separate findings (\S\ref{sec:quad}).
-\item \textbf{Complete cost.} Counting all work from physical input to requested output, against
-eligible classical and POD alternatives, the cheapest admitted head is effectively tied with POD
-and slower than a coarse classical solver (\S\ref{sec:cost}). We report this boundary rather than
-a speedup.
+\item \textbf{The head evolves more accurately than its own span.} On a three-dimensional
+Navier--Stokes family we evolve the head ($k=8$) and the full span of the same bank ($R=64$)
+from an identical initial field with identical tests, time step and converged solves. The median
+ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases
+and \numFreshSpanHeadRatio{} on \numFreshCases{} held-out cases, and the head is more accurate
+in every case (\S\ref{sec:ns}). The span has the smaller approximation error by construction
+(\S\ref{sec:analysis:structure}), so the gain comes from the dynamics. A one-step bound
+(\S\ref{sec:analysis:visibility}) and probes at common states show the mechanism: the span
+lowers the tested residual by moving along directions that the tests barely see, and those
+directions lie almost entirely outside the tangent space of the head.
+\item \textbf{Width and tests must be tuned together.} On a two-dimensional Burgers family,
+adding tests at fixed width lowers the median error but leaves the worst case at the projection
+error of the initial field; widening the frozen prefix lowers that floor, and widening together
+with enriching the tests lowers the worst error from \numWidthNarrowWorstPct\,\% to
+\numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% on
+held-out cases). Wider is not uniformly better: at fixed tests some widenings increase the error
+at intermediate times, and derivative errors remain far larger than field errors
+(\S\ref{sec:burgers}).
+\item \textbf{Quadrature saves storage more reliably than time.} We collect the evidence on
+integration rules for the continuous bank: which change accounts for the accuracy difference
+between on-mesh and off-mesh evaluation, how many points suffice, and when a rule is preferable
+to a stored tensor. Two sparse on-mesh rules that we tried for the wide Burgers model did not pass
+our acceptance checks, and we report that outcome (\S\ref{sec:quad}).
+\item \textbf{Complete cost.} Timing every stage from the initial field to six returned
+fields, the cheapest head setting takes \numCostHeadMs\,ms, a POD model of matching accuracy
+\numCostPodMs\,ms, and a coarse-mesh classical solver of matching accuracy
+\numCostCoarseMs\,ms. The head is \numCostSameMeshRatio{} times faster than the classical
+solver on the output mesh, but no head setting is faster than the coarse-mesh solver on any
+case (\S\ref{sec:cost}).
 \end{enumerate}
 
-\todo[inline]{Close with the prior-work / extension distinction and an overlap statement consistent
-with the cover letter (open coauthor decision).}
+The results are specific to the tested families, horizons and discretisations, and
+\S\ref{sec:conclusion} lists what they do not establish. Section~\ref{sec:method} restates the
+method and defines the variants used here; \S\ref{sec:analysis} gives the structural facts and the
+one-step bound; \S\S\ref{sec:ns}--\ref{sec:cost} report the experiments.

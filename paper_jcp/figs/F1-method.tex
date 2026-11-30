@@ -11,19 +11,19 @@
   lab/.style={font=\footnotesize\itshape, text=black!65},
 ]
 % offline column
-\node[trained] (bank) {Coordinate network\\ bank $G_R(x)\in\mathbb{R}^{R}$};
-\node[fixed, below=of bank] (order) {Order once by\\ importance; keep\\ prefix $G_{R'}$, $R'\le R$};
-\node[trained, below=of order] (head) {Nonlinear head\\ $h_\theta:\mathbb{R}^{k}\to\mathbb{R}^{R}$};
-\node[fixed, below=of head] (assemble) {Tests ($M$) and\\ quadrature ($m$);\\ exact linear terms};
+\node[trained] (bank) {Coordinate network\\ bank $G$ ($R$ functions)};
+\node[fixed, below=of bank] (order) {Order once by\\ importance; keep\\ first $R'\le R$: $\widehat G_{R'}$};
+\node[trained, below=of order] (head) {Nonlinear head\\ $h:\mathbb{R}^{k}\to\mathbb{R}^{R}$};
+\node[fixed, below=of head] (assemble) {$M$ fixed tests $P$;\\ linear terms $PKG$;\\ rule for $A(\tilde u)$};
 \node[lab, above=1mm of bank] {offline (once)};
 
 % online column
-\node[solved, right=22mm of order] (span) {Span coefficients\\ $a\in\mathbb{R}^{R'}$};
+\node[solved, right=22mm of order] (span) {Span coefficients\\ $c\in\mathbb{R}^{R'}$};
 \node[solved, right=22mm of head] (latent) {Head coordinates\\ $z\in\mathbb{R}^{k}$};
 \node[box=40mm, draw=black!55, right=12mm of span, yshift=-7.5mm] (trial)
-  {Trial field\\ $u=b+G_{R'}a$\\ or $u=b+G_R h_\theta(z)$};
+  {Trial field\\ $\tilde u=\widehat G_{R'}c$ (span)\\ or $\tilde u=G\,h(z)$ (head)};
 \node[solved, box=46mm, below=of trial] (lm) {Least-squares weak residual\\[2pt]
-  $\displaystyle\min_q\ \tfrac12\bigl\|S\,\hat r_{M,m}^{\,n}\bigl(u(q)\bigr)\bigr\|_2^2$\\[2pt]
+  $\displaystyle\min_{z\ \mathrm{or}\ c}\ \tfrac12\bigl\|P\,R\bigl(\tilde u\bigr)\bigr\|_2^2$\\[2pt]
   Gauss--Newton / Levenberg--Marquardt};
 \node[outbox, box=40mm, below=of lm] (output) {Field on any requested\\ mesh, $N$ points};
 \node[lab, above=1mm of span] {online (per query, per step)};
@@ -35,7 +35,7 @@
 \draw[->] (latent) -- (trial);
 \draw[->] (trial) -- (lm);
 \draw[->] (assemble.east) -- ++(6mm,0) |- (lm.west);
-\draw[->, dashed] (lm.east) -- ++(4mm,0) |- node[pos=.25, right, lab] {update $q$} (trial.east);
+\draw[->, dashed] (lm.east) -- ++(4mm,0) |- node[pos=.25, right, lab] {update} (trial.east);
 \draw[->] (lm) -- node[right, lab] {after last step} (output);
 
 % legend

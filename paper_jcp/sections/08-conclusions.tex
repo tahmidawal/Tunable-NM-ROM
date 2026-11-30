@@ -1,5 +1,48 @@
 \section{Discussion and conclusions}\label{sec:conclusion}
-\todo[inline]{Causal sequence: representation sets what is reachable; the head changes permitted
-evolution; tests decide which errors are visible; integration approximates the tests; complete cost
-includes reaching and delivering the answer. Practical tuning sequence. State what needs further
-evidence: broader families, stability theory, efficient sparse deployment of changed widths.}
+
+The experiments follow one chain. The bank fixes what can be represented. The head restricts
+which of those fields the solver may move to. The tests decide which errors the solver can
+see. The integration rule decides how accurately and at what cost the tests are evaluated. The
+user pays for all of it plus the work of reading the input and writing the output. Each link
+was examined with the others held fixed.
+
+\paragraph{What the results support}
+For the Navier--Stokes family, restricting the span of a 64-function bank to an
+eight-dimensional head reduces the trajectory error by a factor of about six, on development
+and on held-out cases, although the head can only represent less. The mechanism is the one
+described by Proposition~\ref{prop:onestep}: under the same tests the span has directions that
+are about seventy times less visible than any direction of the head, it moves along them to
+lower the residual, and the error grows. For the Burgers family, the width of a frozen prefix
+is a usable setting only together with the tests: enriching the tests in proportion to the
+width brought the worst error down to the projection error of the initial field, and the
+change held on new cases. Classical off-mesh rules of a few thousand points integrate the
+advection term of these models well enough that adding points changes nothing, on every mesh,
+and they need an order of magnitude less storage than a tensor at width 512.
+
+\paragraph{What they do not support}
+The method is not faster than a well-chosen classical solver on the problem where we measured
+complete cost, and it is no faster than POD with the same head. Quadrature did not save time at
+small width, and the two sparse rules tried for the wide Burgers model were not accurate
+enough to use. Field accuracy did not carry over to second derivatives. Widening at fixed
+tests made some trajectories worse at intermediate times. None of the results is a statement
+about the continuous equations, since every reference is a discrete solution, and none
+extends beyond the tested families and horizons. The local analysis of
+\S\ref{sec:analysis:visibility} is not a stability theorem.
+
+\paragraph{Practical reading}
+For a user of such a model the experiments suggest an order of work. First measure the
+projection error of the trial set on representative fields; no choice of tests or solver
+improves on it. Then compare the error of the reduced solution with that projection error. If
+it is much larger, the trial set has poorly visible directions: enrich the tests, and if that
+does not help, restrict the trial set, as the head does. Only then choose an integration rule,
+check it at states the solver reaches against full evaluation, and time the complete query
+against a classical solver that is free to coarsen.
+
+\paragraph{Open questions}
+Three pieces of work would change the conclusions most. A quadrature rule for the wide
+Burgers model that passes the checks of \S\ref{sec:quad:sparse} would show whether the accuracy
+of \S\ref{sec:burgers} can be had cheaply. Complete-cost measurements with the repaired initial
+fit, on held-out cases and on a problem where a classical solver cannot coarsen so easily,
+such as a flow with thin layers or a complex boundary, would show whether there is a regime of
+real speed advantage. A lower bound on the visibility along reduced trajectories would turn the
+one-step bound into an error estimate.

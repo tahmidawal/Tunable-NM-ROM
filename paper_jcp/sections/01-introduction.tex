@@ -25,7 +25,7 @@ user pays for the whole computation from the initial field to the returned solut
 coarse classical solver is a strong competitor at moderate accuracy
 \citep{McGreivy2024Weak,Romor2025Explicable}.
 
-This paper studies these issues for one model. In earlier work~\citep{AwalTunable2026} we
+In earlier work~\citep{AwalTunable2026} we
 introduced an NM-ROM whose decoder is formed from a \emph{spatial bank} and a \emph{head}. A
 coordinate network defines the $R$ spatial functions of the bank, and the head is a small
 network that maps $k$ latent coordinates to bank coefficients. The bank is ordered once after
@@ -34,32 +34,31 @@ functions without retraining. The reduced equations minimise fixed moments of th
 residual. Because the bank is a function of the coordinate, it can be evaluated at any point,
 which permits integration rules that are not tied to mesh nodes.
 
-None of these ingredients is new here. The combination of a linear outer basis with a nonlinear
+The combination of a linear outer basis with a nonlinear
 coefficient map is that of \citet{Barnett2023NNPROM}, and \citet{Romor2025Explicable} compress
 linear approximants with an autoencoder inside a hyper-reduced LSPG scheme, which is close to
-the POD-with-head comparator we use in \S\ref{sec:cost}. Coordinate networks give continuous
-nonlinear decoders in CROM \citep{Chen2023CROM} and CoLoRA \citep{Berman2024CoLoRA} and a
-continuous linear basis in LiCROM \citep{Chang2023LiCROM}. SNF-ROM \citep{Puri2025SNFROM}
-regularises a neural field so that its derivatives are smooth enough for projection, which
+the POD-with-head comparator we use in \S\ref{sec:cost}. Coordinate networks give continuous nonlinear decoders in the neural-field models CROM
+\citep{Chen2023CROM} and CoLoRA \citep{Berman2024CoLoRA} and a continuous linear basis in
+LiCROM \citep{Chang2023LiCROM}. The smooth-neural-field model SNF-ROM \citep{Puri2025SNFROM} regularises a neural field so that its derivatives are smooth enough for projection, which
 bears on the derivative errors we report in \S\ref{sec:burgers:deriv}. Fitted cubature,
 including rules with movable points \citep{Hernandez2024CECM}, is established.
 
-Our contribution is a controlled empirical study of this model, with a local analysis to
-organise it. The earlier paper reported accuracy and timings across a suite of problems. It
+We compare the head and the span under matched numerical settings and analyse the
+linearised reduced step. The earlier paper reported accuracy and timings across a suite of problems. It
 could not say why the head was more accurate than the wider span that contains it, because the
 two were run with different tests, time steps and iteration budgets. It also left open how far
 the width can be raised before the tests limit accuracy, and what a query costs when every
-stage is counted. We address these questions with matched comparisons. We used development
+stage is counted. We used development
 cases to choose numerical parameters, and then repeated the two main accuracy comparisons on new
-cases generated after those choices were fixed; we call the latter held-out cases. All results
-are for one trained model per problem.
+cases generated after those choices were fixed; we call the latter held-out cases. Each comparison uses fixed trained models; we do not measure the variability across
+independent training runs.
 
-The findings are as follows.
+
 \begin{enumerate}
 \item \emph{Head and span.} On a three-dimensional Navier--Stokes family, the head ($k=8$) is
 more accurate than the span of the same bank ($R=64$) in every development and held-out case.
 Both start from the same field and use the same tests, time step and solver tolerance
-(\S\ref{sec:ns}). The span has the smaller approximation error by construction
+(\S\ref{sec:ns}). The span has an approximation error no larger than that of the head by construction
 (\S\ref{sec:analysis:structure}), so the difference arises in the dynamics. A one-step identity
 for the linearised problem (\S\ref{sec:analysis:visibility}) shows how directions that the
 tests observe weakly can amplify the error. Span steps taken from states of the head
@@ -76,13 +75,13 @@ effect of the derivative from that of the point placement, determine point count
 stated trajectory-error criterion, and compare storage and time with a stored tensor. Two
 sparse on-mesh rules tested for the wide Burgers model failed their accuracy or node-count
 conditions (\S\ref{sec:quad}).
-\item \emph{Complete cost.} We time every stage of a query on development cases, with the initial fit
+\item \emph{Complete cost.} We time a complete query, including every online stage, on development cases, with the initial fit
 used before its later correction. The fastest head configuration takes about half the time of
 the selected classical solver on the output mesh. Its time is close to that of a POD model
 with a head of the same size and longer than that of the selected coarse-mesh solver
 (\S\ref{sec:cost}).
 \end{enumerate}
 
-Section~\ref{sec:method} summarises the method and defines the variants used here,
-\S\ref{sec:analysis} gives the analysis, and \S\S\ref{sec:ns}--\ref{sec:cost} report the
-experiments. Section~\ref{sec:conclusion} states the limitations.
+The experiments of \S\S\ref{sec:ns}--\ref{sec:cost} use the trial sets and residual
+evaluations defined in \S\ref{sec:method}, and \S\ref{sec:analysis} relates the visibility of
+a trial space under the tests to the error of one step.

@@ -226,26 +226,28 @@ def main():
     m["RegTestsMaxPP"] = f"{100 * max(x['maximum_increase_in_reported_relative_error'] for x in rt):.3f}"
 
     sb = load("burgers-sparse-bridge.json")["rules"]
-    names = {"checkerboard": "every second node", "three_quarters": "three nodes of four"}
-    yn = lambda b: "yes" if b else "no"
-    rows = []
-    for k, lab in names.items():
-        r_ = sb[k]
+    cb, tq = sb["checkerboard"], sb["three_quarters"]
+    for r_ in (cb, tq):
         assert not r_["admitted"] and r_["stencil_fraction"] == 1.0
-        rows.append([lab, f"{r_['sample_count']}", "yes" if r_["fit"]["success"] else "no (500 iterations)",
-                     sci(r_["heldout_moment_max"]), sci(r_["probe_residual_max"]), sci(r_["probe_action_max"]),
-                     sci(r_["cold_start_max"]), f"{100 * r_['stencil_fraction']:.0f}"])
-    rows.append(["\\midrule"])
-    assert sb["three_quarters"]["fit"]["iterations"] == 500
-    rows.append(["required", "", "", "$\\le10^{-2}$", "$\\le10^{-5}$", "$\\le10^{-3}$", "$\\le10^{-4}$", "$\\le80$"])
-    table("sparse", "@{}lrlrrrrr@{}",
-          "support & nodes with weight & fit converged & moments & residual & Jacobian action & initial projection & nodes read (\\%)",
+    assert cb["fit"]["success"] and not tq["fit"]["success"] and tq["fit"]["iterations"] == 500
+    rows = [
+        ["nodes with weight", str(cb["sample_count"]), str(tq["sample_count"]), ""],
+        ["fit termination", "normal", "iteration limit (500)", ""],
+        ["moments not used in the fit", sci(cb["heldout_moment_max"]), sci(tq["heldout_moment_max"]), "$\\le10^{-2}$"],
+        ["residual", sci(cb["probe_residual_max"]), sci(tq["probe_residual_max"]), "$\\le10^{-5}$"],
+        ["Jacobian action", sci(cb["probe_action_max"]), sci(tq["probe_action_max"]), "$\\le10^{-3}$"],
+        ["initial projection", sci(cb["cold_start_max"]), sci(tq["cold_start_max"]), "$\\le10^{-4}$"],
+        ["nodes read (\\%)", f"{100 * cb['stencil_fraction']:.0f}", f"{100 * tq['stencil_fraction']:.0f}", "$\\le80$"],
+    ]
+    table("sparse", "@{}lrrr@{}",
+          "quantity & $i+j$ even & all but $i,j$ both even & required",
           rows,
           "Two sparse on-mesh rules for the Burgers model with $R'=512$, $M=8192$ ($255^2=65025$ interior nodes). Weights "
-          "were fitted on the first three development cases and checked on the other three. Columns give the largest "
+          "were fitted on the first three development cases and checked on the other three. Rows give the largest "
           "relative error of moments not used in the fit and the largest discrepancies of residual, Jacobian action and "
-          "initial projection from evaluation at all nodes. Jacobian actions use three random directions. The last column "
-          "counts the nodes read when both possible upwind neighbours are included. No trajectory was run with either rule.",
+          "initial projection from evaluation at all nodes. Residual and initial projection are relative to the norm of the "
+          "initial field, and the Jacobian action, along three random directions, to the norm of the exact action. The last "
+          "row counts the nodes read when both possible upwind neighbours are included. No trajectory was run with either rule.",
           "tab:sparse", pos="h")
 
     # ------------------------------------------------------------------ quadrature
@@ -254,6 +256,7 @@ def main():
     m["MechRecovered"] = f"{mech['65_512']['median_f']:.3f}"
     m["MechSepCoarse"] = pct(mech["65_512"]["median_separation"], 1)
     m["MechSepFine"] = pct(mech["129_512"]["median_separation"], 1)
+    m["MechNodesDist"] = sci(mech["65_512"]["median_nodes_distance"])
     assert all(v["median_separation"] < 0.01 for v in load("quad-mechanism-numbers.json")["labels2d"].values())
     lad = load("quad-ladders-per-case.json")
 

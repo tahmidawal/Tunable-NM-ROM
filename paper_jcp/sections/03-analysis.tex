@@ -39,8 +39,7 @@ which a wider prefix has a larger error at some times.
 \subsection{Sensitivity of the tests and a one-step error identity}\label{sec:analysis:visibility}
 
 Consider one time step from a given previous state. Let $u^\star$ be the full-order solution of
-the step, $R(u^\star)=0$, and let the reduced step minimise the tested residual over a trial
-set, $\tilde u=\argmin_{v}\tfrac12\|W R(v)\|_2^2$ with $W=SP\in\Real^{M\times N}$. We analyse
+the step, $R(u^\star)=0$, and let the reduced step minimise the tested residual, $\tilde u=\argmin_{v\in\mathcal V}\tfrac12\|W R(v)\|_2^2$ over a trial set $\mathcal V$, with $W=SP\in\Real^{M\times N}$. We analyse
 the linearised problem, in which $R(v)=\mathcal J\,(v-u^\star)$ with
 $\mathcal J=\partial R/\partial u$ evaluated at $u^\star$. For linear problems this is exact.
 For Navier--Stokes it holds up to a remainder that is quadratic in $\|v-u^\star\|$. For Burgers
@@ -70,18 +69,18 @@ $\mathcal V$ satisfies
   \|\tilde u-u^\star\|_{\mathsf M}^2
    &= \|d\|_{\mathsf M}^2+\|B^{+}W\mathcal J\,d\|_2^2
    \;\le\; \|d\|_{\mathsf M}^2
-     \Bigl(1+\frac{\gamma^2}{\sigma_{\min}(B)^2}\Bigr), \label{eq:bound}
+     \Bigl(1+\frac{\Gamma^2}{\sigma_{\min}(B)^2}\Bigr), \label{eq:bound}
 \end{align}
 where $B^{+}$ is the pseudo-inverse and
-$\gamma=\sup\{\|W\mathcal Je\|_2:\ e\perp_{\mathsf M}\mathcal V,\ \|e\|_{\mathsf M}=1\}$
-(with $\gamma=0$ if $\mathcal V=\Real^N$). Moreover $\|WR(\tilde u)\|_2\le\|WR(p)\|_2$.
+$\Gamma=\sup\{\|W\mathcal Je\|_2:\ e\perp_{\mathsf M}\mathcal V,\ \|e\|_{\mathsf M}=1\}$
+(with $\Gamma=0$ if $\mathcal V=\Real^N$). Moreover $\|WR(\tilde u)\|_2\le\|WR(p)\|_2$.
 \end{proposition}
 \begin{proof}
 Write $v=\Phi a$ and $p=\Phi a_p$. Then $WR(v)=B(a-a_p)-W\mathcal Jd$, whose least-squares
 solution is $a-a_p=B^{+}W\mathcal Jd$, which is \eqref{eq:drift}. Since
 $\tilde u-p\in\mathcal V$ and $d\perp_{\mathsf M}\mathcal V$, the two parts of the error are
 orthogonal, and $\|\Phi b\|_{\mathsf M}=\|b\|_2$ gives the equality in \eqref{eq:bound}. The
-inequality uses $\|B^{+}\|_2=1/\sigma_{\min}(B)$ and the definition of $\gamma$. The last claim
+inequality uses $\|B^{+}\|_2=1/\sigma_{\min}(B)$ and the definition of $\Gamma$. The last claim
 holds because $p$ is admissible in the minimisation.
 \end{proof}
 
@@ -89,8 +88,7 @@ The first term, $\|d\|_{\mathsf M}$, is the projection error of
 \S\ref{sec:analysis:structure}. The second, $\|\tilde u-p\|_{\mathsf M}$, measures the
 displacement of the reduced solution within the trial space away from the best approximation.
 We call it the \emph{in-space drift}. It arises because the solver cancels the tested image of
-the component of the solution that the trial space cannot represent. The bound is one-sided.
-Small visibility permits a large drift when $W\mathcal Jd$ excites the corresponding singular
+the component of the solution that the trial space cannot represent. Small visibility permits a large drift when $W\mathcal Jd$ excites the corresponding singular
 directions, but it does not force one. By the last claim of the proposition, any drift lowers
 the tested residual relative to $p$ while raising the physical error relative to $p$.
 
@@ -123,10 +121,10 @@ $Q\T Q=I$, then $\sigma_{\min}(W\mathcal J\Phi')\ge\sigma_{\min}(W\mathcal J\Phi
 $\min_{\|b\|=1}\|BQb\|\ge\min_{\|a\|=1}\|Ba\|$ because $\|Qb\|=\|b\|$.
 \end{proof}
 
-Corollary~\ref{cor:tests} shows that enriching the tests can reduce drift and cannot reduce the
-projection term. It does not promise a smaller error, since $\gamma$ changes with the tests as
-well. Corollary~\ref{cor:subspace} is the linear model of the head. At a state shared by the
-two models, the first-order perturbations the head can make span the range of its derivative,
+By Corollary~\ref{cor:tests}, appending tests cannot decrease the visibility. The projection
+error is unchanged, and the drift may increase or decrease, because $\Gamma$ and the tested image
+of the projection error change as well. Corollary~\ref{cor:subspace} applies to the head as
+follows. At a state shared by the two models, the first-order perturbations the head can make span the range of its derivative,
 together with the frame directions where a frame is used. This range is contained in the
 corresponding range for the span. We call these ranges the tangent spaces. Under the same
 linearised residual, restricting to the smaller one cannot reduce visibility, and it removes
@@ -146,9 +144,7 @@ propagated error and of the nonlinear remainder, and we have none of these.
 
 \subsection{Numerical checks}\label{sec:analysis:checks}
 
-A comparison of two reduced models is meaningful only if each returned field solves its own
-reduced problem and the reference is itself resolved. The comparisons of \S\ref{sec:ns} and
-\S\ref{sec:burgers} were therefore subject to checks with thresholds fixed before the runs
+The comparisons of \S\ref{sec:ns} and \S\ref{sec:burgers} were subject to checks with thresholds fixed before the runs
 (\ref{app:checks}). The reference must change by less than a set tolerance when it is refined:
 its time step is halved for Navier--Stokes, and its algebraic tolerances are tightened for
 Burgers, where the time step is part of the target. Each reduced step must end at a stationary

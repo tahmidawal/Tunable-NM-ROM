@@ -38,18 +38,18 @@ when both use the same bank, tests, time step, initial field and solver toleranc
 ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases
 and \numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all choices were fixed,
 and the head is more accurate in every case. Single span steps taken from head states lower
-the tested residual and raise the field error. A local linearised analysis and singular values
-of the tested Jacobian support an explanation by weakly observed directions of the span without
-establishing it. For a two-dimensional Burgers family, raising the width of the span together
+the tested residual and raise the field error. A local linearised analysis and the singular values of the tested Jacobian suggest that
+weakly observed directions of the span contribute to its error. For a two-dimensional Burgers family, raising the width of the span together
 with the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
 \numWidthWideWorstPct\,\% on development cases and from \numFreshWidthNarrowWorstPct\,\% to
 \numFreshWidthWideWorstPct\,\% on new cases. Widening at fixed tests can raise the error at
 intermediate times, and the Laplacian of the reduced solution is far less accurate than the
-field. Off-mesh quadrature needs less storage than a tensor at large width but is slower at
-small width. On development cases, with the initial fit used before a later correction, a
-complete query takes \numCostHeadMs\,ms for the fastest head configuration, \numCostPodMs\,ms
-for a POD model with a head, and \numCostCoarseMs\,ms for a coarse-mesh spectral solver that is
-at least as accurate.
+field. For a wide Burgers model, off-mesh quadrature stores less advection data than a tensor; in a
+small Navier--Stokes model the tested rules were slower than the tensor. On development cases,
+with the initial fit used before a later correction, a complete query takes
+\numCostHeadMs\,ms for the fastest head configuration, \numCostPodMs\,ms for a model with a
+head on a proper orthogonal decomposition (POD) basis, and \numCostCoarseMs\,ms for a
+coarse-mesh spectral solver whose median and largest errors are no greater.
 \end{abstract}
 
 \begin{keyword}

@@ -2,9 +2,8 @@
 
 The experiments of \S\ref{sec:ns} and \S\ref{sec:burgers} evaluate the discrete advection term
 exactly. Evaluation at all nodes has a cost that grows with the mesh, and a stored tensor needs
-$MR'^2$ entries, which is large at large width. We now turn to rule (Q) of
-\S\ref{sec:method:hyper}, which approximates the tested advection term with $m$ points and
-fixed weights. The studies of \S\S\ref{sec:quad:mechanism}--\ref{sec:quad:cost} were run before
+$MR'^2$ entries, which is large at large width. Rule (Q) of \S\ref{sec:method:hyper} approximates the tested advection term with $m$ points
+and fixed weights. The studies of \S\S\ref{sec:quad:mechanism}--\ref{sec:quad:cost} were run before
 those of \S\S\ref{sec:ns}--\ref{sec:burgers}. They use the off-mesh Burgers span models of the
 earlier paper (\S\ref{sec:method:variants}) and, for one timing, an earlier Navier--Stokes
 implementation. Their models, solver settings and references differ from those of
@@ -17,15 +16,14 @@ integrand is sampled and how the derivative in the advection term is computed. O
 derivative is a finite difference; off the mesh it is the exact derivative of the network. To
 separate the two effects we evaluated a third variant that keeps the mesh nodes and equal
 weights but uses the exact derivative. In three dimensions ($64^3$ and $128^3$,
-$R'\in\{256,512\}$, 64 cases) this variant reproduces the off-mesh trajectories. It recovers a
-median fraction \numMechRecovered{} of the difference between the stencil model and the
-off-mesh model. Both variants with exact derivatives differ from the stencil model by a median
-of \numMechSepCoarse\,\% of the initial norm on the coarse mesh and \numMechSepFine\,\% on the
-fine mesh. In these runs the trajectory difference is thus due to the derivative and not to the
-placement of the points. In two dimensions the three variants differ by less than one per cent
+$R'\in\{256,512\}$, 64 cases) this variant closely follows the off-mesh trajectories. At $R'=512$ on the coarse mesh, the
+median distance between the two is \numMechNodesDist{} of the initial norm, while both differ
+from the stencil model by a median of \numMechSepCoarse\,\% of the initial norm on the coarse
+mesh and \numMechSepFine\,\% on the fine mesh. At the tested resolutions and numbers of points,
+the change of derivative accounts for nearly all of the trajectory difference. In two dimensions the three variants differ by less than one per cent
 in the median, and the comparison resolves no effect.
 
-Two limitations apply. The solver-tolerance check was not repeated on the $128^3$ mesh. The
+The solver-tolerance check was not repeated on the $128^3$ mesh. The
 physical references of this study were first-order accurate, so we use it only to identify
 which change matters and draw no conclusion about which model is closer to the continuous
 solution.
@@ -59,11 +57,12 @@ refined in space only at the time step of the reduced model. In two dimensions
 \numQuadEligSTTwo{} cases had an admissible reference of the first kind and \numQuadEligSTwo{}
 of the second, so the two comparisons use different sets of cases. All four rules are
 sufficient on every mesh against the first reference. Against the second, the two
-three-dimensional rules remain sufficient and the two two-dimensional rules do not. The result
-therefore depends on the reference and on the 5\,\% criterion. It is not a convergence result,
+three-dimensional rules remain sufficient and the two two-dimensional rules do not. The decisions change with the reference and its set of admissible cases, under the stated
+5\,\% criterion. This is not a convergence result,
 and we have no a priori estimate of the number of points.
 
-Sufficiency also says nothing about the size of the error. On the same reserved cases, POD
+The criterion compares a rule with the dense rule and does not bound the error against the
+reference. On the same reserved cases, POD
 models on the $256^2$ and $64^3$ meshes had a lower error against the space--time reference
 than the off-mesh model with each of the fixed rules, by more than twice the uncertainty of the
 reference, in \numPodLowerTwo{} of \numPodEligTwo{} two-dimensional cases and in
@@ -98,25 +97,21 @@ points, in double precision. These figures follow from the counts and cover the 
 only. At fixed $M$ and $m$ the tensor grows quadratically with the width and the rule linearly.
 
 \paragraph{Time}
-Lower storage does not imply a shorter evaluation. For an earlier implementation of the Navier--Stokes head model of
+For an earlier implementation of the Navier--Stokes head model of
 \S\ref{sec:ns} ($R=64$, $M=292$, three nonlinear iterations per step) we replaced the tensor by
 off-mesh rules and found the
 smallest rule that keeps the error within 5\,\% of the tensor model. A rollout with that rule
 took \numNsQuadSlowMin{} to \numNsQuadSlowMax{} times as long as with the tensor on the three
 meshes tested ($32^3$, $64^3$, $96^3$; one case timed). In our implementation the Jacobian of
 the advection term with respect to the coefficients costs about $2MR^2$ operations with the tensor and about $6mMR$ with a rule.
-The rule has the lower count only when $m$ is below roughly $R/3$, far fewer points than
-accuracy requires at $R=64$. Operation counts are not run times, but here the measured times
-point the same way.
+The rule has the lower count only when $m$ is below roughly $R/3$, far fewer points than accuracy requires at $R=64$.
 
 \paragraph{The mesh}
 Once the reduced operators are assembled, the online evolution with a tensor or an off-mesh
 rule involves no loop over mesh nodes. Figure~\ref{fig:quad}(c) shows the consequence for the
 two-dimensional Burgers models. From $256^2$ to $4096^2$ the evolution time changes by about
 \numScaleEvolveChange\,\% at most, while the time to form the six output fields grows by a factor of
-\numScaleDecodeMin{} to \numScaleDecodeMax. Memory for the sampled bank grows in proportion to
-the mesh as well. A reduced evolution that is independent of the mesh therefore does not remove
-the cost of producing full fields.
+\numScaleDecodeMin{} to \numScaleDecodeMax. Memory for the sampled bank grows in proportion to the mesh as well.
 
 On the reserved Burgers cases we also timed a sine pseudo-spectral solver chosen to match the
 median and largest error of the off-mesh model. It was \numFomFasterMin{} to
@@ -130,11 +125,12 @@ setting for a spectral method, and there the off-mesh model has no speed advanta
 For the wide Burgers model of \S\ref{sec:burgers} ($R'=512$, $M=8192$) we tried to replace
 evaluation at all nodes by a rule on a subset of nodes, keeping the upwind stencil so that the
 target operator is unchanged. These were tests of two fixed supports and not of a cubature
-method that optimises its support. The supports were every second node in a checkerboard
-pattern, and three nodes out of four. Non-negative weights were fitted by bounded least squares
+method that optimises its support. With interior nodes indexed by $(i,j)$ from one, the supports were the nodes with $i+j$ even,
+and all nodes except those with $i$ and $j$ both even. Non-negative weights were fitted by bounded least squares
 so that the rule integrates the tests against snapshots of the reduced solution from the first
-three development cases. Both sets of weights are finite and non-negative and satisfy the
-optimality tolerance of the fit.
+three development cases. Both sets of weights are finite and non-negative and pass a projected-gradient check at
+$10^{-8}$. The fit on the first support terminated normally; the fit on the second reached its
+limit of 500 iterations.
 
 Before fitting we set five conditions, checked on states of the other three development cases.
 The rule must reproduce moments that were not used in the fit. Its residual must agree with
@@ -142,13 +138,13 @@ full evaluation at states reached by the solver, and so must its Jacobian action
 projection computed with the rule must agree with the exact one. The nodes actually read,
 including stencil neighbours, must be at most 80\,\% of the mesh.
 
-Neither rule met all five (Table~\ref{tab:sparse} in \ref{app:more}). The checkerboard rule
+Neither rule met all five (Table~\ref{tab:sparse} in \ref{app:more}). The rule on the first
+support
 reproduced the residual and the Jacobian action but missed the tolerance on the initial
-projection. The fit of the other rule stopped at its iteration limit, and that rule also missed
+projection. The other rule also missed
 the tolerances on the residual and the Jacobian action. Both rules read every node of the mesh
 once the upwind neighbours in either direction are included, which could have been determined
-before the fit. They therefore fail the node-count condition whatever their accuracy, and we
-ran no trajectories with them. The outcome applies to these two supports only. A rule fitted
+before the fit. They therefore fail the node-count condition whatever their accuracy, and we ran no trajectories with them. A rule fitted
 jointly with its support, or the off-mesh evaluation of this section applied to the wide model,
 remains to be tested. The present experiments do not show that the accuracy of \S\ref{sec:burgers}
 can be obtained at reduced cost.

@@ -75,7 +75,7 @@ def fig_burgers_tests():
         err = 100 * np.array([d["cases"][c]["arms"][str(M)]["error"] for c in cases])
         band(a, t, err, C_TESTS[M], f"$M={M}$", ls="-" if M == 2048 else "--")
     floor = 100 * np.array([d["cases"][c]["arms"]["2048"]["projection_error"] for c in cases])
-    a.plot(t, np.median(floor, 0), color=MUTED, ls=":", lw=1.2, label="projection error")
+    a.plot(t, np.median(floor, 0), color=INK, ls=":", lw=1.3, label="projection error", zorder=5)
     a.set_yscale("log"); a.set_xlabel("time $t$"); a.set_ylabel("field error (%)")
     a.set_xlim(0, 0.25); a.legend(loc="upper right"); panel(a, "a")
 
@@ -87,7 +87,7 @@ def fig_burgers_tests():
     for key, lab, col, mk, ls in series:
         b.plot(x, [100 * agg[str(M)][key] for M in Ms], color=col, marker=mk, ls=ls, label=lab)
     b.set_xticks(x, [str(M) for M in Ms]); b.set_xlabel("number of tests $M$")
-    b.set_ylabel("error (%)"); b.set_ylim(0, 6.8); b.legend(loc="upper right"); panel(b, "b")
+    b.set_ylabel("error (%)"); b.set_ylim(0, 6.9); b.legend(loc="upper right"); panel(b, "b")
     save(fig, "fig-burgers-tests")
 
 
@@ -103,13 +103,13 @@ def fig_burgers_width():
     # (a) worst-case error against width
     R = [128, 256, 512]
     x = np.arange(3)
-    a.plot(x, [100 * floors[str(r)]["worst_all_times"] for r in R], color=MUTED, ls=":", marker="x",
-           label="projection error")
     a.plot(x, [100 * agg[f"R{r}-M2048"]["maximum_error_worst"] for r in R], color=C_SPAN, marker="o",
            ls="--", label="tests fixed, $M=2048$")
     enr = {128: 2048, 256: 4096, 512: 8192}
     a.plot(x, [100 * agg[f"R{r}-M{enr[r]}"]["maximum_error_worst"] for r in R], color=C_WIDTH[512],
            marker="s", label="tests enriched, $M=16R'$")
+    a.plot(x, [100 * floors[str(r)]["worst_all_times"] for r in R], color=INK, ls=":", marker="D", ms=7,
+           markerfacecolor="none", markeredgewidth=1.0, label="projection error", zorder=5)
     a.set_yscale("log"); a.set_xticks(x, [str(r) for r in R]); a.set_xlabel("width $R'$")
     a.set_ylabel("largest case error (%)"); a.legend(loc="upper right"); panel(a, "a")
     a.set_yticks([0.4, 1, 2, 4], ["0.4", "1", "2", "4"]); a.minorticks_off()
@@ -156,7 +156,8 @@ def fig_burgers_derivatives():
             ("gradient_error", "gradient", C_POD, "-."), ("laplacian_error", "Laplacian", C_SPAN, ":")]
     for key, lab, col, ls in rows:
         ln = band(ax, t, 100 * np.array(arm[key]), col, lab, ls=ls)
-    ax.set_yscale("log"); ax.set_xlabel("time $t$"); ax.set_ylabel("relative error (%)")
+    ax.axhline(100, color=MUTED, lw=0.6)
+    ax.set_yscale("log"); ax.set_xlabel("time $t$"); ax.set_ylabel("normalised error (%)")
     ax.set_xlim(0, 0.25); ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
     save(fig, "fig-burgers-derivatives")
 
@@ -202,12 +203,12 @@ def fig_ns_head_span():
     c.text(0.2, 0.15, "equal", color=MUTED, fontsize=8, ha="left", va="top")
     c.text(0.036, 0.21, r"$5\times$", color=MUTED, fontsize=8, ha="left", va="bottom")
     c.scatter(xd, yd, s=16, facecolor="white", edgecolor=INK, linewidth=0.8, label="development", zorder=3)
-    c.scatter(xs, ys, s=16, color=INK, edgecolor="white", linewidth=0.5, label="held-out", zorder=3)
+    c.scatter(xs, ys, s=18, marker="^", color=INK, edgecolor="white", linewidth=0.5, label="held-out", zorder=3)
     c.set_xscale("log"); c.set_yscale("log"); c.set_xlim(0.03, 0.4); c.set_ylim(0.03, 2.0)
     c.set_xticks([0.03, 0.1, 0.3], ["0.03", "0.1", "0.3"]); c.set_yticks([0.03, 0.1, 0.3, 1], ["0.03", "0.1", "0.3", "1"])
     c.minorticks_off()
     c.set_xlabel("head error (%)"); c.set_ylabel("span error (%)")
-    c.legend(loc="lower right", handletextpad=0.2); panel(c, "c")
+    c.legend(loc="lower right", handletextpad=0.2, borderaxespad=0.2); panel(c, "c")
     save(fig, "fig-ns-head-span")
 
 
@@ -220,7 +221,7 @@ def fig_ns_mechanism():
     a.scatter(rr, er, s=5, color=C_SPAN, alpha=0.55, linewidth=0)
     a.axhline(1, color=MUTED, lw=0.8); a.axvline(1, color=MUTED, lw=0.8)
     a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(0.08, 1.4); a.set_ylim(0.7, 12)
-    a.set_xlabel("tested residual, span / head"); a.set_ylabel("field error, span / head"); panel(a, "a")
+    a.set_xlabel("residual ratio, span/head"); a.set_ylabel("field-error ratio, span/head"); panel(a, "a")
     a.text(0.09, 9.5, "lower residual,\nhigher error", fontsize=8, color=MUTED, va="top")
     # (b) visibility: smallest and largest singular value of the tested Jacobian
     bins = np.logspace(0, 3, 46)
@@ -230,12 +231,11 @@ def fig_ns_mechanism():
     b.legend(loc="upper center"); panel(b, "b")
     # (c) where the least visible span direction lies
     f1 = np.array([p["least_visible_outside_head"] for p in P]); f2 = np.array([p["step_outside_head"] for p in P])
-    bins = np.linspace(0.88, 1.0, 37)
-    c.hist(f2, bins=bins, color=MUTED, alpha=0.8, label="span displacement")
-    c.hist(f1, bins=bins, color=C_SPAN, alpha=0.9, label="least visible\nspan direction")
-    c.set_xlabel("fraction outside tangent"); c.set_ylabel("number of steps"); c.set_xlim(0.88, 1.0)
-    c.set_xticks([0.9, 0.95, 1.0])
-    c.legend(loc="upper left"); panel(c, "c")
+    for arr, col, ls, lab in ((f2, MUTED, "--", "span displacement"), (f1, C_SPAN, "-", "least visible\nspan direction")):
+        x = np.sort(arr)
+        c.step(x, np.arange(1, x.size + 1) / x.size, where="post", color=col, ls=ls, label=lab)
+    c.set_xlabel("fraction outside tangent"); c.set_ylabel("fraction of steps"); c.set_xlim(0.88, 1.0)
+    c.set_xticks([0.9, 0.95, 1.0]); c.set_ylim(0, 1.02); c.legend(loc="upper left"); panel(c, "c")
     save(fig, "fig-ns-mechanism")
 
 
@@ -244,7 +244,7 @@ def fig_ns_cost():
     sel = load("ns-cost-p04-selection.json")
     mv = load("measured-2026-11-18.json")["cost-p04"]
     fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.7), width_ratios=[1.15, 1])
-    groups = [("fom_", "classical, any mesh", C_FOM, "o", 9), ("pod_", "POD", C_POD, "s", 14),
+    groups = [("fom_", "classical, any mesh", C_FOM, "o", 9), ("pod_span", "linear POD", C_POD, "s", 14), ("pod_head", "POD with head", C_POD, "P", 26),
               ("learned_span", "span, $R=64$", C_SPAN, "D", 22), ("learned_head", "head, $k=8$", C_HEAD, "*", 60)]
     hidden = 0
     for pre, lab, col, mk, sz in groups:
@@ -258,10 +258,11 @@ def fig_ns_cost():
     a.set_xticks([15, 20, 30, 50, 100], ["15", "20", "30", "50", "100"]); a.minorticks_off()
     a.set_yticks([0.03, 0.1, 0.3, 1, 3], ["0.03", "0.1", "0.3", "1", "3"])
     a.set_xlabel("time per query (ms)"); a.set_ylabel("largest case error (%)")
-    a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=2, columnspacing=1.0); panel(a, "a")
+    fig.legend(*a.get_legend_handles_labels(), loc="outside upper center", ncols=5, columnspacing=1.0, handletextpad=0.2)
+    panel(a, "a")
     # (b) paired ratios for the cheapest head
     tgt = "learned_head_m292_dt0.02"
-    rows = [("any_mesh_classical", "coarse-mesh\nclassical", C_FOM), ("pod", "POD", C_POD),
+    rows = [("any_mesh_classical", "coarse-mesh\nclassical", C_FOM), ("pod", "POD\nwith head", C_POD),
             ("same_mesh_classical", "same-mesh\nclassical", C_FOM)]
     rng = np.random.default_rng(0)
     for i, (g, lab, col) in enumerate(rows):
@@ -275,7 +276,7 @@ def fig_ns_cost():
     b.set_xticks([0.8, 1, 1.5, 2, 2.5], ["0.8", "1", "1.5", "2", "2.5"]); b.minorticks_off()
     b.set_xlabel("comparator time / head time"); b.grid(axis="y", visible=False); panel(b, "b")
     b.text(1.03, 2.5, "head faster", fontsize=7.5, color=MUTED, ha="left", va="center")
-    b.text(0.97, 2.5, "slower", fontsize=7.5, color=MUTED, ha="right", va="center")
+    b.text(0.97, 2.5, "head slower", fontsize=7.5, color=MUTED, ha="right", va="center")
     save(fig, "fig-ns-cost")
 
 

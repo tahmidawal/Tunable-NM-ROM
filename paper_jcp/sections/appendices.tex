@@ -33,7 +33,7 @@ against it.
 The coordinate network takes Fourier features $\sin(2\pi\kappa\cdot x)$ and
 $\cos(2\pi\kappa\cdot x)$ for one representative $\kappa$ of each pair $\pm\kappa$ of non-zero
 integer wavevectors with $\norm{\kappa}_\infty\le4$, which gives 364 wavevectors and 728
-features that are not trained. It has four hidden layers of width 512 with SiLU activations and
+features that are not trained. It has four hidden layers of width 512 with SiLU activations, $\sigma(x)=x/(1+e^{-x})$, and
 returns a vector potential with $3\times64$ components. The 64 bank functions are the curls of
 these potentials and are therefore divergence-free and periodic. Training used snapshots of the
 512 training cases at six times. Each snapshot was translated to its energy centroid,
@@ -45,13 +45,13 @@ the bank from orthonormality with weight $0.01$. A first bank was trained withou
 term by Adam followed by L-BFGS; the bank used here was obtained from it by L-BFGS on the full
 loss. After training the bank is ordered as in
 \S\ref{sec:method:manifold}, with normalised projected training snapshots in place of the
-training coefficients. On each mesh it is sampled, projected onto divergence-free fields
-and orthonormalised.
+training coefficients. On each mesh it is sampled, projected onto divergence-free fields and orthonormalised in the
+discrete $L^2$ inner product.
 
 \paragraph{Head}
-$h(z)=W_3\,\sigma\bigl(W_2\,\sigma(W_1z+b_1)+b_2\bigr)+b_3+W_s z$ with $z\in\Real^8$, hidden
-width 256 and $\sigma$ the SiLU function. It was trained as an auto-decoder, with one code per
-training snapshot, to reproduce the bank coefficients of the snapshots. The training recipe
+$h(z)=W_3\,\sigma\bigl(W_2\,\sigma(W_1z+b_1)+b_2\bigr)+b_3+W_{\mathrm{dir}} z$ with
+$z\in\Real^8$ and hidden width 256. It was trained as an auto-decoder: the weights and one code
+per training snapshot are optimised together to reproduce the bank coefficients of the snapshots. The training recipe
 sets aside every eighth of the 512 cases for validation, uses 21 snapshots of each remaining
 case, and runs $10^5$ steps of Adam.
 
@@ -66,7 +66,7 @@ scaled residual of one implicit midpoint step is
 \]
 For the head, $a=h(z)$. The tests are real divergence-free Fourier modes, with wavevectors
 taken from a half-space in order of increasing length. Two polarisations, each with a cosine
-and a sine, give four scalar rows per wavevector, so that $M=292$, 584, 1168 and 2336
+and a sine, give four scalar rows per wavevector, each normalised to unit discrete $L^2$ norm, so that $M=292$, 584, 1168 and 2336
 correspond to 73, 146, 292 and 584 wavevectors. The frame shift starts at the energy centroid
 of the initial field, and no additional phase condition is imposed. Each step is solved by
 Levenberg--Marquardt from a linear extrapolation of the two previous states, with at most 250
@@ -104,14 +104,19 @@ were computed. No held-out case coincides with a training or development case.
 The model uses a uniform grid with $256$ cells per side ($255^2$ interior unknowns). Advection
 uses first-order upwind differences, with the direction determined by the sign of $u$ at the
 node, and diffusion uses the five-point Laplacian. Backward Euler advances the solution with
-$\Delta t=0.005$ to $T=0.25$, which gives 51 saved states. Each step is solved by Newton's
-method. The reference for errors is this model, solved with a Newton tolerance of $10^{-14}$.
+$\Delta t=0.005$ to $T=0.25$, which gives 51 saved states. Each step is solved by Newton's method with at most 20 iterations and a preconditioned BiCGSTAB linear
+solve. The reference for errors is this model, solved with Newton and linear tolerances
+$10^{-14}$ and $10^{-12}$; the check of \ref{app:checks} compares it with a solution at
+$10^{-12}$ and $10^{-10}$. Reduced steps start from the previous coefficients, use at most 200
+Levenberg--Marquardt iterations, and are reported at $\varepsilon_{\mathrm g}=10^{-8}$.
 
 \paragraph{Bank and tests}
 The coordinate network has 256 random Fourier features, two hidden layers of width 1024 with
-SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as described in the
-earlier paper. The ordered bank has orthonormal columns on the grid. The tests are the sine
-modes $\psi_k=2\sin(k_x\pi x)\sin(k_y\pi y)$ in order of increasing eigenvalue $\lambda_k$ of
+SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as an auto-decoder on the 576 training trajectories for 300\,000 steps with
+learning rate $10^{-3}$, weight decay $10^{-5}$, an exponential moving average of the weights
+with factor 0.999, a penalty of weight $10^{-4}$ on the departure of the bank from
+orthonormality, and 4096 spatial samples per step; the loss is that of the earlier paper. The ordered bank has orthonormal columns on the grid. The tests are the sine modes $\psi_k=2\sin(\ell_x\pi x)\sin(\ell_y\pi y)$, indexed by $k$
+in order of increasing eigenvalue $\lambda_k$ of
 the discrete Laplacian, with $P_k=\psi_k\T\mathsf M$. With $L=P\widehat G_{R'}$, the scaled
 residual of one step is
 \[
@@ -127,8 +132,10 @@ paper. In dimension $d$ the equation is $u_t+u\sum_{j=1}^{d}\partial_{x_j}u=\nu\
 $(0,1)^d$ with homogeneous Dirichlet conditions and Gaussian initial data. The studies of
 \S\ref{sec:quad} on the role of the derivative, the number of points, the fixed rules and the
 scaling with the mesh were run under separate protocols, and their settings are not those of
-\S\ref{sec:burgers}. Their training and the construction of their references are described in
-the earlier paper and are not repeated here.
+\S\ref{sec:burgers}. The space--time references use central differences with Crank--Nicolson time stepping, and
+the space-only references use central differences with backward Euler at the time step of the
+reduced model. The remaining settings of these studies are those of the earlier paper and are
+not repeated here.
 
 \section{Numerical checks}\label{app:checks}
 
@@ -184,11 +191,12 @@ the changes of both are computed as
   \Delta\sigma=q\,\ell(p+q)+p\,\Delta\ell ,\qquad \ell=\ell(p),
 \]
 for $|q|\le\tfrac12$, and by direct subtraction otherwise. Propagating increments through both
-layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. From each of the
-four starting codes we run the two variants of the original solver, which gives eight
-endpoints. The anchor $z_*$ is the endpoint with the lowest freshly evaluated objective among them
-and is not moved during the fit. Each start is then refined on the anchored residual, and the final code is
-selected by the rule of \S\ref{sec:method:init}. The fit must satisfy the stationarity
+layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. From each of the four starting codes we run two implementations of the original
+Levenberg--Marquardt solver, one driven from the host and one compiled, each with at most 250
+iterations, which gives eight endpoints. The anchor $z_*$ is the endpoint with the lowest freshly evaluated objective among them
+and is not moved during the fit. Each start is then refined on the anchored residual by at most 40 Levenberg--Marquardt
+iterations that use a QR factorisation and at most 12 truncated-SVD Gauss--Newton iterations.
+The final code is selected by the rule of \S\ref{sec:method:init}. The fit must satisfy the stationarity
 criterion \eqref{eq:stationarity} for the residual evaluated in both ways. Its field must
 differ from that of the original procedure by at most $10^{-6}\norm{u_0}_2$, and the fields at
 two tolerances must agree within the same bound.
@@ -198,7 +206,9 @@ iteration by a QR factorisation followed by truncated-SVD Gauss--Newton steps. O
 cases it met all conditions in \numInitFirstRepairQualified{} of \numInitChecks{} combinations.
 The anchored evaluation met them in \numInitDevQualified{} of \numInitChecks{} combinations on
 development cases and in \numInitFreshQualified{} of \numInitChecks{} on the held-out cases.
-The combinations are the \numFreshCases{} cases, the learned and the POD head, two forms of the
+Each set has \numFreshCases{} cases; the development set combines the sixteen development
+cases with the sixteen cases of the earlier new set. The combinations are the cases, the
+learned and the POD head, two forms of the
 input (the initial field as generated, and after one further spectral projection), and three
 tolerances down to $10^{-11}$. The final procedure differs from the original in two respects,
 the anchored evaluation and the use of both solver variants to produce starting points. Their
@@ -206,8 +216,8 @@ separate effects were not tested.
 
 In many fits the objective values of competing endpoints differ by less than round-off in
 double precision. We therefore re-evaluated the original network in extended precision at all
-eight endpoints and at the returned code. In every fit the returned objective was within the
-round-off allowance of the smallest endpoint objective. This check does not establish a global
+eight endpoints and at the returned code. In every fit the returned objective was within the allowance $1024\,\epsilon$ of
+\S\ref{sec:method:init}, relative to the smallest endpoint objective. This check does not establish a global
 minimum.
 
 \section{Additional results}\label{app:more}

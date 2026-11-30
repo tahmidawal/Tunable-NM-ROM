@@ -3,7 +3,11 @@
 We measure the time of a complete query for the Navier--Stokes models of \S\ref{sec:ns}, for
 POD models, and for classical solvers whose resolution is chosen to meet the same accuracy.
 All timings in this section were made on development cases with the original initial fit, before
-the change described in \S\ref{sec:method:init}.
+the change described in \S\ref{sec:method:init}. The timed reduced steps use
+$\varepsilon_{\mathrm g}=10^{-7}$ with at most 250 iterations, and the initial fit of the head
+uses $10^{-9}$. Each span query starts from its own projection of the input field. Errors are
+evaluated at the five returned times after $t=0$, whereas \S\ref{sec:ns} uses every reduced
+time step, so the errors of the two sections differ slightly.
 
 \subsection{Timing scope and matching criterion}\label{sec:cost:protocol}
 
@@ -24,8 +28,8 @@ restricts it spectrally, and pads its output back to $64^3$; both transforms are
 candidates use a basis of 64 modes computed from centred snapshots of 128 trajectories of the
 training distribution, with the same tests and solver as the learned bank. The basis is used
 either as a linear span of its first $r$ modes or with a separately trained head of the same
-size ($k=8$), which gives \numCandPodAll{} configurations. The POD model with a head is thus a
-second nonlinear model of the same structure and not a conventional linear POD model.
+size ($k=8$), which gives \numCandPodAll{} configurations. The POD model with a head thus has the same nonlinear coefficient map as the learned-bank
+model.
 \numCandFomDone{} classical and \numCandPodDone{} POD configurations completed all cases.
 
 \paragraph{Matching}
@@ -36,9 +40,7 @@ require a smaller error in every case. For each reduced configuration, three tim
 repetitions selected the fastest matching comparator in each of three groups: classical on the
 output mesh, classical on any mesh, and POD. We kept those selections for five further
 repetitions and report the times of this second block. The time of a method is the median over
-cases of the per-case median over repetitions. No repetition was discarded. Selection used
-development cases and finite sets of candidates, so a faster comparator that we did not test
-may exist.
+cases of the per-case median over repetitions. No repetition was discarded. The selections hold for the tested configurations and the development cases.
 
 \subsection{Results}\label{sec:cost:results}
 
@@ -65,8 +67,8 @@ times are close; we did not test them for equivalence.
 \centering
 \includegraphics[width=\linewidth]{fig-ns-cost}
 \caption{Complete-query cost on three-dimensional Navier--Stokes, 16 development cases, one
-NVIDIA L40S GPU, original initial fit. (a) Time against largest error for every configuration
-that completed all cases, from the selection repetitions. Not shown: \numCostHidden{} completed configurations
+NVIDIA L40S GPU, original initial fit. (a) Time against largest error for every configuration that completed all cases (classical
+solvers, linear POD spans, POD with a head, and the learned bank), from the selection repetitions. Not shown: \numCostHidden{} completed configurations
 with an error above 3\,\% and \numCostIncomplete{} that did not complete all cases. (b) Per-case ratio of comparator time to head time for the fastest head
 configuration and its three matched comparators, from the second block of repetitions; bars
 mark medians.}
@@ -79,18 +81,18 @@ ten Runge--Kutta steps on about a quarter of the points. We did not time the par
 separately, for the classical solvers or for the reduced models, whose queries include the
 initial fit and the formation of six full fields in addition to the evolution. Of the
 80 repetitions of the reported block, \numOutlierHead{}, \numOutlierPod{}, \numOutlierSame{} and
-\numOutlierCoarse{} lie outside the Tukey fences of their case for the head, the POD model, the
+\numOutlierCoarse{} lie outside the Tukey fences of their case (1.5 interquartile ranges beyond the quartiles) for the head, the POD model, the
 classical solver on the output mesh and the coarse-mesh solver; all are included in the
 medians. A comparison was accepted only if its times changed by less than 10\,\% between the
-first and second half of the block, between sentinel runs before and after it, and between the
+first and second half of the block, between three repetitions on one case run before and after it, and between the
 selection and the reported block.
 
 \paragraph{Start-up}
 The first call of a method, which includes loading its arrays and compilation, took
 \numColdHeadMin{} to \numColdHeadMax\,s for the head configurations and \numColdFomMin{} to
 \numColdFomMax\,s for the classical solvers. Each was measured once, in a process whose
-runtime and GPU context were already initialised and with operating-system file caches warm. Training adds an offline cost that repeated queries cannot recover when the
-cost per query is not lower.
+runtime and GPU context were already initialised and with operating-system file caches warm. At the measured query times, further queries do not amortise the training cost relative to
+the selected coarse-mesh solver.
 
 \subsection{Limits of the cost evidence}\label{sec:cost:limits}
 
@@ -101,8 +103,9 @@ largest error recorded on the development cases, and the coarse solver failed a 
 on five cases (\ref{app:more}). That run does not validate the timing comparison on new cases. The initial fit of
 \S\ref{sec:method:init} performs additional solves from each starting code, for the learned
 bank and for the POD model with a head alike, and its effect on the time of a complete query
-has not been measured. The timed models use the stored tensor, which is the fastest option at
-$R=64$ (\S\ref{sec:quad:cost}), and these timings do not assess wide models.
+has not been measured. The timed models use the stored tensor, which was faster than the tested off-mesh rules in the
+earlier $R=64$ implementation (\S\ref{sec:quad:cost}), and these timings do not assess wide
+models.
 
 On these development cases the head model is faster than the selected classical solver on the
 output mesh and slower than the selected coarse-mesh solver. Its cost is close to that of the

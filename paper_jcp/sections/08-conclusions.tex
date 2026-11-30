@@ -1,11 +1,9 @@
 \section{Conclusions}\label{sec:conclusion}
 
-We examined how the bank, the head, the tests and the integration rule of a continuous
-nonlinear-manifold ROM affect its accuracy and cost. Some of the comparisons change a single
-ingredient: the Navier--Stokes study changes only the trial set, and the Burgers studies change
-the tests at fixed width and the width at fixed tests. Others compare configurations that were
-selected separately: the held-out Burgers cases confirm a joint choice of width and tests, and
-the cost study compares solvers that differ in mesh, integrator and step count.
+The Navier--Stokes study changes only the trial set, and the Burgers development runs vary the
+width and the number of tests separately. The held-out Burgers comparison changes both
+together, and the cost comparison allows each solver its selected mesh, integrator and step
+count.
 
 \paragraph{Findings}
 For the Navier--Stokes family, restricting the 64-function span of the bank to an
@@ -16,9 +14,9 @@ consistent with the amplification described by Proposition~\ref{prop:onestep}. U
 the span is about seventy times less visible than that of the head, and a span step from a
 head state lowers the residual and raises the error.
 
-For the Burgers family, raising the width of the span required a corresponding increase in the
-number of tests. With tests in proportion to the width, the largest error on development cases
-fell to the projection error of the initial field. On held-out cases the same choice reduced
+For the Burgers family, widening the span lowered the largest error even at fixed tests. Raising the number of tests
+as well brought the widest model on development cases to the projection error of its initial
+field. On held-out cases the same choice reduced
 the largest error from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\%,
 without reaching that projection error.
 
@@ -28,13 +26,15 @@ order of magnitude less storage than the tensor.
 
 \paragraph{Limitations}
 The method was not faster than a coarse-mesh classical solver on the problem where we measured
-the complete cost, and it was no faster than POD with a head of the same size. Quadrature did
+the complete cost, and its query time was close to that of POD with a head of the same size. These timings
+used the original initial fit on development cases; the cost with the modified fit is
+unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times.
 
-All accuracy results are conditional on one trained model per problem and on cases drawn from
-the training distribution. The Navier--Stokes and Burgers studies measure error against
+All accuracy results are conditional on the fixed trained models and on cases drawn from the
+training distribution; we did not measure the variability across training runs. The Navier--Stokes and Burgers studies measure error against
 discrete solutions on the same grid. The quadrature studies use references refined in space and
 time, within stated rules of admissibility. None of them provides a bound with respect to the
 continuous equations. The analysis of \S\ref{sec:analysis:visibility} is local. The

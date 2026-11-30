@@ -10,8 +10,7 @@ comparison holds these numerical choices fixed and changes only the trial set.
 \paragraph{Setup}
 A case is one initial condition of two vortices and one viscosity, drawn from the distribution
 on which the bank and the head were trained (\ref{app:setup:ns}). The reference is a dealiased
-Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson /
-Adams--Bashforth scheme with a time step at least forty times smaller than that of the reduced
+Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson/Adams--Bashforth scheme with a time step at least forty times smaller than that of the reduced
 models and checked by halving that step. Both reduced models use the same bank ($R=64$), the
 same frame rule, the same $M$ tests with the same row scaling, the same time step and the same
 solver, iterated until the stationarity criterion \eqref{eq:stationarity} is met at
@@ -76,8 +75,7 @@ flow features from deformation or amplitude error.
 \subsection{Residual and error of single steps}\label{sec:ns:why}
 
 Proposition~\ref{prop:onestep} suggests that a trial space with poorly visible directions can
-move along them to reduce the tested residual, and that this increases the physical error. We
-looked for this behaviour on the development cases. At every step of every head trajectory we
+move along them to reduce the tested residual, and that this increases the physical error. On the development cases, at every step of every head trajectory we
 solved one \emph{span} step from the head's previous state, with the head's solution as the
 initial guess, and compared the two results of the same step.
 
@@ -89,7 +87,8 @@ one trajectory are correlated, so the independent observations are the sixteen c
 the \numProbeCount{} steps.
 
 At the same states we computed the singular values of the tested Jacobian on mass-orthonormal
-bases of the two tangent spaces, including the three frame directions in both. The head is at
+bases of the two tangent spaces, including the three frame directions in both. The bases have
+dimensions 11 and 67 at every state. The head is at
 least as visible as the span at every state, as Corollary~\ref{cor:subspace} requires. The
 median of $\sigma_{\min}$ in \eqref{eq:visibility} is \numProbeSigmaSpan{} for the span and
 \numProbeSigmaHead{} for the head. The ratio of the two at the same state has median
@@ -98,8 +97,7 @@ median of $\sigma_{\min}$ in \eqref{eq:visibility} is \numProbeSigmaSpan{} for t
 cent. The least visible direction of the span has a median fraction \numProbeOutsideLeast{} of
 its norm outside the tangent space of the head. The displacement of the span solution from the
 head solution, mapped to fields by the linearised decoder, has a median fraction
-\numProbeOutsideStep{} outside it (Fig.~\ref{fig:ns-mechanism}c). To first order, the head
-cannot make that displacement.
+\numProbeOutsideStep{} outside it (Fig.~\ref{fig:ns-mechanism}c).
 
 These measurements are consistent with the explanation that the span drifts along weakly
 observed directions which the head excludes. They do not prove it: we did not decompose the
@@ -113,9 +111,9 @@ weakly observed directions had been removed.
 single-step comparisons from 16 development cases at the three combinations of $M$ and
 $\Delta t$ of Table~\ref{tab:ns-dev}, pooled. Steps of one trajectory are correlated. (a) Ratio
 of tested residuals against ratio of field errors after the step. (b) Smallest singular value
-$\sigma_{\min}$ of the tested Jacobian on the two tangent spaces. (c) Fraction of the norm
-outside the head tangent space, for the least visible span direction and for the linearised
-displacement of the span solution from the head solution.}
+$\sigma_{\min}$ of the tested Jacobian on the two tangent spaces. (c) Cumulative distribution of the fraction of the norm outside the head tangent space, for the
+least visible span direction and for the linearised displacement of the span solution from the
+head solution.}
 \label{fig:ns-mechanism}
 \end{figure}
 
@@ -124,8 +122,7 @@ Corollary~\ref{cor:tests} suggests enriching the tests. On two development cases
 quadrupled $M$ (Table~\ref{tab:ns-richer} in \ref{app:more}). The head error changes by about
 \numRicherHeadMaxChangePct\,\% of its value at most. The span error changes irregularly and stays
 between \numRicherSpanMinRatio{} and \numRicherSpanMaxRatio{} times the head error; in one case
-it grows with $M$. In these two cases the enrichments we tried did not remove the accuracy
-deficit of the span. Two cases do not support a general statement.
+it grows with $M$. In these two cases the enrichments we tried did not remove the accuracy deficit of the span.
 
 \subsection{Scope}\label{sec:ns:scope}
 

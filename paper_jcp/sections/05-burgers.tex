@@ -1,7 +1,7 @@
 \section{Burgers: width and tests}\label{sec:burgers}
 
-The width $R'$ of the span can be changed without retraining. This section examines what the
-number of tests must do when the width changes. We use the two-dimensional Burgers variant of
+The width $R'$ of the span can be changed without retraining. We vary the width and the number of tests separately on development cases and then test a
+joint increase on held-out cases. We use the two-dimensional Burgers variant of
 \S\ref{sec:method:variants}: a linear span of the first $R'$ functions of one trained bank
 ($R=512$), tested against the $M$ lowest sine modes, with advection evaluated at every node by
 the stencil of the full-order model. This evaluation introduces neither quadrature error nor a
@@ -24,8 +24,8 @@ drift falls from \numTestsDriftLo\,\% to \numTestsDriftHi\,\%. The worst-case er
 \numWidthNarrowWorstPct\,\% for every $M$. In that case the maximum occurs at $t=0$ and equals
 the projection error of the initial field. At $M=2048$ the maximum is attained at $t=0$ in
 \numTestsInitMaxCount{} of 6 cases, and the median error curve of the reduced model lies close
-to the median projection error (Fig.~\ref{fig:burgers-tests}a). More tests thus reduce the
-drift, in line with Corollary~\ref{cor:tests}, and leave the projection error unchanged.
+to the median projection error (Fig.~\ref{fig:burgers-tests}a). In these runs more tests reduce the largest drift and leave the projection error unchanged.
+Corollary~\ref{cor:tests} concerns the visibility and does not guarantee the reduction.
 
 \begin{figure}[t]
 \centering
@@ -71,9 +71,8 @@ checks. The worst error falls from \numFreshWidthNarrowWorstPct\,\% to
 \numFreshWidthWideWorstPct\,\% and the median from \numFreshWidthNarrowMedianPct\,\% to
 \numFreshWidthWideMedianPct\,\%, and every case improves (Fig.~\ref{fig:burgers-width}d). On
 these cases the wide model does not reach the projection error of the initial field: the
-maximum is attained at $t=0$ in only \numFreshWidthWideInitMaxCount{} of 8 cases. The held-out
-cases confirm the improvement from raising width and tests together. They do not measure the
-effect of width alone.
+maximum is attained at $t=0$ in only \numFreshWidthWideInitMaxCount{} of 8 cases. The held-out comparison tests the joint change of width and tests and not the effect of width
+alone.
 
 \paragraph{Error at intermediate times}
 The maximum over time can conceal increases at individual times. Among the 18 pairs of runs
@@ -105,8 +104,8 @@ with width (Table~\ref{tab:burgers-width}).
 
 In the reduced equations, diffusion enters through its tested form, which is exact for the
 discrete Laplacian, and not through a pointwise Laplacian of the decoded field. Advection does
-use pointwise upwind differences of the decoded field. The returned field is therefore not a reliable source of second derivatives, for
-example for evaluating a flux or a residual pointwise. SNF-ROM \citep{Puri2025SNFROM} addresses
+use pointwise upwind differences of the decoded field. The returned field is therefore not a reliable source of second derivatives, for example for
+evaluating the diffusion term or a strong-form residual pointwise. SNF-ROM \citep{Puri2025SNFROM} addresses
 this property of neural fields by regularisation during training, which our bank does not use.
 
 \begin{figure}[t]

@@ -1,10 +1,10 @@
 \section{Method}\label{sec:method}
 
-Sections~\ref{sec:method:manifold}--\ref{sec:method:hyper} summarise the model of
-\citet{AwalTunable2026} in its original notation. Section~\ref{sec:method:variants} defines the
-three variants used in the experiments, and \S\ref{sec:method:init} describes the initial fit
-of the head, which was modified for this paper. Figure~\ref{fig:method} distinguishes training,
-offline preparation and the solution of a query.
+The model of \citet{AwalTunable2026} represents the state by a spatial bank and a coefficient
+head (\S\S\ref{sec:method:manifold}--\ref{sec:method:hyper}, in the notation of that paper). We
+use three variants of it (\S\ref{sec:method:variants}) and modify the initial fit of the head
+(\S\ref{sec:method:init}). Figure~\ref{fig:method} identifies the trained functions, the
+precomputed operators and the unknowns solved online.
 
 \begin{figure}[t]
 \centering
@@ -28,20 +28,23 @@ spatial functions times coefficients,
   \tilde u = G\,h(z),\qquad G_{x,:}=\mu(x)\,g_\phi(x)\T .
   \label{eq:bank}
 \end{equation}
-Here $g_\phi:\Omega\to\Real^{R}$ is a coordinate network for a scalar field. For a vector
+Here $\Omega$ is the spatial domain and $g_\phi:\Omega\to\Real^{R}$ is a coordinate network
+with trained parameters $\phi$, for a scalar field. For a vector
 field each bank function has one component per velocity component, and the rows of $G$ are
 indexed by grid point and component. The fixed factor $\mu$ vanishes on
 Dirichlet boundaries and is omitted on periodic domains. Sampling the $R$ output channels of
 the network at the grid nodes gives the columns of the \emph{bank} $G\in\Real^{N\times R}$. The
 \emph{head} $h:\Real^{k}\to\Real^{R}$ is a shallow network with a linear skip connection,
-$h(z)=W_{\mathrm{dir}}z+\varphi_\theta(z)$. Because $g_\phi$ reads a coordinate, a row of $G$ can
+$h(z)=W_{\mathrm{dir}}z+\varphi_\theta(z)$, with $W_{\mathrm{dir}}$ the skip matrix and
+$\varphi_\theta$ the nonlinear branch. Because $g_\phi$ reads a coordinate, a row of $G$ can
 be computed at any point of $\Omega$, on or off the grid, and the same trained network is sampled
 on every mesh.
 
 Training does not rank the columns of $G$. After training they are replaced by combinations
-ordered by their importance for the training data, $\widehat G=G\,T$. With the QR factorisation $G=QR_G$, let $V$
-hold the right singular vectors of the matrix whose rows are the normalised training
-coefficients $(R_Gc_i)\T/\norm{R_Gc_i}_2$; then $T=R_G^{-1}V$. A query
+ordered by their importance for the training data, $\widehat G=G\,\Theta$. With the QR factorisation $G=QR_G$ and $c_i$ the
+bank coefficients of the training states, let $V$ hold the right singular vectors of the matrix
+with rows $(R_Gc_i)\T/\norm{R_Gc_i}_2$; then $\Theta=R_G^{-1}V$. In the experiments below, $G$
+denotes the bank in the coordinates in which the corresponding head was trained. A query
 is then solved on one of two trial sets,
 \begin{equation}
   \tilde u = G\,h(z),\;\; z\in\Real^{k}\quad(\text{head}),
@@ -56,23 +59,26 @@ because the columns are nested.
 
 \subsection{Reduced equations}\label{sec:method:weak}
 
-Each problem supplies a discrete residual $R(u)$ for one time step that vanishes at the
-full-order solution of that step. We observe it through $M$ fixed vectors, the rows of
+Each reduced model has a discrete residual $R(u)$ for one time step. For Burgers it is the
+residual of the full-order backward Euler step. For Navier--Stokes it is an implicit midpoint
+residual in a moving frame (\ref{app:setup:ns}), whereas the reference is advanced by a
+different scheme with a much smaller step. We observe it through $M$ fixed vectors, the rows of
 $P\in\Real^{M\times N}$, which we call tests, and each step solves
 \begin{equation}
-  z_{n+1}=\argmin_{z}\ \tfrac12\,\norm{S\,P\,R\big(\tilde u(z)\big)}_2^2
+    z^{n+1}=\argmin_{z}\ \tfrac12\,\norm{S\,P\,R\big(\tilde u(z)\big)}_2^2
   \label{eq:objective}
 \end{equation}
 for the head, and the same problem in $c$ for the span. Here $S$ is a fixed diagonal scaling of
 the rows, given per problem below. This is a least-squares Petrov--Galerkin projection in the
 sense of \citet{Carlberg2011LSPG,LeeCarlberg2020}, applied to $M$ moments of the residual
-instead of the full residual. The matrix $P$ does not depend on the state, and the objective is a
+instead of the full residual. The matrix $P$ does not depend on the state, and the objective is half the square of a
 seminorm of the full residual. With $R_u=\partial R/\partial u$, stationarity requires
 $J_{\mathcal D}\T R_u\T P\T S\T S P\,R=0$, so the test vectors of the equivalent
 Petrov--Galerkin condition are the columns of $P\T S\T SP\,R_uJ_{\mathcal D}$, which do depend
 on the state. We solve \eqref{eq:objective} by
 Levenberg--Marquardt iteration \citep{Marquardt1963} with the analytic Jacobian
-$J=SP\,(\partial R/\partial u)\,J_{\mathcal D}$, where $J_{\mathcal D}=G\,J_h(z)$ for the head
+$J=SP\,(\partial R/\partial u)\,J_{\mathcal D}$. Here $J_{\mathcal D}$ is the Jacobian of the
+decoder, $J_{\mathcal D}=G\,J_h(z)$ with $J_h=\partial h/\partial z$ for the head
 and $J_{\mathcal D}=\widehat G_{R'}$ for the span. These formulas describe a fixed
 frame. Where a moving frame is used (\S\ref{sec:method:variants}), the objective is minimised
 jointly over $z$ (or $c$) and the increment $\delta$ of the shift, with the residual given in
@@ -94,24 +100,25 @@ step, and the difference matters for the comparison in \S\ref{sec:ns}.
 \subsection{Evaluating the residual}\label{sec:method:hyper}
 
 Because $P$ is fixed, every linear term is tested once offline: $PK\tilde u=(PKG)\,h(z)$ for a
-linear operator $K$, with $PKG\in\Real^{M\times R}$, which is exact and costs $O(MR)$ online. The
-quadratic advection term $A(\tilde u)$ is treated in one of three ways.
+linear operator $K$, with $PKG\in\Real^{M\times R}$, which is exact and costs $O(MR)$ online. The advection term $A(\tilde u)$ is treated in one of three ways.
 \begin{enumerate}
-\item[(T)] \emph{Stored tensor.} For a quadratic term, $P A(G a)$ is a quadratic form in the
+\item[(T)] \emph{Stored tensor.} For an advection operator that is quadratic in the state, $P A(G a)$ is a quadratic form in the
 coefficients $a$ with a tensor $\mathcal T$ of $M R^2$ entries computed once. It is exact for
 the discrete operator and costs $O(MR^2)$ per evaluation and in storage.
 \item[(D)] \emph{All nodes.} The term is evaluated with the full-order stencil at every node
-and then tested. This is exact. It costs $O(NR)$ to form the field plus the cost of applying
+and then tested. This is exact and applies to any stencil, including the sign-dependent upwind stencil of
+\S\ref{sec:burgers}, which is only piecewise quadratic. It costs $O(NR)$ to form the field plus the cost of applying
 the tests, $O(N\log N)$ with the sine transform used here, so it serves as a control and not as
 a fast method.
-\item[(Q)] \emph{Quadrature.} $P A(\tilde u)\approx\sum_{i=1}^{m} w_i\,P(x_i)\,A(\tilde u)(x_i)$
-with $m\ll N$ points. On a subset of grid nodes with fitted non-negative weights this is
+\item[(Q)] \emph{Quadrature.} $P A(\tilde u)\approx\sum_{i=1}^{m} w_i\,\psi(x_i)\,A(\tilde u)(x_i)$ with $m\ll N$ points,
+where $\psi(x)\in\Real^M$ collects the test functions at $x$. On a subset of grid nodes with fitted non-negative weights this is
 empirical quadrature \citep{Hernandez2017EQ,YanoPatera2019LPEQ}. Because the bank is continuous,
 the points $x_i$ may also be the nodes of a classical rule, such as a Gauss--Legendre rule or a
 rank-1 lattice, that are not grid nodes, with derivatives of the bank taken analytically. We
 call this \emph{off-mesh} evaluation.
 \end{enumerate}
-Variants (T) and (D) change only the cost. Variant (Q) is an approximation, and off-mesh
+For a quadratic discrete operator, variants (T) and (D) give the same tested residual up to
+round-off. Variant (Q) is an approximation, and off-mesh
 evaluation with analytic derivatives also replaces the discrete stencil by a different operator.
 Section~\ref{sec:quad} separates those two effects.
 
@@ -184,7 +191,7 @@ equal distances between fields. The problem is small but not convex. We start
 Levenberg--Marquardt from the four stored training codes whose images $h(z)$ are nearest to
 $a_0$ and select the endpoint of lowest objective $f_{\min}$. A stationary endpoint may replace a
 non-stationary one only if its objective is at most $f_{\min}(1+1024\,\epsilon)$, with
-$\epsilon$ the double-precision unit round-off; otherwise the fit fails.
+$\epsilon=2^{-52}$; otherwise the fit fails.
 
 Evaluating $h(z)-a_0$ near a good fit subtracts nearly equal numbers and loses relative
 accuracy. With the original implementation, two of sixteen new cases ended at a point that
@@ -192,9 +199,10 @@ missed the stationarity tolerance $\varepsilon_{\mathrm g}=10^{-9}$ by a small f
 their fitted fields at two tolerances were identical. We therefore evaluate the residual of
 \eqref{eq:initfit} about a fixed anchor code $z_*$ as $h(z_*)-a_0+\big(h(z)-h(z_*)\big)$, with
 the increment propagated through the network in a form that avoids the cancellation
-(\ref{app:init}). The network, the starting codes and the tolerance are unchanged, and the
-fitted initial fields differ from the original ones by less than \numInitMaxGap{} of the norm
-of the initial field. With this evaluation the fit met its conditions in all \numInitChecks{}
+(\ref{app:init}). The network, the four starting codes and the tolerance are unchanged. The modified
+procedure also runs two implementations of the original solver from each starting code
+(\ref{app:init}). Its fitted initial fields differ from the original ones by less than
+\numInitMaxGap{} of the norm of the initial field. The modified procedure met its conditions in all \numInitChecks{}
 tested combinations of case, model, form of the input and tolerance on \numFreshCases{}
 held-out cases. An earlier modification, which changed only the linear algebra of the
 iteration, met them in \numInitFirstRepairQualified{} of \numInitChecks{} combinations on

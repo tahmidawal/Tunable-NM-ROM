@@ -2016,5 +2016,16 @@
     "elapsed_seconds": 0,
     "allocated_cpus": 0,
     "allocated_tres": ""
+  },
+  {
+    "name": "b9sweepB",
+    "id": 7683745,
+    "reserved_minutes": 90,
+    "commit": "635a9551fe8f5ad25e2b2369445d4ed4e3188a7a",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b9sweepB",
+    "driver": "regime_sweep.py",
+    "args": "--cases 2,3",
+    "gpu": "a100",
+    "submitted_utc": "2026-11-30T20:53:34.145686+00:00"
   }
 ]

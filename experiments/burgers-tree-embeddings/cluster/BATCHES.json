@@ -216,10 +216,16 @@
       "max_concurrent": 2,
       "max_seconds_per_job": 5400,
       "configuration": "configs/B9-REGIME-SWEEP.md",
-      "status": "ACTIVE",
+      "status": "CLOSED_MEASURED_INTERMEDIATE",
       "registered_utc": "2026-11-30T20:52:05.391097+00:00",
       "purpose": "Classical-only viscosity sweep: uniform resolution needed for 1% error; no ROM, no training",
-      "user_authorization": "2026-11-30: user approved close-out of B8 followed by the classical regime sweep, autonomous execution"
+      "user_authorization": "2026-11-30: user approved close-out of B8 followed by the classical regime sweep, autonomous execution",
+      "actual_additional_gpu_seconds": 3292,
+      "cumulative_actual_gpu_seconds": 66253,
+      "review": "configs/B9-REVIEW.md",
+      "accounting": "manifests/allocation-audit-B9-FINAL.json",
+      "archive": "manifests/archive-closeout-B9-FINAL.json",
+      "closed_utc": "2026-11-30T21:31:45.442683+00:00"
     }
   ]
 }

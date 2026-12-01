@@ -2120,5 +2120,16 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b10sweep3dC",
     "archive_label": "B10-FINAL"
+  },
+  {
+    "name": "b11pilot",
+    "id": 7703599,
+    "reserved_minutes": 60,
+    "commit": "54dea08c94a572470a35e516a4fd884f063efa31",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11pilot",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC --tols 3e-2,1e-2 --lmax 6 --dts 1.25e-3 --max-seconds 3000",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T02:18:16.693272+00:00"
   }
 ]

@@ -2443,5 +2443,31 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12romsolve",
     "archive_label": "B12-FINAL"
+  },
+  {
+    "name": "b13ours",
+    "id": 7747639,
+    "reserved_minutes": 120,
+    "commit": "41983bc39a18ca433633d4ed3b109aa7ff0cf4be",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b13ours",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC,devD,devA --max-cells 1100 --reproject 1 --sensor l2 --buffer 2 --repeats 2 --max-seconds 6600 --plan poly21:3e-1:7:1.25e-3:1:2:3:8;poly21:1.5e-1:7:1.25e-3:1:2:3:8;poly21:8e-2:7:1.25e-3:1:2:3:8;poly21:4e-2:7:1.25e-3:1:2:3:8;poly21:2e-2:7:1.25e-3:1:2:3:8;poly21:1e-2:7:1.25e-3:1:2:3:8;poly21:3e-1:7:5e-3:1:2:3:2;poly21:8e-2:7:5e-3:1:2:3:2;poly21:2e-2:7:2.5e-3:1:2:3:4",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T17:47:47.522822+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b13trainext2",
+    "id": 7747648,
+    "reserved_minutes": 150,
+    "commit": "2c01fb58e941c451ff2c5eeb9501b748f8be5d07",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b13trainext2",
+    "driver": "bench_references.py",
+    "args": "--all-times --plan \"0.001:trainext2:1024:256\"",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T17:48:01.690868+00:00"
   }
 ]

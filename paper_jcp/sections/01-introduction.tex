@@ -66,6 +66,11 @@ and tests outside the training range.
 
 The findings are these.
 \begin{enumerate}
+\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. At fixed
+settings on a two-dimensional Burgers problem, its time changes by at most about
+\numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
+from $256^2$ to $4096^2$ points, while forming the output fields grows with the mesh
+(\S\ref{sec:mesh}).
 \item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
 \numBenchHardAll{} times faster than the matched solver, and on the cylinder a rollout is
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
@@ -102,6 +107,7 @@ with a head of the same size and longer than that of the selected coarse-mesh so
 (\S\ref{sec:cost}).
 \end{enumerate}
 
-Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout, and
+Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout,
+\S\ref{sec:mesh} tests the independence of the reduced solve from the mesh, and
 \S\ref{sec:analysis} relates the visibility of a trial space under the tests to the error of
 one step.

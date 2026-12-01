@@ -78,10 +78,7 @@ differ from those of the off-mesh models, so this is not a comparison of bases a
 for off-mesh Burgers models (\numQuadLadderNTwo{} cases at $1024^2$, \numQuadLadderNThree{} cases
 at $128^3$), against the number of quadrature points, for a lattice rule (a Fibonacci lattice in two dimensions, a
 rank-1 lattice in three) and a tensor-product Gauss--Legendre rule. The grey band is $\pm5\,\%$ around
-the value for the dense rule; circles mark the smallest sufficient rule. (c) Time of the reduced
-evolution (circles, solid) and of forming the six output fields (triangles, dashed) against the
-output mesh for three widths, from a separate study with backward Euler time stepping; medians
-over six cases and three repetitions on one NVIDIA H200 GPU.}
+the value for the dense rule; circles mark the smallest sufficient rule.}
 \label{fig:quad}
 \end{figure}
 
@@ -108,11 +105,9 @@ the advection term with respect to the coefficients costs about $2MR^2$ operatio
 The rule has the lower count only when $m$ is below roughly $R/3$, far fewer points than accuracy requires at $R=64$.
 
 \paragraph{The mesh}
-Once the reduced operators are assembled, the online evolution with a tensor or an off-mesh
-rule involves no loop over mesh nodes. Figure~\ref{fig:quad}(c) shows the consequence for the
-two-dimensional Burgers models. From $256^2$ to $4096^2$ the evolution time changes by about
-\numScaleEvolveChange\,\% at most, while the time to form the six output fields grows by a factor of
-\numScaleDecodeMin{} to \numScaleDecodeMax. Memory for the sampled bank grows in proportion to the mesh as well.
+With a tensor or an off-mesh rule the reduced solve involves no loop over mesh nodes, and its
+time and iteration counts do not change with the mesh, while the time to form the output fields
+does (\S\ref{sec:mesh}).
 
 On the reserved Burgers cases we also timed a sine pseudo-spectral solver chosen to match the
 median and largest error of the off-mesh model. It was \numFomFasterMin{} to

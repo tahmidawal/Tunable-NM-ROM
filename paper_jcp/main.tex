@@ -36,25 +36,27 @@ computational cost}
 We study reduced-order models built from a bank of spatial functions whose coefficients are
 either restricted by a small nonlinear head or left free in a linear span, with reduced
 equations that minimise fixed moments of the residual. The bank is a coordinate network or,
-in some benchmarks, a per-mesh POD basis. On a three-dimensional Navier--Stokes family with
-sharp interacting vortices, a head on POD banks is \numBenchHardAll{} times faster in the
-online solve than spectral solvers of at least the same accuracy. On unsteady flow past a
-cylinder, a Galerkin rollout is \numBenchCylFast{} times faster than the cheapest tested
-finite-element run that meets the same targets. On smoother problems, transform and
-coarse-mesh solvers remove most of this advantage. Controlled experiments then examine why and
-when the model works. With the bank, tests, time step, initial field and solver tolerance held
-equal, an eight-coordinate head is more accurate than the 64-function span that contains it:
-the median ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{}
-development cases and \numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all
-choices were fixed. Single span steps taken from head states lower the tested residual and
-raise the field error, and a linearised analysis suggests that weakly observed directions of
-the span contribute. For a two-dimensional Burgers family, raising the width of the span
-together with the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
-\numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\%
-on new cases). Off-mesh quadrature stores less advection data than a tensor for a wide model.
-In a complete-query timing on development cases of the smoother Navier--Stokes family, made
-before a correction to the initial fit, the head takes \numCostHeadMs\,ms and a coarse-mesh
-spectral solver of matching accuracy \numCostCoarseMs\,ms.
+in some benchmarks, a per-mesh POD basis. The reduced solve does not depend on the mesh: at
+fixed settings on a Burgers problem, its time changes by at most about
+\numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
+from $256^2$ to $4096^2$ mesh points, and only the formation of the output fields grows. On a
+three-dimensional Navier--Stokes family with sharp interacting vortices, a head on POD banks is
+\numBenchHardAll{} times faster in the online solve than spectral solvers of at least the same
+accuracy, and on unsteady flow past a cylinder a Galerkin rollout is \numBenchCylFast{} times
+faster than the cheapest tested finite-element run that meets the same targets. On smoother
+problems, transform and coarse-mesh solvers remove most of this advantage. Controlled
+experiments examine why and when the model works. With the bank, tests, time step, initial
+field and solver tolerance held equal, an eight-coordinate head is more accurate than the
+64-function span that contains it: the median ratio of span error to head error is
+\numDevSpanHeadRatio{} on \numDevCases{} development cases and \numFreshSpanHeadRatio{} on
+\numFreshCases{} cases generated after all choices were fixed. A linearised analysis suggests
+that weakly observed directions of the span contribute. For a two-dimensional Burgers family,
+raising the width of the span together with the number of tests lowers the largest error from
+\numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to
+\numFreshWidthWideWorstPct\,\% on new cases). In a complete-query timing on development cases
+of the smoother Navier--Stokes family, made before a correction to the initial fit, the head
+takes \numCostHeadMs\,ms and a coarse-mesh spectral solver of matching accuracy
+\numCostCoarseMs\,ms.
 \end{abstract}
 
 \begin{keyword}
@@ -67,6 +69,7 @@ hyper-reduction \sep neural field \sep quadrature
 \input{sections/imp-method}
 \input{sections/02-method-additions}
 \input{sections/imp-benchmarks}
+\input{sections/03a-mesh}
 \input{sections/03-analysis}
 \input{sections/04-navier-stokes}
 \input{sections/05-burgers}

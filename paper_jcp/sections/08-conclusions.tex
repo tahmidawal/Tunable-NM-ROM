@@ -6,6 +6,12 @@ together, and the cost comparison allows each solver its selected mesh, integrat
 count.
 
 \paragraph{Findings}
+The reduced solve is independent of the mesh. At fixed settings its time and its iteration
+count stayed the same from $256^2$ to $4096^2$ points, to within about \numScaleEvolveChange\,\%
+and \numMeshIterSpread{} iterations per query, and the Navier--Stokes solve time varied by
+\numBenchNsSolveVar\,\% from $64^3$ to $128^3$. Projecting the input, forming the output fields and
+assembling the reduced operators offline are the parts that grow with the mesh.
+
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
 online solve on the harder Navier--Stokes family and of \numBenchCylFast{} for a rollout on

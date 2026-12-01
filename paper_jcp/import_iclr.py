@@ -201,6 +201,8 @@ def main():
         b = text.index("\\end{" + env + "}", j) + len("\\end{" + env + "}")
         return text[:a] + text[b:], text[a:b] + "\n\n"
 
+    # the mesh-scaling figure is redrawn as Fig. "fig:mesh" in the section on cost against the mesh
+    app, _dropped = take_env(app, "fig:meshflat", "figure")
     app, tab_problems = take_env(app, "tab:problems")
     app, tab_spec = take_env(app, "tab:spec")
     app, tab_config3d = take_env(app, "tab:config3d")

@@ -282,8 +282,7 @@ def fig_ns_cost():
 
 def fig_quadrature():
     q = load("quad-ladders-per-case.json")
-    sc = load("quad-mesh-scaling.json")["timing"]["h_cost_n"]
-    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.35))
+    fig, axs = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.6))
     spec = [(axs[0], "burgers", "2D", 1024, [("fibonacci", "lattice", C_HEAD, "o", "-"),
                                              ("gauss", "Gauss--Legendre", C_SPAN, "s", "--")], "a"),
             (axs[1], "burgers", "3D", 128, [("lattice", "lattice", C_HEAD, "o", "-"),
@@ -303,17 +302,6 @@ def fig_quadrature():
     axs[0].set_ylabel("largest case error (%)")
     axs[0].set_yticks([3, 5, 10, 20, 40], ["3", "5", "10", "20", "40"]); axs[0].minorticks_off()
     axs[1].set_yticks([5, 10, 20, 50, 100], ["5", "10", "20", "50", "100"]); axs[1].minorticks_off()
-    c = axs[2]
-    meshes = ["256", "1024", "4096"]
-    for R, col in ((128, C_WIDTH[128]), (256, C_WIDTH[256]), (384, C_WIDTH[512])):
-        d = sc[f"R{R}|BE|frozen"]["descriptive_seconds"]
-        c.plot(range(3), [1e3 * d["t_evolve"][m] for m in meshes], color=col, marker="o", label=f"$R'={R}$")
-        c.plot(range(3), [1e3 * d["t_decode"][m] for m in meshes], color=col, marker="^", ls="--")
-    c.set_yscale("log"); c.set_xticks(range(3), [f"${m}^2$" for m in meshes]); c.set_xlabel("output mesh")
-    c.set_ylabel("time (ms)"); c.set_title("Burgers 2D", loc="left"); panel(c, "c")
-    c.text(1.0, 130, "reduced evolution", fontsize=8, color=MUTED, ha="center")
-    c.text(1.55, 0.2, "field output", fontsize=8, color=MUTED, ha="center")
-    c.set_ylim(0.08, 300); c.legend(loc="center left", fontsize=7.5, handlelength=1.2)
     save(fig, "fig-quadrature")
 
 
@@ -380,8 +368,33 @@ def fig_bench_tunability():
     save(fig, "fig-bench-tunability")
 
 
+def fig_mesh():
+    """Reduced solve against the output mesh: time, iterations per query, and time to form the output."""
+    sc = load("quad-mesh-scaling.json")["timing"]["h_cost_n"]
+    its = load("mesh-iterations.json")["runs"]
+    meshes = [256, 1024, 4096]
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.45))
+    x = np.arange(3)
+    for R, col, mk, ls in ((128, C_WIDTH[128], "o", ":"), (256, C_WIDTH[256], "s", "--"), (384, C_WIDTH[512], "D", "-")):
+        d = sc[f"R{R}|BE|frozen"]["descriptive_seconds"]
+        a.plot(x, [1e3 * d["t_evolve"][str(m)] for m in meshes], color=col, marker=mk, ls=ls, label=f"$R'={R}$")
+        c.plot(x, [1e3 * d["t_decode"][str(m)] for m in meshes], color=col, marker=mk, ls=ls)
+        arr = np.array([next(r for r in its if r["mesh"] == m and r["R"] == R and r["scheme"] == "BE")["iterations_per_query"]
+                        for m in meshes], float)
+        med = np.median(arr, 1)
+        b.errorbar(x + (R - 256) / 128 * 0.08, med, yerr=[med - arr.min(1), arr.max(1) - med], color=col, marker=mk,
+                   ls=ls, capsize=2.5, elinewidth=1.0)
+    for ax in (a, b, c):
+        ax.set_xticks(x, [f"${m}^2$" for m in meshes]); ax.set_xlabel("mesh")
+    a.set_ylabel("reduced solve (ms)"); a.set_ylim(0, 105); panel(a, "a")
+    fig.legend(*a.get_legend_handles_labels(), loc="outside upper center", ncols=3, columnspacing=1.5)
+    b.set_ylabel("iterations per query"); b.set_ylim(0, 65); panel(b, "b")
+    c.set_ylabel("forming six output fields (ms)"); c.set_yscale("log"); panel(c, "c")
+    save(fig, "fig-mesh")
+
+
 FIGURES = {f.__name__[4:].replace("_", "-"): f for f in
-           [fig_bench_ns_hard, fig_bench_tunability, fig_ns_head_span, fig_ns_mechanism, fig_ns_cost, fig_quadrature,
+           [fig_bench_ns_hard, fig_bench_tunability, fig_mesh, fig_ns_head_span, fig_ns_mechanism, fig_ns_cost, fig_quadrature,
             fig_burgers_tests, fig_burgers_width, fig_burgers_derivatives]}
 
 if __name__ == "__main__":

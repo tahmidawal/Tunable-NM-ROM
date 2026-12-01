@@ -322,6 +322,22 @@ def main():
         de.append(d["t_decode"]["4096"] / d["t_decode"]["256"])
     m["ScaleEvolveChange"] = f"{100 * max(ev):.1f}"
     m["ScaleDecodeMin"], m["ScaleDecodeMax"] = f"{min(de):.0f}", f"{max(de):.0f}"
+    mi = load("mesh-iterations.json")["runs"]
+    spread, per_q = [], []
+    for R_ in (128, 256, 384):
+        for sch in ("BE", "CNR"):
+            byM = [next(r for r in mi if r["mesh"] == M_ and r["R"] == R_ and r["scheme"] == sch)["iterations_per_query"]
+                   for M_ in (256, 1024, 4096)]
+            spread += [max(c) - min(c) for c in zip(*byM)]
+            per_q += [v for row in byM for v in row]
+            assert len({st.median(row) for row in byM}) <= 2
+    m["MeshIterSpread"] = str(max(spread))
+    m["MeshIterMin"], m["MeshIterMax"] = str(min(per_q)), str(max(per_q))
+    m["MeshIterStepMax"] = str(max(r["max_iterations_in_a_step"] for r in mi))
+    d128 = sc["R128|BE|frozen"]["descriptive_seconds"]["t_evolve"]
+    d384 = sc["R384|BE|frozen"]["descriptive_seconds"]["t_evolve"]
+    m["MeshEvolveNarrow"] = "/".join(f"{1e3 * d128[k]:.1f}" for k in ("256", "1024", "4096"))
+    m["MeshEvolveWide"] = "/".join(f"{1e3 * d384[k]:.1f}" for k in ("256", "1024", "4096"))
     fom = [p["confirm_rom_over_fom"] for p in load("quad-matched-fom-timing.json")["panels"].values() if p["qualified"]]
     assert len(fom) == 5
     m["FomFasterMin"], m["FomFasterMax"] = f"{min(fom):.1f}", f"{max(fom):.1f}"
@@ -407,7 +423,7 @@ def main():
     # ------------------------------------------------------------------ benchmark numbers quoted from the imported text
     # These sentences live in sections/imp-benchmarks.tex (generated from iclr-source/main.tex). The macros below let
     # the abstract, introduction and conclusions quote them; each is tied to the exact source sentence.
-    src = " ".join((HERE / "sections/imp-benchmarks.tex").read_text().split())
+    src = " ".join(((HERE / "sections/imp-benchmarks.tex").read_text() + (HERE / "sections/imp-appendix.tex").read_text()).split())
     quotes = {
         "BenchHardFast": ("5.1--10.2", "is below 0.5\\,\\% on every mesh and seed and 5.1--10.2$\\times$ faster than the matched solver"),
         "BenchHardAll": ("3.3--11.7", "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver"),
@@ -417,6 +433,7 @@ def main():
         "BenchCellsFaster": ("27", "faster in 27 of the 30 cells of the original benchmark table"),
         "BenchCells": ("30", "faster in 27 of the 30 cells of the original benchmark table"),
         "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
+        "BenchNsSolveVar": ("1--4", "At identical settings, reduced-solve time varies by 1--4\\,\\% from $64^3$ to $128^3$ within one A100 allocation"),
         "BenchNsCoarsen": ("0.63/1.65/0.94", "gives the head 0.63/1.65/0.94$\\times$ at $32^3$/$64^3$/$96^3$"),
     }
     for k, (val, sentence) in quotes.items():

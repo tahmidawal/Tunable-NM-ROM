@@ -719,24 +719,7 @@ experiments they name; each caption states its cohort.
 
 
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figs/F2b_mesh_flat_burgers2d.png}
-\caption{The reduced evolution does not grow with the mesh. Burgers 2D,
-the original frozen bank with a later off-mesh solver variant (frozen sine
-tests), bank widths $r=128$--$384$ (two time integrators each), 50 time steps
-per query, six development cases with three repeats on one H200 GPU. Left: median solve time is
-unchanged from $256^2$ to $4096^2$ ($22.1/22.0/21.1$\,ms at $r=128$,
-$51.7/51.6/51.8$\,ms at $r=256$, $87.8/86.6/88.3$\,ms at $r=384$). Middle:
-Levenberg--Marquardt iterations per query are the same at every mesh. Right:
-only writing the six output fields grows with the mesh ($0.13$ to $5.7$\,ms at
-$r=128$). At width 384 with backward Euler the worst-case error changes by
-$0.014$ percentage points across these meshes. This is scaling evidence, not a
-speed claim: in the same study this variant was slower than the best full
-solver at matched accuracy at $4096^2$ ($0.05$--$0.71\times$), with the gap
-closing as the mesh grows. The width-512 bank was timed at $1024^2$ only.}
-\label{fig:meshflat}
-\end{figure}
+
 
 
 

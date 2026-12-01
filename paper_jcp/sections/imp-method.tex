@@ -142,7 +142,7 @@ weight per column. Because $\mu$ is zero on the boundary $\Gamma$, every
 column of $G$ is zero there too. The boundary values therefore never
 change when $z$ changes, on any mesh, and the boundary equations do not enter the solve. 
 %The cube and the L-shaped domain use their own factor, which is zero on their boundaries in the same way. 
-The cube and the L-shaped domain define their own boundary factor (Appendix~ \ref{app:method}), zero on their boundaries in the same way. On the cylinder the factor is a product of smooth distance factors to the inlet, the channel walls and the cylinder surface, which can be formed for any boundary whose distance can be computed; the inflow is carried by a lift function and the bank represents the remainder (\ref{app:method:cyl}).
+The cube and the L-shaped domain define their own boundary factor (\ref{app:method}), zero on their boundaries in the same way. On the cylinder the factor is a product of smooth distance factors to the inlet, the channel walls and the cylinder surface, which can be formed for any boundary whose distance can be computed; the inflow is carried by a lift function and the bank represents the remainder (\ref{app:method:cyl}).
 %For each new problem, we find $z$ by solving the PDE 
 Each query then solves for $z$ (head) or $c$ (span) by solving the PDE
 (\S\ref{sec:method:weak}).

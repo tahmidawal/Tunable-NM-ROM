@@ -55,7 +55,15 @@ def clean(text):
     return text
 
 
-SUBS = [  # (old, new, expected count) -- conference-specific wording, and two displays too wide for this text block
+SUBS = [  # (old, new, expected count)
+    # two figures are redrawn by make_figures.py from the same records, in the style of the other figures
+    ("\\includegraphics[width=\\linewidth]{figs/F8_ns_head_span.pdf}", "\\includegraphics[width=\\linewidth]{fig-bench-ns-hard}", 1),
+    ("\\includegraphics[width=0.8\\linewidth]{figs/F1_tunability.pdf}", "\\includegraphics[width=\\linewidth]{fig-bench-tunability}", 1),
+    ("Blue: span along its width ladder $R'$; orange: head; grey diamonds: the\nnamed full-order solver along its own ladder; violet: transform or\npseudo-spectral solvers.",
+     "Orange: span along its width ladder $R'$; blue: head; grey diamonds: the\nnamed full-order solver along its own ladder; violet: transform or\npseudo-spectral solvers (dotted line: time of an exact transform solve).", 1),
+    ("Left: worst-case cohort error, median and range across three independently\ntrained models. Right: speedup",
+     "(a) Worst-case cohort error, median and range across three independently\ntrained models. (b) Speedup", 1),
+    ("timing gate at every mesh; dashed line: equal cost.", "timing gate at every mesh; horizontal line: equal cost.", 1), -- conference-specific wording, and two displays too wide for this text block
     ("  \\tilde u(z) = \\mathcal D(z) = G\\,h(z),\n  \\qquad\n  G_{x,:} = \\mu(x)\\,g_\\phi(x)\\T,\n  \\qquad\n  \\mu(x) = 16\\,x_1(1-x_1)\\,x_2(1-x_2).",
      "  \\begin{gathered}\n  \\tilde u(z) = \\mathcal D(z) = G\\,h(z),\n  \\qquad\n  G_{x,:} = \\mu(x)\\,g_\\phi(x)\\T,\\\\\n  \\mu(x) = 16\\,x_1(1-x_1)\\,x_2(1-x_2).\n  \\end{gathered}", 1),
     ("  \\bank_{x,r}=\\bcmask(x)\\,g_{\\phi,r}(x),\n  \\qquad\n  g_\\phi(x)=\\mathrm{MLP}_\\phi\\big(\\gamma(x)\\big),\n  \\quad\n  \\gamma(x)=",
@@ -149,6 +157,7 @@ def main():
         assert i < 0, (word, joined[max(0, i - 120):i + 80])
     # elsarticle prints "Appendix A" for a reference to an appendix section
     joined = re.sub(r"Appendi(x|ces)~\\ref", r"\\ref", joined)
+    joined = re.sub(r"Appendi(x|ces)[~\s]+\\ref", r"\\ref", joined)
     # the conference tables were sized for a wider text block: let them shrink to the line width
     n_tab = joined.count("\\begin{tabular}")
     joined = re.sub(r"\\begin\{tabular\}", r"\\begin{adjustbox}{max width=\\linewidth}\\begin{tabular}", joined)

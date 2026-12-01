@@ -317,8 +317,71 @@ def fig_quadrature():
     save(fig, "fig-quadrature")
 
 
+# ------------------------------------------------------------------------- benchmarks
+def fig_bench_ns_hard():
+    """Harder Navier-Stokes family at 128^3: same content as the conference figure, redrawn."""
+    recs = [load(f"bench-ns-hard-seed{i}.json") for i in range(3)]
+    widths = [64, 96, 128, 192]
+    for d in recs:
+        assert d["cases"] == 128 and d["ladder_configurations"] == 450
+    timed = [recs[i] for i in (0, 2)]
+    assert all(m["timing"]["gate_passed"] for d in timed for m in d["meshes"].values())
+    fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.6))
+    x = np.arange(len(widths))
+    for kind, lab, col, mk, ls in (("span", "span", C_SPAN, "s", "--"), ("head", "head", C_HEAD, "o", "-")):
+        err = np.array([[100 * d["meshes"]["128"]["arms"][f"r{r}_{kind}"]["stats"]["evolved_worst"] for r in widths] for d in recs])
+        rat = np.array([[d["meshes"]["128"]["arms"][f"r{r}_{kind}"]["any_mesh_solve"]["ratio"] for r in widths] for d in timed])
+        for ax, v in ((a, err), (b, rat)):
+            med = np.median(v, 0)
+            ax.errorbar(x, med, yerr=[med - v.min(0), v.max(0) - med], color=col, marker=mk, ls=ls, capsize=2.5,
+                        elinewidth=1.0, label=lab)
+    for ax in (a, b):
+        ax.set_yscale("log"); ax.set_xticks(x, [str(w) for w in widths]); ax.set_xlabel("width of the bank")
+    a.set_ylabel("largest case error (%)"); a.set_yticks([0.3, 1, 3, 10, 30, 100], ["0.3", "1", "3", "10", "30", "100"])
+    a.minorticks_off(); a.legend(loc="center right"); panel(a, "a")
+    b.axhline(1, color=MUTED, lw=0.8); b.set_ylabel("matched solver time / model time")
+    b.set_yticks([0.03, 0.1, 0.3, 1, 3, 10], ["0.03", "0.1", "0.3", "1", "3", "10"]); b.minorticks_off(); panel(b, "b")
+    save(fig, "fig-bench-ns-hard")
+
+
+def fig_bench_tunability():
+    """Error against online time on four original benchmarks: same content as the conference figure, redrawn."""
+    t = load("bench-tunability.json")
+    fig, axs = plt.subplots(2, 2, figsize=(TEXTWIDTH, 4.7))
+    titles = {"poisson": "Poisson 2D, $1024^2$", "heat": "Heat 2D, $1024^2$", "burgers": "Burgers 2D, $1024^2$",
+              "ns": "Navier--Stokes 3D, $96^3$".replace("--", "–")}
+    for ax, key, letter in zip(axs.ravel(), ("poisson", "heat", "burgers", "ns"), "abcd"):
+        d = t[key]
+        fom = np.array([[q[0], q[1]] for q in d["fom"]])
+        ax.scatter(fom[:, 0], fom[:, 1], s=22, marker="D", color=MUTED, edgecolor="white", linewidth=0.4,
+                   label="named solver", zorder=2)
+        if "spec" in d:
+            sp = np.array([[q[0], q[1]] for q in d["spec"]])
+            ax.scatter(sp[:, 0], sp[:, 1], s=20, marker="v", color=C_FOM, edgecolor="white", linewidth=0.4,
+                       label="transform / spectral", zorder=2)
+        for kind, lab, col, mk, ls in (("span", "span", C_SPAN, "s", "--"), ("head", "head", C_HEAD, "o", "-")):
+            pts = np.array([[q[1], q[2]] for q in d[kind]])
+            ax.plot(pts[:, 0], pts[:, 1], color=col, marker=mk, ls=ls, label=lab, zorder=3)
+        if "spec_exact" in d:
+            ax.axvline(d["spec_exact"][0], color=C_FOM, lw=1.0, ls=":")
+            ax.text(d["spec_exact"][0], 0.04, " exact transform", color=C_FOM, fontsize=7.5, rotation=90,
+                    va="bottom", ha="left", transform=ax.get_xaxis_transform())
+        n_unst = len(d.get("fom_unstable", []))
+        if n_unst:
+            ax.text(0.98, 0.96, f"{n_unst} unstable solver settings\nnot shown", transform=ax.transAxes, fontsize=7.5,
+                    color=MUTED, ha="right", va="top")
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_title(titles[key], loc="left"); panel(ax, letter)
+    for ax in axs[1]:
+        ax.set_xlabel("online time per query (ms)")
+    for ax in axs[:, 0]:
+        ax.set_ylabel("largest case error (%)")
+    h, l = axs[1, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside upper center", ncols=4, columnspacing=1.2, handletextpad=0.3)
+    save(fig, "fig-bench-tunability")
+
+
 FIGURES = {f.__name__[4:].replace("_", "-"): f for f in
-           [fig_ns_head_span, fig_ns_mechanism, fig_ns_cost, fig_quadrature,
+           [fig_bench_ns_hard, fig_bench_tunability, fig_ns_head_span, fig_ns_mechanism, fig_ns_cost, fig_quadrature,
             fig_burgers_tests, fig_burgers_width, fig_burgers_derivatives]}
 
 if __name__ == "__main__":

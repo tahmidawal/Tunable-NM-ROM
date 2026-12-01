@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 73761,
+  "cumulative_ceiling_gpu_seconds": 95053,
   "batches": [
     {
       "id": "B0",
@@ -226,6 +226,19 @@
       "accounting": "manifests/allocation-audit-B9-FINAL.json",
       "archive": "manifests/archive-closeout-B9-FINAL.json",
       "closed_utc": "2026-11-30T21:31:45.442683+00:00"
+    },
+    {
+      "id": "B10",
+      "baseline_allocated_gpu_seconds": 66253,
+      "max_additional_gpu_seconds": 28800,
+      "cumulative_ceiling_gpu_seconds": 95053,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 7200,
+      "configuration": "configs/B10-ADAPTIVE-BENCHMARK.md",
+      "status": "ACTIVE",
+      "registered_utc": "2026-12-01T00:35:43.436184+00:00",
+      "purpose": "Benchmark v1 references, 3D classical regime sweep, classical baselines, offline learned-patch test (proof 2)",
+      "user_authorization": "2026-11-30: user decided stacked/3D Burgers/Basilisk and asked to finish the steps with comparisons and plots; 8 GPU-hour tranche set by the executing session"
     }
   ]
 }

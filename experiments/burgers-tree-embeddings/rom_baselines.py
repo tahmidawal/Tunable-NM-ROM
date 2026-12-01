@@ -75,7 +75,7 @@ def main():
     ap.add_argument('--ae-steps', type=int, default=6000); ap.add_argument('--coord-steps', type=int, default=30000)
     ap.add_argument('--coord-latents', default='32,64'); a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True); G = a.grid
-    v1, h1 = load('b10refs2d', a.nu, {'train', 'dev'}); ext, h2 = load('b11trainext', a.nu, {'trainext'})
+    v1, h1 = load('b10refs2d', a.nu, {'train', 'dev'}); ext, h2 = load('b11trainextL', a.nu, {'trainext'})
     x = (np.arange(G)+.5)/G; S = SC.sines(x, 511)
     Xtr = np.concatenate([to_grid(b, S) for r, b in v1 if r['cohort'] == 'train']+[to_grid(b, S) for r, b in ext]).reshape(-1, G*G)
     dev = [(r, to_grid(b, S).reshape(-1, G*G)) for r, b in v1 if r['cohort'] == 'dev']

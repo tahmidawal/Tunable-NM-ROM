@@ -2092,8 +2092,19 @@
     "gpu": "a100",
     "submitted_utc": "2026-12-01T00:55:27.236099+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 399,
+    "elapsed_seconds": 427,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b10sweep3dC",
+    "id": 7700438,
+    "reserved_minutes": 120,
+    "commit": "c2754de23d10b13c6e2067f7efa969afb318ef99",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b10sweep3dC",
+    "driver": "regime_sweep3d.py",
+    "args": "--cases 2,3 --nus 0.001 --levels 32,64,128,256 --climb 512 --max-seconds 6600",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T01:05:24.375200+00:00"
   }
 ]

@@ -283,6 +283,19 @@
       "accounting": "manifests/allocation-audit-B12-FINAL.json",
       "archive": "manifests/archive-closeout-B12-FINAL.json",
       "closed_utc": "2026-12-01T16:28:51.344911+00:00"
+    },
+    {
+      "id": "B13",
+      "baseline_allocated_gpu_seconds": 102736,
+      "max_additional_gpu_seconds": 50732,
+      "cumulative_ceiling_gpu_seconds": 153468,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 10800,
+      "configuration": "configs/B13-EQUAL-ACCURACY.md",
+      "status": "ACTIVE",
+      "registered_utc": "2026-12-01T17:47:15.998255+00:00",
+      "purpose": "Equal-accuracy comparison of the adaptive tree with reduced-model solvers",
+      "user_authorization": "2026-12-01: push the baselines to the same accuracy and compare solve times"
     }
   ]
 }

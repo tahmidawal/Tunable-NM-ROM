@@ -10,11 +10,14 @@ SEED = 2026113005
 COUNT = 96
 
 
-def cohort():
-    rows = []
-    for i in range(COUNT):
-        B.SEEDS['trainext'] = SEED
-        d, f = B.random_definition('trainext', i)
-        rows.append(dict(case=f'trainext{i:03d}', family=f, definition=d))
-    B.SEEDS.pop('trainext')
+COHORTS = dict(trainext=(SEED, COUNT), trainext2=(2026113007, 384))
+
+
+def cohort(name='trainext'):
+    seed, count = COHORTS[name]; rows = []
+    for i in range(count):
+        B.SEEDS[name] = seed
+        d, f = B.random_definition(name, i)
+        rows.append(dict(case=f'{name}{i:03d}', family=f, definition=d))
+    B.SEEDS.pop(name)
     return rows

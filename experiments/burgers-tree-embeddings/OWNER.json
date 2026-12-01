@@ -4,13 +4,13 @@
   "branch": "exp/2026-11-18-burgers-tree-embeddings",
   "worktree": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings",
   "namespace": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3",
-  "status": "B12_CLOSED_AWAITING_USER",
+  "status": "B13_ACTIVE",
   "authorization": "November30: continue autonomously, fix the listed weaknesses, compare against NM-ROM methods; more GPU-hours allowed",
   "batch_gpu_seconds": 57600,
   "max_concurrent_jobs": 2,
   "old_campaign": "PAUSED; read-only",
-  "updated_utc": "2026-12-01T16:28:51.344911+00:00",
-  "decision": "B12 complete: reduced-model baselines run as real solvers; none reaches 1% on localized cases; ours does, 1.5-4x slower than the best of them; classical solvers still faster at 1%",
+  "updated_utc": "2026-12-01T17:47:15.998255+00:00",
+  "decision": "B13 registered: equal-accuracy comparison",
   "allocated_gpu_seconds": 102736,
   "allocated_gpu_hours": 28.537777777777777,
   "active_jobs": 0,
@@ -19,8 +19,8 @@
   "cumulative_ceiling_gpu_seconds": 153468,
   "terminal_jobs": 149,
   "continuation": {
-    "status": "no active work; no background continuation",
-    "active": false
+    "status": "B13 interactive execution",
+    "active": true
   },
   "latest_neural_status": "B8 closed: enrichment 84 nodes worst 3.103% (20-node control 8.683%); CROM boundary port worst projected 15.53% at selected epoch, not admitted. Final tests sealed.",
   "latest_batch_review": "configs/B12-REVIEW.md",

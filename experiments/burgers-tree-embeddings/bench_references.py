@@ -25,8 +25,8 @@ def main():
     for item in a.plan.split(';'):
         nu_s, cohorts, nref, keep = item.split(':'); nu = float(nu_s); nref = int(nref); keep = int(keep)
         for name in cohorts.split(','):
-            if name == 'trainext':
-                import bench_cases_ext as X; full = X.cohort()
+            if name.startswith('trainext'):
+                import bench_cases_ext as X; full = X.cohort(name)
             else:
                 full = B.cohort(name)
             rows = full[:a.limit] if a.limit else full

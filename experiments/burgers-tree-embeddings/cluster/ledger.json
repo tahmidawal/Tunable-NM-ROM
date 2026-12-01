@@ -2372,7 +2372,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 624,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12l2",
+    "archive_label": "B12-FINAL"
   },
   {
     "name": "b12buf",
@@ -2387,7 +2389,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 1063,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12buf",
+    "archive_label": "B12-FINAL"
   },
   {
     "name": "b12final",
@@ -2402,7 +2406,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 2319,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12final",
+    "archive_label": "B12-FINAL"
   },
   {
     "name": "b12a100",
@@ -2417,7 +2423,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 1591,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12a100",
+    "archive_label": "B12-FINAL"
   },
   {
     "name": "b12romsolve",
@@ -2428,6 +2436,12 @@
     "driver": "rom_solve.py",
     "args": "",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T16:05:33.290501+00:00"
+    "submitted_utc": "2026-12-01T16:05:33.290501+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 1271,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b12romsolve",
+    "archive_label": "B12-FINAL"
   }
 ]

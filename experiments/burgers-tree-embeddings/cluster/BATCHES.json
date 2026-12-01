@@ -273,10 +273,16 @@
       "max_concurrent": 2,
       "max_seconds_per_job": 7200,
       "configuration": "configs/B12-SPEED-ACCURACY.md",
-      "status": "ACTIVE",
+      "status": "CLOSED_BEATS_ROM_SOLVERS_ON_ACCURACY_NOT_CLASSICAL_ON_SPEED",
       "registered_utc": "2026-12-01T15:02:18.652492+00:00",
       "purpose": "Speed and accuracy round for the adaptive tree solver",
-      "user_authorization": "2026-12-01: keep pushing on speed and accuracy; get everything done; more GPU-hours allowed"
+      "user_authorization": "2026-12-01: keep pushing on speed and accuracy; get everything done; more GPU-hours allowed",
+      "actual_additional_gpu_seconds": 6868,
+      "cumulative_actual_gpu_seconds": 102736,
+      "review": "configs/B12-REVIEW.md",
+      "accounting": "manifests/allocation-audit-B12-FINAL.json",
+      "archive": "manifests/archive-closeout-B12-FINAL.json",
+      "closed_utc": "2026-12-01T16:28:51.344911+00:00"
     }
   ]
 }

@@ -2221,8 +2221,8 @@
     "args": "--cases devB,devC --max-cells 700 --max-seconds 6600 --plan poly21:3e-2:6:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:1:2:2;poly21:1e-2:6:1.25e-3:1:2:2;poly21:3e-2:7:1.25e-3:1:2:2;poly21:2e-2:7:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:0:2:2;learned21:2e-2:6:1.25e-3:1:2:2",
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T03:12:58.659360+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 179,
+    "state": "CANCELLED by 34493",
+    "elapsed_seconds": 345,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2250,6 +2250,21 @@
     "driver": "rom_baselines.py",
     "args": "--coord-steps 20000",
     "gpu": "l40s",
-    "submitted_utc": "2026-12-01T03:17:08.921042+00:00"
+    "submitted_utc": "2026-12-01T03:17:08.921042+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 123,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11solveC",
+    "id": 7708429,
+    "reserved_minutes": 120,
+    "commit": "75f0a2023fe97361b90426a36cf7b35d77f8cb52",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11solveC",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC --max-cells 650 --max-seconds 6600 --plan poly21:3e-2:6:1.25e-3:1:2:3;poly21:2e-2:6:1.25e-3:1:2:3;poly21:1.5e-2:6:1.25e-3:1:2:3;poly21:2e-2:7:1.25e-3:1:2:3;poly21:2e-2:6:1.25e-3:0:2:3;learned21:2e-2:6:1.25e-3:1:2:3",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T03:20:14.362717+00:00"
   }
 ]

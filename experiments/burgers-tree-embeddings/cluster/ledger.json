@@ -2297,7 +2297,7 @@
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T05:24:30.108815+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 859,
+    "elapsed_seconds": 2982,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2310,6 +2310,10 @@
     "driver": "adaptive_tree_solve.py",
     "args": "--cases devB,devD,devC,devA --max-cells 650 --repeats 2 --max-seconds 6600 --plan poly21:2e-2:6:1.25e-3:1:2:3:4;poly21:2e-2:6:2.5e-3:1:2:3:2;poly21:1e-2:6:1.25e-3:1:2:3:4;poly21:5e-3:7:6.25e-4:1:2:3:8",
     "gpu": "l40s",
-    "submitted_utc": "2026-12-01T05:39:54.336989+00:00"
+    "submitted_utc": "2026-12-01T05:39:54.336989+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 2018,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   }
 ]

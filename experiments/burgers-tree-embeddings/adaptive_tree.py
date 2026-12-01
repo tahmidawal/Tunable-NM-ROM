@@ -197,7 +197,7 @@ def uniform_grid(cells, V, c, U=1024):
     return out
 
 
-def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
+def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900, reproject=False):
     """One adaptation pass from the current solution only. Returns (new state, coefficients, changed).
 
     Split: leaves whose high-mode amplitude exceeds tol (plus a one-leaf buffer and 2:1 balance); new cells
@@ -216,7 +216,7 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
         k = children(l); cells += k; s.update(k); added = True
     removed = False; groups = {}
     for l, a in leaf_amp.items():
-        if l[0] >= 1 and l not in mark: groups.setdefault(parent(l), []).append(max(a, leaf_own[l]))
+        if l[0] >= 1 and l not in mark: groups.setdefault(parent(l), []).append(a if reproject else max(a, leaf_own[l]))
     for p, vals in groups.items():
         if len(vals) == 4 and max(vals) < coarsen*tol*umax and p not in mark:
             near = any((p[0], p[1]+da, p[2]+db) in mark or any(k in mark for k in children((p[0], p[1]+da, p[2]+db))) for da in (-1, 0, 1) for db in (-1, 0, 1))
@@ -228,7 +228,10 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
     if not (added or removed) and len(cells) == len(st.cells): return st, c, False
     old_cells, V, r, n_old = list(st.cells), st.V, st.r, st.n; c_old = np.asarray(c)[:n_old*r].reshape(n_old, r).copy()
     st.release(); del c                                                # free the old tables before building the new ones
-    new = State(cells, V); index = {x: k for k, x in enumerate(old_cells)}; cn = np.zeros((new.npad, r))
+    new = State(cells, V)
+    if removed and reproject:                                          # re-fit the field on the smaller tree (one dense solve)
+        return new, new.project(evaluate(old_cells, V, c_old.ravel(), (new.leaves,))), True
+    index = {x: k for k, x in enumerate(old_cells)}; cn = np.zeros((new.npad, r))
     for k, x in enumerate(new.cells):
         if x in index: cn[k] = c_old[index[x]]
     return new, jnp.asarray(cn.ravel()), True
@@ -267,7 +270,7 @@ def step_chord(st, c, dt, nu, lu, theta=.5, maxit=8, rtol=1e-7):
     return cn, gn, maxit, bool(np.isfinite(gn) and gn <= 1e-4*first)
 
 
-def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True):
+def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True, reproject=False):
     """March to max(outputs). Returns saved (cells, coefficients) at the output times and a step log.
     The Jacobian is refactored only when the tree changes or the frozen one stops converging."""
     t0 = time.perf_counter(); st, c = initialize(u0, V, tol, lmax, max_cells); t_init = time.perf_counter()-t0
@@ -284,7 +287,7 @@ def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.
         c = cn; iters += it; t = k*dt
         if not np.isfinite(res): raise FloatingPointError(f'non-finite residual at step {k}')
         if adapt and k % regrid_every == 0 and k < steps:
-            a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells); t_regrid += time.perf_counter()-a
+            a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells, reproject=reproject); t_regrid += time.perf_counter()-a
             if changed: lu = None; regrids += 1
         hist.append((t, st.n, st.n*st.r, st.L, res))
         if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c)[:st.n*st.r])

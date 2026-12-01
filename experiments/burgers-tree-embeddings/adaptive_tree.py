@@ -21,14 +21,24 @@ import patch_tree as PT
 
 P1 = PT.P1
 SUB, GLN = 8, 3
-QN = SUB*GLN
-_g, _gw = np.polynomial.legendre.leggauss(GLN)
-REF_X = ((np.arange(SUB)[:, None]+(_g[None]+1)/2)/SUB).ravel()          # nodes on [0, 1]
-REF_W = np.tile(_gw/(2*SUB), SUB)
 _DER = np.polynomial.legendre.legder(np.eye(P1), axis=0)                 # (P1-1, P1)
 SENSOR_DEG = 8
-_SB = np.polynomial.legendre.legvander(2*REF_X-1, SENSOR_DEG-1)*REF_W[:, None]*(2*np.arange(SENSOR_DEG)+1)[None]
 _HI = np.maximum.outer(np.arange(SENSOR_DEG), np.arange(SENSOR_DEG)) >= 4
+_cache = {}
+
+
+def configure(sub=8, gl=3):
+    """Leaf quadrature: `sub` panels per axis (8 keeps window edges on panel edges) x `gl` Gauss points."""
+    global SUB, GLN, QN, REF_X, REF_W, _SB
+    SUB, GLN = sub, gl; QN = sub*gl
+    g, gw = np.polynomial.legendre.leggauss(gl)
+    REF_X = ((np.arange(sub)[:, None]+(g[None]+1)/2)/sub).ravel()        # nodes on [0, 1]
+    REF_W = np.tile(gw/(2*sub), sub)
+    _SB = np.polynomial.legendre.legvander(2*REF_X-1, SENSOR_DEG-1)*REF_W[:, None]*(2*np.arange(SENSOR_DEG)+1)[None]
+    _cache.clear()
+
+
+configure()
 
 
 def basis(x, d, i):
@@ -41,9 +51,6 @@ def basis(x, d, i):
     a = (bf*w)[:, None]*L
     da = (dbf*w)[:, None]*L+bf[:, None]*(dw[:, None]*L+w[:, None]*dL/.75)/h
     return a, da
-
-
-_cache = {}
 
 
 def table(d, i, e, a):
@@ -90,7 +97,7 @@ class State:
         self.cells = list(cells); self.V = np.asarray(V); self.r = r = self.V.shape[-1]
         self.n = n = len(self.cells); self.leaves = leaves_of(self.cells); self.L = Lr = len(self.leaves)
         # Shapes are padded to size buckets so compiled array code is reused when the tree changes.
-        self.npad = -(-n//32)*32; self.N = N = self.npad*r; L = max(64, -(-Lr//64)*64)
+        self.npad = -(-n//64)*64; self.N = N = self.npad*r; L = max(64, -(-Lr//64)*64)
         pc = np.asarray(self.cells, dtype=np.float64); lc = np.asarray(self.leaves, dtype=np.float64)
         hp = 2.**-pc[:, 0]; hl = 2.**-lc[:, 0]
         def over(k):
@@ -230,20 +237,53 @@ def step(st, c, dt, nu, theta=.5, newton=2):
     return cn, float(jnp.linalg.norm(g))
 
 
-def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None):
+def factor(st, c, dt, nu, theta=.5):
+    """LU factors of the step matrix linearized at the current state; reused across steps (chord Newton)."""
+    u, s = st.fields(c)
+    return jax.scipy.linalg.lu_factor(st.M+theta*dt*(nu*st.K+st.jacobian(u, s))+st.eps*jnp.eye(st.N))
+
+
+def step_chord(st, c, dt, nu, lu, theta=.5, maxit=8, rtol=1e-7):
+    """One theta-method step with a frozen Jacobian. Returns (state, residual norm, iterations, converged)."""
+    u, s = st.fields(c); r0 = st.vec(u*s)+nu*(st.K@c); cn = c; first = None
+    for it in range(maxit):
+        u, s = st.fields(cn)
+        g = st.M@(cn-c)+dt*(theta*(st.vec(u*s)+nu*(st.K@cn))+(1-theta)*r0); gn = float(jnp.linalg.norm(g))
+        if first is None: first = gn
+        if not np.isfinite(gn): return cn, gn, it, False
+        if gn <= rtol*first: return cn, gn, it, True
+        cn = cn-jax.scipy.linalg.lu_solve(lu, g)
+    u, s = st.fields(cn); g = st.M@(cn-c)+dt*(theta*(st.vec(u*s)+nu*(st.K@cn))+(1-theta)*r0); gn = float(jnp.linalg.norm(g))
+    return cn, gn, maxit, bool(np.isfinite(gn) and gn <= 1e-4*first)
+
+
+def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True):
     """March to max(outputs). Returns saved (cells, coefficients) at the output times and a step log."""
     t0 = time.perf_counter(); st, c = initialize(u0, V, tol, lmax, max_cells); t_init = time.perf_counter()-t0
-    saved = {0.: (list(st.cells), np.asarray(c))}; hist = []; t = 0.; k = 0; t_regrid = 0.; steps = int(round(max(outputs)/dt))
-    marks = {int(round(x/dt)): x for x in outputs}
+    saved = {0.: (list(st.cells), np.asarray(c)[:st.n*st.r])}; hist = []; t = 0.; t_regrid = 0.; t_factor = 0.; steps = int(round(max(outputs)/dt))
+    marks = {int(round(x/dt)): x for x in outputs}; lu = None; refactors = 0; iters = 0
     for k in range(1, steps+1):
-        c, res = step(st, c, dt, nu, theta); t = k*dt
+        if chord:
+            if lu is None:
+                a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
+            cn, res, it, ok = step_chord(st, c, dt, nu, lu, theta)
+            if not ok:                                              # stale Jacobian: refactor at the current state and retry once
+                a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
+                cn, res, it2, ok = step_chord(st, c, dt, nu, lu, theta); it += it2
+            c = cn; iters += it
+        else:
+            c, res = step(st, c, dt, nu, theta, newton)
+        t = k*dt
         if not np.isfinite(res): raise FloatingPointError(f'non-finite residual at step {k}')
-        if adapt and k % regrid_every == 0 and k < steps:
-            a = time.perf_counter(); st, c, _ = regrid(st, c, tol, lmax, max_cells=max_cells); t_regrid += time.perf_counter()-a
+        if k % regrid_every == 0 and k < steps:
+            if adapt:
+                a = time.perf_counter(); st, c, _ = regrid(st, c, tol, lmax, max_cells=max_cells); t_regrid += time.perf_counter()-a
+            lu = None
         hist.append((t, st.n, st.n*st.r, st.L, res))
-        if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c))
+        if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c)[:st.n*st.r])
         if log and k % 25 == 0: print(log, 'step', k, 't', round(t, 4), 'cells', st.n, 'unknowns', st.n*st.r, 'res', res, round(time.perf_counter()-t0, 1), flush=True)
     wall = time.perf_counter()-t0
-    return saved, dict(wall_seconds=wall, init_seconds=t_init, regrid_seconds=t_regrid, steps=steps,
+    return saved, dict(wall_seconds=wall, init_seconds=t_init, regrid_seconds=t_regrid, factor_seconds=t_factor, refactors=refactors,
+                       chord_iterations=iters, steps=steps,
                        mean_unknowns=float(np.mean([h[2] for h in hist])), max_unknowns=int(max(h[2] for h in hist)),
                        mean_cells=float(np.mean([h[1] for h in hist])), final_cells=st.n, history=hist[::max(1, steps//100)])

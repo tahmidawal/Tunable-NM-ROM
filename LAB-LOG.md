@@ -23925,3 +23925,13 @@ Limits that still hold:
 - Development cases only; settings were explored on them; the sealed test cohort has not been used. 2D, one viscosity. Patches are linear in their unknowns.
 
 What is left open: a solver for the step system that uses the multilevel structure properly (the dense factorization is still the cost); nonlinear patches; a method freeze followed by the sealed test cohort; 3D.
+
+### Literature research: what could change the field — Claude Code (2026-12-01)
+
+**What was run.** No experiments, no jobs. A four-part literature search (nonlinear ROM state of the art, the ML-for-PDE baseline-credibility debate, adaptive neural-representation solvers, high-impact applications) synthesised into `reports/2026-12-01-field-changing-directions-literature-research.md`. Session worktree `.claude/worktrees/bridge-cse_01QMvC1TTEPJdsb2pA2AVeXE` (research notes stay there, uncommitted: `research_notes/Field changing directions for NM ROM/`).
+
+**What was found (ranked, synthesis only).** (1) Adaptive tree solver in 3D against fourth-order Basilisk and a wavelet-adaptive code; decisive question is whether the time crossover moves from about 0.13% toward 1% error; a per-patch QR-preconditioned LSQR recipe (van Beek, Dolean, Moseley, arXiv 2506.17626) may fix the dense-factorization bottleneck. (2) A work-precision benchmark/audit for reduced models using our sealed-cohort, error-matched protocol; no such suite was found. (3) Width dial plus residual as an error-aware hierarchy inside a many-query loop (multifidelity Monte Carlo or trust region). (4) Quadrature theory for coordinate decoders with moving features (strengthens the JCP paper). (5) Trained bank beating a tuned classical solver on a 3D parametric shock problem: highest impact, least likely. (6) Kinetic 4D–6D: a different project. Drop: speed on smooth boxes, fusion equilibrium control, automotive aerodynamics, competing with PDE foundation models.
+
+**What was wrong and corrected.** The first draft said the tree "already wins an equal-accuracy race" against Basilisk. The lab log shows that comparison is A100 GPU against one CPU core, 2D development cases, and spectral is faster at every error level. A caveat was added at the top of the report.
+
+**Open.** Read Bi & Deng (arXiv 2604.08869) in full before any novelty claim for the tree; check which Basilisk solver order the benchmark used; none of the directions has been chosen by the user.

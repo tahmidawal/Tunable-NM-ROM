@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 95053,
+  "cumulative_ceiling_gpu_seconds": 127218,
   "batches": [
     {
       "id": "B0",
@@ -245,6 +245,19 @@
       "accounting": "manifests/allocation-audit-B10-FINAL.json",
       "archive": "manifests/archive-closeout-B10-FINAL.json",
       "closed_utc": "2026-12-01T01:25:27.268001+00:00"
+    },
+    {
+      "id": "B11",
+      "baseline_allocated_gpu_seconds": 69618,
+      "max_additional_gpu_seconds": 57600,
+      "cumulative_ceiling_gpu_seconds": 127218,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 7200,
+      "configuration": "configs/B11-ADAPTIVE-SOLVER.md",
+      "status": "ACTIVE",
+      "registered_utc": "2026-12-01T02:17:48.008650+00:00",
+      "purpose": "Adaptive tree time-stepping solver, fixed-tree ablation, NM-ROM-side baselines on benchmark v1",
+      "user_authorization": "2026-11-30: continue autonomously and fix the listed weaknesses; use more GPU-hours if needed"
     }
   ]
 }

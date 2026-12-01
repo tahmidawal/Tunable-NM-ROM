@@ -71,8 +71,10 @@ The findings are these.
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
 targets. On the original benchmarks the fast setting is faster than the matched configuration of
 the named solver on the same mesh in \numBenchCellsFaster{} of \numBenchCells{} combinations
-of problem and mesh. Transform and coarse-mesh solvers remove or reduce this advantage on box
-problems and on the smoother Navier--Stokes family (\S\ref{sec:results}).
+of problem and mesh. Reusing one Jacobian factorisation per query makes the Burgers solve in two dimensions
+\numBenchReuseFast{} times faster at equal median error. Transform and coarse-mesh solvers
+remove or reduce the advantage on box problems and on the smoother Navier--Stokes family
+(\S\ref{sec:results}).
 \item \emph{Head and span.} On a three-dimensional Navier--Stokes family, the head ($k=8$) is
 more accurate than the span of the same bank ($R=64$) in every development and held-out case.
 Both start from the same field and use the same tests, time step and solver tolerance

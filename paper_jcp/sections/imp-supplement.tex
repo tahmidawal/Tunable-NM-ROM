@@ -371,6 +371,55 @@ Heat 3D & $32^3$ & 0.080 & 10.9$\times$ & 1.11 & 11.1$\times$ & 0.078 & 0.56 \\
 \end{tabular}\end{adjustbox}
 \end{table}
 
+\paragraph{Compressed query.} The times of Table~\ref{tab:boxes} are the
+original query path. Without retraining, the bank evaluated on the
+mesh can be compressed offline into separated factors in the two mesh
+directions (an $x$-factor, a $y$-factor and a core; truncation $10^{-4}$
+for Poisson and $10^{-6}$ for heat; ranks $65\times66$ for the accurate
+Poisson setting and $50\times51$ for the fast one), the reduced operator
+precomputed, and the query compiled as one fused call. Test errors are
+unchanged to six digits and the fields differ from the original path's
+by at most $1.4\times10^{-6}$ (accurate) and $8.8\times10^{-6}$ (fast) for
+Poisson and $2.1\times10^{-7}$ for heat. Table~\ref{tab:compressed} gives the resulting
+times. The cuDSS column is a same-mesh solve of the full system and is not
+accuracy-matched: cuDSS is exact to rounding, while our accurate setting
+has 0.84\,\% worst-case error (4.07\,\% fast) and only within the trained
+family. Its time is the solve phase with the factorisation reused, in
+double precision, from a separate job on
+the same GPU model; AmgX takes 13.9--140\,ms on the same meshes. We make
+no claim against the transform solvers of Table~\ref{tab:boxes}. Poisson
+3D and heat 3D were not rerun.
+
+\begin{table}[htbp]
+\centering
+\caption{Compressed query, ms per query, test cases. Poisson 2D on one
+H200 GPU (32 cases); heat 2D on one A100 GPU, six output fields.
+\emph{Original}: the original query path re-timed in the same job;
+at small meshes this re-timing is slower than the original driver
+(Poisson $256^2$ accurate: 0.565\,ms stored on an A100, 0.73\,ms with the
+unmodified driver on the H200), and the heat times of
+Table~\ref{tab:boxes} were measured on an H200. Errors are those of
+Table~\ref{tab:boxes}.}
+\label{tab:compressed}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Accurate} & \multicolumn{2}{c}{Fast} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Problem & Mesh & Original & Compressed & Original & Compressed & cuDSS solve \\
+\midrule
+Poisson 2D & $256^2$ & 1.335 & 0.175 & 1.014 & 0.171 & 0.448 \\
+ & $512^2$ & 1.541 & 0.183 & 1.315 & 0.175 & 1.00 \\
+ & $1024^2$ & 2.213 & 0.199 & 1.399 & 0.188 & 2.96 \\
+ & $2048^2$ & 5.408 & 0.254 & 2.327 & 0.235 & 9.36 \\
+ & $4096^2$ & 17.87 & 0.449 & 5.593 & 0.408 & 36.5 \\
+Heat 2D & $1024^2$ & 1.263 & 0.255 & 0.525 & 0.238 & --- \\
+ & $2048^2$ & 4.635 & 0.528 & 1.759 & 0.490 & --- \\
+ & $4096^2$ & 20.79 & 1.468 & 8.159 & 1.301 & --- \\
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
 \section{Tunability ladders}
 \label{app:tunability}
 Table~\ref{tab:tunability} gives the bank-width ladders behind

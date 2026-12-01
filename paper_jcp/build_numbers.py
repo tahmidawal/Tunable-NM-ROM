@@ -416,6 +416,7 @@ def main():
         "BenchCylFastOut": ("11--18", "(11--18$\\times$ including field output)"),
         "BenchCellsFaster": ("27", "faster in 27 of the 30 cells of the original benchmark table"),
         "BenchCells": ("30", "faster in 27 of the 30 cells of the original benchmark table"),
+        "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
         "BenchNsCoarsen": ("0.63/1.65/0.94", "gives the head 0.63/1.65/0.94$\\times$ at $32^3$/$64^3$/$96^3$"),
     }
     for k, (val, sentence) in quotes.items():

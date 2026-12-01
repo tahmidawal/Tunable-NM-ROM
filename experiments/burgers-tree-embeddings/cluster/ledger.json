@@ -2457,7 +2457,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 1063,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13ours",
+    "archive_label": "B13-FINAL"
   },
   {
     "name": "b13trainext2",
@@ -2472,7 +2474,9 @@
     "state": "CANCELLED by 34493",
     "elapsed_seconds": 0,
     "allocated_cpus": 0,
-    "allocated_tres": ""
+    "allocated_tres": "",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13trainext2",
+    "archive_label": "B13-FINAL"
   },
   {
     "name": "b13trainext2L",
@@ -2487,7 +2491,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 10156,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13trainext2L",
+    "archive_label": "B13-FINAL"
   },
   {
     "name": "b13snapshots",
@@ -2502,7 +2508,9 @@
     "state": "COMPLETED",
     "elapsed_seconds": 1133,
     "allocated_cpus": 8,
-    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13snapshots",
+    "archive_label": "B13-FINAL"
   },
   {
     "name": "b13podae",
@@ -2514,10 +2522,12 @@
     "args": "--ext-jobs b11trainextL,b13trainext2L --fom 1 --pod 1024,2048,4096 --ae 64,256 --ae-hidden 4096 --ae-steps 15000 --coord ''",
     "gpu": "a100",
     "submitted_utc": "2026-12-01T20:43:19.311122+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "COMPLETED",
+    "elapsed_seconds": 2554,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13podae",
+    "archive_label": "B13-FINAL"
   },
   {
     "name": "b13coord",
@@ -2528,6 +2538,12 @@
     "driver": "rom_solve.py",
     "args": "--ext-jobs b11trainextL,b13trainext2L --pod '' --ae '' --coord 64,128 --coord-width 512 --coord-depth 6 --coord-batch 32 --coord-steps 60000",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T20:43:32.405843+00:00"
+    "submitted_utc": "2026-12-01T20:43:32.405843+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 10589,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+    "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13coord",
+    "archive_label": "B13-FINAL"
   }
 ]

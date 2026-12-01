@@ -65,9 +65,10 @@ def crom(dec_xy, k, pts, nu, dt, scale):
     return step
 
 
-def march(step, z0, dt, full, refs, repeats=2):
-    """Run `repeats` times; errors from the last run, wall time of the last run (warm)."""
+def march(step, z0, dt, full, refs, repeats=1):
+    """One compiled warm-up step (timed separately), then a full timed run: warm solve seconds."""
     steps = int(round(.25/dt)); marks = {int(round(t/dt)): i for i, t in enumerate(OUT_STEPS)}; out = None
+    t0 = time.perf_counter(); jax.block_until_ready(step(z0)[0]); cold = time.perf_counter()-t0
     for rep in range(repeats):
         t0 = time.perf_counter(); z = z0; saved = {0: z}; ok = True; worst_res = 0.
         for n in range(1, steps+1):
@@ -76,11 +77,10 @@ def march(step, z0, dt, full, refs, repeats=2):
             if n % 20 == 0:
                 if not bool(jnp.all(jnp.isfinite(z))): ok = False; break
         jax.block_until_ready(z); wall = time.perf_counter()-t0
-        if rep == 0: cold = wall
         if not ok or not bool(jnp.all(jnp.isfinite(z))):
-            return dict(status='diverged', wall_seconds=wall, cold_wall_seconds=cold, steps=steps)
+            return dict(status='diverged', wall_seconds=wall, compile_and_first_step_seconds=cold, steps=steps)
         errs = [float(jnp.linalg.norm(full(saved[i])-refs[i])/jnp.linalg.norm(refs[i])) for i in range(6)]
-        out = dict(status='ok', errors=errs, worst_evolved=max(errs[1:]), wall_seconds=wall, cold_wall_seconds=cold, steps=steps)
+        out = dict(status='ok', errors=errs, worst_evolved=max(errs[1:]), wall_seconds=wall, compile_and_first_step_seconds=cold, steps=steps)
     return out
 
 
@@ -89,14 +89,18 @@ def main():
     ap.add_argument('--grid', type=int, default=256); ap.add_argument('--pod', default='64,256,1024'); ap.add_argument('--ae', default='16,64')
     ap.add_argument('--coord', default='32,64'); ap.add_argument('--ae-steps', type=int, default=6000); ap.add_argument('--coord-steps', type=int, default=20000)
     ap.add_argument('--dt', type=float, default=1.25e-3); ap.add_argument('--samples', type=int, default=4096); ap.add_argument('--smoke', action='store_true')
+    ap.add_argument('--ext-jobs', default='b11trainextL'); ap.add_argument('--ae-hidden', type=int, default=2048); ap.add_argument('--coord-width', type=int, default=256)
+    ap.add_argument('--coord-depth', type=int, default=5); ap.add_argument('--coord-batch', type=int, default=16); ap.add_argument('--fom', type=int, default=0)
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); G = a.grid
-    v1, h1 = RB.load('b10refs2d', a.nu, {'train', 'dev'}); ext, h2 = RB.load('b11trainextL', a.nu, {'trainext'})
+    v1, h1 = RB.load('b10refs2d', a.nu, {'train', 'dev'}); ext = []; h2 = []
+    for j in [q for q in a.ext_jobs.split(',') if q]:
+        e, h = RB.load(j, a.nu, {'trainext', 'trainext2'}); ext += e; h2.append(h)
     x = (np.arange(G)+.5)/G; S = SC.sines(x, 511)
     Xtr = np.concatenate([RB.to_grid(b, S) for r, b in v1 if r['cohort'] == 'train']+[RB.to_grid(b, S) for r, b in ext]).reshape(-1, G*G)
     dev = [(r, RB.to_grid(b, S).reshape(-1, G*G)) for r, b in v1 if r['cohort'] == 'dev']
     scale = float(np.abs(Xtr).max()); Xn = jnp.asarray(Xtr/scale); norms = jnp.linalg.norm(Xn, axis=1)
     result = dict(meta=meta() if a.smoke else preflight(), status='running', version=B.VERSION, nu=a.nu, grid=G, dt=a.dt, training_snapshots=int(len(Xtr)),
-                  source_sha256=[h1, h2], test_cohort_read=False,
+                  source_sha256=[h1]+h2, training_cases=int(sum(r['cohort'] == 'train' for r, _ in v1)+len(ext)), test_cohort_read=False,
                   solver=dict(pod_ae='Crank-Nicolson LSPG, 3 Gauss-Newton iterations, 4th-order finite differences on the full grid, no hyper-reduction',
                               coord=f'CROM-style: PDE at {a.samples} fixed sample points through network derivatives, least-squares latent velocity, RK4'),
                   interpretation='real solves from the initial field; own implementations with modest tuning', models=[])
@@ -110,6 +114,17 @@ def main():
             print('romsolve', name, lat, r['case'], rec['status'], rec.get('worst_evolved'), round(rec['wall_seconds'], 2), flush=True)
         ok = [q for q in rows if q['status'] == 'ok' and 'smooth' not in q['case']]
         result['models'].append(dict(model=name, latent=lat, cases=rows, worst_dev=max((q['worst_evolved'] for q in ok), default=None), **extra)); save(out/'result.json', result)
+    if a.fom:                                                    # the grid solver the grid-based models project onto, on its own
+        h = 1./G; dtf = a.dt/2
+        @jax.jit
+        def fstep(u):
+            f = lambda v: fd_rhs(v.reshape(G, G), a.nu, h).reshape(-1)
+            k1 = f(u); k2 = f(u+.5*dtf*k1); k3 = f(u+.5*dtf*k2); k4 = f(u+dtf*k3); return u+dtf*(k1+2*k2+2*k3+k4)/6, jnp.zeros(())
+        rows = []
+        for r, F in dev:
+            refs = [jnp.asarray(f) for f in F]; rec = march(fstep, refs[0], dtf, lambda z: z, refs); rec.update(case=r['case'], initial_fit_error=0.); rows.append(rec)
+            print('romsolve fom', G*G, r['case'], rec['status'], rec.get('worst_evolved'), round(rec['wall_seconds'], 2), flush=True)
+        result['models'].append(dict(model='fom', latent=G*G, cases=rows, train_seconds=0., worst_dev=max(q['worst_evolved'] for q in rows if q['status'] == 'ok' and 'smooth' not in q['case']))); save(out/'result.json', result)
     # POD
     t = time.perf_counter(); _, sv, Vt = np.linalg.svd(Xtr/scale, full_matrices=False); tpod = time.perf_counter()-t
     for k in [int(v) for v in a.pod.split(',') if v]:
@@ -120,7 +135,7 @@ def main():
     # shallow autoencoder
     for lat in [int(v) for v in a.ae.split(',') if v]:
         key, k1, k2, k3 = jax.random.split(key, 4)
-        params = dict(enc=RB.mlp_init(k1, [G*G, 1024, lat]), dec=RB.mlp_init(k2, [lat, 2048, G*G]))
+        params = dict(enc=RB.mlp_init(k1, [G*G, 1024, lat]), dec=RB.mlp_init(k2, [lat, a.ae_hidden, G*G]))
         def loss(p, idx):
             f = Xn[idx]; rec = jax.vmap(lambda q: RB.mlp(p['dec'], RB.mlp(p['enc'], q)))(f)
             return jnp.mean(jnp.sum((rec-f)**2, 1)/norms[idx]**2)
@@ -137,14 +152,14 @@ def main():
     rng = np.random.default_rng(1); pts_idx = jnp.asarray(rng.choice(G*G, min(a.samples, G*G), replace=False)); pts = xy[pts_idx]
     for lat in [int(v) for v in a.coord.split(',') if v]:
         key, k1, k2, k3 = jax.random.split(key, 4)
-        params = dict(enc=RB.mlp_init(k1, [len(coarse), 512, 512, lat]), dec=RB.mlp_init(k2, [FE.shape[1]+lat, 256, 256, 256, 256, 256, 1]))
+        params = dict(enc=RB.mlp_init(k1, [len(coarse), 512, 512, lat]), dec=RB.mlp_init(k2, [FE.shape[1]+lat]+[a.coord_width]*a.coord_depth+[1]))
         def dec_idx(p, z, idx):
             hh = jnp.concatenate([FE[idx], jnp.broadcast_to(z, (len(idx), len(z)))], -1); return bnd[idx]*RB.mlp(p['dec'], hh, jnp.tanh)[:, 0]
         def loss(p, batch):
             idx, pp = batch; f = Xn[idx]; rec = jax.vmap(lambda q, w: dec_idx(p, RB.mlp(p['enc'], q[coarse]), w))(f, pp); tgt = jnp.take_along_axis(f, pp, 1)
             return jnp.mean(jnp.sum((rec-tgt)**2, 1)/jnp.sum(tgt**2, 1))
         def sample(k):
-            ka, kb = jax.random.split(k); return jax.random.choice(ka, len(Xn), (16,), replace=False), jax.random.randint(kb, (16, 4096), 0, G*G)
+            ka, kb = jax.random.split(k); return jax.random.choice(ka, len(Xn), (a.coord_batch,), replace=False), jax.random.randint(kb, (a.coord_batch, 4096), 0, G*G)
         params, hist, secs = RB.train(loss, params, a.coord_steps, 5e-4, k3, sample, f'coord{lat}', every=2500)
         pickle.dump(jax.tree_util.tree_map(np.asarray, params), open(out/f'coord{lat}.pkl', 'wb'))
         def dec_xy(z, p, params=params):                       # scalar field value at one point, differentiable in the point

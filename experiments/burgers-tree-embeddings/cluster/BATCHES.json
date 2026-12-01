@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 127218,
+  "cumulative_ceiling_gpu_seconds": 153468,
   "batches": [
     {
       "id": "B0",
@@ -264,6 +264,19 @@
       "accounting": "manifests/allocation-audit-B11-FINAL.json",
       "archive": "manifests/archive-closeout-B11-FINAL.json",
       "closed_utc": "2026-12-01T07:22:37.407066+00:00"
+    },
+    {
+      "id": "B12",
+      "baseline_allocated_gpu_seconds": 95868,
+      "max_additional_gpu_seconds": 57600,
+      "cumulative_ceiling_gpu_seconds": 153468,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 7200,
+      "configuration": "configs/B12-SPEED-ACCURACY.md",
+      "status": "ACTIVE",
+      "registered_utc": "2026-12-01T15:02:18.652492+00:00",
+      "purpose": "Speed and accuracy round for the adaptive tree solver",
+      "user_authorization": "2026-12-01: keep pushing on speed and accuracy; get everything done; more GPU-hours allowed"
     }
   ]
 }

@@ -2221,9 +2221,20 @@
     "args": "--cases devB,devC --max-cells 700 --max-seconds 6600 --plan poly21:3e-2:6:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:1:2:2;poly21:1e-2:6:1.25e-3:1:2:2;poly21:3e-2:7:1.25e-3:1:2:2;poly21:2e-2:7:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:0:2:2;learned21:2e-2:6:1.25e-3:1:2:2",
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T03:12:58.659360+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 26,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11baselines",
+    "id": 7708197,
+    "reserved_minutes": 120,
+    "commit": "535ddc5475465865057209f4f106b0dedff173e3",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11baselines",
+    "driver": "rom_baselines.py",
+    "args": "--coord-steps 20000",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T03:14:34.325070+00:00"
   }
 ]

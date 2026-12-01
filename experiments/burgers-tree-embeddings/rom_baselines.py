@@ -28,7 +28,8 @@ def load(job, nu, cohorts):
 
 
 def to_grid(b, S):
-    return np.einsum('xa,tab,yb->txy', S[:, :b.shape[-1]], b, S[:, :b.shape[-1]])
+    T = S[:, :b.shape[-1]]
+    return T@b@T.T                      # (t, x, y); matmul, not a three-operand einsum (which is orders slower)
 
 
 def mlp_init(key, sizes):

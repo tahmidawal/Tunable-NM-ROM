@@ -2297,7 +2297,7 @@
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T05:24:30.108815+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 2982,
+    "elapsed_seconds": 3071,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2315,5 +2315,16 @@
     "elapsed_seconds": 2018,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11proj",
+    "id": 7716371,
+    "reserved_minutes": 120,
+    "commit": "10fc722de05c90d513cb79ad81e0c9a805631bfb",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11proj",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devC,devB,devD,devA --max-cells 650 --repeats 2 --reproject 1 --max-seconds 6600 --plan poly21:2e-2:6:1.25e-3:1:2:3:4;poly21:1.5e-2:6:1.25e-3:1:2:3:4;poly21:1e-2:6:1.25e-3:1:2:3:4;learned21:2e-2:6:1.25e-3:1:2:3:4",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T06:16:47.485403+00:00"
   }
 ]

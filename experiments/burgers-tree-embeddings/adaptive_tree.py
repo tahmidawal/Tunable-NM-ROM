@@ -91,9 +91,10 @@ def balance(cells):
 
 
 class State:
-    """Everything tied to one tree: leaf grids, local function tables, mass and stiffness matrices."""
+    """Everything tied to one tree: leaf grids and local function tables. No global mass or stiffness
+    matrix is stored; their action is applied through the leaf tables (matrix-free)."""
 
-    def __init__(self, cells, V, old=None):
+    def __init__(self, cells, V):
         self.cells = list(cells); self.V = np.asarray(V); self.r = r = self.V.shape[-1]
         self.n = n = len(self.cells); self.leaves = leaves_of(self.cells); self.L = Lr = len(self.leaves)
         # Shapes are padded to size buckets so compiled array code is reused when the tree changes.
@@ -104,59 +105,73 @@ class State:
             return ((pc[None, :, k]-.25)*hp[None] < (lc[:, None, k]+1)*hl[:, None]-1e-12) & ((pc[None, :, k]+1.25)*hp[None] > lc[:, None, k]*hl[:, None]+1e-12)
         hit = over(1) & over(2); S = int(hit.sum(1).max()); S = 24 if S <= 24 else -(-S//8)*8; self.S = S
         AX = np.zeros((L, S, QN, P1)); DX = np.zeros_like(AX); AY = np.zeros_like(AX); DY = np.zeros_like(AX)
-        slot = np.full((L, S), -1, dtype=np.int64)
+        slot = np.full((L, S), -1, dtype=np.int64); index = {c: k for k, c in enumerate(self.cells)}; own = np.zeros(L, dtype=np.int64)
         for l, (e, a, b) in enumerate(self.leaves):
+            me = index[(e, a, b)]
             for k, p in enumerate(np.nonzero(hit[l])[0]):
                 d, i, j = self.cells[p]; slot[l, k] = p
+                if p == me: own[l] = k
                 AX[l, k], DX[l, k] = table(d, i, e, a); AY[l, k], DY[l, k] = table(d, j, e, b)
-        V3 = jnp.asarray(self.V); F = S*r; Q = QN*QN
+        V3 = jnp.asarray(self.V); F = S*r; Q = QN*QN; self.own = own
         ax, dx, ay, dy = map(jnp.asarray, (AX, DX, AY, DY))
         self.Psi = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, ay, V3, optimize=True).reshape(L, F, Q)
-        self.Pxy = (jnp.einsum('lsxk,lsyq,kqm->lsmxy', dx, ay, V3, optimize=True)+jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True)).reshape(L, F, Q)
+        self.Px = jnp.einsum('lsxk,lsyq,kqm->lsmxy', dx, ay, V3, optimize=True).reshape(L, F, Q)
+        self.Py = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True).reshape(L, F, Q)
         W = np.zeros((L, Q)); W[:Lr] = (hl**2)[:, None]*np.outer(REF_W, REF_W).ravel()[None]; self.W = jnp.asarray(W)
         gid = (slot[:, :, None]*r+np.arange(r)[None, None]).reshape(L, F); gid[np.repeat(slot < 0, r, axis=1).reshape(L, F)] = N
         self.gid = jnp.asarray(gid); self.rc = jnp.asarray((gid[:, :, None].astype(np.int64)*(N+1)+gid[:, None, :]).reshape(-1).astype(np.int32))
-        self.M = self.scatter((self.Psi*self.W[:, None, :])@self.Psi.transpose(0, 2, 1))
-        Px = jnp.einsum('lsxk,lsyq,kqm->lsmxy', dx, ay, V3, optimize=True).reshape(L, F, Q)
-        Py = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True).reshape(L, F, Q)
-        self.K = self.scatter((Px*self.W[:, None, :])@Px.transpose(0, 2, 1)+(Py*self.W[:, None, :])@Py.transpose(0, 2, 1))
-        del Px, Py
-        self.eps = 1e-9*float(jnp.trace(self.M))/(n*r)
+        self.eps = 1e-9*float(jnp.sum(self.Psi**2*self.W[:, None, :]))/(n*r)
         self.hl = hl; self.F = F; self.Lp = L
         xy = np.stack(np.broadcast_arrays(((lc[:, 1, None]+REF_X[None])*hl[:, None])[:, :, None], ((lc[:, 2, None]+REF_X[None])*hl[:, None])[:, None, :]), -1)
         self.xy = xy.reshape(Lr, Q, 2)
 
     def release(self):
         """Drop the large device arrays so a replacement state can be built without holding both."""
-        for k in ('Psi', 'Pxy', 'M', 'K', 'rc', 'gid', 'W'): setattr(self, k, None)
+        for k in ('Psi', 'Px', 'Py', 'rc', 'gid', 'W'): setattr(self, k, None)
 
     def scatter(self, local):
         N = self.N
         return jnp.zeros((N+1)*(N+1)).at[self.rc].add(local.reshape(-1)).reshape(N+1, N+1)[:N, :N]
 
-    def vec(self, g):
-        return jnp.zeros(self.N+1).at[self.gid].add(jnp.einsum('lfq,lq->lf', self.Psi, g*self.W))[:self.N]
+    def local(self, c):
+        return jnp.concatenate([c, jnp.zeros(1)])[self.gid]
 
     def fields(self, c):
-        cl = jnp.concatenate([c, jnp.zeros(1)])[self.gid]
-        return jnp.einsum('lf,lfq->lq', cl, self.Psi), jnp.einsum('lf,lfq->lq', cl, self.Pxy)
+        """u, u_x, u_y on the leaf grids (Lp, Q)."""
+        cl = self.local(c)
+        return jnp.einsum('lf,lfq->lq', cl, self.Psi), jnp.einsum('lf,lfq->lq', cl, self.Px), jnp.einsum('lf,lfq->lq', cl, self.Py)
 
-    def jacobian(self, u, s):
-        return self.scatter(self.Psi@((s*self.W)[:, None, :]*self.Psi+(u*self.W)[:, None, :]*self.Pxy).transpose(0, 2, 1))
+    def weak(self, a, bx=None, by=None):
+        """Vector of  integral psi*a + psi_x*bx + psi_y*by  over the leaves."""
+        v = jnp.einsum('lfq,lq->lf', self.Psi, a*self.W)
+        if bx is not None: v = v+jnp.einsum('lfq,lq->lf', self.Px, bx*self.W)+jnp.einsum('lfq,lq->lf', self.Py, by*self.W)
+        return jnp.zeros(self.N+1).at[self.gid].add(v)[:self.N]
+
+    def mass(self):
+        return self.scatter((self.Psi*self.W[:, None, :])@self.Psi.transpose(0, 2, 1))
+
+    def step_matrix(self, u, s, k, nu):
+        """Mass + k*(nu*stiffness + Jacobian of the advection term) for a time-step weight k, one scatter."""
+        loc = self.Psi@((self.W*(1+k*s))[:, None, :]*self.Psi+(k*u*self.W)[:, None, :]*(self.Px+self.Py)).transpose(0, 2, 1)
+        loc = loc+(k*nu)*((self.Px*self.W[:, None, :])@self.Px.transpose(0, 2, 1)+(self.Py*self.W[:, None, :])@self.Py.transpose(0, 2, 1))
+        return self.scatter(loc)+self.eps*jnp.eye(self.N)
 
     def project(self, values):
         """L2 projection of leaf-grid values (L, Q) onto the space."""
         v = np.zeros((self.Lp, QN*QN)); v[:self.L] = np.asarray(values)
-        return jnp.linalg.solve(self.M+self.eps*jnp.eye(self.N), self.vec(jnp.asarray(v)))
+        return jnp.linalg.solve(self.mass()+self.eps*jnp.eye(self.N), self.weak(jnp.asarray(v)))
 
     def sensor(self, c):
-        u, _ = self.fields(c); U = np.asarray(u)[:self.L].reshape(self.L, QN, QN)
-        C = np.einsum('xa,lxy,yb->lab', _SB, U, _SB)
-        return np.sqrt((C**2*_HI[None]).sum((1, 2))), float(np.abs(U).max())
+        """Per leaf: high-mode amplitude of u, and the amplitude of the leaf cell's own correction."""
+        cl = self.local(c); u = jnp.einsum('lf,lfq->lq', cl, self.Psi); U = np.asarray(u)[:self.L].reshape(self.L, QN, QN)
+        C = np.einsum('xa,lxy,yb->lab', _SB, U, _SB); r = self.r; F = self.F
+        pick = jnp.asarray((self.own[:, None]*r+np.arange(r)[None]).astype(np.int32))
+        own = jnp.einsum('lm,lmq->lq', jnp.take_along_axis(cl, pick, 1), jnp.take_along_axis(self.Psi, pick[:, :, None], 1))
+        return np.sqrt((C**2*_HI[None]).sum((1, 2))), float(np.abs(U).max()), np.asarray(jnp.max(jnp.abs(own), 1))[:self.L]
 
 
 def evaluate(cells, V, c, points):
-    """Field at tensor leaf grids of another tree: used to carry a solution across a regrid."""
+    """Field at tensor leaf grids of another tree."""
     new_leaves, = points; r = V.shape[-1]; out = np.zeros((len(new_leaves), QN, QN)); C = np.einsum('kqm,pm->pkq', V, np.asarray(c)[:len(cells)*r].reshape(len(cells), r))
     pc = np.asarray(cells, dtype=np.float64); hp = 2.**-pc[:, 0]
     for l, (e, a, b) in enumerate(new_leaves):
@@ -183,8 +198,12 @@ def uniform_grid(cells, V, c, U=1024):
 
 
 def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
-    """One adaptation pass from the current solution only. Returns (new state, coefficients, changed)."""
-    amp, umax = st.sensor(c); cells = list(st.cells); s = set(cells); leaf_amp = dict(zip(st.leaves, amp))
+    """One adaptation pass from the current solution only. Returns (new state, coefficients, changed).
+
+    Split: leaves whose high-mode amplitude exceeds tol (plus a one-leaf buffer and 2:1 balance); new cells
+    enter with zero coefficients, so the field is unchanged. Remove: sibling groups that are smooth and
+    whose own corrections are below coarsen*tol; their coefficients are dropped (no re-projection)."""
+    amp, umax, own = st.sensor(c); cells = list(st.cells); s = set(cells); leaf_amp = dict(zip(st.leaves, amp)); leaf_own = dict(zip(st.leaves, own))
     mark = {l for l, a in leaf_amp.items() if a > tol*umax and l[0] < lmax}
     for (e, a, b) in list(mark):                                      # one-leaf buffer for motion between regrids
         for da in (-1, 0, 1):
@@ -195,10 +214,9 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
     for l in sorted(mark):
         if len(cells)+4 > max_cells: break
         k = children(l); cells += k; s.update(k); added = True
-    removed = False
-    groups = {}
+    removed = False; groups = {}
     for l, a in leaf_amp.items():
-        if l[0] >= 1 and l not in mark: groups.setdefault(parent(l), []).append(a)
+        if l[0] >= 1 and l not in mark: groups.setdefault(parent(l), []).append(max(a, leaf_own[l]))
     for p, vals in groups.items():
         if len(vals) == 4 and max(vals) < coarsen*tol*umax and p not in mark:
             near = any((p[0], p[1]+da, p[2]+db) in mark or any(k in mark for k in children((p[0], p[1]+da, p[2]+db))) for da in (-1, 0, 1) for db in (-1, 0, 1))
@@ -206,19 +224,14 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
             for k in children(p): s.discard(k)
             removed = True
     if removed: cells = [x for x in cells if x in s]
-    n_before = len(cells); cells = balance(cells)
+    cells = balance(cells)
     if not (added or removed) and len(cells) == len(st.cells): return st, c, False
-    old_cells, V, r, n_old = list(st.cells), st.V, st.r, st.n; c_np = np.asarray(c)[:n_old*r].copy()
+    old_cells, V, r, n_old = list(st.cells), st.V, st.r, st.n; c_old = np.asarray(c)[:n_old*r].reshape(n_old, r).copy()
     st.release(); del c                                                # free the old tables before building the new ones
-    new = State(cells, V)
-    if removed:
-        c2 = new.project(evaluate(old_cells, V, c_np, (new.leaves,)))
-    else:                                                              # pure refinement: exact carry-over
-        index = {x: k for k, x in enumerate(old_cells)}; c_old = c_np.reshape(n_old, r); cn = np.zeros((new.npad, r))
-        for k, x in enumerate(new.cells):
-            if x in index: cn[k] = c_old[index[x]]
-        c2 = jnp.asarray(cn.ravel())
-    return new, c2, True
+    new = State(cells, V); index = {x: k for k, x in enumerate(old_cells)}; cn = np.zeros((new.npad, r))
+    for k, x in enumerate(new.cells):
+        if x in index: cn[k] = c_old[index[x]]
+    return new, jnp.asarray(cn.ravel()), True
 
 
 def initialize(u0, V, tol, lmax, max_cells=900, passes=12):
@@ -232,63 +245,52 @@ def initialize(u0, V, tol, lmax, max_cells=900, passes=12):
     return st, st.project(np.asarray(u0(jnp.asarray(st.xy))))
 
 
-def step(st, c, dt, nu, theta=.5, newton=2):
-    u, s = st.fields(c); r0 = st.vec(u*s)+nu*(st.K@c); cn = c; I = jnp.eye(st.N); g = None
-    for _ in range(newton):
-        u, s = st.fields(cn)
-        g = st.M@(cn-c)+dt*(theta*(st.vec(u*s)+nu*(st.K@cn))+(1-theta)*r0)
-        A = st.M+theta*dt*(nu*st.K+st.jacobian(u, s))+st.eps*I
-        cn = cn-jnp.linalg.solve(A, g)
-    return cn, float(jnp.linalg.norm(g))
-
-
 def factor(st, c, dt, nu, theta=.5):
     """LU factors of the step matrix linearized at the current state; reused across steps (chord Newton)."""
-    u, s = st.fields(c)
-    return jax.scipy.linalg.lu_factor(st.M+theta*dt*(nu*st.K+st.jacobian(u, s))+st.eps*jnp.eye(st.N))
+    u, ux, uy = st.fields(c)
+    return jax.scipy.linalg.lu_factor(st.step_matrix(u, ux+uy, theta*dt, nu))
 
 
 def step_chord(st, c, dt, nu, lu, theta=.5, maxit=8, rtol=1e-7):
     """One theta-method step with a frozen Jacobian. Returns (state, residual norm, iterations, converged)."""
-    u, s = st.fields(c); r0 = st.vec(u*s)+nu*(st.K@c); cn = c; first = None
+    u0, ux0, uy0 = st.fields(c); a0 = u0*(ux0+uy0); k = dt*theta; k1 = dt*(1-theta); cn = c; first = None
+    def residual(cn):
+        u, ux, uy = st.fields(cn)
+        return st.weak((u-u0)+k*u*(ux+uy)+k1*a0, nu*(k*ux+k1*ux0), nu*(k*uy+k1*uy0))
     for it in range(maxit):
-        u, s = st.fields(cn)
-        g = st.M@(cn-c)+dt*(theta*(st.vec(u*s)+nu*(st.K@cn))+(1-theta)*r0); gn = float(jnp.linalg.norm(g))
+        g = residual(cn); gn = float(jnp.linalg.norm(g))
         if first is None: first = gn
         if not np.isfinite(gn): return cn, gn, it, False
         if gn <= rtol*first: return cn, gn, it, True
         cn = cn-jax.scipy.linalg.lu_solve(lu, g)
-    u, s = st.fields(cn); g = st.M@(cn-c)+dt*(theta*(st.vec(u*s)+nu*(st.K@cn))+(1-theta)*r0); gn = float(jnp.linalg.norm(g))
+    gn = float(jnp.linalg.norm(residual(cn)))
     return cn, gn, maxit, bool(np.isfinite(gn) and gn <= 1e-4*first)
 
 
 def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True):
-    """March to max(outputs). Returns saved (cells, coefficients) at the output times and a step log."""
+    """March to max(outputs). Returns saved (cells, coefficients) at the output times and a step log.
+    The Jacobian is refactored only when the tree changes or the frozen one stops converging."""
     t0 = time.perf_counter(); st, c = initialize(u0, V, tol, lmax, max_cells); t_init = time.perf_counter()-t0
     saved = {0.: (list(st.cells), np.asarray(c)[:st.n*st.r])}; hist = []; t = 0.; t_regrid = 0.; t_factor = 0.; steps = int(round(max(outputs)/dt))
-    marks = {int(round(x/dt)): x for x in outputs}; lu = None; refactors = 0; iters = 0
+    marks = {int(round(x/dt)): x for x in outputs}; lu = None; refactors = 0; iters = 0; regrids = 0
     for k in range(1, steps+1):
-        if chord:
-            if lu is None:
-                a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
-            cn, res, it, ok = step_chord(st, c, dt, nu, lu, theta)
-            if not ok:                                              # stale Jacobian: refactor at the current state and retry once
-                a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
+        if lu is None:
+            a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
+        cn, res, it, ok = step_chord(st, c, dt, nu, lu, theta)
+        if not ok or it >= 7:                                       # stale Jacobian: refactor at the current state (and retry if it failed)
+            a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
+            if not ok:
                 cn, res, it2, ok = step_chord(st, c, dt, nu, lu, theta); it += it2
-            c = cn; iters += it
-        else:
-            c, res = step(st, c, dt, nu, theta, newton)
-        t = k*dt
+        c = cn; iters += it; t = k*dt
         if not np.isfinite(res): raise FloatingPointError(f'non-finite residual at step {k}')
-        if k % regrid_every == 0 and k < steps:
-            if adapt:
-                a = time.perf_counter(); st, c, _ = regrid(st, c, tol, lmax, max_cells=max_cells); t_regrid += time.perf_counter()-a
-            lu = None
+        if adapt and k % regrid_every == 0 and k < steps:
+            a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells); t_regrid += time.perf_counter()-a
+            if changed: lu = None; regrids += 1
         hist.append((t, st.n, st.n*st.r, st.L, res))
         if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c)[:st.n*st.r])
-        if log and k % 25 == 0: print(log, 'step', k, 't', round(t, 4), 'cells', st.n, 'unknowns', st.n*st.r, 'res', res, round(time.perf_counter()-t0, 1), flush=True)
+        if log and k % 50 == 0: print(log, 'step', k, 't', round(t, 4), 'cells', st.n, 'unknowns', st.n*st.r, 'res', res, round(time.perf_counter()-t0, 1), flush=True)
     wall = time.perf_counter()-t0
     return saved, dict(wall_seconds=wall, init_seconds=t_init, regrid_seconds=t_regrid, factor_seconds=t_factor, refactors=refactors,
-                       chord_iterations=iters, steps=steps,
+                       tree_changes=regrids, chord_iterations=iters, steps=steps,
                        mean_unknowns=float(np.mean([h[2] for h in hist])), max_unknowns=int(max(h[2] for h in hist)),
                        mean_cells=float(np.mean([h[1] for h in hist])), final_cells=st.n, history=hist[::max(1, steps//100)])

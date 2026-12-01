@@ -338,27 +338,47 @@ def fig_bench_tunability():
 
 
 def fig_mesh():
-    """Reduced solve against the output mesh: time, iterations per query, and time to form the output."""
+    """The reduced solve against the mesh, on two problems: flat solve time and iteration count; growing input/output."""
+    stg = load("stage-timing.json")["navier_stokes_hard"]
     sc = load("quad-mesh-scaling.json")["timing"]["h_cost_n"]
     its = load("mesh-iterations.json")["runs"]
-    meshes = [256, 1024, 4096]
-    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.45))
-    x = np.arange(3)
-    for R, col, mk, ls in ((128, C_WIDTH[128], "o", ":"), (256, C_WIDTH[256], "s", "--"), (384, C_WIDTH[512], "D", "-")):
-        d = sc[f"R{R}|BE|frozen"]["descriptive_seconds"]
-        a.plot(x, [1e3 * d["t_evolve"][str(m)] for m in meshes], color=col, marker=mk, ls=ls, label=f"$R'={R}$")
-        c.plot(x, [1e3 * d["t_decode"][str(m)] for m in meshes], color=col, marker=mk, ls=ls)
+    fig, axs = plt.subplots(2, 2, figsize=(TEXTWIDTH, 4.9))
+    a, b, c, d = axs.ravel()
+    # (a) Navier-Stokes: stages of one query
+    ns = ["64", "96", "128", "192", "256"]; x = np.arange(len(ns)); arm = stg["r96_head"]
+    full = [arm[n]["FULL"] for n in ns]; solve = [arm[n]["SOLVE"] for n in ns]; io = [arm[n]["ENC"] + arm[n]["DEC"] for n in ns]
+    a.plot(x, full, color=INK, marker="s", ls=":", label="whole query")
+    a.plot(x, io, color=MUTED, marker="^", ls="--", label="input and output")
+    a.plot(x, solve, color=C_HEAD, marker="o", ls="-", lw=2.0, label="reduced solve")
+    a.annotate("whole query", (x[3], full[3]), xytext=(-8, 10), textcoords="offset points", ha="right", va="center", color=INK, fontsize=8)
+    a.annotate("input and output", (x[2], io[2]), xytext=(9, -11), textcoords="offset points", ha="left", va="center", color=MUTED, fontsize=8)
+    a.annotate("reduced solve", (x[1], solve[1]), xytext=(0, -11), textcoords="offset points", ha="center", va="center", color=C_HEAD, fontsize=8)
+    a.set_yscale("log"); a.set_yticks([1, 10, 100], ["1", "10", "100"]); a.minorticks_off(); a.set_ylim(1, 300)
+    a.set_xticks(x, [f"${n}^3$" for n in ns]); a.set_ylabel("time (ms)"); a.set_title("Navier–Stokes: one query", loc="left"); panel(a, "a")
+    # (b) Navier-Stokes: solve time of three settings, linear axis from zero
+    for key, lab, col, mk, ls in (("r192_head_fast", "width 192", C_WIDTH[512], "D", "-"), ("r128_head_fast", "width 128", C_WIDTH[256], "s", "--"),
+                                  ("r96_head", "width 96", C_WIDTH[128], "o", ":")):
+        b.plot(x, [stg[key][n]["SOLVE"] for n in ns], color=col, marker=mk, ls=ls, label=lab)
+    b.set_xticks(x, [f"${n}^3$" for n in ns]); b.set_ylim(0, 12.5); b.set_ylabel("reduced solve (ms)")
+    b.set_title("Navier–Stokes: solve time", loc="left"); b.legend(loc="lower right", ncols=3, fontsize=7.5, columnspacing=0.8, handlelength=1.5); panel(b, "b")
+    # (c) Burgers: solve time of three widths
+    meshes = [256, 1024, 4096]; xb = np.arange(3)
+    for R, col, mk, ls in ((384, C_WIDTH[512], "D", "-"), (256, C_WIDTH[256], "s", "--"), (128, C_WIDTH[128], "o", ":")):
+        t_ = sc[f"R{R}|BE|frozen"]["descriptive_seconds"]["t_evolve"]
+        c.plot(xb, [1e3 * t_[str(m)] for m in meshes], color=col, marker=mk, ls=ls, label=f"width {R}")
+    c.set_xticks(xb, [f"${m}^2$" for m in meshes]); c.set_ylim(0, 125); c.set_ylabel("reduced solve (ms)"); c.set_xlabel("mesh")
+    c.set_title("Burgers: solve time", loc="left")
+    c.legend(loc="upper center", ncols=3, fontsize=7.5, columnspacing=0.8, handlelength=1.5); panel(c, "c")
+    # (d) Burgers: iterations per query
+    for R, col, mk, ls in ((384, C_WIDTH[512], "D", "-"), (256, C_WIDTH[256], "s", "--"), (128, C_WIDTH[128], "o", ":")):
         arr = np.array([next(r for r in its if r["mesh"] == m and r["R"] == R and r["scheme"] == "BE")["iterations_per_query"]
                         for m in meshes], float)
         med = np.median(arr, 1)
-        b.errorbar(x + (R - 256) / 128 * 0.08, med, yerr=[med - arr.min(1), arr.max(1) - med], color=col, marker=mk,
-                   ls=ls, capsize=2.5, elinewidth=1.0)
-    for ax in (a, b, c):
-        ax.set_xticks(x, [f"${m}^2$" for m in meshes]); ax.set_xlabel("mesh")
-    a.set_ylabel("reduced solve (ms)"); a.set_ylim(0, 105); panel(a, "a")
-    fig.legend(*a.get_legend_handles_labels(), loc="outside upper center", ncols=3, columnspacing=1.5)
-    b.set_ylabel("iterations per query"); b.set_ylim(0, 65); panel(b, "b")
-    c.set_ylabel("forming six output fields (ms)"); c.set_yscale("log"); panel(c, "c")
+        d.errorbar(xb + (R - 256) / 128 * 0.08, med, yerr=[med - arr.min(1), arr.max(1) - med], color=col, marker=mk, ls=ls,
+                   capsize=2.5, elinewidth=1.0)
+    d.set_xticks(xb, [f"${m}^2$" for m in meshes]); d.set_ylim(0, 65); d.set_ylabel("iterations per query"); d.set_xlabel("mesh")
+    d.set_title("Burgers: iterations", loc="left"); panel(d, "d")
+    b.set_xlabel("mesh"); a.set_xlabel("mesh")
     save(fig, "fig-mesh")
 
 

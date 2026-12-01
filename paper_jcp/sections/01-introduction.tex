@@ -66,11 +66,11 @@ and tests outside the training range.
 
 Table~\ref{tab:summary} summarises the findings, which are these.
 \begin{enumerate}
-\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. At fixed
-settings on a two-dimensional Burgers problem, its time changes by at most about
+\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on meshes from $64^3$ to
+$256^3$ points. For a two-dimensional Burgers problem its time changes by at most about
 \numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
-from $256^2$ to $4096^2$ points, while forming the output fields grows with the mesh
-(\S\ref{sec:mesh}).
+from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
+the mesh (\S\ref{sec:mesh}).
 \item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
 \numBenchHardAll{} times faster than the matched solver, and on the cylinder a rollout is
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same

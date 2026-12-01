@@ -6,10 +6,9 @@ together, and the cost comparison allows each solver its selected mesh, integrat
 count.
 
 \paragraph{Findings}
-The reduced solve is independent of the mesh. At fixed settings its time and its iteration
-count stayed the same from $256^2$ to $4096^2$ points, to within about \numScaleEvolveChange\,\%
-and \numMeshIterSpread{} iterations per query, and the Navier--Stokes solve time varied by
-\numBenchNsSolveVar\,\% from $64^3$ to $128^3$. Projecting the input, forming the output fields and
+The reduced solve is independent of the mesh. At fixed settings the Navier--Stokes solve took \numNsSolveByMesh\,ms from $64^3$ to $256^3$
+points, and the Burgers solve time and iteration count stayed the same from $256^2$ to $4096^2$
+points, to within about \numScaleEvolveChange\,\% and \numMeshIterSpread{} iterations per query. Projecting the input, forming the output fields and
 assembling the reduced operators offline are the parts that grow with the mesh.
 
 Against a solver of at least the same accuracy, the model is faster where that solver needs a

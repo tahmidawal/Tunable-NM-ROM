@@ -338,6 +338,17 @@ def main():
     d384 = sc["R384|BE|frozen"]["descriptive_seconds"]["t_evolve"]
     m["MeshEvolveNarrow"] = "/".join(f"{1e3 * d128[k]:.1f}" for k in ("256", "1024", "4096"))
     m["MeshEvolveWide"] = "/".join(f"{1e3 * d384[k]:.1f}" for k in ("256", "1024", "4096"))
+    stg = load("stage-timing.json")["navier_stokes_hard"]
+    assert set(stg) == {"r96_head", "r128_head_fast", "r192_head_fast"}
+    order = ["64", "96", "128", "192", "256"]
+    r96 = stg["r96_head"]
+    m["NsSolveByMesh"] = "/".join(f"{r96[n]['SOLVE']:.2f}" for n in order)
+    m["NsFullCoarse"], m["NsFullFine"] = f"{r96['64']['FULL']:.1f}", f"{r96['256']['FULL']:.0f}"
+    m["NsIoCoarse"], m["NsIoFine"] = f"{r96['64']['ENC'] + r96['64']['DEC']:.1f}", f"{r96['256']['ENC'] + r96['256']['DEC']:.0f}"
+    chg = [max(v[n]["SOLVE"] for n in order) / min(v[n]["SOLVE"] for n in order) - 1 for v in stg.values()]
+    m["NsSolveChangeMax"] = f"{100 * max(chg):.0f}"
+    m["NsSolveChangeMain"] = f"{100 * (max(r96[n]['SOLVE'] for n in order) / min(r96[n]['SOLVE'] for n in order) - 1):.1f}"
+    assert max(chg) < 0.08 and all(not stg[a_][n]["native_bank"] for a_ in stg for n in ("192", "256"))
     fom = [p["confirm_rom_over_fom"] for p in load("quad-matched-fom-timing.json")["panels"].values() if p["qualified"]]
     assert len(fom) == 5
     m["FomFasterMin"], m["FomFasterMax"] = f"{min(fom):.1f}", f"{max(fom):.1f}"
@@ -423,7 +434,8 @@ def main():
     # ------------------------------------------------------------------ benchmark numbers quoted from the imported text
     # These sentences live in sections/imp-benchmarks.tex (generated from iclr-source/main.tex). The macros below let
     # the abstract, introduction and conclusions quote them; each is tied to the exact source sentence.
-    src = " ".join(((HERE / "sections/imp-benchmarks.tex").read_text() + (HERE / "sections/imp-appendix.tex").read_text()).split())
+    src = " ".join(((HERE / "sections/imp-benchmarks.tex").read_text() + (HERE / "sections/imp-appendix.tex").read_text()
+                    + (HERE / "sections/imp-supplement.tex").read_text()).split())
     quotes = {
         "BenchHardFast": ("5.1--10.2", "is below 0.5\\,\\% on every mesh and seed and 5.1--10.2$\\times$ faster than the matched solver"),
         "BenchHardAll": ("3.3--11.7", "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver"),
@@ -434,6 +446,7 @@ def main():
         "BenchCells": ("30", "faster in 27 of the 30 cells of the original benchmark table"),
         "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
         "BenchNsSolveVar": ("1--4", "At identical settings, reduced-solve time varies by 1--4\\,\\% from $64^3$ to $128^3$ within one A100 allocation"),
+        "BenchPoissonOut": ("41.79", "Poisson 2D & $4096^2$ & span $R'{=}512$ & 0 & 0.99 & $<$0.01 & 41.79 & 42.39"),
         "BenchNsCoarsen": ("0.63/1.65/0.94", "gives the head 0.63/1.65/0.94$\\times$ at $32^3$/$64^3$/$96^3$"),
     }
     for k, (val, sentence) in quotes.items():
@@ -443,8 +456,9 @@ def main():
     # ------------------------------------------------------------------ summary table for the introduction
     rows = [
         ["Does the reduced solve depend on the mesh?",
-         f"No. From $256^2$ to $4096^2$ points its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its "
-         f"iteration count by at most {m['MeshIterSpread']} per query; only forming the output grows.", "\\S\\ref{sec:mesh}"],
+         f"No. For Navier--Stokes it takes {m['NsSolveByMesh']}\\,ms from $64^3$ to $256^3$ points. For Burgers, from "
+         f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
+         f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
          f"On a hard Navier--Stokes family, {m['BenchHardAll']}$\\times$ in the online solve. On a cylinder, "
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smooth problems a coarse-mesh or transform solver is as fast "

@@ -4,56 +4,69 @@ The reduced solve works with $k$ or $R'$ unknowns and $M$ tests. Once the reduce
 are assembled, none of its operations loops over the mesh: the linear terms are precomputed,
 and the advection term is evaluated by a tensor or at a fixed set of points
 (\S\ref{sec:method:precomp}). The time of the solve and the number of nonlinear iterations
-should therefore not change when the mesh is refined. This property is what separates the
-model from a full-order solver, whose cost grows with the number of unknowns, and we test it
-directly.
+should therefore not change when the mesh is refined. This property separates the model from a
+full-order solver, whose cost grows with the number of unknowns, and we test it directly on two
+problems (Fig.~\ref{fig:mesh}).
 
-\paragraph{A scaling study at fixed settings}
+\paragraph{Navier--Stokes}
+For the harder Navier--Stokes family of \S\ref{sec:results:ns} we cut one query into separately
+compiled stages and timed each on meshes from $64^3$ to $256^3$ points on one GPU: projecting
+the input field onto the bank, fitting the initial code of the head, the reduced solve over all
+time steps, and forming the six output fields. We use the three head settings whose numbers of
+tests and time steps are the same on every mesh. The stages reproduce the result of the
+uncut query to round-off.
+
+The reduced solve takes \numNsSolveByMesh\,ms on the five meshes for the head on a bank of width
+96, a change of \numNsSolveChangeMain\,\% while the number of mesh points grows by a factor of
+64 (Fig.~\ref{fig:mesh}a). Over the three settings the largest change is
+\numNsSolveChangeMax\,\% (Fig.~\ref{fig:mesh}b). In the same queries, input and output together
+grow from \numNsIoCoarse\,ms to \numNsIoFine\,ms, and the whole query from
+\numNsFullCoarse\,ms to \numNsFullFine\,ms. On the two finest meshes the bank is the $128^3$
+bank resampled, with reduced operators identical to round-off, so those two points test the
+solve at unchanged reduced operators.
+
+\paragraph{Burgers}
 For the two-dimensional Burgers span models with off-mesh evaluation of advection
 (\S\ref{sec:method:variants}), we ran the same six development cases on meshes of $256^2$,
-$1024^2$ and $4096^2$ points, at widths $R'=128$, 256 and 384, with the same tests, the same
-quadrature rule, the same time step (50 steps per query) and the same stopping tolerance on
-every mesh. Only the mesh on which the bank is sampled for input and output changes. Times are
-medians over the six cases and three repetitions on one GPU (Fig.~\ref{fig:mesh}).
+$1024^2$ and $4096^2$ points, at widths $R'=128$, 256 and 384, with the same tests, quadrature
+rule, time step (50 steps per query) and stopping tolerance on every mesh. Times are medians
+over the six cases and three repetitions on one GPU.
 
-The time of the reduced solve is flat. It is \numMeshEvolveNarrow\,ms at $R'=128$ and
-\numMeshEvolveWide\,ms at $R'=384$ on the three meshes, and it changes by at most about
-\numScaleEvolveChange\,\% at any width while the number of mesh points grows by a factor of
-256. The number of Levenberg--Marquardt iterations is flat as well. A query takes between
-\numMeshIterMin{} and \numMeshIterMax{} iterations in total, at most
+The time of the reduced solve is flat (Fig.~\ref{fig:mesh}c). It is \numMeshEvolveNarrow\,ms at
+$R'=128$ and \numMeshEvolveWide\,ms at $R'=384$ on the three meshes, and it changes by at most
+about \numScaleEvolveChange\,\% at any width while the number of mesh points grows by a factor
+of 256. The number of Levenberg--Marquardt iterations is flat as well (Fig.~\ref{fig:mesh}d). A
+query takes between \numMeshIterMin{} and \numMeshIterMax{} iterations in total, at most
 \numMeshIterStepMax{} in one time step, and for a given case, width and time integrator the
-total differs by at most \numMeshIterSpread{} between the three meshes
-(Fig.~\ref{fig:mesh}b). The solver therefore does the same work on every mesh.
+total differs by at most \numMeshIterSpread{} between the three meshes.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-mesh}
-\caption{The reduced solve does not grow with the mesh. Burgers in two dimensions, span models
-with off-mesh evaluation, six development cases, 50 time steps per query, identical settings
-on every mesh, one NVIDIA H200 GPU. (a) Median time of the reduced solve. (b)
-Levenberg--Marquardt iterations per query: median over the cases, with bars from the smallest
-to the largest case. (c) Median time to form the six output fields, the only part that grows
-with the mesh.}
+\caption{The reduced solve does not grow with the mesh. (a) Harder Navier--Stokes family, head on
+a bank of width 96, one NVIDIA H200 GPU: time of the reduced solve, of input and output together,
+and of the whole query, on meshes from $64^3$ to $256^3$ (logarithmic axis). (b) Time of the
+reduced solve for three head settings on the same meshes (linear axis from zero). (c) Burgers in
+two dimensions, span models at three widths: time of the reduced solve from $256^2$ to $4096^2$.
+(d) Levenberg--Marquardt iterations per query in the same runs: median over six cases, with bars
+from the smallest to the largest case.}
 \label{fig:mesh}
 \end{figure}
 
 \paragraph{The benchmarks}
-The same behaviour appears in the benchmarks, whose settings were chosen per mesh.
-Figure~\ref{fig:costmesh} shows the online time per query against the number of grid points
-for every benchmark problem, next to the time of the full-order solvers. In the Burgers
-benchmarks the iteration counts per query are nearly the same on all meshes, and the
-Navier--Stokes models use a fixed number of sweeps per step (Table~\ref{tab:iterations} of the supplementary material). For
-Navier--Stokes at identical settings, the time of the reduced solve varies by
-\numBenchNsSolveVar\,\% from $64^3$ to $128^3$ (\ref{app:method:nshard}).
+Figure~\ref{fig:costmesh} shows, for every benchmark problem, the online time of the whole query
+against the number of grid points, next to the time of the full-order solvers. Those curves rise
+with the mesh because they include input and output: for Poisson on $4096^2$ points at width
+512, the solve takes less than $0.01$\,ms and the output \numBenchPoissonOut\,ms
+(Table~\ref{tab:iterations} of the supplementary material). The solve itself behaves as above.
+In the Burgers benchmarks the iteration counts per query are nearly the same on all meshes, and
+the Navier--Stokes models use a fixed number of sweeps per step.
 
 \paragraph{What does grow with the mesh}
-Three parts of a computation still depend on the mesh. Projecting the input field onto the
-bank and forming the output fields each cost one pass over the mesh. In the scaling study the
-time to form six output fields grows by a factor of \numScaleDecodeMin{} to
-\numScaleDecodeMax{} from $256^2$ to $4096^2$ (Fig.~\ref{fig:mesh}c). The memory for the sampled bank grows in proportion to
-the mesh. The reduced operators are assembled once per mesh, offline. A complete query is
-therefore not flat in the mesh, although its solve is, and a user who needs only a few output
-fields or a quantity of interest pays correspondingly less. Section~\ref{sec:cost} times a
-complete query, and this scaling study is evidence about scaling and not about speed: on these
-smooth Burgers problems a spectral solver of matching accuracy was faster
-(\S\ref{sec:quad:cost}).
+Projecting the input field onto the bank and forming the output fields each cost one pass over
+the mesh. In the Burgers study the time to form six output fields grows by a factor of
+\numScaleDecodeMin{} to \numScaleDecodeMax{} from $256^2$ to $4096^2$. The memory for the
+sampled bank grows in proportion to the mesh, and the reduced operators are assembled once per
+mesh, offline. A complete query is therefore not flat in the mesh, although its solve is, and a
+user who needs only a few output fields or a quantity of interest pays correspondingly less.
+Section~\ref{sec:cost} times a complete query.

@@ -7,7 +7,7 @@
 \toprule
 Question & Answer & Section \\
 \midrule
-Does the reduced solve depend on the mesh? & No. From $256^2$ to $4096^2$ points its time changes by at most 4.4\,\% and its iteration count by at most 2 per query; only forming the output grows. & \S\ref{sec:mesh} \\[3pt]
+Does the reduced solve depend on the mesh? & No. For Navier--Stokes it takes 7.10/7.10/7.17/7.13/7.22\,ms from $64^3$ to $256^3$ points. For Burgers, from $256^2$ to $4096^2$, its time changes by at most 4.4\,\% and its iteration count by at most 2 per query. Only input and output grow. & \S\ref{sec:mesh} \\[3pt]
 Is it faster than a solver of the same accuracy? & On a hard Navier--Stokes family, 3.3--11.7$\times$ in the online solve. On a cylinder, 25--54$\times$ for a rollout. On smooth problems a coarse-mesh or transform solver is as fast or faster. & \S\ref{sec:results} \\[3pt]
 Is the head more accurate than the span that contains it? & Yes, at identical settings: the span error is 7.06$\times$ (development) and 6.36$\times$ (held-out) the head error, and the head is better in every case. & \S\ref{sec:ns} \\[3pt]
 How should the width be raised? & Together with the tests: the largest Burgers error falls from 4.30\,\% to 0.39\,\% (held-out: 2.97\,\% to 0.20\,\%). & \S\ref{sec:burgers} \\[3pt]

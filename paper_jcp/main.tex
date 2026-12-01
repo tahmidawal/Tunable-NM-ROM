@@ -36,10 +36,10 @@ computational cost}
 We study reduced-order models built from a bank of spatial functions whose coefficients are
 either restricted by a small nonlinear head or left free in a linear span, with reduced
 equations that minimise fixed moments of the residual. The bank is a coordinate network or,
-in some benchmarks, a per-mesh POD basis. The reduced solve does not depend on the mesh: at
-fixed settings on a Burgers problem, its time changes by at most about
-\numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
-from $256^2$ to $4096^2$ mesh points, and only the formation of the output fields grows. On a
+in some benchmarks, a per-mesh POD basis. The reduced solve does not depend on the mesh. For Navier--Stokes it takes
+\numNsSolveByMesh\,ms on meshes from $64^3$ to $256^3$ points, and for Burgers its time changes
+by at most about \numScaleEvolveChange\,\% and its iteration count by at most
+\numMeshIterSpread{} per query from $256^2$ to $4096^2$; only input and output grow. On a
 three-dimensional Navier--Stokes family with sharp interacting vortices, a head on POD banks is
 \numBenchHardAll{} times faster in the online solve than spectral solvers of at least the same
 accuracy, and on unsteady flow past a cylinder a Galerkin rollout is \numBenchCylFast{} times

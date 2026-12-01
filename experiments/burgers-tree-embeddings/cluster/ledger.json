@@ -2161,10 +2161,10 @@
     "args": "--cases devB,devC --tols 3e-2,1e-2 --lmax 6 --dts 1.25e-3 --max-seconds 3000",
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T02:29:32.394070+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "FAILED",
+    "elapsed_seconds": 140,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "b11trainextL",
@@ -2175,6 +2175,21 @@
     "driver": "bench_references.py",
     "args": "--all-times --plan \"0.001:trainext:1024:256\"",
     "gpu": "l40s",
-    "submitted_utc": "2026-12-01T02:29:43.715665+00:00"
+    "submitted_utc": "2026-12-01T02:29:43.715665+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 143,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11pilot2",
+    "id": 7704236,
+    "reserved_minutes": 75,
+    "commit": "ffefb6b383162d10c9beed067e565c2051ca36fc",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11pilot2",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC --tols 3e-2,1e-2,3e-3 --lmax 6 --dts 1.25e-3 --max-seconds 3900",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T02:33:45.520244+00:00"
   }
 ]

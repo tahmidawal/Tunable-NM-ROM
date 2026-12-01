@@ -2295,6 +2295,21 @@
     "driver": "rom_baselines.py",
     "args": "--coord-steps 20000",
     "gpu": "l40s",
-    "submitted_utc": "2026-12-01T05:24:30.108815+00:00"
+    "submitted_utc": "2026-12-01T05:24:30.108815+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 859,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11fast",
+    "id": 7714867,
+    "reserved_minutes": 120,
+    "commit": "9090061452cb3b7167336aa639e443cbea06e2f9",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11fast",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devD,devC,devA --max-cells 650 --repeats 2 --max-seconds 6600 --plan poly21:2e-2:6:1.25e-3:1:2:3:4;poly21:2e-2:6:2.5e-3:1:2:3:2;poly21:1e-2:6:1.25e-3:1:2:3:4;poly21:5e-3:7:6.25e-4:1:2:3:8",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T05:39:54.336989+00:00"
   }
 ]

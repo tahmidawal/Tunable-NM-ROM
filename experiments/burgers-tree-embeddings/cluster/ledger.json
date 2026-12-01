@@ -2418,5 +2418,16 @@
     "elapsed_seconds": 1591,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b12romsolve",
+    "id": 7740365,
+    "reserved_minutes": 150,
+    "commit": "2735d550668fb3deb540678759ea01b1f6b6bbff",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b12romsolve",
+    "driver": "rom_solve.py",
+    "args": "",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T16:05:33.290501+00:00"
   }
 ]

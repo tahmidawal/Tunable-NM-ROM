@@ -71,13 +71,12 @@ times are close; we did not test them for equivalence.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{fig-ns-cost}
-\caption{Complete-query cost on three-dimensional Navier--Stokes, 16 development cases, one
-NVIDIA L40S GPU, original initial fit. (a) Time against largest error for every configuration that completed all cases (classical
-solvers, linear POD spans, POD with a head, and the learned bank), from the selection repetitions. Not shown: \numCostHidden{} completed configurations
-with an error above 3\,\% and \numCostIncomplete{} that did not complete all cases. (b) Per-case ratio of comparator time to head time for the fastest head
-configuration and its three matched comparators, from the second block of repetitions; bars
-mark medians.}
+\includegraphics[width=.85\linewidth]{fig-ns-cost}
+\caption{Time of a complete query on three-dimensional Navier--Stokes for the fastest head
+configuration and the fastest matching comparator of each group: 16 development cases, one
+NVIDIA L40S GPU, original initial fit. Bars are medians over cases, and whiskers span the cases.
+The comparators were selected among \numCandFomAll{} classical and \numCandPodAll{} POD
+configurations (Table~\ref{tab:cost}).}
 \label{fig:cost}
 \end{figure}
 

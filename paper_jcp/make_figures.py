@@ -65,104 +65,96 @@ def band(ax, t, arr, color, label=None, ls="-", alpha=0.16, lw=1.4):
 
 
 # ----------------------------------------------------------------------------- Burgers
+def bar_labels(ax, bars, fmt="{:.2f}", dy=3):
+    for r in bars:
+        h = r.get_height()
+        ax.annotate(fmt.format(h), (r.get_x() + r.get_width() / 2, h), xytext=(0, dy), textcoords="offset points",
+                    ha="center", va="bottom", fontsize=8)
+
+
 def fig_burgers_tests():
+    """One message: more tests lower the drift and the median error; the largest error stays at the projection error."""
     d = load("burgers-tests-full6.json")
     Ms = [256, 512, 1024, 2048]
-    cases = sorted(d["cases"], key=int)
-    t = np.linspace(0, 0.25, 51)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.45), width_ratios=[1.25, 1])
-    for M in (256, 2048):
-        err = 100 * np.array([d["cases"][c]["arms"][str(M)]["error"] for c in cases])
-        band(a, t, err, C_TESTS[M], f"$M={M}$", ls="-" if M == 2048 else "--")
-    floor = 100 * np.array([d["cases"][c]["arms"]["2048"]["projection_error"] for c in cases])
-    a.plot(t, np.median(floor, 0), color=INK, ls=":", lw=1.3, label="projection error", zorder=5)
-    a.set_yscale("log"); a.set_xlabel("time $t$"); a.set_ylabel("field error (%)")
-    a.set_xlim(0, 0.25); a.legend(loc="upper right"); panel(a, "a")
-
     agg = d["aggregate"]
+    fig, ax = plt.subplots(figsize=(0.62 * TEXTWIDTH, 2.7))
     x = np.arange(len(Ms))
     series = [("maximum_error_worst", "largest case error", INK, "s", "-"),
-              ("maximum_error_median", "median case error", C_TESTS[1024], "o", "-"),
+              ("maximum_error_median", "median case error", C_HEAD, "o", "-"),
               ("evolution_distance_worst", "largest in-space drift", C_SPAN, "^", "--")]
     for key, lab, col, mk, ls in series:
-        b.plot(x, [100 * agg[str(M)][key] for M in Ms], color=col, marker=mk, ls=ls, label=lab)
-    b.set_xticks(x, [str(M) for M in Ms]); b.set_xlabel("number of tests $M$")
-    b.set_ylabel("error (%)"); b.set_ylim(0, 6.9); b.legend(loc="upper right"); panel(b, "b")
+        y = [100 * agg[str(M)][key] for M in Ms]
+        ax.plot(x, y, color=col, marker=mk, ls=ls)
+        dy = {"maximum_error_median": 7, "evolution_distance_worst": -7}.get(key, 0)
+        ax.annotate(lab, (x[-1], y[-1]), xytext=(8, dy), textcoords="offset points", va="center", color=col, fontsize=8.5)
+    ax.set_xticks(x, [str(M) for M in Ms]); ax.set_xlabel("number of tests $M$"); ax.set_ylabel("error (%)")
+    ax.set_ylim(0, 5); ax.set_xlim(-0.2, 3.2)
     save(fig, "fig-burgers-tests")
 
 
 def fig_burgers_width():
+    """(a) largest error by width, tests fixed or enriched; (b) the held-out cases; (c) one case where widening hurts."""
     w = load("burgers-width-final.json")
     floors = load("burgers-width-w00-raw.json")["aggregates"]
     fresh = load("burgers-fresh-width.json")
     t = np.array(load("burgers-width-plotted.json")["times"])
     agg = w["aggregates"]
-    fig, axs = plt.subplots(2, 2, figsize=(TEXTWIDTH, 4.5))
-    a, b, c, e = axs.ravel()
-
-    # (a) worst-case error against width
     R = [128, 256, 512]
-    x = np.arange(3)
-    a.plot(x, [100 * agg[f"R{r}-M2048"]["maximum_error_worst"] for r in R], color=C_SPAN, marker="o",
-           ls="--", label="tests fixed, $M=2048$")
     enr = {128: 2048, 256: 4096, 512: 8192}
-    a.plot(x, [100 * agg[f"R{r}-M{enr[r]}"]["maximum_error_worst"] for r in R], color=C_WIDTH[512],
-           marker="s", label="tests enriched, $M=16R'$")
-    a.plot(x, [100 * floors[str(r)]["worst_all_times"] for r in R], color=INK, ls=":", marker="D", ms=7,
-           markerfacecolor="none", markeredgewidth=1.0, label="projection error", zorder=5)
-    a.set_yscale("log"); a.set_xticks(x, [str(r) for r in R]); a.set_xlabel("width $R'$")
-    a.set_ylabel("largest case error (%)"); a.legend(loc="upper right"); panel(a, "a")
-    a.set_yticks([0.4, 1, 2, 4], ["0.4", "1", "2", "4"]); a.minorticks_off()
-
-    # (b) histories for the three enriched settings
-    for r in R:
-        arr = 100 * np.array([w["cases"][f"R{r}-case{i}"]["arms"][str(enr[r])]["error"] for i in range(6)])
-        band(b, t, arr, C_WIDTH[r], f"$R'={r}$, $M={enr[r]}$", ls={128: ":", 256: "--", 512: "-"}[r])
-    b.set_yscale("log"); b.set_xlabel("time $t$"); b.set_ylabel("field error (%)"); b.set_xlim(0, 0.25)
-    b.legend(loc="upper right", ncols=1); panel(b, "b")
-
-    # (c) the largest regression at fixed tests
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.6), width_ratios=[1.25, 0.85, 1.0])
+    x = np.arange(3); wd = 0.36
+    fixed = [100 * agg[f"R{r}-M2048"]["maximum_error_worst"] for r in R]
+    enriched = [100 * agg[f"R{r}-M{enr[r]}"]["maximum_error_worst"] for r in R]
+    b1 = a.bar(x - wd / 2, fixed, wd, color=C_SPAN, label="tests fixed ($M=2048$)")
+    b2 = a.bar(x + wd / 2, enriched, wd, color=C_WIDTH[512], label="tests enriched ($M=16R'$)")
+    for i, r in enumerate(R):
+        f = 100 * floors[str(r)]["worst_all_times"]
+        a.plot([i - wd, i + wd], [f, f], color=INK, lw=1.2, ls=":", label="projection error" if i == 0 else None)
+    bar_labels(a, list(b1)[1:] + list(b2))
+    a.set_xticks(x, [str(r) for r in R]); a.set_xlabel("width $R'$"); a.set_ylabel("largest case error (%)")
+    a.set_ylim(0, 4.9); a.grid(axis="x", visible=False); panel(a, "a")
+    fig.legend(*a.get_legend_handles_labels(), loc="outside upper left", ncols=3, fontsize=8, columnspacing=1.0)
+    lo = fresh["arms"]["R128-M2048"]["cases"]; hi = fresh["arms"]["R512-M8192"]["cases"]
+    for p_, q_ in zip(lo, hi):
+        b.plot([0, 1], [100 * p_["max_error"], 100 * q_["max_error"]], color=MUTED, lw=0.8, zorder=1)
+    b.scatter(np.zeros(len(lo)), [100 * p_["max_error"] for p_ in lo], color=C_SPAN, s=24, zorder=2, edgecolor="white", linewidth=0.6)
+    b.scatter(np.ones(len(hi)), [100 * q_["max_error"] for q_ in hi], color=C_WIDTH[512], s=24, zorder=2, marker="s",
+              edgecolor="white", linewidth=0.6)
+    b.set_yscale("log"); b.set_xlim(-0.45, 1.45); b.set_xticks([0, 1], ["$R'=128$\n$M=2048$", "$R'=512$\n$M=8192$"])
+    b.set_yticks([0.01, 0.1, 1], ["0.01", "0.1", "1"]); b.minorticks_off()
+    b.set_ylabel("case error (%), held-out"); b.grid(axis="x", visible=False); panel(b, "b")
     reg = load("burgers-width-counterexamples.json")
-    ce = max((x for x in reg["comparisons"] if x["comparison_kind"] == "common_M_width_change"),
-             key=lambda x: x["maximum_increase"])
+    ce = max((x_ for x_ in reg["comparisons"] if x_["comparison_kind"] == "common_M_width_change"),
+             key=lambda x_: x_["maximum_increase"])
     i = ce["case"]
     assert (ce["previous_R"], ce["R"], ce["M"]) == (256, 512, 2048)
-    for r, ls in ((256, "--"), (512, "-")):
-        c.plot(t, 100 * np.array(w["cases"][f"R{r}-case{i}"]["arms"]["2048"]["error"]), color=C_WIDTH[r],
-               ls=ls, label=f"$R'={r}$, $M=2048$")
-    c.set_xlabel("time $t$"); c.set_ylabel("field error (%)"); c.set_xlim(0, 0.25)
-    c.set_ylim(bottom=0); c.legend(loc="upper right"); panel(c, "c")
-
-    # (d) held-out cases, paired
-    lo = fresh["arms"]["R128-M2048"]["cases"]; hi = fresh["arms"]["R512-M8192"]["cases"]
-    for p, q in zip(lo, hi):
-        e.plot([0, 1], [100 * p["max_error"], 100 * q["max_error"]], color=MUTED, lw=0.8, zorder=1)
-    e.scatter(np.zeros(len(lo)), [100 * p["max_error"] for p in lo], color=C_WIDTH[128], s=22, zorder=2,
-              edgecolor="white", linewidth=0.6)
-    e.scatter(np.ones(len(hi)), [100 * q["max_error"] for q in hi], color=C_WIDTH[512], s=22, zorder=2,
-              marker="s", edgecolor="white", linewidth=0.6)
-    e.set_yscale("log"); e.set_xlim(-0.4, 1.4)
-    e.set_xticks([0, 1], ["$R'=128$\n$M=2048$", "$R'=512$\n$M=8192$"])
-    e.set_ylabel("case error (%)"); e.grid(axis="x", visible=False); panel(e, "d")
+    for r, ls, col in ((256, "--", C_SPAN), (512, "-", C_WIDTH[512])):
+        c.plot(t, 100 * np.array(w["cases"][f"R{r}-case{i}"]["arms"]["2048"]["error"]), color=col, ls=ls, label=f"$R'={r}$")
+    c.set_xlabel("time $t$"); c.set_ylabel("field error (%), $M=2048$"); c.set_xlim(0, 0.1); c.set_ylim(bottom=0)
+    c.legend(loc="upper right"); panel(c, "c")
     save(fig, "fig-burgers-width")
 
 
 def fig_burgers_derivatives():
-    d = load("burgers-width-plotted.json")
-    t = np.array(d["times"])
-    arm = d["arms"]["R512-M8192"]
+    """Largest error of the field and of three discrete operators applied to it, for the widest setting."""
+    d = load("burgers-derivative-summary.json")["derivative_case_maxima"]["R512-M8192"]
+    rows = [("error", "field"), ("upwind_advection_error", "advection\nterm"), ("gradient_error", "gradient"),
+            ("laplacian_error", "Laplacian")]
     fig, ax = plt.subplots(figsize=(0.62 * TEXTWIDTH, 2.6))
-    rows = [("error", "field", INK, "-"), ("upwind_advection_error", "advection", C_HEAD, "--"),
-            ("gradient_error", "gradient", C_POD, "-."), ("laplacian_error", "Laplacian", C_SPAN, ":")]
-    for key, lab, col, ls in rows:
-        ln = band(ax, t, 100 * np.array(arm[key]), col, lab, ls=ls)
-    ax.axhline(100, color=MUTED, lw=0.6)
-    ax.set_yscale("log"); ax.set_xlabel("time $t$"); ax.set_ylabel("normalised error (%)")
-    ax.set_xlim(0, 0.25); ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
+    x = np.arange(len(rows)); wd = 0.36
+    med = [d[k]["median_percent"] for k, _ in rows]; wor = [d[k]["worst_percent"] for k, _ in rows]
+    b1 = ax.bar(x - wd / 2, med, wd, color=C_WIDTH[128], label="median case")
+    b2 = ax.bar(x + wd / 2, wor, wd, color=C_WIDTH[512], label="largest case")
+    for r_ in list(b1) + list(b2):
+        h = r_.get_height()
+        ax.annotate(f"{h:.2g}" if h < 10 else f"{h:.0f}", (r_.get_x() + r_.get_width() / 2, h), xytext=(0, 2),
+                    textcoords="offset points", ha="center", va="bottom", fontsize=8)
+    ax.set_yscale("log"); ax.set_ylim(0.05, 900); ax.set_yticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"]); ax.minorticks_off()
+    ax.set_xticks(x, [l for _, l in rows]); ax.set_ylabel("error (%)"); ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper left")
     save(fig, "fig-burgers-derivatives")
 
 
-# ----------------------------------------------------------------------- Navier-Stokes
 def _dev_runs(rows=584, dt=0.01, gtol="1e-09"):
     d = load("ns-dev-head-p03b.json")
     out = {"head_common": [], "span_common": []}
@@ -175,108 +167,85 @@ def _dev_runs(rows=584, dt=0.01, gtol="1e-09"):
 
 
 def fig_ns_head_span():
+    """(a) error over time on the held-out cases; (b) every case, head against span."""
     dev = _dev_runs()
     fr = load("ns-fresh-phase-plotted.json")
-    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.3), width_ratios=[1, 1, 0.95])
-    a, b, c = axs
-    # (a) development histories
-    t = np.arange(21) * 0.01
-    for arm, col, lab, ls in (("span_common", C_SPAN, "span, $R=64$", "--"), ("head_common", C_HEAD, "head, $k=8$", "-")):
-        arr = 100 * np.array([[m["relative_error"] for m in r["metrics"]] for r in dev[arm]])
-        band(a, t, arr, col, lab, ls=ls)
-    a.set_title("development, 16 cases", loc="left"); a.set_xlabel("time $t$"); a.set_ylabel("velocity error (%)")
-    a.set_xlim(0, 0.2); a.set_ylim(0, 1.4); a.legend(loc="upper left"); panel(a, "a")
-    # (b) held-out histories
+    fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.7), width_ratios=[1, 1.35])
     tf = np.array(fr["times"])
-    for arm, col, ls in (("span_common", C_SPAN, "--"), ("head_common", C_HEAD, "-")):
+    for arm, col, lab, ls in (("span_common", C_SPAN, "span, 64 functions", "--"), ("head_common", C_HEAD, "head, 8 coordinates", "-")):
         arr = 100 * np.array([[m["relative_error"] for m in cs["arms"][arm]["metrics"]] for cs in fr["cases"]])
-        band(b, tf, arr, col, ls=ls)
-    b.set_title("held-out, 32 cases", loc="left"); b.set_xlabel("time $t$"); b.set_xlim(0, 0.2); b.set_ylim(0, 1.4)
-    b.tick_params(labelleft=False); panel(b, "b")
-    # (c) paired case maxima
-    xs = 100 * np.array([cs["arms"]["head_common"]["evolved_max_error"] for cs in fr["cases"]])
-    ys = 100 * np.array([cs["arms"]["span_common"]["evolved_max_error"] for cs in fr["cases"]])
-    xd = 100 * np.array([r["evolved_worst"] for r in dev["head_common"]])
-    yd = 100 * np.array([r["evolved_worst"] for r in dev["span_common"]])
-    lim = np.array([0.03, 2.0])
-    c.plot(lim, lim, color=MUTED, lw=0.8); c.plot(lim, 5 * lim, color=MUTED, lw=0.8, ls=":")
-    c.text(0.2, 0.15, "equal", color=MUTED, fontsize=8, ha="left", va="top")
-    c.text(0.036, 0.21, r"$5\times$", color=MUTED, fontsize=8, ha="left", va="bottom")
-    c.scatter(xd, yd, s=16, facecolor="white", edgecolor=INK, linewidth=0.8, label="development", zorder=3)
-    c.scatter(xs, ys, s=18, marker="^", color=INK, edgecolor="white", linewidth=0.5, label="held-out", zorder=3)
-    c.set_xscale("log"); c.set_yscale("log"); c.set_xlim(0.03, 0.4); c.set_ylim(0.03, 2.0)
-    c.set_xticks([0.03, 0.1, 0.3], ["0.03", "0.1", "0.3"]); c.set_yticks([0.03, 0.1, 0.3, 1], ["0.03", "0.1", "0.3", "1"])
-    c.minorticks_off()
-    c.set_xlabel("head error (%)"); c.set_ylabel("span error (%)")
-    c.legend(loc="lower right", handletextpad=0.2, borderaxespad=0.2); panel(c, "c")
+        band(a, tf, arr, col, lab, ls=ls)
+    a.set_xlabel("time $t$"); a.set_ylabel("velocity error (%)"); a.set_xlim(0, 0.2); a.set_ylim(0, 1.15)
+    a.legend(loc="upper left"); panel(a, "a")
+    xs = [100 * cs["arms"]["head_common"]["evolved_max_error"] for cs in fr["cases"]] + [100 * r["evolved_worst"] for r in dev["head_common"]]
+    ys = [100 * cs["arms"]["span_common"]["evolved_max_error"] for cs in fr["cases"]] + [100 * r["evolved_worst"] for r in dev["span_common"]]
+    held = [True] * len(fr["cases"]) + [False] * len(dev["head_common"])
+    order = np.argsort(ys)
+    for rank, j in enumerate(order):
+        b.plot([rank, rank], [xs[j], ys[j]], color=GRID, lw=1.6, zorder=1)
+        fc = lambda col: col if held[j] else "white"
+        b.scatter([rank], [ys[j]], s=16, marker="s", facecolor=fc(C_SPAN), edgecolor=C_SPAN, linewidth=0.9, zorder=3)
+        b.scatter([rank], [xs[j]], s=16, marker="o", facecolor=fc(C_HEAD), edgecolor=C_HEAD, linewidth=0.9, zorder=3)
+    b.scatter([], [], s=16, marker="s", color=C_SPAN, label="span"); b.scatter([], [], s=16, marker="o", color=C_HEAD, label="head")
+    b.scatter([], [], s=16, marker="o", facecolor="white", edgecolor=MUTED, linewidth=0.9, label="development case")
+    b.set_yscale("log"); b.set_yticks([0.05, 0.1, 0.2, 0.5, 1], ["0.05", "0.1", "0.2", "0.5", "1"]); b.minorticks_off()
+    b.set_xticks([]); b.set_xlabel(f"{len(order)} cases, ordered by span error"); b.set_ylabel("case error (%)")
+    b.grid(axis="x", visible=False); b.legend(loc="upper left", ncols=3, fontsize=7.5, columnspacing=0.8, handletextpad=0.2)
+    b.set_ylim(0.035, 2.6); panel(b, "b")
     save(fig, "fig-ns-head-span")
 
 
 def fig_ns_mechanism():
+    """One span step from a head state: (a) residual and error relative to the head step; (b) visibility."""
     P = load("ns-dev-probes.json")["probes"]
-    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH + 0.5, 2.4))
-    a, b, c = axs
-    rr = np.array([p["span_residual"] / p["head_residual"] for p in P])
-    er = np.array([p["span_error"] / p["head_error"] for p in P])
-    a.scatter(rr, er, s=5, color=C_SPAN, alpha=0.55, linewidth=0)
-    a.axhline(1, color=MUTED, lw=0.8); a.axvline(1, color=MUTED, lw=0.8)
-    a.set_xscale("log"); a.set_yscale("log"); a.set_xlim(0.08, 1.4); a.set_ylim(0.7, 12)
-    a.set_xlabel("residual ratio, span/head"); a.set_ylabel("field-error ratio, span/head"); panel(a, "a")
-    a.text(0.09, 9.5, "lower residual,\nhigher error", fontsize=8, color=MUTED, va="top")
-    # (b) visibility: smallest and largest singular value of the tested Jacobian
-    bins = np.logspace(0, 3, 46)
-    b.hist([p["span_sigma_min"] for p in P], bins=bins, color=C_SPAN, alpha=0.85, label="span")
-    b.hist([p["head_sigma_min"] for p in P], bins=bins, color=C_HEAD, alpha=0.85, label="head")
-    b.set_xscale("log"); b.set_xlabel(r"visibility $\sigma_{\min}$"); b.set_ylabel("number of steps")
-    b.legend(loc="upper center"); panel(b, "b")
-    # (c) where the least visible span direction lies
-    f1 = np.array([p["least_visible_outside_head"] for p in P]); f2 = np.array([p["step_outside_head"] for p in P])
-    for arr, col, ls, lab in ((f2, MUTED, "--", "span displacement"), (f1, C_SPAN, "-", "least visible\nspan direction")):
-        x = np.sort(arr)
-        c.step(x, np.arange(1, x.size + 1) / x.size, where="post", color=col, ls=ls, label=lab)
-    c.set_xlabel("fraction outside tangent"); c.set_ylabel("fraction of steps"); c.set_xlim(0.88, 1.0)
-    c.set_xticks([0.9, 0.95, 1.0]); c.set_ylim(0, 1.02); c.legend(loc="upper left"); panel(c, "c")
+    cases = sorted({p["case"] for p in P})
+    def per_case(f):
+        return np.array([np.median([f(p) for p in P if p["case"] == c]) for c in cases])
+    rr = per_case(lambda p: p["span_residual"] / p["head_residual"])
+    er = per_case(lambda p: p["span_error"] / p["head_error"])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(0.86 * TEXTWIDTH, 2.6))
+    x = np.arange(2); wd = 0.36
+    a.bar(x - wd / 2, [1, 1], wd, color=C_HEAD, label="head step")
+    allm = lambda f: float(np.median([f(p) for p in P]))
+    vals = [allm(lambda p: p["span_residual"] / p["head_residual"]), allm(lambda p: p["span_error"] / p["head_error"])]
+    bs = a.bar(x + wd / 2, vals, wd, color=C_SPAN, label="span step",
+               yerr=[[vals[0] - rr.min(), vals[1] - er.min()], [rr.max() - vals[0], er.max() - vals[1]]],
+               error_kw=dict(ecolor=INK, elinewidth=1.0, capsize=2.5))
+    for r_, v in zip(bs, vals):
+        a.annotate(f"{v:.2f}", (r_.get_x() + r_.get_width() / 2, 0), xytext=(0, 4), textcoords="offset points",
+                   ha="center", va="bottom", fontsize=8, color="white")
+    a.set_xticks(x, ["tested residual", "field error"]); a.set_ylabel("relative to the head step")
+    a.grid(axis="x", visible=False); a.legend(loc="upper left"); a.set_ylim(0, 3.6); panel(a, "a")
+    sp = per_case(lambda p: p["span_sigma_min"]); hd = per_case(lambda p: p["head_sigma_min"])
+    vals = [allm(lambda p: p["span_sigma_min"]), allm(lambda p: p["head_sigma_min"])]
+    bb = b.bar([0, 1], vals, 0.5, color=[C_SPAN, C_HEAD],
+               yerr=[[vals[0] - sp.min(), vals[1] - hd.min()], [sp.max() - vals[0], hd.max() - vals[1]]],
+               error_kw=dict(ecolor=INK, elinewidth=1.0, capsize=2.5))
+    for r_, v in zip(bb, vals):
+        b.annotate(f"{v:.1f}" if v < 10 else f"{v:.0f}", (r_.get_x() + r_.get_width() / 2, r_.get_height()), xytext=(14, 2),
+                   textcoords="offset points", ha="left", va="bottom", fontsize=8)
+    b.set_yscale("log"); b.set_ylim(1, 1500); b.set_yticks([1, 10, 100, 1000], ["1", "10", "100", "1000"]); b.minorticks_off()
+    b.set_xticks([0, 1], ["span", "head"]); b.set_xlim(-0.6, 1.8)
+    b.set_ylabel(r"smallest singular value $\sigma_{\min}$"); b.grid(axis="x", visible=False); panel(b, "b")
     save(fig, "fig-ns-mechanism")
 
 
-
 def fig_ns_cost():
-    sel = load("ns-cost-p04-selection.json")
-    mv = load("measured-2026-11-18.json")["cost-p04"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.7), width_ratios=[1.15, 1])
-    groups = [("fom_", "classical, any mesh", C_FOM, "o", 9), ("pod_span", "linear POD", C_POD, "s", 14), ("pod_head", "POD with head", C_POD, "P", 26),
-              ("learned_span", "span, $R=64$", C_SPAN, "D", 22), ("learned_head", "head, $k=8$", C_HEAD, "*", 60)]
-    hidden = 0
-    for pre, lab, col, mk, sz in groups:
-        pts = [(v["median_case_ms"], 100 * v["worst_evolved_error"]) for k, v in sel.items()
-               if k.startswith(pre) and v["complete"]]
-        hidden += sum(1 for _, e in pts if e > 3)
-        x, y = zip(*[q for q in pts if q[1] <= 3])
-        a.scatter(x, y, s=sz, marker=mk, color=col, label=lab, alpha=0.9 if pre != "fom_" else 0.6,
-                  edgecolor="white", linewidth=0.4, zorder=3 if pre != "fom_" else 2)
-    a.set_xscale("log"); a.set_yscale("log"); a.set_ylim(0.03, 3); a.set_xlim(12, 110)
-    a.set_xticks([15, 20, 30, 50, 100], ["15", "20", "30", "50", "100"]); a.minorticks_off()
-    a.set_yticks([0.03, 0.1, 0.3, 1, 3], ["0.03", "0.1", "0.3", "1", "3"])
-    a.set_xlabel("time per query (ms)"); a.set_ylabel("largest case error (%)")
-    fig.legend(*a.get_legend_handles_labels(), loc="outside upper center", ncols=5, columnspacing=1.0, handletextpad=0.2)
-    panel(a, "a")
-    # (b) paired ratios for the cheapest head
-    tgt = "learned_head_m292_dt0.02"
-    rows = [("any_mesh_classical", "coarse-mesh\nclassical", C_FOM), ("pod", "POD\nwith head", C_POD),
-            ("same_mesh_classical", "same-mesh\nclassical", C_FOM)]
-    rng = np.random.default_rng(0)
-    for i, (g, lab, col) in enumerate(rows):
-        e = next(v for v in mv if v["target"] == tgt and v["group"] == g)
-        r = np.array(e["individual_case_ratios"])
-        b.scatter(r, i + rng.uniform(-0.13, 0.13, r.size), s=12, color=col, alpha=0.75, edgecolor="white",
-                  linewidth=0.4, zorder=3)
-        b.plot([np.median(r)] * 2, [i - 0.28, i + 0.28], color=INK, lw=1.4, zorder=4)
-    b.axvline(1, color=MUTED, lw=0.8)
-    b.set_yticks(range(3), [r[1] for r in rows]); b.set_ylim(-0.6, 2.6); b.set_xscale("log")
-    b.set_xticks([0.8, 1, 1.5, 2, 2.5], ["0.8", "1", "1.5", "2", "2.5"]); b.minorticks_off()
-    b.set_xlabel("comparator time / head time"); b.grid(axis="y", visible=False); panel(b, "b")
-    b.text(1.03, 2.5, "head faster", fontsize=7.5, color=MUTED, ha="left", va="center")
-    b.text(0.97, 2.5, "head slower", fontsize=7.5, color=MUTED, ha="right", va="center")
+    """Time of a complete query for the fastest head setting and its three matched comparators."""
+    conf = load("ns-cost-p04.json")["confirmation"]
+    rows = [("fom_m40_rk4_s10", "classical solver,\ncoarser mesh ($40^3$)", C_FOM),
+            ("learned_head_m292_dt0.02", "head on the\nlearned bank", C_HEAD),
+            ("pod_head_m292_dt0.02", "head on a\nPOD basis", C_POD),
+            ("fom_m64_cnab2_s50", "classical solver,\noutput mesh ($64^3$)", C_FOM)]
+    fig, ax = plt.subplots(figsize=(0.8 * TEXTWIDTH, 2.5))
+    for i, (k, lab, col) in enumerate(rows):
+        v = conf[k]; cs = v["cases"]; ms = [c_["median_ms"] for c_ in (cs.values() if isinstance(cs, dict) else cs)]
+        ax.barh(i, v["median_case_ms"], 0.6, color=col, xerr=[[v["median_case_ms"] - min(ms)], [max(ms) - v["median_case_ms"]]],
+                error_kw=dict(ecolor=INK, elinewidth=1.0, capsize=2.5))
+        ax.text(max(ms) + 2.0, i, f"{v['median_case_ms']:.1f} ms   (largest error {100 * v['worst_evolved_error']:.2f}%)",
+                va="center", fontsize=8)
+    ax.set_yticks(range(len(rows)), [r_[1] for r_ in rows]); ax.invert_yaxis(); ax.set_xlim(0, 100)
+    ax.set_xlabel("time of a complete query (ms)"); ax.grid(axis="y", visible=False)
     save(fig, "fig-ns-cost")
 
 

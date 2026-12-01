@@ -23,19 +23,18 @@ over cases falls from \numTestsMedianLo\,\% to \numTestsMedianHi\,\%, and the wo
 drift falls from \numTestsDriftLo\,\% to \numTestsDriftHi\,\%. The worst-case error remains
 \numWidthNarrowWorstPct\,\% for every $M$. In that case the maximum occurs at $t=0$ and equals
 the projection error of the initial field. At $M=2048$ the maximum is attained at $t=0$ in
-\numTestsInitMaxCount{} of 6 cases, and the median error curve of the reduced model lies close
-to the median projection error (Fig.~\ref{fig:burgers-tests}a). In these runs more tests reduce the largest drift and leave the projection error unchanged.
+\numTestsInitMaxCount{} of 6 cases, and over time the median error of the reduced model lies close to the median projection
+error. In these runs more tests reduce the largest drift and leave the projection error unchanged.
 Corollary~\ref{cor:tests} concerns the visibility and does not guarantee the reduction.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{fig-burgers-tests}
-\caption{Burgers, span of width $R'=128$, six development cases. Errors are relative to the
-norm of the initial field. (a) Field error over time for the smallest and largest number of
-tests (median over cases and range from smallest to largest case), with the median projection
-error of the span. (b) Largest and median case error (maximum over time, including $t=0$) and
-the largest in-space drift $\norm{\tilde u-p}/\norm{u_{\mathrm{ref}}(0)}$, against the number
-of tests.}
+\includegraphics[width=.7\linewidth]{fig-burgers-tests}
+\caption{Burgers, span of width $R'=128$, six development cases: largest and median case error
+(maximum over time, including $t=0$) and the largest in-space drift
+$\norm{\tilde u-p}/\norm{u_{\mathrm{ref}}(0)}$, against the number of tests. Errors are relative
+to the norm of the initial field. More tests lower the drift and the median error; the largest
+error stays at the projection error of the initial field.}
 \label{fig:burgers-tests}
 \end{figure}
 
@@ -56,11 +55,11 @@ $(R',M)=(128,2048)$, the worst error over the development cases has fallen by a 
 \centering
 \includegraphics[width=\linewidth]{fig-burgers-width}
 \caption{Burgers, prefixes of one ordered bank. Errors are relative to the norm of the initial
-field and include $t=0$. (a) Largest case error against width with the tests fixed and with the
-tests enriched in proportion, and the projection error of the span. (b) Error over time for the
-three enriched combinations (median and range over six development cases). (c) Development
-case 6, the pair with the largest increase of error under widening at fixed tests. (d) Eight
-held-out cases at the narrowest and widest combination; lines join the same case.}
+field and include $t=0$. (a) Largest error over six development cases against width, with the tests fixed and with the
+tests enriched in proportion; dotted lines mark the projection error of the span. (b) Eight
+held-out cases at the narrowest and widest combination; lines join the same case. (c) Development
+case 6 at fixed tests, the pair with the largest increase of error under widening: the wider
+model starts lower and is then less accurate.}
 \label{fig:burgers-width}
 \end{figure}
 
@@ -69,7 +68,7 @@ We then fixed the two combinations $(128,2048)$ and $(512,8192)$ and drew eight 
 of which coincides with a training or development case. All sixteen runs passed the numerical
 checks. The worst error falls from \numFreshWidthNarrowWorstPct\,\% to
 \numFreshWidthWideWorstPct\,\% and the median from \numFreshWidthNarrowMedianPct\,\% to
-\numFreshWidthWideMedianPct\,\%, and every case improves (Fig.~\ref{fig:burgers-width}d). On
+\numFreshWidthWideMedianPct\,\%, and every case improves (Fig.~\ref{fig:burgers-width}b). On
 these cases the wide model does not reach the projection error of the initial field: the
 maximum is attained at $t=0$ in only \numFreshWidthWideInitMaxCount{} of 8 cases. The held-out comparison tests the joint change of width and tests and not the effect of width
 alone.
@@ -110,11 +109,11 @@ this property of neural fields by regularisation during training, which our bank
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=.8\linewidth]{fig-burgers-derivatives}
-\caption{Burgers, $R'=512$, $M=8192$, six development cases. The field error is relative to
-the norm of the initial field. The error of each discrete operator is relative to the norm of
-that operator applied to the reference at the same time. Lines are medians over cases and
-shading runs from the smallest to the largest case.}
+\includegraphics[width=.7\linewidth]{fig-burgers-derivatives}
+\caption{Burgers, $R'=512$, $M=8192$, six development cases: error of the field and of three
+discrete operators applied to it (maximum over time; median and largest case). The field error is
+relative to the norm of the initial field, and the error of each operator to the norm of that
+operator applied to the reference at the same time.}
 \label{fig:burgers-deriv}
 \end{figure}
 

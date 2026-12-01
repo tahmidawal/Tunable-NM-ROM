@@ -56,11 +56,10 @@ Table~\ref{tab:ns-dev}).
 \includegraphics[width=\linewidth]{fig-ns-head-span}
 \caption{Head ($k=8$) and span ($R=64$) of the same bank on three-dimensional Navier--Stokes,
 started from the same initial field with the same tests ($M=\numDevRows$), time step
-($\Delta t=0.01$) and solver. Errors are relative to the norm of the initial field. (a,\,b)
-Velocity error over time for 16 development and 32 held-out cases: median over cases (line) and
-range from smallest to largest case (shading). (c) The error \eqref{eq:ns-error} of each case
-for the two models. The solid line marks equal errors and the dotted line a span error five
-times the head error.}
+($\Delta t=0.01$) and solver. Errors are relative to the norm of the initial field. (a) Velocity error over time on the 32 held-out cases: median over cases (line) and range from
+smallest to largest case (shading). (b) The error \eqref{eq:ns-error} of every case for the two
+models, 32 held-out (filled) and 16 development (open), ordered by the error of the span. The
+head is the more accurate model in each of the 48 cases.}
 \label{fig:ns-matched}
 \end{figure}
 
@@ -83,8 +82,7 @@ solved one \emph{span} step from the head's previous state, with the head's solu
 initial guess, and compared the two results of the same step.
 
 In all \numProbeCount{} such single-step comparisons the span solve converged, its tested
-residual was lower than that of the head, and its error against the reference at the end of the
-step was higher (Fig.~\ref{fig:ns-mechanism}a). The median residual ratio is
+residual was lower than that of the head, and its error against the reference at the end of the step was higher (Fig.~\ref{fig:ns-mechanism}a). The median residual ratio is
 \numProbeResidualRatio{} and the median error ratio \numProbeErrorRatio. Consecutive steps of
 one trajectory are correlated, so the independent observations are the sixteen cases and not
 the \numProbeCount{} steps.
@@ -100,7 +98,7 @@ median of $\sigma_{\min}$ in \eqref{eq:visibility} is \numProbeSigmaSpan{} for t
 cent. The least visible direction of the span has a median fraction \numProbeOutsideLeast{} of
 its norm outside the tangent space of the head. The displacement of the span solution from the
 head solution, mapped to fields by the linearised decoder, has a median fraction
-\numProbeOutsideStep{} outside it (Fig.~\ref{fig:ns-mechanism}c).
+\numProbeOutsideStep{} outside it.
 
 These measurements are consistent with the explanation that the span drifts along weakly
 observed directions which the head excludes. They do not prove it: we did not decompose the
@@ -112,11 +110,9 @@ weakly observed directions had been removed.
 \includegraphics[width=\linewidth]{fig-ns-mechanism}
 \caption{One span step taken from each state of the head trajectories: \numProbeCount{}
 single-step comparisons from 16 development cases at the three combinations of $M$ and
-$\Delta t$ of Table~\ref{tab:ns-dev}, pooled. Steps of one trajectory are correlated. (a) Ratio
-of tested residuals against ratio of field errors after the step. (b) Smallest singular value
-$\sigma_{\min}$ of the tested Jacobian on the two tangent spaces. (c) Cumulative distribution of the fraction of the norm outside the head tangent space, for the
-least visible span direction and for the linearised displacement of the span solution from the
-head solution.}
+$\Delta t$ of Table~\ref{tab:ns-dev}, pooled. Steps of one trajectory are correlated. (a) Tested residual and field error after the span step, relative to the head step of the same
+state. (b) Smallest singular value $\sigma_{\min}$ of the tested Jacobian on the two tangent
+spaces. Bars are medians over all comparisons, and whiskers span the medians of the 16 cases.}
 \label{fig:ns-mechanism}
 \end{figure}
 

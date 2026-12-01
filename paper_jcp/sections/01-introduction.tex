@@ -64,7 +64,7 @@ independent training runs; the benchmarks separately report three independently 
 and tests outside the training range.
 
 
-The findings are these.
+Table~\ref{tab:summary} summarises the findings, which are these.
 \begin{enumerate}
 \item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. At fixed
 settings on a two-dimensional Burgers problem, its time changes by at most about
@@ -106,6 +106,9 @@ the selected classical solver on the output mesh. Its time is close to that of a
 with a head of the same size and longer than that of the selected coarse-mesh solver
 (\S\ref{sec:cost}).
 \end{enumerate}
+
+\input{tables/summary}
+
 
 Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout,
 \S\ref{sec:mesh} tests the independence of the reduced solve from the mesh, and

@@ -15,8 +15,9 @@ for line in raw.splitlines():
     z=line.split('|');job=int(z[0]);row=next(r for r in rows if r['id']==job)
     assert z[2].split()[0] in terminal and z[1]=='bte_'+row['name']
     assert z[9]==row['remote'] and z[10]=='gpu'
-    assert int(z[8])<=240 and 'gres/gpu=1' in z[7]
-    start=date(z[3]);end=date(z[4]);submitted=date(z[11])
+    never_started=int(z[5])==0 and 'gres/gpu=1' not in z[7]   # cancelled while pending: no allocation, nothing charged
+    assert int(z[8])<=240 and ('gres/gpu=1' in z[7] or never_started)
+    end=date(z[4]);submitted=date(z[11]);start=end if never_started else date(z[3])
     assert abs((end-start).total_seconds()-int(z[5]))<=1
     assert row['elapsed_seconds']==int(z[5]) and row['allocated_cpus']==int(z[6])
     events.extend([(start,1),(end,-1)])

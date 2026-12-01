@@ -10,6 +10,10 @@
 \usetikzlibrary{matrix}
 \usepackage{adjustbox}
 \input{numbers}
+% revision markup of the conference source is not used here
+\providecommand{\rev}[1]{#1}
+\providecommand{\evolved}{\emph{evolved}}
+\providecommand{\alltimes}{\emph{all-times}}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
@@ -29,27 +33,30 @@ computational cost}
 \address[1]{Affiliation to be confirmed}
 
 \begin{abstract}
-We study approximation, projected dynamics and cost in a reduced-order model built from a
-learned bank of continuous spatial functions. A small nonlinear head restricts the coefficients
-of the bank, whereas a linear span of the first functions of the ordered bank leaves them free.
-Both models minimise fixed moments of the residual. For a three-dimensional Navier--Stokes
-family, an eight-coordinate head is more accurate than the 64-function span that contains it
-under the same tests, time step, initial field and solver tolerance. The median ratio of span
-error to head error is \numDevSpanHeadRatio{} on \numDevCases{} development cases and
-\numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all choices were fixed, and
-the head is more accurate in every case. Single span steps taken from head states lower the
-tested residual and raise the field error; a linearised analysis and the singular values of the
-tested Jacobian suggest that weakly observed directions of the span contribute. For a
-two-dimensional Burgers family, raising the width of the span together with the number of tests
-lowers the largest error from \numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\% on
-development cases and from \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\%
-on new cases. Widening at fixed tests can raise the error at intermediate times, and the
-Laplacian of the reduced solution is far less accurate than the field. Off-mesh quadrature
-stores less advection data than a tensor for a wide model. On development cases, with the
-initial fit used before a later correction, a complete query takes \numCostHeadMs\,ms for the
-fastest head configuration, \numCostPodMs\,ms for a head on a proper orthogonal decomposition
-basis, and \numCostCoarseMs\,ms for a coarse-mesh spectral solver whose median and largest
-errors are no greater.
+We present and analyse a nonlinear-manifold reduced-order model whose accuracy and cost are
+chosen when it is used. A learned bank of continuous spatial functions is combined either by a
+small nonlinear head or linearly on a prefix of the ordered bank, and the reduced equations
+minimise fixed moments of the residual. Each setting is compared with the fastest tested
+solver of at least the same accuracy. On a three-dimensional Navier--Stokes family with sharp
+interacting vortices the head is \numBenchHardAll{} times faster than that solver, and on
+unsteady flow past a cylinder a rollout is \numBenchCylFast{} times faster than the cheapest
+finite-element run that meets the same targets. On smoother problems, where a coarse mesh or a
+fast transform suffices, the classical solver is as fast or faster. Controlled experiments then
+examine why and when the model works. With the bank, tests, time step, initial field and
+solver tolerance held equal, an eight-coordinate head is more accurate than the 64-function
+span that contains it: the median ratio of span error to head error is
+\numDevSpanHeadRatio{} on \numDevCases{} development cases and \numFreshSpanHeadRatio{} on
+\numFreshCases{} cases generated after all choices were fixed. Single span steps taken from
+head states lower the tested residual and raise the field error, and a linearised analysis with
+the singular values of the tested Jacobian suggests that weakly observed directions of the span
+contribute. For a two-dimensional Burgers family, raising the width of the span together with
+the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
+\numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\%
+on new cases), while widening at fixed tests can raise the error at intermediate times.
+Off-mesh quadrature stores less advection data than a tensor for a wide model. When every stage
+of a query is timed on the smoother Navier--Stokes family, the head takes
+\numCostHeadMs\,ms and a coarse-mesh spectral solver of matching accuracy
+\numCostCoarseMs\,ms.
 \end{abstract}
 
 \begin{keyword}
@@ -59,7 +66,9 @@ hyper-reduction \sep neural field \sep quadrature
 \end{frontmatter}
 
 \input{sections/01-introduction}
-\input{sections/02-method}
+\input{sections/imp-method}
+\input{sections/02-method-additions}
+\input{sections/imp-benchmarks}
 \input{sections/03-analysis}
 \input{sections/04-navier-stokes}
 \input{sections/05-burgers}
@@ -83,5 +92,6 @@ results and text and take full responsibility for the content.
 
 \appendix
 \input{sections/appendices}
+\input{sections/imp-appendix}
 
 \end{document}

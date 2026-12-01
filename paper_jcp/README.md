@@ -6,6 +6,10 @@ computational cost.* Started 2026-11-30 from the ICLR rebuttal manuscript; struc
 
 ## Build
 
+`import_iclr.py` regenerates `sections/imp-*.tex` (method, benchmarks and their appendices) from the
+conference source in `iclr-source/`; `build_references.py` regenerates `references.tex`.
+
+
 ```bash
 python3 copy_data.py        # refresh data/ from the audited sources (records SHA256 in data/SOURCES.json)
 python3 build_probe_table.py

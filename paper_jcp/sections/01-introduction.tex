@@ -25,8 +25,7 @@ user pays for the whole computation from the initial field to the returned solut
 coarse classical solver is a strong competitor at moderate accuracy
 \citep{McGreivy2024Weak,Romor2025Explicable}.
 
-In earlier work~\citep{AwalTunable2026} we
-introduced an NM-ROM whose decoder is formed from a \emph{spatial bank} and a \emph{head}. A
+We study an NM-ROM whose decoder is formed from a \emph{spatial bank} and a \emph{head}. A
 coordinate network defines the $R$ spatial functions of the bank, and the head is a small
 network that maps $k$ latent coordinates to bank coefficients. The bank is ordered once after
 training, so a query can also be solved in the linear span of the first $R'\le R$ bank
@@ -43,18 +42,30 @@ LiCROM \citep{Chang2023LiCROM}. The smooth-neural-field model SNF-ROM \citep{Pur
 bears on the derivative errors we report in \S\ref{sec:burgers:deriv}. Fitted cubature,
 including rules with movable points \citep{Hernandez2024CECM}, is established.
 
-We compare the head and the span under matched numerical settings and analyse the
-linearised reduced step. The earlier paper reported accuracy and timings across a suite of problems. It
-could not say why the head was more accurate than the wider span that contains it, because the
-two were run with different tests, time steps and iteration budgets. It also left open how far
-the width can be raised before the tests limit accuracy, and what a query costs when every
-stage is counted. We used development
+The paper has two parts. The first (\S\S\ref{sec:method}--\ref{sec:results}) presents the
+model and compares each of its settings with the fastest tested solver of at least the same
+accuracy, on Poisson, heat, Burgers and Navier--Stokes problems and on unsteady flow past a
+cylinder. A preliminary account of this part has been submitted as a conference
+paper~\citep{AwalTunable2026}. The benchmarks show that the head is more accurate than the
+wider span that contains it, but they cannot say why, because the two were run with different
+tests, time steps and iteration budgets. They also leave open how far the width can be raised
+before the tests limit accuracy, and what a query costs when every stage is counted. The second
+part (\S\S\ref{sec:analysis}--\ref{sec:cost}), which is new, addresses these questions with a
+local analysis and with comparisons under matched numerical settings. We used development
 cases to choose numerical parameters, and then repeated the two main accuracy comparisons on new
 cases generated after those choices were fixed; we call the latter held-out cases. Each comparison uses fixed trained models; we do not measure the variability across
 independent training runs.
 
 
+The findings are these.
 \begin{enumerate}
+\item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
+\numBenchHardAll{} times faster than the matched solver, and on the cylinder a rollout is
+\numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
+targets. On the original benchmarks the fast setting is faster than the originally named
+solver in \numBenchCellsFaster{} of \numBenchCells{} cases, but transform and coarse-mesh
+solvers are as fast or faster on box problems and on the smoother Navier--Stokes family
+(\S\ref{sec:results}).
 \item \emph{Head and span.} On a three-dimensional Navier--Stokes family, the head ($k=8$) is
 more accurate than the span of the same bank ($R=64$) in every development and held-out case.
 Both start from the same field and use the same tests, time step and solver tolerance
@@ -82,6 +93,6 @@ with a head of the same size and longer than that of the selected coarse-mesh so
 (\S\ref{sec:cost}).
 \end{enumerate}
 
-The experiments of \S\S\ref{sec:ns}--\ref{sec:cost} use the trial sets and residual
-evaluations defined in \S\ref{sec:method}, and \S\ref{sec:analysis} relates the visibility of
-a trial space under the tests to the error of one step.
+Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout, and
+\S\ref{sec:analysis} relates the visibility of a trial space under the tests to the error of
+one step.

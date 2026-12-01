@@ -1,15 +1,18 @@
 \section{Navier--Stokes: the head and its span}\label{sec:ns}
 
-The earlier paper found lower errors for the head than for the span of the full bank on
-three-dimensional Navier--Stokes flows. That comparison used different numbers of tests and
-different time steps for the two models, with three nonlinear iterations per step. The present
+In the benchmarks of \S\ref{sec:results:ns} the head has lower errors than the span of the
+same bank, which is unstable on the harder Navier--Stokes family (Table~\ref{tab:g1}). That
+comparison used different numbers of tests and different time steps for the two models, with
+three nonlinear iterations per step. The present
 comparison holds these numerical choices fixed and changes only the trial set.
 
 \subsection{A matched comparison}\label{sec:ns:matched}
 
 \paragraph{Setup}
-A case is one initial condition of two vortices and one viscosity, drawn from the distribution
-on which the bank and the head were trained (\ref{app:setup:ns}). The reference is a dealiased
+We use the original Navier--Stokes family, which is smoother than the harder family of
+\S\ref{sec:results:ns}, with a coordinate-network bank and its head. A case is one initial
+condition of two vortices and one viscosity, drawn from the distribution on which the bank and
+the head were trained (\ref{app:setup:ns}). The reference is a dealiased
 Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson/Adams--Bashforth scheme with a time step at least forty times smaller than that of the reduced
 models and checked by halving that step. Both reduced models use the same bank ($R=64$), the
 same frame rule, the same $M$ tests with the same row scaling, the same time step and the same
@@ -45,7 +48,7 @@ training or development case. All \numFreshCases{} passed the numerical checks o
 \S\ref{sec:analysis:checks}. The median error is \numFreshHeadMedianPct\,\% for the head and
 \numFreshSpanMedianPct\,\% for the span, the worst errors are \numFreshHeadWorstPct\,\% and
 \numFreshSpanWorstPct\,\%, the median ratio is \numFreshSpanHeadRatio, and the head is more
-accurate in all \numFreshHeadWins{} cases (Fig.~\ref{fig:ns-head-span}, last row of
+accurate in all \numFreshHeadWins{} cases (Fig.~\ref{fig:ns-matched}, last row of
 Table~\ref{tab:ns-dev}).
 
 \begin{figure}[t]
@@ -58,7 +61,7 @@ Velocity error over time for 16 development and 32 held-out cases: median over c
 range from smallest to largest case (shading). (c) The error \eqref{eq:ns-error} of each case
 for the two models. The solid line marks equal errors and the dotted line a span error five
 times the head error.}
-\label{fig:ns-head-span}
+\label{fig:ns-matched}
 \end{figure}
 
 \paragraph{Vortex position}
@@ -133,4 +136,4 @@ the unrestricted span of the same bank. It does not isolate the benefit of the n
 head. We did not test a low-dimensional linear subspace of the bank or a span solve that
 regularises the weakly observed directions. A
 POD basis with a head of the same size, used as a comparator in \S\ref{sec:cost}, reaches
-similar accuracy. The harder flows of the earlier paper were not rerun under these controls.
+similar accuracy. The harder family of \S\ref{sec:results:ns} was not rerun under these controls.

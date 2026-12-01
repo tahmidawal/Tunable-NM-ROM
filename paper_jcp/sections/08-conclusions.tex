@@ -6,6 +6,11 @@ together, and the cost comparison allows each solver its selected mesh, integrat
 count.
 
 \paragraph{Findings}
+Against the fastest tested solver of at least the same accuracy, the model is faster where
+that solver needs a fine mesh and the solution family is low-dimensional: by a factor of
+\numBenchHardAll{} on the harder Navier--Stokes family and of \numBenchCylFast{} for a rollout
+on the cylinder. It is not faster where a coarse mesh or a fast transform suffices.
+
 For the Navier--Stokes family, restricting the 64-function span of the bank to an
 eight-coordinate head reduced the trajectory error. The median ratio of span error to head
 error is \numDevSpanHeadRatio{} on development cases and \numFreshSpanHeadRatio{} on held-out

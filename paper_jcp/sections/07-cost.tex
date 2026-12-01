@@ -1,7 +1,10 @@
 \section{Cost of a complete query}\label{sec:cost}
 
-We measure the time of a complete query for the Navier--Stokes models of \S\ref{sec:ns}, for
-POD models, and for classical solvers whose resolution is chosen to meet the same accuracy.
+The speedups of \S\ref{sec:results} count the online solve and compare with a ladder of
+solvers. On the original Navier--Stokes family, the speedup of the head over a solver free to coarsen
+its mesh was only \numBenchNsCoarsen{} at $32^3$/$64^3$/$96^3$ (\S\ref{sec:results:fom}).
+Here we examine that case more strictly and measure the time of a complete query for the Navier--Stokes models of \S\ref{sec:ns}, for POD models, and for classical
+solvers whose resolution is chosen to meet the same accuracy.
 All timings in this section were made on development cases with the original initial fit, before
 the change described in \S\ref{sec:method:init}. The timed reduced steps use
 $\varepsilon_{\mathrm g}=10^{-7}$ with at most 250 iterations, and the initial fit of the head

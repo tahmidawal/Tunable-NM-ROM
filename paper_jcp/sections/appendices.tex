@@ -115,7 +115,7 @@ The coordinate network has 256 random Fourier features, two hidden layers of wid
 SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as an auto-decoder on the 576 training trajectories for 300\,000 steps with
 learning rate $10^{-3}$, weight decay $10^{-5}$, an exponential moving average of the weights
 with factor 0.999, a penalty of weight $10^{-4}$ on the departure of the bank from
-orthonormality, and 4096 spatial samples per step; the loss is that of the earlier paper. The ordered bank has orthonormal columns on the grid. The tests are the sine modes $\psi_k=2\sin(\ell_x\pi x)\sin(\ell_y\pi y)$, indexed by $k$
+orthonormality, and 4096 spatial samples per step; the loss is given in \ref{app:bank-loss}. The ordered bank has orthonormal columns on the grid. The tests are the sine modes $\psi_k=2\sin(\ell_x\pi x)\sin(\ell_y\pi y)$, indexed by $k$
 in order of increasing eigenvalue $\lambda_k$ of
 the discrete Laplacian, with $P_k=\psi_k\T\mathsf M$. With $L=P\widehat G_{R'}$, the scaled
 residual of one step is
@@ -127,15 +127,14 @@ where $\mathrm{adv}$ is the upwind advection term of the full-order model evalua
 nodes. The initial coefficients are the $L^2$ projection of $u_0$ onto the prefix.
 
 \paragraph{Off-mesh models of \S\ref{sec:quad}}
-The quadrature studies use the two- and three-dimensional Burgers span models of the earlier
-paper. In dimension $d$ the equation is $u_t+u\sum_{j=1}^{d}\partial_{x_j}u=\nu\Delta u$ on
+The quadrature studies use the two- and three-dimensional Burgers span models of the
+benchmarks (\ref{app:method}). In dimension $d$ the equation is $u_t+u\sum_{j=1}^{d}\partial_{x_j}u=\nu\Delta u$ on
 $(0,1)^d$ with homogeneous Dirichlet conditions and Gaussian initial data. The studies of
 \S\ref{sec:quad} on the role of the derivative, the number of points, the fixed rules and the
 scaling with the mesh were run under separate protocols, and their settings are not those of
 \S\ref{sec:burgers}. The space--time references use central differences with Crank--Nicolson time stepping, and
 the space-only references use central differences with backward Euler at the time step of the
-reduced model. The remaining settings of these studies are those of the earlier paper and are
-not repeated here.
+reduced model. The remaining settings of these studies are not repeated here.
 
 \section{Numerical checks}\label{app:checks}
 

@@ -2222,7 +2222,7 @@
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T03:12:58.659360+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 26,
+    "elapsed_seconds": 179,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2235,6 +2235,21 @@
     "driver": "rom_baselines.py",
     "args": "--coord-steps 20000",
     "gpu": "l40s",
-    "submitted_utc": "2026-12-01T03:14:34.325070+00:00"
+    "submitted_utc": "2026-12-01T03:14:34.325070+00:00",
+    "state": "FAILED",
+    "elapsed_seconds": 7,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11baselines2",
+    "id": 7708311,
+    "reserved_minutes": 120,
+    "commit": "b563b403bba52b54b73c5124eb861c219714d1c1",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11baselines2",
+    "driver": "rom_baselines.py",
+    "args": "--coord-steps 20000",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T03:17:08.921042+00:00"
   }
 ]

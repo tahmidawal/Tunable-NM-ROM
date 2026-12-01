@@ -114,10 +114,9 @@ class State:
         self.Psi = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, ay, V3, optimize=True).reshape(L, F, Q)
         self.Pxy = (jnp.einsum('lsxk,lsyq,kqm->lsmxy', dx, ay, V3, optimize=True)+jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True)).reshape(L, F, Q)
         W = np.zeros((L, Q)); W[:Lr] = (hl**2)[:, None]*np.outer(REF_W, REF_W).ravel()[None]; self.W = jnp.asarray(W)
-        self.PsiW = self.Psi*self.W[:, None, :]
         gid = (slot[:, :, None]*r+np.arange(r)[None, None]).reshape(L, F); gid[np.repeat(slot < 0, r, axis=1).reshape(L, F)] = N
         self.gid = jnp.asarray(gid); self.rc = jnp.asarray((gid[:, :, None].astype(np.int64)*(N+1)+gid[:, None, :]).reshape(-1).astype(np.int32))
-        self.M = self.scatter(self.PsiW@self.Psi.transpose(0, 2, 1))
+        self.M = self.scatter((self.Psi*self.W[:, None, :])@self.Psi.transpose(0, 2, 1))
         Px = jnp.einsum('lsxk,lsyq,kqm->lsmxy', dx, ay, V3, optimize=True).reshape(L, F, Q)
         Py = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True).reshape(L, F, Q)
         self.K = self.scatter((Px*self.W[:, None, :])@Px.transpose(0, 2, 1)+(Py*self.W[:, None, :])@Py.transpose(0, 2, 1))
@@ -127,19 +126,23 @@ class State:
         xy = np.stack(np.broadcast_arrays(((lc[:, 1, None]+REF_X[None])*hl[:, None])[:, :, None], ((lc[:, 2, None]+REF_X[None])*hl[:, None])[:, None, :]), -1)
         self.xy = xy.reshape(Lr, Q, 2)
 
+    def release(self):
+        """Drop the large device arrays so a replacement state can be built without holding both."""
+        for k in ('Psi', 'Pxy', 'M', 'K', 'rc', 'gid', 'W'): setattr(self, k, None)
+
     def scatter(self, local):
         N = self.N
         return jnp.zeros((N+1)*(N+1)).at[self.rc].add(local.reshape(-1)).reshape(N+1, N+1)[:N, :N]
 
     def vec(self, g):
-        return jnp.zeros(self.N+1).at[self.gid].add(jnp.einsum('lfq,lq->lf', self.PsiW, g))[:self.N]
+        return jnp.zeros(self.N+1).at[self.gid].add(jnp.einsum('lfq,lq->lf', self.Psi, g*self.W))[:self.N]
 
     def fields(self, c):
         cl = jnp.concatenate([c, jnp.zeros(1)])[self.gid]
         return jnp.einsum('lf,lfq->lq', cl, self.Psi), jnp.einsum('lf,lfq->lq', cl, self.Pxy)
 
     def jacobian(self, u, s):
-        return self.scatter(self.PsiW@(s[:, None, :]*self.Psi+u[:, None, :]*self.Pxy).transpose(0, 2, 1))
+        return self.scatter(self.Psi@((s*self.W)[:, None, :]*self.Psi+(u*self.W)[:, None, :]*self.Pxy).transpose(0, 2, 1))
 
     def project(self, values):
         """L2 projection of leaf-grid values (L, Q) onto the space."""
@@ -205,11 +208,13 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900):
     if removed: cells = [x for x in cells if x in s]
     n_before = len(cells); cells = balance(cells)
     if not (added or removed) and len(cells) == len(st.cells): return st, c, False
-    new = State(cells, st.V)
+    old_cells, V, r, n_old = list(st.cells), st.V, st.r, st.n; c_np = np.asarray(c)[:n_old*r].copy()
+    st.release(); del c                                                # free the old tables before building the new ones
+    new = State(cells, V)
     if removed:
-        c2 = new.project(evaluate(st.cells, st.V, c, (new.leaves,)))
+        c2 = new.project(evaluate(old_cells, V, c_np, (new.leaves,)))
     else:                                                              # pure refinement: exact carry-over
-        index = {x: k for k, x in enumerate(st.cells)}; r = st.r; c_old = np.asarray(c)[:st.n*r].reshape(st.n, r); cn = np.zeros((new.npad, r))
+        index = {x: k for k, x in enumerate(old_cells)}; c_old = c_np.reshape(n_old, r); cn = np.zeros((new.npad, r))
         for k, x in enumerate(new.cells):
             if x in index: cn[k] = c_old[index[x]]
         c2 = jnp.asarray(cn.ravel())

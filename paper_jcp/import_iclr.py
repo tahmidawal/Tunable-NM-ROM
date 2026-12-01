@@ -83,13 +83,37 @@ SUBS = [  # (old, new, expected count)
     ("gives the submission's rows with the fast setting", "gives the original rows with the fast setting", 1),
     ("submission's named iterative solver", "originally named iterative solver", 1),
     (" (the submission labelled it ``EQ'')", "", 1),
-    ("\\section{Baselines added in the revision}", "\\section{Neural-field ROMs, neural operators and ablations}", 1),
     ("the submission's FNO architecture", "the original FNO architecture", 1),
     ("grey solid: the submission's named solver;", "grey solid: the originally named solver;", 1),
     ("the submission's frozen bank", "the original frozen bank", 1),
     ("For the 30 cells of the submission's Table~1:", "For the 30 cells of the original benchmark table:", 1),
     ("speedup of the fast setting over the submission's named solver", "speedup of the fast setting over the originally named solver", 1),
     ("grey solid: the submission's solver;", "grey solid: the originally named solver;", 1),
+]
+
+
+WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency with the new sections)
+    ("The nonlinear head is what makes this work: the linear span of the same bank is unstable, more so as the bank widens, and slower than the solver.",
+     "Under these separately selected benchmark settings the head has a far lower trajectory error than\nthe span of the same bank, whose error grows as the bank widens, and the span is slower than its\nmatched solver. These runs do not isolate the effect of the trial set from that of the numerical\nsettings; \\S\\ref{sec:ns} does so on the original family."),
+    ("In every new experiment (\\S\\ref{sec:results:ns}--\\ref{sec:results:baselines}) the settings were frozen on development cases before the held-out cases were evaluated; tables on six development cases are labelled as such.",
+     "In the experiments of \\S\\ref{sec:results:ns}, \\S\\ref{sec:results:cyl} and\n\\S\\ref{sec:results:baselines} the settings of the reduced models were fixed on development or\nvalidation data before the test cases were evaluated; exceptions are identified in the\ncaptions, and tables on six development cases are labelled as such."),
+    ("originally named solver (filled)", "originally named solver (open)"),
+    ("matched to its own error (open)", "matched to its own error (filled)"),
+    ("For Poisson and heat this is the whole residual, so their reduced solves make no approximation beyond the trial space.",
+     "For Poisson and heat this is the whole residual, so their reduced solves have no\nhyper-reduction error; the trial space, the finite set of tests and, for heat, the time\ndiscretisation remain approximations."),
+    ("This is least-squares Petrov--Galerkin projection \\citep{Carlberg2011LSPG,LeeCarlberg2020} with fixed rather than state-dependent tests;",
+     "This is a least-squares Petrov--Galerkin projection \\citep{Carlberg2011LSPG,LeeCarlberg2020} applied\nto $M$ fixed moments of the residual (the test vectors of the equivalent Petrov--Galerkin\ncondition still depend on the state, \\S\\ref{sec:method:conv});"),
+    ("We choose $M$ with the width: $M\\ge k$ for the head and $M\\ge R'$ for the span ($M=4R'$ for Burgers).",
+     "We choose $M$ with the width: $M\\ge k$ for the head and $M\\ge R'$ for the span (about $4R'$ in the\nBurgers benchmarks; the controlled studies of \\S\\ref{sec:burgers} vary this ratio)."),
+    ("training band no operator meets all six (Appendix~\\ref{app:operators}).", "training band no operator meets all six (Table~\\ref{tab:cyl-ops})."),
+    ("FNO, paper architecture (three seeds) & 4,608 & 0.43--0.49", "FNO, paper architecture (three seeds) & 4,608 & 0.44--0.49"),
+    ("(0.43--0.51\\,\\% against 0.875\\,\\%)", "(0.44--0.51\\,\\% against 0.875\\,\\%)"),
+    ("On these problems the transform and pseudo-spectral solvers are faster at equal error, which the figure shows.",
+     "Transform and pseudo-spectral solvers are shown for Poisson, heat and Burgers; the\nNavier--Stokes panel shows the named same-mesh solver only, and the comparison with a solver\non any mesh is in \\S\\ref{sec:results:fom}."),
+    ("which is why we moved to the harder family: the advantage appears where a coarse mesh no longer suffices.",
+     "The harder family tests a regime in which the matched solver needs a finer mesh."),
+    ("heat runs completed only 6--7 epochs", "the heat FNO runs completed only 6--7 epochs"),
+    ("The accurate NM-ROM setting is the span with $R'=384$;", "For Burgers, the accurate NM-ROM setting is the span with $R'=384$;"),
 ]
 
 
@@ -117,7 +141,7 @@ def main():
         j = app.index("\\label{" + label + "}")
         a = app.rindex("\\begin{figure}", 0, j)
         b = app.index("\\end{figure}", j) + len("\\end{figure}")
-        fig = app[a:b].replace("\\begin{figure}[htbp]", "\\begin{figure}[t]")
+        fig = app[a:b].replace("\\begin{figure}[htbp]", "\\begin{figure}[tbp]")
         app = app[:a] + app[b:]
         return fig + "\n\n"
 
@@ -126,9 +150,9 @@ def main():
         assert bench.count(anchor) == 1, anchor
         bench = bench.replace(anchor, "".join(take(l) for l in labels) + anchor)
 
-    before("\\subsection{Unsteady Flow past a Cylinder}", ["fig:fields-ns"])
-    before("\\subsection{Original Benchmarks against Matched Solvers}", ["fig:fields-cyl"])
-    before("\\subsection{Neural-Field ROMs and Neural Operators}", ["fig:matched", "fig:costmesh"])
+    # the original-family field plot goes with the original benchmarks; the cylinder plot shows an
+    # earlier bank than the one of the cylinder table and stays in the appendix
+    before("\\subsection{Neural-Field ROMs and Neural Operators}", ["fig:fields-ns", "fig:matched", "fig:costmesh"])
     before("\\paragraph{Limitations.}", ["fig:tunability", "fig:failure"])
     titles = [("\\section{Experimental Setup and Benchmark Problems}", "\\section{Benchmark problems and protocol}"),
               ("\\section{Numerical Experiments and Results}", "\\section{Benchmarks against matched solvers}"),
@@ -148,11 +172,69 @@ def main():
     method = method.replace("\\subsection{Model Architecture}", "\\subsection{Model architecture}")
     method = method.replace("\\subsection{Implementation and Training}", "\\subsection{Implementation and training}")
 
-    parts = {"imp-method": method, "imp-benchmarks": bench, "imp-appendix": app}
+    # ---- split the conference appendix: what defines the models and experiments stays in the paper's
+    # appendices; supporting tables (timing spread, per-setting ladders, earlier comparisons) go to the
+    # supplementary material
+    def take_env(text, label, env="table"):
+        j = text.index("\\label{" + label + "}")
+        a = text.rindex("\\begin{" + env + "}", 0, j)
+        b = text.index("\\end{" + env + "}", j) + len("\\end{" + env + "}")
+        return text[:a] + text[b:], text[a:b] + "\n\n"
+
+    app, tab_problems = take_env(app, "tab:problems")
+    app, tab_spec = take_env(app, "tab:spec")
+    app, tab_config3d = take_env(app, "tab:config3d")
+    anchor = "\\paragraph{Accuracy.}"
+    assert bench.count(anchor) == 1
+    bench = bench.replace(anchor, (tab_problems + tab_spec).replace("[htbp]", "[tbp]") + anchor)
+
+    heads = [m_.start() for m_ in re.finditer(r"^\\(sub)?section\{", app, flags=re.M)] + [len(app)]
+    blocks = {}
+    for a, b in zip(heads, heads[1:]):
+        title = re.match(r"\\(?:sub)?section\{(.*?)\}\s*$", app[a:app.index("\n", a)]).group(1)
+        blocks[title] = app[a:b]
+
+    def sec(title, new_title=None, level="section"):
+        text = blocks.pop(title)
+        first, rest = text.split("\n", 1)
+        return "\\" + level + "{" + (new_title or title) + "}\n" + rest
+
+    main_app = (
+        sec("Method details", "Details of the reduced models")
+        + sec("Ordering the bank", level="subsection") + sec("Poisson", level="subsection")
+        + sec("Heat", level="subsection") + sec("Burgers", level="subsection")
+        + sec("Navier--Stokes", level="subsection") + sec("Empirical quadrature", level="subsection")
+        + sec("Solver constants", level="subsection")
+        + sec("Experimental configuration and reproducibility", "Training and configurations")
+        + tab_config3d
+        + sec("Bank and head training losses", level="subsection")
+        + sec("Harder Navier--Stokes family and cylinder flow")
+        + sec("Harder Navier--Stokes family", level="subsection")
+        + sec("Unsteady flow past a cylinder", level="subsection")
+        + sec("Baselines added in the revision", "Baselines and controls")
+        + sec("Neural-field ROMs", level="subsection")
+        + sec("Neural operators with matched data", level="subsection")
+        + sec("Ablations and POD controls", level="subsection"))
+    supp = (
+        sec("Headline settings, times and timing protocol", "Settings, times and timing protocol of the original benchmarks")
+        + sec("Timing spread")
+        + sec("Total cost and break-even")
+        + sec("Box problems as correctness checks")
+        + sec("Tunability ladders")
+        + sec("Neural operators", "Earlier comparison with neural operators and reduced-order baselines")
+        + sec("Further figures"))
+    assert not blocks, list(blocks)
+
+    parts = {"imp-method": method, "imp-benchmarks": bench, "imp-appendix": main_app, "imp-supplement": supp}
     joined = clean("\n\x00\n".join(parts.values()))
     for old, new, n in SUBS:
         assert joined.count(old) == n, (old, joined.count(old))
         joined = joined.replace(old, new)
+    for old_w, new_w in WSUBS:
+        pat = r"\s+".join(re.escape(w) for w in old_w.split())
+        hits = re.findall(pat, joined)
+        assert len(hits) == 1, (old_w[:60], len(hits))
+        joined = re.sub(pat, lambda m_: new_w, joined)
     for word in ("submission", "revision", "rebuttal", "reviewer", "Anonymous"):
         i = joined.find(word)
         assert i < 0, (word, joined[max(0, i - 120):i + 80])

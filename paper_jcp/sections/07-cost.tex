@@ -1,9 +1,12 @@
 \section{Cost of a complete query}\label{sec:cost}
 
-The speedups of \S\ref{sec:results} count the online solve and compare with a ladder of
-solvers. On the original Navier--Stokes family, the speedup of the head over a solver free to coarsen
+The benchmark timings of \S\ref{sec:results} have different boundaries. The harder
+Navier--Stokes table reports the online solve only, the cylinder table reports the rollout with
+and without field output, and the original benchmarks include the initial fit and the
+requested fields but not the transfers to and from the host. On the original Navier--Stokes family, the speedup of the head over a solver free to coarsen
 its mesh was only \numBenchNsCoarsen{} at $32^3$/$64^3$/$96^3$ (\S\ref{sec:results:fom}).
-Here we examine that case more strictly and measure the time of a complete query for the Navier--Stokes models of \S\ref{sec:ns}, for POD models, and for classical
+Here we examine that case more strictly and measure the time of a complete query, from host
+memory to host memory, for the coordinate-network models of \S\ref{sec:ns}, for POD models, and for classical
 solvers whose resolution is chosen to meet the same accuracy.
 All timings in this section were made on development cases with the original initial fit, before
 the change described in \S\ref{sec:method:init}. The timed reduced steps use
@@ -31,8 +34,8 @@ restricts it spectrally, and pads its output back to $64^3$; both transforms are
 candidates use a basis of 64 modes computed from centred snapshots of 128 trajectories of the
 training distribution, with the same tests and solver as the learned bank. The basis is used
 either as a linear span of its first $r$ modes or with a separately trained head of the same
-size ($k=8$), which gives \numCandPodAll{} configurations. The POD model with a head thus has the same nonlinear coefficient map as the learned-bank
-model.
+size ($k=8$), which gives \numCandPodAll{} configurations. The POD model with a head thus has the same head architecture and latent dimension as the
+learned-bank model, with weights trained separately on POD coefficients.
 \numCandFomDone{} classical and \numCandPodDone{} POD configurations completed all cases.
 
 \paragraph{Matching}
@@ -113,5 +116,6 @@ models.
 On these development cases the head model is faster than the selected classical solver on the
 output mesh and slower than the selected coarse-mesh solver. Its cost is close to that of the
 POD model with a head. The coordinate network is one way of obtaining a basis that can be
-evaluated off the mesh. We have not compared its accuracy, storage or evaluation cost with a
-POD basis interpolated spectrally, which offers the same possibility on a periodic domain.
+evaluated off the mesh. A POD basis interpolated spectrally offers the same possibility on a periodic domain and
+transfers across meshes with comparable accuracy in the benchmarks (\ref{app:podcontrols});
+we have not compared the storage or evaluation cost of the two.

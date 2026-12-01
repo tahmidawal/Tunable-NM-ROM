@@ -33,30 +33,28 @@ computational cost}
 \address[1]{Affiliation to be confirmed}
 
 \begin{abstract}
-We present and analyse a nonlinear-manifold reduced-order model whose accuracy and cost are
-chosen when it is used. A learned bank of continuous spatial functions is combined either by a
-small nonlinear head or linearly on a prefix of the ordered bank, and the reduced equations
-minimise fixed moments of the residual. Each setting is compared with the fastest tested
-solver of at least the same accuracy. On a three-dimensional Navier--Stokes family with sharp
-interacting vortices the head is \numBenchHardAll{} times faster than that solver, and on
-unsteady flow past a cylinder a rollout is \numBenchCylFast{} times faster than the cheapest
-finite-element run that meets the same targets. On smoother problems, where a coarse mesh or a
-fast transform suffices, the classical solver is as fast or faster. Controlled experiments then
-examine why and when the model works. With the bank, tests, time step, initial field and
-solver tolerance held equal, an eight-coordinate head is more accurate than the 64-function
-span that contains it: the median ratio of span error to head error is
-\numDevSpanHeadRatio{} on \numDevCases{} development cases and \numFreshSpanHeadRatio{} on
-\numFreshCases{} cases generated after all choices were fixed. Single span steps taken from
-head states lower the tested residual and raise the field error, and a linearised analysis with
-the singular values of the tested Jacobian suggests that weakly observed directions of the span
-contribute. For a two-dimensional Burgers family, raising the width of the span together with
-the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
+We study reduced-order models built from a bank of spatial functions whose coefficients are
+either restricted by a small nonlinear head or left free in a linear span, with reduced
+equations that minimise fixed moments of the residual. The bank is a coordinate network or,
+in some benchmarks, a per-mesh POD basis. On a three-dimensional Navier--Stokes family with
+sharp interacting vortices, a head on POD banks is \numBenchHardAll{} times faster in the
+online solve than spectral solvers of at least the same accuracy. On unsteady flow past a
+cylinder, a Galerkin rollout is \numBenchCylFast{} times faster than the cheapest tested
+finite-element run that meets the same targets. On smoother problems, transform and
+coarse-mesh solvers remove most of this advantage. Controlled experiments then examine why and
+when the model works. With the bank, tests, time step, initial field and solver tolerance held
+equal, an eight-coordinate head is more accurate than the 64-function span that contains it:
+the median ratio of span error to head error is \numDevSpanHeadRatio{} on \numDevCases{}
+development cases and \numFreshSpanHeadRatio{} on \numFreshCases{} cases generated after all
+choices were fixed. Single span steps taken from head states lower the tested residual and
+raise the field error, and a linearised analysis suggests that weakly observed directions of
+the span contribute. For a two-dimensional Burgers family, raising the width of the span
+together with the number of tests lowers the largest error from \numWidthNarrowWorstPct\,\% to
 \numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\%
-on new cases), while widening at fixed tests can raise the error at intermediate times.
-Off-mesh quadrature stores less advection data than a tensor for a wide model. When every stage
-of a query is timed on the smoother Navier--Stokes family, the head takes
-\numCostHeadMs\,ms and a coarse-mesh spectral solver of matching accuracy
-\numCostCoarseMs\,ms.
+on new cases). Off-mesh quadrature stores less advection data than a tensor for a wide model.
+In a complete-query timing on development cases of the smoother Navier--Stokes family, made
+before a correction to the initial fit, the head takes \numCostHeadMs\,ms and a coarse-mesh
+spectral solver of matching accuracy \numCostCoarseMs\,ms.
 \end{abstract}
 
 \begin{keyword}
@@ -93,5 +91,22 @@ results and text and take full responsibility for the content.
 \appendix
 \input{sections/appendices}
 \input{sections/imp-appendix}
+
+%% ---------------------------------------------------------------- Supplementary material
+%% Kept in the same file so that cross-references resolve; split it off as a separate PDF at submission.
+\clearpage
+\setcounter{section}{0}\setcounter{table}{0}\setcounter{figure}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\makeatletter\@removefromreset{table}{section}\@removefromreset{figure}{section}\makeatother
+\begin{center}
+{\Large\bfseries Supplementary material}\\[4pt]
+{\large Tunable nonlinear-manifold reduced-order models: approximation, weak-residual dynamics and
+computational cost}
+\end{center}
+\noindent Sections, tables and figures of this supplement are numbered S1, S2, \dots{} Other
+references point to the article.
+\input{sections/imp-supplement}
 
 \end{document}

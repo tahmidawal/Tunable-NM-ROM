@@ -4,8 +4,9 @@ The experiments of \S\ref{sec:ns} and \S\ref{sec:burgers} evaluate the discrete 
 exactly. Evaluation at all nodes has a cost that grows with the mesh, and a stored tensor needs
 $MR'^2$ entries, which is large at large width. Rule (Q) of \S\ref{sec:method:hyper} approximates the tested advection term with $m$ points
 and fixed weights. The studies of \S\S\ref{sec:quad:mechanism}--\ref{sec:quad:cost} were run before
-those of \S\S\ref{sec:ns}--\ref{sec:burgers}. They use the off-mesh Burgers span models of the benchmarks (\S\ref{sec:method:variants}) and, for one timing, an earlier Navier--Stokes
-implementation. Their models, solver settings and references differ from those of
+those of \S\S\ref{sec:ns}--\ref{sec:burgers}. They reuse the trained Burgers banks of the benchmarks (\S\ref{sec:method:variants}) with
+off-mesh solver variants and their own integrators and references and, for one timing, an
+earlier Navier--Stokes implementation. Their models, solver settings and references differ from those of
 \S\ref{sec:burgers}, and the numbers should not be compared across sections.
 
 \subsection{Point placement and derivative evaluation}\label{sec:quad:mechanism}
@@ -55,8 +56,8 @@ We then fixed these four rules and evaluated them once on cases reserved for the
 refined in space only at the time step of the reduced model. In two dimensions
 \numQuadEligSTTwo{} cases had an admissible reference of the first kind and \numQuadEligSTwo{}
 of the second, so the two comparisons use different sets of cases. All four rules are
-sufficient on every mesh against the first reference. Against the second, the two
-three-dimensional rules remain sufficient and the two two-dimensional rules do not. The decisions change with the reference and its set of admissible cases, under the stated
+sufficient on every mesh against the first reference. Against the second, the two three-dimensional rules remain sufficient, and neither two-dimensional rule is
+sufficient on every mesh (Table~\ref{tab:quad-rules}). The decisions change with the reference and its set of admissible cases, under the stated
 5\,\% criterion. This is not a convergence result,
 and we have no a priori estimate of the number of points.
 
@@ -91,7 +92,8 @@ The stored tensor has $MR'^2$ entries. A rule with $m$ points stores $m(2R'+M)$ 
 values of the bank, the sum of its directional derivatives, which is what scalar Burgers
 advection needs, and the values of the tests at the points. For the three-dimensional Burgers model at
 $R'=512$ and $M=2052$ this is \numStoreTensorGB\,GB for the tensor, \numStoreGaussGB\,GB for a
-Gauss rule with $24^3$ points and \numStoreLatGB\,GB for the lattice with \numQuadLatM{}
+Gauss rule with $24^3$ points (the rule of the storage study, larger than the $20^3$ rule
+found sufficient above) and \numStoreLatGB\,GB for the lattice with \numQuadLatM{}
 points, in double precision. These figures follow from the counts and cover the advection data
 only. At fixed $M$ and $m$ the tensor grows quadratically with the width and the rule linearly.
 
@@ -127,7 +129,9 @@ target operator is unchanged. These were tests of two fixed supports and not of 
 method that optimises its support. With interior nodes indexed by $(i,j)$ from one, the supports were the nodes with $i+j$ even,
 and all nodes except those with $i$ and $j$ both even. Non-negative weights were fitted by bounded least squares
 so that the rule integrates the tests against snapshots of the reduced solution from the first
-three development cases. Both sets of weights are finite and non-negative and pass a projected-gradient check at
+three development cases. This differs from the fit of \ref{app:method:eq}, which matches the
+tested advection term; here the accuracy of the residual and of the Jacobian action is checked
+after the fit and is not part of its objective. Both sets of weights are finite and non-negative and pass a projected-gradient check at
 $10^{-8}$. The fit on the first support terminated normally; the fit on the second reached its
 limit of 500 iterations.
 

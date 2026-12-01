@@ -19,9 +19,11 @@ $\delta$ of the frame shift, with the residual given in \ref{app:setup:ns}, and 
 three further columns for $\delta$.
 
 \paragraph{Stationarity}
-The benchmark runs of \S\ref{sec:results} use a fixed, small number of Levenberg--Marquardt
-iterations per step. In the controlled studies of \S\ref{sec:ns} and \S\ref{sec:burgers}, every
-reduced step is instead iterated to a stationary point. For Navier--Stokes the criterion is
+The benchmarks of \S\ref{sec:results} use several solver policies: direct linear solves for the
+Poisson and heat spans, solves to a tolerance for Burgers in two dimensions, a mixed policy
+for Burgers in three dimensions, and three Gauss--Newton sweeps per step for Navier--Stokes
+(\ref{app:method}). In the controlled studies of \S\ref{sec:ns} and \S\ref{sec:burgers},
+every reduced step is iterated to a stationary point. For Navier--Stokes the criterion is
 \begin{equation}
   \max_j \frac{|J_j\T r|}{\norm{J_j}_2\,\norm{r}_2}\le \varepsilon_{\mathrm g},
   \qquad r=SP\,R(\tilde u),
@@ -48,9 +50,8 @@ stencil of \S\ref{sec:burgers}, which is only piecewise quadratic. It costs $O(N
 field plus the cost of applying the tests, $O(N\log N)$ with the sine transform used here, so
 it serves as a control and not as a fast method.
 \item[(Q)] \emph{Quadrature.} $P A(\tilde u)\approx\sum_{i=1}^{m} w_i\,\psi(x_i)\,A(\tilde u)(x_i)$
-with $m\ll N$ points, where $\psi(x)\in\Real^M$ collects the test functions at $x$. On a subset
-of grid nodes with fitted non-negative weights this is the empirical quadrature of
-\eqref{eq:eq-rule}. Because the bank is continuous, the points $x_i$ may also be the nodes of a
+with $m\ll N$ points, where $\psi(x)\in\Real^M$ collects the test functions at $x$. On a subset of grid nodes with fitted non-negative weights this is an empirical quadrature
+as in \eqref{eq:eq-rule}; the fitting objective is stated with each study. Because the bank is continuous, the points $x_i$ may also be the nodes of a
 classical rule, such as a Gauss--Legendre rule or a rank-1 lattice, that are not grid nodes,
 with derivatives of the bank taken analytically. We call this \emph{off-mesh} evaluation.
 \end{enumerate}
@@ -60,6 +61,14 @@ also replaces the discrete stencil by a different operator. Section~\ref{sec:qua
 those two effects.
 
 \subsection{Variants used in the controlled studies}\label{sec:method:variants}
+
+Some conventions hold from here on. $R$ is the full width of a bank, $R'$ the width of a span
+prefix, $k$ the dimension of a head, $M$ the number of scalar rows of $P$, which we call tests,
+and $m$ the number of quadrature points. A \emph{case} is one sampled problem of a family. The
+`largest' or `worst' error of a set of cases is the maximum over that finite set and not a
+bound over the family. \emph{Held-out} cases were evaluated after the reported choices were
+fixed.
+
 
 Table~\ref{tab:setup} lists the controlled studies of \S\S\ref{sec:ns}--\ref{sec:cost}.
 \ref{app:setup} defines the solution families, networks and training for the first two

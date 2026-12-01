@@ -6,18 +6,20 @@ together, and the cost comparison allows each solver its selected mesh, integrat
 count.
 
 \paragraph{Findings}
-Against the fastest tested solver of at least the same accuracy, the model is faster where
-that solver needs a fine mesh and the solution family is low-dimensional: by a factor of
-\numBenchHardAll{} on the harder Navier--Stokes family and of \numBenchCylFast{} for a rollout
-on the cylinder. It is not faster where a coarse mesh or a fast transform suffices.
+Against a solver of at least the same accuracy, the model is faster where that solver needs a
+fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
+online solve on the harder Navier--Stokes family and of \numBenchCylFast{} for a rollout on
+the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
+problems, and the complete-query comparison on the original Navier--Stokes family favours the
+coarse-mesh solver.
 
 For the Navier--Stokes family, restricting the 64-function span of the bank to an
 eight-coordinate head reduced the trajectory error. The median ratio of span error to head
 error is \numDevSpanHeadRatio{} on development cases and \numFreshSpanHeadRatio{} on held-out
 cases, although the trial set of the head is contained in the span. The measurements are
-consistent with the amplification described by Proposition~\ref{prop:onestep}. Under the same tests, the least visible direction of
-the span is about seventy times less visible than that of the head, and a span step from a
-head state lowers the residual and raises the error.
+consistent with the amplification described by Proposition~\ref{prop:onestep}. At the sampled states, the smallest singular value of the tested Jacobian is larger for the
+head than for the span by a median factor of \numProbeSigmaRatio, and in every sampled
+single-step comparison the span lowers the tested residual and raises the field error.
 
 For the Burgers family, widening the span lowered the largest error even at fixed tests. Raising the number of tests
 as well brought the widest model on development cases to the projection error of its initial
@@ -38,8 +40,10 @@ not save time at small width, and the two sparse rules tried for the wide Burger
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times.
 
-All accuracy results are conditional on the fixed trained models and on cases drawn from the
-training distribution; we did not measure the variability across training runs. The Navier--Stokes and Burgers studies measure error against
+The controlled accuracy results are conditional on fixed trained models and on cases drawn from
+the training distribution, and they do not measure the variability across training runs; the
+benchmarks separately include three independently trained models and tests outside the training
+range. The Navier--Stokes and Burgers studies measure error against
 discrete solutions on the same grid. The quadrature studies use references refined in space and
 time, within stated rules of admissibility. None of them provides a bound with respect to the
 continuous equations. The analysis of \S\ref{sec:analysis:visibility} is local. The
@@ -59,8 +63,9 @@ compared with a classical solver that is allowed a coarser mesh.
 A quadrature rule for the wide Burgers model that meets the conditions of
 \S\ref{sec:quad:sparse} would show whether the accuracy of \S\ref{sec:burgers} can be obtained
 at reduced cost. Complete-query timings with the modified initial fit are needed on held-out
-cases. Problems with thin layers or complex boundaries, where a classical solver has less
-freedom to coarsen, would test whether the model has a speed advantage in some regime. A span
+cases. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
+problems with thin layers or complex boundaries, would show how far the benchmark speedups
+persist under the accounting of \S\ref{sec:cost}. A span
 solve that suppresses its weakly observed directions would test the proposed explanation of
 the head's advantage. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

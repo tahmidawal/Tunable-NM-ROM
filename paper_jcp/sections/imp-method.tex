@@ -193,9 +193,12 @@ A head query solves
   \label{eq:objective}
 \end{equation}
 a span query solves the same problem in $c$.
-We choose $M$ with the width: $M\ge k$ for the head and $M\ge R'$ for the span ($M=4R'$ for Burgers). 
+We choose $M$ with the width: $M\ge k$ for the head and $M\ge R'$ for the span (about $4R'$ in the
+Burgers benchmarks; the controlled studies of \S\ref{sec:burgers} vary this ratio). 
 %
-This is least-squares Petrov--Galerkin projection \citep{Carlberg2011LSPG,LeeCarlberg2020} with fixed rather than state-dependent tests; each
+This is a least-squares Petrov--Galerkin projection \citep{Carlberg2011LSPG,LeeCarlberg2020} applied
+to $M$ fixed moments of the residual (the test vectors of the equivalent Petrov--Galerkin
+condition still depend on the state, \S\ref{sec:method:conv}); each
 row of $PR$ is also scaled by a fixed factor that puts the tests on a
 common scale (\ref{app:method}); we leave this scaling out of the
 notation. We solve \eqref{eq:objective} by
@@ -255,9 +258,9 @@ A linear term is tested once, offline. For the Laplacian,
   \label{eq:preassembled}
 \end{equation}
 and the span uses $PK\widehat G_{R'}$, the first $R'$ columns of
-$PKG\,T$. Online a linear term costs $O(MR)$ and is exact. For Poisson and
-heat this is the whole residual, so their reduced solves make no
-approximation beyond the trial space.
+$PKG\,T$. Online a linear term costs $O(MR)$ and is exact. For Poisson and heat this is the whole residual, so their reduced solves have no
+hyper-reduction error; the trial space, the finite set of tests and, for heat, the time
+discretisation remain approximations.
 
 \paragraph{The nonlinear term: Empirical Quadrature.}
 The advection terms of Burgers and Navier--Stokes cannot be computed once. We use Empirical Quadrature

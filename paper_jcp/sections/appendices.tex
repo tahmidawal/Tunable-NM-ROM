@@ -1,4 +1,8 @@
-\section{Problems, models and training}\label{app:setup}
+\section{Problems and models of the controlled studies}\label{app:setup}
+
+This appendix defines the two models used in \S\ref{sec:ns}, \S\ref{sec:burgers} and
+\S\ref{sec:cost}. The models of the benchmarks are described in
+\ref{app:method}--\ref{app:method:nshard}.
 
 \subsection{Navier--Stokes}\label{app:setup:ns}
 
@@ -111,7 +115,8 @@ $10^{-12}$ and $10^{-10}$. Reduced steps start from the previous coefficients, u
 Levenberg--Marquardt iterations, and are reported at $\varepsilon_{\mathrm g}=10^{-8}$.
 
 \paragraph{Bank and tests}
-The coordinate network has 256 random Fourier features, two hidden layers of width 1024 with
+The coordinate network has 128 random Fourier frequencies, giving 256 sine and cosine
+features, two hidden layers of width 1024 with
 SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as an auto-decoder on the 576 training trajectories for 300\,000 steps with
 learning rate $10^{-3}$, weight decay $10^{-5}$, an exponential moving average of the weights
 with factor 0.999, a penalty of weight $10^{-4}$ on the departure of the bank from

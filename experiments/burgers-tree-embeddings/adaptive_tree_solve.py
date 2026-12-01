@@ -46,7 +46,7 @@ def main():
             for d, _, _ in cells: lv[d] = lv.get(d, 0)+1
             trees[f'{t:g}'] = dict(cells=len(cells), unknowns=len(cells)*V.shape[-1], levels={str(q): v for q, v in sorted(lv.items())})
         rec = dict(key=key, status='ok', case=row['case'], shapes=shapes, tol=tol, lmax=lmax, dt=dt, adapt=adapt, trees=trees,
-                   final_cells=[list(map(int, q)) for q in saved[outputs[-1]][0]], **info)
+                   final_tree=[list(map(int, q)) for q in saved[outputs[-1]][0]], **info)
         rec.update(SC.summarize(errs, row['allowance'])); result['rows'].append(rec); save(out/'result.json', result)
         print(key, 'worst', rec['worst_evolved'], 'mean_unknowns', rec['mean_unknowns'], 'wall', round(rec['wall_seconds'], 1), flush=True)
     result.update(status='complete', elapsed_seconds=time.perf_counter()-start); save(out/'result.json', result)

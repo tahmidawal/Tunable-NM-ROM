@@ -15,7 +15,7 @@ Legendre modes of u is a smoothness sensor. Leaves above `tol` are split (plus a
 and 2:1 balance); sibling groups far below it are removed and the field is re-projected.
 No reference solution enters the solve.
 """
-import time
+import functools, time
 from common import *
 import patch_tree as PT
 
@@ -119,7 +119,8 @@ class State:
         self.Py = jnp.einsum('lsxk,lsyq,kqm->lsmxy', ax, dy, V3, optimize=True).reshape(L, F, Q)
         W = np.zeros((L, Q)); W[:Lr] = (hl**2)[:, None]*np.outer(REF_W, REF_W).ravel()[None]; self.W = jnp.asarray(W)
         gid = (slot[:, :, None]*r+np.arange(r)[None, None]).reshape(L, F); gid[np.repeat(slot < 0, r, axis=1).reshape(L, F)] = N
-        self.gid = jnp.asarray(gid); self.rc = jnp.asarray((gid[:, :, None].astype(np.int64)*(N+1)+gid[:, None, :]).reshape(-1).astype(np.int32))
+        sp = slot.copy(); sp[sp < 0] = self.npad; self.slotp = jnp.asarray(sp.astype(np.int32))
+        self.gid = jnp.asarray(gid); self._gid_np = gid; self.rc = None
         self.eps = 1e-9*float(jnp.sum(self.Psi**2*self.W[:, None, :]))/(n*r)
         self.hl = hl; self.F = F; self.Lp = L
         xy = np.stack(np.broadcast_arrays(((lc[:, 1, None]+REF_X[None])*hl[:, None])[:, :, None], ((lc[:, 2, None]+REF_X[None])*hl[:, None])[:, None, :]), -1)
@@ -127,10 +128,12 @@ class State:
 
     def release(self):
         """Drop the large device arrays so a replacement state can be built without holding both."""
-        for k in ('Psi', 'Px', 'Py', 'rc', 'gid', 'W'): setattr(self, k, None)
+        for k in ('Psi', 'Px', 'Py', 'rc', 'gid', 'W', 'slotp'): setattr(self, k, None)
 
     def scatter(self, local):
         N = self.N
+        if self.rc is None:
+            g = self._gid_np; self.rc = jnp.asarray((g[:, :, None].astype(np.int64)*(N+1)+g[:, None, :]).reshape(-1).astype(np.int32))
         return jnp.zeros((N+1)*(N+1)).at[self.rc].add(local.reshape(-1)).reshape(N+1, N+1)[:N, :N]
 
     def local(self, c):
@@ -197,17 +200,20 @@ def uniform_grid(cells, V, c, U=1024):
     return out
 
 
-def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900, reproject=False):
+def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900, reproject=False, sensor='amplitude', buffer=1):
     """One adaptation pass from the current solution only. Returns (new state, coefficients, changed).
 
     Split: leaves whose high-mode amplitude exceeds tol (plus a one-leaf buffer and 2:1 balance); new cells
     enter with zero coefficients, so the field is unchanged. Remove: sibling groups that are smooth and
     whose own corrections are below coarsen*tol; their coefficients are dropped (no re-projection)."""
-    amp, umax, own = st.sensor(c); cells = list(st.cells); s = set(cells); leaf_amp = dict(zip(st.leaves, amp)); leaf_own = dict(zip(st.leaves, own))
+    amp, umax, own = st.sensor(c); cells = list(st.cells); s = set(cells)
+    if sensor == 'l2':                     # weight by leaf width: an estimate of each leaf's share of the L2 error (level 3 is the pivot)
+        w = np.asarray([8.*2.**-l[0] for l in st.leaves]); amp = amp*w; own = own*w
+    leaf_amp = dict(zip(st.leaves, amp)); leaf_own = dict(zip(st.leaves, own))
     mark = {l for l, a in leaf_amp.items() if a > tol*umax and l[0] < lmax}
-    for (e, a, b) in list(mark):                                      # one-leaf buffer for motion between regrids
-        for da in (-1, 0, 1):
-            for db in (-1, 0, 1):
+    for (e, a, b) in list(mark):                                      # buffer of leaves for motion between regrids
+        for da in range(-buffer, buffer+1):
+            for db in range(-buffer, buffer+1):
                 n = (e, a+da, b+db)
                 if 0 <= n[1] < 2**e and 0 <= n[2] < 2**e and n in leaf_amp and n[0] < lmax: mark.add(n)
     added = False
@@ -237,12 +243,12 @@ def regrid(st, c, tol, lmax, coarsen=.1, max_cells=900, reproject=False):
     return new, jnp.asarray(cn.ravel()), True
 
 
-def initialize(u0, V, tol, lmax, max_cells=900, passes=12):
+def initialize(u0, V, tol, lmax, max_cells=900, passes=12, sensor='amplitude', buffer=1):
     """Tree and coefficients for an initial field given as a callable on (.., 2) points."""
     st = State([(0, 0, 0)], V)
     for _ in range(passes):
         c = st.project(np.asarray(u0(jnp.asarray(st.xy))))
-        st2, _, changed = regrid(st, c, tol, lmax, max_cells=max_cells)
+        st2, _, changed = regrid(st, c, tol, lmax, max_cells=max_cells, sensor=sensor, buffer=buffer)
         if not changed: break
         st = st2
     return st, st.project(np.asarray(u0(jnp.asarray(st.xy))))
@@ -270,13 +276,69 @@ def step_chord(st, c, dt, nu, lu, theta=.5, maxit=8, rtol=1e-7):
     return cn, gn, maxit, bool(np.isfinite(gn) and gn <= 1e-4*first)
 
 
-def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True, reproject=False):
+# ---------------------------------------------------------------------------------------------- Krylov path --
+# EXPERIMENTAL, NOT USED FOR RESULTS: with this preconditioner GMRES stalls near 1e-4 relative residual (B12 lab log).
+# No global matrix. The Jacobian acts through the leaf tables; the preconditioner is the exact inverse of every
+# patch's own r x r block, over all levels at once (an additive multilevel Schwarz preconditioner).
+
+@functools.partial(jax.jit, static_argnames=('npad',))
+def _blocks(Psi, Px, Py, W, slotp, u, s, k, nu, eps, npad):
+    L, F, Q = Psi.shape; S = slotp.shape[1]; r = F//S
+    P = Psi.reshape(L, S, r, Q); X = Px.reshape(L, S, r, Q); Y = Py.reshape(L, S, r, Q)
+    D = jnp.einsum('lsmq,lq,lsnq->lsmn', P, W*(1+k*s), P)+k*jnp.einsum('lsmq,lq,lsnq->lsmn', P, W*u, X+Y)
+    D = D+(k*nu)*(jnp.einsum('lsmq,lq,lsnq->lsmn', X, W, X)+jnp.einsum('lsmq,lq,lsnq->lsmn', Y, W, Y))
+    B = jnp.zeros((npad+1, r, r)).at[slotp.reshape(-1)].add(D.reshape(L*S, r, r))[:npad]
+    empty = (jnp.abs(jnp.trace(B, axis1=1, axis2=2)) < 1e-300)[:, None, None]
+    return jnp.linalg.inv(jnp.where(empty, jnp.eye(r)[None], B+eps*jnp.eye(r)[None]))
+
+
+@functools.partial(jax.jit, static_argnames=('maxiter',))
+def _linsolve(Psi, Px, Py, W, gid, Dinv, u, s, g, k, nu, eps, tol, maxiter):
+    N = g.shape[0]; n, r, _ = Dinv.shape
+    def mv(v):
+        vl = jnp.concatenate([v, jnp.zeros(1)])[gid]
+        a = jnp.einsum('lf,lfq->lq', vl, Psi); ax = jnp.einsum('lf,lfq->lq', vl, Px); ay = jnp.einsum('lf,lfq->lq', vl, Py)
+        w = jnp.einsum('lfq,lq->lf', Psi, ((1+k*s)*a+k*u*(ax+ay))*W)+(k*nu)*(jnp.einsum('lfq,lq->lf', Px, ax*W)+jnp.einsum('lfq,lq->lf', Py, ay*W))
+        return jnp.zeros(N+1).at[gid].add(w)[:N]+eps*v
+    pre = lambda v: jnp.einsum('pmn,pn->pm', Dinv, v.reshape(n, r)).reshape(-1)
+    x, _ = jax.scipy.sparse.linalg.gmres(mv, g, tol=tol, atol=0., restart=40, maxiter=maxiter, M=pre, solve_method='incremental')
+    return x, jnp.linalg.norm(mv(x)-g)/jnp.linalg.norm(g)
+
+
+def step_krylov(st, c, dt, nu, theta=.5, maxit=6, rtol=1e-7, lin_tol=1e-3, lin_maxiter=6, stats=None):
+    """One theta-method step by inexact Newton with preconditioned GMRES. No assembled matrix."""
+    u0, ux0, uy0 = st.fields(c); a0 = u0*(ux0+uy0); k = dt*theta; k1 = dt*(1-theta); cn = c; first = None; gn = np.inf
+    Dinv = _blocks(st.Psi, st.Px, st.Py, st.W, st.slotp, u0, ux0+uy0, k, nu, st.eps, st.npad)
+    for it in range(maxit+1):
+        u, ux, uy = st.fields(cn)
+        g = st.weak((u-u0)+k*u*(ux+uy)+k1*a0, nu*(k*ux+k1*ux0), nu*(k*uy+k1*uy0)); gn = float(jnp.linalg.norm(g))
+        if first is None: first = gn
+        if not np.isfinite(gn): return cn, gn, it, False
+        if gn <= rtol*first or it == maxit: return cn, gn, it, bool(gn <= 1e-4*first)
+        d, lin = _linsolve(st.Psi, st.Px, st.Py, st.W, st.gid, Dinv, u, ux+uy, g, k, nu, st.eps, lin_tol, lin_maxiter)
+        if stats is not None: stats.append(float(lin))
+        cn = cn-d
+    return cn, gn, maxit, False
+
+
+def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.5, max_cells=900, log=None, newton=2, chord=True, reproject=False, krylov=False, sensor='amplitude', buffer=1):
     """March to max(outputs). Returns saved (cells, coefficients) at the output times and a step log.
     The Jacobian is refactored only when the tree changes or the frozen one stops converging."""
-    t0 = time.perf_counter(); st, c = initialize(u0, V, tol, lmax, max_cells); t_init = time.perf_counter()-t0
+    t0 = time.perf_counter(); st, c = initialize(u0, V, tol, lmax, max_cells, sensor=sensor, buffer=buffer); t_init = time.perf_counter()-t0
     saved = {0.: (list(st.cells), np.asarray(c)[:st.n*st.r])}; hist = []; t = 0.; t_regrid = 0.; t_factor = 0.; steps = int(round(max(outputs)/dt))
     marks = {int(round(x/dt)): x for x in outputs}; lu = None; refactors = 0; iters = 0; regrids = 0
+    lin = []
     for k in range(1, steps+1):
+        if krylov:
+            c, res, it, ok = step_krylov(st, c, dt, nu, theta, stats=lin); iters += it; t = k*dt
+            if not np.isfinite(res): raise FloatingPointError(f'non-finite residual at step {k}')
+            if adapt and k % regrid_every == 0 and k < steps:
+                a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells, reproject=reproject, sensor=sensor, buffer=buffer); t_regrid += time.perf_counter()-a
+                regrids += int(changed)
+            hist.append((t, st.n, st.n*st.r, st.L, res))
+            if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c)[:st.n*st.r])
+            if log and k % 50 == 0: print(log, 'step', k, 't', round(t, 4), 'cells', st.n, 'unknowns', st.n*st.r, 'res', res, 'newton', iters, round(time.perf_counter()-t0, 1), flush=True)
+            continue
         if lu is None:
             a = time.perf_counter(); lu = factor(st, c, dt, nu, theta); t_factor += time.perf_counter()-a; refactors += 1
         cn, res, it, ok = step_chord(st, c, dt, nu, lu, theta)
@@ -287,13 +349,13 @@ def solve(u0, V, nu, tol, lmax, dt, outputs, regrid_every=5, adapt=True, theta=.
         c = cn; iters += it; t = k*dt
         if not np.isfinite(res): raise FloatingPointError(f'non-finite residual at step {k}')
         if adapt and k % regrid_every == 0 and k < steps:
-            a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells, reproject=reproject); t_regrid += time.perf_counter()-a
+            a = time.perf_counter(); st, c, changed = regrid(st, c, tol, lmax, max_cells=max_cells, reproject=reproject, sensor=sensor, buffer=buffer); t_regrid += time.perf_counter()-a
             if changed: lu = None; regrids += 1
         hist.append((t, st.n, st.n*st.r, st.L, res))
         if k in marks: saved[marks[k]] = (list(st.cells), np.asarray(c)[:st.n*st.r])
         if log and k % 50 == 0: print(log, 'step', k, 't', round(t, 4), 'cells', st.n, 'unknowns', st.n*st.r, 'res', res, round(time.perf_counter()-t0, 1), flush=True)
     wall = time.perf_counter()-t0
     return saved, dict(wall_seconds=wall, init_seconds=t_init, regrid_seconds=t_regrid, factor_seconds=t_factor, refactors=refactors,
-                       tree_changes=regrids, chord_iterations=iters, steps=steps,
+                       tree_changes=regrids, chord_iterations=iters, steps=steps, linear_residual_max=max(lin) if lin else None, krylov=krylov,
                        mean_unknowns=float(np.mean([h[2] for h in hist])), max_unknowns=int(max(h[2] for h in hist)),
                        mean_cells=float(np.mean([h[1] for h in hist])), final_cells=st.n, history=hist[::max(1, steps//100)])

@@ -2131,7 +2131,7 @@
     "args": "--cases devB,devC --tols 3e-2,1e-2 --lmax 6 --dts 1.25e-3 --max-seconds 3000",
     "gpu": "a100",
     "submitted_utc": "2026-12-01T02:18:16.693272+00:00",
-    "state": "PENDING",
+    "state": "CANCELLED by 34493",
     "elapsed_seconds": 0,
     "allocated_cpus": 0,
     "allocated_tres": ""
@@ -2145,6 +2145,36 @@
     "driver": "bench_references.py",
     "args": "--all-times --plan \"0.001:trainext:1024:256\"",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T02:19:39.643657+00:00"
+    "submitted_utc": "2026-12-01T02:19:39.643657+00:00",
+    "state": "CANCELLED by 34493",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b11pilotL",
+    "id": 7704071,
+    "reserved_minutes": 60,
+    "commit": "989b3fba0450ae65095f0874fad58f436b21894d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11pilotL",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC --tols 3e-2,1e-2 --lmax 6 --dts 1.25e-3 --max-seconds 3000",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T02:29:32.394070+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b11trainextL",
+    "id": 7704076,
+    "reserved_minutes": 60,
+    "commit": "38c7650f48cf3e1a4fd10b7a64840dfcda6e34a0",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11trainextL",
+    "driver": "bench_references.py",
+    "args": "--all-times --plan \"0.001:trainext:1024:256\"",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T02:29:43.715665+00:00"
   }
 ]

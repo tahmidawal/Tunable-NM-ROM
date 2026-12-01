@@ -2130,6 +2130,21 @@
     "driver": "adaptive_tree_solve.py",
     "args": "--cases devB,devC --tols 3e-2,1e-2 --lmax 6 --dts 1.25e-3 --max-seconds 3000",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T02:18:16.693272+00:00"
+    "submitted_utc": "2026-12-01T02:18:16.693272+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b11trainext",
+    "id": 7703665,
+    "reserved_minutes": 60,
+    "commit": "455dbae7791b341ef243be1838941f23a04236c8",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11trainext",
+    "driver": "bench_references.py",
+    "args": "--all-times --plan \"0.001:trainext:1024:256\"",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T02:19:39.643657+00:00"
   }
 ]

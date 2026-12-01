@@ -2454,10 +2454,10 @@
     "args": "--cases devB,devC,devD,devA --max-cells 1100 --reproject 1 --sensor l2 --buffer 2 --repeats 2 --max-seconds 6600 --plan poly21:3e-1:7:1.25e-3:1:2:3:8;poly21:1.5e-1:7:1.25e-3:1:2:3:8;poly21:8e-2:7:1.25e-3:1:2:3:8;poly21:4e-2:7:1.25e-3:1:2:3:8;poly21:2e-2:7:1.25e-3:1:2:3:8;poly21:1e-2:7:1.25e-3:1:2:3:8;poly21:3e-1:7:5e-3:1:2:3:2;poly21:8e-2:7:5e-3:1:2:3:2;poly21:2e-2:7:2.5e-3:1:2:3:4",
     "gpu": "a100",
     "submitted_utc": "2026-12-01T17:47:47.522822+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 6,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "b13trainext2",
@@ -2468,6 +2468,21 @@
     "driver": "bench_references.py",
     "args": "--all-times --plan \"0.001:trainext2:1024:256\"",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T17:48:01.690868+00:00"
+    "submitted_utc": "2026-12-01T17:48:01.690868+00:00",
+    "state": "CANCELLED by 34493",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b13trainext2L",
+    "id": 7747716,
+    "reserved_minutes": 200,
+    "commit": "10fca34e0c91a0a56273363ba588e25afc7fa56b",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b13trainext2L",
+    "driver": "bench_references.py",
+    "args": "--all-times --plan \"0.001:trainext2:1024:256\"",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T17:49:48.011174+00:00"
   }
 ]

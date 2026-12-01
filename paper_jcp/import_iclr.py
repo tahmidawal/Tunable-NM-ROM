@@ -63,7 +63,8 @@ SUBS = [  # (old, new, expected count)
      "Orange: span along its width ladder $R'$; blue: head; grey diamonds: the\nnamed full-order solver along its own ladder; violet: transform or\npseudo-spectral solvers (dotted line: time of an exact transform solve).", 1),
     ("Left: worst-case cohort error, median and range across three independently\ntrained models. Right: speedup",
      "(a) Worst-case cohort error, median and range across three independently\ntrained models. (b) Speedup", 1),
-    ("timing gate at every mesh; dashed line: equal cost.", "timing gate at every mesh; horizontal line: equal cost.", 1), -- conference-specific wording, and two displays too wide for this text block
+    ("timing gate at every mesh; dashed line: equal cost.", "timing gate at every mesh; horizontal line: equal cost.", 1),
+    # conference-specific wording, and two displays too wide for this text block
     ("  \\tilde u(z) = \\mathcal D(z) = G\\,h(z),\n  \\qquad\n  G_{x,:} = \\mu(x)\\,g_\\phi(x)\\T,\n  \\qquad\n  \\mu(x) = 16\\,x_1(1-x_1)\\,x_2(1-x_2).",
      "  \\begin{gathered}\n  \\tilde u(z) = \\mathcal D(z) = G\\,h(z),\n  \\qquad\n  G_{x,:} = \\mu(x)\\,g_\\phi(x)\\T,\\\\\n  \\mu(x) = 16\\,x_1(1-x_1)\\,x_2(1-x_2).\n  \\end{gathered}", 1),
     ("  \\bank_{x,r}=\\bcmask(x)\\,g_{\\phi,r}(x),\n  \\qquad\n  g_\\phi(x)=\\mathrm{MLP}_\\phi\\big(\\gamma(x)\\big),\n  \\quad\n  \\gamma(x)=",

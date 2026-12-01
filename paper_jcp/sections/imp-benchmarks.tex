@@ -114,13 +114,13 @@ fitted once replaces them on all three meshes at 0.90/1.23/1.39\,\% and
 % ---------------------------------------------------------------------
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figs/F8_ns_head_span.pdf}
+\includegraphics[width=\linewidth]{fig-bench-ns-hard}
 \caption{The nonlinear head changes the dynamics within the same bank.
 Navier--Stokes at $128^3$, using the fresh cohort of Table~\ref{tab:g1}.
-Left: worst-case cohort error, median and range across three independently
-trained models. Right: speedup over each setting's own accuracy-matched
+(a) Worst-case cohort error, median and range across three independently
+trained models. (b) Speedup over each setting's own accuracy-matched
 pseudo-spectral solver, median and range over the two models passing the
-timing gate at every mesh; dashed line: equal cost.
+timing gate at every mesh; horizontal line: equal cost.
 These are the accurate head settings, not the fast rows.}
 \label{fig:ns-head-span}
 \end{figure}
@@ -358,12 +358,12 @@ time) and on linear problems.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figs/F1_tunability.pdf}
+\includegraphics[width=\linewidth]{fig-bench-tunability}
 \caption{Error against cost. Worst-case relative error against median
 online GPU time per query on four problems of the original benchmark set.
-Blue: span along its width ladder $R'$; orange: head; grey diamonds: the
+Orange: span along its width ladder $R'$; blue: head; grey diamonds: the
 named full-order solver along its own ladder; violet: transform or
-pseudo-spectral solvers. Neural operators are compared by error in
+pseudo-spectral solvers (dotted line: time of an exact transform solve). Neural operators are compared by error in
 Tables~\ref{tab:baselines} and~\ref{tab:ops-matched} and are omitted from this cost plot. Poisson 2D and Burgers 2D panels are development cohorts at
 $1024^2$ (held-out errors are higher), heat 2D at $1024^2$, original
 Navier--Stokes at $96^3$. Points come from more than one job (5--20\,\%

@@ -2503,5 +2503,31 @@
     "elapsed_seconds": 1133,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b13podae",
+    "id": 7757945,
+    "reserved_minutes": 180,
+    "commit": "3518ff22b59deed2adc8b2ff59a517c31531fdd1",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b13podae",
+    "driver": "rom_solve.py",
+    "args": "--ext-jobs b11trainextL,b13trainext2L --fom 1 --pod 1024,2048,4096 --ae 64,256 --ae-hidden 4096 --ae-steps 15000 --coord ''",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T20:43:19.311122+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b13coord",
+    "id": 7757954,
+    "reserved_minutes": 180,
+    "commit": "b855074497cce4b35add2a6029cb75e67511c24d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b13coord",
+    "driver": "rom_solve.py",
+    "args": "--ext-jobs b11trainextL,b13trainext2L --pod '' --ae '' --coord 64,128 --coord-width 512 --coord-depth 6 --coord-batch 32 --coord-steps 60000",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T20:43:32.405843+00:00"
   }
 ]

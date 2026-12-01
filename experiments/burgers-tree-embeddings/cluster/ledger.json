@@ -2077,8 +2077,19 @@
     "gpu": "a100",
     "submitted_utc": "2026-12-01T00:47:10.069867+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 210,
+    "elapsed_seconds": 253,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b10patch",
+    "id": 7699996,
+    "reserved_minutes": 120,
+    "commit": "78dc81a6457c976ca58e5d4bed9638cc83c0c41c",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b10patch",
+    "driver": "patch_tree_offline.py",
+    "args": "--nu 0.001",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T00:55:27.236099+00:00"
   }
 ]

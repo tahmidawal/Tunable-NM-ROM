@@ -2177,7 +2177,7 @@
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T02:29:43.715665+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 976,
+    "elapsed_seconds": 2455,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2191,9 +2191,20 @@
     "args": "--cases devB,devC --tols 3e-2,1e-2,3e-3 --lmax 6 --dts 1.25e-3 --max-seconds 3900",
     "gpu": "l40s",
     "submitted_utc": "2026-12-01T02:33:45.520244+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 795,
+    "state": "COMPLETED",
+    "elapsed_seconds": 1639,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11solveA",
+    "id": 7708097,
+    "reserved_minutes": 120,
+    "commit": "c38d5a6a786ef5295b5e2014e8809cc933098a9d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11solveA",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC --max-cells 900 --max-seconds 6600 --plan poly21:3e-2:6:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:1:2:2;poly21:1e-2:6:1.25e-3:1:2:2;poly21:3e-2:7:1.25e-3:1:2:2;poly21:2e-2:7:1.25e-3:1:2:2;poly21:1e-2:7:1.25e-3:1:2:2;poly21:2e-2:6:1.25e-3:0:2:2;learned21:2e-2:6:1.25e-3:1:2:2",
+    "gpu": "h200",
+    "submitted_utc": "2026-12-01T03:12:19.016830+00:00"
   }
 ]

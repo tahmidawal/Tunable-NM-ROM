@@ -2285,5 +2285,16 @@
     "elapsed_seconds": 457,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b11baselines3",
+    "id": 7714278,
+    "reserved_minutes": 120,
+    "commit": "6f493166674436885d9afea4602e8a9faba585e9",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b11baselines3",
+    "driver": "rom_baselines.py",
+    "args": "--coord-steps 20000",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T05:24:30.108815+00:00"
   }
 ]

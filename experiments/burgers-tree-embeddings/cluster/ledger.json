@@ -2358,5 +2358,31 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b11proj",
     "archive_label": "B11-FINAL"
+  },
+  {
+    "name": "b12l2",
+    "id": 7737698,
+    "reserved_minutes": 120,
+    "commit": "c484d4c360eb936d10ffbfd5e2c4e4d20e2115b5",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b12l2",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC,devD --max-cells 650 --reproject 1 --sensor l2 --max-seconds 6600 --plan poly21:8e-2:7:1.25e-3:1:2:3:4;poly21:4e-2:7:1.25e-3:1:2:3:4;poly21:2e-2:7:1.25e-3:1:2:3:4;poly21:1e-2:7:1.25e-3:1:2:3:4",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T15:02:46.471640+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b12buf",
+    "id": 7737707,
+    "reserved_minutes": 90,
+    "commit": "68d92aa10ccbcef5ce1c83006fbd61892fa3bbb2",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b12buf",
+    "driver": "adaptive_tree_solve.py",
+    "args": "--cases devB,devC,devD --max-cells 650 --reproject 1 --buffer 2 --repeats 2 --max-seconds 4800 --plan poly21:2e-2:6:1.25e-3:1:2:3:8;poly21:3e-2:6:1.25e-3:1:2:3:8",
+    "gpu": "l40s",
+    "submitted_utc": "2026-12-01T15:03:01.282918+00:00"
   }
 ]

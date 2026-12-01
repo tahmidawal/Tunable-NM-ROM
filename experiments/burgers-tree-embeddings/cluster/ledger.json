@@ -2046,10 +2046,10 @@
     "args": "--plan \"0.001:dev,train,test:1024:512;0.00025:dev:2048:1024\"",
     "gpu": "a100",
     "submitted_utc": "2026-12-01T00:36:10.818730+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 632,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "b10sweep3dA",
@@ -2060,6 +2060,21 @@
     "driver": "regime_sweep3d.py",
     "args": "--cases 0,1",
     "gpu": "a100",
-    "submitted_utc": "2026-12-01T00:36:21.612600+00:00"
+    "submitted_utc": "2026-12-01T00:36:21.612600+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 527,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "b10sweep3dB",
+    "id": 7699644,
+    "reserved_minutes": 90,
+    "commit": "6dff92d2e58dfa8282669cde84833447ed2d584d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b10sweep3dB",
+    "driver": "regime_sweep3d.py",
+    "args": "--cases 2,3",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-01T00:47:10.069867+00:00"
   }
 ]

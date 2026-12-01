@@ -23878,3 +23878,13 @@ Limits that still hold:
 What is left open:
 - Speed: replace the dense factorization with a solver that uses the block-local structure (every patch couples only to its overlapping neighbours); run on a GPU with more memory to lift the patch cap; then repeat timing against Basilisk at tighter error targets, where a fifth-degree patch should need far fewer unknowns than second-order cells.
 - Nonlinear patches, then the sealed test cohort once a method is frozen.
+
+### Claude — solve time shown alone against the mesh (JCP paper)
+
+- The user pointed at the ICLR cost-against-mesh figure and said it should be flat. Its blue curves are our ROM, but they plot the **whole query** (input projection, solve, output), so they rise with the mesh; the solve alone is flat. The user confirmed that the solve is what must be shown.
+- Solve-only timings at every mesh exist in saved records for two problems, now extracted by `paper_jcp/build_stage_table.py` into `data/stage-timing.json` (source hashes stored):
+  - Harder Navier–Stokes, stage split of one query on one H200 (lane `exp/2026-11-13-ns3d-flat-timing`, jobs 7161809, 7162161, 7162605, 7162905; arms with identical tests and steps on every mesh). Head on a width-96 bank: SOLVE 7.10/7.10/7.17/7.13/7.22 ms at 64³/96³/128³/192³/256³ (+1.7 %), while input and output grow from 2.0 to 92 ms and the whole query from 9.5 to 100 ms. Largest solve change over the three kept arms: 7 % (width 192, fast). Meshes 192³ and 256³ use the 128³ bank resampled, which the paper states.
+  - Poisson 2D test jobs: input-plus-solve and output are timed as two stages at every mesh, but the solve is not timed alone, so it is quoted from the ICLR table only (solve < 0.01 ms, output 41.79 ms at 4096²) and not plotted.
+- `fig-mesh` is now four panels: Navier–Stokes stages of one query; Navier–Stokes solve time for three settings; Burgers solve time for three widths; Burgers iterations per query. The section, abstract, introduction, conclusions and summary table quote the Navier–Stokes solve times. The text explains that the ICLR cost-against-mesh figure shows whole-query time.
+- **Not found:** the script and data that drew the ICLR figure `F2_cost_vs_mesh.pdf` (only the PDF is committed), and a stage split for the original Navier–Stokes family, Burgers benchmarks, L-shape and Poisson 3D. Heat has a split only at 4096² (2D) and at 128³ and 256³ (3D), with the solve at 0.07–0.09 ms.
+- Lane commit `a16b4bfce`, mirror `c9e5a30ba`; 97 pages. Overleaf project `JCP - Tunable NM-ROM (journal extension)` is now id `6b0ef360303470478b90f286`; the previous upload went to trash.

@@ -686,9 +686,9 @@ solver. The nonlinear head is what makes this work: the linear span of the
 same bank is unstable, more so as the bank widens, and slower than the
 solver. Median errors differ by less than 0.03 percentage points between
 seeds at widths 96 and above. The speedup narrows with mesh and width
-(3.3$\times$ for width 192 at $128^3$). The third seed's timing run failed
-a timing-stability check twice; its ratios (3.4--10.6$\times$) lie in the
-same range.
+(3.3$\times$ for width 192 at $128^3$). \rev{The third seed's timing run failed
+a timing-stability check twice and passed on a third attempt (fast width
+192: 8.3/10.1/5.9$\times$).}
 
 \paragraph{One coordinate network for all meshes.} Table~\ref{tab:g1} uses
 per-mesh POD banks. On an earlier 32-case cohort one coordinate network
@@ -808,20 +808,20 @@ Burgers 2D & $256^2$ & 0.87 & 0.38$\times$ & 3.85 & 0.58$\times$ & 0.11 & (origi
 
 \begin{revblock}
 Against its own matched solver on the same mesh the fast setting is
-faster in 27 of the 30 cells of the submission's Table~1 (which include
-the box rows of Table~\ref{tab:boxes}); it is slower on Burgers 2D at
-$256^2$ and $512^2$ (0.58, 0.88$\times$) and Burgers 3D at $64^3$
-(0.93$\times$), and at Burgers 2D $4096^2$ it falls from 27.5 to
-13.9$\times$ (Figure~\ref{fig:matched}). On the original Navier--Stokes
-family a solver free to coarsen its mesh (RK4 on $32^3$--$48^3$) gives the
-head 0.63/1.65/0.94$\times$ at $32^3$/$64^3$/$96^3$, which is why we moved
-to the harder family: the advantage appears where a coarse mesh no longer
-suffices. Transform solvers are faster than our model on box Poisson 2D
-(0.14--5.05\,ms, 1.8--10$\times$ faster) and 3D and on heat 3D (fast
-setting at 0.50--0.61$\times$); our fast setting is 1.1--1.4$\times$
-ahead on heat 2D; on Burgers 2D a pseudo-spectral solver is faster up to
-$1024^2$ and slower from $2048^2$ (development cases). Box Poisson and heat
-are therefore correctness checks (Appendix~\ref{app:boxes}).
+faster in 27 of the 30 cells of the submission's Table~1; it is slower on
+Burgers 2D at $256^2$ and $512^2$ (0.58, 0.88$\times$) and Burgers 3D at
+$64^3$ (0.93$\times$; Figure~\ref{fig:matched}). Reusing one Jacobian
+factorisation per query (Appendix~\ref{app:b2d-new}) makes the Burgers 2D
+solve 5.6--10$\times$ faster than the submission's at equal median
+error, and 3.3--4.3, 5.4--6.3 and 10.7--12.8$\times$ faster than the
+matched solver at $256^2$, $512^2$ and $1024^2$ (development cases), growing
+with the mesh. Matched cuDSS and AmgX steppers are
+1.2--8.3$\times$ slower than ours on Burgers 2D; AmgX beats our
+accurate 3D setting at $64^3$ (Appendix~\ref{app:gpusolvers}). On the
+original Navier--Stokes family a coarsening solver gives the
+head 0.63/1.65/0.94$\times$ at $32^3$/$64^3$/$96^3$. Transform solvers are
+faster than ours on box Poisson and heat 3D; our fast setting is
+1.1--1.4$\times$ ahead on heat 2D.
 \end{revblock}
 
 % ---------------------------------------------------------------------
@@ -835,11 +835,11 @@ are therefore correctness checks (Appendix~\ref{app:boxes}).
 method frozen on validation data. The CROM- and CoLoRA-style models are
 our re-implementations. The CoLoRA-style model is given the five
 parameters that generate the initial condition and solves no equation
-online; ours takes an initial field. FNO and U-Net are trained on exactly
-the 4,608 trajectories our head uses, for up to 8.1 hours each (a
-4.6-hour run plus one 3.5-hour continuation); most of these runs reached their
+online; ours takes an initial field. FNO and U-Net are trained on
+the 4,608 trajectories our head uses, for up to 8.1 hours each; most of
+these runs reached their
 time budget before our convergence rule, so these measure budget-limited
-performance, not convergence. The 128-trajectory rows rerun the submission's data budget. Neural operators are compared by prediction error only; inference times are not reported for those rows.}
+performance, not convergence. \emph{Reused}, \emph{refitted}: Appendix~\ref{app:b2d-new}. Neural operators are compared by prediction error only; inference times are not reported for those rows.}
 \label{tab:baselines}
 \scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrr@{}}
@@ -847,13 +847,15 @@ performance, not convergence. The 128-trajectory rows rerun the submission's dat
 Method & Training trajectories & Worst (\%) & Median (\%) & ms / query \\
 \midrule
 Ours, linear span, width 384 & 576 (bank) + 4,608 & 0.875 & 0.026 & 45.2 \\
+Ours, span 384, reused & 576 (bank) + 4,608 & 0.847 & 0.026 & 5.4 \\
+Ours, span 176, reused & 576 (bank) + 4,608 & 1.70 & 0.12 & 2.7 \\
+Ours, span 512, refitted, reused & 4,608 & 0.33 & 0.035 & 11.3 \\
 Ours, nonlinear head, 16 coordinates & 4,608 & 4.10 & 0.67 & 32.4 \\
 CROM-style, 16 coordinates, accurate / fast setting & same & 22.4 / 16.9 & 0.43 / 1.11 & 2,818 / 507 \\
 CoLoRA-style regression, 16 & same & 0.240 & 0.104 & 49.9 \\
 FNO, variant selected on validation (one seed) & 4,608 & 0.48 & 0.19 & --- \\
 FNO, paper architecture (three seeds) & 4,608 & 0.43--0.49 & 0.20--0.23 & --- \\
 U-Net (three seeds) & 4,608 & 0.45--0.51 & 0.20--0.22 & --- \\
-FNO / U-Net, rerun with 128 trajectories & 128 & 9.78 / 5.01 & 2.61 / 1.23 & --- \\
 Full-order solver (Newton--BiCGStab) & --- & 0.109 & 0.030 & 17.4 \\
 \bottomrule
 \end{tabular}
@@ -865,12 +867,13 @@ by the equations online), our head is 4--5.5 times more accurate in the
 worst case (its median error is higher, 0.67 against 0.43\,\%) and
 16--87 times faster (Table~\ref{tab:baselines}): the space/latent
 factorisation removes repeated differentiation of the spatial network.
-Against the CoLoRA-style regression the result is a trade-off: our median
-error is four times lower at slightly lower cost, and its worst-case error
-is 3.6 times lower. With matched data, our median error is 7--9 times
-lower than FNO's and U-Net's and below the full-order solver's own median
-error against the reference; the operators have the lower worst-case error
-(0.43--0.51\,\% against 0.875\,\%). We compare these direct predictors
+Against the CoLoRA-style regression the refitted width-512 span (a
+second model) is a trade-off: a third of its median error in a quarter of
+its time, for a worst-case error 1.4--2.0 times higher. With matched data and the reused
+factorisation, width 384 has 7--9 times lower median error than FNO and
+U-Net and width 176 0.5--0.6 of theirs, but the operators keep the lower
+worst-case error. The refitted width-512 span is below the operators in
+both errors, also on 64 fresh cases (worst 0.49 against 0.57--0.90\,\%). We compare these direct predictors
 by error, separately from the timing comparison with numerical solvers and ROMs. This replaces the submission's operator claim, which
 rested on 128 training trajectories (old comparison in
 Table~\ref{tab:operators}, whose heat rows, trained for only 6--7 epochs,
@@ -923,8 +926,8 @@ at moderate Reynolds numbers; we make no claim about turbulent flow. (iv)
 solve of \S\ref{sec:method:weak}, and POD of equal width performs the
 same; Neumann and Robin conditions are untested. (v) \emph{Solvers.} On constant-coefficient boxes transform
 solvers beat our box Poisson and heat-3D models. Tested CPU AMG variants
-are slower than cylinder LU; GPU sparse-direct and GPU AMG results are not
-yet available. Mesh-flat reduced evolution does not imply mesh-flat
+are slower than cylinder LU; \rev{AmgX is faster than our accurate Burgers
+3D setting at $64^3$ (Appendix~\ref{app:gpusolvers}).} Mesh-flat reduced evolution does not imply mesh-flat
 input/output cost (Appendix~\ref{app:method:nshard}).
 (vi) \emph{Selection.} Table~\ref{tab:headline}'s fast
 column was selected on test errors; the quadrature check covers finitely
@@ -1452,6 +1455,25 @@ extrapolation is used when its residual is smaller. At every mesh the step
 assembles the Jacobian analytically, clips the step, solves the damped
 normal equation by Cholesky factorisation and carries the damping between
 steps.
+
+\rev{\emph{Reused factorisation.} The rows so marked in
+Table~\ref{tab:baselines} and Appendix~\ref{app:b2d-new} replace this
+iteration by a fixed number of corrections with a frozen Jacobian. The
+Jacobian $J_{0}$ of the tested residual $r$ is assembled once per query,
+at the initial state, and
+$S=(J_{0}^{\top}J_{0}+\epsilon I)^{-1}J_{0}^{\top}$ is formed from one
+Cholesky factorisation. Each of the 50 steps starts from a quadratic
+extrapolation of the last three coefficient vectors and applies
+$c\leftarrow c-S\,r(c)$ once (twice on the first five steps at width 128
+and on the first ten at widths 176 to 384; three times per step for width
+512 of the submission's bank; once throughout at width 96 and for the
+refitted width-512 rows). A fixed
+point of this update satisfies $J_{0}^{\top}r(c)=0$: it is a
+Petrov--Galerkin solution whose test space is fixed at the start of the
+query, not the least-squares solution of \eqref{eq:lm}. The reported
+errors are those of this solve: on the test cases the median error is
+within 0.3\,\% (relative) of the submission's solve and the worst-case
+error between 3\,\% lower and 5\,\% higher.}
 
 \subsection{Navier--Stokes}
 \label{app:method:ns}
@@ -1990,6 +2012,58 @@ Heat 3D & $32^3$ & 0.080 & 10.9$\times$ & 1.11 & 11.1$\times$ & 0.078 & 0.56 \\
 \end{tabular}
 \end{table}
 
+\begin{revblock}
+\paragraph{Compressed query.} The times of Table~\ref{tab:boxes} are the
+submission's query path. Without retraining, the bank evaluated on the
+mesh can be compressed offline into separated factors in the two mesh
+directions (an $x$-factor, a $y$-factor and a core; truncation $10^{-4}$
+for Poisson and $10^{-6}$ for heat; ranks $65\times66$ for the accurate
+Poisson setting and $50\times51$ for the fast one), the reduced operator
+precomputed, and the query compiled as one fused call. Test errors are
+unchanged to six digits and the fields differ from the submission path's
+by at most $1.4\times10^{-6}$ (accurate) and $8.8\times10^{-6}$ (fast) for
+Poisson and $2.1\times10^{-7}$ for heat. Table~\ref{tab:compressed} gives the resulting
+times. The cuDSS column is a same-mesh solve of the full system and is not
+accuracy-matched: cuDSS is exact to rounding, while our accurate setting
+has 0.84\,\% worst-case error (4.07\,\% fast) and only within the trained
+family. Its time is the solve phase with the factorisation reused, in
+double precision, from a separate job on
+the same GPU model; AmgX takes 13.9--140\,ms on the same meshes. We make
+no claim against the transform solvers of Table~\ref{tab:boxes}. Poisson
+3D and heat 3D were not rerun.
+\end{revblock}
+
+\begin{table}[htbp]
+\centering
+\color{blue}
+\caption{Compressed query, ms per query, test cases. Poisson 2D on one
+H200 GPU (32 cases); heat 2D on one A100 GPU, six output fields.
+\emph{Submission}: the submission's query path re-timed in the same job;
+at small meshes this re-timing is slower than the submission's own driver
+(Poisson $256^2$ accurate: 0.565\,ms stored on an A100, 0.73\,ms with the
+unmodified driver on the H200), and the heat times of
+Table~\ref{tab:boxes} were measured on an H200. Errors are those of
+Table~\ref{tab:boxes}.}
+\label{tab:compressed}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Accurate} & \multicolumn{2}{c}{Fast} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Problem & Mesh & Submission & Compressed & Submission & Compressed & cuDSS solve \\
+\midrule
+Poisson 2D & $256^2$ & 1.335 & 0.175 & 1.014 & 0.171 & 0.448 \\
+ & $512^2$ & 1.541 & 0.183 & 1.315 & 0.175 & 1.00 \\
+ & $1024^2$ & 2.213 & 0.199 & 1.399 & 0.188 & 2.96 \\
+ & $2048^2$ & 5.408 & 0.254 & 2.327 & 0.235 & 9.36 \\
+ & $4096^2$ & 17.87 & 0.449 & 5.593 & 0.408 & 36.5 \\
+Heat 2D & $1024^2$ & 1.263 & 0.255 & 0.525 & 0.238 & --- \\
+ & $2048^2$ & 4.635 & 0.528 & 1.759 & 0.490 & --- \\
+ & $4096^2$ & 20.79 & 1.468 & 8.159 & 1.301 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Timing spread}
 \label{app:spread}
 Tables~\ref{tab:spread-t1} and~\ref{tab:spread-g1} give the spread behind
@@ -2465,7 +2539,11 @@ sentinel arms re-timed alone before and after the block; a cell is
 admitted only if every sentinel ratio stays below 1.25. Seed 1's timing
 block failed this gate twice at $64^3$ and $96^3$ (one 2.3\,ms solver
 sentinel); each failed timing run was repeated once under the protocol's
-rule, and seed 1's errors are reported.
+rule, and seed 1's errors are reported. \rev{A third timing run of seed 1,
+outside that rule, passed the gate: 8.3/10.1/5.9$\times$ for the fast
+width-192 setting at $64^3$/$96^3$/$128^3$, inside the overall
+5.1--10.2$\times$ range; the ranges of Table~\ref{tab:g1} are left at two
+seeds.}
 
 \emph{One coordinate network.} Table~\ref{tab:coordnet} gives the earlier
 32-case test cohort on which one coordinate-network bank (a
@@ -2724,6 +2802,132 @@ Latent map, 16 unknowns, $1024^2$ (64 test cases) & nonlinear head & 8.42 & 35.3
 Nonlinear term, span $R'=384$, $1024^2$ & fixed $63{\times}63$ lattice & 0.2108 & 49.3 \\
  & dense residual & 0.2108 & 1,263 \\
 Head or span (development) & span $R'=128$ & 1.10 & 0.59$\times$ head \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{revblock}
+\subsection{Burgers 2D: reused factorisation and refitted banks}
+\label{app:b2d-new}
+Table~\ref{tab:b2d-new} gives every Burgers 2D setting evaluated after the
+submission, at $256^2$ on one A100 GPU. \emph{Reused factorisation} is the
+solve of Appendix~\ref{app:method:burgers}; it changes no trained weight.
+On the submission's bank it makes the online solve 5.6--10$\times$ faster
+at every width from 96 to 512 (width 384: 46.0 to 5.4\,ms), and
+6.5--8.4$\times$ faster at $512^2$ and $1024^2$ at widths 96, 128 and 384
+(width 384 at $1024^2$: 49.6 to 7.6\,ms, worst-case error 1.25\,\%). At
+those three widths, against the full-order solver matched to each
+setting's own error, it is 3.3--4.3$\times$ faster
+at $256^2$, 5.4--6.3$\times$ at $512^2$ and 10.7--12.8$\times$ at $1024^2$
+on 38 development cases (the submission's solve: 0.40--0.55, 0.66--0.90
+and 1.6--1.9$\times$): the reduced solve does not grow with the mesh, so
+the advantage at matched error grows with resolution.
+
+\emph{Refitted banks.} The submission's bank was trained on 576
+trajectories with a mean-square objective. The refitted banks continue its
+training on the 4,352 training trajectories of the pool that the head,
+the operators and the CoLoRA-style model use (4,608 with the 256
+validation trajectories), with an objective that weights the largest span
+errors. Settings were selected on the validation trajectories, and four
+were frozen before one evaluation on the test cases and on fresh cases.
+The width-512 rows use more tests ($M=12R'$ or $16R'$) on a
+$127\times127$ lattice. Two rows add 1,152 trajectories generated in the
+low-viscosity corner of the parameter box; this is beyond the data budget
+of the operators and the CoLoRA-style model, and those rows support no
+matched-data claim. A refit targets one width: narrower widths of a
+refitted bank are not improved (validation worst-case error 2.2--3.4\,\%
+at widths 192 and 256), so a refitted bank is a second model and not a
+nested ladder. No setting reaches the CoLoRA-style model's worst-case
+error, and with the submission's solve none is below the operators' on
+the test cases.
+
+\emph{Fresh cases.} Cohorts A and B are two independent draws of 64 cases
+from the training distribution, made by the two experiments; errors are
+comparable only within a cohort.
+\end{revblock}
+
+\begin{table}[htbp]
+\centering
+\color{blue}
+\caption{Burgers 2D at $256^2$: 64 test cases and 64 fresh cases (cohort A
+or B), errors in \%, time in ms per query. Sub.: the submission's solve;
+reused: one Jacobian factorisation per query. $+$1,152: extra
+trajectories beyond the operators' data budget. Operators: the seven FNO and U-Net runs of
+Table~\ref{tab:ops-matched} on cohort B; the three-seed FNO and U-Net runs on
+cohort A.}
+\label{tab:b2d-new}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lllrrrrrl@{}}
+\toprule
+ & & & \multicolumn{3}{c}{Test cases} & \multicolumn{3}{c}{Fresh cases} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Bank and width & Training data & Solve & Worst & Median & ms & Worst & Median & Cohort \\
+\midrule
+Submission, 384 & 576 + 4,608 & sub. & 0.875 & 0.026 & 45.4 & 1.25 & 0.035 & B \\
+Submission, 384 & 576 + 4,608 & reused & 0.847 & 0.026 & 5.4 & 0.50 & 0.024 & A \\
+Submission, 256 & 576 + 4,608 & reused & 1.22 & 0.048 & 3.4 & 0.87 & 0.040 & A \\
+Submission, 176 & 576 + 4,608 & reused & 1.70 & 0.12 & 2.7 & 1.70 & 0.11 & A \\
+Refitted, 512 & 4,608 & reused, $M=12R'$ & 0.33 & 0.035 & 11.3 & 0.49 & 0.036 & B \\
+Refitted, 512 & 4,608 + 1,152 & reused, $M=16R'$ & 0.26 & 0.032 & 12.4 & 0.42 & 0.035 & B \\
+Refitted, 384 & 4,608 & sub., $M=8R'$ & 0.47 & 0.039 & 48.2 & 0.83 & 0.046 & B \\
+Refitted, 384 & 4,608 + 1,152 & sub. & 0.45 & 0.073 & 42.4 & 0.95 & 0.076 & B \\
+\midrule
+FNO, U-Net (seven runs) & 4,608 & --- & 0.43--0.51 & 0.19--0.23 & --- & 0.57--0.90 & 0.20--0.27 & B \\
+FNO, U-Net (three seeds) & 4,608 & --- & 0.44--0.51 & 0.19--0.23 & --- & 0.52--0.76 & 0.20--0.25 & A \\
+CoLoRA-style regression & 4,608 & --- & 0.240 & 0.104 & 49.9 & 0.240 & 0.116 & B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{revblock}
+\subsection{GPU sparse solvers}
+\label{app:gpusolvers}
+Table~\ref{tab:gpusolvers} compares the Burgers settings of
+Table~\ref{tab:headline} (the submission's solve) with two GPU sparse
+solvers used as implicit time steppers on one H200 GPU: NVIDIA cuDSS
+(sparse direct) and NVIDIA AmgX (BiCGStab preconditioned with block Jacobi or
+classical algebraic multigrid, whichever is faster).
+Each cell is the fastest comparator configuration whose worst-case error
+on its cases is at or below our setting's. The cuDSS stepper may coarsen
+the mesh by 2 or 4 and take time steps from 0.005 to 0.05; the AmgX
+stepper was run on the same mesh only, on 16 cases (6 at $128^3$). The
+cuDSS stepper was run on 64, 64, 16 and 8 cases at $256^2$ to $2048^2$
+and on 16 and 6 cases at $64^3$ and $128^3$; our error thresholds are
+those of the full test cohort. Our model and the
+comparators were timed in separate jobs on the same GPU model.
+
+In 2D both are slower than our model at every mesh measured. In 3D the
+cuDSS stepper is 2.7--36$\times$ slower, but the AmgX stepper is faster
+than our accurate setting at $64^3$ (40.5\,ms at 0.041\,\% worst-case
+error against 81.1\,ms at 1.01\,\%) and level with it at $128^3$. The
+strongest box comparator for the accurate 2D setting is the matrix-free
+full-order solver of this paper (11.9, 17.7 and 36.4\,ms at 0.11--0.13\,\%
+on the same GPU, so the accurate setting is at 0.40, 0.60 and
+1.18$\times$ at $256^2$, $512^2$ and $1024^2$); the reused factorisation
+of Appendix~\ref{app:b2d-new} reverses this on development cases. Poisson
+solves are in Table~\ref{tab:compressed}.
+\end{revblock}
+
+\begin{table}[htbp]
+\centering
+\color{blue}
+\caption{Burgers, time in ms per query on one H200 GPU; in parentheses the
+comparator's time over ours (above 1: ours is faster). Accurate and fast
+are the settings of Table~\ref{tab:headline}. ---: not run.}
+\label{tab:gpusolvers}
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Ours} & \multicolumn{2}{c}{cuDSS stepper, matched} & \multicolumn{2}{c}{AmgX stepper, matched} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Problem & Mesh & Accurate & Fast & to accurate & to fast & to accurate & to fast \\
+\midrule
+Burgers 2D & $256^2$ & 29.3 & 10.2 & 35.8 (1.22) & 18.1 (1.77) & 76.1 (2.60) & 35.7 (3.50) \\
+ & $512^2$ & 29.4 & 9.97 & 73.6 (2.51) & 19.6 (1.97) & 114 (3.88) & 68.5 (6.87) \\
+ & $1024^2$ & 30.8 & 12.5 & 76.4 (2.48) & 19.7 (1.58) & 185 (6.02) & 104 (8.31) \\
+ & $2048^2$ & 48.7 & 19.6 & 80.9 (1.66) & 40.8 (2.09) & --- & --- \\
+Burgers 3D & $64^3$ & 81.1 & 8.29 & 221 (2.73) & 162 (19.6) & 40.5 (0.50) & 14.9 (1.80) \\
+ & $128^3$ & 85.6 & 10.0 & 3050 (35.6) & 164 (16.4) & 83.6 (0.98) & 43.7 (4.36) \\
 \bottomrule
 \end{tabular}
 \end{table}

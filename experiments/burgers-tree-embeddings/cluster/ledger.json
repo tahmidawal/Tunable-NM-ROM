@@ -2572,7 +2572,7 @@
     "gpu": "a100",
     "submitted_utc": "2026-12-02T06:04:07.276753+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 1566,
+    "elapsed_seconds": 1588,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2590,5 +2590,16 @@
     "elapsed_seconds": 51,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "r2refs",
+    "id": 7799136,
+    "reserved_minutes": 75,
+    "commit": "a52ff5b88f541e0b1faf620ae86023e000720836",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/r2refs",
+    "driver": "release/adaptive-patch-tree/scripts/make_all_references.py",
+    "args": "",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T06:32:10.893342+00:00"
   }
 ]

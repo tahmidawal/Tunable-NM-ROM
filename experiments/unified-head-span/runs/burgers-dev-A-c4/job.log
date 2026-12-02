@@ -1,0 +1,24 @@
+source_commit=d1807ff8d97d5f39aac38eaca03dd04799e760e9 job=7785204 host=pax106
+NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.24:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+jax_backend=gpu
+case 4 head err=1.4999e-02 evolved=1.1368e-02 t=1.85s stat=True it=274
+case 4 span err=1.6821e-03 evolved=7.7439e-04 t=1.44s stat=True it=150
+case 4 span_common err=1.4999e-02 evolved=1.1672e-02 t=1.44s stat=True it=150
+case 4 A_0 err=1.6821e-03 evolved=7.7439e-04 t=1.55s stat=True it=150
+case 4 A_0.0001 err=1.6821e-03 evolved=7.7439e-04 t=63.83s stat=False it=7636
+case 4 A_0.001 err=1.6821e-03 evolved=7.7439e-04 t=83.48s stat=False it=10000
+case 4 A_0.003 err=1.6821e-03 evolved=7.7435e-04 t=64.58s stat=False it=7730
+case 4 A_0.01 err=1.6821e-03 evolved=7.7386e-04 t=27.28s stat=True it=3241
+case 4 A_0.03 err=1.6821e-03 evolved=7.7020e-04 t=8.56s stat=True it=992
+case 4 A_0.1 err=1.6885e-03 evolved=7.8747e-04 t=4.73s stat=True it=532
+case 4 A_0.3 err=2.4682e-03 evolved=2.4682e-03 t=3.55s stat=True it=390
+case 4 A_1 err=8.4115e-03 evolved=8.4115e-03 t=2.79s stat=True it=298
+case 4 A_1e+08 err=1.4999e-02 evolved=1.1368e-02 t=2.59s stat=True it=274
+case 4 A_0_common err=1.4999e-02 evolved=1.1672e-02 t=1.55s stat=True it=150
+case 4 A_0.01_common err=1.4999e-02 evolved=1.1672e-02 t=25.06s stat=True it=2975
+case 4 A_0.1_common err=1.4999e-02 evolved=1.1642e-02 t=4.40s stat=True it=492
+case 4 A_1e+08_common err=1.4999e-02 evolved=1.1368e-02 t=2.59s stat=True it=274
+done
+RUN_EXIT=0

@@ -2742,6 +2742,21 @@
     "driver": "release/adaptive-patch-tree/scripts/run_cylinder.py",
     "args": "--plan 3:1e-2:4:0.1;3:1e-2:5:0.1;3:1e-2:5:0.05 --end 7 --window 2 --fields 2 --max-seconds 7000",
     "gpu": "a100",
-    "submitted_utc": "2026-12-02T15:45:39.239589+00:00"
+    "submitted_utc": "2026-12-02T15:45:39.239589+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 22,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "c1b",
+    "id": 7806477,
+    "reserved_minutes": 170,
+    "commit": "ad0cb1323b13a0fd04c592b386ee0b11537bbd21",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/c1b",
+    "driver": "release/adaptive-patch-tree/scripts/run_cylinder.py",
+    "args": "--plan 3:1e-2:6:0.1 --end 6 --window 2 --fields 1",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T15:46:14.848541+00:00"
   }
 ]

@@ -4,12 +4,12 @@
   "branch": "exp/2026-11-18-burgers-tree-embeddings",
   "worktree": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings",
   "namespace": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3",
-  "status": "B13_CLOSED_AWAITING_USER",
-  "authorization": "November30: continue autonomously, fix the listed weaknesses, compare against NM-ROM methods; more GPU-hours allowed",
+  "status": "B14_OPEN",
+  "authorization": "December2: 3D Burgers, Navier-Stokes, fresh repository; continue autonomously",
   "batch_gpu_seconds": 57600,
   "max_concurrent_jobs": 2,
   "old_campaign": "PAUSED; read-only",
-  "updated_utc": "2026-12-01T23:44:52.670209+00:00",
+  "updated_utc": "2026-12-02T06:03:10.013481+00:00",
   "decision": "B13 complete: equal-accuracy comparison; POD reaches our accuracy at 2048-4096 modes and is 0.3-2.2x our time without hyper-reduction; CROM-style reaches 2.6-2.8%; autoencoder stays at 18-25%; the unreduced grid solve beats all reduced models",
   "allocated_gpu_seconds": 128231,
   "allocated_gpu_hours": 35.61972222222222,
@@ -19,8 +19,8 @@
   "cumulative_ceiling_gpu_seconds": 153468,
   "terminal_jobs": 155,
   "continuation": {
-    "status": "no active work; no background continuation",
-    "active": false
+    "status": "B14 running",
+    "active": true
   },
   "latest_neural_status": "B8 closed: enrichment 84 nodes worst 3.103% (20-node control 8.683%); CROM boundary port worst projected 15.53% at selected epoch, not admitted. Final tests sealed.",
   "latest_batch_review": "configs/B13-REVIEW.md",

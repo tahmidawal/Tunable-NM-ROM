@@ -32,7 +32,7 @@ def timer(fn):
 
 def preflight():
     m = meta(); print(json.dumps(m), flush=True)
-    assert jax.default_backend() == 'gpu'
+    assert jax.default_backend() == 'gpu' or os.environ.get('ATREE_ALLOW_CPU') == '1'
     assert m['x64'] and m['precision'] == 'highest'
     return m
 

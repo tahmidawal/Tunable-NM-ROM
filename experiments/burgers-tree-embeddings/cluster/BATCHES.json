@@ -302,6 +302,19 @@
       "accounting": "manifests/allocation-audit-B13-FINAL.json",
       "archive": "manifests/archive-closeout-B13-FINAL.json",
       "closed_utc": "2026-12-01T23:44:52.670209+00:00"
+    },
+    {
+      "id": "B14",
+      "baseline_allocated_gpu_seconds": 128231,
+      "max_additional_gpu_seconds": 25237,
+      "cumulative_ceiling_gpu_seconds": 153468,
+      "max_concurrent": 2,
+      "max_seconds_per_job": 10800,
+      "configuration": "configs/B14-PATCH-TREE.md",
+      "status": "OPEN",
+      "registered_utc": "2026-12-02T06:03:10.013481+00:00",
+      "purpose": "Non-overlapping patch tree: 2D check, 3D Burgers, Navier-Stokes",
+      "user_authorization": "2026-12-02: try 3D Burgers, then Navier-Stokes; fresh reproducible repository; continue autonomously"
     }
   ]
 }

@@ -92,3 +92,26 @@ def burgers(d, p, nu, **kw):
     """u_t + u * (sum of first derivatives) = nu Lap u, written as u_t + div(u^2/2 * ones) = nu Lap u."""
     flux = lambda u: jnp.stack([.5*u*u]*d); speed = lambda u, k: jnp.abs(u[:, 0])
     return Solver(d, p, nu, flux, speed, lambda umax: d*float(umax[0]), ncomp=1, **kw)
+
+
+def weakly_compressible(d, p, nu, c, **kw):
+    """Navier-Stokes in the weakly compressible (artificial sound speed) form, explicit and local:
+
+        r_t + div(m) = nu Lap r,      m_t + div(m m / r) + c^2 grad r = nu Lap m,      velocity = m / r.
+
+    r is a density-like variable that stays within O(Mach^2) of 1; c is an artificial sound speed. As
+    c grows (Mach = U/c -> 0) the velocity tends to the incompressible solution, with an error of order
+    Mach^2, and the time step shrinks like 1/c. No global pressure solve is needed.
+    Unknowns per point: [r, m_1 .. m_d]."""
+    c2 = c*c
+
+    def flux(q):
+        r = jnp.where(q[:, 0] > 1e-8, q[:, 0], 1.); F = []
+        for k in range(d):
+            uk = q[:, 1+k]/r
+            F.append(jnp.stack([q[:, 1+k]]+[q[:, 1+j]*uk+(c2*q[:, 0] if j == k else 0.) for j in range(d)], 1))
+        return jnp.stack(F)
+
+    speed = lambda q, k: jnp.abs(q[:, 1+k]/jnp.where(q[:, 0] > 1e-8, q[:, 0], 1.))+c
+    kw.setdefault('sense', list(range(1, 1+d))); kw.setdefault('periodic', True)
+    return Solver(d, p, nu, flux, speed, lambda umax: float(sum(umax[1:1+d]))+d*c, ncomp=1+d, **kw)

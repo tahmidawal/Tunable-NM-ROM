@@ -1,0 +1,153 @@
+{
+ "meta": {
+  "job": "7806757",
+  "commit": "851eea5e6103495b9876ece931c50fab71fb5600",
+  "backend": "gpu",
+  "devices": [
+   "cuda:0"
+  ],
+  "jax": "0.10.2",
+  "x64": true
+ },
+ "status": "complete",
+ "case": "DFG 2D-2 cylinder",
+ "reynolds": 100.0,
+ "nu": 0.001,
+ "reference": {
+  "CD_max": 3.2274,
+  "CL_max": 0.9866,
+  "St": 0.30184,
+  "dp": 2.4832
+ },
+ "ranges_1996": {
+  "CD_max": [
+   3.22,
+   3.24
+  ],
+  "CL_max": [
+   0.99,
+   1.01
+  ],
+  "St": [
+   0.295,
+   0.305
+  ],
+  "dp": [
+   2.46,
+   2.5
+  ]
+ },
+ "method": "atree, weakly compressible Navier-Stokes, immersed cylinder by penalization, RK4",
+ "rows": [
+  {
+   "key": "cylinder_Re100_p3_tol0.01_L4_Ma0.1",
+   "status": "ok",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 4,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0012812499999999998,
+   "inset": 2.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.008541666666666666,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.33310888402546335,
+    "St": 0.30020214048796084,
+    "CD_max": 3.2888983810203456,
+    "CD_min": 3.213578890281792,
+    "CL_max": 1.0354913563279768,
+    "CL_min": -1.0691764469440361,
+    "dp": 2.483952814279177,
+    "period_spread": 0.007953624129469627
+   },
+   "errors": {
+    "CD_max": 0.019055084904364434,
+    "CL_max": 0.04955539867015691,
+    "St": 0.005426250702488579,
+    "dp": 0.00030316296680768317
+   },
+   "final_leaves": 1020,
+   "levels": {
+    "1": 45,
+    "2": 510,
+    "3": 261,
+    "4": 204
+   },
+   "wall_seconds": 371.85116393119097,
+   "init_seconds": 0.042505549266934395,
+   "regrid_seconds": 55.80941628664732,
+   "steps": 197101,
+   "tree_changes": 2169,
+   "new_shapes": 9,
+   "mean_leaves": 952.196694750486,
+   "max_leaves": 1380,
+   "mean_unknowns": 45705.44134802333,
+   "max_unknowns": 66240,
+   "unknowns_per_leaf": 48,
+   "dt_min": 2.2912262382342636e-05,
+   "dt_max": 2.6176214461445545e-05,
+   "history": "cylinder_Re100_p3_tol0.01_L4_Ma0.1_history.npz"
+  },
+  {
+   "key": "cylinder_Re100_p3_tol0.01_L5_Ma0.1",
+   "status": "ok",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 5,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0006406249999999999,
+   "inset": 2.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.004270833333333333,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.3312104926542201,
+    "St": 0.30192280201822846,
+    "CD_max": 3.220026055758538,
+    "CD_min": 3.150765093386692,
+    "CL_max": 0.9810133315597629,
+    "CL_min": -1.0192270978350186,
+    "dp": 2.473440934654394,
+    "period_spread": 0.004463211049586703
+   },
+   "errors": {
+    "CD_max": 0.0022847940266040034,
+    "CL_max": 0.005662546564197386,
+    "St": 0.0002743242056336709,
+    "dp": 0.003930035980028234
+   },
+   "final_leaves": 1350,
+   "levels": {
+    "1": 45,
+    "2": 511,
+    "3": 247,
+    "4": 143,
+    "5": 404
+   },
+   "wall_seconds": 778.3147100135684,
+   "init_seconds": 0.054387014359235764,
+   "regrid_seconds": 78.11167330481112,
+   "steps": 411188,
+   "tree_changes": 2969,
+   "new_shapes": 8,
+   "mean_leaves": 1276.6353453640324,
+   "max_leaves": 1701,
+   "mean_unknowns": 61278.49657747356,
+   "max_unknowns": 81648,
+   "unknowns_per_leaf": 48,
+   "dt_min": 1.1609129661049877e-05,
+   "dt_max": 1.2527491072325191e-05,
+   "history": "cylinder_Re100_p3_tol0.01_L5_Ma0.1_history.npz"
+  }
+ ],
+ "elapsed_seconds": 1152.3631442151964
+}

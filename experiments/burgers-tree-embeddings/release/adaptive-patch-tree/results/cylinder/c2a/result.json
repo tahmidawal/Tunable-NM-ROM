@@ -1,0 +1,208 @@
+{
+ "meta": {
+  "job": "7806753",
+  "commit": "226304829976606a95d8748faa0b57ed2f8195a3",
+  "backend": "gpu",
+  "devices": [
+   "cuda:0"
+  ],
+  "jax": "0.10.2",
+  "x64": true
+ },
+ "status": "complete",
+ "case": "DFG 2D-2 cylinder",
+ "reynolds": 100.0,
+ "nu": 0.001,
+ "reference": {
+  "CD_max": 3.2274,
+  "CL_max": 0.9866,
+  "St": 0.30184,
+  "dp": 2.4832
+ },
+ "ranges_1996": {
+  "CD_max": [
+   3.22,
+   3.24
+  ],
+  "CL_max": [
+   0.99,
+   1.01
+  ],
+  "St": [
+   0.295,
+   0.305
+  ],
+  "dp": [
+   2.46,
+   2.5
+  ]
+ },
+ "method": "atree, weakly compressible Navier-Stokes, immersed cylinder by penalization, RK4",
+ "rows": [
+  {
+   "key": "cylinder_Re100_p3_tol0.01_L4_Ma0.1",
+   "status": "ok",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 4,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0021354166666666665,
+   "inset": 3.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.008541666666666666,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.3307432089397735,
+    "St": 0.3023493674157629,
+    "CD_max": 3.266953482893467,
+    "CD_min": 3.192417939799178,
+    "CL_max": 1.041729007972591,
+    "CL_min": -1.089550601513081,
+    "dp": 2.472170101958746,
+    "period_spread": 0.008998217121652274
+   },
+   "errors": {
+    "CD_max": 0.012255525467393929,
+    "CL_max": 0.05587777009182131,
+    "St": 0.0016875411335903357,
+    "dp": 0.00444180816738643
+   },
+   "final_leaves": 1020,
+   "levels": {
+    "1": 45,
+    "2": 510,
+    "3": 261,
+    "4": 204
+   },
+   "wall_seconds": 372.54226907202974,
+   "init_seconds": 0.04182538203895092,
+   "regrid_seconds": 56.30593873746693,
+   "steps": 196983,
+   "tree_changes": 2152,
+   "new_shapes": 9,
+   "mean_leaves": 948.4918831168832,
+   "max_leaves": 1401,
+   "mean_unknowns": 45527.61038961039,
+   "max_unknowns": 67248,
+   "unknowns_per_leaf": 48,
+   "dt_min": 2.4825143937632616e-05,
+   "dt_max": 2.6216512752727936e-05,
+   "history": "cylinder_Re100_p3_tol0.01_L4_Ma0.1_history.npz",
+   "field": "cylinder_Re100_p3_tol0.01_L4_Ma0.1_field.npz"
+  },
+  {
+   "key": "cylinder_Re100_p2_tol0.01_L5_Ma0.1",
+   "status": "ok",
+   "degree": 2,
+   "tol": 0.01,
+   "lmax": 5,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0010677083333333333,
+   "inset": 3.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.004270833333333333,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.3285408986429037,
+    "St": 0.3043761078546619,
+    "CD_max": 3.1731174251579564,
+    "CD_min": 3.1049742019401316,
+    "CL_max": 0.9607664809990284,
+    "CL_min": -1.0081863010050405,
+    "dp": 2.460000905181534,
+    "period_spread": 0.004783774202901525
+   },
+   "errors": {
+    "CD_max": 0.016819289472034288,
+    "CL_max": 0.026184389824621568,
+    "St": 0.008402159603306078,
+    "dp": 0.00934241898295181
+   },
+   "final_leaves": 2751,
+   "levels": {
+    "2": 333,
+    "3": 1615,
+    "4": 399,
+    "5": 404
+   },
+   "wall_seconds": 663.0517591759562,
+   "init_seconds": 0.05300904158502817,
+   "regrid_seconds": 105.3080944600515,
+   "steps": 220868,
+   "tree_changes": 3298,
+   "new_shapes": 7,
+   "mean_leaves": 2600.3170378941277,
+   "max_leaves": 2946,
+   "mean_unknowns": 70208.56002314144,
+   "max_unknowns": 79542,
+   "unknowns_per_leaf": 27,
+   "dt_min": 2.142443866426369e-05,
+   "dt_max": 2.3369246982669633e-05,
+   "history": "cylinder_Re100_p2_tol0.01_L5_Ma0.1_history.npz"
+  },
+  {
+   "key": "cylinder_Re100_p3_tol0.01_L5_Ma0.1",
+   "status": "ok",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 5,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0010677083333333333,
+   "inset": 3.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.004270833333333333,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.32820348374715025,
+    "St": 0.304689026631541,
+    "CD_max": 3.1647636591066255,
+    "CD_min": 3.101330472695362,
+    "CL_max": 0.960546322359938,
+    "CL_min": -1.0015109522639773,
+    "dp": 2.4472394373104565,
+    "period_spread": 0.0032175546730219516
+   },
+   "errors": {
+    "CD_max": 0.01940767828387381,
+    "CL_max": 0.02640753865808033,
+    "St": 0.009438863740859458,
+    "dp": 0.01448154103154946
+   },
+   "final_leaves": 1302,
+   "levels": {
+    "1": 48,
+    "2": 512,
+    "3": 195,
+    "4": 143,
+    "5": 404
+   },
+   "wall_seconds": 777.2042970112525,
+   "init_seconds": 0.05053724115714431,
+   "regrid_seconds": 80.85385160287842,
+   "steps": 411039,
+   "tree_changes": 2876,
+   "new_shapes": 7,
+   "mean_leaves": 1267.1943061605475,
+   "max_leaves": 1674,
+   "mean_unknowns": 60825.32669570628,
+   "max_unknowns": 80352,
+   "unknowns_per_leaf": 48,
+   "dt_min": 8.094842889327936e-07,
+   "dt_max": 1.2547675886355534e-05,
+   "history": "cylinder_Re100_p3_tol0.01_L5_Ma0.1_history.npz"
+  }
+ ],
+ "elapsed_seconds": 1815.507132660132
+}

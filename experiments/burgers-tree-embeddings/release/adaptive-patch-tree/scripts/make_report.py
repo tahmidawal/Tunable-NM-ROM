@@ -126,35 +126,56 @@ def plot_fields(npz, path, title, cmap='viridis', key='u'):
 
 
 def cylinder_section(R, F):
-    """Cylinder benchmark: table of the benchmark quantities per run, force histories and the final vorticity with its tree."""
-    p = R/'cylinder/result.json'
-    if not p.exists(): return ''
-    d = J(p); ref = d['reference']; rows = [r for r in d['rows'] if r.get('status') == 'ok' and r['statistics'].get('cycles', 0) >= 2]
+    """Cylinder benchmark: benchmark quantities per run for ours and Basilisk, the earlier study's solvers, force histories, vorticity with its tree."""
+    files = sorted((R/'cylinder').glob('*/result.json')) if (R/'cylinder').exists() else []
+    if not files: return ''
+    ref = J(files[0])['reference']; rows = []
+    for p in files:
+        for r in J(p)['rows']:
+            if r.get('status') == 'ok' and r['statistics'].get('cycles', 0) >= 2: rows.append(dict(r, dir=p.parent))
     if not rows: return ''
-    names = dict(CD_max='Maximum drag coefficient', CL_max='Maximum lift coefficient', St='Strouhal number', dp='Pressure difference')
-    t = ['| Run | Finest leaf / diameter | Mach | '+' | '.join(names.values())+' | Unknowns (mean) | Solve time |', '|---|---:|---:|'+'---:|'*4+'---:|---:|',
-         '| Reference (finite elements) | | | '+' | '.join(f'{ref[k]:.4f}' for k in names)+' | | |']
+    rows.sort(key=lambda r: (r.get('inset', 0), r.get('smoothing', 0)/r['finest_leaf'], r['degree'], r['lmax'], r['mach']))
+    names = dict(CD_max='Max. drag', CL_max='Max. lift', St='Strouhal', dp='Pressure diff.'); dev = lambda s_: ' | '.join(f"{100*(s_[k]-ref[k])/ref[k]:+.2f}%" for k in names)
+    t = ['| Solver | Setting | Finest cell / diameter | '+' | '.join(names.values())+' | Unknowns or cells | Solve time | Seconds per simulated time unit |', '|---|---|---:|'+'---:|'*4+'---:|---:|---:|']
     for r in rows:
-        s_ = r['statistics']
-        t.append(f"| degree {r['degree']}, level {r['lmax']} | 1/{1/(r['finest_leaf']/.1):.0f} | {r['mach']:g} | "+' | '.join(f"{s_[k]:.4f} ({100*(s_[k]-ref[k])/ref[k]:+.1f}%)" for k in names)+f" | {r['mean_unknowns']:,.0f} | {sec(r['wall_seconds'])} |")
-    best = min(rows, key=lambda r: max(v for v in r['errors'].values() if v is not None)); h = np.load(R/'cylinder'/best['history'])
-    fig, ax = plt.subplots(1, 2, figsize=(13, 3.6)); s = h['t'] >= h['t'][-1]-2.
+        t.append(f"| Adaptive patch tree, one GPU | degree {r['degree']}, Mach {r['mach']:g}, mask inset {r.get('inset', 0):g} widths of {r['smoothing']/r['finest_leaf']:.2f} leaf | 1/{.1/r['finest_leaf']:.0f} | {dev(r['statistics'])} | {r['mean_unknowns']:,.0f} | {sec(r['wall_seconds'])} | {r['wall_seconds']/r['end_time']:.0f} |")
+    bp = R/'basilisk_cylinder/result.json'
+    if bp.exists():
+        for r in J(bp)['rows']:
+            if r.get('status') == 'ok' and r['statistics'].get('cycles', 0) >= 2:
+                t.append(f"| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance {r['tol']:g} | 1/{.1/r['finest_cell']:.0f} | {dev(r['statistics'])} | {r['mean_cells']:,.0f} | {sec(r['solver_seconds'])} | {r['solver_seconds']/r.get('end_time', 8.):.0f} |")
+    extra = ''
+    sp = R/'study/cylinder_study.json'
+    if sp.exists():
+        st = J(sp); fe = st['finite_element']; e = fe['re100_vs_featflow']
+        t.append(f"| Finite elements, body-fitted (earlier study), CPU | curved P4/P3 Taylor-Hood | | {100*e['CD_max']['error']:+.2f}% | {100*e['CL_max']['error']/ref['CL_max']:+.2f}% | {100*e['St']['error']:+.2f}% | {100*e['dp_at_t0_plus_half_period']['error']:+.2f}% | | {sec(fe['seconds_warm'])} | {fe['seconds_warm']/fe['horizon']:.0f} |")
+        q = ['| Reduced model (earlier study) | Unknowns | Strouhal error | Max. drag error | Max. lift error (absolute) | Largest velocity error | Rollout time |', '|---|---:|---:|---:|---:|---:|---:|']
+        for m in st['reduced_models']:
+            c = m.get('cycle_errors') or {}
+            f_ = lambda k, pct=True: '—' if c.get(k) is None else (f"{100*c[k]:.2f}%" if pct else f"{c[k]:.3f}")
+            q.append(f"| {m['name']} | {m['unknowns']} | {f_('St_rel')} | {f_('CD_max_rel')} | {f_('CL_max_abs', False)} | {'—' if m['velocity_error_max'] is None else pc(m['velocity_error_max'])} | {sec(m['seconds_warm'])} |")
+        extra = ('\n**Reduced models from the earlier study, for context.** They were trained on finite-element runs at Reynolds 90, 100 and 110 and scored at Reynolds 95 against the finite-element solution over 1.7 time units, '
+                 'so their errors are relative to that solver, not to the benchmark, and their times are rollout times after training. They are not directly comparable with the solver rows above.\n\n'+'\n'.join(q)+'\n')
+    best = min(rows, key=lambda r: max(v for v in r['errors'].values() if v is not None)); h = np.load(best['dir']/best['history'])
+    fig, ax = plt.subplots(1, 2, figsize=(13, 3.6)); s_ = h['t'] >= h['t'][-1]-1.7
     for a_, key, lab, refv in ((ax[0], 'cd', 'drag coefficient', ref['CD_max']), (ax[1], 'cl', 'lift coefficient', ref['CL_max'])):
-        a_.plot(h['t'][s], h[key][s], color=C['ours'], lw=1.6); a_.axhline(refv, color='#555', ls=':', lw=1.2); a_.set_xlabel('time'); a_.set_title(lab+' (dotted: reference maximum)', loc='left', fontsize=11.5)
+        a_.plot(h['t'][s_], h[key][s_], color=C['ours'], lw=1.6); a_.axhline(refv, color='#555', ls=':', lw=1.2); a_.set_xlabel('time'); a_.set_title(lab+' (dotted: reference maximum)', loc='left', fontsize=11.5)
     fig.tight_layout(); fig.savefig(F/'cylinder_forces.png', bbox_inches='tight'); plt.close(fig); pics = '![Forces](figures/cylinder_forces.png)\n'
-    fr = next((r for r in rows[::-1] if r.get('field')), None)
+    fr = next((r for r in sorted(rows, key=lambda r: -r['lmax']) if r.get('field')), None)
     if fr:
-        z = np.load(R/'cylinder'/fr['field']); fig, ax = plt.subplots(2, 1, figsize=(14, 5.6)); ext = [0, 2.2, 0, .41]
+        z = np.load(fr['dir']/fr['field']); fig, ax = plt.subplots(2, 1, figsize=(14, 5.6)); ext = [0, 2.2, 0, .41]
         for a_ in ax: a_.imshow(z['vorticity'].T, origin='lower', extent=ext, cmap='RdBu_r', vmin=-25, vmax=25, aspect='equal'); a_.add_patch(plt.Circle((.2, .2), .05, color='#222')); a_.set_xticks([]); a_.set_yticks([])
         lev, idx = z['lev'], z['idx'].astype(np.int64)
         for l in np.unique(lev):
-            hx, hy = 2.2/(16*2**int(l)), .41/(3*2**int(l)); q = lev == l; x = idx[q, 0]*hx; y = idx[q, 1]*hy
-            for (x0, x1, y0, y1) in zip(np.concatenate([x, x]), np.concatenate([x+hx, x]), np.concatenate([y, y]), np.concatenate([y, y+hy])): ax[1].plot([x0, x1], [y0, y1], color='#444', lw=max(.2, .9-.12*int(l)), alpha=.7)
-        ax[0].set_title(f"Vorticity at t = {float(z['t']):g} (degree {fr['degree']}, level {fr['lmax']})", loc='left', fontsize=12); ax[1].set_title(f"The same with the {len(lev):,} leaves of the tree", loc='left', fontsize=12)
+            hx, hy = 2.2/(16*2**int(l)), .41/(3*2**int(l)); q_ = lev == l; x = idx[q_, 0]*hx; y = idx[q_, 1]*hy
+            segs = np.stack([np.concatenate([x, x]), np.concatenate([x+hx, x]), np.concatenate([y, y]), np.concatenate([y, y+hy])], 1)
+            ax[1].plot(segs[:, :2].T, segs[:, 2:].T, color='#444', lw=max(.2, .9-.12*int(l)), alpha=.7)
+        ax[0].set_title(f"Vorticity at t = {float(z['t']):g} (degree {fr['degree']}, finest leaf 1/{.1/fr['finest_leaf']:.0f} of the diameter)", loc='left', fontsize=12); ax[1].set_title(f"The same with the {len(lev):,} leaves of the tree", loc='left', fontsize=12)
         fig.tight_layout(); fig.savefig(F/'cylinder_field.png', bbox_inches='tight', dpi=150); plt.close(fig); pics += '\n![Vorticity and tree](figures/cylinder_field.png)\n'
-    return ('## Flow past a cylinder (DFG 2D-2 benchmark, Reynolds 100)\n\nVortex shedding behind a cylinder in a channel. The channel is covered by a quadtree; the cylinder is an immersed solid, with the leaves on its surface kept at the deepest level. '
-            'No body-fitted mesh is used. Scored on the benchmark\'s own quantities over one shedding period of the developed flow.\n\n'+'\n'.join(t)+'\n\n'+pics+
-            '\nThe immersed cylinder is first-order accurate at its surface, so these quantities converge slowly with the finest leaf size; the weakly compressible form adds an error of order Mach squared.\n')
+    return ('## Flow past a cylinder (DFG 2D-2 benchmark, Reynolds 100)\n\nVortex shedding behind a cylinder in a channel. Ours covers the channel with a quadtree and treats the cylinder as an immersed solid, with the leaves on its surface kept at the deepest level; no body-fitted mesh. '
+            'Each row gives the difference from the benchmark reference values (maximum drag '+f"{ref['CD_max']}, maximum lift {ref['CL_max']}, Strouhal number {ref['St']}, pressure difference {ref['dp']}"+') over one shedding period of the developed flow. '
+            'Ours runs 5 time units and Basilisk 8 from an impulsive start; the finite-element time is for its 1.7-unit recorded window. Times are whole-run wall times (ours includes compilation); the last column divides by the simulated time.\n\n'+'\n'.join(t)+'\n'+extra+'\n'+pics+
+            '\nThe immersed cylinder is first-order accurate at its surface. Where exactly the solid indicator sits relative to the true surface (the "mask inset") moves the drag by about 2%, so differences below that level between our rows are not resolved. The weakly compressible form adds an error of order Mach squared.\n')
 
 
 def target_table(D, prob, cases, fams):

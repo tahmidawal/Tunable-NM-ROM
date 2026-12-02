@@ -1,0 +1,100 @@
+{
+ "meta": {
+  "job": "7807134",
+  "commit": "05d1382e0d5552119bde6d8a301f02a388fd5faf",
+  "backend": "gpu",
+  "devices": [
+   "cuda:0"
+  ],
+  "jax": "0.10.2",
+  "x64": true
+ },
+ "status": "complete",
+ "case": "DFG 2D-2 cylinder",
+ "reynolds": 100.0,
+ "nu": 0.001,
+ "reference": {
+  "CD_max": 3.2274,
+  "CL_max": 0.9866,
+  "St": 0.30184,
+  "dp": 2.4832
+ },
+ "ranges_1996": {
+  "CD_max": [
+   3.22,
+   3.24
+  ],
+  "CL_max": [
+   0.99,
+   1.01
+  ],
+  "St": [
+   0.295,
+   0.305
+  ],
+  "dp": [
+   2.46,
+   2.5
+  ]
+ },
+ "method": "atree, weakly compressible Navier-Stokes, immersed cylinder by penalization, RK4",
+ "rows": [
+  {
+   "key": "cylinder_Re100_p3_tol0.01_L6_Ma0.1",
+   "status": "ok",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 6,
+   "mach": 0.1,
+   "sound_speed": 15.0,
+   "eta": 5e-05,
+   "smoothing": 0.0005338541666666666,
+   "inset": 3.0,
+   "cfl": 1.0,
+   "regrid_every": 64,
+   "finest_leaf": 0.0021354166666666665,
+   "end_time": 5.0,
+   "statistics": {
+    "cycles": 4,
+    "period": 0.3286936905978567,
+    "St": 0.304234619831343,
+    "CD_max": 3.167680201877724,
+    "CD_min": 3.104354808248432,
+    "CL_max": 0.9505282174712626,
+    "CL_min": -0.9885467264477183,
+    "dp": 2.452630924569437,
+    "period_spread": 0.002899256248829237
+   },
+   "errors": {
+    "CD_max": 0.018503996443662293,
+    "CL_max": 0.0365617094351687,
+    "St": 0.007933407869543404,
+    "dp": 0.01231035576295223
+   },
+   "final_leaves": 2004,
+   "levels": {
+    "1": 49,
+    "2": 501,
+    "3": 216,
+    "4": 150,
+    "5": 288,
+    "6": 800
+   },
+   "wall_seconds": 2324.461247527972,
+   "init_seconds": 0.07289528008550406,
+   "regrid_seconds": 172.8298655259423,
+   "steps": 998284,
+   "tree_changes": 3869,
+   "new_shapes": 6,
+   "mean_leaves": 1945.6992885983466,
+   "max_leaves": 2349,
+   "mean_unknowns": 93393.56585272064,
+   "max_unknowns": 112752,
+   "unknowns_per_leaf": 48,
+   "dt_min": 4.796653354549354e-06,
+   "dt_max": 5.138615865788571e-06,
+   "history": "cylinder_Re100_p3_tol0.01_L6_Ma0.1_history.npz"
+  }
+ ],
+ "elapsed_seconds": 2326.040277497843
+}

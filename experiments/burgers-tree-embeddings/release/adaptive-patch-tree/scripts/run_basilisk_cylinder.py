@@ -18,7 +18,7 @@ def run(cfg):
     if not (work/'stats.txt').exists(): return dict(key=cfg['key'], status='failed')
     st = dict(l.split() for l in (work/'stats.txt').read_text().splitlines()); h = np.loadtxt(work/'forces.txt')
     stats = CY.cycle_statistics(h[:, 0], h[:, 1], h[:, 2], h[:, 3], cfg['window']); np.savez_compressed(Path(cfg['out'])/f"{cfg['key']}_history.npz", t=h[:, 0], cd=h[:, 1], cl=h[:, 2], dp=h[:, 3]); (work/'forces.txt').unlink()
-    return dict(key=cfg['key'], status='ok', maxlevel=cfg['maxlevel'], tol=cfg['tol'], finest_cell=2.2/2**cfg['maxlevel'], solver_seconds=float(st['solver_seconds']), steps=int(st['steps']), mean_cells=float(st['mean_cells']),
+    return dict(key=cfg['key'], status='ok', maxlevel=cfg['maxlevel'], tol=cfg['tol'], finest_cell=2.2/2**cfg['maxlevel'], end_time=cfg['end'], solver_seconds=float(st['solver_seconds']), steps=int(st['steps']), mean_cells=float(st['mean_cells']),
                 statistics=stats, errors={k: (abs(stats[k]-v)/abs(v) if k in stats else None) for k, v in CY.REFERENCE.items()})
 
 

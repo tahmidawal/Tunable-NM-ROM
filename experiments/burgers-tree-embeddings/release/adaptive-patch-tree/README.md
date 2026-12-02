@@ -19,7 +19,7 @@ adaptive-mesh baseline (Basilisk), and every result file and figure reported.
 |---|---|
 | `atree/tree.py` | Quadtree / octree bookkeeping: leaves, faces between leaves, 2:1 balance, refine and coarsen |
 | `atree/dg.py` | The patches: polynomial tables, right-hand side (volume and face terms), transfer between trees |
-| `atree/solver.py` | The adaptive loop, the time step, and the two equation sets (Burgers, Navier-Stokes) |
+| `atree/solver.py` | The adaptive loop, the time step, and the two equation sets (Burgers, Navier-Stokes with optional immersed solids) |
 | `bench/` | Benchmark cases, spectral reference solvers, scoring |
 | `scripts/` | One script per step: make references, run ours, run Basilisk, make the report |
 | `baselines/basilisk/` | Sources and build steps for the classical adaptive-mesh baseline |
@@ -34,6 +34,7 @@ adaptive-mesh baseline (Basilisk), and every result file and figure reported.
 | 2D Burgers | `u_t + u (u_x + u_y) = nu Lap u` | unit square, `u = 0` on walls, to t = 0.25 | smooth, pulse, thin ridge, two pulses; viscosity 0.001 and 0.00025 |
 | 3D Burgers | `u_t + u (u_x + u_y + u_z) = nu Lap u` | unit cube, `u = 0` on walls, to t = 0.25 | smooth, pulse, thin sheet, two pulses; viscosity 0.002 |
 | 2D Navier-Stokes | incompressible; ours in weakly compressible form | periodic unit square, to t = 1.2 | double shear layers at Reynolds 2,000 and 10,000 |
+| Flow past a cylinder | same, with an immersed cylinder | channel 2.2 x 0.41 (DFG 2D-2 benchmark) | vortex shedding at Reynolds 100 |
 
 The error of a run is the relative L2 difference from the spectral reference on a uniform grid,
 worst over the output times.
@@ -75,6 +76,12 @@ unset JAX_PLATFORMS XLA_FLAGS OMP_NUM_THREADS
 # 3c. the same patches on a uniform tree (shows what the adaptivity buys)
 python scripts/run_burgers.py --out results/uniform/burgers2d --refs refs/burgers2d --dim 2 --cases devB,devC,devD --adapt 0 --plan "3:0:5;3:0:6;3:0:7;2:0:6;2:0:7;2:0:8"
 python scripts/run_burgers.py --out results/uniform/burgers3d --refs refs/burgers3d --dim 3 --cases dev3B,dev3C,dev3D --adapt 0 --plan "3:0:4;3:0:5;2:0:5;2:0:6"
+
+# 3d. flow past a cylinder (ours: about 6-40 minutes per run on one GPU; Basilisk: build bin/cylinder first)
+for m in "--inset 2 --smooth 0.15" "--inset 3 --smooth 0.25"; do
+  python scripts/run_cylinder.py --out results/cylinder/run_${m// /_} --plan "3:1e-2:4:0.1;3:1e-2:5:0.1;3:1e-2:6:0.1" --end 5 --window 1.7 --regrid-every 64 --cfl 1.0 $m --fields 1
+done
+python scripts/run_basilisk_cylinder.py --out results/basilisk_cylinder --bin baselines/basilisk/bin/cylinder
 
 # 4. tables and figures
 python scripts/make_report.py

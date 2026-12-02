@@ -330,10 +330,16 @@
       "max_concurrent": 2,
       "max_seconds_per_job": 10800,
       "configuration": "configs/B15-CYLINDER.md",
-      "status": "OPEN",
+      "status": "CLOSED_CYLINDER_MEASURED",
       "registered_utc": "2026-12-02T15:45:26.318339+00:00",
       "purpose": "Cylinder flow (DFG 2D-2) on the patch tree",
-      "user_authorization": "2026-12-02: try the cylinder case on the quadtree architecture; 2026-12-01 standing: use more GPU hours if needed (ceiling +14400 s)"
+      "user_authorization": "2026-12-02: try the cylinder case on the quadtree architecture; 2026-12-01 standing: use more GPU hours if needed (ceiling +14400 s)",
+      "actual_additional_gpu_seconds": 10301,
+      "cumulative_actual_gpu_seconds": 150479,
+      "review": "configs/B15-REVIEW.md",
+      "accounting": "manifests/allocation-audit-B15-FINAL.json",
+      "archive": "manifests/archive-closeout-B15-FINAL.json",
+      "closed_utc": "2026-12-02T17:43:30.178087+00:00"
     }
   ]
 }

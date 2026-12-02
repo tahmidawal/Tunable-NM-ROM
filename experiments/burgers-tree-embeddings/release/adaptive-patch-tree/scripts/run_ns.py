@@ -1,4 +1,8 @@
-"""B14: the patch tree on Navier-Stokes benchmark v1 (2D double shear layers, periodic).
+"""Solve the Navier-Stokes benchmark (2D double shear layers, periodic) with the adaptive patch tree.
+
+  python scripts/run_ns.py --out results/ns --refs refs/ns
+
+--plan is a list of "degree:tolerance:deepest level:Mach number" runs separated by ";".
 
 Ours solves the weakly compressible form (see atree.solver.weakly_compressible) and is scored against
 the incompressible spectral reference, so the reported error includes the Mach-number modelling error.
@@ -6,21 +10,22 @@ The initial density uses the incompressible initial pressure (one FFT Poisson so
 velocity, stored with the reference); nothing else uses a global solve.
 Score: relative L2 error of the velocity field on a uniform 1024^2 grid.
 """
-import argparse, time
+import sys, argparse, time, json
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scipy.ndimage import map_coordinates
-from common import *
-import ns_cases as NS, ns_reference as NR
-from patch_tree_offline import locate
+from bench.util import *
+from bench import ns_cases as NS, ns_spectral as NR
 from atree import dg, solver as S
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--refs-job', default='b14nsrefs'); ap.add_argument('--cases', default='nsA,nsB')
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--refs', required=True); ap.add_argument('--cases', default='nsA,nsB')
     ap.add_argument('--plan', default='3:1e-2:7:0.1'); ap.add_argument('--repeats', type=int, default=2); ap.add_argument('--buffer', type=int, default=1); ap.add_argument('--regrid-every', type=int, default=16)
     ap.add_argument('--grid', type=int, default=1024); ap.add_argument('--fields', type=int, default=0); ap.add_argument('--max-seconds', type=float, default=1e9); ap.add_argument('--adapt', type=int, default=1)
-    ap.add_argument('--balanced', type=int, default=1); ap.add_argument('--cpu', action='store_true'); a = ap.parse_args()
-    start = time.perf_counter(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); N = a.grid; refs = locate(a.refs_job); src = json.loads((refs/'result.json').read_text())
-    result = dict(meta=meta() if a.cpu else preflight(), status='running', version=NS.VERSION, method='atree, weakly compressible Navier-Stokes, RK4', source_result_sha256=digest(refs/'result.json'),
+    ap.add_argument('--balanced', type=int, default=1); a = ap.parse_args()
+    start = time.perf_counter(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); N = a.grid; refs = Path(a.refs); src = json.loads((refs/'result.json').read_text())
+    result = dict(meta=meta(), status='running', version=NS.VERSION, method='atree, weakly compressible Navier-Stokes, RK4', source_result_sha256=digest(refs/'result.json'),
                   scoring=f'uniform {N}^2 cell-centre grid, relative L2 of the velocity against the incompressible spectral reference', rows=[]); save(out/'result.json', result)
     for name in a.cases.split(','):
         row = next(r for r in src['rows'] if name in r['case']); case = row['definition']; assert digest(refs/row['file']) == row['sha256']

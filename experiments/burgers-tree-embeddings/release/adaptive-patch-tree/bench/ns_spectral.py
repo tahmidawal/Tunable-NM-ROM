@@ -1,14 +1,18 @@
-"""Reference for Navier-Stokes benchmark v1: incompressible pseudo-spectral solver (vorticity form).
+"""Reference for the Navier-Stokes benchmark: incompressible pseudo-spectral solver (vorticity form).
 
 omega_t + u . grad(omega) = nu Lap(omega), u = (psi_y, -psi_x), -Lap(psi) = omega, periodic unit square.
 Fourier collocation with 2/3 dealiasing, exact viscous integrating factor, RK4. Each case is solved
 at N and N/2; their largest difference at the output times is the reference's allowance. The same
 runs give the uniform-grid work-precision points (error and warm seconds at each N).
+  python scripts/make_ns_reference.py --out refs/ns
+
 Stored: vorticity Fourier coefficients truncated to `--store` modes per axis, and the initial pressure.
 """
-import argparse, time
-from common import *
-import ns_cases as NS
+import sys, argparse, time, json
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.util import *
+from bench import ns_cases as NS
 
 
 def wavenumbers(N):
@@ -64,9 +68,9 @@ def pressure_grid(case, M=2048):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--levels', default='128,256,512,1024,2048')
-    ap.add_argument('--store', type=int, default=1024); ap.add_argument('--cases', default='0,1'); ap.add_argument('--cpu', action='store_true'); a = ap.parse_args()
+    ap.add_argument('--store', type=int, default=1024); ap.add_argument('--cases', default='0,1'); a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True); levels = [int(v) for v in a.levels.split(',')]; top = levels[-1]; K = min(a.store, top)
-    result = dict(meta=meta() if a.cpu else preflight(), status='running', version=NS.VERSION, levels=levels, rows=[]); save(out/'result.json', result)
+    result = dict(meta=meta(), status='running', version=NS.VERSION, levels=levels, rows=[]); save(out/'result.json', result)
     for ci in [int(v) for v in a.cases.split(',')]:
         case = NS.CASES[ci]; sol = {}; rec = []
         for N in levels:

@@ -49,10 +49,10 @@ class Solver:
         return lev, idx, dg.project(self.ref, self.d, lev, idx, fn, self.ncomp)
 
     def timestep(self, mesh, umax):
-        """Explicit limit from the measured largest eigenvalues of the two operators (see tests/test_stability.py):
-        advection ~ 1.1 (p+1)^2 * (sum of wave speeds) / h, diffusion ~ 2.1 nu d (p+1)^4 / h^2; RK4 is stable up to about 2.78."""
+        """Explicit limit from the measured largest eigenvalues of the two operators (see tests/test_dg.py):
+        advection ~ 1.2 (p+1)^2 * (sum of wave speeds) / h, diffusion ~ 2.1 nu d (p+1)^4 / h^2; RK4 is stable up to about 2.78."""
         P2 = (self.p+1)**2; h = mesh.hmin
-        lam = 1.1*P2*max(self.maxspeed(umax), 1e-12)/h+2.1*self.nu*self.d*P2*P2/h**2*max(self.penalty, .5)**.5
+        lam = 1.2*P2*max(self.maxspeed(umax), 1e-12)/h+2.1*self.nu*self.d*P2*P2/h**2*max(self.penalty, .5)**.5
         return self.cfl*2.78/lam
 
     # ------------------------------------------------------------------ time marching

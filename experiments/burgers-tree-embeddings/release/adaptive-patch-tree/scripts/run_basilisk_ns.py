@@ -1,4 +1,6 @@
-"""Run the Basilisk incompressible quadtree baseline through Navier-Stokes benchmark v1 (local CPU, one core per run).
+"""Run the Basilisk incompressible quadtree baseline through the Navier-Stokes benchmark (CPU, one core per run).
+
+  python scripts/run_basilisk_ns.py --out results/basilisk_ns --bin baselines/basilisk/bin/shear --ref-json refs/ns/result.json
 
 Solver seconds exclude writing the leaf files. Score: volume-weighted relative L2 error of the velocity
 at cell centres against the spectral reference (evaluated exactly at those points by FFT upsampling).

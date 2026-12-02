@@ -1,43 +1,36 @@
-"""B14: the non-overlapping patch tree (atree) as a real solver on benchmark v1, 2D and 3D Burgers.
+"""Solve the Burgers benchmark (2D or 3D) with the adaptive patch tree and score it.
 
+  python scripts/run_burgers.py --out results/burgers2d --refs refs/burgers2d --dim 2
+  python scripts/run_burgers.py --out results/burgers3d --refs refs/burgers3d --dim 3 --nu 0.002 --cases dev3A,dev3B,dev3C,dev3D
+
+--plan is a list of "degree:tolerance:deepest level" runs separated by ";".
 No reference enters a solve. References are used only afterwards, for scoring on a uniform grid
 (relative L2 against the benchmark's spectral reference). Each run is one (case, degree, tolerance,
 deepest level) combination; the last of `--repeats` solves reuses compiled kernels (the warm time).
 """
-import argparse, time
-from common import *
-import bench_cases as B, bench_score as SC
-from neural.named_references import initial
-from patch_tree_offline import locate
+import sys, argparse, time, json
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.util import *
+from bench import burgers_cases as B, score as SC, refs as R
 from atree import dg, solver as S
 
-OUTPUTS = [.05, .1, .15, .2, .25]
-
-
-def reference(dim, case, nu):
-    for job in (['b10refs2d'] if dim == 2 else ['b10sweep3dA', 'b10sweep3dB', 'b10sweep3dC']):
-        try: root = locate(job)
-        except FileNotFoundError: continue
-        for r in json.loads((root/'result.json').read_text())['rows']:
-            if case in r['case'] and abs(r['nu']-nu) < 1e-12 and r.get('cohort', 'dev') == 'dev':
-                assert digest(root/r['file']) == r['sha256']; return np.load(root/r['file'])['coefficients'], r
-    raise FileNotFoundError((dim, case, nu))
+OUTPUTS = B.OUTPUTS
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--dim', type=int, default=2); ap.add_argument('--nu', type=float, default=.001)
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--refs', required=True, nargs='+'); ap.add_argument('--dim', type=int, default=2); ap.add_argument('--nu', type=float)
     ap.add_argument('--cases', default='devB,devC,devD'); ap.add_argument('--plan', default='3:1e-2:7'); ap.add_argument('--repeats', type=int, default=2)
     ap.add_argument('--buffer', type=int, default=1); ap.add_argument('--regrid-every', type=int, default=8); ap.add_argument('--wexp', type=float, default=1.); ap.add_argument('--cfl', type=float, default=.7)
     ap.add_argument('--grid', type=int, default=0); ap.add_argument('--adapt', type=int, default=1); ap.add_argument('--fields', type=int, default=0); ap.add_argument('--max-seconds', type=float, default=1e9)
-    ap.add_argument('--cpu', action='store_true'); a = ap.parse_args()
+    a = ap.parse_args(); a.nu = a.nu or B.NU[a.dim]
     start = time.perf_counter(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); d = a.dim; N = a.grid or (1024 if d == 2 else 256)
-    result = dict(meta=meta() if a.cpu else preflight(), status='running', version=B.VERSION, dim=d, nu=a.nu, method='atree: orthonormal polynomial patches on quadtree/octree leaves, face fluxes, RK4, sensor-driven refinement',
-                  scoring=f'uniform {N}^{d} cell-centre grid, relative L2 against the benchmark reference', test_cohort_read=False, rows=[])
+    result = dict(meta=meta(), status='running', version=B.VERSION, dim=d, nu=a.nu, method='atree: orthonormal polynomial patches on quadtree/octree leaves, face fluxes, RK4, sensor-driven refinement',
+                  scoring=f'uniform {N}^{d} cell-centre grid, relative L2 against the benchmark reference', rows=[])
     save(out/'result.json', result); x = (np.arange(N)+.5)/N
     for case in a.cases.split(','):
-        b, row = reference(d, case, a.nu); Sx = jnp.asarray(SC.sines(x, b.shape[-1])); defn = row['definition']
-        if d == 2: u0 = lambda pts: np.asarray(initial(jnp.asarray(pts), defn))[None]
-        else: u0 = lambda pts: B.initial3d(pts[:, 0], pts[:, 1], pts[:, 2], defn)[None]
+        z, row = R.load(a.refs, case, a.nu); b = z['coefficients']; Sx = jnp.asarray(SC.sines(x, b.shape[-1])); defn = row['definition']
+        u0 = lambda pts: B.initial(pts, defn)
         refgrid = [np.asarray(jnp.einsum('ia,jb,ab->ij' if d == 2 else 'ia,jb,kc,abc->ijk', *([Sx]*d), jnp.asarray(b[k]))) for k in range(6)]
         for n_item, item in enumerate(a.plan.split(';')):
             p, tol, lmax = item.split(':'); p = int(p); tol = float(tol); lmax = int(lmax)

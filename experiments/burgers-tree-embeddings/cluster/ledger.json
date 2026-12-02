@@ -2545,5 +2545,31 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/b13coord",
     "archive_label": "B13-FINAL"
+  },
+  {
+    "name": "b14two",
+    "id": 7798727,
+    "reserved_minutes": 60,
+    "commit": "77dcb2c9b5b7a160c8227cc3916460286ec03d1f",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b14two",
+    "driver": "atree_burgers.py",
+    "args": "--dim 2 --nu 0.001 --cases devA,devB,devC,devD --plan 2:3e-2:8;2:1e-2:8;2:3e-3:8;2:1e-3:8;3:3e-2:8;3:1e-2:8;3:3e-3:8;3:1e-3:8;3:3e-4:8;4:1e-2:7;4:3e-3:7;4:1e-3:7;4:3e-4:7;5:1e-2:7;5:3e-3:7;5:1e-3:7;5:3e-4:7 --fields 2 --max-seconds 3000",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T06:03:48.182843+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "b14three",
+    "id": 7798728,
+    "reserved_minutes": 120,
+    "commit": "b012c6004f879ea7b5de1ecb1f4def221a72ffe2",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/b14three",
+    "driver": "atree_burgers.py",
+    "args": "--dim 3 --nu 0.002 --cases dev3A,dev3B,dev3C,dev3D --plan 3:3e-2:6;3:1e-2:6;3:5e-3:6;3:2e-3:6;2:3e-2:7;2:1e-2:7;2:5e-3:7;4:1e-2:5;4:3e-3:5;4:1e-3:6 --fields 2 --max-seconds 6300",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T06:04:07.276753+00:00"
   }
 ]

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=uhs_RUNID
+#SBATCH --job-name=uhs_@RUN@
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:a100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=TIMELIMIT
+#SBATCH --time=@TIME@
 #SBATCH --output=job.log
 #SBATCH --error=job.log
 set -euo pipefail
@@ -21,6 +21,6 @@ echo "source_commit=$SOURCE_COMMIT job=$SLURM_JOB_ID host=$(hostname)"
 nvidia-smi --query-gpu=name,uuid,memory.total --format=csv,noheader
 df -h /cluster/tufts/paralab
 "$PY" -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={b}',flush=True); sys.exit(0 if b=='gpu' else 42)"
-cd "$LANE/PROBLEM"
-"$PY" -u DRIVER --config "$LANE/configs/CONFIG.json" --out "$TASK_ROOT/output"
+cd "$LANE/@PROB@"
+"$PY" -u @DRIVER@ --config "$LANE/configs/@RUN@.json" --out "$TASK_ROOT/output"
 echo 'RUN_EXIT=0'

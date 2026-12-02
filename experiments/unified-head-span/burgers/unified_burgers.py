@@ -48,7 +48,10 @@ def lm_core(evaluate, w0, gtol, budget):
     """core.make_solver's LM (Marquardt diag damping, strict decrease, Frobenius
     stationarity), with dead (all-zero) Jacobian columns pinned by a unit diagonal."""
     def stationarity(r, J):
-        return jnp.linalg.norm(J.T @ r) / (jnp.linalg.norm(J) * jnp.linalg.norm(r) + 1e-300)
+        # Column-normalised (as the NS lane): invariant to column scaling, so a large
+        # penalty block cannot make it pass trivially (AMENDMENT-1).
+        cols = jnp.maximum(jnp.linalg.norm(J, axis=0), 1e-30)
+        return jnp.max(jnp.abs(J.T @ r) / cols) / jnp.maximum(jnp.linalg.norm(r), 1e-30)
     r, J = evaluate(w0)
     rn, gn = jnp.linalg.norm(r), stationarity(r, J)
     reason = jnp.where(gn <= gtol, 1, 0).astype(jnp.int32)
@@ -98,9 +101,11 @@ def make_rollout(n, dt, steps, budget, kk, p, method):
 
     def visible(c, prev, nu, data, Rmass, Rinv, tau):
         _, Jc = C.value_jac(c, prev, nu, data, n, dt)
-        _, sv, vt = jnp.linalg.svd(Jc @ Rinv, full_matrices=False)
-        keep = (sv >= tau * sv[0]).astype(c.dtype)
-        V = vt.T * keep[None, :]
+        B = Jc @ Rinv
+        ev, V = jnp.linalg.eigh(B.T @ B)          # 512x512 Gram: cheaper than an SVD of 8192x512
+        sv = jnp.sqrt(jnp.maximum(ev, 0.))
+        keep = (sv >= tau * sv[-1]).astype(c.dtype)
+        V = V * keep[None, :]
         return Rinv @ V, V, keep.sum()
 
     def run(w0, nu, data, params, Tinv, E0, pen, Rmass, Rinv, tau, gtol):
@@ -277,9 +282,9 @@ def main():
                 beta0 = np.linalg.lstsq(Rmass[:, :kn], Rmass @ d, rcond=None)[0] if kn else np.zeros(0)
             if m == 'B':
                 _, Jb = C.value_jac(jnp.asarray(hc0), jnp.asarray(hc0), nu, data, n, dt)
-                _, svb, vtb = np.linalg.svd(np.asarray(Jb) @ Rinv, full_matrices=False)
-                keep = svb >= kn * svb[0]
-                V = vtb.T * keep[None, :]
+                evb, Vb = np.linalg.eigh((np.asarray(Jb) @ Rinv).T @ (np.asarray(Jb) @ Rinv))
+                svb = np.sqrt(np.maximum(evb, 0.))
+                V = Vb * (svb >= kn * svb[-1])[None, :]
                 E = Rinv @ V
                 beta0 = V.T @ (Rmass @ d)
             w0 = np.r_[z0 if kk else [], beta0]

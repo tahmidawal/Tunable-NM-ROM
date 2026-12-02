@@ -27,8 +27,8 @@
  "head_fit": {
   "starts": 8,
   "gtols": [
-   1e-08,
-   1e-10
+   1e-07,
+   1e-09
   ],
   "budget": 400
  },
@@ -49,24 +49,6 @@
    "tag": "span_common"
   },
   {
-   "method": "C",
-   "init": "consistent",
-   "tag": "C_0",
-   "knob": 0
-  },
-  {
-   "method": "C",
-   "init": "consistent",
-   "tag": "C_64",
-   "knob": 64
-  },
-  {
-   "method": "C",
-   "init": "consistent",
-   "tag": "C_512",
-   "knob": 512
-  },
-  {
    "method": "A",
    "knob": 100000000.0,
    "init": "consistent",
@@ -79,16 +61,16 @@
    "tag": "A_0_common"
   },
   {
-   "method": "B",
+   "method": "A",
    "knob": 0.01,
    "init": "consistent",
-   "tag": "B_0.01"
+   "tag": "A_0.01"
   },
   {
-   "method": "Aw",
-   "knob": 0.01,
+   "method": "B",
+   "knob": 0.3,
    "init": "consistent",
-   "tag": "Aw_0.01"
+   "tag": "B_0.3"
   }
  ],
  "identities": [

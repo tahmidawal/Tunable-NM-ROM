@@ -62,7 +62,7 @@ def burgers(cohort, fam, name, subset=None):
            'n': 256, 'width': 512, 'rows': 8192, 'dt': .005, 'horizon': .25,
            'solver_gtols': {'tight': 1e-7, 'tighter': 1e-8}, 'budget': 200,
            'reference_tolerances': [[1e-12, 1e-10], [1e-14, 1e-12]], 'reference_max_disagreement': 1e-8,
-           'head_fit': {'starts': 8, 'gtols': [1e-8, 1e-10], 'budget': 400},
+           'head_fit': {'starts': 8, 'gtols': [1e-7, 1e-9], 'budget': 400},
            'arms': BASE + fams[fam], 'identities': identities(fam, 'burgers')}
     if subset is not None:
         out['case_subset'] = subset

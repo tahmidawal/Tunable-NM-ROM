@@ -111,6 +111,7 @@ def summarize(problem, rec, cases, complete, strict):
         by_tag.setdefault(t, set()).add(run)
     for t in sorted(by_tag):
         e, eb, eh, es, tt, tb, it, g_ok, cov = [], [], [], [], [], [], [], [], 0
+        fails = {}
         for k in keys:
             if t in BASE:
                 runs = [base_run(k)]
@@ -125,6 +126,13 @@ def summarize(problem, rec, cases, complete, strict):
             tt.append(a['solve_seconds_warm']); tb.append(b['solve_seconds_warm']); it.append(a['lm_iterations'])
             g_ok.append(gates_ok(arm_gates(problem, a), strict) and gates_ok(arm_gates(problem, b), strict)
                         and case_ok(problem, cases[k]))
+            for gk, gv in arm_gates(problem, a).items():
+                if gv is False:
+                    fails[gk] = fails.get(gk, 0) + 1
+            if not case_ok(problem, cases[k]):
+                fails['case_reference_or_initial_fit'] = fails.get('case_reference_or_initial_fit', 0) + 1
+            if not gates_ok(arm_gates(problem, b), strict):
+                fails['comparator'] = fails.get('comparator', 0) + 1
         if cov != len(keys):
             continue
         e, eb, eh, es, tt, tb = map(np.asarray, (e, eb, eh, es, tt, tb))
@@ -134,7 +142,7 @@ def summarize(problem, rec, cases, complete, strict):
                    median_ratio_to_head=float(np.median(e / eh)), median_ratio_to_span=float(np.median(e / es)),
                    wins_vs_head=int(np.sum(e < eh)), wins_vs_span=int(np.sum(e < es)),
                    median_time_ratio_to_better=float(np.median(tt / tb)), median_warm_seconds=float(np.median(tt)),
-                   median_lm_iterations=float(np.median(it)), gates_pass=int(sum(g_ok)))
+                   median_lm_iterations=float(np.median(it)), gates_pass=int(sum(g_ok)), gate_failures=fails)
         row['meets_S1_S4'] = bool(row['median_ratio_to_better'] <= CRIT['success_bar']['S1_median_paired_error_ratio_max']
                                   and row['worst_ratio_to_better'] <= CRIT['success_bar']['S2_worst_case_error_ratio_max']
                                   and row['median_time_ratio_to_better'] <= CRIT['success_bar']['S3_median_paired_warm_time_ratio_max']
@@ -233,6 +241,7 @@ def main():
             s['per_case'] = per_case(problem, rec, list(s['rows']))
             s['case_info'] = {k: {x: c.get(x) for x in ('sigma_hat', 'head_initial_error', 'span_native_initial_error',
                                                        'span_initial_error', 'initial_qualified', 'head_fit', 'reference_ok')}
+                              | {'visibility_ratio': float(min(c['initial_span_singular_values']) / max(c['initial_span_singular_values']))}
                               for k, c in cases.items()}
             s['case_gates'] = {k: case_ok(problem, c) for k, c in cases.items()}
             if name == 'ns_dev':

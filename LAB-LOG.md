@@ -24010,7 +24010,7 @@ What was found (worst error over the output times; warm seconds; fastest run at 
 - 2D Burgers, viscosity 0.001, 1%: ours 0.19 / 0.82 / 0.69 s (pulse / ridge / two pulses) with 1,329 / 5,003 / 3,906 unknowns; ours on one CPU core 0.09 / 1.22 / 0.46 s; Basilisk one core 0.58 / 1.51 / 1.22 s; uniform spectral 0.07 / 0.23 / 0.07 s; POD+LSPG 36 / 128 / 36 s; earlier tree 17 / 45 / 24 s. At 0.1%: ours 1.27 / 4.68 / 1.58 s; Basilisk, POD and the earlier tree do not reach it; spectral 0.23 s.
 - 2D Burgers, viscosity 0.00025, 1%: ours 0.81 / 2.39 / 1.02 s; Basilisk 10.4 / 35.5 / 26.1 s; spectral 1.28 s (512 modes). At 0.1%: ours 4.42 / 12.4 / 5.57 s; spectral 10.3 s; Basilisk not reached.
 - 3D Burgers, viscosity 0.002, 1%: ours 0.36 / 3.13 / 0.83 s (pulse / sheet / two pulses) with 16,544 / 79,568 / 44,203 unknowns; ours on one CPU core 0.96 / 40.4 / 7.53 s; Basilisk octree 2.20 / 187 / 61.9 s with 28,251 / 571,744 / 145,226 cells; spectral 0.05 / 5.27 / 0.26 s.
-- Navier-Stokes, 1%: Reynolds 2,000 ours 14.4 s, Basilisk 0.98 s, spectral 0.53 s; Reynolds 10,000 ours 65.2 s, Basilisk 623 s, spectral 0.80 s. Ours at Mach 0.1 / 0.05 / 0.025 on the Reynolds 2,000 case: 1.08–1.10% / 0.41% / 0.10%.
+- Navier-Stokes, 1%: Reynolds 2,000 ours 14.4 s, Basilisk 0.98 s, spectral 0.53 s; Reynolds 10,000 ours 65.2 s, Basilisk 623 s, spectral 0.80 s. Ours at Mach 0.1 / 0.05 / 0.025 on the Reynolds 2,000 case: 1.10–1.28% / 0.27–0.41% / 0.07–0.10%.
 - Adaptivity against the same patches on a uniform tree: 9–46 times fewer unknowns in 2D with 0.4–1.4 times the time; in 3D 6–41 times fewer unknowns and 1.7–13 times less time.
 
 What was wrong or weaker than hoped:

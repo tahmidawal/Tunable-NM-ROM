@@ -140,7 +140,7 @@ def summarize(problem, rec, cases, complete, strict):
         row = dict(arm=arm, cases=len(keys), median_error=float(np.median(e)), worst_error=float(e.max()),
                    median_ratio_to_better=float(np.median(e / eb)), worst_ratio_to_better=float(e.max() / eb.max()),
                    median_ratio_to_head=float(np.median(e / eh)), median_ratio_to_span=float(np.median(e / es)),
-                   wins_vs_head=int(np.sum(e < eh)), wins_vs_span=int(np.sum(e < es)),
+                   wins_vs_head=int(np.sum(e < eh * (1 - 1e-6))), wins_vs_span=int(np.sum(e < es * (1 - 1e-6))),
                    median_time_ratio_to_better=float(np.median(tt / tb)), median_warm_seconds=float(np.median(tt)),
                    median_lm_iterations=float(np.median(it)), gates_pass=int(sum(g_ok)), gate_failures=fails)
         row['meets_S1_S4'] = bool(row['median_ratio_to_better'] <= CRIT['success_bar']['S1_median_paired_error_ratio_max']

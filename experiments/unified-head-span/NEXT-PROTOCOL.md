@@ -15,3 +15,21 @@ M = 584, 2336, 9344, 37376 and the full dealiased space 159012 (= the complete s
 recording test energy captured per bank function, visibility, span/head error and time, and the span's
 projection floor, on 8 development cases. Promotion: a span setting whose dev median error is within
 1.10x of the head is carried to the full 32-case development sweep.
+
+## S1 outcome (8 dev cases, jobs 7817659/7817660)
+
+Span/head NS error ratio falls from 4.9–16x at M=584 to 1.01–1.08x at M=37376 and the full residual
+(identical). The tests at M=584 see a median 40% (worst 6%) of a bank function's energy; at 37376 at
+least 98.5%; relative visibility tracks it (0.009 -> 0.95). The head is already at the span's
+projection floor on NS, so the span can tie but not beat it.
+
+## Round-2 model (fixed now, before the 32-case dev runs)
+
+**Unified model = the span of the ordered bank, tested against the first M_rule smooth tests, where
+M_rule is the smallest M at which every bank function has >= 98% of its energy in the tests.** The
+rule uses the bank alone. NS: computed in-job (expected ~37k); Burgers (R'=512): M_rule = 28308
+(`analysis/burgers_m_rule.json`). On NS the residual is exactly compressed to rank(B) <= 2400 rows
+per query (`ns/compress.py`; control: compressed == raw trajectory). Timing: compiled LM
+(`ns/fast_lm.py`) for both head and span on NS (control: compiled == host trajectory); Burgers
+already uses its compiled solver. Comparators are unchanged: head at M=584 (NS), span at M=8192
+(Burgers). Success bar unchanged (criteria.json S1–S4).

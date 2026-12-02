@@ -251,7 +251,7 @@ def main():
         fields = {}
         # ---- legacy span control (core.make_solver), native and common starts
         for tag, c0 in (('legacy_span', ct), ('legacy_span_common', hc0)):
-            coeff, stats, _ = jax.block_until_ready(legacy(jnp.asarray(c0), nu, data, M, gt))
+            coeff, stats, _ = jax.block_until_ready(legacy(jnp.asarray(c0), nu, data, cfg.get('legacy_rows', M), gt))
             f = np.asarray(coeff) @ np.asarray(G).T
             err = np.linalg.norm(f - reference, axis=1) / norm0
             case['legacy'].append(dict(tag=tag, max_error=float(err.max()), errors=err,
@@ -260,6 +260,8 @@ def main():
         # ---- arms
         for arm in cfg['arms']:
             m, kn, tag = arm['method'], arm.get('knob'), arm['tag']
+            ra = arm.get('rows', M)   # round 2: per-arm test count (prefix of the M built tests)
+            data_a = data if ra == M else dict(G=data['G'], A=data['A'][:ra], modes=data['modes'][:ra], lam=data['lam'][:ra])
             kk = 0 if m == 'span' else 16
             if m == 'head':
                 p, E, pen = 0, np.zeros((width, 0)), np.zeros((0, 0))
@@ -284,7 +286,7 @@ def main():
             elif m == 'C':
                 beta0 = np.linalg.lstsq(Rmass[:, :kn], Rmass @ d, rcond=None)[0] if kn else np.zeros(0)
             if m == 'B':
-                _, Jb = C.value_jac(jnp.asarray(hc0), jnp.asarray(hc0), nu, data, n, dt)
+                _, Jb = C.value_jac(jnp.asarray(hc0), jnp.asarray(hc0), nu, data_a, n, dt)
                 evb, Vb = np.linalg.eigh((np.asarray(Jb) @ Rinv).T @ (np.asarray(Jb) @ Rinv))
                 svb = np.sqrt(np.maximum(evb, 0.))
                 V = Vb * (svb >= kn * svb[-1])[None, :]
@@ -295,7 +297,7 @@ def main():
             if key not in rollouts:
                 rollouts[key] = make_rollout(n, dt, steps, cfg['budget'], kk, p, m)
             run, resid = rollouts[key]
-            argv = (jnp.asarray(w0), nu, data, params, Tj, jnp.asarray(E), jnp.asarray(pen), Rj, Rinvj,
+            argv = (jnp.asarray(w0), nu, data_a, params, Tj, jnp.asarray(E), jnp.asarray(pen), Rj, Rinvj,
                     jnp.float64(kn if m == 'B' else 0.))
             res = {}
             for label, g in (('tight', gt), ('tight_rep', gt), ('tighter', gtt)):
@@ -317,7 +319,7 @@ def main():
                     wv = np.asarray(ws[ti - 1]); prev = np.asarray(cs[ti - 1])
                     Et = E
                     if m == 'B':  # the basis of step ti is a deterministic function of c_{ti-1}
-                        _, Jb = C.value_jac(jnp.asarray(prev), jnp.asarray(prev), nu, data, n, dt)
+                        _, Jb = C.value_jac(jnp.asarray(prev), jnp.asarray(prev), nu, data_a, n, dt)
                         evb, Vb = np.linalg.eigh((np.asarray(Jb) @ Rinv).T @ (np.asarray(Jb) @ Rinv))
                         Vk = Vb * (np.sqrt(np.maximum(evb, 0.)) >= kn * np.sqrt(max(evb[-1], 0.)))[None, :]
                         Et = Rinv @ Vk
@@ -328,13 +330,13 @@ def main():
                         wv = np.r_[wv[:16], Vk.T @ (Rmass @ (np.asarray(cs[ti]) - hz))]
                         if np.linalg.norm(np.asarray(cs[ti]) - (Et @ wv[16:] + hz)) > 1e-8 * np.linalg.norm(np.asarray(cs[ti])):
                             acts.append(np.inf); continue   # kept subspace does not contain the reached correction
-                    r_, J_ = resid(jnp.asarray(wv), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))
+                    r_, J_ = resid(jnp.asarray(wv), jnp.asarray(prev), nu, data_a, params, Tj, jnp.asarray(Et), jnp.asarray(pen))
                     dvec = np.random.default_rng(ti).normal(size=len(wv)); dvec /= np.linalg.norm(dvec)
                     an = (np.asarray(J_) @ dvec)[:M]
                     errs = []
                     for eps in (1e-4, 1e-5, 1e-6, 1e-7):
-                        rp = resid(jnp.asarray(wv + eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
-                        rm = resid(jnp.asarray(wv - eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
+                        rp = resid(jnp.asarray(wv + eps * dvec), jnp.asarray(prev), nu, data_a, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
+                        rm = resid(jnp.asarray(wv - eps * dvec), jnp.asarray(prev), nu, data_a, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
                         errs.append(float(np.linalg.norm(np.asarray(rp - rm)[:M] / (2 * eps) - an) / max(np.linalg.norm(an), 1e-300)))
                     acts.append(min(errs))
             item = dict(tag=tag, arm=arm, max_error=float(err.max()), initial_error=float(err[0]),
@@ -349,7 +351,7 @@ def main():
                         tighter_max_error=float((np.linalg.norm(ftt - reference, axis=1) / norm0).max()),
                         jacobian_action=acts, jacobian_action_pass=bool(acts) and all(a <= 1e-5 for a in acts),
                         tighter_all_steps_stationary=bool(np.all(np.asarray(res['tighter'][0][2])[:, 1] == 1)),
-                        kept_directions=np.asarray(kept), unknowns=kk + p)
+                        kept_directions=np.asarray(kept), unknowns=kk + p, rows=ra)
             fields[tag] = f
             np.savez_compressed(args.out / f'case{ci}-{tag}.npz', coefficients=np.asarray(cs), states=np.asarray(ws))
             case['runs'].append(item); save()

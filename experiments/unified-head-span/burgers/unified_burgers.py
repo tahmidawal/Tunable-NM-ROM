@@ -286,7 +286,7 @@ def main():
                 svb = np.sqrt(np.maximum(evb, 0.))
                 V = Vb * (svb >= kn * svb[-1])[None, :]
                 E = Rinv @ V
-                beta0 = V.T @ (Rmass @ d)
+                beta0 = np.zeros(width) if arm['init'] == 'common' else V.T @ (Rmass @ d)
             w0 = np.r_[z0 if kk else [], beta0]
             key = (kk, p, m)
             if key not in rollouts:
@@ -310,17 +310,29 @@ def main():
             drift = np.linalg.norm(f - proj @ np.asarray(G).T, axis=1) / norm0
             # FD action of the unified residual at two reached states (non-B: fixed E)
             acts = []
-            if m != 'B':
-                for ti in (1, steps):
+            for ti in (1, steps // 2, steps):
                     wv = np.asarray(ws[ti - 1]); prev = np.asarray(cs[ti - 1])
-                    r_, J_ = resid(jnp.asarray(wv), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(E), jnp.asarray(pen))
+                    Et = E
+                    if m == 'B':  # the basis of step ti is a deterministic function of c_{ti-1}
+                        _, Jb = C.value_jac(jnp.asarray(prev), jnp.asarray(prev), nu, data, n, dt)
+                        evb, Vb = np.linalg.eigh((np.asarray(Jb) @ Rinv).T @ (np.asarray(Jb) @ Rinv))
+                        Vk = Vb * (np.sqrt(np.maximum(evb, 0.)) >= kn * np.sqrt(max(evb[-1], 0.)))[None, :]
+                        Et = Rinv @ Vk
+                        # host eigenvectors may differ from the device ones by sign/rotation within the
+                        # kept subspace: re-express the reached correction in this basis and require
+                        # that it reproduces the reached state.
+                        hz = np.asarray(head_coeff(params, Tj, jnp.asarray(wv[:16])))
+                        wv = np.r_[wv[:16], Vk.T @ (Rmass @ (np.asarray(cs[ti]) - hz))]
+                        if np.linalg.norm(np.asarray(cs[ti]) - (Et @ wv[16:] + hz)) > 1e-8 * np.linalg.norm(np.asarray(cs[ti])):
+                            acts.append(np.inf); continue   # kept subspace does not contain the reached correction
+                    r_, J_ = resid(jnp.asarray(wv), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))
                     dvec = np.random.default_rng(ti).normal(size=len(wv)); dvec /= np.linalg.norm(dvec)
-                    an = np.asarray(J_) @ dvec
+                    an = (np.asarray(J_) @ dvec)[:M]
                     errs = []
                     for eps in (1e-4, 1e-5, 1e-6, 1e-7):
-                        rp = resid(jnp.asarray(wv + eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(E), jnp.asarray(pen))[0]
-                        rm = resid(jnp.asarray(wv - eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(E), jnp.asarray(pen))[0]
-                        errs.append(float(np.linalg.norm(np.asarray(rp - rm) / (2 * eps) - an) / max(np.linalg.norm(an), 1e-300)))
+                        rp = resid(jnp.asarray(wv + eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
+                        rm = resid(jnp.asarray(wv - eps * dvec), jnp.asarray(prev), nu, data, params, Tj, jnp.asarray(Et), jnp.asarray(pen))[0]
+                        errs.append(float(np.linalg.norm(np.asarray(rp - rm)[:M] / (2 * eps) - an) / max(np.linalg.norm(an), 1e-300)))
                     acts.append(min(errs))
             item = dict(tag=tag, arm=arm, max_error=float(err.max()), initial_error=float(err[0]),
                         evolved_max_error=float(err[1:].max()), errors=err, drift=drift,
@@ -332,7 +344,8 @@ def main():
                         repeat_identical=bool(np.array_equal(np.asarray(cs), np.asarray(res['tight_rep'][0][0]))),
                         tight_tighter_gap=gap, tight_tighter_bound=bound, tight_tighter_pass=bool(gap <= bound),
                         tighter_max_error=float((np.linalg.norm(ftt - reference, axis=1) / norm0).max()),
-                        jacobian_action=acts, jacobian_action_pass=all(a <= 1e-5 for a in acts),
+                        jacobian_action=acts, jacobian_action_pass=bool(acts) and all(a <= 1e-5 for a in acts),
+                        tighter_all_steps_stationary=bool(np.all(np.asarray(res['tighter'][0][2])[:, 1] == 1)),
                         kept_directions=np.asarray(kept), unknowns=kk + p)
             fields[tag] = f
             np.savez_compressed(args.out / f'case{ci}-{tag}.npz', coefficients=np.asarray(cs), states=np.asarray(ws))
@@ -342,8 +355,7 @@ def main():
         ident = {}
         pairs = cfg.get('identities', []) + [['span', 'legacy_span'], ['span_common', 'legacy_span_common']]
         for x, y in pairs:
-            if x in fields and y in fields:
-                ident[f'{x}|{y}'] = float(np.max(np.linalg.norm(fields[x] - fields[y], axis=1)) / norm0)
+            ident[f'{x}|{y}'] = float(np.max(np.linalg.norm(fields[x] - fields[y], axis=1)) / norm0) if (x in fields and y in fields) else None
         case['identities'] = ident
         del fields
         save()

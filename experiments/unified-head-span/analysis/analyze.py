@@ -1,9 +1,13 @@
 """Aggregate every run JSON of the lane into analysis/aggregates.json (no hand-typed numbers).
 
-Per problem and cohort: baseline table (head, span, span common start), every unified arm
-against the knob (median and worst error, paired ratios to the better variant, warm solve time
-ratio, LM iterations, numerical gates), in-job identity controls, reproduction of the published
-numbers, and the GPU-second ledger.
+Rules (after the 2026-12-01 Codex code review):
+* every unified arm is paired with the head/span arms **of its own job** (same GPU, same
+  process), for errors and for time; the baseline table uses the family-A job of each case;
+* S4 = the arm's own gates (stationary at both tolerances, refinement gap, FD Jacobian action,
+  repeat identity) AND the comparator's gates AND the case's reference/initial-fit gates;
+* a cohort counts only if every registered case is present in a complete job;
+* controls (limit identities present and within bound; reproduction of published numbers) are
+  reported and are a precondition for any verdict.
 """
 from __future__ import annotations
 import glob, json, re
@@ -14,6 +18,9 @@ HERE = Path(__file__).resolve().parents[1]
 RUNS = HERE / 'runs'
 CRIT = json.loads((HERE / 'configs/criteria.json').read_text())
 HEADMECH = Path('/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-jcp-head-mechanism/experiments/jcp-head-mechanism/runs/p03b/output/summary.json')
+F01 = Path('/home/tahmid/Dev/Tunable-NM-ROM-Claude/reports/2026-11-23-jcp-ns-initializer-assets/measured-values.json')
+EXPECTED = {'ns_dev': 32, 'ns_heldout': 32, 'burgers_dev': 6, 'burgers_heldout': 8}
+BASE = ('head', 'span', 'span_common')
 
 
 def load(pattern):
@@ -26,98 +33,148 @@ def load(pattern):
 
 
 def ledger():
-    rows, total = [], 0
-    for f in sorted(glob.glob(str(RUNS / '**/sacct.txt'), recursive=True)) + [str(RUNS / 'attempt1-sacct.txt')]:
+    rows = {}
+    files = sorted(glob.glob(str(RUNS / '**/sacct.txt'), recursive=True)) + [str(RUNS / 'attempt1-sacct.txt')]
+    for f in files:
         if not Path(f).exists():
             continue
         for line in Path(f).read_text().splitlines():
-            parts = line.split('|')
-            if len(parts) < 5 or not parts[0].isdigit():
+            p = line.split('|')
+            if not p[0].isdigit() or p[0] in rows:
                 continue
-            gpus = int(m.group(1)) if (m := re.search(r'gres/gpu[^=]*=(\d+)', line)) else 0
-            sec = int(parts[4] if len(parts) >= 6 and parts[4].isdigit() else parts[3]) if any(p.isdigit() for p in parts[3:5]) else 0
-            rows.append(dict(job=parts[0], name=parts[1], state=parts[2], seconds=sec, gpus=gpus, gpu_seconds=sec * gpus))
-            total += sec * gpus
-    seen, uniq = set(), []
-    for r in rows:
-        if r['job'] not in seen:
-            seen.add(r['job']); uniq.append(r)
-    total = sum(r['gpu_seconds'] for r in uniq)
-    return dict(jobs=uniq, allocated_gpu_seconds=total, allocated_gpu_hours=total / 3600,
+            gpus = int(m.group(1)) if (m := re.search(r'gres/gpu[^=,|]*=(\d+)', line)) else 0
+            sec = next((int(x) for x in p[3:5] if x.isdigit()), 0)
+            if len(p) >= 6 and p[4].isdigit():
+                sec = int(p[4])
+            rows[p[0]] = dict(job=p[0], name=p[1], state=p[2], seconds=sec, gpus=gpus, gpu_seconds=sec * gpus)
+    total = sum(r['gpu_seconds'] for r in rows.values())
+    return dict(jobs=list(rows.values()), allocated_gpu_seconds=total, allocated_gpu_hours=total / 3600,
                 ceiling_gpu_hours=CRIT['budget_gpu_hours'])
 
 
-def case_key(problem, c):
-    return f"{c['seed']}/{c['index']}" if problem == 'ns' else f"{c['index']}"
+def err_key(problem):
+    return 'evolved_max_error' if problem == 'ns' else 'max_error'
+
+
+def arm_gates(problem, r):
+    second = r.get('loose_all_steps_stationary' if problem == 'ns' else 'tighter_all_steps_stationary')
+    refine = r['tight_loose_pass'] if problem == 'ns' else r['tight_tighter_pass']
+    return dict(stationary=bool(r['all_steps_stationary']), second_tolerance_stationary=second,
+                refinement=bool(refine), jacobian=bool(r['jacobian_action_pass'] and r['jacobian_action']),
+                repeat=bool(r['repeat_identical']))
+
+
+def gates_ok(g, strict):
+    # `second_tolerance_stationary` is None for runs made before the review fix (not recorded)
+    vals = [v for k, v in g.items() if not (k == 'second_tolerance_stationary' and v is None and not strict)]
+    return all(bool(v) for v in vals)
+
+
+def case_ok(problem, c):
+    if problem == 'ns':
+        return bool(c['initial_qualified'] and c['reference'].get('passed', False))
+    return bool(c['reference_ok'] and c['head_fit']['qualified'])
 
 
 def collect(problem, pattern):
-    """case -> tag -> run record (first occurrence; base arms repeat in every family job)."""
-    table, cases, ident, legacy, extra = {}, {}, {}, {}, {}
+    """records[case][run][tag] = run record; cases[case] = case record of the first job."""
+    rec, cases, ident, complete = {}, {}, {}, {}
     for d in load(pattern):
+        complete[d['_run']] = bool(d.get('complete'))
         for c in d['cases']:
-            key = case_key(problem, c)
+            key = f"{c['seed']}/{c['index']}" if problem == 'ns' else str(c['index'])
             cases.setdefault(key, c)
-            for r in c['runs']:
-                tab = table.setdefault(key, {})
-                if r['tag'] not in tab:
-                    tab[r['tag']] = dict(r, _run=d['_run'], _gpu=d['gpu'])
-                else:  # base arms repeated in another job: keep cross-job agreement
-                    a = tab[r['tag']]
-                    err = 'evolved_max_error' if problem == 'ns' else 'max_error'
-                    a.setdefault('_repeats', []).append(abs(a[err] - r[err]) / a[err])
-            ident.setdefault(key, {}).update({f"{d['_run']}:{k}": v for k, v in c.get('identities', {}).items()})
-            legacy.setdefault(key, {}).update({l.get('arm', l.get('tag')): l for l in c.get('legacy', [])})
-    return table, cases, ident, legacy
+            rec.setdefault(key, {})[d['_run']] = {r['tag']: r for r in c['runs']}
+            for k, v in c.get('identities', {}).items():
+                ident.setdefault(key, {})[f"{d['_run']}:{k}"] = v
+    return rec, cases, ident, complete
 
 
-def gates(problem, r):
-    ok = r['all_steps_stationary'] and r['jacobian_action_pass'] and \
-        (r['tight_loose_pass'] if problem == 'ns' else r['tight_tighter_pass'])
-    return bool(ok)
-
-
-def summarize(problem, table, cases, ref_tag=None):
-    err = 'evolved_max_error' if problem == 'ns' else 'max_error'
-    keys = sorted(table)
-    tags = sorted({t for k in keys for t in table[k]})
-    full = [t for t in tags if all(t in table[k] for k in keys)]
-    med = {t: float(np.median([table[k][t][err] for k in keys])) for t in full}
-    worst = {t: float(np.max([table[k][t][err] for k in keys])) for t in full}
+def summarize(problem, rec, cases, complete, strict):
+    ek = err_key(problem)
+    keys = sorted(rec)
+    # baseline table: base arms from the family-A job (first job alphabetically containing '-A-' / '-A')
+    def base_run(k):
+        runs = sorted(rec[k])
+        a = [r for r in runs if re.search(r'-A(-|$)', r)]
+        return (a or runs)[0]
+    better = None
+    med = {t: float(np.median([rec[k][base_run(k)][t][ek] for k in keys])) for t in BASE}
     better = min(('head', 'span'), key=lambda t: med[t])
     rows = {}
-    for t in full:
-        e = np.array([table[k][t][err] for k in keys])
-        eb = np.array([table[k][better][err] for k in keys])
-        tt = np.array([table[k][t]['solve_seconds_warm'] for k in keys])
-        tb = np.array([table[k][better]['solve_seconds_warm'] for k in keys])
-        eh = np.array([table[k]['head'][err] for k in keys])
-        es = np.array([table[k]['span'][err] for k in keys])
-        g = [gates(problem, table[k][t]) for k in keys]
-        rows[t] = dict(arm=table[keys[0]][t]['arm'], cases=len(keys), median_error=med[t], worst_error=worst[t],
-                       median_ratio_to_better=float(np.median(e / eb)), worst_ratio_to_better=float(e.max() / eb.max()),
-                       median_ratio_to_head=float(np.median(e / eh)), median_ratio_to_span=float(np.median(e / es)),
-                       wins_vs_head=int(np.sum(e < eh)), wins_vs_span=int(np.sum(e < es)),
-                       median_time_ratio_to_better=float(np.median(tt / tb)), median_warm_seconds=float(np.median(tt)),
-                       median_lm_iterations=float(np.median([table[k][t]['lm_iterations'] for k in keys])),
-                       gates_pass=int(sum(g)), unknowns=table[keys[0]][t]['unknowns'])
-        r = rows[t]
-        r['meets_S1_S4'] = bool(r['median_ratio_to_better'] <= CRIT['success_bar']['S1_median_paired_error_ratio_max']
-                                and r['worst_ratio_to_better'] <= CRIT['success_bar']['S2_worst_case_error_ratio_max']
-                                and r['median_time_ratio_to_better'] <= CRIT['success_bar']['S3_median_paired_warm_time_ratio_max']
-                                and r['gates_pass'] == len(keys))
-    return dict(better_variant=better, cases=keys, rows=rows, incomplete_tags=[t for t in tags if t not in full])
+    tags = sorted({(run, t) for k in keys for run in rec[k] for t in rec[k][run]})
+    by_tag = {}
+    for run, t in tags:
+        by_tag.setdefault(t, set()).add(run)
+    for t in sorted(by_tag):
+        e, eb, eh, es, tt, tb, it, g_ok, cov = [], [], [], [], [], [], [], [], 0
+        for k in keys:
+            if t in BASE:
+                runs = [base_run(k)]
+            else:
+                runs = [r for r in rec[k] if t in rec[k][r]]
+            if not runs:
+                continue
+            run = runs[0]; R = rec[k][run]
+            cov += 1
+            a, b = R[t], R[better]
+            e.append(a[ek]); eb.append(b[ek]); eh.append(R['head'][ek]); es.append(R['span'][ek])
+            tt.append(a['solve_seconds_warm']); tb.append(b['solve_seconds_warm']); it.append(a['lm_iterations'])
+            g_ok.append(gates_ok(arm_gates(problem, a), strict) and gates_ok(arm_gates(problem, b), strict)
+                        and case_ok(problem, cases[k]))
+        if cov != len(keys):
+            continue
+        e, eb, eh, es, tt, tb = map(np.asarray, (e, eb, eh, es, tt, tb))
+        arm = next(rec[k][r][t]['arm'] for k in keys for r in rec[k] if t in rec[k][r])
+        row = dict(arm=arm, cases=len(keys), median_error=float(np.median(e)), worst_error=float(e.max()),
+                   median_ratio_to_better=float(np.median(e / eb)), worst_ratio_to_better=float(e.max() / eb.max()),
+                   median_ratio_to_head=float(np.median(e / eh)), median_ratio_to_span=float(np.median(e / es)),
+                   wins_vs_head=int(np.sum(e < eh)), wins_vs_span=int(np.sum(e < es)),
+                   median_time_ratio_to_better=float(np.median(tt / tb)), median_warm_seconds=float(np.median(tt)),
+                   median_lm_iterations=float(np.median(it)), gates_pass=int(sum(g_ok)))
+        row['meets_S1_S4'] = bool(row['median_ratio_to_better'] <= CRIT['success_bar']['S1_median_paired_error_ratio_max']
+                                  and row['worst_ratio_to_better'] <= CRIT['success_bar']['S2_worst_case_error_ratio_max']
+                                  and row['median_time_ratio_to_better'] <= CRIT['success_bar']['S3_median_paired_warm_time_ratio_max']
+                                  and row['gates_pass'] == len(keys))
+        rows[t] = row
+    return dict(better_variant=better, cases=keys, rows=rows, all_jobs_complete=all(complete.values()),
+                strict_second_tolerance_gate=strict)
 
 
-def per_case(problem, table, tags):
-    err = 'evolved_max_error' if problem == 'ns' else 'max_error'
-    return {k: {t: table[k][t][err] for t in tags if t in table[k]} for k in sorted(table)}
+def per_case(problem, rec, tags):
+    ek = err_key(problem)
+    out = {}
+    for k in sorted(rec):
+        out[k] = {}
+        for run in sorted(rec[k]):
+            for t in tags:
+                if t in rec[k][run] and t not in out[k]:
+                    out[k][t] = rec[k][run][t][ek]
+    return out
 
 
-def ns_reproduction(table):
-    """Published p03b (seed 202609202, M=584, dt=0.01, gtol 1e-9) vs this lane's head/span."""
+def identity_check(ident, rec, problem):
+    ek = err_key(problem)
+    worst, fails = {}, []
+    for k, d in ident.items():
+        for name, gap in d.items():
+            run, pair = name.split(':', 1)
+            x = pair.split('|')[0]
+            if gap is None:
+                fails.append(dict(case=k, pair=name, gap=None, reason='missing')); continue
+            scale = rec[k][run][x][ek] if x in rec[k][run] else 0.
+            bound = max(CRIT['controls']['limit_field_gap_absolute_relative_to_u0'],
+                        CRIT['controls']['limit_field_gap_fraction_of_case_error'] * scale)
+            worst[pair] = max(worst.get(pair, 0.), gap)
+            if gap > bound:
+                fails.append(dict(case=k, pair=name, gap=gap, bound=bound))
+    return dict(worst_gap=worst, failures=fails, checked=sum(len(d) for d in ident.values()),
+                passed=bool(ident) and not fails)
+
+
+def ns_reproduction(rec, cases):
     if not HEADMECH.exists():
-        return None
+        return dict(passed=False, reason='published source missing')
     p = json.loads(HEADMECH.read_text())
     pub = {}
     for c in p['cases']:
@@ -127,64 +184,71 @@ def ns_reproduction(table):
     rows = []
     for i, v in sorted(pub.items()):
         k = f'202609202/{i}'
-        if k not in table:
+        if k not in rec:
             continue
+        R = next(iter(rec[k][r] for r in sorted(rec[k])))
         rows.append(dict(case=k, published_head=v['head_common'], published_span=v['span_common'],
-                         head=table[k]['head']['evolved_max_error'], span_common=table[k]['span_common']['evolved_max_error'],
-                         span=table[k]['span']['evolved_max_error']))
-    if not rows:
-        return None
-    pr = np.median([r['published_span'] / r['published_head'] for r in rows])
-    mr = np.median([r['span_common'] / r['head'] for r in rows])
-    rel = max(max(abs(r['head'] / r['published_head'] - 1), abs(r['span_common'] / r['published_span'] - 1)) for r in rows)
+                         head=R['head']['evolved_max_error'], span_common=R['span_common']['evolved_max_error']))
+    if len(rows) != 16:
+        return dict(passed=False, reason=f'{len(rows)} of 16 published cases present')
+    pr = float(np.median([r['published_span'] / r['published_head'] for r in rows]))
+    mr = float(np.median([r['span_common'] / r['head'] for r in rows]))
+    rel = float(max(max(abs(r['head'] / r['published_head'] - 1), abs(r['span_common'] / r['published_span'] - 1)) for r in rows))
     tol = CRIT['controls']['published_reproduction_relative']
-    return dict(rows=rows, published_median_ratio=float(pr), lane_median_ratio=float(mr),
-                worst_case_relative_difference=float(rel),
+    return dict(rows=rows, published_median_ratio=pr, lane_median_ratio=mr, worst_case_relative_difference=rel,
                 passed=bool(abs(mr / pr - 1) <= tol and rel <= tol))
 
 
-def identity_check(ident, table, problem):
-    """Limit identities: gap <= max(1e-6, 1% of the case error)."""
-    err = 'evolved_max_error' if problem == 'ns' else 'max_error'
-    worst, fails = {}, []
-    for k, d in ident.items():
-        for name, gap in d.items():
-            pair = name.split(':', 1)[1]
-            x = pair.split('|')[0]
-            scale = table[k][x][err] if x in table.get(k, {}) else 0
-            bound = max(CRIT['controls']['limit_field_gap_absolute_relative_to_u0'],
-                        CRIT['controls']['limit_field_gap_fraction_of_case_error'] * scale)
-            worst[pair] = max(worst.get(pair, 0), gap)
-            if gap > bound:
-                fails.append(dict(case=k, pair=name, gap=gap, bound=bound))
-    return dict(worst_gap=worst, failures=fails, passed=not fails)
+def ns_heldout_reproduction(rec):
+    pub = CRIT['controls']['published']['ns_heldout_seed2026112301_median_span_head_ratio']
+    rows = [next(iter(rec[k][r] for r in sorted(rec[k]))) for k in rec]
+    mr = float(np.median([R['span_common']['evolved_max_error'] / R['head']['evolved_max_error'] for R in rows]))
+    return dict(published_median_ratio=pub, lane_median_ratio=mr,
+                passed=bool(abs(mr / pub - 1) <= CRIT['controls']['published_reproduction_relative']))
+
+
+def burgers_reproduction(rec):
+    pub = CRIT['controls']['published']['burgers_dev6_span_r512_m8192_worst_error']
+    worst = max(next(iter(rec[k][r] for r in sorted(rec[k])))['span']['tighter_max_error'] for k in rec)
+    return dict(published_worst=pub, lane_worst_tighter=float(worst),
+                passed=bool(abs(worst / pub - 1) <= CRIT['controls']['published_reproduction_relative']))
 
 
 def main():
     out = {'ledger': ledger()}
-    for problem, pats in (('ns', {'dev': 'ns-dev-*', 'heldout': 'ns-heldout-*'}),
-                          ('burgers', {'dev': 'burgers-dev-*', 'heldout': 'burgers-heldout-*'})):
-        for cohort, pat in pats.items():
-            table, cases, ident, legacy = collect(problem, pat)
-            if not table:
+    for problem in ('ns', 'burgers'):
+        for cohort in ('dev', 'heldout'):
+            name = f'{problem}_{cohort}'
+            rec, cases, ident, complete = collect(problem, f'{problem}-{cohort}-*')
+            if not rec:
                 continue
-            s = summarize(problem, table, cases)
-            s['identities'] = identity_check(ident, table, problem)
-            s['per_case'] = per_case(problem, table, list(s['rows']))
+            strict = cohort == 'heldout'
+            s = summarize(problem, rec, cases, complete, strict)
+            s['expected_cases'] = EXPECTED[name]
+            s['cohort_complete'] = len(rec) == EXPECTED[name] and s['all_jobs_complete']
+            s['identities'] = identity_check(ident, rec, problem)
+            s['per_case'] = per_case(problem, rec, list(s['rows']))
             s['case_info'] = {k: {x: c.get(x) for x in ('sigma_hat', 'head_initial_error', 'span_native_initial_error',
-                                                       'span_initial_error', 'initial_qualified', 'reference', 'head_fit',
-                                                       'reference_ok')} for k, c in cases.items()}
-            if problem == 'ns' and cohort == 'dev':
-                s['published_reproduction'] = ns_reproduction(table)
-            out[f'{problem}_{cohort}'] = s
+                                                       'span_initial_error', 'initial_qualified', 'head_fit', 'reference_ok')}
+                              for k, c in cases.items()}
+            s['case_gates'] = {k: case_ok(problem, c) for k, c in cases.items()}
+            if name == 'ns_dev':
+                s['published_reproduction'] = ns_reproduction(rec, cases)
+            elif name == 'ns_heldout':
+                s['published_reproduction'] = ns_heldout_reproduction(rec)
+            elif name == 'burgers_dev':
+                s['published_reproduction'] = burgers_reproduction(rec)
+            s['controls_passed'] = bool(s['identities']['passed'] and s.get('published_reproduction', {'passed': True})['passed'])
+            out[name] = s
     (HERE / 'analysis/aggregates.json').write_text(json.dumps(out, indent=1, default=float) + '\n')
     for key, s in out.items():
         if key == 'ledger':
-            print('GPU-hours', round(s['allocated_gpu_hours'], 3))
+            print('GPU-hours', round(s['allocated_gpu_hours'], 3), 'jobs', len(s['jobs']))
             continue
-        print(f"== {key}: better={s['better_variant']} cases={len(s['cases'])} identities_pass={s['identities']['passed']}")
+        print(f"== {key}: better={s['better_variant']} cases={len(s['cases'])}/{s['expected_cases']} complete={s['cohort_complete']} "
+              f"identities={s['identities']['passed']} ({s['identities']['checked']}) reproduction={s.get('published_reproduction', {}).get('passed')}")
         for t, r in sorted(s['rows'].items(), key=lambda x: (x[1]['arm']['method'], x[1]['arm'].get('init', ''), x[1]['arm'].get('knob', 0))):
-            print(f"  {t:18s} med={r['median_error']:.3e} worst={r['worst_error']:.3e} r_med={r['median_ratio_to_better']:.3f} "
+            print(f"  {t:16s} med={r['median_error']:.3e} worst={r['worst_error']:.3e} r_med={r['median_ratio_to_better']:.3f} "
                   f"r_worst={r['worst_ratio_to_better']:.3f} t={r['median_time_ratio_to_better']:.2f} it={r['median_lm_iterations']:.0f} "
                   f"gates={r['gates_pass']}/{r['cases']} S={r['meets_S1_S4']}")
 

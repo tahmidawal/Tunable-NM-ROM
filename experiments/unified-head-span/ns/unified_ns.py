@@ -99,11 +99,13 @@ def initial_beta(arm, d, E, weights, r):
 def rollout(arm, z0, ahead, atarget, center, hp, ops, opsfull, resjac_ops, dt, n, k, steps,
             gtol, budget, weights, sigma_hat, evals):
     r = len(ahead)
+    setup_tick = time.perf_counter()
     use_head, p, E, pen = spec(arm, r, k, weights, sigma_hat)
     key = (arm['method'], use_head, p)
     if key not in evals:
         evals[key] = make_eval(dt, n, r, k, p, use_head)
     ev, _, resjac = evals[key]
+    setup_tick = time.perf_counter()
     if arm['method'] == 'B':
         E, nkeep, _ = visible_basis(resjac, ahead, np.zeros(3), ahead, ops, r, arm['knob'])
     d = (atarget if arm['method'] == 'span' else atarget - ahead)
@@ -113,9 +115,11 @@ def rollout(arm, z0, ahead, atarget, center, hp, ops, opsfull, resjac_ops, dt, n
         beta0 = initial_beta(arm, d, E, weights, r)
     w = np.r_[z0 if use_head else [], beta0, np.zeros(3)]
     a0 = coefficients(w, hp, E, k, p, use_head)
+    setup = time.perf_counter() - setup_tick
     old = w.copy(); cen = center.copy()
     states, centers, coeffs, records, kept = [w.copy()], [cen.copy()], [a0], [], []
-    clock = 0.0
+    clock = setup
+    Es = []
     for t in range(steps):
         prev = coeffs[-1]
         tick = time.perf_counter()
@@ -130,15 +134,16 @@ def rollout(arm, z0, ahead, atarget, center, hp, ops, opsfull, resjac_ops, dt, n
         new, rec = P.solve(ev, guess, (jnp.asarray(prev), ops, hp, jnp.asarray(E), jnp.asarray(pen)),
                            gtol, budget, record=True)
         rec.pop('history')
-        clock += time.perf_counter() - tick
         old, w = w, new  # B: only z and s of `old` are used (its beta is re-projected)
         cen = (cen + w[-3:]) % 1.
         a = coefficients(w, hp, E, k, p, use_head)
+        clock += time.perf_counter() - tick
+        Es.append(np.asarray(E))
         rec['step_index'] = t
         rec['correction_norm'] = float(np.linalg.norm(a - (np.asarray(H.head_apply(hp, jnp.asarray(w[:k]))) if use_head else 0)))
         records.append(rec); states.append(w.copy()); centers.append(cen.copy()); coeffs.append(a)
     return dict(states=np.asarray(states), centers=np.asarray(centers), coefficients=np.asarray(coeffs),
-                records=records, solve_seconds=clock, kept=kept, E_last=E, pen=pen, use_head=use_head, p=p,
+                records=records, solve_seconds=clock, kept=kept, Es=Es, E_last=E, pen=pen, use_head=use_head, p=p,
                 ev=ev)
 
 
@@ -153,12 +158,29 @@ def evaluate_fields(coeffs, centers, basis, truth, geom, norm):
     return metrics, np.asarray(fields)
 
 
-def action_checks(ev, out, hp, E, pen, ops, idx):
+def action_checks(ev, out, hp, pen, ops, rows, idx):
+    """Central-difference check of the Jacobian action on the PDE rows only (penalty rows
+    excluded so an exact, dominant penalty block cannot hide a physical-block error)."""
     res = []
     for t in idx:
-        res.append(P.action_check(ev, out['states'][t + 1],
-                                  (jnp.asarray(out['coefficients'][t]), ops, hp, jnp.asarray(E), jnp.asarray(pen)), 900 + t))
+        w = out['states'][t + 1]; E = jnp.asarray(out['Es'][t])
+        args = (jnp.asarray(out['coefficients'][t]), ops, hp, E, jnp.asarray(pen))
+        d = np.random.default_rng(900 + t).normal(size=len(w)); d /= np.linalg.norm(d)
+        _, J = ev(jnp.asarray(w), *args); ad = (np.asarray(J) @ d)[:rows]
+        errs = []
+        for eps in (1e-4, 1e-5, 1e-6):
+            fd = (np.asarray(ev(jnp.asarray(w + eps * d), *args)[0]) - np.asarray(ev(jnp.asarray(w - eps * d), *args)[0]))[:rows] / (2 * eps)
+            errs.append(float(np.linalg.norm(fd - ad) / max(np.linalg.norm(ad), 1e-30)))
+        res.append({'minimum': min(errs), 'relative_errors': errs})
     return res
+
+
+def burn(seconds):
+    """Keep the GPU busy briefly before a timed rollout so clocks are ramped for every arm."""
+    x = jnp.ones((2048, 2048)); end = time.perf_counter() + seconds
+    while time.perf_counter() < end:
+        x = (x @ x) * 1e-3
+    x.block_until_ready()
 
 
 # ---------------------------------------------------------------- driver -----------
@@ -258,6 +280,7 @@ def main():
             tag = arm['tag']
             out = {}
             for label, g in (('tight', gt), ('tight_rep', gt), ('loose', gl)):
+                burn(.3)
                 o = rollout(arm, z0, ahead, atarget, center, hp, ops, wide, resjac, dt, n, k, steps, g,
                             cfg['budget'], weights, sigma_hat, evals)
                 out[label] = o
@@ -267,11 +290,7 @@ def main():
             err = np.asarray([m['relative_error'] for m in metrics])
             gap = np.linalg.norm((fields - floose).reshape(steps + 1, -1), axis=1) / norm
             bound = min(1e-6, .01 * float(err[1:].max()))
-            act_idx = [0, steps // 2, steps - 1]
-            if arm['method'] == 'B':  # E differs per step; check the final step with its own E
-                acts = action_checks(o['ev'], o, hp, o['E_last'], o['pen'], ops, [steps - 1])
-            else:
-                acts = action_checks(o['ev'], o, hp, o['E_last'], o['pen'], ops, act_idx)
+            acts = action_checks(o['ev'], o, hp, o['pen'], ops, rows, range(steps))
             recs = o['records']
             item = {'tag': tag, 'arm': arm, 'initial_error': float(err[0]), 'evolved_max_error': float(err[1:].max()),
                     'errors': err, 'all_steps_stationary': all(x['reason'] == 'stationarity' for x in recs),
@@ -280,9 +299,10 @@ def main():
                     'lm_iterations': int(sum(x['iterations'] for x in recs)),
                     'solve_seconds_first': o['solve_seconds'], 'solve_seconds_warm': out['tight_rep']['solve_seconds'],
                     'loose_solve_seconds': out['loose']['solve_seconds'],
+                    'loose_all_steps_stationary': all(x['reason'] == 'stationarity' for x in out['loose']['records']),
                     'tight_loose_gap': float(gap.max()), 'tight_loose_bound': bound, 'tight_loose_pass': bool(gap.max() <= bound),
                     'repeat_identical': bool(np.array_equal(o['coefficients'], out['tight_rep']['coefficients'])),
-                    'jacobian_action': [x['minimum'] for x in acts], 'jacobian_action_pass': all(x['minimum'] <= 1e-6 for x in acts),
+                    'jacobian_action': [x['minimum'] for x in acts], 'jacobian_action_pass': bool(acts) and all(x['minimum'] <= 1e-6 for x in acts),
                     'correction_norm': [x['correction_norm'] for x in recs], 'kept_directions': o['kept'],
                     'unknowns': (k if o['use_head'] else 0) + o['p'] + 3}
             fields_tight[tag] = fields
@@ -295,8 +315,7 @@ def main():
             return float(np.max(np.linalg.norm((fields_tight[x] - fields_tight[y]).reshape(steps + 1, -1), axis=1)) / norm)
         ident = {}
         for x, y in cfg.get('identities', []):
-            if x in fields_tight and y in fields_tight:
-                ident[f'{x}|{y}'] = gap_between(x, y)
+            ident[f'{x}|{y}'] = gap_between(x, y) if (x in fields_tight and y in fields_tight) else None
         case['identities'] = ident
         case['reference']['passed'] = bool(ref_gap.max() <= min(1e-5, .01 * min(r['evolved_max_error'] for r in case['runs'])))
         del fields_tight, truth

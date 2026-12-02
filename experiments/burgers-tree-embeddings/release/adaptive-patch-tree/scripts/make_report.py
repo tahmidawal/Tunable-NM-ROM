@@ -25,6 +25,10 @@ def sec(v):
     return '—' if v is None else f'{v:.0f} s' if v >= 100 else f'{v:.1f} s' if v >= 10 else f'{v:.2f} s'
 
 
+def times(v):
+    return f'{v:.0f}' if v >= 10 else f'{v:.1f}' if v >= 1 else f'{v:.2f}'
+
+
 def load(R):
     """Points per (problem, family): list of dict(case, err, t, size)."""
     D = {}
@@ -153,9 +157,9 @@ def main():
         lines = []
         for other in ('bas', 'spec', 'pod', 'coord', 'stacked', 'cpu'):
             x = ratio_line(D, prob, cases, 'ours', other)
-            if x: lines.append(f"- {LAB[other]}: its solve time divided by ours (GPU) is {x[0]:.2g} to {x[1]:.2g} over the {x[2]} case/target pairs both reach (targets 1%, 0.5%, 0.1%; above 1 means ours is faster).")
+            if x: lines.append(f"- {LAB[other]}: its solve time divided by ours (GPU) is {times(x[0])} to {times(x[1])} over the {x[2]} case/target pairs both reach (targets 1%, 0.5%, 0.1%; above 1 means ours is faster).")
         x = ratio_line(D, prob, cases, 'cpu', 'bas')
-        if x: lines.append(f"- Same hardware (one CPU core each): Basilisk's solve time divided by ours is {x[0]:.2g} to {x[1]:.2g} over {x[2]} case/target pairs.")
+        if x: lines.append(f"- Same hardware (one CPU core each): Basilisk's solve time divided by ours is {times(x[0])} to {times(x[1])} over {x[2]} case/target pairs.")
         md.append('\n'.join(lines)+'\n\n**Fastest solve at or below each error target** ("not reached": no run of that family got there).\n\n'+target_table(D, prob, cases, fams)+'\n')
         md.append(f'![Error against unknowns](figures/{prob}_error_size.png)\n')
         seen = set()

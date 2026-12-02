@@ -24052,3 +24052,7 @@ What was wrong or weaker than hoped:
 - Process: jobs submitted under B15 carry "B14" in their submit commit messages (script default); Basilisk production runs on the local CPU.
 
 What is left open: a higher-order treatment of the immersed surface (or a calibration on a separate case); an incompressible or locally time-stepped path; CROM and other NM-ROM solvers on this case; equal-accuracy finite-element timings.
+
+### Literature report checked against the tree lane: rank 1 is stale — Claude Code (2026-12-02)
+
+User asked whether direction 1 of `reports/2026-12-01-field-changing-directions-literature-research.md` is the QuadtreeNMROM work. It is (lane `exp/2026-11-18-burgers-tree-embeddings`), but the report was written from the B12 state. **Corrected:** B14/B15 already did the 3D step, the single-core Basilisk comparison and removed the dense factorization, by switching to a standard adaptive discontinuous Galerkin scheme with no learned part; the report's novelty argument for rank 1 does not apply to that code. A note was added at the top of the report. No experiments run. Open: whether learned local shapes on the non-overlapping tree buy anything (offline B10 evidence: polynomial patches need a median 1.09× the unknowns of learned ones); comparison against established high-order adaptive codes has not been made.

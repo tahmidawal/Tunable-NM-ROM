@@ -2732,5 +2732,16 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refsh",
     "archive_label": "B14-FINAL"
+  },
+  {
+    "name": "c1a",
+    "id": 7806474,
+    "reserved_minutes": 130,
+    "commit": "7ab5d720fd780a46bde7c55e1ac94a2cb15378d2",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/c1a",
+    "driver": "release/adaptive-patch-tree/scripts/run_cylinder.py",
+    "args": "--plan 3:1e-2:4:0.1;3:1e-2:5:0.1;3:1e-2:5:0.05 --end 7 --window 2 --fields 2 --max-seconds 7000",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T15:45:39.239589+00:00"
   }
 ]

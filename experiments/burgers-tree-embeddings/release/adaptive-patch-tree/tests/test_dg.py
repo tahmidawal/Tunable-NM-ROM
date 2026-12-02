@@ -28,10 +28,10 @@ def test_refinement_keeps_the_field_and_coarsening_keeps_the_integral():
 
 def test_periodic_advection_conserves_the_integral():
     for d in (2, 3):
-        ref = dg.Ref(2); lev, idx = random_tree(d, True); mesh = dg.Mesh(lev, idx, d, True)
+        ref = dg.Ref(2); lev, idx = random_tree(d, True); mesh = dg.Mesh(ref, lev, idx, d, True)
         sv = S.burgers(d, 2, 1e-3, periodic=True); rng = np.random.default_rng(0)
         U = jnp.zeros((mesh.Lp, 1)+(3,)*d).at[:len(lev)].set(jnp.asarray(.1*rng.standard_normal((len(lev), 1)+(3,)*d)))
-        R = np.asarray(sv.rhs(U, mesh.invh, mesh.geo))[:len(lev)]
+        R = np.asarray(sv.rhs(U, mesh.invh, mesh.geo, mesh.chi))[:len(lev)]
         assert abs(dg.integral(ref, d, lev, R)) < 1e-11
 
 
@@ -49,12 +49,12 @@ def test_convergence_order_on_a_smooth_solution():
 def test_time_step_constants():
     """The largest eigenvalues used in Solver.timestep bound the measured ones on a non-uniform tree."""
     for d, p in ((2, 3), (2, 5), (3, 2)):
-        lev, idx = random_tree(d, False); ref = dg.Ref(p); mesh = dg.Mesh(lev, idx, d); rng = np.random.default_rng(1); lam = {}
+        lev, idx = random_tree(d, False); ref = dg.Ref(p); mesh = dg.Mesh(ref, lev, idx, d); rng = np.random.default_rng(1); lam = {}
         for name, nu, a in (('adv', 0., 1.), ('diff', 1., 0.)):
             rhs, _ = dg.make_rhs(ref, d, 1, lambda u: jnp.stack([a*u]*d), lambda u, k: a*jnp.ones_like(u[:, 0]), nu)
             U = jnp.asarray(rng.standard_normal((mesh.Lp, 1)+(p+1,)*d)).at[len(lev):].set(0.)
             for _ in range(300):
-                V = rhs(U, mesh.invh, mesh.geo); lam[name] = float(jnp.linalg.norm(V)/jnp.linalg.norm(U)); U = V/jnp.linalg.norm(V)
+                V = rhs(U, mesh.invh, mesh.geo, mesh.chi); lam[name] = float(jnp.linalg.norm(V)/jnp.linalg.norm(U)); U = V/jnp.linalg.norm(V)
         assert lam['adv'] <= 1.2*(p+1)**2*d/mesh.hmin and lam['diff'] <= 2.1*d*(p+1)**4/mesh.hmin**2, (d, p, lam)
 
 

@@ -11,7 +11,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--skip', default=''); a = ap.parse_args()
     here = Path(__file__).resolve().parent; out = Path(a.out); py = sys.executable
     jobs = dict(burgers2d=[py, str(here/'make_references.py'), '--out', str(out/'burgers2d'), '--dim', '2'],
-                burgers2d_hard=[py, str(here/'make_references.py'), '--out', str(out/'burgers2d_hard'), '--dim', '2', '--nu', '0.00025', '--n', '2048', '--keep', '1024'],
+                burgers2d_hard=[py, str(here/'make_references.py'), '--out', str(out/'burgers2d_hard'), '--dim', '2', '--nu', '0.00025', '--n', '2048', '--keep', '1024', '--ladder', '32,64,128,256,512'],
                 burgers3d=[py, str(here/'make_references.py'), '--out', str(out/'burgers3d'), '--dim', '3'],
                 ns=[py, str(here/'make_ns_reference.py'), '--out', str(out/'ns')])
     for name, cmd in jobs.items():

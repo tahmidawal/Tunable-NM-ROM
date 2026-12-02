@@ -152,6 +152,7 @@ def main():
     R = Path(a.results); F = R/'figures'; F.mkdir(parents=True, exist_ok=True); D = load(R); md = []
     def section(prob, title, cases, fams, intro):
         if prob not in D or 'ours' not in D[prob]: return
+        fams = [f for f in fams if D[prob].get(f)]
         plot_error_time(D, prob, cases, fams, F/f'{prob}_error_time.png', title); plot_error_size(D, prob, cases, F/f'{prob}_error_size.png', title+': error against number of unknowns')
         md.append(f'## {title}\n\n{intro}\n\n![Error against solve time](figures/{prob}_error_time.png)\n')
         lines = []

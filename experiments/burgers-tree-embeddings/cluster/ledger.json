@@ -2676,8 +2676,8 @@
     "args": "--refs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/r2refs/output/burgers2d --dim 2 --cases devB,devC,devD --adapt 0 --plan 3:0:5;3:0:6;3:0:7;2:0:6;2:0:7;2:0:8 --max-seconds 1500",
     "gpu": "a100",
     "submitted_utc": "2026-12-02T07:49:45.229451+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 133,
+    "state": "COMPLETED",
+    "elapsed_seconds": 286,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2690,6 +2690,21 @@
     "driver": "release/adaptive-patch-tree/scripts/run_burgers.py",
     "args": "--refs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/r2refs/output/burgers3d --dim 3 --cases dev3B,dev3C,dev3D --adapt 0 --plan 3:0:4;3:0:5;2:0:5;2:0:6 --max-seconds 2400",
     "gpu": "a100",
-    "submitted_utc": "2026-12-02T07:52:32.786175+00:00"
+    "submitted_utc": "2026-12-02T07:52:32.786175+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 139,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "r2refsh",
+    "id": 7799888,
+    "reserved_minutes": 30,
+    "commit": "2a53b593f679a5339470de34b676a2b027ddfbcb",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/r2refsh",
+    "driver": "release/adaptive-patch-tree/scripts/make_references.py",
+    "args": "--dim 2 --nu 0.00025 --n 2048 --keep 1024 --ladder 32,64,128,256,512",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T07:55:10.795777+00:00"
   }
 ]

@@ -1,0 +1,9 @@
+[project]
+name = "atree"
+version = "0.1.0"
+description = "Adaptive tree of local polynomial patches (quadtree / octree) for time-dependent PDEs, explicit and matrix-free, in JAX"
+requires-python = ">=3.10"
+dependencies = ["jax>=0.4.30", "numpy", "scipy", "matplotlib"]
+
+[tool.setuptools]
+packages = ["atree", "bench"]

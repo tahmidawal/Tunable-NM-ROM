@@ -101,7 +101,7 @@ def plot_error_size(D, prob, cases, path, title):
     fig.suptitle(title, x=.01, ha='left', fontsize=13); fig.tight_layout(); fig.savefig(path, bbox_inches='tight'); plt.close(fig)
 
 
-def draw_tree(ax, lev, idx, plane=None):
+def draw_tree(ax, lev, idx, plane=None, color='white'):
     """Leaf outlines; in 3D only the leaves cut by the plane z = plane."""
     idx = idx.astype(np.int64)
     if idx.shape[1] == 3:
@@ -109,7 +109,7 @@ def draw_tree(ax, lev, idx, plane=None):
     for l in np.unique(lev):
         h = 2.**-int(l); s = lev == l; x = idx[s, 0]*h; y = idx[s, 1]*h
         segs = np.concatenate([np.stack([x, x+h, y, y], 1), np.stack([x, x, y, y+h], 1), np.stack([x, x+h, y+h, y+h], 1), np.stack([x+h, x+h, y, y+h], 1)])
-        for a in segs: ax.plot(a[:2], a[2:], color='white', lw=max(.25, 1.1-.12*int(l)), alpha=.8)
+        for a in segs: ax.plot(a[:2], a[2:], color=color, lw=max(.25, 1.1-.12*int(l)), alpha=.8)
     return len(lev)
 
 
@@ -119,7 +119,7 @@ def plot_fields(npz, path, title, cmap='viridis', key='u'):
     for k in range(n):
         f = z[f'{key}_{k}']; kw = dict(origin='lower', extent=[0, 1, 0, 1], cmap=cmap, vmin=-v if key == 'w' else 0, vmax=v)
         axes[0, k].imshow(f.T, **kw); axes[1, k].imshow(f.T, **kw); lev, idx = z[f'lev_{k}'], z[f'idx_{k}']
-        cut = draw_tree(axes[1, k], lev, idx, .5); axes[0, k].set_title(f't = {T[k]:.2f}   error {100*z["errors"][k]:.2f}%', fontsize=10.5)
+        cut = draw_tree(axes[1, k], lev, idx, .5, '#555' if key == 'w' else 'white'); axes[0, k].set_title(f't = {T[k]:.2f}   error {100*z["errors"][k]:.2f}%', fontsize=10.5)
         axes[1, k].set_title(f'{len(lev):,} leaves'+(f' ({cut:,} on this plane)' if idx.shape[1] == 3 else '')+f'\nlevels {int(lev.min())}–{int(lev.max())}', fontsize=9.5)
         for a in (axes[0, k], axes[1, k]): a.set_xticks([]); a.set_yticks([]); a.set_xlim(0, 1); a.set_ylim(0, 1)
     fig.suptitle(title, x=.01, ha='left', fontsize=13); fig.tight_layout(h_pad=2.2); fig.savefig(path, bbox_inches='tight'); plt.close(fig)

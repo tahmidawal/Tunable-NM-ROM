@@ -59,10 +59,22 @@ python scripts/run_burgers.py --out results/burgers2d_hard --refs refs/burgers2d
 python scripts/run_burgers.py --out results/burgers3d      --refs refs/burgers3d      --dim 3 --cases dev3A,dev3B,dev3C,dev3D --fields 1 --plan "$(cat results/plans/burgers3d.txt)"
 python scripts/run_ns.py      --out results/ns             --refs refs/ns             --fields 1 --plan "$(cat results/plans/ns.txt)"
 
-# 3. classical adaptive-mesh baseline (CPU; build it first, see baselines/basilisk/README.md)
-python scripts/run_basilisk.py    --out results/basilisk_burgers2d --bin baselines/basilisk/bin --ref-json refs/burgers2d/result.json --dim 2
-python scripts/run_basilisk.py    --out results/basilisk_burgers3d --bin baselines/basilisk/bin --ref-json refs/burgers3d/result.json --dim 3 --nus 0.002 --levels 6,7,8 --tols 3e-3,1e-3 --uniform-levels 5,6,7
-python scripts/run_basilisk_ns.py --out results/basilisk_ns        --bin baselines/basilisk/bin/shear --ref-json refs/ns/result.json
+# 3. classical adaptive-mesh baseline (CPU, one core per run; build it first, see baselines/basilisk/README.md)
+B=baselines/basilisk/bin
+python scripts/run_basilisk.py    --out results/basilisk_burgers2d      --bin $B --ref-json refs/burgers2d/result.json      --dim 2 --nus 0.001   --levels 7,8,9,10,11 --tols 3e-3,1e-3,3e-4 --uniform-levels 7,8,9,10
+python scripts/run_basilisk.py    --out results/basilisk_burgers2d_hard --bin $B --ref-json refs/burgers2d_hard/result.json --dim 2 --nus 0.00025 --levels 9,10,11,12 --tols 1e-3,3e-4 --uniform-levels 8,9,10
+python scripts/run_basilisk.py    --out results/basilisk_burgers3d      --bin $B --ref-json refs/burgers3d/result.json      --dim 3 --nus 0.002   --levels 6,7,8 --tols 3e-3,1e-3 --uniform-levels 6,7
+python scripts/run_basilisk_ns.py --out results/basilisk_ns             --bin $B/shear --ref-json refs/ns/result.json --levels 7,8,9,10 --tols 1e-2,3e-3,1e-3 --uniform-levels 6,7,8,9
+
+# 3b. ours on one CPU core (the like-for-like comparison with Basilisk)
+export JAX_PLATFORMS=cpu XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1" OMP_NUM_THREADS=1
+taskset -c 0 python scripts/run_burgers.py --out results/cpu/burgers2d --refs refs/burgers2d --dim 2 --cases devB,devC,devD --plan "2:1e-2:8;3:1e-2:8;3:3e-3:8;3:1e-3:8;4:1e-3:7;4:3e-4:7"
+taskset -c 0 python scripts/run_burgers.py --out results/cpu/burgers3d --refs refs/burgers3d --dim 3 --cases dev3B,dev3C,dev3D --plan "3:3e-2:6;3:1e-2:6;2:3e-2:7;3:5e-3:6"
+unset JAX_PLATFORMS XLA_FLAGS OMP_NUM_THREADS
+
+# 3c. the same patches on a uniform tree (shows what the adaptivity buys)
+python scripts/run_burgers.py --out results/uniform/burgers2d --refs refs/burgers2d --dim 2 --cases devB,devC,devD --adapt 0 --plan "3:0:5;3:0:6;3:0:7;2:0:6;2:0:7;2:0:8"
+python scripts/run_burgers.py --out results/uniform/burgers3d --refs refs/burgers3d --dim 3 --cases dev3B,dev3C,dev3D --adapt 0 --plan "3:0:4;3:0:5;2:0:5;2:0:6"
 
 # 4. tables and figures
 python scripts/make_report.py

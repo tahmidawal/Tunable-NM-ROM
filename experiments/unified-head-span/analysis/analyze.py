@@ -73,7 +73,10 @@ def gates_ok(g, strict):
 def case_ok(problem, c):
     if problem == 'ns':
         return bool(c['initial_qualified'] and c['reference'].get('passed', False))
-    return bool(c['reference_ok'] and c['head_fit']['qualified'])
+    h = c['head_fit']  # AMENDMENT-3 floor rule (recomputed: dev jobs predate it)
+    cs = np.asarray(h['costs']); spread = float(np.max(np.abs(cs - cs.min())) / max(cs.min(), 1e-300))
+    floor = h['reason'] == 1 or (h['reason'] == 2 and h['stationarity'] <= 1e-8 and spread <= 1e-12)
+    return bool(c['reference_ok'] and floor and h['tolerance_gap'] <= 1e-6)
 
 
 def collect(problem, pattern):

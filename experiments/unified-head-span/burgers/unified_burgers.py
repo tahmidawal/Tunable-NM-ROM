@@ -233,7 +233,10 @@ def main():
         zl, _ = fits[max(cfg['head_fit']['gtols'])]
         hc0 = np.asarray(head_coeff(params, Tj, jnp.asarray(z0)))
         fit_gap = float(np.linalg.norm(Rmass @ (hc0 - np.asarray(head_coeff(params, Tj, jnp.asarray(zl))))) * n / norm0)
-        fit_ok = bool(z0info['reason'] == 1 and fits[max(cfg['head_fit']['gtols'])][1]['reason'] == 1 and fit_gap <= 1e-6)
+        def floor_ok(info):  # AMENDMENT-3
+            cs = np.asarray(info['costs']); spread = float(np.max(np.abs(cs - cs.min())) / max(cs.min(), 1e-300))
+            return info['reason'] == 1 or (info['reason'] == 2 and info['stationarity'] <= 1e-8 and spread <= 1e-12)
+        fit_ok = bool(floor_ok(z0info) and floor_ok(fits[max(cfg['head_fit']['gtols'])][1]) and fit_gap <= 1e-6)
         d = ct - hc0
         # sigma_hat: largest physical singular value of the tested full-span Jacobian at the start
         _, J0 = C.value_jac(jnp.asarray(hc0), jnp.asarray(hc0), nu, data, n, dt)

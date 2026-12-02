@@ -125,6 +125,38 @@ def plot_fields(npz, path, title, cmap='viridis', key='u'):
     fig.suptitle(title, x=.01, ha='left', fontsize=13); fig.tight_layout(h_pad=2.2); fig.savefig(path, bbox_inches='tight'); plt.close(fig)
 
 
+def cylinder_section(R, F):
+    """Cylinder benchmark: table of the benchmark quantities per run, force histories and the final vorticity with its tree."""
+    p = R/'cylinder/result.json'
+    if not p.exists(): return ''
+    d = J(p); ref = d['reference']; rows = [r for r in d['rows'] if r.get('status') == 'ok' and r['statistics'].get('cycles', 0) >= 2]
+    if not rows: return ''
+    names = dict(CD_max='Maximum drag coefficient', CL_max='Maximum lift coefficient', St='Strouhal number', dp='Pressure difference')
+    t = ['| Run | Finest leaf / diameter | Mach | '+' | '.join(names.values())+' | Unknowns (mean) | Solve time |', '|---|---:|---:|'+'---:|'*4+'---:|---:|',
+         '| Reference (finite elements) | | | '+' | '.join(f'{ref[k]:.4f}' for k in names)+' | | |']
+    for r in rows:
+        s_ = r['statistics']
+        t.append(f"| degree {r['degree']}, level {r['lmax']} | 1/{1/(r['finest_leaf']/.1):.0f} | {r['mach']:g} | "+' | '.join(f"{s_[k]:.4f} ({100*(s_[k]-ref[k])/ref[k]:+.1f}%)" for k in names)+f" | {r['mean_unknowns']:,.0f} | {sec(r['wall_seconds'])} |")
+    best = min(rows, key=lambda r: max(v for v in r['errors'].values() if v is not None)); h = np.load(R/'cylinder'/best['history'])
+    fig, ax = plt.subplots(1, 2, figsize=(13, 3.6)); s = h['t'] >= h['t'][-1]-2.
+    for a_, key, lab, refv in ((ax[0], 'cd', 'drag coefficient', ref['CD_max']), (ax[1], 'cl', 'lift coefficient', ref['CL_max'])):
+        a_.plot(h['t'][s], h[key][s], color=C['ours'], lw=1.6); a_.axhline(refv, color='#555', ls=':', lw=1.2); a_.set_xlabel('time'); a_.set_title(lab+' (dotted: reference maximum)', loc='left', fontsize=11.5)
+    fig.tight_layout(); fig.savefig(F/'cylinder_forces.png', bbox_inches='tight'); plt.close(fig); pics = '![Forces](figures/cylinder_forces.png)\n'
+    fr = next((r for r in rows[::-1] if r.get('field')), None)
+    if fr:
+        z = np.load(R/'cylinder'/fr['field']); fig, ax = plt.subplots(2, 1, figsize=(14, 5.6)); ext = [0, 2.2, 0, .41]
+        for a_ in ax: a_.imshow(z['vorticity'].T, origin='lower', extent=ext, cmap='RdBu_r', vmin=-25, vmax=25, aspect='equal'); a_.add_patch(plt.Circle((.2, .2), .05, color='#222')); a_.set_xticks([]); a_.set_yticks([])
+        lev, idx = z['lev'], z['idx'].astype(np.int64)
+        for l in np.unique(lev):
+            hx, hy = 2.2/(16*2**int(l)), .41/(3*2**int(l)); q = lev == l; x = idx[q, 0]*hx; y = idx[q, 1]*hy
+            for (x0, x1, y0, y1) in zip(np.concatenate([x, x]), np.concatenate([x+hx, x]), np.concatenate([y, y]), np.concatenate([y, y+hy])): ax[1].plot([x0, x1], [y0, y1], color='#444', lw=max(.2, .9-.12*int(l)), alpha=.7)
+        ax[0].set_title(f"Vorticity at t = {float(z['t']):g} (degree {fr['degree']}, level {fr['lmax']})", loc='left', fontsize=12); ax[1].set_title(f"The same with the {len(lev):,} leaves of the tree", loc='left', fontsize=12)
+        fig.tight_layout(); fig.savefig(F/'cylinder_field.png', bbox_inches='tight', dpi=150); plt.close(fig); pics += '\n![Vorticity and tree](figures/cylinder_field.png)\n'
+    return ('## Flow past a cylinder (DFG 2D-2 benchmark, Reynolds 100)\n\nVortex shedding behind a cylinder in a channel. The channel is covered by a quadtree; the cylinder is an immersed solid, with the leaves on its surface kept at the deepest level. '
+            'No body-fitted mesh is used. Scored on the benchmark\'s own quantities over one shedding period of the developed flow.\n\n'+'\n'.join(t)+'\n\n'+pics+
+            '\nThe immersed cylinder is first-order accurate at its surface, so these quantities converge slowly with the finest leaf size; the weakly compressible form adds an error of order Mach squared.\n')
+
+
 def target_table(D, prob, cases, fams):
     head = '| Case | Target error | '+' | '.join(LAB[f].split(',')[0].split(' (')[0]+(' (1 CPU core)' if f in ('cpu', 'bas') else '') for f in fams)+' |'
     t = [head, '|---|---:|'+'---:|'*len(fams)]
@@ -177,6 +209,8 @@ def main():
     section('burgers3d', '3D Burgers, viscosity 0.002', c3, ['ours', 'cpu', 'bas', 'spec'], 'Octree instead of quadtree; everything else is the same code.')
     section('ns', '2D Navier-Stokes, double shear layers', ['nsA_thick', 'nsB_thin'], ['ours', 'bas', 'basu', 'spec'],
             'Ours solves the weakly compressible form and is scored against the incompressible reference, so its error includes the Mach-number modelling error (runs at Mach 0.1, 0.05 and 0.025).')
+    cyl = cylinder_section(R, F)
+    if cyl: md.append(cyl)
     if 'uniform' in D.get('burgers2d', {}) or 'uniform' in D.get('burgers3d', {}):
         t = ['| Problem | Case | Target error | Adaptive tree | Same patches on a uniform tree | Uniform ÷ adaptive |', '|---|---|---:|---:|---:|---:|']
         for prob, cases in (('burgers2d', c2), ('burgers3d', c3)):

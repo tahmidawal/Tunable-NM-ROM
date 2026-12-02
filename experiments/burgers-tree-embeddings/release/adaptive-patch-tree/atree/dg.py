@@ -80,7 +80,10 @@ class Mesh:
         scale = self.roots/self.lengths; hk = 2.**-lev[:, None]/scale[None]                         # (L, d) physical widths
         invh = np.zeros((Lp, d)); invh[:L] = 1./hk; self.invh = jnp.asarray(invh); self.hmin = float(hk.min()); self.h = hk
         fc = T.faces(lev, idx, periodic, roots); self.geo = []; dummy = Lp-1; G = ref.G
-        npad = bucket(max(len(f['m']) for f in fc)); wp = bucket(max(max(len(f['lo']), len(f['hi'])) for f in fc), 16)
+        # face and boundary lists are padded to sizes tied to the leaf bucket, so one compiled kernel serves every tree in that bucket
+        mp = max(len(f['m']) for f in fc); npad = int(1.5*Lp)+1 if mp < int(1.5*Lp) else bucket(mp, int(1.5*Lp)+1)
+        mw = max(max(len(f['lo']), len(f['hi'])) for f in fc); wp = 64
+        while wp < mw+1: wp *= 2
         for k in range(d):
             f = fc[k]; n = len(f['m']); tang = [a for a in range(d) if a != k]
             def padi(a, fill):

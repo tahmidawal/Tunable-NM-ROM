@@ -18,7 +18,7 @@ from atree import dg, solver as S
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--plan', default='3:1e-2:5:0.1'); ap.add_argument('--re', type=float, default=100.)
-    ap.add_argument('--end', type=float, default=8.); ap.add_argument('--window', type=float, default=2.); ap.add_argument('--eta', type=float, default=5e-5); ap.add_argument('--smooth', type=float, default=.25); ap.add_argument('--sponge', type=float, default=.4); ap.add_argument('--sponge-strength', type=float, default=6.)
+    ap.add_argument('--end', type=float, default=8.); ap.add_argument('--window', type=float, default=2.); ap.add_argument('--eta', type=float, default=5e-5); ap.add_argument('--smooth', type=float, default=.25); ap.add_argument('--inset', type=float, default=3.); ap.add_argument('--cfl', type=float, default=.7); ap.add_argument('--sponge', type=float, default=.4); ap.add_argument('--sponge-strength', type=float, default=6.)
     ap.add_argument('--buffer', type=int, default=1); ap.add_argument('--regrid-every', type=int, default=16); ap.add_argument('--fields', type=int, default=0); ap.add_argument('--max-seconds', type=float, default=1e9); a = ap.parse_args()
     start = time.perf_counter(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); nu = CY.UMEAN*CY.DIAMETER/a.re; L = np.asarray(CY.LENGTHS); R = np.asarray(CY.ROOTS)
     result = dict(meta=meta(), status='running', case='DFG 2D-2 cylinder', reynolds=a.re, nu=nu, reference=CY.REFERENCE, ranges_1996=CY.RANGES_1996,
@@ -28,7 +28,8 @@ def main():
         if time.perf_counter()-start > a.max_seconds:
             result['rows'].append(dict(key=key, status='skipped: time budget')); save(out/'result.json', result); continue
         hf = (L/R).min()/2**lmax; delta = a.smooth*hf
-        solid = lambda pts: .5*(1-np.tanh(CY.distance(pts)/delta))
+        # the indicator is shifted into the solid by `inset` smoothing widths, so it is ~0 on the true surface and the flow is not stopped outside it
+        solid = lambda pts: .5*(1-np.tanh((CY.distance(pts)+a.inset*delta)/delta))
         def mask(pts):                                                   # [solid indicator, sponge rate]: the sponge fills the last part of the channel
             s = np.clip((pts[:, 0]-(L[0]-a.sponge))/a.sponge, 0., 1.); return np.stack([solid(pts), a.sponge_strength*c/a.sponge*s*s])
         def keep_fine(lev, idx):                                         # leaves cut by the cylinder surface (with a margin of one fine leaf)
@@ -46,14 +47,14 @@ def main():
             m = dg.napply(C[:, 1:3], [ref.B]*2); vol = mesh.h.prod(1); f = ((mesh.chi_np[:, 0]*w2[None])[:, None]*m).sum((2, 3)); F = (f*vol[:, None]).sum(0)/a.eta
             pr = c*c*(dg.evaluate(ref, 2, lev, idx, C[:, :1], [CY.FRONT, CY.BACK], R, L)[0]-1)
             hist.append((t, 2*F[0]/(CY.UMEAN**2*CY.DIAMETER), 2*F[1]/(CY.UMEAN**2*CY.DIAMETER), pr[0]-pr[1], len(lev)))
-        sv = S.weakly_compressible(2, p, nu, c, eta=a.eta, periodic=False, lmax=lmax, lmin=0, tol=tol, buffer=a.buffer, regrid_every=a.regrid_every, scale=[1., CY.UMAX, CY.UMAX],
+        sv = S.weakly_compressible(2, p, nu, c, eta=a.eta, periodic=False, lmax=lmax, lmin=0, tol=tol, buffer=a.buffer, regrid_every=a.regrid_every, cfl=a.cfl, scale=[1., CY.UMAX, CY.UMAX],
                                    roots=CY.ROOTS, lengths=CY.LENGTHS, bc=bc, mask=mask, keep_fine=keep_fine, monitor=monitor)
         outputs = list(np.arange(1, int(round(a.end/.5))+1)*.5)
         try: saved, info = sv.run(q0, outputs, log=key)
         except Exception as e:
             result['rows'].append(dict(key=key, status='failed', error=repr(e)[:300])); save(out/'result.json', result); print(key, 'FAILED', repr(e)[:200], flush=True); continue
         h = np.asarray(hist); stats = CY.cycle_statistics(h[:, 0], h[:, 1], h[:, 2], h[:, 3], a.window); lev, idx, C = saved[outputs[-1]]
-        rec = dict(key=key, status='ok', degree=p, tol=tol, lmax=lmax, mach=mach, sound_speed=c, eta=a.eta, smoothing=delta, finest_leaf=hf, end_time=a.end, statistics=stats,
+        rec = dict(key=key, status='ok', degree=p, tol=tol, lmax=lmax, mach=mach, sound_speed=c, eta=a.eta, smoothing=delta, inset=a.inset, cfl=a.cfl, regrid_every=a.regrid_every, finest_leaf=hf, end_time=a.end, statistics=stats,
                    errors={k: (abs(stats[k]-v)/abs(v) if k in stats else None) for k, v in CY.REFERENCE.items()}, final_leaves=len(lev), levels={str(q): int(v) for q, v in enumerate(np.bincount(lev)) if v}, **info)
         np.savez_compressed(out/f'{key}_history.npz', t=h[:, 0], cd=h[:, 1], cl=h[:, 2], dp=h[:, 3], leaves=h[:, 4]); rec['history'] = f'{key}_history.npz'
         if a.fields and n_item < a.fields:

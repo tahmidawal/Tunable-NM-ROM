@@ -2743,8 +2743,8 @@
     "args": "--plan 3:1e-2:4:0.1;3:1e-2:5:0.1;3:1e-2:5:0.05 --end 7 --window 2 --fields 2 --max-seconds 7000",
     "gpu": "a100",
     "submitted_utc": "2026-12-02T15:45:39.239589+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 22,
+    "state": "CANCELLED by 34493",
+    "elapsed_seconds": 976,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -2757,6 +2757,21 @@
     "driver": "release/adaptive-patch-tree/scripts/run_cylinder.py",
     "args": "--plan 3:1e-2:6:0.1 --end 6 --window 2 --fields 1",
     "gpu": "a100",
-    "submitted_utc": "2026-12-02T15:46:14.848541+00:00"
+    "submitted_utc": "2026-12-02T15:46:14.848541+00:00",
+    "state": "CANCELLED by 34493",
+    "elapsed_seconds": 938,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "c2a",
+    "id": 7806753,
+    "reserved_minutes": 60,
+    "commit": "226304829976606a95d8748faa0b57ed2f8195a3",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/c2a",
+    "driver": "release/adaptive-patch-tree/scripts/run_cylinder.py",
+    "args": "--plan 3:1e-2:4:0.1;2:1e-2:5:0.1;3:1e-2:5:0.1 --end 5 --window 1.7 --regrid-every 64 --cfl 1.0 --fields 1 --max-seconds 3300",
+    "gpu": "a100",
+    "submitted_utc": "2026-12-02T16:19:08.163279+00:00"
   }
 ]

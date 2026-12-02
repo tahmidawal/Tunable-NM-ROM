@@ -122,7 +122,7 @@ def plot_fields(npz, path, title, cmap='viridis', key='u'):
         cut = draw_tree(axes[1, k], lev, idx, .5); axes[0, k].set_title(f't = {T[k]:.2f}   error {100*z["errors"][k]:.2f}%', fontsize=10.5)
         axes[1, k].set_title(f'{len(lev):,} leaves'+(f' ({cut:,} on this plane)' if idx.shape[1] == 3 else '')+f'\nlevels {int(lev.min())}–{int(lev.max())}', fontsize=9.5)
         for a in (axes[0, k], axes[1, k]): a.set_xticks([]); a.set_yticks([]); a.set_xlim(0, 1); a.set_ylim(0, 1)
-    fig.suptitle(title, x=.01, ha='left', fontsize=13); fig.tight_layout(); fig.savefig(path, bbox_inches='tight'); plt.close(fig)
+    fig.suptitle(title, x=.01, ha='left', fontsize=13); fig.tight_layout(h_pad=2.2); fig.savefig(path, bbox_inches='tight'); plt.close(fig)
 
 
 def target_table(D, prob, cases, fams):

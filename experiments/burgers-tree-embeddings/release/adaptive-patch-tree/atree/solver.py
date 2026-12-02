@@ -14,7 +14,7 @@ from . import tree as T, dg
 
 class Solver:
     def __init__(self, d, p, nu, flux, speed, maxspeed, ncomp=1, periodic=False, lmax=6, lmin=2, tol=1e-2, coarsen=None,
-                 buffer=1, regrid_every=8, cfl=.7, wexp=1., pivot=3, sense=None, max_leaves=10**7, penalty=1., G=None, source=None, scale=None):
+                 buffer=1, regrid_every=16, cfl=.7, wexp=1., pivot=3, sense=None, max_leaves=10**7, penalty=1., G=None, source=None, scale=None):
         self.d, self.p, self.nu, self.ncomp, self.periodic = d, p, nu, ncomp, periodic
         self.lmax, self.lmin, self.tol, self.buffer, self.regrid_every = lmax, lmin, tol, buffer, regrid_every
         self.coarsen = .8*2.**-(p+wexp) if coarsen is None else coarsen

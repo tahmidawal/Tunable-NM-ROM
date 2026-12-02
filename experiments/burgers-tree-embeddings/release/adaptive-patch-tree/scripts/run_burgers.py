@@ -21,7 +21,7 @@ OUTPUTS = B.OUTPUTS
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--refs', required=True, nargs='+'); ap.add_argument('--dim', type=int, default=2); ap.add_argument('--nu', type=float)
     ap.add_argument('--cases', default='devB,devC,devD'); ap.add_argument('--plan', default='3:1e-2:7'); ap.add_argument('--repeats', type=int, default=2)
-    ap.add_argument('--buffer', type=int, default=1); ap.add_argument('--regrid-every', type=int, default=8); ap.add_argument('--wexp', type=float, default=1.); ap.add_argument('--cfl', type=float, default=.7)
+    ap.add_argument('--buffer', type=int, default=1); ap.add_argument('--regrid-every', type=int, default=16); ap.add_argument('--wexp', type=float, default=1.); ap.add_argument('--cfl', type=float, default=.7)
     ap.add_argument('--grid', type=int, default=0); ap.add_argument('--adapt', type=int, default=1); ap.add_argument('--fields', type=int, default=0); ap.add_argument('--max-seconds', type=float, default=1e9)
     a = ap.parse_args(); a.nu = a.nu or B.NU[a.dim]
     start = time.perf_counter(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True); d = a.dim; N = a.grid or (1024 if d == 2 else 256)
@@ -52,7 +52,7 @@ def main():
                 errs.append(float(np.sqrt(((g-refgrid[k])**2).mean())/SC.reference_norm(b[k])))
                 trees[f'{t:g}'] = dict(leaves=len(lev), unknowns=len(lev)*(p+1)**d, levels={str(q): int(v) for q, v in enumerate(np.bincount(lev)) if v})
                 if a.fields and n_item < a.fields:
-                    sl = (slice(None),)*2+((N//2,) if d == 3 else ()); step = max(1, N//512)
+                    sl = (slice(None),)*2+((N//2,) if d == 3 else ()); step = max(1, N//256)
                     keep[f'u_{k}'] = g[sl][::step, ::step].astype(np.float32); keep[f'ref_{k}'] = refgrid[k][sl][::step, ::step].astype(np.float32)
                     keep[f'lev_{k}'] = lev.astype(np.int8); keep[f'idx_{k}'] = idx.astype(np.int16)
             rec = dict(key=key, status='ok', case=row['case'], degree=p, tol=tol, lmax=lmax, adapt=bool(a.adapt), buffer=a.buffer, regrid_every=a.regrid_every, trees=trees, **info)

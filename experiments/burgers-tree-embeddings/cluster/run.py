@@ -21,15 +21,24 @@ def main():
     ap.add_argument('--name');ap.add_argument('--driver');ap.add_argument('--minutes',type=int)
     ap.add_argument('--args',default='');ap.add_argument('--gpu',default='a100',choices=['a100','h100','h200','l40s'])
     ap.add_argument('--after',type=int)
+    ap.add_argument('--baselines',help='commit of tahmidawal/patch-tree-baselines to run from (archived next to the lane snapshot; the driver path is then relative to that repository)')
+    ap.add_argument('--python',default='/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python',help='interpreter on the cluster (per-baseline environments)')
+    ap.add_argument('--cpus',type=int,default=8)
     a=ap.parse_args();owner=json.loads((H/'OWNER.json').read_text());ns=owner['namespace']
     rows=reconcile(json.loads((H/'cluster/ledger.json').read_text()))
     q=ssh('squeue -u tawal01 -h -o "%i %j %T %Z"')
     print(q,flush=True)
     if a.action!='submit':
         print(json.dumps(rows,indent=2));print('allocated_gpu_hours',sum(x.get('elapsed_seconds',0) for x in rows)/3600);return
-    assert a.name and a.name.replace('-','').isalnum() and a.driver and (H/a.driver).is_file()
+    BASE=Path('/home/tahmid/Dev/patch-tree-baselines')
+    if a.baselines:
+        a.baselines=sp.check_output(['git','rev-parse',a.baselines],cwd=BASE,text=True).strip()
+        assert sp.run(['git','merge-base','--is-ancestor',a.baselines,'origin/main'],cwd=BASE).returncode==0,'baselines commit must be pushed to origin/main'
+        assert a.driver in sp.check_output(['git','ls-tree','-r','--name-only',a.baselines],cwd=BASE,text=True).splitlines(),'driver not in the baselines commit'
+    assert a.name and a.name.replace('-','').isalnum() and a.driver and (a.baselines or (H/a.driver).is_file())
     assert 0<a.minutes<=240 and not any(x['name']==a.name for x in rows)
-    assert sum('bte_' in line and ns in line for line in q.splitlines())<2
+    limit=json.loads((H/'cluster/BATCHES.json').read_text()).get('max_concurrent_owned_jobs',2)
+    assert sum('bte_' in line and ns in line for line in q.splitlines())<limit
     terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}
     charged=sum(x.get('elapsed_seconds',0) if (x.get('state') or 'PENDING').split()[0] in terminal else x['reserved_minutes']*60 for x in rows)
     cap=json.loads((H/'cluster/BATCHES.json').read_text())['cumulative_ceiling_gpu_seconds']
@@ -47,16 +56,24 @@ def main():
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         for f in tar:
             if f.isfile():manifest.append(hashlib.sha256(tar.extractfile(f).read()).hexdigest()+'  '+f.name)
+    if a.baselines:
+        barch=sp.check_output(['git','archive','--prefix=baselines/',a.baselines],cwd=BASE)
+        sp.run(['ssh','tufts-login',f'tar -x -C {shlex.quote(remote)}'],input=barch,check=True)
+        with tarfile.open(fileobj=io.BytesIO(barch)) as tar:
+            for f in tar:
+                if f.isfile():manifest.append(hashlib.sha256(tar.extractfile(f).read()).hexdigest()+'  '+f.name)
     sp.run(['ssh','tufts-login',f'cat > {remote}/SOURCE.sha256'],input=('\n'.join(manifest)+'\n').encode(),check=True)
     cmd=' '.join(shlex.quote(x) for x in [a.driver,'--out',remote+'/output']+shlex.split(a.args))
     constraint='#SBATCH --constraint=a100-80G\n' if a.gpu=='a100' else ''
+    workdir='baselines' if a.baselines else 'experiments/burgers-tree-embeddings'
+    gpucheck='nvidia-smi -L | head -1' if a.baselines else '''$PY -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={b}',flush=True); sys.exit(0 if b=='gpu' else 42)"'''
     if a.after:assert any(r.get('id')==a.after for r in rows),'Dependency must be an owned job'
     dependency=f'#SBATCH --dependency=afterok:{a.after}\n' if a.after else ''
     script=f'''#!/bin/bash
 #SBATCH --job-name=bte_{a.name}
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:{a.gpu}:1
-{dependency}{constraint}#SBATCH --cpus-per-task=8
+{dependency}{constraint}#SBATCH --cpus-per-task={a.cpus}
 #SBATCH --mem=96G
 #SBATCH --time={a.minutes}
 #SBATCH --chdir={remote}
@@ -66,15 +83,15 @@ set -euo pipefail
 source /cluster/tufts/paralab/tawal01/ae-research/venv/bin/activate
 export JAX_ENABLE_X64=true JAX_DEFAULT_MATMUL_PRECISION=highest
 export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8
-export SOURCE_COMMIT={commit} STUDY_NAMESPACE={ns}
+export SOURCE_COMMIT={commit} STUDY_NAMESPACE={ns} BASELINES_COMMIT={a.baselines or ''} PTB_SHARED=/cluster/tufts/paralab/tawal01/ptb-shared
 export XDG_CACHE_HOME={remote}/cache TMPDIR={remote}/tmp
 mkdir -p "$XDG_CACHE_HOME" "$TMPDIR"
 cd {remote}
 sha256sum -c SOURCE.sha256 --quiet
 nvidia-smi --query-gpu=name,uuid,memory.total --format=csv,noheader
-PY=/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python
-$PY -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={{b}}',flush=True); sys.exit(0 if b=='gpu' else 42)"
-cd experiments/burgers-tree-embeddings
+PY={a.python}
+{gpucheck}
+cd {workdir}
 $PY {cmd}
 cd {remote}
 find output -type f -print0 | sort -z | xargs -0 sha256sum > OUTPUTS.sha256
@@ -85,7 +102,7 @@ find output -type f -print0 | sort -z | xargs -0 sha256sum > OUTPUTS.sha256
     q=ssh('squeue -u tawal01 -h -o "%i %j %T %Z"');assert f'bte_{a.name}' not in q
     job=ssh(f'cd {remote} && sbatch --parsable run.sbatch').strip();assert job.isdigit(),job
     rows.append(dict(name=a.name,id=int(job),reserved_minutes=a.minutes,commit=commit,remote=remote,
-                     driver=a.driver,args=a.args,gpu=a.gpu,submitted_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))
+                     driver=a.driver,args=a.args,gpu=a.gpu,baselines=a.baselines,python=a.python,submitted_utc=datetime.datetime.now(datetime.timezone.utc).isoformat()))
     dump(H/'cluster/ledger.json',rows)
     q=ssh('squeue -u tawal01 -h -o "%i %j %T %Z"');print(job,flush=True);print(q,flush=True)
     assert sum(f'bte_{a.name} ' in line for line in q.splitlines())<=1

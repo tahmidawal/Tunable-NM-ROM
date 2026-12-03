@@ -34,3 +34,22 @@ def compress(ops, rel_tol=1e-13):
     c = lambda X: jnp.tensordot(Q.T, X, axes=(1, 0))
     out = (c(Apre), c(sym), c(jconst), c(lamApre), jnp.transpose(c(jnp.transpose(Ddpre, (1, 0, 2))), (1, 0, 2)))
     return out, keep
+
+
+def offline_basis(A, T, lam, Dd, rel_tol=1e-13):
+    """Query-independent basis for the UNWEIGHTED residual (row preconditioner = 1): the blocks
+    [A | lam*A | sym(T) | Dd] do not depend on the viscosity, which enters only as a scalar on lam*A."""
+    sym = T + jnp.swapaxes(T, 1, 2)
+    B = basis_blocks(A, sym, lam[:, None] * A, Dd)
+    U, s, _ = jnp.linalg.svd(B / jnp.maximum(jnp.linalg.norm(B, axis=0), 1e-300), full_matrices=False)
+    keep = int(jnp.sum(s > rel_tol * s[0]))
+    Q = U[:, :keep]
+    c = lambda X: jnp.tensordot(Q.T, X, axes=(1, 0))
+    return dict(A=c(A), sym=c(sym), lamA=c(lam[:, None] * A), Dd=jnp.transpose(c(jnp.transpose(Dd, (1, 0, 2))), (1, 0, 2))), keep
+
+
+def prepare_unweighted(off, nu, dt, r):
+    """Prepared-ops tuple (layout of shift_rom.make_frozen_step) for the unweighted compressed residual."""
+    A, sym, lamA, Dd = off['A'][:, :r], off['sym'][:, :r, :r], off['lamA'][:, :r], off['Dd'][:, :, :r]
+    lamApre = nu * lamA
+    return (A, sym, A + 0.5 * dt * lamApre, lamApre, Dd)

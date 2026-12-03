@@ -33,3 +33,16 @@ per query (`ns/compress.py`; control: compressed == raw trajectory). Timing: com
 (`ns/fast_lm.py`) for both head and span on NS (control: compiled == host trajectory); Burgers
 already uses its compiled solver. Comparators are unchanged: head at M=584 (NS), span at M=8192
 (Burgers). Success bar unchanged (criteria.json S1–S4).
+
+## Round 2 results so far (development)
+
+- NS 32 cases, span with the energy rule (M=35432): median error ratio to head 1.028, worst-case ratio
+  1.120, gates 32/32; compressed solve 2.0x the head's compiled time plus a 1 s per-query compression.
+- Burgers 6 cases, span at M_rule=28308: error <= the M=8192 span in every case, time ratio ~1.28.
+- NS width sweep (R' 16..64): narrower spans are cheaper but lose accuracy fast (R'=56 ~1.15x, R'=48
+  ~1.5x); full width is needed.
+- Local smoke (worst dev case): offline, viscosity-independent compression of the unweighted residual
+  with importance-weighted truncation keeps 279 rows (tol 1e-6) at unchanged error and head-level time;
+  a Galerkin/tangent solve did not converge (non-stationary steps, 100x slower) and is dropped.
+
+Next: r2c on all 32 NS dev cases (truncation 1e-6, 1e-5, 1e-4).

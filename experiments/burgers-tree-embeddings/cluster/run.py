@@ -24,6 +24,7 @@ def main():
     ap.add_argument('--baselines',help='commit of tahmidawal/patch-tree-baselines to run from (archived next to the lane snapshot; the driver path is then relative to that repository)')
     ap.add_argument('--python',default='/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python',help='interpreter on the cluster (per-baseline environments)')
     ap.add_argument('--cpus',type=int,default=8)
+    ap.add_argument('--env',action='append',default=[],help='KEY=VALUE exported in the job (baseline runs)')
     a=ap.parse_args();owner=json.loads((H/'OWNER.json').read_text());ns=owner['namespace']
     rows=reconcile(json.loads((H/'cluster/ledger.json').read_text()))
     q=ssh('squeue -u tawal01 -h -o "%i %j %T %Z"')
@@ -66,6 +67,8 @@ def main():
     cmd=' '.join(shlex.quote(x) for x in [a.driver,'--out',remote+'/output']+shlex.split(a.args))
     constraint='#SBATCH --constraint=a100-80G\n' if a.gpu=='a100' else ''
     workdir='baselines' if a.baselines else 'experiments/burgers-tree-embeddings'
+    # third-party code and the patch tree checkout are fetched once on the login node at their pinned commits and linked in, never archived
+    links=('ln -sfn $PTB_SHARED/external baselines/external\nfor d in $PTB_SHARED/upstream/*; do [ -d baselines/$(basename $d) ] && ln -sfn $d baselines/$(basename $d)/upstream; done\n'+''.join(f'export {shlex.quote(e)}\n' for e in a.env)) if a.baselines else ''
     gpucheck='nvidia-smi -L | head -1' if a.baselines else '''$PY -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={b}',flush=True); sys.exit(0 if b=='gpu' else 42)"'''
     if a.after:assert any(r.get('id')==a.after for r in rows),'Dependency must be an owned job'
     dependency=f'#SBATCH --dependency=afterok:{a.after}\n' if a.after else ''
@@ -91,7 +94,7 @@ sha256sum -c SOURCE.sha256 --quiet
 nvidia-smi --query-gpu=name,uuid,memory.total --format=csv,noheader
 PY={a.python}
 {gpucheck}
-cd {workdir}
+{links}cd {workdir}
 $PY {cmd}
 cd {remote}
 find output -type f -print0 | sort -z | xargs -0 sha256sum > OUTPUTS.sha256

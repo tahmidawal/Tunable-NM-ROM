@@ -54,3 +54,8 @@ the 'exact' rule (reference upwind advection at every node, 3D DST; no tensor): 
 M = complete_M(65, 2048) tests and at the shell-completed energy-rule M (98%). Reported: M, capture,
 errors (worst incl. t=0 and evolved), solver terminations and relative time. No held-out run unless the
 rule arm is at least as accurate as the paper-M arm on development.
+
+**Item 5 correction (2026-12-03, after the first 128^3 run):** reusing the 64^3 head at other meshes needs
+its output scaled by (n/64)^{3/2}, because the bank columns are scaled by n^{-3/2}; without it the head's
+initial fit was 34% off at 128^3 (job 7830033, kept as `runs/c5-ns-mesh128`, head arm invalid, span arms
+unaffected). Rerun at 96^3 and 128^3 as `c5b-*` with the scaled head output; 64^3 is unaffected.

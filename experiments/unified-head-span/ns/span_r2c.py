@@ -62,7 +62,11 @@ def main():
     n, k, dt, r = cfg.get('n', 64), 8, cfg['dt'], 64; steps = round(cfg['horizon'] / dt)
     G, _ = S.learned_basis(n); basis = jnp.asarray(G)
     sv = np.load(HERE / 'assets/bank_selected.npz')['singular_values']; sv = sv / sv[0]
-    hp, codes = S.load_head(HERE / 'assets/head_k8_n64.npz'); cands = np.asarray(H.head_apply(hp, jnp.asarray(codes)))
+    hp, codes = S.load_head(HERE / 'assets/head_k8_n64.npz')
+    hscale = (n / 64) ** 1.5   # bank columns are scaled n^{-3/2}; the 64^3 head outputs 64^3-scale coefficients
+    if hscale != 1.0:
+        hp = dict(hp, W3=hp['W3'] * hscale, b3=hp['b3'] * hscale, Ws=hp['Ws'] * hscale)
+    cands = np.asarray(H.head_apply(hp, jnp.asarray(codes)))
     opsall, checks = SR.build_operators_fast(G, n, cfg['M_max'], check_modes=8)
     cap = np.cumsum(opsall['A'] ** 2, axis=0)
     ok = np.nonzero(np.all(cap >= cfg['energy_rule'], axis=1))[0]; m = int(4 * np.ceil((ok[0] + 1) / 4))

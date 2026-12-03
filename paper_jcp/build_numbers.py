@@ -453,6 +453,110 @@ def main():
         assert sentence in src and val in sentence, k
         m[k] = val
 
+    # ------------------------------------------------------------------ one model: the span with a bank-energy test count
+    ub, ur, uc = load("unified-blends.json"), load("unified-rule.json"), load("unified-confirm.json")
+    sweep = {r["M"]: r for r in ur["s1_test_sweep"]}
+    lo, hi = sweep[584], sweep[37376]
+    m["UniTestsPaperNs"] = "584"
+    m["UniTestsRuleNs"] = str(ur["ns_dev_rule_controls"]["M_rule"])
+    m["UniEnergyMedianPaperPct"] = pct(lo["energy_median"], 0)
+    m["UniEnergyWorstPaperPct"] = pct(lo["energy_min"], 0)
+    m["UniVisPaper"] = f"{lo['visibility_median']:.3f}"
+    m["UniVisRule"] = f"{hi['visibility_median']:.2f}"
+    m["UniSweepRatioPaper"] = f"{lo['span_over_head584_median']:.1f}"
+    m["UniSweepRatioRule"] = f"{hi['span_over_head584_median']:.2f}"
+    m["UniSweepCases"] = str(lo["cases"])
+    assert lo["energy_median"] < 0.5 and lo["energy_min"] < 0.1 and hi["energy_min"] >= 0.98
+    assert lo["span_over_head584_median"] > 5 and hi["span_over_head584_median"] < 1.1
+    full = sweep[159012]
+    assert abs(full["span_over_head584_median"] - hi["span_over_head584_median"]) < 0.01      # "the complete space changes nothing"
+    m["UniTestsFullNs"] = "159012"
+    dev = ur["ns_dev_compression"]["span_trunc1e-06"]
+    m["UniRowsNs"] = str(dev["rows"])
+    m["UniRowsExactNs"] = str(ur["ns_dev_compression"]["span_exact"]["rows"])
+    m["UniNsDevCases"] = str(dev["cases"])
+    m["UniNsDevMedian"] = f"{dev['median_ratio']:.2f}"
+    m["UniNsDevWorst"] = f"{dev['worst_ratio']:.2f}"
+    m["UniNsDevTime"] = f"{dev['time_ratio']:.2f}"
+    assert dev["median_ratio"] <= 1.10 and dev["worst_ratio"] > 1.10 and dev["gates"] == dev["cases"]   # dev misses the worst-case bar
+    assert ur["ns_dev_rule_controls"]["compressed_vs_raw_max"] < 1e-12
+    h1, h2 = ur["heldout"]["ns"], uc["item3"]["unified"]
+    m["UniNsHoCases"], m["UniNsHoMedian"], m["UniNsHoWorst"], m["UniNsHoTime"] = str(h1["cases"]), f"{h1['median_ratio']:.2f}", f"{h1['worst_ratio']:.2f}", f"{h1['time_ratio']:.2f}"
+    m["UniNsHoBCases"], m["UniNsHoBMedian"], m["UniNsHoBWorst"], m["UniNsHoBTime"] = str(h2["cases"]), f"{h2['median_ratio']:.2f}", f"{h2['worst_ratio']:.2f}", f"{h2['time_ratio']:.2f}"
+    m["UniNsHoBNinety"], m["UniNsHoBMaxCase"] = f"{h2['p90_ratio']:.2f}", f"{h2['max_case_ratio']:.2f}"
+    for h in (h1, h2):
+        assert h["median_ratio"] <= 1.10 and h["worst_ratio"] <= 1.10 and h["time_ratio"] <= 1.5 and h["gates"] == h["cases"]
+    m["UniNsHoPaperSpan"] = f"{uc['item1']['paper_span']['median_ratio']:.1f}"
+    m["UniNsHoBPaperSpan"] = f"{uc['item3']['paper_span']['median_ratio']:.1f}"
+    assert uc["item1"]["paper_span"]["median_ratio"] > 5 and uc["item3"]["paper_span"]["median_ratio"] > 5
+    th = uc["item2_ns"]
+    m["UniThreshTestsLo"], m["UniThreshTestsHi"] = str(th["0.95"]["M"]), str(th["0.995"]["M"])
+    m["UniThreshWorstLo"] = f"{min(v['worst_ratio'] for v in th.values()):.2f}"
+    m["UniThreshWorstHi"] = f"{max(v['worst_ratio'] for v in th.values()):.2f}"
+    assert max(v["median_ratio"] for v in th.values()) - min(v["median_ratio"] for v in th.values()) < 0.005
+    # Burgers 2D
+    bm, bh, bdv = ur["burgers_m_rule"], ur["heldout"]["burgers"], ur["burgers_dev"]["span_rule"]
+    m["UniTestsRuleBurgers"] = str(bm["M_rule"])
+    m["UniEnergyWorstPaperBurgersPct"] = pct(bm["min_energy_at_8192"], 0)
+    m["UniBurgersHoCases"], m["UniBurgersHoMedian"], m["UniBurgersHoWorst"], m["UniBurgersHoTime"] = str(bh["cases"]), f"{bh['median_ratio']:.2f}", f"{bh['worst_ratio']:.2f}", f"{bh['time_ratio']:.2f}"
+    m["UniBurgersDevTime"] = f"{bdv['time_ratio']:.2f}"
+    assert bh["median_ratio"] <= 1.0 and bh["worst_ratio"] <= 1.0 and bh["time_ratio"] <= 1.5 and bh["gates"] == bh["cases"]
+    assert abs(bdv["median_ratio"] - 1) < 5e-4 and abs(bdv["worst_ratio"] - 1) < 5e-4 and bdv["gates"] == bdv["cases"]
+    m["UniBurgersHeadDev"] = f"{ub['burgers_dev']['rows']['head']['median_ratio_to_span']:.1f}"
+    m["UniBurgersHeadHo"] = f"{ub['burgers_heldout']['rows']['head']['median_ratio_to_span']:.1f}"
+    ci = list(ub["burgers_dev"]["case_info"].values())
+    m["UniBurgersHeadInitPct"] = pct(st.median(c["head_initial_error"] for c in ci), 2)
+    m["UniBurgersSpanInitPct"] = pct(st.median(c["span_initial_error"] for c in ci), 2)
+    bc = ub["burgers_dev"]["rows"]
+    assert abs(bc["span_common"]["median_error"] / bc["head"]["median_error"] - 1) < 1e-6    # equal from the head's initial field
+    # Burgers 3D
+    b3 = uc["item7"]
+    m["UniTestsPaperBthree"], m["UniTestsRuleBthree"] = str(b3["energy"]["M_paper"]), str(b3["energy"]["M_rule"])
+    m["UniBthreeDevWorst"], m["UniBthreeHoWorst"] = f"{b3['dev']['worst_ratio']:.2f}", f"{b3['heldout']['worst_ratio']:.2f}"
+    m["UniBthreeDevCases"], m["UniBthreeHoCases"] = str(b3["dev"]["cases"]), str(b3["heldout"]["cases"])
+    assert b3["dev"]["worst_ratio"] <= 1 and b3["heldout"]["worst_ratio"] <= 1 and b3["heldout"]["median_ratio"] <= 1.0005
+    assert b3["dev"]["all_stationary"] and b3["heldout"]["all_stationary"]
+    # mesh, cost
+    ms_ = uc["item5"]
+    m["UniMeshRows"] = " / ".join(str(ms_[k]["rows"]) for k in ("64", "96", "128"))
+    m["UniMeshIters"] = f"{ms_['64']['arms']['span_trunc1e-06']['iterations']:.0f}"
+    assert len({ms_[k]["arms"]["span_trunc1e-06"]["iterations"] for k in ("64", "96", "128")}) == 1
+    errs = [ms_[k]["arms"]["span_trunc1e-06"]["median_error"] for k in ("64", "96", "128")]
+    assert max(errs) / min(errs) < 1.01
+    ct = uc["item6"]["targets"]
+    m["UniCostSpanMs"], m["UniCostHeadMs"] = f"{ct['span_rule_c']['median_ms']:.0f}", f"{ct['learned_head']['median_ms']:.0f}"
+    m["UniCostSpanErrPct"], m["UniCostHeadErrPct"] = pct(ct["span_rule_c"]["median_error"], 2), pct(ct["learned_head"]["median_error"], 2)
+    m["UniCostSpanSameMesh"] = f"{ct['span_rule_c']['comparisons']['same_mesh_classical']['comparator_over_target']:.1f}"
+    m["UniCostSpanCoarse"] = f"{ct['span_rule_c']['comparisons']['any_mesh_classical']['comparator_over_target']:.2f}"
+    assert ct["span_rule_c"]["median_ms"] <= ct["learned_head"]["median_ms"]
+    assert ct["span_rule_c"]["comparisons"]["same_mesh_classical"]["comparator_over_target"] > 1 > ct["span_rule_c"]["comparisons"]["any_mesh_classical"]["comparator_over_target"]
+    # harder Navier-Stokes family (development): improved, still behind the head
+    for tag, key in (("A", "r96"), ("B", "r128")):
+        a = uc["item4"][key]["arms"]
+        best = min((k for k in a if k.startswith("rule")), key=lambda k: a[k]["median"])   # best energy-rule setting on development
+        m[f"UniHard{tag}SpanPct"], m[f"UniHard{tag}RulePct"], m[f"UniHard{tag}HeadPct"] = pct(a["span_frozen"]["median"], 1), pct(a[best]["median"], 2), pct(a["head_frozen"]["median"], 2)
+        m[f"UniHard{tag}Ratio"] = f"{a[best]['paired_median_ratio_to_head']:.1f}"
+        m[f"UniHard{tag}SeenPct"] = pct(uc["item4"][key]["energy"]["min_capture_complete"], 0)
+        assert a[best]["paired_median_ratio_to_head"] > 1.5 and a["span_frozen"]["median"] / a[best]["median"] > 10
+    # blends of head and span (round 1): never better than the better variant
+    nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
+    blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
+    assert min(r["median_ratio_to_better"] for r in blends(nb)) > 0.999 and min(r["median_ratio_to_better"] for r in blends(bb)) > 0.999
+    m["UniBlendNsCases"], m["UniBlendBurgersCases"] = str(nb["head"]["cases"]), str(bb["head"]["cases"])
+    o2 = ur["option2"]
+    m["UniNoFrameRatio"] = f"{o2['span_noframe']['median_ratio']:.0f}"
+    assert o2["span_noframe"]["median_ratio"] > 100
+    assert sweep[2336]["energy_min"] < 0.5                                              # four times the tests still see little
+    assert abs(bc["span_common"]["worst_error"] / bc["head"]["worst_error"] - 1) < 1e-6   # same largest error from the head's field
+    assert abs(b3["dev"]["time_ratio"] - 1) < 0.05 and abs(b3["heldout"]["time_ratio"] - 1) < 0.05
+    base_w = ur["ns_dev_compression"]["span_trunc1e-06"]["median_ratio"]
+    for grp in ("ns_dev_weight_large", "ns_dev_weight_small"):
+        assert all(v["median_ratio"] > base_w for k, v in ur[grp].items() if "_w" in k)    # weighting the tests raises the error
+    assert max(v["median_ratio"] for v in th.values()) < 1.0395 and min(v["median_ratio"] for v in th.values()) > 1.0385
+    wd = ur["ns_width"]
+    m["UniWidthFiftySix"], m["UniWidthFortyEight"] = f"{wd['56']['median_ratio']:.2f}", f"{wd['48']['median_ratio']:.2f}"
+    assert wd["56"]["median_ratio"] > 1.10 and wd["48"]["median_ratio"] > wd["56"]["median_ratio"]
+
     # ------------------------------------------------------------------ summary table for the introduction
     rows = [
         ["Does the reduced solve depend on the mesh?",
@@ -467,6 +571,10 @@ def main():
          f"Yes, at identical settings: the span error is {m['DevSpanHeadRatio']}$\\times$ (development) and "
          f"{m['FreshSpanHeadRatio']}$\\times$ (held-out) the head error, and the head is better in every case.",
          "\\S\\ref{sec:ns}"],
+        ["Can one of the two forms serve every problem?",
+         f"For the smoother Navier--Stokes family and for Burgers, yes: the span, once the tests see the bank. Its error is "
+         f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']}$\\times$ that of the head on held-out cases. On the harder family "
+         f"the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "

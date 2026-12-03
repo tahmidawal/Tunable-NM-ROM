@@ -50,4 +50,6 @@ split it off as its own PDF at submission. To change imported text, add a substi
 1. Complete-query cost with the modified initial fit on held-out cases (Section 7 is on development
    cases with the original fit).
 2. A quadrature rule for the wide Burgers model that passes the Section 6.4 conditions.
-3. A span solve with its weakly observed directions suppressed, to test the explanation in Section 4.2.
+3. (Done 2026-12-03, Sections 4.3, 5.4 and the last appendix: the span with a bank-energy test count; combinations of
+   head and span gave no improvement.) Open: a bank or tests for which the span matches the head on the harder
+   Navier--Stokes family.

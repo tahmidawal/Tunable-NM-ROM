@@ -116,6 +116,7 @@ tests.}
 Section & Problem & Reduced model & Advection & Cases \\
 \midrule
 \S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & head $k=8$; span $R=64$ & tensor (T) & 16 development, 32 held-out \\
+\S\ref{sec:ns:rule} & Navier--Stokes 3D, $64^3$ & span $R=64$, tests by \eqref{eq:rule} & tensor (T) & 32 development, 32 and 64 held-out \\
 \S\ref{sec:burgers} & Burgers 2D, $256^2$ & span $R'=128$ to $512$ & all nodes (D) & 6 development, 8 held-out \\
 \S\ref{sec:quad:points} & Burgers 2D, $256^2$ to $4096^2$ & span $R'=384$ & quadrature (Q) & \numQuadLadderNTwo{} development, \numQuadAllTwo{} held-out \\
 \S\ref{sec:quad:points} & Burgers 3D, $64^3$ to $256^3$ & span $R'=512$ & quadrature (Q) & \numQuadLadderNThree{} development, \numQuadAllThree{} held-out \\
@@ -124,6 +125,44 @@ Section & Problem & Reduced model & Advection & Cases \\
 \end{tabular}
 \end{adjustbox}
 \end{table}
+
+\subsection{Choosing the number of tests from the bank}\label{sec:method:rule}
+
+Up to this point the number of tests $M$ is a setting chosen with the width. The comparisons of
+\S\ref{sec:ns} show that it decides whether the span is usable, so for the span we also fix it
+by a rule that uses the bank alone. The Fourier and sine tests are orthonormal in the discrete
+inner product $u\T\mathsf M v$, with $\mathsf M$ the diagonal matrix of cell volumes. Let $w_m$
+be the $m$th test and $g_j$ the $j$th ordered bank function on the mesh. The fraction of $g_j$ that the first $M$ tests see is
+\begin{equation}
+  e_j(M)=\frac{\sum_{m\le M}\big(w_m\T\mathsf M\,g_j\big)^2}{\norm{g_j}_{\mathsf M}^2}\in[0,1] .
+  \label{eq:seen}
+\end{equation}
+We take the smallest number of tests for which every function of the span is seen to a
+fraction $\eta$,
+\begin{equation}
+  M_\eta(R')=\min\big\{M:\ e_j(M)\ge\eta\ \text{ for all } j\le R'\big\},\qquad \eta=0.98 ,
+  \label{eq:rule}
+\end{equation}
+rounded up so that tests of equal wavenumber enter together. The rule needs no solution data
+and is evaluated once for a bank and a mesh. We chose $\eta$ on development cases, and
+\ref{app:unified} varies it.
+
+\paragraph{Keeping the solve small}
+With many tests the residual has many rows. For Navier--Stokes with the stored tensor (T), the
+residual and every column of its Jacobian are combinations of a fixed set of vectors: the
+columns of $PG$ and of $PKG$, the $R'(R'+1)/2$ symmetrised columns of the advection tensor, and
+the $3R'$ columns that multiply the frame increment. These span at most
+$2R'+R'(R'+1)/2+3R'$ directions, which is \numUniRowsExactNs{} for $R'=64$, however many tests
+are used. Projecting the residual onto an orthonormal basis $Q$ of that space leaves its norm
+and its gradient unchanged, so the iterates of the solver are the same. We compute $Q$ once,
+offline. So that $Q$ does not depend on the query, this variant omits the row scaling of
+\S\ref{sec:method:variants}; the viscosity then multiplies one block of the compressed
+operators. We further weight each of the fixed vectors by the spread of the corresponding
+coefficients in the training data and discard singular values of the weighted set below
+$10^{-6}$ of the largest. This keeps \numUniRowsNs{} rows for the bank of \S\ref{sec:ns}. The
+truncation is an approximation, and \S\ref{sec:ns:rule} measures its effect. In the Burgers
+studies advection is evaluated at all nodes (D) and projected onto the tests by a fast
+transform whose cost does not depend on $M$, so no compression is used.
 
 \subsection{Initial fit of the head}\label{sec:method:init}
 

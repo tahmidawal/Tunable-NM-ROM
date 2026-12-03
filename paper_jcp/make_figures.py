@@ -382,9 +382,41 @@ def fig_mesh():
     save(fig, "fig-mesh")
 
 
+def fig_unified():
+    """(a) Span error over head error against the number of tests; (b) the span with the rule on held-out cases."""
+    ur, uc = load("unified-rule.json"), load("unified-confirm.json")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(TEXTWIDTH, 2.7), gridspec_kw=dict(width_ratios=[1.0, 1.3]))
+    sw = [r for r in ur["s1_test_sweep"] if r["M"] != 159012]
+    x = np.arange(len(sw)); y = [r["span_over_head584_median"] for r in sw]
+    bars = a.bar(x, y, 0.62, color=C_SPAN)
+    bar_labels(a, bars, fmt="{:.2f}")
+    a.axhline(1.0, color=C_HEAD, lw=1.2); a.set_xlim(-0.6, len(sw) + 0.25)
+    a.text(len(sw) + 0.2, 1.12, "head", color=C_HEAD, fontsize=8, va="bottom", ha="right")
+    a.set_xticks(x, [f"{r['M']}\n({100 * r['energy_min']:.0f}%)" for r in sw])
+    a.set_xlabel("tests $M$ (least-seen bank function)"); a.set_ylabel("span error / head error")
+    a.set_ylim(0, max(y) * 1.18); a.grid(axis="x", visible=False); panel(a, "a")
+    h = ur["heldout"]; c3 = uc["item3"]["unified"]; b3 = uc["item7"]["heldout"]
+    rows = [("N–S\n32 cases", h["ns"]["median_ratio"], h["ns"]["worst_ratio"]),
+            ("N–S\n64 cases", c3["median_ratio"], c3["worst_ratio"]),
+            ("Burgers 2D\n8 cases", h["burgers"]["median_ratio"], h["burgers"]["worst_ratio"]),
+            ("Burgers 3D\n8 cases", b3["median_ratio"], b3["worst_ratio"])]
+    xb = np.arange(len(rows)); w = 0.36
+    m1 = b.bar(xb - w / 2, [r_[1] for r_ in rows], w, color=C_SPAN, label="median over cases")
+    m2 = b.bar(xb + w / 2, [r_[2] for r_ in rows], w, color="#f9b48f", label="largest error")
+    for bars_ in (m1, m2):
+        for r_ in bars_:
+            b.text(r_.get_x() + r_.get_width() / 2, r_.get_height() / 2, f"{r_.get_height():.2f}", ha="center", va="center",
+                   fontsize=7.5, rotation=90, color=INK)
+    b.axhline(1.0, color=INK, lw=0.8); b.axhline(1.1, color=MUTED, lw=0.8, ls="--")
+    b.text(len(rows) - 0.45, 1.11, "1.10", color=MUTED, fontsize=8, va="bottom", ha="right")
+    b.set_xticks(xb, [r_[0] for r_ in rows]); b.set_ylim(0, 1.3); b.set_ylabel("error / better variant's error")
+    b.grid(axis="x", visible=False); b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8); panel(b, "b")
+    save(fig, "fig-unified")
+
+
 FIGURES = {f.__name__[4:].replace("_", "-"): f for f in
            [fig_bench_ns_hard, fig_bench_tunability, fig_mesh, fig_ns_head_span, fig_ns_mechanism, fig_ns_cost, fig_quadrature,
-            fig_burgers_tests, fig_burgers_width, fig_burgers_derivatives]}
+            fig_burgers_tests, fig_burgers_width, fig_burgers_derivatives, fig_unified]}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(FIGURES)

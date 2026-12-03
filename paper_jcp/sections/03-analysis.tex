@@ -134,6 +134,20 @@ of $z$. The restriction comes at the price of a projection error that is at leas
 (Proposition~\ref{prop:inclusion}). Which effect dominates depends on the trained head;
 \S\ref{sec:ns} reports the resulting trajectory errors and the sampled visibilities.
 
+\paragraph{Tests that do not see the trial space}
+The visibility can be small for a simple reason. Take orthonormal tests without row scaling and
+a trial space with $\mathsf M$-orthonormal basis $\Phi$, and consider the part of the tested
+Jacobian that comes from the time derivative, $W\Phi$, which dominates for a small time step.
+For the $j$th basis function $\phi_j$,
+\begin{equation}
+  \sigma_{\min}(W\Phi)^2\;\le\;\norm{W\phi_j}_2^2\;=\;e_j(M),
+  \label{eq:seenbound}
+\end{equation}
+with $e_j(M)$ the fraction of $\phi_j$ that the first $M$ tests see \eqref{eq:seen}. A basis
+function with most of its norm outside the tests is therefore weakly observed whatever the
+solver does, and the bound is removed only by tests that see it. This is the motivation for
+rule \eqref{eq:rule}, and \S\ref{sec:ns:rule} tests it.
+
 \paragraph{Limits of the analysis}
 The identity is local and holds for one step. It assumes a minimiser of the linearised problem,
 excludes the nonlinear remainder, and does not bound the error accumulated over a trajectory.

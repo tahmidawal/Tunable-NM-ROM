@@ -264,3 +264,37 @@ errors were \numFcHeadMed\,\% and \numFcHeadWorst\,\% for the fastest head confi
 \numFcFomMed\,\% and \numFcFomWorst\,\%. Every method exceeded the largest error of
 \numCostHeadWorstPct\,\% recorded on the development cases. The head runs did not complete on
 all cases, so no time is reported for them.
+
+\section{The test rule and combinations of head and span}\label{app:unified}
+
+\paragraph{Criteria}
+Before the runs of \S\ref{sec:ns:rule} and \S\ref{sec:burgers:rule} we fixed what a single
+model would have to meet on held-out cases, relative to the better of head and span on each
+problem: a median ratio of errors of at most 1.10, a ratio of the largest errors of at most
+1.10, a ratio of solve times of at most 1.5, and all numerical checks passed. The span with rule
+\eqref{eq:rule} met these on both held-out Navier--Stokes sets and on the held-out Burgers
+cases. On the Navier--Stokes development cases it missed the second, with a ratio of
+\numUniNsDevWorst.
+
+\paragraph{Combining head and span in one solve}
+Before changing the tests we tried to combine the two forms, with coefficients
+$a=h(z)+E\beta$ solved for $z$ and $\beta$ together and the earlier numbers of tests. Three
+families were run, each with one parameter that moves the model from the head to the span: a
+penalty on the size of the correction $E\beta$, a correction restricted to the directions of
+the span whose singular values in the tested Jacobian exceed a fraction of the largest, and a
+correction in the first $R'$ bank functions. On \numUniBlendNsCases{} Navier--Stokes and
+\numUniBlendBurgersCases{} Burgers development cases no setting of any family had a lower
+median error than the better of head and span. The settings that matched it lay at the head
+end of each family for Navier--Stokes and at the span end for Burgers, so no setting served
+both problems.
+
+\paragraph{Variations of the rule}
+With $\eta$ between 0.95 and 0.995 the rule gives between \numUniThreshTestsLo{} and
+\numUniThreshTestsHi{} tests for the Navier--Stokes bank. On the development cases the median
+ratio of span error to head error is the same to three digits for all of them, and the ratio of
+the largest errors stays at about \numUniThreshWorstHi. Narrower prefixes of the bank are
+cheaper and less accurate: the median ratio is \numUniWidthFiftySix{} at width 56 and
+\numUniWidthFortyEight{} at width 48. Weighting the tests towards small or towards large
+wavenumbers raised the error in both directions. Without the moving frame the span has
+\numUniNoFrameRatio{} times the error of the head.
+

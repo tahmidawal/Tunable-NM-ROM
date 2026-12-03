@@ -37,30 +37,26 @@ computational cost}
 \address[utah]{University of Utah, Salt Lake City, UT, USA}
 
 \begin{abstract}
-We study reduced-order models built from a bank of spatial functions whose coefficients are
-either restricted by a small nonlinear head or left free in a linear span, with reduced
-equations that minimise fixed moments of the residual. The bank is a coordinate network or,
-in some benchmarks, a per-mesh POD basis. The reduced solve does not depend on the mesh. For Navier--Stokes it takes
-\numNsSolveByMesh\,ms on meshes from $64^3$ to $256^3$ points, and for Burgers its time changes
-by at most about \numScaleEvolveChange\,\% and its iteration count by at most
-\numMeshIterSpread{} per query from $256^2$ to $4096^2$; only input and output grow. On a
-three-dimensional Navier--Stokes family with sharp interacting vortices, a head on POD banks is
-\numBenchHardAll{} times faster in the online solve than spectral solvers of at least the same
-accuracy, and on unsteady flow past a cylinder a Galerkin rollout is \numBenchCylFast{} times
-faster than the cheapest tested finite-element run that meets the same targets. On smoother
-problems, transform and coarse-mesh solvers remove most of this advantage. Controlled
-experiments examine why and when the model works. With the bank, tests, time step, initial
-field and solver tolerance held equal, an eight-coordinate head is more accurate than the
-64-function span that contains it: the median ratio of span error to head error is
-\numDevSpanHeadRatio{} on \numDevCases{} development cases and \numFreshSpanHeadRatio{} on
-\numFreshCases{} cases generated after all choices were fixed. A linearised analysis suggests
-that weakly observed directions of the span contribute. For a two-dimensional Burgers family,
-raising the width of the span together with the number of tests lowers the largest error from
-\numWidthNarrowWorstPct\,\% to \numWidthWideWorstPct\,\% (\numFreshWidthNarrowWorstPct\,\% to
-\numFreshWidthWideWorstPct\,\% on new cases). In a complete-query timing on development cases
-of the smoother Navier--Stokes family, made before a correction to the initial fit, the head
-takes \numCostHeadMs\,ms and a coarse-mesh spectral solver of matching accuracy
-\numCostCoarseMs\,ms.
+A reduced-order model solves a partial differential equation in a few unknowns in place of one
+unknown per grid point. In the model studied here the solution is a weighted sum of a fixed set
+of learned functions of space, which we call the bank. For each new problem the weights are
+found by solving the equations themselves, and no solution data is needed. The weights are
+either all unknowns, which we call the span, or are produced by a small network from a few
+numbers, which we call the head. We ask three questions. Does the cost of the reduced solve
+depend on the mesh? It does not: only reading the input and writing the output grow with the
+mesh. Is the model faster than a conventional solver of the same accuracy? It is on a
+Navier--Stokes problem with sharp vortices and on flow past a cylinder, by factors of
+\numBenchHardAll{} and \numBenchCylFast, and it is not on smoother problems, where a
+conventional solver on a coarse mesh is as fast or faster. Which of the two forms should be
+used? In our first experiments the head was several times more accurate than the span on
+Navier--Stokes, while the span was the better form on Burgers. We find that the equations had
+been checked against too few test functions to see most of the bank. When the number of tests
+is chosen from the bank, so that every bank function is seen, the span has \numUniNsHoMedian{}
+and \numUniNsHoBMedian{} times the error of the head on two sets of new Navier--Stokes cases,
+and an error no higher than before on Burgers in two and three dimensions, at a similar cost.
+One model, the span with its width as the only tuning parameter, then serves these problems.
+On the Navier--Stokes problem with sharp vortices the head remains \numUniHardARatio{} to
+\numUniHardBRatio{} times more accurate, and we report this limit.
 \end{abstract}
 
 \begin{keyword}

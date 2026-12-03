@@ -40,7 +40,7 @@ query takes between \numMeshIterMin{} and \numMeshIterMax{} iterations in total,
 \numMeshIterStepMax{} in one time step, and for a given case, width and time integrator the
 total differs by at most \numMeshIterSpread{} between the three meshes.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
 \centering
 \includegraphics[width=\linewidth]{fig-mesh}
 \caption{The reduced solve does not grow with the mesh. (a) Harder Navier--Stokes family, head on
@@ -61,6 +61,13 @@ with the mesh because they include input and output: for Poisson on $4096^2$ poi
 (Table~\ref{tab:iterations} of the supplementary material). The solve itself behaves as above.
 In the Burgers benchmarks the iteration counts per query are nearly the same on all meshes, and
 the Navier--Stokes models use a fixed number of sweeps per step.
+
+\paragraph{The span with the test rule}
+For the span of \S\ref{sec:ns:rule}, rule \eqref{eq:rule} selects nearly the same tests on
+$64^3$, $96^3$ and $128^3$ points, and the compressed residual has \numUniMeshRows{} rows. The
+solver takes \numUniMeshIters{} iterations per query on each mesh, and the errors agree to
+within one per cent. These three runs used different types of GPU, so we do not compare their
+times.
 
 \paragraph{What does grow with the mesh}
 Projecting the input field onto the bank and forming the output fields each cost one pass over

@@ -117,6 +117,33 @@ operator applied to the reference at the same time.}
 \label{fig:burgers-deriv}
 \end{figure}
 
+\subsection{The test rule and the head on Burgers}\label{sec:burgers:rule}
+
+\paragraph{The rule}
+For the span of width 512, rule \eqref{eq:rule} gives $M=\numUniTestsRuleBurgers$. The 8192
+tests used above see \numUniEnergyWorstPaperBurgersPct\,\% of the least-seen bank function. On
+the six development cases the largest and the median error, which are set at $t=0$, do not
+change, and the solve takes \numUniBurgersDevTime{} times as long. On \numUniBurgersHoCases{}
+further cases, drawn after the rule was fixed and distinct from those above, the median error
+is \numUniBurgersHoMedian{} and the largest error \numUniBurgersHoWorst{} times those of the
+span with 8192 tests, at \numUniBurgersHoTime{} times the solve time
+(Fig.~\ref{fig:unified}b). For the three-dimensional Burgers span of the benchmarks
+($R'=512$, $65^3$ points, advection at all nodes) the rule gives \numUniTestsRuleBthree{}
+tests in place of \numUniTestsPaperBthree. The largest error is then \numUniBthreeDevWorst{}
+times the earlier one on \numUniBthreeDevCases{} development cases and
+\numUniBthreeHoWorst{} times on \numUniBthreeHoCases{} new cases, at the same solve time.
+
+\paragraph{The head on Burgers}
+The Burgers bank was trained together with a head of $k=16$ coordinates, which the Burgers
+benchmarks do not use. With the bank, the 8192 tests, the time step and the solver tolerance of
+this section, the median error of the head is \numUniBurgersHeadDev{} times that of the span on
+the development cases and \numUniBurgersHeadHo{} times on the held-out cases of
+\S\ref{sec:burgers:width}. The difference lies in the initial field. The head fits the initial
+bump to \numUniBurgersHeadInitPct\,\% in the median and the span to
+\numUniBurgersSpanInitPct\,\%, and a span started from the initial field of the head has the
+same largest error as the head. On this family the head loses by what it can represent, where
+on Navier--Stokes the span with few tests lost in the dynamics.
+
 \subsection{Scope}\label{sec:burgers:scope}
 
 These runs evaluate advection at all $255^2$ interior nodes and therefore do not assess

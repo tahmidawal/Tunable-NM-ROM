@@ -53,12 +53,12 @@ any mesh for a harder Navier--Stokes family, and finite-element runs that meet s
 targets for unsteady flow past a cylinder. A preliminary account of this part has been submitted as a conference
 paper~\citep{AwalTunable2026}. The Navier--Stokes benchmarks show lower errors for the head than for the span of the same
 bank, but they do not isolate the cause, because the two were run with different tests, time
-steps and iteration budgets. They also leave open how far the width can be raised
-before the tests limit accuracy, and what a query costs when every stage is counted. The second part is new. It makes the solver and residual-evaluation variants explicit
+steps and iteration budgets. They also leave open whether one of the two forms can serve every problem, how far the width
+can be raised before the tests limit accuracy, and what a query costs when every stage is counted. The second part is new. It makes the solver and residual-evaluation variants explicit
 (\S\ref{sec:method:conv}--\S\ref{sec:method:init}), gives a local analysis
 (\S\ref{sec:analysis}), and adds comparisons under matched numerical settings
 (\S\S\ref{sec:ns}--\ref{sec:cost}). We used development
-cases to choose numerical parameters, and then repeated the two main accuracy comparisons on new
+cases to choose numerical parameters, and then repeated the main accuracy comparisons on new
 cases generated after those choices were fixed; we call the latter held-out cases. These controlled comparisons use fixed trained models and do not measure the variability across
 independent training runs; the benchmarks separately report three independently trained models
 and tests outside the training range.
@@ -95,6 +95,17 @@ field. Raising the width and the number of tests together lowers the largest err
 order of magnitude on development cases and on held-out cases. At fixed tests, some increases
 of width raise the error at intermediate times, and derivative errors are much larger than
 field errors (\S\ref{sec:burgers}).
+\item \emph{One model.} The difference between head and span on Navier--Stokes is caused
+by the tests. The \numUniTestsPaperNs{} tests see \numUniEnergyMedianPaperPct\,\% of the median
+bank function. With the number of tests chosen from the bank, so that every bank function is
+seen to 98\,\%, the span has \numUniNsHoMedian{} and \numUniNsHoBMedian{} times the error of
+the head on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
+solve time, and on Burgers in two and three dimensions its error is no higher than with the
+earlier number of tests. The span with this rule, with its width as the only setting, then
+serves both problems. On the harder Navier--Stokes family the rule cannot be met and the head
+remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate. Three ways of combining
+head and span in one solve gave no improvement over the better of the two
+(\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
 \item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the
 effect of the derivative from that of the point placement, determine point counts under a
 stated trajectory-error criterion, and compare storage and time with a stored tensor. Two

@@ -167,10 +167,14 @@ def main():
     assert np.array_equal(dev[:, :4], ref[:, :4]) and ulp[:, 4].max() <= 4, 'dev6 identity'
     if cfg['cohort'] == 'dev6':
         physical = dev
-    else:
-        assert cfg['cohort'] == 'fresh8'
+    elif cfg['cohort'] == 'fresh8':
         physical = e.params_draw(2026111902, 8)
         assert not any(np.any(np.all(np.isclose(dev, row, rtol=0, atol=1e-14), axis=1)) for row in physical)
+    else:   # round-2 fresh cohort (seed registered in configs before the run)
+        assert cfg['cohort'] == 'fresh' and cfg['fresh_seed'] not in (7090702, 911702, 2026111902)
+        physical = e.params_draw(cfg['fresh_seed'], cfg['fresh_count'])
+        known = np.concatenate((dev, e.params_draw(2026111902, 8)))
+        assert not any(np.any(np.all(np.isclose(known, row, rtol=0, atol=1e-14), axis=1)) for row in physical)
     ids = cfg.get('case_subset', list(range(len(physical))))
     report = dict(schema='unified-burgers-v1', config=cfg, source_commit=os.environ.get('SOURCE_COMMIT'),
                   job_id=os.environ.get('SLURM_JOB_ID'), backend=jax.default_backend(), x64=True,

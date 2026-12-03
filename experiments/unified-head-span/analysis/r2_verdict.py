@@ -1,0 +1,32 @@
+"""Round-2 held-out verdict (committed before the held-out runs). Reads runs/r2h-*/output/summary.json."""
+import glob, json
+from pathlib import Path
+import numpy as np
+HERE = Path(__file__).resolve().parents[1]
+C = json.loads((HERE / 'configs/criteria.json').read_text())['success_bar']
+out = {}
+ns = [c for f in sorted(glob.glob(str(HERE / 'runs/r2h-ns-*/output/summary.json'))) for c in json.load(open(f))['cases']]
+if ns:
+    U, B = 'span_trunc1e-06', 'head_584'
+    e = np.array([c['runs'][U]['evolved_max_error'] for c in ns]); eb = np.array([c['runs'][B]['evolved_max_error'] for c in ns])
+    t = np.array([c['runs'][U]['fast_seconds'] for c in ns]); tb = np.array([c['runs'][B]['fast_seconds'] for c in ns])
+    g = lambda r: r['stationary'] and r['loose_stationary'] and r['tight_loose_pass'] and r.get('jacobian_action', 0) <= 1e-6 and r['fast_stationary']
+    gates = [g(c['runs'][U]) and g(c['runs'][B]) and c['reference_passed'] and c['fit_qualified'] for c in ns]
+    out['ns'] = dict(cases=len(ns), median_ratio=float(np.median(e / eb)), worst_ratio=float(e.max() / eb.max()),
+                     time_ratio=float(np.median(t / tb)), gates=int(sum(gates)), unified_median=float(np.median(e)), head_median=float(np.median(eb)))
+bu = [json.load(open(f))['cases'][0] for f in sorted(glob.glob(str(HERE / 'runs/r2h-burgers-*/output/summary.json')))]
+if bu:
+    R = [{r['tag']: r for r in c['runs']} for c in bu]
+    e = np.array([x['span_rule']['max_error'] for x in R]); eb = np.array([x['span']['max_error'] for x in R])
+    t = np.array([x['span_rule']['solve_seconds_warm'] for x in R]); tb = np.array([x['span']['solve_seconds_warm'] for x in R])
+    g = lambda r: r['all_steps_stationary'] and r['tighter_all_steps_stationary'] and r['tight_tighter_pass'] and r['jacobian_action_pass'] and r['repeat_identical']
+    fit = lambda c: c['reference_ok']
+    gates = [g(x['span_rule']) and g(x['span']) and fit(c) for x, c in zip(R, bu)]
+    out['burgers'] = dict(cases=len(bu), median_ratio=float(np.median(e / eb)), worst_ratio=float(e.max() / eb.max()),
+                          time_ratio=float(np.median(t / tb)), gates=int(sum(gates)), head_median_ratio=float(np.median([x['head']['max_error'] for x in R] / eb)))
+for p, v in out.items():
+    v['S1'] = v['median_ratio'] <= C['S1_median_paired_error_ratio_max']; v['S2'] = v['worst_ratio'] <= C['S2_worst_case_error_ratio_max']
+    v['S3'] = v['time_ratio'] <= C['S3_median_paired_warm_time_ratio_max']; v['S4'] = v['gates'] == v['cases']
+    v['pass'] = all(v[s] for s in ('S1', 'S2', 'S3', 'S4'))
+out['success'] = bool(len(out) == 2 and all(out[p]['pass'] for p in ('ns', 'burgers')) and out['ns']['cases'] == 32 and out['burgers']['cases'] == 8)
+(HERE / 'analysis/r2_verdict.json').write_text(json.dumps(out, indent=1) + '\n'); print(json.dumps(out, indent=1))

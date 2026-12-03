@@ -81,6 +81,8 @@ def main():
     print('M_rule', m, rep['offline_rows'], flush=True)
     geom = F.geometry(n)
     truth_run = F.make_solver(cfg['reference']['dt'], round(cfg['horizon'] / cfg['reference']['dt']), round(dt / cfg['reference']['dt']), scheme='cnab2')
+    fine_run = F.make_solver(cfg['reference']['check_dt'], round(cfg['horizon'] / cfg['reference']['check_dt']), round(dt / cfg['reference']['check_dt']), scheme='cnab2')
+    train = json.loads((HERE / 'configs/original_dev64.json').read_text())
     _, prepare, _ = SR.make_frozen_step(dt, n, 64, 1, 1e-6)
     oa = tuple(jnp.asarray(opsall[x]) for x in ('A', 'T', 'lam', 'Dd'))
     gal_ev = make_galerkin_eval(dt, n, r)
@@ -97,11 +99,17 @@ def main():
         _, fit = A.fit_initial_field(init, basis, hp, codes, cands, 1e-9, normalization=norm)
         z0, ahead, center, atarget = (np.asarray(fit[x]) for x in ('code', 'coefficients', 'center', 'target'))
         truth = np.asarray(truth_run(jnp.asarray(init), nu, geom))
+        fine = np.asarray(fine_run(jnp.asarray(init), nu, geom))
+        ref_gap = float(np.max(np.linalg.norm((truth - fine).reshape(steps + 1, -1), axis=1)) / norm); del fine
+        if seed not in (202609202, 2026111901, 2026112301):   # fresh cohort: must coincide with no known case
+            known = np.concatenate([F.parameters(s_, c_) for s_, c_ in ((202609202, 16), (2026111901, 16), (2026112301, 32))]
+                                   + [F.parameters(train['train_seed'], train['train_cases'])])
+            assert not np.any(np.all(np.isclose(known, par[None], rtol=0, atol=1e-12), axis=1)), 'fresh case coincides with a known case'
         floor = []
         for tr in truth:
             tg, ce = S.target_projection(jnp.asarray(tr), basis)
             floor.append(float(np.linalg.norm(np.asarray(P.reconstruct(basis, tg, ce)) - tr) / norm))
-        case = dict(seed=seed, index=ci, fit_qualified=bool(fit['qualified']), projection_floor=floor, runs={})
+        case = dict(seed=seed, index=ci, fit_qualified=bool(fit['qualified']), projection_floor=floor, runs={}, reference_gap=ref_gap)
         jobs = [('head_584', 'head', prepare(nu, oa[0][:584], oa[1][:584], oa[2][:584], oa[3][:, :584]), None)]
         for name, (off, _) in offline.items():
             jobs.append((f'span_{name}', 'span', CP.prepare_unweighted(off, nu, dt, r), None))
@@ -161,6 +169,7 @@ def main():
         if 'span_exact' in fields:
             case['identity_trunc_vs_exact'] = {t: float(np.max(np.linalg.norm((fields[t] - fields['span_exact']).reshape(steps + 1, -1), axis=1)) / norm)
                                                for t in fields if t.startswith('span_trunc')}
+        case['reference_passed'] = bool(ref_gap <= min(1e-5, .01 * min(r_['evolved_max_error'] for r_ in case['runs'].values())))
         rep['cases'].append(case); del fields, truth; save()
     rep['complete'] = True; save(); print('done', flush=True)
 

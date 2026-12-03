@@ -15,3 +15,14 @@ items 1–7 of the follow-up list and report the results.
    (median, 90th percentile, max). This is a confirmation of the frozen model, run once.
 4.–7. (harder NS family, mesh dependence, complete-query cost, cylinder / 3D Burgers) are registered
    separately once their code paths are identified.
+
+## Item 6 — complete-query cost (registered 2026-12-03 before the run)
+
+The paper's §7 harness (`cost/`, copied from `2026-11-18-jcp-paired-cost`, config `three_head_dev16.json`
+of run p04, unchanged comparators: 90 classical spectral configurations, 9 POD heads, 4 POD spans) with
+one more target, `span_rule_c`: the frozen round-2 span (energy rule 0.98, offline truncated compression
+1e-6) inside the same complete query (input transfer, frame, projection, LM steps, six outputs, output
+transfer). The energy-rule operator build and compression are offline setup, charged like operator
+assembly. Same development cohort (seed 202609202, 16 cases), L40S like p04. New arm has no admitted
+reference state, so it is gated on solver validity and reference refinement only. Reported: its matched
+comparators and time ratios exactly as §7 reports them for the heads.

@@ -59,7 +59,7 @@ def main():
                gpu=subprocess.check_output(['nvidia-smi', '--query-gpu=name,uuid', '--format=csv,noheader'], text=True).strip(),
                driver_sha256=S.sha(__file__), cases=[])
     save = lambda: (rep.__setitem__('elapsed', time.perf_counter() - t0), S.dump(a.out / 'summary.json', rep))
-    n, k, dt, r = 64, 8, cfg['dt'], 64; steps = round(cfg['horizon'] / dt)
+    n, k, dt, r = cfg.get('n', 64), 8, cfg['dt'], 64; steps = round(cfg['horizon'] / dt)
     G, _ = S.learned_basis(n); basis = jnp.asarray(G)
     sv = np.load(HERE / 'assets/bank_selected.npz')['singular_values']; sv = sv / sv[0]
     hp, codes = S.load_head(HERE / 'assets/head_k8_n64.npz'); cands = np.asarray(H.head_apply(hp, jnp.asarray(codes)))

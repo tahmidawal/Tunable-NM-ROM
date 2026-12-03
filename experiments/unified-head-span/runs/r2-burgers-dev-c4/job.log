@@ -1,0 +1,12 @@
+source_commit=63778a80bf6cf21112121d93048349bb2113f202 job=7817952 host=pax144
+NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.35:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+jax_backend=gpu
+case 4 head err=1.4999e-02 evolved=1.1368e-02 t=2.15s stat=True it=274
+case 4 span err=1.6821e-03 evolved=7.7439e-04 t=1.62s stat=True it=150
+case 4 span_common err=1.4999e-02 evolved=1.1672e-02 t=1.62s stat=True it=150
+case 4 span_rule err=1.6821e-03 evolved=5.5078e-04 t=2.06s stat=True it=150
+case 4 head_rule err=1.4999e-02 evolved=1.1302e-02 t=2.38s stat=True it=275
+done
+RUN_EXIT=0

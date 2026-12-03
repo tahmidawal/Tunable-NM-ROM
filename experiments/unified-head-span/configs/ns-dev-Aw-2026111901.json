@@ -1,0 +1,130 @@
+{
+ "schema": "unified-ns-config-v1",
+ "problem": "ns",
+ "family": "Aw",
+ "cohorts": [
+  [
+   2026111901,
+   16
+  ]
+ ],
+ "n": 64,
+ "k": 8,
+ "horizon": 0.2,
+ "dt": 0.01,
+ "rows": 584,
+ "expanded_rows": 1168,
+ "fit_gtols": [
+  1e-07,
+  1e-09
+ ],
+ "solver_gtols": [
+  1e-07,
+  1e-09
+ ],
+ "budget": 250,
+ "reference": {
+  "dt": 0.000125,
+  "check_dt": 6.25e-05
+ },
+ "legacy_controls": true,
+ "arms": [
+  {
+   "method": "head",
+   "init": "consistent",
+   "tag": "head"
+  },
+  {
+   "method": "span",
+   "init": "consistent",
+   "tag": "span"
+  },
+  {
+   "method": "span",
+   "init": "common",
+   "tag": "span_common"
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0",
+   "knob": 0
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.0001",
+   "knob": 0.0001
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.001",
+   "knob": 0.001
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.003",
+   "knob": 0.003
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.01",
+   "knob": 0.01
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.03",
+   "knob": 0.03
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.1",
+   "knob": 0.1
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_0.3",
+   "knob": 0.3
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_1",
+   "knob": 1
+  },
+  {
+   "method": "Aw",
+   "init": "consistent",
+   "tag": "Aw_1e+08",
+   "knob": 100000000.0
+  }
+ ],
+ "identities": [
+  [
+   "head",
+   "legacy_head_common"
+  ],
+  [
+   "span",
+   "legacy_span_native"
+  ],
+  [
+   "span_common",
+   "legacy_span_common"
+  ],
+  [
+   "Aw_1e+08",
+   "head"
+  ],
+  [
+   "Aw_0",
+   "span"
+  ]
+ ]
+}

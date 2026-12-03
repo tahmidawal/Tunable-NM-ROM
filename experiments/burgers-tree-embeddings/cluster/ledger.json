@@ -2834,5 +2834,35 @@
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
     "archived_remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/c3b",
     "archive_label": "B15-FINAL"
+  },
+  {
+    "name": "djxsync",
+    "id": 7829081,
+    "reserved_minutes": 240,
+    "commit": "484e952e27d5fdbe38b7ed27ac348ad3286bf69f",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/djxsync",
+    "driver": "dendrojax/run_burgers3d.py",
+    "args": "--ref-json /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refs/output/burgers3d/result.json --require-gpu --python /cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python --passes 2 --sync-wavelet 1 --levels 5,6 --tols 1e-3,1e-4,1e-5",
+    "gpu": "a100",
+    "baselines": "96547540c86ea09b29325e2b6f7db76b2b95d315",
+    "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python",
+    "submitted_utc": "2026-12-03T17:00:22.855867+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "djxdef",
+    "id": 7829082,
+    "reserved_minutes": 180,
+    "commit": "3eab0f3e0d83d8cc8beb48cb52bc539b1c95b4fd",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/djxdef",
+    "driver": "dendrojax/run_burgers3d.py",
+    "args": "--ref-json /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refs/output/burgers3d/result.json --require-gpu --python /cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python --passes 2 --sync-wavelet 0 --levels 4,5 --tols 1e-3,1e-4",
+    "gpu": "a100",
+    "baselines": "96547540c86ea09b29325e2b6f7db76b2b95d315",
+    "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python",
+    "submitted_utc": "2026-12-03T17:00:40.433714+00:00"
   }
 ]

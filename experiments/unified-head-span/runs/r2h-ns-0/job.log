@@ -1,0 +1,26 @@
+source_commit=5a057d43af9cd2cab94972f584ee594588392dd4 job=7818601 host=pax007
+NVIDIA A100 80GB PCIe, GPU-a99352dc-3917-8d4c-01f8-497ddafdd96f, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+E1202 19:55:29.382558 2367066 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1202 19:55:31.628299 2367238 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+M_rule 35432 {'trunc1e-06': 279}
+case 2026120201/0 head_584 rows=584 err=1.2638e-03 floor=1.2340e-03 fast=14.8ms it=61 stat=True/True
+case 2026120201/0 span_trunc1e-06 rows=279 err=1.3899e-03 floor=1.2340e-03 fast=20.0ms it=63 stat=True/True
+case 2026120201/1 head_584 rows=584 err=1.1506e-03 floor=1.1138e-03 fast=14.9ms it=61 stat=True/True
+case 2026120201/1 span_trunc1e-06 rows=279 err=1.2452e-03 floor=1.1138e-03 fast=20.0ms it=62 stat=True/True
+case 2026120201/2 head_584 rows=584 err=9.0779e-04 floor=8.9851e-04 fast=15.4ms it=61 stat=True/True
+case 2026120201/2 span_trunc1e-06 rows=279 err=9.1949e-04 floor=8.9851e-04 fast=20.3ms it=63 stat=True/True
+case 2026120201/3 head_584 rows=584 err=7.3571e-04 floor=7.1326e-04 fast=15.1ms it=61 stat=True/True
+case 2026120201/3 span_trunc1e-06 rows=279 err=8.5148e-04 floor=7.1326e-04 fast=19.9ms it=62 stat=True/True
+case 2026120201/4 head_584 rows=584 err=6.8554e-04 floor=6.8213e-04 fast=15.4ms it=61 stat=True/True
+case 2026120201/4 span_trunc1e-06 rows=279 err=6.9118e-04 floor=6.8213e-04 fast=19.9ms it=62 stat=True/True
+case 2026120201/5 head_584 rows=584 err=6.7938e-04 floor=6.7843e-04 fast=15.1ms it=61 stat=True/True
+case 2026120201/5 span_trunc1e-06 rows=279 err=6.8826e-04 floor=6.7843e-04 fast=20.1ms it=62 stat=True/True
+case 2026120201/6 head_584 rows=584 err=7.9621e-04 floor=7.9360e-04 fast=15.2ms it=61 stat=True/True
+case 2026120201/6 span_trunc1e-06 rows=279 err=8.1968e-04 floor=7.9360e-04 fast=20.2ms it=63 stat=True/True
+case 2026120201/7 head_584 rows=584 err=7.1514e-04 floor=7.1467e-04 fast=15.1ms it=61 stat=True/True
+case 2026120201/7 span_trunc1e-06 rows=279 err=7.2643e-04 floor=7.1467e-04 fast=20.3ms it=63 stat=True/True
+done
+RUN_EXIT=0

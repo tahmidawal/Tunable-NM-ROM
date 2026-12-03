@@ -1,0 +1,24 @@
+source_commit=5a057d43af9cd2cab94972f584ee594588392dd4 job=7818606 host=pax007
+NVIDIA A100 80GB PCIe, GPU-d42f861f-5671-0903-44f1-03a1c661d3b8, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+jax_backend=gpu
+M_rule 35432 {'trunc1e-06': 279}
+case 2026120201/16 head_584 rows=584 err=1.0528e-03 floor=1.0459e-03 fast=15.3ms it=61 stat=True/True
+case 2026120201/16 span_trunc1e-06 rows=279 err=1.0639e-03 floor=1.0459e-03 fast=21.0ms it=65 stat=True/True
+case 2026120201/17 head_584 rows=584 err=1.4834e-03 floor=1.4812e-03 fast=15.5ms it=61 stat=True/True
+case 2026120201/17 span_trunc1e-06 rows=279 err=1.6704e-03 floor=1.4812e-03 fast=21.8ms it=65 stat=True/True
+case 2026120201/18 head_584 rows=584 err=7.2786e-04 floor=7.1416e-04 fast=15.5ms it=61 stat=True/True
+case 2026120201/18 span_trunc1e-06 rows=279 err=7.6846e-04 floor=7.1416e-04 fast=20.5ms it=62 stat=True/True
+case 2026120201/19 head_584 rows=584 err=8.6404e-04 floor=8.5432e-04 fast=15.3ms it=61 stat=True/True
+case 2026120201/19 span_trunc1e-06 rows=279 err=8.6900e-04 floor=8.5432e-04 fast=20.7ms it=63 stat=True/True
+case 2026120201/20 head_584 rows=584 err=7.8109e-04 floor=7.5764e-04 fast=15.5ms it=61 stat=True/True
+case 2026120201/20 span_trunc1e-06 rows=279 err=8.6389e-04 floor=7.5764e-04 fast=20.3ms it=62 stat=True/True
+case 2026120201/21 head_584 rows=584 err=1.8707e-03 floor=1.8369e-03 fast=15.7ms it=61 stat=True/True
+case 2026120201/21 span_trunc1e-06 rows=279 err=2.1861e-03 floor=1.8369e-03 fast=22.0ms it=68 stat=True/True
+case 2026120201/22 head_584 rows=584 err=7.7598e-04 floor=7.7259e-04 fast=15.8ms it=61 stat=True/True
+case 2026120201/22 span_trunc1e-06 rows=279 err=7.9546e-04 floor=7.7259e-04 fast=20.7ms it=63 stat=True/True
+case 2026120201/23 head_584 rows=584 err=2.2519e-03 floor=2.2079e-03 fast=15.8ms it=61 stat=True/True
+case 2026120201/23 span_trunc1e-06 rows=279 err=2.3584e-03 floor=2.2079e-03 fast=21.0ms it=64 stat=True/True
+done
+RUN_EXIT=0

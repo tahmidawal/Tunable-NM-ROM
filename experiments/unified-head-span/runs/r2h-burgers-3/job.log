@@ -1,0 +1,12 @@
+source_commit=5a057d43af9cd2cab94972f584ee594588392dd4 job=7818611 host=pax007
+NVIDIA A100 80GB PCIe, GPU-d42f861f-5671-0903-44f1-03a1c661d3b8, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+jax_backend=gpu
+case 3 head err=1.4574e-02 evolved=1.0934e-02 t=2.34s stat=True it=355
+case 3 span err=1.2504e-03 evolved=9.0908e-04 t=1.46s stat=True it=151
+case 3 span_common err=1.4574e-02 evolved=1.2159e-02 t=1.47s stat=True it=151
+case 3 span_rule err=1.2504e-03 evolved=7.7503e-04 t=1.91s stat=True it=150
+case 3 head_rule err=1.4574e-02 evolved=1.0861e-02 t=2.59s stat=True it=350
+done
+RUN_EXIT=0

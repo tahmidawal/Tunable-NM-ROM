@@ -12,7 +12,7 @@ import numpy as np, jax, jax.numpy as jnp
 jax.config.update('jax_enable_x64', True)
 import common as C, model as M
 
-NU = 2.5e-4; N = 4096; HARD = '/home/tahmid/Dev/patch-tree-refs/burgers2d_hard'; K = 8; DL = [5, 6, 7, 8]; PL = [3, 4, 5, 6, 7, 8, 9]; CASES = ['devB_pulse', 'devC_ridge', 'devD_two_pulses', 'devA_smooth']
+NU = 2.5e-4; N = 4096; HARD = (C.REFS_ROOT+'/burgers2d_hard'); K = 8; DL = [5, 6, 7, 8]; PL = [3, 4, 5, 6, 7, 8, 9]; CASES = ['devB_pulse', 'devC_ridge', 'devD_two_pulses', 'devA_smooth']
 def patches(u, l): n = 1 << l; m = u.shape[0] >> l; return u.reshape(n, m, n, m).transpose(0, 2, 1, 3).reshape(n*n, m, m)
 if not os.path.exists(f'{C.HERE}/out/lownu/leaf.npz') or 'redo' in sys.argv:
     params = jax.tree_util.tree_map(lambda x: jnp.asarray(x, jnp.float64), pickle.load(open(f'{C.HERE}/out/model_k{K}.pkl', 'rb'))); pf = jax.tree_util.tree_map(lambda x: x.astype(jnp.float32), params)

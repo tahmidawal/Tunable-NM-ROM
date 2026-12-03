@@ -7,7 +7,7 @@ import sys, os, json, time, pickle
 import numpy as np, jax, jax.numpy as jnp
 jax.config.update('jax_enable_x64', True)
 import common as C, dsolve as D
-sys.path.insert(0, f'{C.LANE}/release/adaptive-patch-tree')
+sys.path.insert(0, C.REPO)
 from bench import burgers_cases as B, score as SC, refs as R
 
 case, level, nq, dt = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]); opt = dict(pen=10., damp=1e-10, refit=0, f32=0, tag='runs', repeats=2, k=8, nf=0)

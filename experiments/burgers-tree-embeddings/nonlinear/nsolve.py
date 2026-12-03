@@ -18,7 +18,7 @@ import sys, time
 import numpy as np, jax, jax.numpy as jnp
 jax.config.update('jax_enable_x64', True)
 import model as M, common as C, dsolve as D
-sys.path.insert(0, f'{C.LANE}/release/adaptive-patch-tree')
+sys.path.insert(0, C.REPO)
 from atree import dg, tree as T
 
 

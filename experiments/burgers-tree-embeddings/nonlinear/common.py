@@ -4,7 +4,11 @@ import numpy as np
 
 LANE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEV = '/home/tahmid/Dev/patch-tree-refs/burgers2d'
+# Locations can be overridden so the folder also runs from the released repository (see README.md).
+REPO = os.environ.get('ATREE_REPO', LANE if os.path.isdir(f'{LANE}/atree') else f'{LANE}/release/adaptive-patch-tree')   # where atree/ and bench/ live
+REFS_ROOT = os.environ.get('ATREE_REFS', '/home/tahmid/Dev/patch-tree-refs')            # spectral references of the development cases
+TRAIN_ROOT = os.environ.get('ATREE_TRAIN', f'{LANE}/results')                          # reference solutions of the training cases
+DEV = REFS_ROOT+'/burgers2d'
 N = 1024
 NU = 1e-3
 LEVELS = [3, 4, 5, 6]
@@ -22,7 +26,7 @@ def synth(b):
 
 def train_files():
     """Training cases only. Sealed test*.npz files are never matched by these patterns."""
-    f = sorted(glob.glob(f'{LANE}/results/b10refs2d/output/train0*_nu0.001.npz')) + sorted(glob.glob(f'{LANE}/results/b11trainextL/output/trainext[0-9]*_nu0.001.npz')) + sorted(glob.glob(f'{LANE}/results/b13trainext2L/output/trainext2[0-9]*_nu0.001.npz'))
+    f = sorted(glob.glob(f'{TRAIN_ROOT}/b10refs2d/output/train0*_nu0.001.npz')) + sorted(glob.glob(f'{TRAIN_ROOT}/b11trainextL/output/trainext[0-9]*_nu0.001.npz')) + sorted(glob.glob(f'{TRAIN_ROOT}/b13trainext2L/output/trainext2[0-9]*_nu0.001.npz'))
     assert all(os.path.basename(p).startswith('train') for p in f)
     return f
 

@@ -12,7 +12,7 @@ from bench import burgers_cases as B, score as SC, refs as R
 
 case, level, nq, dt = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]); opt = dict(solver='nodal', mixed=0, f32=1, tol_up=3e-3, tol_dn=1e-3, check=5, dwell=4, nu=1e-3, penalty=0., damp=1e-10, fit_iters=10, tag='runs', repeats=2)
 for a in sys.argv[5:]: k_, v_ = a.split('='); opt[k_] = type(opt[k_])(v_) if not isinstance(opt[k_], str) else v_
-K = 8; params = pickle.load(open(f'{C.HERE}/out/model_k{K}.pkl', 'rb')); NU = opt['nu']; REFS = C.DEV if NU == 1e-3 else '/home/tahmid/Dev/patch-tree-refs/burgers2d_hard'; z, row = R.load(REFS, case, NU); b = z['coefficients']; shift = int(round(np.log2(1e-3/NU)))
+K = 8; params = pickle.load(open(f'{C.HERE}/out/model_k{K}.pkl', 'rb')); NU = opt['nu']; REFS = C.DEV if NU == 1e-3 else (C.REFS_ROOT+'/burgers2d_hard'); z, row = R.load(REFS, case, NU); b = z['coefficients']; shift = int(round(np.log2(1e-3/NU)))
 x = (np.arange(C.N)+.5)/C.N; S = SC.sines(x, b.shape[-1]); ref = [S@b[k]@S.T for k in range(6)]; X, Y = np.meshgrid(x, x, indexing='ij')
 u0fn = lambda pts: B.initial(pts, row['definition']); Nf = C.N << shift; xf = (np.arange(Nf)+.5)/Nf; u0 = B.initial2d(xf[:, None], xf[None, :], row['definition'])   # initial field on the fit grid
 import msolve as MS

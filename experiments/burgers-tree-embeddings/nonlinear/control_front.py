@@ -9,7 +9,7 @@ import numpy as np, jax, jax.numpy as jnp
 jax.config.update('jax_enable_x64', True)
 import optax
 
-REFS = '/home/tahmid/Dev/patch-tree-refs/burgers2d'; N = 1024
+REFS = (C.REFS_ROOT+'/burgers2d'); N = 1024
 def field(case, k):
     b = np.load(f'{REFS}/{case}_nu0.001.npz')['coefficients'][k]; x = (np.arange(N)+.5)/N; S = np.sin(np.pi*np.outer(x, np.arange(1, b.shape[-1]+1)))
     return S@b@S.T

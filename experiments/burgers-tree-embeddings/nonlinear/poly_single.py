@@ -5,11 +5,11 @@ import sys, json, time
 import numpy as np, jax
 assert not jax.config.x64_enabled, 'run with JAX_ENABLE_X64=false'
 import common as C
-sys.path.insert(0, f'{C.LANE}/release/adaptive-patch-tree')
+sys.path.insert(0, C.REPO)
 from atree import dg, solver as S
 from bench import burgers_cases as B, score as SC
 
-plan, adapt = sys.argv[1], int(sys.argv[2]); NU = float(sys.argv[3]) if len(sys.argv) > 3 else C.NU; REFS = C.DEV if NU == C.NU else '/home/tahmid/Dev/patch-tree-refs/burgers2d_hard'; SUF = '' if NU == C.NU else '_lownu'
+plan, adapt = sys.argv[1], int(sys.argv[2]); NU = float(sys.argv[3]) if len(sys.argv) > 3 else C.NU; REFS = C.DEV if NU == C.NU else (C.REFS_ROOT+'/burgers2d_hard'); SUF = '' if NU == C.NU else '_lownu'
 rows = []; x = (np.arange(C.N)+.5)/C.N; meta = json.load(open(f'{REFS}/result.json'))['rows']
 for case in ['devB', 'devC', 'devD']+(['devA'] if NU == C.NU else []):
     row = next(r for r in meta if case in r['case'] and abs(r['nu']-NU) < 1e-12); b = np.load(f'{REFS}/{row["file"]}')['coefficients']; Sx = SC.sines(x, b.shape[-1])

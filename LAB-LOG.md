@@ -12,7 +12,9 @@ below it is append-only, oldest first.
 
 ---
 
-# Where things stand — 2026-12-02
+# Where things stand — 2026-12-03
+
+**Unified span model confirmed on the original NS family and Burgers 2D/3D; fails on the harder NS family (Claude Code, 2026-12-03).** Second fresh NS cohort (64 cases): median 1.031, worst 1.089, time 1.31, gates 64/64; paper span on fresh cohort 1 is 6.27× the head (comparator confirmed); threshold 95–99.5% insensitive; reduced size and iterations mesh-insensitive 64³–128³; complete query 30.9 ms vs head 33.2 ms; Burgers 3D held-out 0.977× worst. Harder NS family: rule span 2.0–2.8× the head in median (paper span 28–63×). [Report](reports/2026-12-03-unified-model-confirmation.md); lane `exp/2026-12-03-unified-confirm`, unmerged.
 
 **Unified model FOUND and confirmed on fresh held-out cases (Claude Code, 2026-12-02).** One model on both problems: the span of the full ordered bank, tested against the smallest number of smooth tests that sees ≥98% of every bank function's energy (NS M=35432, Burgers M=28308), NS residual compressed offline to 279 rows. Held-out, frozen beforehand: NS (32 fresh cases, vs head) median 1.051, worst 1.080, time 1.34, gates 32/32; Burgers (8 fresh, vs paper span) 0.921 / 0.915 / 1.30, gates 8/8 — registered bar met. Caveat: NS worst-case was 1.131 on development (missed 1.10). Mechanism: the paper's 584 tests see 40% (median) of a bank function. [Report](reports/2026-12-02-unified-span-energy-rule.md); lane `exp/2026-12-02-unified-span-tests`, unmerged.
 
@@ -24098,3 +24100,24 @@ What was wrong or weaker than hoped:
 - Everything is one equation in 2D, the same three initial-field families, a fixed tree, local GPU timings, and single-precision network evaluation for the headline times.
 
 What is left open: a derivative-aware training loss; an adaptive tree with decoder and polynomial leaves; a smaller distilled decoder; 3D; resuming the baseline campaign (50 GPU-hours authorized).
+
+## 2026-12-03
+
+### Confirmation experiments for the unified span model (items 1–7) — Claude Code
+
+User request (2026-12-03): run the seven follow-up checks and report results. Lane `exp/2026-12-03-unified-confirm` (worktree `worktrees/2026-12-03-unified-confirm`, from `exp/2026-12-02-unified-span-tests`), mirror `origin/codeonly/exp/2026-12-03-unified-confirm`, namespace `unified-confirm-20261203` (removed). Protocol `CONFIRM-PROTOCOL.md`. Report `reports/2026-12-03-unified-model-confirmation.md`.
+
+What was found:
+- Item 1: on fresh cohort 1 (2026120201) the paper's 584-test span is 6.27× the head (median) — the NS comparator stands; frozen span reproduces 1.051/1.080.
+- Item 2: NS thresholds 0.95–0.995 (M 29420–45360): median 1.039, worst 1.128–1.135; Burgers ratios 1.000 (t=0) at every threshold, evolved median about 0.80.
+- Item 3: second fresh NS cohort (2026120301, 64 cases, run once): 1.031 / 1.089 / 1.31 / 64/64 — bar passes; per-case 90th percentile 1.135, largest 1.205.
+- Item 4: harder NS family (POD bank, dev genB_dev 64 cases, 64³): even the complete dealiased test space sees only 70% (r96) / 65% (r128) of the least visible POD column, so the 98% rule is unreachable; fallback used. Rule span is 10–20× better than the paper span but 2.00× (r96) / 2.81× (r128) the head in median. No held-out (dev misses bar).
+- Item 5: M 35432/35444/35444, rows 279/274/272, iterations 63 at 64³/96³/128³; errors 9.09–9.12e-4.
+- Item 6: complete query (paper §7 harness, L40S, dev16): span 30.9 ms vs head 33.2 ms; both beat same-mesh solver, both lose to best coarse-mesh solver.
+- Item 7: Burgers 3D rule M 4352 (paper 2052); dev worst 0.859×, held-out (2026120302, 8 cases) worst 0.977×, median 0.996×. Cylinder: not applicable (Galerkin span, no tests).
+
+What was wrong / retracted: first 96³/128³ mesh runs reused the 64³ head without (n/64)^1.5 output scaling — head arms invalid, rerun; harder-family r128 OOM on A100, rerun on H200; Codex confirmation review: Burgers "identical", "mesh-independent", harder-family cause/ratio wording corrected; offline timers overlap; item-4/7 timing repetitions not kept; item 5 protocol text after its configs; OOM allocator warnings in successful harder-family logs; external input hashes not recorded for item 4.
+
+Budget: all three unified rounds 163 jobs, 11.59 GPU-hours of 300.
+
+Open / next: paper decision (Option A targeted update; the harder NS family must stay on the head); merge decisions for the three unified lanes (ask the user).

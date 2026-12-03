@@ -47,7 +47,9 @@ Rb = [{r['tag']: r for r in c['runs']} for c in bs]
 A['item2_burgers'] = {}
 for tag in [k for k in Rb[0] if k.startswith('span_th')]:
     e = np.array([x[tag]['max_error'] for x in Rb]); s = np.array([x['span']['max_error'] for x in Rb])
+    ev = np.array([x[tag]['evolved_max_error'] for x in Rb]); sv_ = np.array([x['span']['evolved_max_error'] for x in Rb])
     A['item2_burgers'][tag[7:]] = dict(M=Rb[0][tag]['rows'], cases=len(bs), median_ratio=med(e / s), worst_ratio=float(e.max() / s.max()),
+                                      min_case_ratio=float((e / s).min()), evolved_median_ratio=med(ev / sv_),
                                       time_ratio=med([x[tag]['solve_seconds_warm'] / x['span']['solve_seconds_warm'] for x in Rb]),
                                       gates=int(sum(x[tag]['all_steps_stationary'] and x[tag]['tighter_all_steps_stationary'] and x[tag]['tight_tighter_pass']
                                                     and x[tag]['jacobian_action_pass'] for x in Rb)))
@@ -65,7 +67,9 @@ for tag, p in (('r96', 'c4-hard-dev-r96'), ('r128', 'c4b-hard-dev-r128')):
     d = json.load(open(f))
     if not d.get('complete'):
         A['item4'][tag] = dict(incomplete=True); continue
+    head_case = np.asarray(d['arms']['head_frozen']['errors'])[:, 1:].max(axis=1)
     arms = {k: dict(worst=v['stats']['evolved_worst'], median=v['stats']['evolved_median'], cfg=v['cfg'],
+                    paired_median_ratio_to_head=med(np.asarray(v['errors'])[:, 1:].max(axis=1) / head_case),
                     gap=v.get('gap_to_more_iterations'), ms=d['timing_ms'][k]['median']) for k, v in d['arms'].items()}
     A['item4'][tag] = dict(cases=d['cases'], energy=d['energy'], offline=dict(seconds=d['offline']['seconds'], rows=d['offline']['compressed_rows']),
                            arms=arms)
@@ -79,7 +83,8 @@ for m, p in (('64', 'c5-ns-mesh64'), ('96', 'c5b-ns-mesh96'), ('128', 'c5b-ns-me
                                        iterations=med([c['runs'][t]['fast_iterations'] for c in cs]),
                                        gates=int(sum(ns_gate(c['runs'][t]) for c in cs))) for t in ('head_584', 'span_584', 'span_trunc1e-06')},
                          span_over_head_time=med([c['runs']['span_trunc1e-06']['fast_seconds'] / c['runs']['head_584']['fast_seconds'] for c in cs]))
-A['item5_invalid_first_128'] = 'runs/c5-ns-mesh128: reused 64^3 head without (n/64)^1.5 output scaling; head arm invalid (34% initial error); span arms unaffected'
+A['item5_invalid_first_128'] = ('runs/c5-ns-mesh96 and runs/c5-ns-mesh128 (first runs): reused 64^3 head without (n/64)^1.5 output scaling; '
+                                'head arms invalid (about 25% and 34% initial error); span arms unaffected; rerun as c5b-*')
 # item 6
 r = json.load(open(R / 'c6-cost-dev16/output/paired/result.json'))
 setup = json.load(open(R / 'c6-cost-dev16/output/offline_setup.json'))

@@ -98,6 +98,8 @@
    "cases": 6,
    "median_ratio": 1.0,
    "worst_ratio": 1.0,
+   "min_case_ratio": 0.8408303810213722,
+   "evolved_median_ratio": 0.7980725282705453,
    "time_ratio": 1.2523833105209534,
    "gates": 6
   },
@@ -106,6 +108,8 @@
    "cases": 6,
    "median_ratio": 1.0,
    "worst_ratio": 1.0,
+   "min_case_ratio": 0.8408303810213722,
+   "evolved_median_ratio": 0.7975074241292905,
    "time_ratio": 1.285899630907954,
    "gates": 6
   },
@@ -114,6 +118,8 @@
    "cases": 6,
    "median_ratio": 1.0,
    "worst_ratio": 1.0,
+   "min_case_ratio": 0.8408303810213722,
+   "evolved_median_ratio": 0.7973753085086205,
    "time_ratio": 1.304922842981251,
    "gates": 6
   },
@@ -122,6 +128,8 @@
    "cases": 6,
    "median_ratio": 1.0,
    "worst_ratio": 1.0,
+   "min_case_ratio": 0.8408303810213722,
+   "evolved_median_ratio": 0.7973330459377632,
    "time_ratio": 1.3301223077870201,
    "gates": 6
   },
@@ -130,6 +138,8 @@
    "cases": 6,
    "median_ratio": 1.0,
    "worst_ratio": 1.0,
+   "min_case_ratio": 0.8408303810213722,
+   "evolved_median_ratio": 0.797341119207001,
    "time_ratio": 1.3515321639691562,
    "gates": 6
   }
@@ -196,6 +206,7 @@
       "dev_worst": 0.008541547119365887,
       "dev_median": 0.0018720678186051934
      },
+     "paired_median_ratio_to_head": 1.0,
      "gap": null,
      "ms": 16.00191555917263
     },
@@ -211,6 +222,7 @@
       "dev_worst": 0.1058979098071474,
       "dev_median": 0.06065635938456647
      },
+     "paired_median_ratio_to_head": 28.520544045392462,
      "gap": null,
      "ms": 13.518794439733028
     },
@@ -225,6 +237,7 @@
       "steps": 10,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 4.603976051370709,
      "gap": {
       "compare": "rule_s10_i6",
       "max": 1.5650268277959597e-06,
@@ -243,6 +256,7 @@
       "steps": 10,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 4.603988246831534,
      "gap": null,
      "ms": 16.138797625899315
     },
@@ -257,6 +271,7 @@
       "steps": 20,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 2.00259447591322,
      "gap": {
       "compare": "rule_s20_i6",
       "max": 3.594165150273343e-07,
@@ -275,6 +290,7 @@
       "steps": 20,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 2.0025861731701733,
      "gap": null,
      "ms": 27.61586499400437
     },
@@ -289,6 +305,7 @@
       "steps": 40,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 2.0759836299258767,
      "gap": {
       "compare": "rule_s40_i6",
       "max": 4.346812850274657e-08,
@@ -307,6 +324,7 @@
       "steps": 40,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 2.07597944814962,
      "gap": null,
      "ms": 50.56393542326987
     }
@@ -342,6 +360,7 @@
       "dev_worst": 0.0067140372821164465,
       "dev_median": 0.0012035374823026468
      },
+     "paired_median_ratio_to_head": 1.0,
      "gap": null,
      "ms": 17.93322991579771
     },
@@ -357,6 +376,7 @@
       "dev_worst": 0.18191384740970645,
       "dev_median": 0.08374898902249824
      },
+     "paired_median_ratio_to_head": 62.82305362392982,
      "gap": null,
      "ms": 9.663027711212635
     },
@@ -371,6 +391,7 @@
       "steps": 10,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 7.652715012822964,
      "gap": {
       "compare": "rule_s10_i6",
       "max": 5.044546935335883e-06,
@@ -389,6 +410,7 @@
       "steps": 10,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 7.652567781740043,
      "gap": null,
      "ms": 12.848695740103722
     },
@@ -403,6 +425,7 @@
       "steps": 20,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 2.9379310000332994,
      "gap": {
       "compare": "rule_s20_i6",
       "max": 1.8284292223872705e-06,
@@ -421,6 +444,7 @@
       "steps": 20,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 2.9379462850893336,
      "gap": null,
      "ms": 23.47335033118725
     },
@@ -435,6 +459,7 @@
       "steps": 40,
       "iters": 3
      },
+     "paired_median_ratio_to_head": 2.8122548426532212,
      "gap": {
       "compare": "rule_s40_i6",
       "max": 2.0450253507157947e-07,
@@ -453,6 +478,7 @@
       "steps": 40,
       "iters": 6
      },
+     "paired_median_ratio_to_head": 2.8122582207090567,
      "gap": null,
      "ms": 44.787561520934105
     }
@@ -542,7 +568,7 @@
    "span_over_head_time": 1.4127422190084524
   }
  },
- "item5_invalid_first_128": "runs/c5-ns-mesh128: reused 64^3 head without (n/64)^1.5 output scaling; head arm invalid (34% initial error); span arms unaffected",
+ "item5_invalid_first_128": "runs/c5-ns-mesh96 and runs/c5-ns-mesh128 (first runs): reused 64^3 head without (n/64)^1.5 output scaling; head arms invalid (about 25% and 34% initial error); span arms unaffected; rerun as c5b-*",
  "item6": {
   "gpu": "NVIDIA L40S, GPU-de7d8c04-73bc-372e-66f5-377e9cb50428, 46068 MiB",
   "offline": [

@@ -26,3 +26,19 @@ transfer). The energy-rule operator build and compression are offline setup, cha
 assembly. Same development cohort (seed 202609202, 16 cases), L40S like p04. New arm has no admitted
 reference state, so it is gated on solver validity and reference refinement only. Reported: its matched
 comparators and time ratios exactly as §7 reports them for the heads.
+
+## Item 4 — harder NS family (registered 2026-12-03 before the run)
+
+Code: the benchmark lane's `ns3d-hard` (copied, `hard/`), its per-mesh POD bank `bank128_s0b`, heads
+`rdev_s0_64`, frozen settings `frozen_rank/frozen_64.json`, and its alias-free padded operator builder.
+Development cohort `genB_dev` (seed 2026111112, 64 cases, references already on the cluster); the sealed
+test cohort 2026111113 is asserted unused; the paper's fresh cohort (2026111151) is NOT used (already
+opened). Mesh 64^3, ranks 96 and 128. Arms: the paper's frozen head and frozen span for each rank, and the
+energy-rule span (98% rule; registered fallback if unreachable inside the complete dealiased test space:
+98% of each column's capturable energy), unweighted residual, offline truncated compression 1e-6, the
+benchmark's fixed damped Gauss–Newton sweeps at steps {10, 20, 40} x sweeps {3, 6}. Errors and timing as
+the benchmark (max over five evolved frames; warm full calls, interleaved medians on 8 timing cases).
+The bank is re-orthonormalised (QR, same subspace) where its stored orthonormality is above 1e-10.
+Success is judged per rank on development as for the original family (median and worst ratios to the
+frozen head within 1.10, time within 1.5). A held-out run on a NEW seed follows only if development
+passes, with settings frozen first.

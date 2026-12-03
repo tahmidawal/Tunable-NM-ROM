@@ -65,7 +65,14 @@ def lm_core(evaluate, w0, gtol, budget):
         r2, J2 = evaluate(cand)
         rn2 = jnp.linalg.norm(r2)
         finite = jnp.all(jnp.isfinite(delta)) & jnp.isfinite(rn2)
-        accept = finite & (rn2 < rn)
+        # round-off acceptance of the NS lane's LM (AMENDMENT-4): a step that does not increase the
+        # objective beyond 1024 eps, halves the stationarity and is tiny, once already near-stationary
+        g2 = stationarity(r2, J2)
+        cost, cost2 = .5 * rn * rn, .5 * rn2 * rn2
+        band = 1024 * jnp.finfo(jnp.float64).eps * jnp.maximum(jnp.maximum(cost, cost2), 1e-300)
+        roundoff = finite & (gn <= 1e-5) & (cost2 <= cost + band) & (g2 <= .5 * gn) & \
+            (jnp.linalg.norm(delta) <= 1e-6 * (1 + jnp.linalg.norm(w)))
+        accept = finite & ((rn2 < rn) | roundoff)
         w = jnp.where(accept, cand, w); r = jnp.where(accept, r2, r); J = jnp.where(accept, J2, J)
         rn = jnp.where(accept, rn2, rn)
         gn = stationarity(r, J)
@@ -351,6 +358,9 @@ def main():
                         tighter_max_error=float((np.linalg.norm(ftt - reference, axis=1) / norm0).max()),
                         jacobian_action=acts, jacobian_action_pass=bool(acts) and all(a <= 1e-5 for a in acts),
                         tighter_all_steps_stationary=bool(np.all(np.asarray(res['tighter'][0][2])[:, 1] == 1)),
+                        tighter_termination_counts={str(x): int(np.sum(np.asarray(res['tighter'][0][2])[:, 1] == x)) for x in range(1, 5)},
+                        tighter_max_stationarity=float(np.asarray(res['tighter'][0][2])[:, 2].max()),
+                        tighter_failed_steps=[int(i) for i in np.nonzero(np.asarray(res['tighter'][0][2])[:, 1] != 1)[0]],
                         kept_directions=np.asarray(kept), unknowns=kk + p, rows=ra)
             fields[tag] = f
             np.savez_compressed(args.out / f'case{ci}-{tag}.npz', coefficients=np.asarray(cs), states=np.asarray(ws))

@@ -60,3 +60,6 @@ Next: r2c on all 32 NS dev cases (truncation 1e-6, 1e-5, 1e-4).
   8.39/6.17, gates 30/32). Dropped. Burgers rerun under Amendment 4: all gates 6/6 for span and
   span_rule; span_rule/span error 1.000 median and worst, time 1.30.
 - r2n: small-scale weighting s in {-0.25, -0.5, -1}.
+- r2n result: small-scale weighting also hurts monotonically (s=-0.25: 1.156/1.230; s=-0.5: 1.474/1.598;
+  s=-1: 3.744/4.970). Uniform weighting (s=0) is the optimum; the remaining NS worst-case gap is not a
+  test-weighting effect.

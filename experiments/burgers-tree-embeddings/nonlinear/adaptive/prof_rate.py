@@ -19,7 +19,7 @@ for nm in ('h64L', 'h64', 'h32'):
     p = f'{HERE}/out/student_{nm}.pkl'
     if os.path.exists(p): models[nm] = pickle.load(open(p, 'rb'))
 for mname, kw in [('k8', dict()), ('k8', dict(lin='gj')), ('k8', dict(face_mode='interp')), ('k8', dict(face_mode='interp', lin='gj')), ('k8', dict(face_mode='interp', lin='gj', nsub=64, sub_mode='gappylap', sub_sel='fixed')),
-                  ('k8', dict(face_mode='interp', lin='gj', nsub=100, sub_mode='colloc')), ('k8', dict(face_mode='interp', lin='gj', f32=False))]+[(n_, dict(face_mode='interp', lin='gj')) for n_ in models if n_ != 'k8']:
+                  ('k8', dict(face_mode='interp', lin='gj', nsub=100, sub_mode='colloc')), ('k8', dict(face_mode='interp', lin='gj', f32=False)), ('k8', dict(face_mode='interp', jz='fwd'))]+[(n_, dict(face_mode='interp', lin='gj')) for n_ in models if n_ != 'k8']:
     ad = A.Adaptive(models[mname], **kw)
     for nd in (4, 16, 32):
         lev, idx = T.uniform(3, 2); st = ad.new_state(lev, idx, np.random.default_rng(1).normal(size=(64, 4, 4))*.01); d = np.arange(nd)*2; st['isd'][d] = True; st['th'][d, :8] = np.random.default_rng(2).normal(size=(nd, 8))

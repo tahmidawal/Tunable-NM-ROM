@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 def parse(cfg):
     kw = {}
     for item in filter(None, cfg.split(',')):
-        k, v = item.split('='); kw[k] = v if k in ('face_mode', 'sub_mode', 'sub_sel', 'pad', 'init_fit', 'lin') else (v == '1' or v == 'True') if k in ('f32',) else (int(v) if k in ('lmin', 'lmax', 'dlo', 'dhi', 'check', 'dwell', 'nq', 'pivot', 'cooldown', 'max_merge_fits', 'dsplit_max', 'fit_iters', 'nsub', 'sw_iters', 'cooldown_double', 'render32') else float(v))
+        k, v = item.split('='); kw[k] = v if k in ('face_mode', 'sub_mode', 'sub_sel', 'pad', 'init_fit', 'lin', 'jz') else (v == '1' or v == 'True') if k in ('f32',) else (int(v) if k in ('lmin', 'lmax', 'dlo', 'dhi', 'check', 'dwell', 'nq', 'pivot', 'cooldown', 'max_merge_fits', 'dsplit_max', 'fit_iters', 'nsub', 'sw_iters', 'cooldown_double', 'render32') else float(v))
     return kw
 
 

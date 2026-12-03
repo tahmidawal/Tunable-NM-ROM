@@ -1,0 +1,495 @@
+[
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {},
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.2382556814700365,
+  "traces_ms": 0.2696570544503629,
+  "rate_ms": 0.34995047375559807,
+  "chunk_of_5_steps_with_sensing_ms": 7.764364150352776
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {},
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.33925723982974887,
+  "traces_ms": 0.37218942074105144,
+  "rate_ms": 0.4609657102264464,
+  "chunk_of_5_steps_with_sensing_ms": 10.724279168061912
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {},
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.5291332118213177,
+  "traces_ms": 0.5609497637487948,
+  "rate_ms": 0.6522012152709067,
+  "chunk_of_5_steps_with_sensing_ms": 14.715326158329844
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "lin": "gj"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.23855468491092324,
+  "traces_ms": 0.2704744110815227,
+  "rate_ms": 0.34720106050372124,
+  "chunk_of_5_steps_with_sensing_ms": 7.973443390801549
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "lin": "gj"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.34080256009474397,
+  "traces_ms": 0.3724897466599941,
+  "rate_ms": 0.4556315904483199,
+  "chunk_of_5_steps_with_sensing_ms": 10.652400460094213
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "lin": "gj"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.5291334050707519,
+  "traces_ms": 0.560296424664557,
+  "rate_ms": 0.670641444157809,
+  "chunk_of_5_steps_with_sensing_ms": 14.915850851684809
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.2127816155552864,
+  "traces_ms": 0.2511295536532998,
+  "rate_ms": 0.3255903488025069,
+  "chunk_of_5_steps_with_sensing_ms": 7.4054940370842814
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.31251861015334725,
+  "traces_ms": 0.3447468369267881,
+  "rate_ms": 0.4349808441475034,
+  "chunk_of_5_steps_with_sensing_ms": 10.370787722058594
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.47169842990115285,
+  "traces_ms": 0.497938646003604,
+  "rate_ms": 0.5984386545605958,
+  "chunk_of_5_steps_with_sensing_ms": 13.414802053011954
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.2139487094245851,
+  "traces_ms": 0.24990277597680688,
+  "rate_ms": 0.32377935014665127,
+  "chunk_of_5_steps_with_sensing_ms": 7.449359004385769
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.3115525608882308,
+  "traces_ms": 0.3438714751973748,
+  "rate_ms": 0.43135253014042974,
+  "chunk_of_5_steps_with_sensing_ms": 10.275523364543915
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.47248910646885633,
+  "traces_ms": 0.4991208761930465,
+  "rate_ms": 0.6147928861901164,
+  "chunk_of_5_steps_with_sensing_ms": 13.776664203032851
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 64,
+   "sub_mode": "gappylap",
+   "sub_sel": "fixed"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.19053309923037887,
+  "traces_ms": 0.22233259864151478,
+  "rate_ms": 0.3574603027664125,
+  "chunk_of_5_steps_with_sensing_ms": 7.872311491519213
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 64,
+   "sub_mode": "gappylap",
+   "sub_sel": "fixed"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.2482731104828417,
+  "traces_ms": 0.2815821021795273,
+  "rate_ms": 0.4314271896146238,
+  "chunk_of_5_steps_with_sensing_ms": 9.859898895956576
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 64,
+   "sub_mode": "gappylap",
+   "sub_sel": "fixed"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.3425462148152292,
+  "traces_ms": 0.3724151710048318,
+  "rate_ms": 0.5308658303692937,
+  "chunk_of_5_steps_with_sensing_ms": 12.46631289832294
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 100,
+   "sub_mode": "colloc"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.17130320891737938,
+  "traces_ms": 0.20504281390458345,
+  "rate_ms": 0.27375194942578673,
+  "chunk_of_5_steps_with_sensing_ms": 6.456803041510284
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 100,
+   "sub_mode": "colloc"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.21631058305501938,
+  "traces_ms": 0.2522129099816084,
+  "rate_ms": 0.3313553286716342,
+  "chunk_of_5_steps_with_sensing_ms": 7.820042548701167
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "nsub": 100,
+   "sub_mode": "colloc"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.2955051581375301,
+  "traces_ms": 0.32846827525645494,
+  "rate_ms": 0.43480962980538607,
+  "chunk_of_5_steps_with_sensing_ms": 10.198493162170053
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "f32": false
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.2669964567758143,
+  "traces_ms": 0.30342523474246264,
+  "rate_ms": 0.378639898262918,
+  "chunk_of_5_steps_with_sensing_ms": 8.41374930460006
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "f32": false
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.423975323792547,
+  "traces_ms": 0.4566124943085015,
+  "rate_ms": 0.5413376307114959,
+  "chunk_of_5_steps_with_sensing_ms": 12.662947550415993
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj",
+   "f32": false
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.7051110500469804,
+  "traces_ms": 0.7361621013842523,
+  "rate_ms": 0.8336276398040354,
+  "chunk_of_5_steps_with_sensing_ms": 18.531353445723653
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "jz": "fwd"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.29175836127251387,
+  "traces_ms": 0.32644460443407297,
+  "rate_ms": 0.4252842580899596,
+  "chunk_of_5_steps_with_sensing_ms": 9.188641631044447
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "jz": "fwd"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.47193937469273806,
+  "traces_ms": 0.5105993896722794,
+  "rate_ms": 0.6012583384290338,
+  "chunk_of_5_steps_with_sensing_ms": 13.530701398849487
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "k8",
+  "options": {
+   "face_mode": "interp",
+   "jz": "fwd"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.8090584259480238,
+  "traces_ms": 0.8454549103043973,
+  "rate_ms": 0.9506212710402906,
+  "chunk_of_5_steps_with_sensing_ms": 20.69469664711505
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64L",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.13832123950123787,
+  "traces_ms": 0.17238392028957605,
+  "rate_ms": 0.2433592197485268,
+  "chunk_of_5_steps_with_sensing_ms": 5.76035100966692
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64L",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.17261399189010262,
+  "traces_ms": 0.20889409352093935,
+  "rate_ms": 0.29135373421013355,
+  "chunk_of_5_steps_with_sensing_ms": 6.68750845361501
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64L",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.24814993608742955,
+  "traces_ms": 0.2800563885830343,
+  "rate_ms": 0.3886917605996132,
+  "chunk_of_5_steps_with_sensing_ms": 8.495360217057168
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.1384983747266233,
+  "traces_ms": 0.17265403410419822,
+  "rate_ms": 0.24282308528199792,
+  "chunk_of_5_steps_with_sensing_ms": 5.740228737704456
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.17391788074746728,
+  "traces_ms": 0.2091773645952344,
+  "rate_ms": 0.29216774506494403,
+  "chunk_of_5_steps_with_sensing_ms": 6.75706600304693
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h64",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.24810096947476268,
+  "traces_ms": 0.27899696957319975,
+  "rate_ms": 0.38776842411607504,
+  "chunk_of_5_steps_with_sensing_ms": 8.4925283677876
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h32",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 4,
+  "padded": 8,
+  "network_ms": 0.11296532349660993,
+  "traces_ms": 0.1680931495502591,
+  "rate_ms": 0.21472738357260823,
+  "chunk_of_5_steps_with_sensing_ms": 4.942123964428902
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h32",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 16,
+  "padded": 16,
+  "network_ms": 0.12464147992432116,
+  "traces_ms": 0.16975597012788057,
+  "rate_ms": 0.239022399764508,
+  "chunk_of_5_steps_with_sensing_ms": 5.673828348517418
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "h32",
+  "options": {
+   "face_mode": "interp",
+   "lin": "gj"
+  },
+  "decoder_leaves": 32,
+  "padded": 32,
+  "network_ms": 0.16360891982913017,
+  "traces_ms": 0.19856517435982823,
+  "rate_ms": 0.30578645411878824,
+  "chunk_of_5_steps_with_sensing_ms": 6.879789149388671
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "polynomial tree p3",
+  "leaves": 64,
+  "rate_ms": 0.1277743699029088,
+  "chunk_of_16_steps_ms": 7.862737751565874
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "polynomial tree p3",
+  "leaves": 256,
+  "rate_ms": 0.12605799362063408,
+  "chunk_of_16_steps_ms": 8.660690486431122
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "polynomial tree p2",
+  "leaves": 64,
+  "rate_ms": 0.11043271981179714,
+  "chunk_of_16_steps_ms": 7.471941062249243
+ },
+ {
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "model": "polynomial tree p2",
+  "leaves": 256,
+  "rate_ms": 0.120171750895679,
+  "chunk_of_16_steps_ms": 8.119850745424628
+ }
+]

@@ -67,7 +67,7 @@ class Adaptive:
     def __init__(self, params, nu=1e-3, fixed_dt=None, nq=16, K=8, f32=True, pdeg=3, damp=1e-10, sfloor=1e-6, penalty=10., nqp=6,
                  lmin=2, lmax=8, dlo=None, dhi=None, tol_up=3e-3, tol_dn=1e-3, tol_split=np.inf, tol_fit=np.inf, tol_merge=0., coarsen=None,
                  check=5, dwell=4, cfl=.7, cdec=.02, wexp=1., pivot=3, fit_iters=10, merge_screen=.25, cooldown=6, max_merge_fits=8, dsplit_max=None,
-                 face_mode='all', nsub=0, sub_mode='gappy', sub_sel='lev', pad='coarse', split_growth=1., merge_pred=0., cooldown_double=0, init_fit='full', sw_iters=4, render32=1, lin='lu'):
+                 face_mode='all', nsub=0, sub_mode='gappy', sub_sel='lev', pad='coarse', split_growth=1., merge_pred=0., cooldown_double=0, init_fit='full', sw_iters=4, render32=1, lin='lu', jz='rev'):
         self.nu, self.nq, self.K, self.q, self.penalty, self.params = nu, nq, K, pdeg+1, penalty, params
         self.shift = shift = int(round(np.log2(1e-3/nu)))                 # decoder trained at levels 3..6 for nu = 1e-3: same c at level + shift
         self.dlo = 3+shift if dlo is None else dlo; self.dhi = 6+shift if dhi is None else dhi
@@ -114,6 +114,11 @@ class Adaptive:
             def lap(xp_):
                 d2 = lambda v: jax.jvp(lambda a: jax.jvp(lambda y: SM.point(pd, H, y), (a,), (v,))[1], (xp_,), (v,))[1]
                 return d2(jnp.asarray([1., 0.], FT))+d2(jnp.asarray([0., 1.], FT))
+            if jz == 'fwd':                                               # latent tangent by forward mode (K tangent passes through the coordinate network) instead of one reverse pass
+                dHk = tuple(jnp.moveaxis(d_, -1, 0) for d_ in dH)
+                def vg(xp_):
+                    gv, lin_ = jax.linearize(lambda HH: SM.point(pd, HH, xp_), H)
+                    return gv, jax.grad(lambda y: SM.point(pd, H, y))(xp_), jax.vmap(lin_)(dHk)
             return vg, lap
 
         def leafnet(t, c, P):

@@ -13,13 +13,15 @@ Status: research code for 2D Burgers. Two versions:
 - **Fixed tree** (this folder; stages 0 to 1c in `SUMMARY.md`): the trained decoder represents held-out solutions with leaves 4-8 times
   larger, solves stably, and transfers to a four-times-smaller viscosity without retraining. It does not beat the polynomial tree on
   solve time (a tie at viscosity 0.001, 2-5 times slower at 0.00025).
-- **Adaptive tree** (`adaptive/`, in progress; first results in [adaptive/RESULTS_B.md](adaptive/RESULTS_B.md)): decoder and polynomial
-  leaves of any size on a 2:1-balanced quadtree that splits and merges during the solve. When the polynomial on a leaf struggles the
-  leaf first switches to the decoder at the same size, and splits only if the decoder struggles too. Transfers conserve the integral;
-  fluxes across size jumps, exact reproduction of the fixed-tree solver on a uniform tree and split-then-merge are tested
-  (`adaptive/tests.py`, `adaptive/out/tests.json`). First solves: 2-4 times fewer unknowns and a smallest leaf of 1/8 to 1/32 where the
-  polynomial tree needs 1/64 to 1/128, but 2-7 times slower than the adaptive polynomial tree at equal error on the same GPU. Work on
-  the cost per step is ongoing; files under `adaptive/` may change.
+- **Adaptive tree** (`adaptive/`; start with [adaptive/SUMMARY.md](adaptive/SUMMARY.md), generated): decoder and polynomial leaves of any
+  size on a 2:1-balanced quadtree that splits and merges during the solve. When the polynomial on a leaf struggles the leaf first
+  switches to the decoder at the same size, and splits only if the decoder struggles too. Transfers conserve the integral; fluxes
+  across size jumps, exact reproduction of the fixed-tree solver on a uniform tree and split-then-merge are tested (`adaptive/tests.py`).
+  Against the adaptive polynomial tree on the same A100, at equal error: on the three front cases the polynomial tree needs 1.4-4.2
+  times as many unknowns; solve time is about equal to 1.35 times faster at viscosity 0.001 (1.3-2.1 times faster with a smaller
+  distilled decoder), about equal at viscosity 0.00025, and 3 times slower on the smooth case. The result is sensitive to the
+  refinement thresholds (faster in 31 of 59 runs at 0.001, 13 of 42 at 0.00025), all chosen on the development cases, and on the
+  local GPU the decoder tree was 2-7 times slower.
 
 ## What is here
 

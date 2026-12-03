@@ -1,0 +1,1 @@
+Local-GPU runs of the step-C base points. DISCARDED for timing: another job (not part of this study) started on the local GPU while they ran, and a short check of ours overlapped too. Errors, unknowns and steps are valid; seconds are not. Not used in SUMMARY.md.

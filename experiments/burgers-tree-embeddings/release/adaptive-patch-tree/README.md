@@ -22,7 +22,7 @@ adaptive-mesh baseline (Basilisk), and every result file and figure reported.
 | `atree/tree.py` | Quadtree / octree bookkeeping: leaves, faces between leaves, 2:1 balance, refine and coarsen |
 | `atree/dg.py` | The patches: polynomial tables, right-hand side (volume and face terms), transfer between trees |
 | `atree/solver.py` | The adaptive loop, the time step, and the two equation sets (Burgers, Navier-Stokes with optional immersed solids) |
-| `nonlinear/` | Trained decoder leaves: one network shared by every leaf, mixed with polynomial leaves. `nonlinear/adaptive/` puts them on a quadtree that splits and merges during the solve (in progress). Research code for 2D Burgers, with the trained weights and all results |
+| `nonlinear/` | Trained decoder leaves: one network shared by every leaf, mixed with polynomial leaves. `nonlinear/adaptive/` puts them on a quadtree that splits and merges during the solve. Research code for 2D Burgers, with the trained weights and all results |
 | `bench/` | Benchmark cases, spectral reference solvers, scoring |
 | `scripts/` | One script per step: make references, run ours, run Basilisk, make the report |
 | `baselines/basilisk/` | Sources and build steps for the classical adaptive-mesh baseline |
@@ -117,7 +117,7 @@ A new equation needs a flux function, its fastest wave speed and a viscosity: se
 
 ## Limits to keep in mind
 
-- The trained-decoder leaves (`nonlinear/`) give fewer unknowns and larger leaves, and `nonlinear/adaptive/` makes that tree adaptive (leaves split and merge, tested), but they do not make it faster than the polynomial tree: the adaptive decoder tree is 2-7 times slower at equal error so far.
+- The trained-decoder leaves (`nonlinear/`) give fewer unknowns and larger leaves, and `nonlinear/adaptive/` makes that tree adaptive (leaves split and merge, tested). At equal error on one A100 the adaptive decoder tree needs 1.4-4.2 times fewer unknowns on front cases and is about equal to 1.35 times faster than the adaptive polynomial tree at viscosity 0.001 (up to 2.1 times with a distilled decoder), about equal at 0.00025, and slower on smooth fields; the outcome depends on the refinement thresholds and the GPU (see `nonlinear/adaptive/SUMMARY.md`).
 - Two independent reviews judged the learned version to be a discontinuous-Galerkin tree whose leaves can be trained local reduced models, rather than a reduced-order model of the whole problem: the number of unknowns still grows with the number of leaves.
 - The spatial discretization of the polynomial tree is a standard adaptive discontinuous Galerkin method; see the last section of
   [docs/METHOD.md](docs/METHOD.md) for what is and is not new.

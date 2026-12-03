@@ -15,5 +15,6 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--stage', required=True); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     import stages_c                                                    # later stages are appended there
     for args in {**STAGES, **stages_c.STAGES}[a.stage]:
+        args = [x.replace('MODELDIR', f'{HERE}/out') for x in args]
         cmd = [sys.executable, f'{HERE}/{args[0]}', '--out', a.out]+args[1:] if args[0].endswith('.py') else [sys.executable, f'{HERE}/run_adaptive.py', '--out', a.out]+args
         print(' '.join(cmd), flush=True); subprocess.run(cmd, check=False)

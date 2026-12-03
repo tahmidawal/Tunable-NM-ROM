@@ -1,40 +1,60 @@
 {
  "poly_split_merge_maxdiff_double": 2.220446049250313e-16,
  "poly_integral_drift_double": 1.3877787807814457e-17,
- "decoder_transfer_double": {
+ "decoder_transfer_double_children_polynomial": {
   "decoder_leaves": 3,
-  "initial_fit_rms": 0.0063683665857414765,
+  "initial_fit_rms": 0.006368366585741475,
   "children_decoder": 0,
   "children_polynomial": 12,
-  "field_change_after_split": 0.0027029380281714385,
-  "field_change_after_split_and_merge": 0.00023526376209156977,
+  "field_change_after_split": 0.002702938027621956,
+  "field_change_after_split_and_merge": 0.0002352637609399674,
+  "integral_drift_switch": 0.0,
+  "integral_drift_split": 0.0,
+  "integral_drift_merge": 6.938893903907228e-18,
+  "integral_drift_switch_back": 0.0,
+  "integral": 0.04684583801320129
+ },
+ "decoder_transfer_double_children_decoder": {
+  "decoder_leaves": 3,
+  "initial_fit_rms": 0.006368366585741475,
+  "children_decoder": 12,
+  "children_polynomial": 0,
+  "field_change_after_split": 0.0034492099830025174,
+  "field_change_after_split_and_merge": 0.0004358782680264127,
+  "integral_drift_switch": 0.0,
+  "integral_drift_split": 0.0,
+  "integral_drift_merge": 6.938893903907228e-18,
+  "integral_drift_switch_back": 0.0,
+  "integral": 0.04684583801320129
+ },
+ "poly_split_merge_maxdiff_single": 2.220446049250313e-16,
+ "poly_integral_drift_single": 1.3877787807814457e-17,
+ "decoder_transfer_single_children_polynomial": {
+  "decoder_leaves": 3,
+  "initial_fit_rms": 0.006368365849702954,
+  "children_decoder": 0,
+  "children_polynomial": 12,
+  "field_change_after_split": 0.002702953056159373,
+  "field_change_after_split_and_merge": 0.00023563689517618928,
   "integral_drift_switch": 0.0,
   "integral_drift_split": 0.0,
   "integral_drift_merge": 0.0,
   "integral_drift_switch_back": 0.0,
   "integral": 0.04684583801320129
  },
- "poly_split_merge_maxdiff_single": 2.220446049250313e-16,
- "poly_integral_drift_single": 1.3877787807814457e-17,
- "decoder_transfer_single": {
+ "decoder_transfer_single_children_decoder": {
   "decoder_leaves": 3,
-  "initial_fit_rms": 0.00636836575459505,
-  "children_decoder": 0,
-  "children_polynomial": 12,
-  "field_change_after_split": 0.002702946487468763,
-  "field_change_after_split_and_merge": 0.0002354122729697257,
+  "initial_fit_rms": 0.006368365849702954,
+  "children_decoder": 12,
+  "children_polynomial": 0,
+  "field_change_after_split": 0.003449246901103358,
+  "field_change_after_split_and_merge": 0.0004358814979970303,
   "integral_drift_switch": 0.0,
-  "integral_drift_split": 6.938893903907228e-18,
+  "integral_drift_split": 0.0,
   "integral_drift_merge": 0.0,
   "integral_drift_switch_back": 0.0,
   "integral": 0.04684583801320129
  },
- "passed": [
-  "flux",
-  "flux_interp",
-  "transfer",
-  "uniform"
- ],
  "flux_tree": {
   "leaves": 55,
   "decoder": 12,
@@ -50,25 +70,7 @@
  "flux_two_sided_maxdiff": 0.0,
  "flux_jump_slots": 56,
  "conservation_polynomial_only_relative": 1.5041582101660836e-11,
- "conservation_mixed_relative": 5.874877886367016e-07,
- "uniform_kernel_maxdiff_double": 8.881784197001252e-16,
- "uniform_kernel_maxdiff_single": 5.052827800611226e-08,
- "uniform_run_errors_fixed_tree_solver": [
-  0.01008834834912511,
-  0.006990374607182217,
-  0.007681029707115617,
-  0.006735397949586057,
-  0.006989653502559585,
-  0.01033565234890916
- ],
- "uniform_run_errors_adaptive_code": [
-  0.010088281922974923,
-  0.006992665424265674,
-  0.007692472516704666,
-  0.006766291455619306,
-  0.007001589321883728,
-  0.010339855736022191
- ],
+ "conservation_mixed_relative": 5.874877886376588e-07,
  "flux_tree_interp": {
   "leaves": 55,
   "decoder": 12,
@@ -79,10 +81,34 @@
   },
   "half_face_slots": 28
  },
- "flux_outside_state_maxdiff_interp": 1.0831761487750668e-08,
- "flux_own_trace_maxdiff_interp": 1.0831761487750668e-08,
+ "flux_outside_state_maxdiff_interp": 1.0831761265706064e-08,
+ "flux_own_trace_maxdiff_interp": 1.0831761265706064e-08,
  "flux_two_sided_maxdiff_interp": 0.0,
  "flux_jump_slots_interp": 56,
  "conservation_polynomial_only_relative_interp": 1.5041582101660836e-11,
- "conservation_mixed_relative_interp": 5.874877886375392e-07
+ "conservation_mixed_relative_interp": 5.874877886376588e-07,
+ "uniform_kernel_maxdiff_double": 4.440892098500626e-16,
+ "uniform_kernel_maxdiff_single": 6.357382975608061e-08,
+ "uniform_run_errors_fixed_tree_solver": [
+  0.010088349663406541,
+  0.006990409412730507,
+  0.007681054798827399,
+  0.0067354241749506905,
+  0.006989666930525448,
+  0.010335689225221349
+ ],
+ "uniform_run_errors_adaptive_code": [
+  0.01008828327218287,
+  0.006992623653820952,
+  0.0076924442805400605,
+  0.00676625581106179,
+  0.007001562253883507,
+  0.010339828738919019
+ ],
+ "passed": [
+  "flux",
+  "flux_interp",
+  "transfer",
+  "uniform"
+ ]
 }

@@ -14,6 +14,8 @@ below it is append-only, oldest first.
 
 # Where things stand — 2026-12-03
 
+**JCP paper updated with the unified span model and a plain-language abstract (Claude Code, 2026-12-03).** Paper lane `exp/2026-11-30-jcp-paper` @ `d0ba6c501` (mirror `f56188bd9`), 104 pages; the 14 changed files are uploaded to the shared Overleaf project `neurips26` (verified unchanged by coauthors before upload; compiles). New: test-count rule and offline compression (method), seen-fraction bound (analysis), §'A span with enough tests' (NS), the rule and the matched head on Burgers, cost and mesh paragraphs, appendix on head–span combinations. The harder NS benchmark stays on the head. Title unchanged (author decision).
+
 **Unified span model confirmed on the original NS family and Burgers 2D/3D; fails on the harder NS family (Claude Code, 2026-12-03).** Second fresh NS cohort (64 cases): median 1.031, worst 1.089, time 1.31, gates 64/64; paper span on fresh cohort 1 is 6.27× the head (comparator confirmed); threshold 95–99.5% insensitive; reduced size and iterations mesh-insensitive 64³–128³; complete query 30.9 ms vs head 33.2 ms; Burgers 3D held-out 0.977× worst. Harder NS family: rule span 2.0–2.8× the head in median (paper span 28–63×). [Report](reports/2026-12-03-unified-model-confirmation.md); lane `exp/2026-12-03-unified-confirm`, unmerged.
 
 **Unified model FOUND and confirmed on fresh held-out cases (Claude Code, 2026-12-02).** One model on both problems: the span of the full ordered bank, tested against the smallest number of smooth tests that sees ≥98% of every bank function's energy (NS M=35432, Burgers M=28308), NS residual compressed offline to 279 rows. Held-out, frozen beforehand: NS (32 fresh cases, vs head) median 1.051, worst 1.080, time 1.34, gates 32/32; Burgers (8 fresh, vs paper span) 0.921 / 0.915 / 1.30, gates 8/8 — registered bar met. Caveat: NS worst-case was 1.131 on development (missed 1.10). Mechanism: the paper's 584 tests see 40% (median) of a bank function. [Report](reports/2026-12-02-unified-span-energy-rule.md); lane `exp/2026-12-02-unified-span-tests`, unmerged.
@@ -24121,3 +24123,17 @@ What was wrong / retracted: first 96³/128³ mesh runs reused the 64³ head with
 Budget: all three unified rounds 163 jobs, 11.59 GPU-hours of 300.
 
 Open / next: paper decision (Option A targeted update; the harder NS family must stay on the head); merge decisions for the three unified lanes (ask the user).
+
+### JCP paper: unified span model written in; abstract rewritten — Claude Code
+
+User request (2026-12-03): update the paper with the new architecture (Option A) and make the abstract easy to follow. Explicit permission to edit the paper lane.
+
+What was done (lane `worktrees/2026-11-30-jcp-paper`, commits `2f45998aa` and `d0ba6c501`, mirror `origin/codeonly/exp/2026-11-30-jcp-paper` @ `f56188bd9`):
+- Pulled the shared Overleaf project `neurips26` first (raw CDP over Python `websockets`; no Playwright on this box): every JCP file matched the lane, so there were no coauthor edits to merge.
+- Data: `data/unified-blends.json`, `unified-rule.json`, `unified-confirm.json` (the aggregates of the three unified reports, recorded in `SOURCES.json`). `build_numbers.py`: 75 new `\numUni…` macros with assertions; one new summary-table row. `make_figures.py`: `fig-unified` (span/head error against test count; held-out ratios).
+- Text: abstract rewritten as what the model is, three questions and answers; new §2 subsection (rule eq. `eq:rule`, exact and truncated compression); analysis paragraph with the bound σ_min(WΦ)² ≤ e_j(M); new NS subsection 'A span with enough tests' (sweep, development, two held-out sets, harder-family limit); new Burgers subsection (rule in 2D/3D, matched head); cost and mesh paragraphs; introduction item, conclusions, appendix `app:unified` (criteria, head–span combinations that did not help, rule variations).
+- Fixed a pre-existing defect: the mesh figure was too tall for a top float and blocked every later figure until page 76+; it may now take a float page and all main-text figures sit in their sections.
+- Independent review (`codex exec -m gpt-6-astra`, saved as `paper_jcp/review-2026-12-03-unified-edit.md`): all 72 then-new macros reproduce; corrections applied — paired medians named as such, the rule stated per bank function with admissible counts (multiples of four; shells in Burgers 3D), harder-family limit scoped to the dealiased tests, truncation effect stated (largest-error ratio 1.12 → 1.13), Burgers head check failures stated (1/6 dev, 4/8 held-out), older contradicting sentences scoped (one via `import_iclr.py`). Declined: making the abstract denser (the user asked for plain).
+- Overleaf: 14 files uploaded to `neurips26` after re-verifying the Overleaf copies still equalled the pre-edit commit; compile status success.
+
+Open: title still says 'nonlinear-manifold' (the reviewer notes it understates the span result; author decision); cover-letter overlap statement; no submission before the ICLR decision (2026-12-16); merge decisions for the three unified lanes.

@@ -80,7 +80,8 @@ of problem and mesh. Reusing one Jacobian factorisation per query makes the Burg
 \numBenchReuseFast{} times faster at equal median error. Transform and coarse-mesh solvers
 remove or reduce the advantage on box problems and on the smoother Navier--Stokes family
 (\S\ref{sec:results}).
-\item \emph{Head and span.} On a three-dimensional Navier--Stokes family, the head ($k=8$) is
+\item \emph{Head and span.} On a three-dimensional Navier--Stokes family with the original
+\numUniTestsPaperNs{} tests, the head ($k=8$) is
 more accurate than the span of the same bank ($R=64$) in every development and held-out case.
 Both start from the same field and use the same tests, time step and solver tolerance
 (\S\ref{sec:ns}). The span has an approximation error no larger than that of the head by construction
@@ -95,11 +96,11 @@ field. Raising the width and the number of tests together lowers the largest err
 order of magnitude on development cases and on held-out cases. At fixed tests, some increases
 of width raise the error at intermediate times, and derivative errors are much larger than
 field errors (\S\ref{sec:burgers}).
-\item \emph{One model.} The difference between head and span on Navier--Stokes is caused
-by the tests. The \numUniTestsPaperNs{} tests see \numUniEnergyMedianPaperPct\,\% of the median
+\item \emph{One model.} Most of the difference between head and span on the original
+Navier--Stokes family comes from the tests. The \numUniTestsPaperNs{} tests see \numUniEnergyMedianPaperPct\,\% of the median
 bank function. With the number of tests chosen from the bank, so that every bank function is
-seen to 98\,\%, the span has \numUniNsHoMedian{} and \numUniNsHoBMedian{} times the error of
-the head on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
+seen to 98\,\%, the median over cases of the ratio of span error to head error is \numUniNsHoMedian{} and
+\numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
 solve time, and on Burgers in two and three dimensions its error is no higher than with the
 earlier number of tests. The span with this rule, with its width as the only setting, then
 serves both problems. On the harder Navier--Stokes family the rule cannot be met and the head

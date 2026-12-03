@@ -26,11 +26,12 @@ consistent with the amplification described by Proposition~\ref{prop:onestep}. A
 head than for the span by a median factor of \numProbeSigmaRatio, and in every sampled
 single-step comparison the span lowers the tested residual and raises the field error.
 
-The cause of that difference is the number of tests. The \numUniTestsPaperNs{} tests see less
+Most of that difference comes from the number of tests. The \numUniTestsPaperNs{} tests see less
 than half of the median bank function. With the number of tests set by rule \eqref{eq:rule},
-the span has \numUniNsHoMedian{} and \numUniNsHoBMedian{} times the error of the head on two
-sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its solve time, and
-after compression its solve has the same size and iteration count on three meshes. On Burgers
+the median over cases of the ratio of span error to head error is \numUniNsHoMedian{} and
+\numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{}
+times the solve time, and after compression the solve has nearly the same size and the same
+median iteration count on three meshes. On Burgers
 in two and three dimensions the same rule gives errors no higher than before. For these
 problems one model is enough: the span of the ordered bank, with its width as the setting and
 the number of tests fixed by the bank.
@@ -52,8 +53,8 @@ used the original initial fit on development cases; the cost with the modified f
 unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
-made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the test rule cannot be met, because
-the bank has content that no test on that mesh sees, and the head remains
+made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the test rule cannot be met within the dealiased tests we use, because
+the bank has content outside them, and the head remains
 \numUniHardARatio{} to \numUniHardBRatio{} times more accurate than the span. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.

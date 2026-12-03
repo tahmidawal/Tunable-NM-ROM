@@ -91,8 +91,8 @@ mode. Advection uses the stored tensor (T).
 The scalar equation $u_t+u\,(u_x+u_y)=\nu\Delta u$ is solved on the unit square with homogeneous
 Dirichlet conditions, a Gaussian initial bump and $\nu\in[0.01,0.1]$. The full-order model is
 backward Euler with a first-order upwind stencil and the five-point Laplacian on a grid of
-$256^2$ cells. The bank has $R=512$ functions. We use the span only, at
-$R'\in\{128,256,512\}$, with no head and no frame. The tests are the $M$ lowest discrete sine
+$256^2$ cells. The bank has $R=512$ functions. In the study of width and tests we use the span only, at
+$R'\in\{128,256,512\}$, with no head and no frame; \S\ref{sec:burgers:rule} adds the head of this bank. The tests are the $M$ lowest discrete sine
 modes, row $m$ is scaled by $1/(1+\Delta t\,\nu\lambda_m)$, and advection is evaluated at all
 nodes (D) with the stencil of the full-order model. The reduced model therefore approximates the
 full-order model itself, and errors are measured against the full-order solution on the same
@@ -137,14 +137,17 @@ be the $m$th test and $g_j$ the $j$th ordered bank function on the mesh. The fra
   e_j(M)=\frac{\sum_{m\le M}\big(w_m\T\mathsf M\,g_j\big)^2}{\norm{g_j}_{\mathsf M}^2}\in[0,1] .
   \label{eq:seen}
 \end{equation}
-We take the smallest number of tests for which every function of the span is seen to a
-fraction $\eta$,
+We take the smallest admissible number of tests for which each retained bank function is seen
+to a fraction $\eta$,
 \begin{equation}
-  M_\eta(R')=\min\big\{M:\ e_j(M)\ge\eta\ \text{ for all } j\le R'\big\},\qquad \eta=0.98 ,
+  M_\eta(R')=\min\big\{M\in\mathcal A:\ e_j(M)\ge\eta\ \text{ for all } j\le R'\big\},\qquad \eta=0.98 ,
   \label{eq:rule}
 \end{equation}
-rounded up so that tests of equal wavenumber enter together. The rule needs no solution data
-and is evaluated once for a bank and a mesh. We chose $\eta$ on development cases, and
+when such a number exists. The admissible counts $\mathcal A$ are the multiples of four for
+Navier--Stokes and for Burgers in two dimensions, and complete shells of equal eigenvalue for
+Burgers in three dimensions. The rule needs no solution data and is evaluated once for a bank
+and a mesh. It is a criterion for the bank functions one at a time. It does not guarantee that
+every combination of them is seen, and we use it as a heuristic that the experiments test. We chose $\eta$ on development cases, and
 \ref{app:unified} varies it.
 
 \paragraph{Keeping the solve small}
@@ -160,7 +163,7 @@ offline. So that $Q$ does not depend on the query, this variant omits the row sc
 operators. We further weight each of the fixed vectors by the spread of the corresponding
 coefficients in the training data and discard singular values of the weighted set below
 $10^{-6}$ of the largest. This keeps \numUniRowsNs{} rows for the bank of \S\ref{sec:ns}. The
-truncation is an approximation, and \S\ref{sec:ns:rule} measures its effect. In the Burgers
+truncation is an approximation without an error bound, and \S\ref{sec:ns:rule} measures its effect. In the Burgers
 studies advection is evaluated at all nodes (D) and projected onto the tests by a fast
 transform whose cost does not depend on $M$, so no compression is used.
 

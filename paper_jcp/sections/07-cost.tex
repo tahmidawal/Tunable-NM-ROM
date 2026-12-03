@@ -64,7 +64,7 @@ all 16 cases. The same holds for the other two head configurations.
 \numCostPodMs\,ms. The per-case ratio of the two times ranges from \numCostPodRatioMin{} to
 \numCostPodRatioMax, and the learned bank is faster in \numCostPodWins{} of 16 cases. The two
 times are close; we did not test them for equivalence.
-\item The span of the full bank is slower and less accurate than every head configuration.
+\item The span of the full bank with 584 tests is slower and less accurate than every head configuration.
 \end{itemize}
 
 \input{tables/cost}
@@ -81,7 +81,7 @@ configurations (Table~\ref{tab:cost}).}
 \end{figure}
 
 \paragraph{The span with the test rule}
-In a separate run of the same protocol on the same type of GPU we added the span of
+In a separate run of the same protocol on the same type of GPU, again on the development cases with the original initial fit of the head, we added the span of
 \S\ref{sec:ns:rule}. A complete query takes \numUniCostSpanMs\,ms, against
 \numUniCostHeadMs\,ms in that run for the head at $M=584$ and $\Delta t=0.01$, with median
 errors of \numUniCostSpanErrPct\,\% and \numUniCostHeadErrPct\,\%. Its comparison with the

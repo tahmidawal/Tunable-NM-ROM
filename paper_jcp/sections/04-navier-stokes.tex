@@ -102,8 +102,8 @@ head solution, mapped to fields by the linearised decoder, has a median fraction
 
 These measurements are consistent with the explanation that the span drifts along weakly
 observed directions which the head excludes. They do not prove it: we did not decompose the
-displacement in the singular vectors of the span, and we did not test a span from which the
-weakly observed directions had been removed.
+displacement in the singular vectors of the span, and these single-step comparisons did not test a span from which the
+weakly observed directions had been removed (\ref{app:unified} reports such solves, and \S\ref{sec:ns:rule} changes the tests instead).
 
 \begin{figure}[t]
 \centering
@@ -135,7 +135,7 @@ to the \numUniTestsFullNs{} tests that the mesh admits. Once every bank function
 98\,\%, the median ratio of span error to head error has fallen from \numUniSweepRatioPaper{}
 to \numUniSweepRatioRule, and the ratio of the smallest to the largest singular value of the
 tested Jacobian of the span at the initial state has risen from \numUniVisPaper{} to
-\numUniVisRule. Using all tests changes neither further.
+\numUniVisRule. Using all tests changes neither materially.
 
 \begin{figure}[!tbp]
 \centering
@@ -154,14 +154,16 @@ over cases and as the ratio of the largest errors.}
 Rule \eqref{eq:rule} gives $M=\numUniTestsRuleNs$ for this bank, and the compression of
 \S\ref{sec:method:rule} reduces the residual to \numUniRowsNs{} rows. The exact compression to
 \numUniRowsExactNs{} rows reproduces the uncompressed trajectories to round-off. On
-\numUniNsDevCases{} development cases the median ratio of span error to head error is
-\numUniNsDevMedian{} and the ratio of the largest errors \numUniNsDevWorst. With the same
+\numUniNsDevCases{} development cases the median over cases of the ratio of span error to head
+error is \numUniNsDevMedian{} and the ratio of the largest errors \numUniNsDevWorst. The
+truncation from \numUniRowsExactNs{} to \numUniRowsNs{} rows leaves the median unchanged at
+this precision and raises the ratio of the largest errors from \numUniNsDevWorstExact. With the same
 compiled solver for both, the span solve takes \numUniNsDevTime{} times as long as the head
 solve.
 
 \paragraph{Held-out cases}
 We then fixed the rule, the value of $\eta$ and the compression, and drew two new sets of
-\numUniNsHoCases{} and \numUniNsHoBCases{} cases. The median ratio of span error to head error
+\numUniNsHoCases{} and \numUniNsHoBCases{} cases. The median over cases of the ratio of span error to head error
 is \numUniNsHoMedian{} and \numUniNsHoBMedian, the ratio of the largest errors
 \numUniNsHoWorst{} and \numUniNsHoBWorst, and the ratio of solve times \numUniNsHoTime{} and
 \numUniNsHoBTime{} (Fig.~\ref{fig:unified}b). Every run passed the numerical checks. On the same cases the span
@@ -172,16 +174,21 @@ set the 90th percentile of the ratio is \numUniNsHoBNinety{} and its largest val
 tests, because its few directions are all well observed by them.
 
 \paragraph{What this shows}
-The comparison of \S\ref{sec:ns:matched} is a property of the tests and not of the span. With
-tests that see the bank, the unrestricted span needs no head on this family. This supports the
-explanation of \S\ref{sec:ns:why} more directly than the single-step comparisons do.
+On this family, enlarging the test space removes most of the accuracy deficit of the span. This
+supports insufficient observation of the span by the tests as the explanation of the large
+difference in \S\ref{sec:ns:matched}, more directly than the single-step comparisons of
+\S\ref{sec:ns:why} do. A smaller difference in favour of the head remains.
 
 \paragraph{The harder family}
 The rule does not carry over to the harder family of \S\ref{sec:results:ns}. Its POD banks
-contain wavenumbers beyond those of the tests: all the tests the mesh admits see only
-\numUniHardASeenPct\,\% (width 96) and \numUniHardBSeenPct\,\% (width 128) of the least-seen
-function, so \eqref{eq:rule} cannot be met. We used instead the smallest $M$ that reaches
-98\,\% of what all tests see, on the 64 development cases of that family at $64^3$. The median
+contain wavenumbers beyond those of the dealiased Fourier tests used here: all of these tests
+together see only \numUniHardASeenPct\,\% (width 96) and \numUniHardBSeenPct\,\% (width 128)
+of the least-seen function, so \eqref{eq:rule} cannot be met within this test space. We used
+instead the smallest $M$ that reaches 98\,\% of what all of them see, on the 64 development
+cases of that family at $64^3$, with the unscaled, compressed residual of
+\S\ref{sec:method:rule} and 10, 20 or 40 time steps with three or six solver sweeps per step.
+For the best of these settings on the development cases, against the span as frozen in the
+benchmarks, the median
 error of the span falls from \numUniHardASpanPct\,\% to \numUniHardARulePct\,\% at width 96 and
 from \numUniHardBSpanPct\,\% to \numUniHardBRulePct\,\% at width 128. The head has
 \numUniHardAHeadPct\,\% and \numUniHardBHeadPct\,\%, and the median over cases of the ratio of
@@ -191,10 +198,10 @@ the bank causes the remaining difference.
 
 \subsection{Scope}\label{sec:ns:scope}
 
-The comparison concerns one trained bank and head, one solution family, a horizon of $0.2$ time
+The matched comparisons concern one trained bank and head, the original solution family, a horizon of $0.2$ time
 units, and a discrete reference on the same grid. We do not estimate the variation across
-independently trained models. The result establishes a benefit of this learned constraint over
-the unrestricted span of the same bank. It does not isolate the benefit of the nonlinear geometry of the
+independently trained models. The result of \S\ref{sec:ns:matched} establishes a benefit of this learned constraint over
+the unrestricted span of the same bank when both use the original number of tests. It does not isolate the benefit of the nonlinear geometry of the
 head. Span solves that penalise or remove the weakly observed directions, and narrower prefixes of
 the bank, are reported in \ref{app:unified}; none improved on the better of head and span. A
 POD basis with a head of the same size, used as a comparator in \S\ref{sec:cost}, reaches

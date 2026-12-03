@@ -43,20 +43,22 @@ of learned functions of space, which we call the bank. For each new problem the 
 found by solving the equations themselves, and no solution data is needed. The weights are
 either all unknowns, which we call the span, or are produced by a small network from a few
 numbers, which we call the head. We ask three questions. Does the cost of the reduced solve
-depend on the mesh? It does not: only reading the input and writing the output grow with the
-mesh. Is the model faster than a conventional solver of the same accuracy? It is on a
-Navier--Stokes problem with sharp vortices and on flow past a cylinder, by factors of
-\numBenchHardAll{} and \numBenchCylFast, and it is not on smoother problems, where a
-conventional solver on a coarse mesh is as fast or faster. Which of the two forms should be
-used? In our first experiments the head was several times more accurate than the span on
-Navier--Stokes, while the span was the better form on Burgers. We find that the equations had
-been checked against too few test functions to see most of the bank. When the number of tests
-is chosen from the bank, so that every bank function is seen, the span has \numUniNsHoMedian{}
-and \numUniNsHoBMedian{} times the error of the head on two sets of new Navier--Stokes cases,
-and an error no higher than before on Burgers in two and three dimensions, at a similar cost.
-One model, the span with its width as the only tuning parameter, then serves these problems.
-On the Navier--Stokes problem with sharp vortices the head remains \numUniHardARatio{} to
-\numUniHardBRatio{} times more accurate, and we report this limit.
+depend on the mesh? In the fast forms of the model it does not: only reading the input and
+writing the output grow with the mesh. Is the model faster than a conventional solver of the
+same accuracy? It is on a Navier--Stokes problem with sharp vortices, by a factor of
+\numBenchHardAll{} in the solve, and on flow past a cylinder, by a factor of \numBenchCylFast{}
+before the output fields are written. It is not on smoother problems, where a conventional
+solver on a coarse mesh is as fast or faster. Which of the two forms should be used? In our
+first experiments the head was several times more accurate than the span on Navier--Stokes,
+while the span was the better form on Burgers. We find that the equations had been checked
+against too few test functions to see most of the bank. When the number of tests is chosen
+from the bank, so that the tests see each bank function, the span comes close to the head: over
+two sets of new Navier--Stokes cases its error is typically \numUniNsHoMedian{} and
+\numUniNsHoBMedian{} times that of the head, at a similar cost, and on Burgers in two and three
+dimensions its error is no higher than before. One model, the span with its width as the only
+tuning parameter, then serves these problems. On the Navier--Stokes problem with sharp
+vortices this does not hold, and the head remains \numUniHardARatio{} to \numUniHardBRatio{}
+times more accurate.
 \end{abstract}
 
 \begin{keyword}

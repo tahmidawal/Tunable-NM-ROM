@@ -144,9 +144,10 @@ For the $j$th basis function $\phi_j$,
   \label{eq:seenbound}
 \end{equation}
 with $e_j(M)$ the fraction of $\phi_j$ that the first $M$ tests see \eqref{eq:seen}. A basis
-function with most of its norm outside the tests is therefore weakly observed whatever the
-solver does, and the bound is removed only by tests that see it. This is the motivation for
-rule \eqref{eq:rule}, and \S\ref{sec:ns:rule} tests it.
+function with most of its norm outside the tests is therefore weakly observed through the
+time-derivative part of the residual, and only tests that see it remove this bound. The bound
+is from above: seeing every basis function is necessary for good visibility and not sufficient.
+It is the motivation for rule \eqref{eq:rule}, and \S\ref{sec:ns:rule} tests it.
 
 \paragraph{Limits of the analysis}
 The identity is local and holds for one step. It assumes a minimiser of the linearised problem,

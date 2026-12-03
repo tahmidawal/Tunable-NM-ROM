@@ -20,7 +20,11 @@ $x_{c,1},x_{c,2}=x_c\mp\tfrac12 d\,(1,1,1)/\sqrt3$,
 with $d_1=(0,0,1)$, $d_2=(1,1,0)/\sqrt2$ and $\Pi$ the projection onto divergence-free fields.
 Cases are drawn with NumPy's default generator. The bank was trained on 512 cases from seed
 202609201. The development cases are the first 16 of seed 202609202. The 32 held-out cases come
-from seed 2026112301, chosen after all numerical parameters were fixed. No held-out case
+from seed 2026112301, chosen after all numerical parameters were fixed. The study of
+\S\ref{sec:ns:rule} uses 32 development cases (those sixteen and sixteen of seed 2026111901)
+and two further held-out sets, of 32 cases from seed 2026120201 and 64 from seed 2026120301,
+drawn after its rule and settings were fixed; the held-out Burgers cases of
+\S\ref{sec:burgers:rule} come from seeds 2026120202 (two dimensions) and 2026120302 (three). No held-out case
 coincides with a training or development case, compared exactly and after rounding to twelve
 decimals.
 
@@ -272,8 +276,8 @@ Before the runs of \S\ref{sec:ns:rule} and \S\ref{sec:burgers:rule} we fixed wha
 model would have to meet on held-out cases, relative to the better of head and span on each
 problem: a median ratio of errors of at most 1.10, a ratio of the largest errors of at most
 1.10, a ratio of solve times of at most 1.5, and all numerical checks passed. The span with rule
-\eqref{eq:rule} met these on both held-out Navier--Stokes sets and on the held-out Burgers
-cases. On the Navier--Stokes development cases it missed the second, with a ratio of
+\eqref{eq:rule} met these on both held-out Navier--Stokes sets and on the held-out cases of
+Burgers in two dimensions; the three-dimensional Burgers runs were not checked against all of them. On the Navier--Stokes development cases it missed the second, with a ratio of
 \numUniNsDevWorst.
 
 \paragraph{Combining head and span in one solve}
@@ -283,18 +287,20 @@ families were run, each with one parameter that moves the model from the head to
 penalty on the size of the correction $E\beta$, a correction restricted to the directions of
 the span whose singular values in the tested Jacobian exceed a fraction of the largest, and a
 correction in the first $R'$ bank functions. On \numUniBlendNsCases{} Navier--Stokes and
-\numUniBlendBurgersCases{} Burgers development cases no setting of any family had a lower
-median error than the better of head and span. The settings that matched it lay at the head
-end of each family for Navier--Stokes and at the span end for Burgers, so no setting served
-both problems.
+\numUniBlendBurgersCases{} Burgers development cases, the median over cases of the ratio of a
+setting's error to that of the better of head and span was never below one. No family had a
+setting strictly between its two ends that met the criteria on both problems: the settings
+that did lay at the head end for Navier--Stokes and at the span end for Burgers. On the
+held-out Burgers cases even the span-end settings, whose errors equal those of the span,
+failed the stationarity check at the tighter tolerance in one or two of eight cases.
 
 \paragraph{Variations of the rule}
 With $\eta$ between 0.95 and 0.995 the rule gives between \numUniThreshTestsLo{} and
 \numUniThreshTestsHi{} tests for the Navier--Stokes bank. On the development cases the median
 ratio of span error to head error is the same to three digits for all of them, and the ratio of
-the largest errors stays at about \numUniThreshWorstHi. Narrower prefixes of the bank are
-cheaper and less accurate: the median ratio is \numUniWidthFiftySix{} at width 56 and
-\numUniWidthFortyEight{} at width 48. Weighting the tests towards small or towards large
+the largest errors stays at about \numUniThreshWorstHi. In a separate sweep with the row scaling and the exact compression, narrower prefixes of the
+bank were cheaper than the full width and less accurate: the median ratio is
+\numUniWidthFiftySix{} at width 56 and \numUniWidthFortyEight{} at width 48. Weighting the tests towards small or towards large
 wavenumbers raised the error in both directions. Without the moving frame the span has
 \numUniNoFrameRatio{} times the error of the head.
 

@@ -553,6 +553,17 @@ def main():
     for grp in ("ns_dev_weight_large", "ns_dev_weight_small"):
         assert all(v["median_ratio"] > base_w for k, v in ur[grp].items() if "_w" in k)    # weighting the tests raises the error
     assert max(v["median_ratio"] for v in th.values()) < 1.0395 and min(v["median_ratio"] for v in th.values()) > 1.0385
+    ex = ur["ns_dev_compression"]["span_exact"]
+    m["UniNsDevWorstExact"] = f"{ex['worst_ratio']:.2f}"
+    assert abs(ex["median_ratio"] - dev["median_ratio"]) < 0.002 and ex["worst_ratio"] < dev["worst_ratio"]   # truncation: median same, largest slightly up
+    hd_, hh_ = ub["burgers_dev"]["rows"]["head"], ub["burgers_heldout"]["rows"]["head"]
+    m["UniBurgersHeadDevFail"], m["UniBurgersHeadHoFail"] = str(hd_["cases"] - hd_["gates_pass"]), str(hh_["cases"] - hh_["gates_pass"])
+    assert hd_["cases"] == 6 and hh_["cases"] == 8
+    ends = [ub["burgers_heldout"]["rows"][t] for t in ("A_0", "Aw_0", "C_512")]
+    fails = sorted(r["cases"] - r["gates_pass"] for r in ends)
+    assert fails[0] >= 1 and fails[-1] <= 2 and all(abs(r["median_ratio_to_better"] - 1) < 1e-6 for r in ends)
+    for k_ in ("64", "96", "128"):
+        assert ms_[k_]["arms"]["span_trunc1e-06"]["gates"] == ms_[k_]["cases"]
     wd = ur["ns_width"]
     m["UniWidthFiftySix"], m["UniWidthFortyEight"] = f"{wd['56']['median_ratio']:.2f}", f"{wd['48']['median_ratio']:.2f}"
     assert wd["56"]["median_ratio"] > 1.10 and wd["48"]["median_ratio"] > wd["56"]["median_ratio"]
@@ -568,12 +579,12 @@ def main():
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smooth problems a coarse-mesh or transform solver is as fast "
          "or faster.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",
-         f"Yes, at identical settings: the span error is {m['DevSpanHeadRatio']}$\\times$ (development) and "
+         f"Yes, at identical settings with the original tests: the span error is {m['DevSpanHeadRatio']}$\\times$ (development) and "
          f"{m['FreshSpanHeadRatio']}$\\times$ (held-out) the head error, and the head is better in every case.",
          "\\S\\ref{sec:ns}"],
-        ["Can one of the two forms serve every problem?",
-         f"For the smoother Navier--Stokes family and for Burgers, yes: the span, once the tests see the bank. Its error is "
-         f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']}$\\times$ that of the head on held-out cases. On the harder family "
+        ["Where does the span suffice once the tests see the bank?",
+         f"On the smoother Navier--Stokes family and on Burgers. The median ratio of its error to that of the head is "
+         f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases. On the harder family "
          f"the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "

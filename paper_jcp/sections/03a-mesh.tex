@@ -64,9 +64,9 @@ the Navier--Stokes models use a fixed number of sweeps per step.
 
 \paragraph{The span with the test rule}
 For the span of \S\ref{sec:ns:rule}, rule \eqref{eq:rule} selects nearly the same tests on
-$64^3$, $96^3$ and $128^3$ points, and the compressed residual has \numUniMeshRows{} rows. The
-solver takes \numUniMeshIters{} iterations per query on each mesh, and the errors agree to
-within one per cent. These three runs used different types of GPU, so we do not compare their
+$64^3$, $96^3$ and $128^3$ points, and the compressed residual has \numUniMeshRows{} rows. On
+eight development cases the median number of solver iterations per query is \numUniMeshIters{}
+on each mesh, and the median errors agree to within one per cent. These three runs used different types of GPU, so we do not compare their
 times.
 
 \paragraph{What does grow with the mesh}

@@ -46,3 +46,13 @@ already uses its compiled solver. Comparators are unchanged: head at M=584 (NS),
   a Galerkin/tangent solve did not converge (non-stationary steps, 100x slower) and is dropped.
 
 Next: r2c on all 32 NS dev cases (truncation 1e-6, 1e-5, 1e-4).
+
+## Round 2c/2w (development)
+
+- r2c, 32 NS dev cases, unweighted residual, offline importance-weighted compression to 279 rows
+  (tol 1e-6): median 1.039, worst-case ratio 1.131, compiled time ratio 1.32, gates 32/32. Exact (2400
+  rows) 1.040 / 1.121 / 2.03. Truncation 1e-4 (134 rows): 1.138 / 1.231 / 1.26.
+- Time-step diagnostic (4 worst cases): halving dt cuts the span's excess over its floor but it
+  plateaus near 5–10%; the head at the complete tests is slightly worse than at its 584 tests.
+- r2w: complete tests weighted towards large scales, w_m = (lam_1/lam_m)^s, s in {0.5, 1, 2}, 279-row
+  compression; s is a development-tuned parameter of the test rule and will be fixed before held-out.

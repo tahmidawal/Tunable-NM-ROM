@@ -68,9 +68,15 @@ def main():
     ok = np.nonzero(np.all(cap >= cfg['energy_rule'], axis=1))[0]; m = int(4 * np.ceil((ok[0] + 1) / 4))
     raw = tuple(jnp.asarray(opsall[x])[:m] if x != 'Dd' else jnp.asarray(opsall[x])[:, :m] for x in ('A', 'T', 'lam', 'Dd'))
     tb = time.perf_counter()
-    offline = {'exact': CP.offline_basis(*raw)}
+    offline = {} if cfg.get('skip_exact') else {'exact': CP.offline_basis(*raw)}
     for tol in cfg['trunc_tols']:
         offline[f'trunc{tol:g}'] = truncated_basis(raw[0], raw[1], raw[2], raw[3], sv, tol)
+    # large-scale test weighting w_m = (lam_1/lam_m)^s on the complete tests (rows scaled before compression)
+    for spw in cfg.get('weight_powers', []):
+        wv = (raw[2][0] / raw[2]) ** spw
+        rw = (raw[0] * wv[:, None], raw[1] * wv[:, None, None], raw[2], raw[3] * wv[None, :, None])
+        for tol in cfg.get('weight_tols', [1e-6]):
+            offline[f'w{spw:g}_trunc{tol:g}'] = truncated_basis(rw[0], rw[1], rw[2], rw[3], sv, tol)
     rep.update(M_rule=m, offline_seconds=time.perf_counter() - tb, offline_rows={k_: v[1] for k_, v in offline.items()}); save()
     print('M_rule', m, rep['offline_rows'], flush=True)
     geom = F.geometry(n)
@@ -152,8 +158,9 @@ def main():
             case['runs'][tag] = rec; fields[tag] = f
             print(f"case {seed}/{ci} {tag} rows={rec['rows']} err={rec['evolved_max_error']:.4e} floor={max(floor[1:]):.4e} "
                   f"fast={rec['fast_seconds']*1e3:.1f}ms it={rec['fast_iterations']} stat={rec['stationary']}/{rec['fast_stationary']}", flush=True)
-        case['identity_trunc_vs_exact'] = {t: float(np.max(np.linalg.norm((fields[t] - fields['span_exact']).reshape(steps + 1, -1), axis=1)) / norm)
-                                           for t in fields if t.startswith('span_trunc')}
+        if 'span_exact' in fields:
+            case['identity_trunc_vs_exact'] = {t: float(np.max(np.linalg.norm((fields[t] - fields['span_exact']).reshape(steps + 1, -1), axis=1)) / norm)
+                                               for t in fields if t.startswith('span_trunc')}
         rep['cases'].append(case); del fields, truth; save()
     rep['complete'] = True; save(); print('done', flush=True)
 

@@ -42,3 +42,15 @@ The bank is re-orthonormalised (QR, same subspace) where its stored orthonormali
 Success is judged per rank on development as for the original family (median and worst ratios to the
 frozen head within 1.10, time within 1.5). A held-out run on a NEW seed follows only if development
 passes, with settings frozen first.
+
+## Item 7 — cylinder and Burgers 3D (registered 2026-12-03 before the run)
+
+Cylinder: not run. The paper's cylinder ROM is already the span of its bank solved by Galerkin projection
+(no tests), on a non-periodic channel; the test-count rule has nothing to act on. Reported as such.
+
+Burgers 3D: the paper's model M2 (R'=512), mesh 65^3, validation cohort seed 923801 (development; the
+held-out 923901 and training 923701 seeds are asserted unused), first 9 cases. Both arms use the span with
+the 'exact' rule (reference upwind advection at every node, 3D DST; no tensor): at the paper's
+M = complete_M(65, 2048) tests and at the shell-completed energy-rule M (98%). Reported: M, capture,
+errors (worst incl. t=0 and evolved), solver terminations and relative time. No held-out run unless the
+rule arm is at least as accurate as the paper-M arm on development.

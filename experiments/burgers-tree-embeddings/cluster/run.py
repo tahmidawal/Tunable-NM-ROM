@@ -37,7 +37,7 @@ def main():
         assert sp.run(['git','merge-base','--is-ancestor',a.baselines,'origin/main'],cwd=BASE).returncode==0,'baselines commit must be pushed to origin/main'
         assert a.driver in sp.check_output(['git','ls-tree','-r','--name-only',a.baselines],cwd=BASE,text=True).splitlines(),'driver not in the baselines commit'
     assert a.name and a.name.replace('-','').isalnum() and a.driver and (a.baselines or (H/a.driver).is_file())
-    assert 0<a.minutes<=240 and not any(x['name']==a.name for x in rows)
+    assert 0<a.minutes<=json.loads((H/'cluster/BATCHES.json').read_text()).get('max_minutes_per_job',240) and not any(x['name']==a.name for x in rows)
     limit=json.loads((H/'cluster/BATCHES.json').read_text()).get('max_concurrent_owned_jobs',2)
     assert sum('bte_' in line and ns in line for line in q.splitlines())<limit
     terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}

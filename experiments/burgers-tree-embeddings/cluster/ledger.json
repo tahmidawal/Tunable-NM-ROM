@@ -2847,10 +2847,10 @@
     "baselines": "96547540c86ea09b29325e2b6f7db76b2b95d315",
     "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python",
     "submitted_utc": "2026-12-03T17:00:22.855867+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 420,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "djxdef",
@@ -2863,6 +2863,40 @@
     "gpu": "a100",
     "baselines": "96547540c86ea09b29325e2b6f7db76b2b95d315",
     "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/djx/bin/python",
-    "submitted_utc": "2026-12-03T17:00:40.433714+00:00"
+    "submitted_utc": "2026-12-03T17:00:40.433714+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 57,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "nmromn4",
+    "id": 7829118,
+    "reserved_minutes": 360,
+    "commit": "7bbf536b5156510b544c33a726e7dfceeb4dea60",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/nmromn4",
+    "driver": "nmrom_ae/run_cluster.py",
+    "args": "--train-cases nmrom_ae/cases/training_cases_n4.json --refs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refs/output",
+    "gpu": "a100",
+    "baselines": "e6f891970ee043e4ff0cafc308a67f6d96c59b21",
+    "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/nmrom/bin/python",
+    "submitted_utc": "2026-12-03T17:07:43.023106+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "nmromn12",
+    "id": 7829121,
+    "reserved_minutes": 600,
+    "commit": "6160064a018569eb78c334a0745d3953faf0d464",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/nmromn12",
+    "driver": "nmrom_ae/run_cluster.py",
+    "args": "--train-cases nmrom_ae/cases/training_cases_n12.json --refs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refs/output",
+    "gpu": "a100",
+    "baselines": "e6f891970ee043e4ff0cafc308a67f6d96c59b21",
+    "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/nmrom/bin/python",
+    "submitted_utc": "2026-12-03T17:08:00.497239+00:00"
   }
 ]

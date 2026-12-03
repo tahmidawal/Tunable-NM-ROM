@@ -12,7 +12,9 @@ below it is append-only, oldest first.
 
 ---
 
-# Where things stand — 2026-12-01
+# Where things stand — 2026-12-02
+
+**Unified model FOUND and confirmed on fresh held-out cases (Claude Code, 2026-12-02).** One model on both problems: the span of the full ordered bank, tested against the smallest number of smooth tests that sees ≥98% of every bank function's energy (NS M=35432, Burgers M=28308), NS residual compressed offline to 279 rows. Held-out, frozen beforehand: NS (32 fresh cases, vs head) median 1.051, worst 1.080, time 1.34, gates 32/32; Burgers (8 fresh, vs paper span) 0.921 / 0.915 / 1.30, gates 8/8 — registered bar met. Caveat: NS worst-case was 1.131 on development (missed 1.10). Mechanism: the paper's 584 tests see 40% (median) of a bank function. [Report](reports/2026-12-02-unified-span-energy-rule.md); lane `exp/2026-12-02-unified-span-tests`, unmerged.
 
 **Unified head+span model tested: does not unify the paper; keep both variants with the matched baseline table (Claude Code, 2026-12-01).** Model $a=h(z)+E\beta$ with penalty (A, A-w), visible-direction (B) and prefix (C) corrections on the frozen NS3D and Burgers2D banks. No knob setting beats the better fixed variant on either problem; NS needs the head end and Burgers the span end of every knob, so the registered rule selected endpoints only (C: R'=0 on NS, R'=512 on Burgers) and no interior setting qualifies on both. Held-out (run once, after the committed rule): registered bar NOT met — NS passes, Burgers' selected settings equal the span's error but fail the strict second-tolerance stationarity gate in 1–2 of 8 cases. Controls reproduce published 7.059 (dev) / 6.362 (held-out) NS ratios and 0.3918% Burgers. 7.26 GPU-hours. [Report](reports/2026-12-01-unified-head-span-model.md); lane `exp/2026-12-01-unified-head-span`, unmerged — merge decision pending.
 
@@ -24056,3 +24058,22 @@ What is left open: a higher-order treatment of the immersed surface (or a calibr
 ### Literature report checked against the tree lane: rank 1 is stale — Claude Code (2026-12-02)
 
 User asked whether direction 1 of `reports/2026-12-01-field-changing-directions-literature-research.md` is the QuadtreeNMROM work. It is (lane `exp/2026-11-18-burgers-tree-embeddings`), but the report was written from the B12 state. **Corrected:** B14/B15 already did the 3D step, the single-core Basilisk comparison and removed the dense factorization, by switching to a standard adaptive discontinuous Galerkin scheme with no learned part; the report's novelty argument for rank 1 does not apply to that code. A note was added at the top of the report. No experiments run. Open: whether learned local shapes on the non-overlapping tree buy anything (offline B10 evidence: polynomial patches need a median 1.09× the unknowns of learned ones); comparison against established high-order adaptive codes has not been made.
+
+## 2026-12-02
+
+### Unified model round 2: span with an energy-rule test space — Claude Code
+
+User request (2026-12-02): after round 1's negative result, keep pushing until one model matches the better variant on both problems; then "do 1 and 2" (freeze + held-out once, and keep exploring on development). Lane `exp/2026-12-02-unified-span-tests` (worktree `worktrees/2026-12-02-unified-span-tests`, branched from `exp/2026-12-01-unified-head-span`), mirror `origin/codeonly/exp/2026-12-02-unified-span-tests`, namespace `unified-span-tests-20261202` (removed). Report `reports/2026-12-02-unified-span-energy-rule.md`.
+
+What was found:
+- A bigger Burgers head was not tried: the October head-refit campaign (separable-decoder/HFIT.md) already showed K 8–128 heads stay 6–10× above the span's best fit. Direction switched to making the span work on NS.
+- Test count is the cause of the NS span failure: the 584 tests see 40% (median) / 6% (worst) of a bank function; at M=37376 ≥98%, visibility 0.0093 → 0.95, span/head 8.1 → 1.036 (median, 8 cases); full residual identical.
+- Frozen model (FROZEN-R2.md, commit 5a057d43a): energy rule 98% (bank-only), unweighted residual, offline importance-weighted compression (tol 1e-6, 279 rows), compiled LM; Burgers LM with round-off acceptance (Amendment 4). Dev NS: 1.039 / 1.131 / 1.32; dev Burgers 1.000 / 1.000 / 1.30.
+- Held-out (fresh seeds 2026120201 NS ×32, 2026120202 Burgers ×8): NS 1.051 / 1.080 / 1.34 / 32/32; Burgers 0.921 / 0.915 / 1.30 / 8/8. Bar met.
+- Option 2 after freeze (dev only): no-frame span ruinous; half step worst 1.096 at 2.50× time. Frozen model unchanged.
+
+What failed / retracted: narrower widths (accuracy falls faster than time); test weighting toward large or small scales (worse both ways); Galerkin solve (did not converge); per-query compression (1 s) replaced by offline; Burgers strict stationarity failure fixed by Amendment 4 before decisive runs; NS worst-case missed the bar on development (reported). Codex code+conclusions review: verdict script lacked cohort-identity, compiled==host and missing-FD enforcement (fixed; verdict unchanged, gap 3e-15); report wording overstated in five places (fixed). Codex runs initially hung on stdin (now `< /dev/null`).
+
+Budget: both rounds 111 jobs, 9.48 GPU-hours of 300.
+
+Open / next: merge decisions for `exp/2026-12-01-unified-head-span` and `exp/2026-12-02-unified-span-tests` (ask the user); paper framing (one model = span with energy-rule tests; head as specialised compression); the NS worst-case margin is thin; production cost study of the compressed span not done.

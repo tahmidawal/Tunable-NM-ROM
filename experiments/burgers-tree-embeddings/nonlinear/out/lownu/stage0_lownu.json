@@ -1,0 +1,418 @@
+{
+ "uniform": {
+  "devB_pulse": {
+   "poly_p3": {
+    "3": 0.12995211067465365,
+    "4": 0.08913698547496231,
+    "5": 0.04631637522985477,
+    "6": 0.021943585849392218,
+    "7": 0.005661233227445753,
+    "8": 0.0008758521810855455,
+    "9": 6.671053718912111e-05
+   },
+   "dec_k8": {
+    "5": 0.004299031776234586,
+    "6": 0.0010729332826235158,
+    "7": 0.00035982627319317765,
+    "8": 0.00012356492512923542
+   },
+   "enc_k8": {
+    "5": 0.006360038551017184,
+    "6": 0.0017162729032082534,
+    "7": 0.0005060203225024584,
+    "8": 0.00014951821797237985
+   }
+  },
+  "devC_ridge": {
+   "poly_p3": {
+    "3": 0.19054648428172047,
+    "4": 0.11508742363758113,
+    "5": 0.06971251900619443,
+    "6": 0.035235260196066466,
+    "7": 0.01358264351679788,
+    "8": 0.002951152287634751,
+    "9": 0.0002642111642277342
+   },
+   "dec_k8": {
+    "5": 0.00578492099682346,
+    "6": 0.0019399490437360918,
+    "7": 0.0008306836656739941,
+    "8": 0.00039163425016609793
+   },
+   "enc_k8": {
+    "5": 0.00997511811236344,
+    "6": 0.004426869481693051,
+    "7": 0.0012241919428311078,
+    "8": 0.00044160915825179994
+   }
+  },
+  "devD_two_pulses": {
+   "poly_p3": {
+    "3": 0.11820604826213077,
+    "4": 0.08911674827535572,
+    "5": 0.04806091498128302,
+    "6": 0.0201809125345938,
+    "7": 0.005749155013341049,
+    "8": 0.0009348197636193416,
+    "9": 7.13483361154423e-05
+   },
+   "dec_k8": {
+    "5": 0.003989485423371215,
+    "6": 0.0012021750737892737,
+    "7": 0.0003578188672064331,
+    "8": 0.00013219027568231556
+   },
+   "enc_k8": {
+    "5": 0.006391215833215333,
+    "6": 0.0017310996600209826,
+    "7": 0.000533345493979926,
+    "8": 0.00017310843594737498
+   }
+  },
+  "devA_smooth": {
+   "poly_p3": {
+    "3": 0.0069993456788899015,
+    "4": 0.0009037227221351045,
+    "5": 8.749574558284995e-05,
+    "6": 6.270731742270871e-06,
+    "7": 4.032577487958201e-07,
+    "8": 2.433604215027246e-08,
+    "9": 1.2488007462147017e-09
+   },
+   "dec_k8": {
+    "5": 0.00030698308200831,
+    "6": 7.066331370887093e-05,
+    "7": 1.970829081977311e-05,
+    "8": 7.3510835899253686e-06
+   },
+   "enc_k8": {
+    "5": 0.00042851551618035787,
+    "6": 7.066331370887093e-05,
+    "7": 1.970829081977311e-05,
+    "8": 7.3510835899253686e-06
+   }
+  }
+ },
+ "adaptive": {
+  "devB_pulse": {
+   "(i) polynomial p3 only (levels 3-9)": {
+    "0.03": {
+     "floor": 6.671053718912111e-05,
+     "reached": true,
+     "unknowns": 1456.0,
+     "nonlinear_share": 0.0,
+     "cap": 6,
+     "cap_unknowns": 1456.0
+    },
+    "0.01": {
+     "floor": 6.671053718912111e-05,
+     "reached": true,
+     "unknowns": 2080.0,
+     "nonlinear_share": 0.0,
+     "cap": 7,
+     "cap_unknowns": 2080.0
+    },
+    "0.003": {
+     "floor": 6.671053718912111e-05,
+     "reached": true,
+     "unknowns": 3040.0,
+     "nonlinear_share": 0.0,
+     "cap": 8,
+     "cap_unknowns": 3040.0
+    }
+   },
+   "(ii) trained decoder k=8 only (levels 5-8)": {
+    "0.03": {
+     "floor": 0.00012356064560347952,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.01": {
+     "floor": 0.00012356064560347952,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.003": {
+     "floor": 0.00012356064560347952,
+     "reached": true,
+     "unknowns": 10300.0,
+     "nonlinear_share": 1.0,
+     "cap": 6,
+     "cap_unknowns": 10300.0
+    }
+   },
+   "(iii) mix: decoder (levels 5-8) or polynomial p3 (levels 3-9), per leaf": {
+    "0.03": {
+     "floor": 6.620308525809872e-05,
+     "reached": true,
+     "unknowns": 1240.0,
+     "nonlinear_share": 0.06861215074071207,
+     "cap": 5,
+     "cap_unknowns": 1240.0
+    },
+    "0.01": {
+     "floor": 6.620308525809872e-05,
+     "reached": true,
+     "unknowns": 1288.0,
+     "nonlinear_share": 0.107532888057564,
+     "cap": 5,
+     "cap_unknowns": 1288.0
+    },
+    "0.003": {
+     "floor": 6.620308525809872e-05,
+     "reached": true,
+     "unknowns": 1570.0,
+     "nonlinear_share": 0.18339765378928488,
+     "cap": 6,
+     "cap_unknowns": 1570.0
+    }
+   }
+  },
+  "devC_ridge": {
+   "(i) polynomial p3 only (levels 3-9)": {
+    "0.03": {
+     "floor": 0.0002642111642277342,
+     "reached": true,
+     "unknowns": 2944.0,
+     "nonlinear_share": 0.0,
+     "cap": 7,
+     "cap_unknowns": 2944.0
+    },
+    "0.01": {
+     "floor": 0.0002642111642277342,
+     "reached": true,
+     "unknowns": 5440.0,
+     "nonlinear_share": 0.0,
+     "cap": 8,
+     "cap_unknowns": 5440.0
+    },
+    "0.003": {
+     "floor": 0.0002642111642277342,
+     "reached": true,
+     "unknowns": 8368.0,
+     "nonlinear_share": 0.0,
+     "cap": 8,
+     "cap_unknowns": 9328.0
+    }
+   },
+   "(ii) trained decoder k=8 only (levels 5-8)": {
+    "0.03": {
+     "floor": 0.0003915907671808367,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.01": {
+     "floor": 0.0003915907671808367,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.003": {
+     "floor": 0.0003915907671808367,
+     "reached": true,
+     "unknowns": 10570.0,
+     "nonlinear_share": 1.0,
+     "cap": 6,
+     "cap_unknowns": 10570.0
+    }
+   },
+   "(iii) mix: decoder (levels 5-8) or polynomial p3 (levels 3-9), per leaf": {
+    "0.03": {
+     "floor": 0.0002639754526837817,
+     "reached": true,
+     "unknowns": 1552.0,
+     "nonlinear_share": 0.1974963569518082,
+     "cap": 5,
+     "cap_unknowns": 1552.0
+    },
+    "0.01": {
+     "floor": 0.0002639754526837817,
+     "reached": true,
+     "unknowns": 1672.0,
+     "nonlinear_share": 0.2593228213190073,
+     "cap": 5,
+     "cap_unknowns": 1672.0
+    },
+    "0.003": {
+     "floor": 0.0002639754526837817,
+     "reached": true,
+     "unknowns": 2350.0,
+     "nonlinear_share": 0.3580308118747411,
+     "cap": 6,
+     "cap_unknowns": 2350.0
+    }
+   }
+  },
+  "devD_two_pulses": {
+   "(i) polynomial p3 only (levels 3-9)": {
+    "0.03": {
+     "floor": 7.13483361154423e-05,
+     "reached": true,
+     "unknowns": 1936.0,
+     "nonlinear_share": 0.0,
+     "cap": 6,
+     "cap_unknowns": 1936.0
+    },
+    "0.01": {
+     "floor": 7.13483361154423e-05,
+     "reached": true,
+     "unknowns": 3568.0,
+     "nonlinear_share": 0.0,
+     "cap": 7,
+     "cap_unknowns": 3568.0
+    },
+    "0.003": {
+     "floor": 7.13483361154423e-05,
+     "reached": true,
+     "unknowns": 5776.0,
+     "nonlinear_share": 0.0,
+     "cap": 8,
+     "cap_unknowns": 5776.0
+    }
+   },
+   "(ii) trained decoder k=8 only (levels 5-8)": {
+    "0.03": {
+     "floor": 0.0001321899889895081,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.01": {
+     "floor": 0.0001321899889895081,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.003": {
+     "floor": 0.0001321899889895081,
+     "reached": true,
+     "unknowns": 10360.0,
+     "nonlinear_share": 1.0,
+     "cap": 6,
+     "cap_unknowns": 10360.0
+    }
+   },
+   "(iii) mix: decoder (levels 5-8) or polynomial p3 (levels 3-9), per leaf": {
+    "0.03": {
+     "floor": 7.019200849571144e-05,
+     "reached": true,
+     "unknowns": 1360.0,
+     "nonlinear_share": 0.09995281792533676,
+     "cap": 5,
+     "cap_unknowns": 1360.0
+    },
+    "0.01": {
+     "floor": 7.019200849571144e-05,
+     "reached": true,
+     "unknowns": 1648.0,
+     "nonlinear_share": 0.1560386762027472,
+     "cap": 5,
+     "cap_unknowns": 1648.0
+    },
+    "0.003": {
+     "floor": 7.019200849571144e-05,
+     "reached": true,
+     "unknowns": 2248.0,
+     "nonlinear_share": 0.24941855196177426,
+     "cap": 6,
+     "cap_unknowns": 2248.0
+    }
+   }
+  },
+  "devA_smooth": {
+   "(i) polynomial p3 only (levels 3-9)": {
+    "0.03": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1024.0,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.01": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1024.0,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.003": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1168.0,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 1168.0
+    }
+   },
+   "(ii) trained decoder k=8 only (levels 5-8)": {
+    "0.03": {
+     "floor": 7.3510835899253686e-06,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.01": {
+     "floor": 7.3510835899253686e-06,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    },
+    "0.003": {
+     "floor": 7.3510835899253686e-06,
+     "reached": true,
+     "unknowns": 10240.0,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 10240.0
+    }
+   },
+   "(iii) mix: decoder (levels 5-8) or polynomial p3 (levels 3-9), per leaf": {
+    "0.03": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1024.0,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.01": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1024.0,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.003": {
+     "floor": 1.2488007462147017e-09,
+     "reached": true,
+     "unknowns": 1168.0,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 1168.0
+    }
+   }
+  }
+ }
+}

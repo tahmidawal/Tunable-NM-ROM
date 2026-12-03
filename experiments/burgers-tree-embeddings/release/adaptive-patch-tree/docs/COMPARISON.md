@@ -25,6 +25,6 @@ Compiled by hand on 2026-12-03 from the generated reports: `results/RESULTS.md`,
 - **Hardware differs.** The polynomial tree, the reduced models and the spectral solver were timed on one A100 GPU; the trained-decoder
   tree on a local GB10 GPU (where the polynomial tree takes 0.28-0.80 s for these cases); Basilisk on one CPU core.
 - **The reduced-model rows are the study's own implementations.** The authors' original codes have not been trained on this benchmark.
-- **The trained-decoder tree** uses single-precision network evaluation, a fixed (non-adaptive) tree, and reaches 2% rather than 1% on the ridge case.
+- **The trained-decoder tree** row is the fixed-tree version: single-precision network evaluation, and 2% rather than 1% on the ridge case. An adaptive version now exists (`nonlinear/adaptive/RESULTS_B.md`): 2-4 times fewer unknowns than the polynomial tree, 2-7 times slower at equal error on the same GPU.
 - **Development cases only.** The study's sealed test cohort has not been scored.
 - Other problems (3D Burgers, Navier-Stokes, flow past a cylinder) are in `results/RESULTS.md`; the trained decoder has only been tried on 2D Burgers.

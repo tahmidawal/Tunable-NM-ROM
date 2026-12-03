@@ -8,9 +8,18 @@ shape of a front is built in; the decoder was trained on leaf-sized patches cut 
 each leaf's numbers by projecting the equation onto the directions the decoder can change (a 10 x 10 solve per leaf, no
 global system), and a leaf stays polynomial while its field is smooth ("mixed" tree).
 
-Status: research code for 2D Burgers on a fixed tree. It establishes that the trained decoder represents held-out solutions
-with leaves 4-8 times larger, solves stably, and transfers to a four-times-smaller viscosity without retraining. It does
-**not** beat the polynomial tree on solve time (a tie at viscosity 0.001, 2-5 times slower at 0.00025).
+Status: research code for 2D Burgers. Two versions:
+
+- **Fixed tree** (this folder; stages 0 to 1c in `SUMMARY.md`): the trained decoder represents held-out solutions with leaves 4-8 times
+  larger, solves stably, and transfers to a four-times-smaller viscosity without retraining. It does not beat the polynomial tree on
+  solve time (a tie at viscosity 0.001, 2-5 times slower at 0.00025).
+- **Adaptive tree** (`adaptive/`, in progress; first results in [adaptive/RESULTS_B.md](adaptive/RESULTS_B.md)): decoder and polynomial
+  leaves of any size on a 2:1-balanced quadtree that splits and merges during the solve. When the polynomial on a leaf struggles the
+  leaf first switches to the decoder at the same size, and splits only if the decoder struggles too. Transfers conserve the integral;
+  fluxes across size jumps, exact reproduction of the fixed-tree solver on a uniform tree and split-then-merge are tested
+  (`adaptive/tests.py`, `adaptive/out/tests.json`). First solves: 2-4 times fewer unknowns and a smallest leaf of 1/8 to 1/32 where the
+  polynomial tree needs 1/64 to 1/128, but 2-7 times slower than the adaptive polynomial tree at equal error on the same GPU. Work on
+  the cost per step is ongoing; files under `adaptive/` may change.
 
 ## What is here
 

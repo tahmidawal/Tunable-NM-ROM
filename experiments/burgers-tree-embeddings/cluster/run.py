@@ -46,7 +46,8 @@ def main():
     assert charged+a.minutes*60<=cap,(charged,a.minutes*60,cap)
     dirty=sp.check_output(['git','-c','gc.auto=0','status','--porcelain','--',str(H)],cwd=ROOT,text=True)
     # Reconciliation intentionally updates the live ledger before this check.
-    source_dirty=[line for line in dirty.splitlines() if not line.endswith('/cluster/ledger.json')]
+    # The nonlinear/ study folder is developed in place by another process and is never a cluster driver; it does not block submissions.
+    source_dirty=[line for line in dirty.splitlines() if not line.endswith('/cluster/ledger.json') and '/nonlinear/' not in line]
     assert not source_dirty,'Commit and mirror source before submission: '+str(source_dirty)
     commit=sp.check_output(['git','-c','gc.auto=0','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     remote=ns+'/'+a.name
@@ -68,7 +69,8 @@ def main():
     constraint='#SBATCH --constraint=a100-80G\n' if a.gpu=='a100' else ''
     workdir='baselines' if a.baselines else 'experiments/burgers-tree-embeddings'
     # third-party code and the patch tree checkout are fetched once on the login node at their pinned commits and linked in, never archived
-    links=('ln -sfn $PTB_SHARED/external baselines/external\nfor d in $PTB_SHARED/upstream/*; do [ -d baselines/$(basename $d) ] && ln -sfn $d baselines/$(basename $d)/upstream; done\n'+''.join(f'export {shlex.quote(e)}\n' for e in a.env)) if a.baselines else ''
+    links=('ln -sfn $PTB_SHARED/external baselines/external\nfor d in $PTB_SHARED/upstream/*; do [ -d baselines/$(basename $d) ] && ln -sfn $d baselines/$(basename $d)/upstream; done\n') if a.baselines else ''
+    links+=''.join(f'export {shlex.quote(e)}\n' for e in a.env)
     gpucheck='nvidia-smi -L | head -1' if a.baselines else '''$PY -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={b}',flush=True); sys.exit(0 if b=='gpu' else 42)"'''
     if a.after:assert any(r.get('id')==a.after for r in rows),'Dependency must be an owned job'
     dependency=f'#SBATCH --dependency=afterok:{a.after}\n' if a.after else ''

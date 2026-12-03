@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 330479,
+  "cumulative_ceiling_gpu_seconds": 438479,
   "batches": [
     {
       "id": "B0",
@@ -354,8 +354,21 @@
       "purpose": "Original-code baselines from tahmidawal/patch-tree-baselines (DendroJAX, NM-ROM, hyper-reduced POD, CROM, Neural Galerkin)",
       "user_authorization": "2026-12-02: run baseline code from the new repository through the lane tool at a recorded commit; 50 GPU-hours for now; parallelize wherever possible",
       "note_job_length": "2026-12-03: baseline training pipelines (authors' NM-ROM code) need up to 10 hours in one job; allowed under the user's \"take as much as you need\" for this campaign"
+    },
+    {
+      "id": "B17",
+      "shares_ledger_with": "B16",
+      "max_additional_gpu_seconds": 108000,
+      "cumulative_ceiling_gpu_seconds": 438479,
+      "max_concurrent": 8,
+      "max_seconds_per_job": 14400,
+      "status": "OPEN",
+      "registered_utc": "2026-12-03T19:08:02.202470+00:00",
+      "purpose": "Adaptive quadtree with trained decoder leaves (nonlinear/adaptive): cluster runs submitted by the delegated session",
+      "configuration": "nonlinear/adaptive (see its README/SUMMARY)",
+      "user_authorization": "2026-12-03: have it use the cluster, it can parallelize; this work has priority over the baselines"
     }
   ],
-  "max_concurrent_owned_jobs": 4,
+  "max_concurrent_owned_jobs": 8,
   "max_minutes_per_job": 600
 }

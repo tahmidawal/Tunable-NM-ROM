@@ -59,3 +59,11 @@ rule arm is at least as accurate as the paper-M arm on development.
 its output scaled by (n/64)^{3/2}, because the bank columns are scaled by n^{-3/2}; without it the head's
 initial fit was 34% off at 128^3 (job 7830033, kept as `runs/c5-ns-mesh128`, head arm invalid, span arms
 unaffected). Rerun at 96^3 and 128^3 as `c5b-*` with the scaled head output; 64^3 is unaffected.
+
+**Item 7 held-out (registered 2026-12-03 after development, before the run):** development showed the rule
+arm at least as accurate as the paper-M arm (worst 0.859x, median 1.000x, all steps stationary), so the
+protocol allows one held-out run: fresh seed 2026120302 (never used; checked), 8 cases, same arms and
+settings, run once.
+
+**Item 4 status:** width 96 on development misses the bar (median about 2x the head); per protocol no
+held-out run for the harder family. Width 128 reran on an H200 after an A100 out-of-memory failure.

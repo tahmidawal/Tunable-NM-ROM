@@ -3171,7 +3171,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/crom/bin/python",
     "submitted_utc": "2026-12-04T15:01:22.338762+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 13285,
+    "elapsed_seconds": 13321,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3205,7 +3205,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T17:54:40.984655+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 2446,
+    "elapsed_seconds": 2482,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3221,8 +3221,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:32:37.384191+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 613,
+    "state": "FAILED",
+    "elapsed_seconds": 643,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3239,7 +3239,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:33:02.642506+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 35,
+    "elapsed_seconds": 71,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3255,10 +3255,10 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:33:22.430587+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 5,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "nsddata1",
@@ -3276,5 +3276,18 @@
     "elapsed_seconds": 0,
     "allocated_cpus": 0,
     "allocated_tres": ""
+  },
+  {
+    "name": "ddnmrom120",
+    "id": 7860855,
+    "reserved_minutes": 600,
+    "commit": "9cd920a3c222a4c1a28c7b5009672679ca0cb1b1",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ddnmrom120",
+    "driver": "dd_nmrom/run_cluster.py",
+    "args": "--refs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive/r2refs/output/burgers2d --train-root /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/archive --cases 120",
+    "gpu": "a100",
+    "baselines": "86e7e56df746577e827110c6bb922e0fc619377f",
+    "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/ddnmrom/bin/python",
+    "submitted_utc": "2026-12-04T18:43:49.844663+00:00"
   }
 ]

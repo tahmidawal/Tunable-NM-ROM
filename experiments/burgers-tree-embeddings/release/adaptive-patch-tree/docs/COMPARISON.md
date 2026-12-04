@@ -24,7 +24,7 @@ given they are for the three sharp cases in order.
 | Autoencoder NM-ROM (own implementation) | nonlinear reduced model | 18-25% | 3-8 s | 64-256 | minutes |
 | CROM-style network (own implementation) | nonlinear reduced model | 2.6-2.8% | 49 s | 64 | over an hour |
 | CROM (authors' code) | nonlinear reduced model | training did not finish in 10 hours with the authors' schedule; shortened run pending | | | |
-| Neural Galerkin (authors' code) | network evolved by the equation | pulse 26-29%; smooth 6.2%; ridge and two pulses pending | 314-741 s; 2,390 s | 200 | none |
+| Neural Galerkin (authors' code) | network evolved by the equation | smooth 6.2%; pulse 26-29%; two pulses 114%; ridge diverged (did not reach the final time in 2 hours) | 2,390 s; 314-741 s; 1,166 s; over 7,200 s | 200 | none |
 | First (overlapping) tree of the study | adaptive tree | 1% | 17 / 45 / 24 s | 4,000-10,000 | none |
 
 ## 2D Burgers, viscosity 0.00025
@@ -82,4 +82,4 @@ given they are for the three sharp cases in order.
 - **"Own implementation" rows** are the study's reimplementations; they are kept beside, not instead of, the authors' codes.
 - **Categories of the original codes** (unmodified, minimal patch, third-party library) and every patch are recorded in the baselines repository.
 - **Development cases only.** Settings were explored on them. The sealed test cohort has not been scored.
-- **Pending:** CROM with the authors' code, and Neural Galerkin on the ridge and two-pulse cases.
+- **Pending:** CROM with the authors' code (shortened training schedule running), and DD-NM-ROM with the authors' code (running).

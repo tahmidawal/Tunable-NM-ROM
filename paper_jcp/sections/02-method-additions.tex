@@ -21,9 +21,9 @@ three further columns for $\delta$.
 \paragraph{Stationarity}
 The benchmarks of \S\ref{sec:results} use several solver policies: direct linear solves for the
 Poisson and heat spans, solves to a tolerance for Burgers in two dimensions, a mixed policy
-for Burgers in three dimensions, and three Gauss--Newton sweeps per step for Navier--Stokes
+for Burgers in three dimensions, and two or three Gauss--Newton sweeps per step for Navier--Stokes
 (\ref{app:method}). In the controlled studies of \S\ref{sec:ns} and \S\ref{sec:burgers},
-every reduced step is iterated to a stationary point. For Navier--Stokes the criterion is
+every reduced step is iterated to a stationary point, except in the runs on the harder family (\S\ref{sec:ns:rule}). For Navier--Stokes the criterion is
 \begin{equation}
   \max_j \frac{|J_j\T r|}{\norm{J_j}_2\,\norm{r}_2}\le \varepsilon_{\mathrm g},
   \qquad r=SP\,R(\tilde u),
@@ -117,7 +117,10 @@ Section & Problem & Reduced model & Advection & Cases \\
 \midrule
 \S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & head $k=8$; span $R=64$ & tensor (T) & 16 development, 32 held-out \\
 \S\ref{sec:ns:rule} & Navier--Stokes 3D, $64^3$ & span $R=64$, tests by \eqref{eq:rule} & tensor (T) & 32 development, 32 and 64 held-out \\
+\S\ref{sec:ns:rule} & Navier--Stokes 3D, harder family, $64^3$ & head; span of POD banks, $R'=96$, 128 & tensor (T) & 64 development \\
 \S\ref{sec:burgers} & Burgers 2D, $256^2$ & span $R'=128$ to $512$ & all nodes (D) & 6 development, 8 held-out \\
+\S\ref{sec:burgers:rule} & Burgers 2D, $256^2$ & span $R'=512$, tests by \eqref{eq:rule}; head $k=16$ & all nodes (D) & 6 development, \numUniBurgersHoCases{} held-out \\
+\S\ref{sec:burgers:rule} & Burgers 3D, $64^3$ & span $R'=512$, tests by \eqref{eq:rule} & all nodes (D) & \numUniBthreeDevCases{} development, \numUniBthreeHoCases{} held-out \\
 \S\ref{sec:quad:points} & Burgers 2D, $256^2$ to $4096^2$ & span $R'=384$ & quadrature (Q) & \numQuadLadderNTwo{} development, \numQuadAllTwo{} held-out \\
 \S\ref{sec:quad:points} & Burgers 3D, $64^3$ to $256^3$ & span $R'=512$ & quadrature (Q) & \numQuadLadderNThree{} development, \numQuadAllThree{} held-out \\
 \S\ref{sec:cost} & Navier--Stokes 3D, $64^3$ & head, span, POD & tensor (T) & 16 development \\

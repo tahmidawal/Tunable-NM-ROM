@@ -573,21 +573,21 @@ def main():
     # ------------------------------------------------------------------ summary table for the introduction
     rows = [
         ["Does the reduced solve depend on the mesh?",
-         f"No. For Navier--Stokes it takes {m['NsSolveByMesh']}\\,ms on every mesh from $64^3$ to $256^3$ points. For Burgers, from "
+         f"Not when advection is stored or evaluated at fixed points. For Navier--Stokes it takes {m['NsSolveByMesh']}\\,ms on every mesh from $64^3$ to $256^3$ points. For Burgers, from "
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
          f"On a hard Navier--Stokes family, {m['BenchHardAll']}$\\times$ in the online solve. On a cylinder, "
-         f"{m['BenchCylFast']}$\\times$ for a rollout. On smooth problems a coarse-mesh or transform solver is as fast "
-         "or faster.", "\\S\\ref{sec:results}"],
+         f"{m['BenchCylFast']}$\\times$ for a rollout. On smoother problems a coarse-mesh or transform solver removes or "
+         "reduces the advantage.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",
-         f"Yes, at identical settings with the original tests: the span error is {m['DevSpanHeadRatio']}$\\times$ (development) and "
-         f"{m['FreshSpanHeadRatio']}$\\times$ (held-out) the head error, and the head is better in every case.",
+         f"Yes, at identical settings with the original tests: the median over cases of the ratio of span error to head error is {m['DevSpanHeadRatio']} (development) and "
+         f"{m['FreshSpanHeadRatio']} (held-out), and the head is better in every case.",
          "\\S\\ref{sec:ns}"],
         ["Where does the span suffice once the tests see the bank?",
-         f"On the smoother Navier--Stokes family and on Burgers. The median ratio of its error to that of the head is "
-         f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases. On the harder family "
-         f"the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate.", "\\S\\ref{sec:ns:rule}"],
+         f"On the smoother Navier--Stokes family, where the median ratio of its error to that of the head is "
+         f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases, and on Burgers, where its error is no higher than with the earlier tests. On the harder family "
+         f"(development cases) the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "

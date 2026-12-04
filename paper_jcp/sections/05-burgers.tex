@@ -131,7 +131,7 @@ solve takes \numUniBurgersHoTime{} times as long (Fig.~\ref{fig:unified}b). Thes
 those of the next paragraph use the per-column stationarity measure \eqref{eq:stationarity}
 of the Navier--Stokes study in place of the measure used above, because a model with
 coefficients of very different scale can satisfy the latter trivially. For the three-dimensional Burgers span of the benchmarks
-($R'=512$, $65^3$ points, advection at all nodes) the rule gives \numUniTestsRuleBthree{}
+($R'=512$, the $64^3$ mesh of Table~\ref{tab:headline}, advection at all nodes) the rule gives \numUniTestsRuleBthree{}
 tests in place of \numUniTestsPaperBthree. The largest error is then \numUniBthreeDevWorst{}
 times the earlier one on \numUniBthreeDevCases{} development cases and
 \numUniBthreeHoWorst{} times on \numUniBthreeHoCases{} new cases. Warm queries of the two took
@@ -155,7 +155,7 @@ on Navier--Stokes the span with few tests lost in the dynamics.
 
 \subsection{Scope}\label{sec:burgers:scope}
 
-These runs evaluate advection at all $255^2$ interior nodes and therefore do not assess
+The runs of this section evaluate advection at every interior node ($255^2$ of them in two dimensions) and therefore do not assess
 computational savings. A computational advantage for the wide combinations would require a cheaper
 evaluation that preserves their accuracy, and \S\ref{sec:quad:sparse} reports that the two
 sparse rules we tried did not provide one. Errors are measured against the discrete full-order model;

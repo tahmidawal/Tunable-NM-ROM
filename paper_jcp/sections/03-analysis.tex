@@ -89,8 +89,8 @@ The first term, $\|d\|_{\mathsf M}$, is the projection error of
 displacement of the reduced solution within the trial space away from the best approximation.
 We call it the \emph{in-space drift}. It arises because the solver cancels the tested image of
 the component of the solution that the trial space cannot represent. Small visibility permits a large drift when $W\mathcal Jd$ excites the corresponding singular
-directions, but it does not force one. By the last claim of the proposition, any drift lowers
-the tested residual relative to $p$ while raising the physical error relative to $p$.
+directions, but it does not force one. By the last claim of the proposition, the drift of the minimiser does not raise
+the tested residual relative to $p$, and when it is not zero it raises the physical error relative to $p$.
 
 The decomposition into projection error and drift does not depend on the linearisation. For any
 field $\tilde u$ in a linear trial space and any reference $u_{\mathrm{ref}}$ with projection
@@ -159,7 +159,7 @@ propagated error and of the nonlinear remainder, and we have none of these.
 
 \subsection{Numerical checks}\label{sec:analysis:checks}
 
-The comparisons of \S\ref{sec:ns} and \S\ref{sec:burgers} were subject to checks with thresholds fixed before the runs
+The comparisons of \S\ref{sec:ns} and \S\ref{sec:burgers} on the original Navier--Stokes family and on Burgers in two dimensions were subject to checks with thresholds fixed before the runs
 (\ref{app:checks}). The reference must change by less than a set tolerance when it is refined:
 its time step is halved for Navier--Stokes, and its algebraic tolerances are tightened for
 Burgers, where the time step is part of the target. Each reduced step must end at a stationary
@@ -168,7 +168,9 @@ tightened. Jacobian--vector products must agree with finite differences. Where t
 meant to share an initial field or an operator, the two must be equal to round-off. Runs that
 failed a check are listed with the reason in \ref{app:checks} and are not used for
 comparisons. The earlier studies of \S\ref{sec:quad} and the timings of \S\ref{sec:cost} have
-their own checks, described there.
+their own checks, described there. The runs on the harder Navier--Stokes family and on Burgers in three
+dimensions (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}) use a fixed number of solver sweeps or a subset of the
+checks, and the head runs on Burgers include failed checks; each is stated where it is reported.
 
 These checks concern numerical convergence and the consistency of the implementation. The
 references of \S\ref{sec:ns} and \S\ref{sec:burgers} are discrete solutions on the stated

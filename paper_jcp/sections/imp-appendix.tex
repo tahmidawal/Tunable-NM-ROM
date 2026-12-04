@@ -79,7 +79,7 @@ Because the step matrix $B_{R'}^{+}D\,B_{R'}$ is fixed, its powers at the
 output times are formed once offline, so a query fits $c_0$, applies one
 small matrix per output time and rebuilds the fields. This is exactly the per-step least-squares solution of the tested
 Crank--Nicolson residual at the full-order time step $\Delta t=0.025$,
-with no further time-discretisation error, and every heat result in the paper is computed this
+with no further time-discretisation error, and every heat result for a span is computed this
 way.
 
 \subsection{Burgers}
@@ -195,7 +195,7 @@ non-negative refit after each addition, and stops at $N_{\mathrm{eq}}$ nodes. Th
 states are states the dense solver reaches on fit trajectories; the
 test states come from trajectories disjoint from the fit and the
 evaluation cases. A deployed rule is its node indices, weights and the
-cached $N_{\mathrm{eq}}\times5\times R$ bank block. Correction: the Burgers rows of Table~\ref{tab:headline} do \emph{not} use a fitted rule. They use a rule that needs no fit: the uniform interior lattice with 64 intervals per axis, $63\times63=3969$ nodes with equal weights $(1/64)^2$, checked on reached states by \eqref{eq:rho}. At $1024^2$ with $R'=384$ it gives the dense-residual error (0.2108\,\%) in 49.3 instead of 1,263\,ms; sparser lattices (961 or 1,953 nodes) failed or did not confirm the check at $R'=384$.
+cached $N_{\mathrm{eq}}\times5\times R$ bank block. The two-dimensional Burgers rows of Table~\ref{tab:headline} do \emph{not} use a fitted rule. They use a rule that needs no fit: the uniform interior lattice with 64 intervals per axis, $63\times63=3969$ nodes with equal weights $(1/64)^2$, checked on reached states by \eqref{eq:rho}. At $1024^2$ with $R'=384$ it gives the dense-residual error (0.2108\,\%) in 49.3 instead of 1,263\,ms; sparser lattices (961 or 1,953 nodes) failed or did not confirm the check at $R'=384$.
 
 \subsection{Solver constants}
 \label{app:method:codes}

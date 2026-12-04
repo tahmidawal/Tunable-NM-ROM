@@ -1,8 +1,8 @@
 \section{Conclusions}\label{sec:conclusion}
 
-The Navier--Stokes study changes only the trial set, and the Burgers development runs vary the
-width and the number of tests separately. The held-out Burgers comparison changes both
-together, and the cost comparison allows each solver its selected mesh, integrator and step
+The matched Navier--Stokes comparison changes only the trial set, and the Burgers development runs vary the
+width and the number of tests separately. The held-out Burgers width comparison changes both
+together, the studies of the test rule change the number of tests at the full width, and the cost comparison allows each solver its selected mesh, integrator and step
 count.
 
 \paragraph{Findings}
@@ -54,8 +54,8 @@ unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the test rule cannot be met within the dealiased tests we use, because
-the bank has content outside them, and the head remains
-\numUniHardARatio{} to \numUniHardBRatio{} times more accurate than the span. On the development cases of
+the bank has content outside them, and on development cases the head remains
+\numUniHardARatio{} to \numUniHardBRatio{} times more accurate than the span in the median. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
 

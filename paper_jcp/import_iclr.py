@@ -114,6 +114,10 @@ GENERIC = [  # conference wording that recurs: "the submission" is the first ver
 
 WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency with the new sections)
     # ranges in place of slash-separated lists of per-mesh values (coauthor comment, 2026-12-04)
+    ("The Navier--Stokes results cover one harder family and one horizon ($T=0.2$)", "The Navier--Stokes results cover the original family and one harder family over one horizon ($T=0.2$)"),
+    ("\\caption{The nonlinear head changes the dynamics within the same bank.", "\\caption{Head and span of the same bank on the harder Navier--Stokes family, at separately selected benchmark settings."),
+    ("with no further time-discretisation error, and every heat result in the paper is computed this way.", "with no further time-discretisation error, and every heat result for a span is computed this\nway."),
+    ("Correction: the Burgers rows of Table~\\ref{tab:headline} do \\emph{not} use a fitted rule. They use a rule that needs no fit:", "The two-dimensional Burgers rows of Table~\\ref{tab:headline} do \\emph{not} use a fitted rule. They use a rule that needs no fit:"),
     ("192: 8.3/10.1/5.9$\\times$).", "192: 5.9--10.1$\\times$ over the three meshes)."),
     ("passed the gate: 8.3/10.1/5.9$\\times$ for the fast width-192 setting at $64^3$/$96^3$/$128^3$,", "passed the gate: 5.9--10.1$\\times$ for the fast\nwidth-192 setting on the three meshes,"),
     ("fitted once replaces them on all three meshes at 0.90/1.23/1.39\\,\\% and 14.2/6.7/3.8$\\times$,",

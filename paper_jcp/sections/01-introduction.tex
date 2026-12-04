@@ -34,8 +34,9 @@ residual. Because the bank is a function of the coordinate, it can be evaluated 
 permits integration rules that are not tied to mesh nodes. The coordinate network is one
 realisation of the bank. The headline Navier--Stokes benchmarks use per-mesh POD banks with a
 head, the original benchmarks include both kinds of bank, and the cylinder uses Galerkin
-evolution with a lift function in place of the residual minimisation. The controlled studies
-of this paper use coordinate-network banks.
+evolution with a lift function in place of the residual minimisation. The matched studies
+of \S\S\ref{sec:ns}--\ref{sec:burgers} use coordinate-network banks; the test rule is also tried on the POD banks of
+the harder Navier--Stokes family and on the three-dimensional Burgers bank of the benchmarks.
 
 The combination of a linear outer basis with a nonlinear
 coefficient map is that of \citet{Barnett2023NNPROM}, and \citet{Romor2025Explicable} compress
@@ -46,7 +47,7 @@ LiCROM \citep{Chang2023LiCROM}. The smooth-neural-field model SNF-ROM \citep{Pur
 bears on the derivative errors we report in \S\ref{sec:burgers:deriv}. Fitted cubature,
 including rules with movable points \citep{Hernandez2024CECM}, is established.
 
-The paper has two parts. The first (\S\S\ref{sec:method}--\ref{sec:results}) presents the
+The paper has two parts. The first (\S\ref{sec:method:manifold}--\S\ref{sec:method:tuning} and \S\ref{sec:results}) presents the
 model and compares its settings with stated ladders of solvers: the named solver on the same
 mesh for the original Poisson, heat, Burgers and Navier--Stokes benchmarks, a spectral solver on
 any mesh for a harder Navier--Stokes family, and finite-element runs that meet six common
@@ -66,7 +67,7 @@ and tests outside the training range.
 
 Table~\ref{tab:summary} summarises the findings, which are these.
 \begin{enumerate}
-\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on every mesh from $64^3$ to
+\item \emph{Mesh independence.} When advection is stored as a tensor or evaluated at a fixed set of points, the reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on every mesh from $64^3$ to
 $256^3$ points. For a two-dimensional Burgers problem its time changes by at most about
 \numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
 from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
@@ -103,8 +104,8 @@ seen to 98\,\%, the median over cases of the ratio of span error to head error i
 \numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
 solve time, and on Burgers in two and three dimensions its error is no higher than with the
 earlier number of tests. The span with this rule, with its width as the only setting, then
-serves both problems. On the harder Navier--Stokes family the rule cannot be met and the head
-remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate. Three ways of combining
+serves both problems. On the harder Navier--Stokes family the rule cannot be met and, on development cases, the head
+remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median. Three ways of combining
 head and span in one solve gave no improvement over the better of the two
 (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
 \item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the

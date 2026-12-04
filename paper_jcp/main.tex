@@ -51,13 +51,14 @@ does not depend on the mesh, and only reading the input and writing the output g
 The second is the comparison with a conventional solver of the same accuracy. The model is
 faster on a Navier--Stokes problem with sharp vortices, by a factor of \numBenchHardAll{} in
 the solve, and on flow past a cylinder, by a factor of \numBenchCylFast{} before the output
-fields are written. It is not faster on smoother problems, where a conventional solver on a
+fields are written. On smoother problems the advantage is small or absent, because a conventional solver on a
 coarse mesh does as well. The third is that the two forms suited different problems: the head
 was several times more accurate on Navier--Stokes and the span was better on Burgers, so the
-form had to be chosen for each problem. We find the cause in the test functions against which
-the equations are checked: there were too few of them to see most of the bank. When their
-number is chosen from the bank, the span comes close to the head on Navier--Stokes, with an
-error \numUniNsHoMedian{} and \numUniNsHoBMedian{} times that of the head on two sets of new
+form had to be chosen for each problem. For Navier--Stokes we find the cause in the test
+functions against which the equations are checked: there were too few of them to see most of
+the bank. When their
+number is chosen from the bank, the span comes close to the head on Navier--Stokes, with a
+median error \numUniNsHoMedian{} and \numUniNsHoBMedian{} times that of the head on two sets of new
 cases at a similar cost, and its error on Burgers in two and three dimensions is no higher than
 before. The span, with its width as the only tuning parameter, then serves these problems. The
 exception is the Navier--Stokes problem with sharp vortices, where the head remains
@@ -105,6 +106,7 @@ results and text and take full responsibility for the content.
 \clearpage
 \setcounter{section}{0}\setcounter{table}{0}\setcounter{figure}{0}
 \renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theHsection}{S\arabic{section}}\renewcommand{\theHtable}{S\arabic{table}}\renewcommand{\theHfigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \makeatletter\@removefromreset{table}{section}\@removefromreset{figure}{section}\makeatother

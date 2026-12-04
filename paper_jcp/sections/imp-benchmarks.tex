@@ -162,7 +162,7 @@ fitted once replaces them on all three meshes at 0.90--1.39\,\% error and
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig-bench-ns-hard}
-\caption{The nonlinear head changes the dynamics within the same bank.
+\caption{Head and span of the same bank on the harder Navier--Stokes family, at separately selected benchmark settings.
 Navier--Stokes at $128^3$, using the fresh cohort of Table~\ref{tab:g1}.
 (a) Worst-case cohort error, median and range across three independently
 trained models. (b) Speedup over each setting's own accuracy-matched
@@ -434,8 +434,7 @@ meets five and four of six targets and narrower widths do not
 extrapolate. (ii) \emph{Steep data.} On Burgers data steeper than the
 training range the median error is 5.7 and 16.6\,\% on two exploratory
 development regimes; the bank cannot represent those states
-(Figure~\ref{fig:failure}). (iii) \emph{Scope.} The
-Navier--Stokes results cover one harder family and one horizon ($T=0.2$)
+(Figure~\ref{fig:failure}). (iii) \emph{Scope.} The Navier--Stokes results cover the original family and one harder family over one horizon ($T=0.2$)
 at moderate Reynolds numbers; we make no claim about turbulent flow. (iv)
 \emph{Cylinder.} Its rollout is Galerkin with a lift function, not the
 solve of \S\ref{sec:method:weak}, and POD of equal width performs the

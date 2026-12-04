@@ -38,15 +38,15 @@ vfiles = np.random.default_rng(123).choice(nfiles, nfiles//20, replace=False); r
 for l in C.LEVELS:
     isv = np.isin(ix[f'src_L{l}'], vfiles); n = 1 << l; ok_ = (ix[f'fid_L{l}'] < a.maxfid) if a.maxfid else np.ones(len(isv), bool); g = lambda s: (ix[f'fid_L{l}'][s], ix[f'leaf_L{l}'][s]//n, ix[f'leaf_L{l}'][s] % n, np.clip(ix[f'rel_L{l}'][s], .05, 1))
     data[l] = g(~isv & ok_); val[l] = g(np.flatnonzero(isv & ok_)[:512]); log_('level', l, 'train', len(data[l][0]), 'val', len(val[l][0]))
-bank = jnp.asarray(DD.load_bank(a.maxfid)); assert a.maxfid or bank.shape[0] == int(ix['nfields']); ev = DD.make_eval(bank); log_('bank', bank.shape, f'{time.time()-T0:.0f}s', 'index', ihash[:16])
+bank = jnp.asarray(DD.load_bank(a.maxfid)); assert a.maxfid or bank.shape[0] == int(ix['nfields']); ev = DD.make_eval(); log_('bank', bank.shape, f'{time.time()-T0:.0f}s', 'index', ihash[:16])
 cf = {l: float(M.cfeat(l)) for l in C.LEVELS}; WG, WL, WT = a.wg, a.wl, a.wt; NEED_D = True
 
 
-def level_terms(params, l, batch, key, augment, full):
+def level_terms(params, bank, l, batch, key, augment, full):
     """Per-leaf error terms (B,) for one level. `full`: compute every term (monitoring) whatever the weights are."""
     fid, lx, ly, w = batch; m = C.N >> l; h = 2.0**-l; k1, k2, k3, k4 = jax.random.split(key, 4); nb = fid.shape[0]
     xs = (jnp.arange(NS)+jax.random.uniform(k1, (nb, NS), jnp.float64))/NS; ys = (jnp.arange(NS)+jax.random.uniform(k4, (nb, NS), jnp.float64))/NS
-    pix, U, UX, UY, LP = ev(fid, lx, ly, xs, ys, l, m)
+    pix, U, UX, UY, LP = ev(bank, fid, lx, ly, xs, ys, l, m)
     if augment:
         sw = jax.random.bernoulli(k2); T = lambda A: jnp.swapaxes(A, 1, 2)                        # x <-> y symmetry of the equation
         pix, U, UX, UY, LP, xs, ys = (jnp.where(sw, p, q) for p, q in ((T(pix), pix), (T(U), U), (T(UY), UX), (T(UX), UY), (T(LP), LP), (ys, xs), (xs, ys)))
@@ -69,10 +69,10 @@ def level_terms(params, l, batch, key, augment, full):
     return e_v, e_g, e_l, e_t, w
 
 
-def loss(params, batches, key):
+def loss(params, bank, batches, key):
     ks = jax.random.split(key, len(C.LEVELS)); tot = 0.; per = []
     for kk, l in zip(ks, C.LEVELS):
-        e_v, e_g, e_l, e_t, w = level_terms(params, l, batches[l], kk, True, False); tot += (w*(e_v+WG*e_g+WL*e_l+WT*e_t)).sum()/w.sum()
+        e_v, e_g, e_l, e_t, w = level_terms(params, bank, l, batches[l], kk, True, False); tot += (w*(e_v+WG*e_g+WL*e_l+WT*e_t)).sum()/w.sum()
         per.append(jnp.stack([e_v.mean(), e_g.mean(), e_l.mean(), e_t.mean()]))
     return tot/len(C.LEVELS), jnp.stack(per)
 
@@ -82,16 +82,16 @@ params = jax.tree_util.tree_map(lambda x: x.astype(DT), DM.init(jax.random.PRNGK
 
 
 @jax.jit
-def step(params, state, batches, key):
-    (lv, per), g = jax.value_and_grad(loss, has_aux=True)(params, batches, key)
+def step(params, state, bank, batches, key):
+    (lv, per), g = jax.value_and_grad(loss, has_aux=True)(params, bank, batches, key)
     up, state = opt.update(g, state); return optax.apply_updates(params, up), state, lv, per
 
 
 @jax.jit
-def vterms(params, batches):
+def vterms(params, bank, batches):
     out = []
     for i, l in enumerate(C.LEVELS):
-        e_v, e_g, e_l, e_t, w = level_terms(params, l, batches[l], jax.random.PRNGKey(i), False, True); out.append(jnp.stack([e_v.mean(), e_g.mean(), e_l.mean(), e_t.mean()]))
+        e_v, e_g, e_l, e_t, w = level_terms(params, bank, l, batches[l], jax.random.PRNGKey(i), False, True); out.append(jnp.stack([e_v.mean(), e_g.mean(), e_l.mean(), e_t.mean()]))
     return jnp.stack(out)
 
 
@@ -124,11 +124,11 @@ def save(it, final):
 
 
 for it in range(it0, STEPS+1):
-    key, sk = jax.random.split(key); params, state, lv, per = step(params, state, get(data, B), sk)
+    key, sk = jax.random.split(key); params, state, lv, per = step(params, state, bank, get(data, B), sk)
     if it % 50 == 0 or it == STEPS:
         per = np.asarray(per); assert np.isfinite(per).all(), f'non-finite loss at step {it}'; run = per if run is None else .9*run+.1*per
     if it % a.every == 0 or it == STEPS:
-        vp = np.asarray(vterms(params, vb)); log.append(dict(step=it, minutes=(spent+time.time()-t0)/60, train={n_: run[:, j].tolist() for j, n_ in enumerate(NAMES)}, val={n_: vp[:, j].tolist() for j, n_ in enumerate(NAMES)}))
+        vp = np.asarray(vterms(params, bank, vb)); log.append(dict(step=it, minutes=(spent+time.time()-t0)/60, train={n_: run[:, j].tolist() for j, n_ in enumerate(NAMES)}, val={n_: vp[:, j].tolist() for j, n_ in enumerate(NAMES)}))
         log_(f'{it:6d} {(spent+time.time()-t0)/60:6.1f}min  val rms/level: value {np.sqrt(vp[:, 0]).round(4)} grad {np.sqrt(vp[:, 1]).round(3)} lap {np.sqrt(vp[:, 2]).round(3)} tangent {np.sqrt(vp[:, 3]).round(3)}')
         save(it, it == STEPS); done = it == STEPS
     elif it % 50 == 0 and (time.time()-T0)/60 > a.minutes:

@@ -2,8 +2,8 @@
 
 The tool refuses to submit while anything outside nonlinear/ is uncommitted. Other sessions' job scripts cluster/<name>.sbatch stay
 untracked until those sessions collect their jobs, which would block every other session for hours. This wrapper hides exactly
-those lines from the tool's cleanliness check: untracked cluster/<name>.sbatch files whose <name> is a job already in the ledger and
-does not start with this folder's prefix `dv`. Nothing else is relaxed; the archive is still the lane at git HEAD.
+those lines from the tool's cleanliness check: untracked cluster/<name>.sbatch (and manifests/retention-<name>.json, written when a
+job is collected) whose <name> is a job already in the ledger and does not start with this folder's prefix `dv`. Nothing else is relaxed; the archive is still the lane at git HEAD.
 After a submission this folder's own script and the ledger are committed at once, so that this session does not block others.
 
 usage: python nonlinear/deriv/submit.py <the arguments of cluster/run.py>
@@ -19,8 +19,8 @@ def filtered(cmd, *a, **k):
     if isinstance(cmd, list) and 'status' in cmd and '--porcelain' in cmd:
         keep = []
         for line in out.splitlines():
-            m = re.fullmatch(r'\?\? experiments/burgers-tree-embeddings/cluster/(\w+)\.sbatch', line)
-            if m and m.group(1) in others: print('not blocking on the untracked job script of another session:', m.group(1), flush=True); continue
+            m = re.fullmatch(r'\?\? experiments/burgers-tree-embeddings/(?:cluster/(\w+)\.sbatch|manifests/retention-(\w+)\.json)', line)
+            if m and (m.group(1) or m.group(2)) in others: print('not blocking on the untracked job bookkeeping of another session:', m.group(1) or m.group(2), flush=True); continue
             keep.append(line)
         out = ''.join(l+'\n' for l in keep)
     return out

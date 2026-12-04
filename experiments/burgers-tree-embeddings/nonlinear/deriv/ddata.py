@@ -62,13 +62,14 @@ def load_bank(maxfid=0):
     return np.concatenate(fields)
 
 
-def make_eval(bank):
-    """bank: device array (F, 511, 511). Returns f(fid, ix, iy, xs, ys, level, m) -> pix (B, m, m), U, UX, UY, LAP (B, P, P).
+def make_eval():
+    """Returns f(bank, fid, ix, iy, xs, ys, level, m) -> pix (B, m, m), U, UX, UY, LAP (B, P, P); bank: device array (F, 511, 511),
+    passed as an argument (a closed-over array would be copied into every compiled function).
     xs, ys (B, P): sample coordinates inside the leaf, in [0, 1]. Derivatives are physical (per unit x)."""
     import jax, jax.numpy as jnp
     kk = jnp.arange(1, KM+1)*jnp.pi
 
-    def f(fid, ix, iy, xs, ys, level, m):
+    def f(bank, fid, ix, iy, xs, ys, level, m):
         h = 2.0**-level; b = bank[fid]; c = (jnp.arange(m)+.5)/m
         Sx = jnp.sin(((ix[:, None]+c)*h)[..., None]*kk); Sy = jnp.sin(((iy[:, None]+c)*h)[..., None]*kk)
         pix = jnp.einsum('bxj,byj->bxy', jnp.einsum('bxk,bkj->bxj', Sx, b), Sy)

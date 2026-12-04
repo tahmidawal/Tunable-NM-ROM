@@ -7,7 +7,7 @@ jax.config.update('jax_enable_x64', True)
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ddata as DD, dmodel as DM
 from ddata import C
-M = DM.M; out = {}; ix = dict(np.load(f'{HERE}/out/index_local.npz')); NF = 40; bank = jnp.asarray(DD.load_bank(NF)); ev = jax.jit(DD.make_eval(bank), static_argnums=(5, 6)); rng = np.random.default_rng(0)
+M = DM.M; out = {}; ix = dict(np.load(f'{HERE}/out/index_local.npz')); NF = 40; bank = jnp.asarray(DD.load_bank(NF)); ev0 = jax.jit(DD.make_eval(), static_argnums=(6, 7)); ev = lambda *q: ev0(bank, *q); rng = np.random.default_rng(0)
 for l in C.LEVELS:
     n = 1 << l; m = C.N >> l; rows = np.sort(rng.choice(np.flatnonzero(ix[f'fid_L{l}'] < min(NF, len(bank))), 8, replace=False)); P = np.load(f'{C.HERE}/data/train_L{l}.npy', mmap_mode='r')[rows]
     fid = jnp.asarray(ix[f'fid_L{l}'][rows]); lx = jnp.asarray(ix[f'leaf_L{l}'][rows]//n); ly = jnp.asarray(ix[f'leaf_L{l}'][rows] % n); xs = jnp.asarray(rng.random((8, 16))); e = 1e-4/2.**-l*0+1e-5

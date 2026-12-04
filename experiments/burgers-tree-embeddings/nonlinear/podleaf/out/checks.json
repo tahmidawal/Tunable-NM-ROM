@@ -1,0 +1,86 @@
+{
+ "level_k8": {
+  "decoder_leaves": 5,
+  "leaves": 55,
+  "ok": true,
+  "decode_vs_direct": 1.5543122344752192e-15,
+  "field_rate_change_with_damping": {
+   "1e-13": 2.8974396773293434e-10,
+   "1e-07": 2.897437644123686e-07
+  },
+  "redundant_direction": {
+   "max_abs_s_rate": 0.8696575489045208,
+   "max_abs_z_radial_rate_times_s": 0.6530073878033464,
+   "max_field_rate": 20.74099647195927
+  },
+  "zmax": 2.296749858946119,
+  "s_range": [
+   0.08129417273580165,
+   0.11400543587952329
+  ],
+  "integral_at_outputs": [
+   0.04684595548247566,
+   0.04684523909767947,
+   0.04684335314589747,
+   0.04684058195785383
+  ],
+  "steps": 111,
+  "mean_unknowns": 835.2972972972973
+ },
+ "level_k24": {
+  "decoder_leaves": 5,
+  "leaves": 55,
+  "ok": true,
+  "decode_vs_direct": 1.887379141862766e-15,
+  "field_rate_change_with_damping": {
+   "1e-13": 2.1415249049989035e-10,
+   "1e-07": 2.1415243472478337e-07
+  },
+  "redundant_direction": {
+   "max_abs_s_rate": 0.5351522953847643,
+   "max_abs_z_radial_rate_times_s": 0.3360876464572677,
+   "max_field_rate": 30.447223332250157
+  },
+  "zmax": 1.9247125577317268,
+  "s_range": [
+   0.08203210072291554,
+   0.10477203159729741
+  ],
+  "integral_at_outputs": [
+   0.04684595548247566,
+   0.04684523902306215,
+   0.046843353674030065,
+   0.046840581612622736
+  ],
+  "steps": 108,
+  "mean_unknowns": 907.3148148148148
+ },
+ "pooled_k16": {
+  "decoder_leaves": 5,
+  "leaves": 55,
+  "ok": true,
+  "decode_vs_direct": 2.6645352591003757e-15,
+  "field_rate_change_with_damping": {
+   "1e-13": 2.3625568113596895e-10,
+   "1e-07": 2.3625548715495482e-07
+  },
+  "redundant_direction": {
+   "max_abs_s_rate": 0.5937714867465401,
+   "max_abs_z_radial_rate_times_s": 0.38654304369629694,
+   "max_field_rate": 25.310983789080936
+  },
+  "zmax": 2.3478280368335436,
+  "s_range": [
+   0.0851915622692038,
+   0.09879729584018981
+  ],
+  "integral_at_outputs": [
+   0.04684595548247566,
+   0.04684523900137249,
+   0.04684335364474845,
+   0.04684058176911385
+  ],
+  "steps": 109,
+  "mean_unknowns": 875.4862385321101
+ }
+}

@@ -23,7 +23,7 @@ given they are for the three sharp cases in order.
 | NM-ROM (authors' code) | nonlinear reduced model | fails on unseen initial fields (Galerkin 33-76%) | about 65 s | 10 | 4 or 12 fields |
 | Autoencoder NM-ROM (own implementation) | nonlinear reduced model | 18-25% | 3-8 s | 64-256 | minutes |
 | CROM-style network (own implementation) | nonlinear reduced model | 2.6-2.8% | 49 s | 64 | over an hour |
-| CROM (authors' code) | nonlinear reduced model | no result yet: both cluster runs stalled at start-up (a problem in our setup, not a slow method); being fixed | | | |
+| CROM (authors' code) | nonlinear reduced model | 18-64% (already 12-33% at the initial time) | 5-7 s | 6 | 24 cases, 1.95 hours |
 | Neural Galerkin (authors' code) | network evolved by the equation | smooth 6.2%; pulse 26-29%; two pulses 114%; ridge diverged (did not reach the final time in 2 hours) | 2,390 s; 314-741 s; 1,166 s; over 7,200 s | 200 | none |
 | First (overlapping) tree of the study | adaptive tree | 1% | 17 / 45 / 24 s | 4,000-10,000 | none |
 
@@ -82,4 +82,5 @@ given they are for the three sharp cases in order.
 - **"Own implementation" rows** are the study's reimplementations; they are kept beside, not instead of, the authors' codes.
 - **Categories of the original codes** (unmodified, minimal patch, third-party library) and every patch are recorded in the baselines repository.
 - **Development cases only.** Settings were explored on them. The sealed test cohort has not been scored.
-- **Pending:** CROM with the authors' code (the two cluster runs stalled at start-up; an earlier version of this page wrongly said the training was too slow), and DD-NM-ROM with the authors' code (running).
+- **CROM (authors' code)** used the authors' example training command (latent size 6, 16,000 epochs) on 24 training cases; larger training sets, larger latent sizes and the authors' other presets were not run. An earlier version of this page wrongly said its training was too slow; the first cluster runs had stalled at start-up because of our job setup.
+- **Pending:** DD-NM-ROM with the authors' code (running).

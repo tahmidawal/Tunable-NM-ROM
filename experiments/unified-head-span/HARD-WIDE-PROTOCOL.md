@@ -1,0 +1,52 @@
+# Wide tests for the rule span on the harder Navier-Stokes family — registered 2026-12-04 before any run
+
+User request (2026-12-04): find one architecture for every problem of the JCP paper. The span with the
+test rule covers all of them except the harder NS family (item 4 of CONFIRM-PROTOCOL.md: rule span
+2.00x / 2.81x the frozen head in median at ranks 96 / 128, development only). Lane
+`exp/2026-12-04-unified-hard-wide-tests`, branched from `exp/2026-12-03-unified-confirm` @ 9f00b1485
+(the lane that holds the item-4 code). Cluster namespace `unified-hard-wide-20261204`.
+
+## Hypothesis
+
+The benchmark's test enumeration stops at $|k_i|\le\lceil n/3\rceil-1$ (21 at $64^3$); the per-mesh POD
+bank is stored with content up to $|k_i|<n/2$ (31). The 30-35% of the least-seen bank function that the
+"complete" test space misses lies at wavenumbers 22-31, and the rule span's remaining gap to the head
+comes from that unseen part.
+
+## Step 1 — diagnosis (no solve)
+
+For ranks 96 and 128 at $64^3$: the seen fraction of every bank column in the benchmark test cube
+(control: must reproduce 0.69976 / 0.64983 of item 4) and in the cube extended to $|k_i|\le31$, with
+the same half-space, polarisations, cosine/sine rows and ordering by $|k|^2$; the energy of the
+least-seen column per shell of $\max_i|k_i|$. If the extended cube does not see at least 98% of every
+column, the hypothesis is wrong as stated and step 2 uses the registered fallback (98% of what the
+extended cube sees) and says so.
+
+## Step 2 — the rule span on the wide tests (development only)
+
+Same cohort (`genB_dev`, seed 2026111112, 64 cases; sealed test cohort 2026111113 asserted unused), same
+frozen bank, heads and frozen arms as item 4. Only the test space changes: unchanged 98% rule on the
+extended cube, unweighted residual, importance-weighted truncation at 1e-6, the benchmark's fixed damped
+Gauss-Newton sweeps at steps {10, 20, 40} x sweeps {3, 6}. The quadratic tensor is built alias-free on a
+zero-padded mesh as before. Because the test count is larger, the compression is computed in chunks
+(Gram + eigendecomposition, re-orthonormalisation, exact SVD of the small projected matrix) instead of
+one SVD of the full block matrix.
+
+Controls that must hold before any wide-test number is read:
+- the item-4 rule span (old tests) rebuilt through the new operator builder and the chunked compression
+  reproduces item 4: compressed rows 437 (rank 96) / 553 (rank 128) and the errors of `rule_s20_i3` and
+  `rule_s40_i3` of runs `c4-hard-dev-r96` / `c4b-hard-dev-r128` to 1e-6 relative;
+- `head_frozen` and `span_frozen` reproduce those runs;
+- operator validation (dense tests on the padded mesh) below 1e-9, including the highest test.
+
+## Bar (as item 4)
+
+Per rank, on development, against the frozen head: paired median error ratio <= 1.10, ratio of the
+largest errors <= 1.10, warm full-call time ratio <= 1.5, for one (steps, sweeps) setting whose error
+changes by less than 1% of itself when the sweeps are doubled. A held-out run on a new seed follows only
+if both ranks pass, with the setting frozen first. If the bar is missed the result is reported as the
+control experiment for the paper's stated limit, with the head kept for this family.
+
+## Not in this protocol
+
+A band-limited or retrained bank (fixes b and c of the plan). They are considered only after step 2.

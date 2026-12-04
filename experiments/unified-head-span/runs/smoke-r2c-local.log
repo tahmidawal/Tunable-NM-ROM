@@ -1,0 +1,11 @@
+E1202 19:07:04.246829 3288039 gpu_profiler.cc:329] Red zone modified
+M_rule 35432 {'exact': 2400, 'trunc1e-06': 279, 'trunc0.0001': 134, 'trunc0.001': 79}
+case 202609202/10 head_584 rows=584 err=1.0399e-03 floor=9.9363e-04 fast=24.9ms it=61 stat=True/True
+case 202609202/10 span_exact rows=2400 err=1.2181e-03 floor=9.9363e-04 fast=64.7ms it=64 stat=True/True
+case 202609202/10 span_trunc1e-06 rows=279 err=1.2221e-03 floor=9.9363e-04 fast=23.9ms it=65 stat=True/True
+case 202609202/10 span_trunc0.0001 rows=134 err=1.2736e-03 floor=9.9363e-04 fast=21.7ms it=65 stat=True/True
+case 202609202/10 span_trunc0.001 rows=79 err=1.6991e-03 floor=9.9363e-04 fast=19.7ms it=64 stat=True/True
+case 202609202/10 span_galerkin rows=2400 err=1.2307e-03 floor=9.9363e-04 fast=2803.7ms it=371 stat=False/False
+done
+
+[exited with code 0]

@@ -81,7 +81,7 @@ def build_ops_ids(G, n, ids, lam, A, Dd, check_modes=8, seed=11):
         block = jnp.asarray(G[:, s:s + 8].T.reshape(-1, 3, n, n, n))
         Gp[:, s:s + 8] = np.asarray(P.pad_or_truncate(block, N)).reshape(block.shape[0], -1).T
     scale = (n / N) ** 1.5
-    T = P.build_tensor_chunked(Gp, N, ids)
+    T = P.build_tensor_chunked(Gp, N, ids, chunk=16)
     T *= scale
     rng = np.random.default_rng(seed)
     subset = np.sort(rng.choice(len(ids), size=min(check_modes, len(ids)), replace=False))

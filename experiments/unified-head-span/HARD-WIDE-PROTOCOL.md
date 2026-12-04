@@ -80,3 +80,21 @@ Run w4 (development, diagnostic, no bar): for the frozen head, the item-4 rule s
 steps, and the best fit, at each output frame: error, centroid displacement from the reference,
 error after centroid alignment, in-bank drift and out-of-bank part. Question: is the early error a
 position (frame) offset or a change of shape inside the bank?
+
+## Amendment 3 (2026-12-04, after w4, before run w5)
+
+w4 result: the span's early error is a change of shape inside the bank (in-bank drift 0.35% / 0.32% of
+||u0|| at t = 0.04 for ranks 96 / 128, against 0.01% / 0.004% for the best fit), not a position offset
+(centroid displacement about 1e-4 of the domain; aligned error equals the error), and it is not reduced
+by 40 or 80 steps.
+
+Context found in the benchmark lane (`worktrees/2026-11-11-ns3d-hard/experiments/ns3d-hard/results/
+fomdevB2/fom.json`, same cohort, reference 192^3): the pseudo-spectral solver on the 64^3 mesh has a
+median error of 1.10% (largest 3.3%) and on 96^3 0.10% (0.59%). The reduced equations of the span are
+the Navier-Stokes equations restricted to the 64^3 Fourier content, so the span may be limited by what
+that mesh resolves, a limit no test space removes.
+
+Run w5 (development, diagnostic, no bar): the rule span of rank 96 on the 96^3 mesh (per-mesh bank
+G_96, tests up to wavenumber 31, the benchmark cap at this mesh; registered fallback if 98% is
+unreachable), against the frozen 96^3 head and span, with the projection floor and visibility. If the
+span's error falls towards its floor at 96^3, the mesh explanation is supported.

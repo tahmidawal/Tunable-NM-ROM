@@ -3171,7 +3171,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ptb-shared/envs/crom/bin/python",
     "submitted_utc": "2026-12-04T15:01:22.338762+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 13206,
+    "elapsed_seconds": 13285,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3205,7 +3205,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T17:54:40.984655+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 2367,
+    "elapsed_seconds": 2446,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3222,7 +3222,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:32:37.384191+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 534,
+    "elapsed_seconds": 613,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -3238,10 +3238,10 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:33:02.642506+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 35,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "dvtC",
@@ -3255,6 +3255,23 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-04T18:33:22.430587+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "nsddata1",
+    "id": 7860844,
+    "reserved_minutes": 180,
+    "commit": "e57dfb72ce3281f3263cc8544b0ba2dc7935e044",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/nsddata1",
+    "driver": "nonlinear/nsdec/job_data.py",
+    "args": "",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-04T18:42:49.581726+00:00",
     "state": "PENDING",
     "elapsed_seconds": 0,
     "allocated_cpus": 0,

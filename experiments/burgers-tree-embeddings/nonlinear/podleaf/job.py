@@ -15,12 +15,12 @@ SUB = [S.F1[i] for i in (0, 7, 8, 9, 11)]+EXTRA                      # base, dsp
 ANCHOR = [AD+'/run_adaptive.py', '--tag', 'anchor_decoder_k8', '--cases', C4, '--configs', ';'.join([S.F1[0], S.F1[11]]), '--poly', S.PF1]
 pod = lambda kind, k, cfgs, nu=None, cases=C4: [HERE+'/run_pod.py', '--k', str(k), '--kind', kind, '--tag', f'pod_{kind}_k{k}'+('_nu'+nu if nu else ''), '--cases', cases, '--configs', ';'.join(cfgs)]+(['--nu', nu] if nu else [])
 # viscosity 0.00025 (the decoder is used zero-shot there; the POD bases are reused by the same rule: same c bin = level - 2)
-lo = S.lo; F2S = [S.F2[i] for i in (0, 1, 2, 7)]+[lo(tol_split='0.02', extra='lmax=9,dsplit_max=8')]
-ANCHOR2 = [AD+'/run_adaptive.py', '--tag', 'anchor_decoder_k8_nu2.5e-4', '--nu', '0.00025', '--cases', C4, '--configs', ';'.join([S.F2[0], S.F2[1]]), '--poly', S.PF2]
+lo = S.lo; F2S = [S.F2[i] for i in (0, 1, 7)]+[lo(tol_split='0.02', extra='lmax=9,dsplit_max=8')]; C3 = S.C3   # base, tighter split, decoder leaves from level 6 on; and no cap on the depth of POD leaves
+ANCHOR2 = [AD+'/run_adaptive.py', '--tag', 'anchor_decoder_k8_nu2.5e-4', '--nu', '0.00025', '--cases', C3, '--configs', ';'.join([S.F2[0], S.F2[1]]), '--poly', S.PF2]
 STAGES = dict(
     a8=[ANCHOR, pod('level', 8, FULL)], a16=[ANCHOR, pod('level', 16, FULL)], a24=[ANCHOR, pod('level', 24, FULL)],
     b=[ANCHOR]+[pod('pooled', k, SUB) for k in (8, 16, 24)]+[pod('level', 9, SUB)],
-    c=[ANCHOR2]+[pod('level', k, F2S, nu='0.00025') for k in (8, 16, 24)],
+    c=[ANCHOR2]+[pod('level', k, F2S, nu='0.00025', cases=C3) for k in (8, 24)],
     smoke=[pod('level', 8, S.F1[:1], cases='devB')],
 )
 if __name__ == '__main__':

@@ -1,0 +1,1142 @@
+[
+ {
+  "model": "old",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.007432356109181149,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.3167250136555808,
+    "latent_max": 2.262427568435669,
+    "latent_max_worst_leaf": 1.5040287971496582,
+    "scale_worst_leaf": 0.24958716703277897,
+    "scale_min": 0.000547053213570614,
+    "cond_max": 18.2513793605937,
+    "tangent_residual_max": 0.4793818056254098
+   },
+   {
+    "error": 0.005966002229948496,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.351886380760704,
+    "latent_max": 2.285360977557694,
+    "latent_max_worst_leaf": 0.9519207363108516,
+    "scale_worst_leaf": 0.21527357181023044,
+    "scale_min": 0.0005507206767962675,
+    "cond_max": 21.632007947842308,
+    "tangent_residual_max": 0.47822184798090217
+   },
+   {
+    "error": 0.007311196811749929,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5370555531272468,
+    "latent_max": 2.2897540772641274,
+    "latent_max_worst_leaf": 1.151368945392048,
+    "scale_worst_leaf": 0.23269825256579935,
+    "scale_min": 0.0005537920542314813,
+    "cond_max": 22.097405584037563,
+    "tangent_residual_max": 0.47634558076031464
+   },
+   {
+    "error": 0.005924364431745444,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.516603428650328,
+    "latent_max": 2.2886329954153504,
+    "latent_max_worst_leaf": 1.3206593930454902,
+    "scale_worst_leaf": 0.1847709314272649,
+    "scale_min": 0.0005571087637519574,
+    "cond_max": 20.827015489558836,
+    "tangent_residual_max": 0.47474901651142926
+   },
+   {
+    "error": 0.006285732743765013,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3892539308387661,
+    "latent_max": 2.285793496390504,
+    "latent_max_worst_leaf": 1.3801992715415523,
+    "scale_worst_leaf": 0.11031768884454418,
+    "scale_min": 0.0005607223990503077,
+    "cond_max": 16.743631323485438,
+    "tangent_residual_max": 0.47365667788898586
+   },
+   {
+    "error": 0.009333708895906534,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.34509097652379306,
+    "latent_max": 2.282415395911622,
+    "latent_max_worst_leaf": 1.3107620064327061,
+    "scale_worst_leaf": 0.030514514157839283,
+    "scale_min": 0.0005646050616262175,
+    "cond_max": 17.613681859222616,
+    "tangent_residual_max": 0.4727210099129958
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.012226620418834029,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3054541203524112,
+    "latent_max": 2.2575113773345947,
+    "latent_max_worst_leaf": 1.7649595737457275,
+    "scale_worst_leaf": 0.35748773272802215,
+    "scale_min": 0.0005471265343307422,
+    "cond_max": 18.233309664583953,
+    "tangent_residual_max": 0.6424305691315451
+   },
+   {
+    "error": 0.012329274410619743,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4126502536155174,
+    "latent_max": 2.2834693662075995,
+    "latent_max_worst_leaf": 2.2301314781985764,
+    "scale_worst_leaf": 0.26942602638036384,
+    "scale_min": 0.0005506364137194206,
+    "cond_max": 20.8081446475916,
+    "tangent_residual_max": 0.6143597601768056
+   },
+   {
+    "error": 0.021161800312959955,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5762100281702401,
+    "latent_max": 2.29233553037442,
+    "latent_max_worst_leaf": 1.8847190913181555,
+    "scale_worst_leaf": 0.1866833622338755,
+    "scale_min": 0.0005535368652275329,
+    "cond_max": 16.83324559470013,
+    "tangent_residual_max": 0.5823281370131831
+   },
+   {
+    "error": 0.021683000971702462,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.46342386124574886,
+    "latent_max": 2.301039470446688,
+    "latent_max_worst_leaf": 1.883164073692325,
+    "scale_worst_leaf": 0.13021086760838047,
+    "scale_min": 0.0005566627144237454,
+    "cond_max": 17.775068013354613,
+    "tangent_residual_max": 0.5546923972047154
+   },
+   {
+    "error": 0.02063723863398488,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.36971884312167824,
+    "latent_max": 2.32104882966917,
+    "latent_max_worst_leaf": 1.8129485354987267,
+    "scale_worst_leaf": 0.09881312741780503,
+    "scale_min": 0.0005600990119553797,
+    "cond_max": 16.977448686171066,
+    "tangent_residual_max": 0.5327087859781997
+   },
+   {
+    "error": 0.020037159518703194,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3621373444467432,
+    "latent_max": 2.305013174985379,
+    "latent_max_worst_leaf": 1.5580551317633629,
+    "scale_worst_leaf": 0.20549044560875293,
+    "scale_min": 0.0005638432355233578,
+    "cond_max": 17.136406758438724,
+    "tangent_residual_max": 0.5139139994714556
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.004342776174269941,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.273978780578896,
+    "latent_max": 2.490917444229126,
+    "latent_max_worst_leaf": 1.4731184244155884,
+    "scale_worst_leaf": 0.28491092827016756,
+    "scale_min": 0.0005470532135706502,
+    "cond_max": 16.835516197147275,
+    "tangent_residual_max": 0.47938353068544415
+   },
+   {
+    "error": 0.005428427712119489,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5047220027985225,
+    "latent_max": 2.3591417769208163,
+    "latent_max_worst_leaf": 0.8848430396495255,
+    "scale_worst_leaf": 0.27100556078289695,
+    "scale_min": 0.0005507537303357521,
+    "cond_max": 16.13751815095349,
+    "tangent_residual_max": 0.4775518578918405
+   },
+   {
+    "error": 0.007639195288572341,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6488067653970824,
+    "latent_max": 2.2897992453599834,
+    "latent_max_worst_leaf": 1.3176574861228472,
+    "scale_worst_leaf": 0.2610283156770581,
+    "scale_min": 0.0005537933810846675,
+    "cond_max": 16.687051154999732,
+    "tangent_residual_max": 0.47495131058105666
+   },
+   {
+    "error": 0.008222680051712807,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5381790856912456,
+    "latent_max": 2.28870096717698,
+    "latent_max_worst_leaf": 1.3483692894901678,
+    "scale_worst_leaf": 0.15349623418625483,
+    "scale_min": 0.0005569894525471652,
+    "cond_max": 17.31867662907052,
+    "tangent_residual_max": 0.47327807752278966
+   },
+   {
+    "error": 0.008557838409360403,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.2220035714928451,
+    "latent_max": 2.2858493485207347,
+    "latent_max_worst_leaf": 1.430204905357756,
+    "scale_worst_leaf": 0.13440350688503805,
+    "scale_min": 0.0005604326234572812,
+    "cond_max": 17.51910237723562,
+    "tangent_residual_max": 0.47268171269625225
+   },
+   {
+    "error": 0.008793438326007397,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.38048172379545214,
+    "latent_max": 2.282436650391611,
+    "latent_max_worst_leaf": 1.2817592533835271,
+    "scale_worst_leaf": 0.12332271722615065,
+    "scale_min": 0.0005641323554094924,
+    "cond_max": 17.080339477076677,
+    "tangent_residual_max": 0.4720210318233289
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.00743236327845771,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.31672620786123,
+    "latent_max": 2.262427575870935,
+    "latent_max_worst_leaf": 1.5040412501732598,
+    "scale_worst_leaf": 0.24958712780244474,
+    "scale_min": 0.0005470532238680084,
+    "cond_max": 18.249605587279934,
+    "tangent_residual_max": 0.4793817964069023
+   },
+   {
+    "error": 0.005966049641722722,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.35188520760239367,
+    "latent_max": 2.285383569880911,
+    "latent_max_worst_leaf": 0.951920343893188,
+    "scale_worst_leaf": 0.2152735424302632,
+    "scale_min": 0.0005507209843012834,
+    "cond_max": 21.631252034549693,
+    "tangent_residual_max": 0.4782221332518939
+   },
+   {
+    "error": 0.007311220871502944,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5370502050517059,
+    "latent_max": 2.2897736358423977,
+    "latent_max_worst_leaf": 1.15136907084782,
+    "scale_worst_leaf": 0.23269824457924998,
+    "scale_min": 0.0005537924300547026,
+    "cond_max": 22.097199848218747,
+    "tangent_residual_max": 0.47634609870232575
+   },
+   {
+    "error": 0.005924399017124277,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.516598348151276,
+    "latent_max": 2.288646131377913,
+    "latent_max_worst_leaf": 1.320659548516371,
+    "scale_worst_leaf": 0.18477090970535565,
+    "scale_min": 0.0005571091522580051,
+    "cond_max": 20.826969292550416,
+    "tangent_residual_max": 0.47474896925693827
+   },
+   {
+    "error": 0.00628577149073377,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3892537472934561,
+    "latent_max": 2.2858015673033436,
+    "latent_max_worst_leaf": 1.380199057078225,
+    "scale_worst_leaf": 0.11031767208354483,
+    "scale_min": 0.0005607227758474155,
+    "cond_max": 16.743615463525938,
+    "tangent_residual_max": 0.47365635115763205
+   },
+   {
+    "error": 0.009333730782395,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3450893317154462,
+    "latent_max": 2.2824198536740385,
+    "latent_max_worst_leaf": 1.310767387665491,
+    "scale_worst_leaf": 0.030514523608208118,
+    "scale_min": 0.0005646054293026076,
+    "cond_max": 17.613689363506996,
+    "tangent_residual_max": 0.4727197406637877
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.01222664008511541,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3054532090728127,
+    "latent_max": 2.25751373141969,
+    "latent_max_worst_leaf": 1.7649659695755004,
+    "scale_worst_leaf": 0.3574876737818959,
+    "scale_min": 0.0005471264927858589,
+    "cond_max": 18.232810842325808,
+    "tangent_residual_max": 0.6424305971949347
+   },
+   {
+    "error": 0.012329356706256801,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.41265010521423434,
+    "latent_max": 2.2834711080511854,
+    "latent_max_worst_leaf": 2.2301324738970787,
+    "scale_worst_leaf": 0.269425952270014,
+    "scale_min": 0.0005506364955707691,
+    "cond_max": 20.808112363138978,
+    "tangent_residual_max": 0.6143615266683193
+   },
+   {
+    "error": 0.02116193578617615,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5762034713290963,
+    "latent_max": 2.292337817137458,
+    "latent_max_worst_leaf": 1.884710729522093,
+    "scale_worst_leaf": 0.186683106822526,
+    "scale_min": 0.0005535369538515523,
+    "cond_max": 16.832740475502526,
+    "tangent_residual_max": 0.5823290667763352
+   },
+   {
+    "error": 0.02168347351510037,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.46340502162375113,
+    "latent_max": 2.301039545612943,
+    "latent_max_worst_leaf": 1.8831634744335641,
+    "scale_worst_leaf": 0.13021082064352424,
+    "scale_min": 0.0005566628012172748,
+    "cond_max": 17.774915515318078,
+    "tangent_residual_max": 0.5546915275987779
+   },
+   {
+    "error": 0.020637985767614428,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.36969435269840206,
+    "latent_max": 2.321048923699426,
+    "latent_max_worst_leaf": 1.812948543881565,
+    "scale_worst_leaf": 0.09881309973057321,
+    "scale_min": 0.0005600990897701983,
+    "cond_max": 16.977512386577718,
+    "tangent_residual_max": 0.5327080770824183
+   },
+   {
+    "error": 0.0200379627577135,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.36217500940385494,
+    "latent_max": 2.3050132687454963,
+    "latent_max_worst_leaf": 1.558054489687322,
+    "scale_worst_leaf": 0.20549038813876197,
+    "scale_min": 0.000563843308079068,
+    "cond_max": 17.13634284333609,
+    "tangent_residual_max": 0.513913286821597
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.004342781813894075,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.27397825087645034,
+    "latent_max": 2.4908112128356326,
+    "latent_max_worst_leaf": 1.4731186090325252,
+    "scale_worst_leaf": 0.2849109355913854,
+    "scale_min": 0.0005470532238680521,
+    "cond_max": 16.834744728362754,
+    "tangent_residual_max": 0.4793842860954098
+   },
+   {
+    "error": 0.005428418699264027,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5047237392169674,
+    "latent_max": 2.359149101793932,
+    "latent_max_worst_leaf": 0.8848429697097899,
+    "scale_worst_leaf": 0.27100557880630033,
+    "scale_min": 0.0005507540399381895,
+    "cond_max": 16.137455991488995,
+    "tangent_residual_max": 0.4775511433003935
+   },
+   {
+    "error": 0.007639190940528989,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6488066574632351,
+    "latent_max": 2.289810667037407,
+    "latent_max_worst_leaf": 1.3176579694945831,
+    "scale_worst_leaf": 0.26102830465229443,
+    "scale_min": 0.0005537937799525019,
+    "cond_max": 16.687051235489783,
+    "tangent_residual_max": 0.47495095645101826
+   },
+   {
+    "error": 0.008222713184946506,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5381834802817088,
+    "latent_max": 2.2887112129515503,
+    "latent_max_worst_leaf": 1.348369228982458,
+    "scale_worst_leaf": 0.1534961731566983,
+    "scale_min": 0.000556989869129964,
+    "cond_max": 17.318685041737133,
+    "tangent_residual_max": 0.47327885482721377
+   },
+   {
+    "error": 0.008557875074323335,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.22200396058143293,
+    "latent_max": 2.285857735326081,
+    "latent_max_worst_leaf": 1.4302050847585204,
+    "scale_worst_leaf": 0.13440351550367113,
+    "scale_min": 0.0005604330340444173,
+    "cond_max": 17.519114811100053,
+    "tangent_residual_max": 0.4726803033990051
+   },
+   {
+    "error": 0.00879350840167845,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.38048150563297234,
+    "latent_max": 2.282443218183442,
+    "latent_max_worst_leaf": 1.2817586675787265,
+    "scale_worst_leaf": 0.12332272893149018,
+    "scale_min": 0.0005641327432310319,
+    "cond_max": 17.080447057443873,
+    "tangent_residual_max": 0.4720216908601027
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.007432356109181149,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.3167250136555808,
+    "latent_max": 2.262427568435669,
+    "latent_max_worst_leaf": 1.5040287971496582,
+    "scale_worst_leaf": 0.24958716703277897,
+    "scale_min": 0.000547053213570614,
+    "cond_max": 18.2513793605937,
+    "tangent_residual_max": 0.4793818056254098
+   },
+   {
+    "error": 0.005966074528986838,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3518979209587977,
+    "latent_max": 2.2853609648608,
+    "latent_max_worst_leaf": 0.9519205272416563,
+    "scale_worst_leaf": 0.21527355945595947,
+    "scale_min": 0.0005507206815905983,
+    "cond_max": 21.632025923981658,
+    "tangent_residual_max": 0.4782219081194459
+   },
+   {
+    "error": 0.007311200353207531,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5370551879351657,
+    "latent_max": 2.2897540708222643,
+    "latent_max_worst_leaf": 1.1513682284896944,
+    "scale_worst_leaf": 0.23269818730398506,
+    "scale_min": 0.0005537920534830516,
+    "cond_max": 22.097365428476394,
+    "tangent_residual_max": 0.4763456603204203
+   },
+   {
+    "error": 0.005924183432447496,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5165738284129145,
+    "latent_max": 2.288632965448744,
+    "latent_max_worst_leaf": 1.32065824741527,
+    "scale_worst_leaf": 0.18477085907398005,
+    "scale_min": 0.0005571087618204099,
+    "cond_max": 20.827025408211828,
+    "tangent_residual_max": 0.4747489319018418
+   },
+   {
+    "error": 0.006284908307701139,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3892776584856569,
+    "latent_max": 2.2857935588132583,
+    "latent_max_worst_leaf": 1.3802089202584031,
+    "scale_worst_leaf": 0.11031759486479509,
+    "scale_min": 0.0005607223927710594,
+    "cond_max": 16.743626902844177,
+    "tangent_residual_max": 0.47365669446890324
+   },
+   {
+    "error": 0.009565151222652871,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3703760877122469,
+    "latent_max": 2.2824154177828664,
+    "latent_max_worst_leaf": 1.3894702217325021,
+    "scale_worst_leaf": 0.030484092696708494,
+    "scale_min": 0.0005646050607918763,
+    "cond_max": 17.615076653607442,
+    "tangent_residual_max": 0.47272047854621446
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.012226620418834029,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3054541203524112,
+    "latent_max": 2.2575113773345947,
+    "latent_max_worst_leaf": 1.7649595737457275,
+    "scale_worst_leaf": 0.35748773272802215,
+    "scale_min": 0.0005471265343307422,
+    "cond_max": 18.233309664583953,
+    "tangent_residual_max": 0.6424305691315451
+   },
+   {
+    "error": 0.012332329144488166,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.41168528278223937,
+    "latent_max": 2.283469279970055,
+    "latent_max_worst_leaf": 2.2300054819026953,
+    "scale_worst_leaf": 0.26942064532116294,
+    "scale_min": 0.0005506364159909362,
+    "cond_max": 20.803518731837123,
+    "tangent_residual_max": 0.6143595830791864
+   },
+   {
+    "error": 0.021157844043219312,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5765535221087557,
+    "latent_max": 3.2187412682646914,
+    "latent_max_worst_leaf": 1.885210338962116,
+    "scale_worst_leaf": 0.18671320492606772,
+    "scale_min": 0.000553536861501989,
+    "cond_max": 16.83514326283725,
+    "tangent_residual_max": 0.5823285216623321
+   },
+   {
+    "error": 0.021381882426654193,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4762944387134715,
+    "latent_max": 2.301031667106066,
+    "latent_max_worst_leaf": 1.8833994454467322,
+    "scale_worst_leaf": 0.1302263393081273,
+    "scale_min": 0.0005566627136801148,
+    "cond_max": 17.77179506571189,
+    "tangent_residual_max": 0.554692452855458
+   },
+   {
+    "error": 0.019578206188973338,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4105164218455552,
+    "latent_max": 2.3209908701766353,
+    "latent_max_worst_leaf": 1.8130780460092393,
+    "scale_worst_leaf": 0.09882301590861063,
+    "scale_min": 0.0005600990071888188,
+    "cond_max": 16.62988895935688,
+    "tangent_residual_max": 0.5327096252764846
+   },
+   {
+    "error": 0.018285710755241654,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3503048884668217,
+    "latent_max": 2.3049162380896124,
+    "latent_max_worst_leaf": 1.7937061921585846,
+    "scale_worst_leaf": 0.07961790097918697,
+    "scale_min": 0.0005638432298313345,
+    "cond_max": 16.960223199119138,
+    "tangent_residual_max": 0.5139119597871984
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.004342776174269941,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.273978780578896,
+    "latent_max": 2.490917444229126,
+    "latent_max_worst_leaf": 1.4731184244155884,
+    "scale_worst_leaf": 0.28491092827016756,
+    "scale_min": 0.0005470532135706502,
+    "cond_max": 16.835516197147275,
+    "tangent_residual_max": 0.47938353068544415
+   },
+   {
+    "error": 0.005428463595044743,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5047292006858463,
+    "latent_max": 2.359141482353473,
+    "latent_max_worst_leaf": 0.8848411777135566,
+    "scale_worst_leaf": 0.27100553828903357,
+    "scale_min": 0.0005507537242663928,
+    "cond_max": 16.137522055244403,
+    "tangent_residual_max": 0.47755185791576343
+   },
+   {
+    "error": 0.007639350627940242,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6488193549753877,
+    "latent_max": 2.2897992894546957,
+    "latent_max_worst_leaf": 1.3176561552169952,
+    "scale_worst_leaf": 0.2610282382985206,
+    "scale_min": 0.0005537933773957024,
+    "cond_max": 16.687052571138707,
+    "tangent_residual_max": 0.47495184973948773
+   },
+   {
+    "error": 0.008223574794334438,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5382817108887757,
+    "latent_max": 2.288701070659094,
+    "latent_max_worst_leaf": 1.3483750438057676,
+    "scale_worst_leaf": 0.15349597356063532,
+    "scale_min": 0.0005569894514999218,
+    "cond_max": 17.318696023122595,
+    "tangent_residual_max": 0.4732777828605134
+   },
+   {
+    "error": 0.008545899141885223,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.22270021702760817,
+    "latent_max": 2.285849403085458,
+    "latent_max_worst_leaf": 1.430269208439979,
+    "scale_worst_leaf": 0.13440599214208984,
+    "scale_min": 0.0005604326269216083,
+    "cond_max": 17.519099068608643,
+    "tangent_residual_max": 0.47268112135435447
+   },
+   {
+    "error": 0.0087856419727726,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.37950875678630475,
+    "latent_max": 2.282436655933342,
+    "latent_max_worst_leaf": 1.2816632431887713,
+    "scale_worst_leaf": 0.12331314652017,
+    "scale_min": 0.0005641323596858051,
+    "cond_max": 17.08290769138162,
+    "tangent_residual_max": 0.4720211016769719
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.007432356109181149,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.3167250136555808,
+    "latent_max": 2.262427568435669,
+    "latent_max_worst_leaf": 1.5040287971496582,
+    "scale_worst_leaf": 0.24958716703277897,
+    "scale_min": 0.000547053213570614,
+    "cond_max": 18.2513793605937,
+    "tangent_residual_max": 0.4793818056254098
+   },
+   {
+    "error": 0.005966079250775749,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3518984607213546,
+    "latent_max": 2.2853610172177024,
+    "latent_max_worst_leaf": 0.9519205144911445,
+    "scale_worst_leaf": 0.21527355690989922,
+    "scale_min": 0.0005507206796895679,
+    "cond_max": 21.632015953685443,
+    "tangent_residual_max": 0.47822212765191197
+   },
+   {
+    "error": 0.007311201009980568,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5370550744204954,
+    "latent_max": 2.289754091141126,
+    "latent_max_worst_leaf": 1.1513681628154027,
+    "scale_worst_leaf": 0.23269818632454026,
+    "scale_min": 0.0005537920530514404,
+    "cond_max": 22.097346273884572,
+    "tangent_residual_max": 0.4763453081958423
+   },
+   {
+    "error": 0.00592417071946257,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5165714007875027,
+    "latent_max": 2.288632973369661,
+    "latent_max_worst_leaf": 1.320658137945104,
+    "scale_worst_leaf": 0.18477085543378968,
+    "scale_min": 0.0005571087639584026,
+    "cond_max": 20.827029317326456,
+    "tangent_residual_max": 0.4747483242166111
+   },
+   {
+    "error": 0.006284858195892204,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.38927946263018254,
+    "latent_max": 2.2857935116737282,
+    "latent_max_worst_leaf": 1.3802094292573521,
+    "scale_worst_leaf": 0.1103175884958363,
+    "scale_min": 0.0005607223932273693,
+    "cond_max": 16.743633631187464,
+    "tangent_residual_max": 0.4736563596210436
+   },
+   {
+    "error": 0.009582770850320159,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3722097174201549,
+    "latent_max": 2.2824154076720324,
+    "latent_max_worst_leaf": 1.3921492925976657,
+    "scale_worst_leaf": 0.030474629789679467,
+    "scale_min": 0.0005646050598438366,
+    "cond_max": 17.615143894324575,
+    "tangent_residual_max": 0.4727209784360293
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.012226620418834029,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.3054541203524112,
+    "latent_max": 2.2575113773345947,
+    "latent_max_worst_leaf": 1.7649595737457275,
+    "scale_worst_leaf": 0.35748773272802215,
+    "scale_min": 0.0005471265343307422,
+    "cond_max": 18.233309664583953,
+    "tangent_residual_max": 0.6424305691315451
+   },
+   {
+    "error": 0.01233227238256852,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4116692706633077,
+    "latent_max": 2.283469330885356,
+    "latent_max_worst_leaf": 2.2300067840540247,
+    "scale_worst_leaf": 0.26942057462149305,
+    "scale_min": 0.0005506364186152031,
+    "cond_max": 20.803524792012897,
+    "tangent_residual_max": 0.6143595910273223
+   },
+   {
+    "error": 0.02138631832285929,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.564290805162513,
+    "latent_max": 3.344422406810018,
+    "latent_max_worst_leaf": 1.8853079557469028,
+    "scale_worst_leaf": 0.18671580923175615,
+    "scale_min": 0.000553536863600151,
+    "cond_max": 16.8350665004945,
+    "tangent_residual_max": 0.5823285216624993
+   },
+   {
+    "error": 0.021629201609363564,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.46544855960588105,
+    "latent_max": 2.3010266535124355,
+    "latent_max_worst_leaf": 1.8834299810893207,
+    "scale_worst_leaf": 0.13022607790309804,
+    "scale_min": 0.0005566627110016698,
+    "cond_max": 17.771779179706744,
+    "tangent_residual_max": 0.5546925821071517
+   },
+   {
+    "error": 0.019704414600510995,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4052638545405675,
+    "latent_max": 2.3209622916907833,
+    "latent_max_worst_leaf": 1.8130996838413964,
+    "scale_worst_leaf": 0.09882299678223248,
+    "scale_min": 0.0005600990057033402,
+    "cond_max": 16.593478929243492,
+    "tangent_residual_max": 0.532709294607335
+   },
+   {
+    "error": 0.018366978505408887,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.34720556879394027,
+    "latent_max": 2.3048685826403683,
+    "latent_max_worst_leaf": 1.7937167968296426,
+    "scale_worst_leaf": 0.07961786130075604,
+    "scale_min": 0.0005638432286674883,
+    "cond_max": 16.924056981769873,
+    "tangent_residual_max": 0.5139113340918279
+   }
+  ]
+ },
+ {
+  "model": "old",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA L40S",
+  "outputs": [
+   {
+    "error": 0.004342776174269941,
+    "worst_leaf": [
+     2,
+     2
+    ],
+    "worst_leaf_share": 0.273978780578896,
+    "latent_max": 2.490917444229126,
+    "latent_max_worst_leaf": 1.4731184244155884,
+    "scale_worst_leaf": 0.28491092827016756,
+    "scale_min": 0.0005470532135706502,
+    "cond_max": 16.835516197147275,
+    "tangent_residual_max": 0.47938353068544415
+   },
+   {
+    "error": 0.005428466195971298,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5047298496425173,
+    "latent_max": 2.359141514237261,
+    "latent_max_worst_leaf": 0.884841054967259,
+    "scale_worst_leaf": 0.2710055361623828,
+    "scale_min": 0.0005507537242316894,
+    "cond_max": 16.1375255036786,
+    "tangent_residual_max": 0.47755160154701815
+   },
+   {
+    "error": 0.007639359751017706,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.64882008749138,
+    "latent_max": 2.2897993232844644,
+    "latent_max_worst_leaf": 1.3176560351858024,
+    "scale_worst_leaf": 0.2610282317083055,
+    "scale_min": 0.0005537933768088629,
+    "cond_max": 16.687043476280195,
+    "tangent_residual_max": 0.47495200148125705
+   },
+   {
+    "error": 0.008223635430182306,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5382884897599862,
+    "latent_max": 2.2887010384854767,
+    "latent_max_worst_leaf": 1.348375164858838,
+    "scale_worst_leaf": 0.15349595327962134,
+    "scale_min": 0.0005569894465312273,
+    "cond_max": 17.318683452926905,
+    "tangent_residual_max": 0.4732779521932428
+   },
+   {
+    "error": 0.008545617690546264,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.22271936494838143,
+    "latent_max": 2.2858494016065904,
+    "latent_max_worst_leaf": 1.4302702498006539,
+    "scale_worst_leaf": 0.13440614523752442,
+    "scale_min": 0.0005604326248017932,
+    "cond_max": 17.51911830205844,
+    "tangent_residual_max": 0.4726808586450668
+   },
+   {
+    "error": 0.008785586016617653,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3794987882551816,
+    "latent_max": 2.2824366090289345,
+    "latent_max_worst_leaf": 1.2816633730289548,
+    "scale_worst_leaf": 0.12331299812028491,
+    "scale_min": 0.0005641323555347925,
+    "cond_max": 17.08309066156069,
+    "tangent_residual_max": 0.4720211459073188
+   }
+  ]
+ }
+]

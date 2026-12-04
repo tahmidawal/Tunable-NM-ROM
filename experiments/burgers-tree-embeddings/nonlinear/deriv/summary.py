@@ -102,6 +102,17 @@ if ms:
                 W(f"| {c} | {l} | {'mixed (polynomial + decoder)' if mx else 'all decoder'} | "+' | '.join(cells)+' |')
     W('')
 
+ms = have('diag')
+if ms:
+    G = {m: ev(m, 'diag') for m in ms}; W('### Anatomy of the level-3 solve with every leaf a decoder leaf\n')
+    W(f"The same solve with the network in double precision and with the time step halved and quartered. Errors at t = 0.05 / 0.10 / 0.15 / 0.20 / 0.25; for the last output, the leaf with the largest error: its share of the squared error, its scale `s` and its largest latent. GPU: {', '.join(sorted({r['gpu'] for m in ms for r in G[m]}))}.\n")
+    W('| case | decoder | network precision | time step | errors at the five outputs | worst leaf at the end: share, scale, largest latent |'); W('|---|---|---|---|---|---|')
+    for c in CASES:
+        for m in ms:
+            for r in G[m]:
+                if r['case'] == c: o = r['outputs']; W(f"| {c} | {label(m)} | {'single' if r['f32'] else 'double'} | {r['dt']:g} | "+' / '.join(pct(x['error']) for x in o[1:])+('' if r['ok'] else ' (blew up)')+f" | {o[-1]['worst_leaf_share']:.0%}, {o[-1]['scale_worst_leaf']:.3f}, {o[-1]['latent_max_worst_leaf']:.1f} |")
+    W('')
+
 
 # ------------------------------------------------------------------------------------------------ (e) adaptive tree
 def front(poly):

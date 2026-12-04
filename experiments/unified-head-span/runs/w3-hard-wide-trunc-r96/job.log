@@ -1,0 +1,27 @@
+source_commit=22617a62b4e776dd954a1ee4a02821c24e9f18d1 job=7861260 host=pax142
+NVIDIA A100-PCIE-40GB, GPU-f035c4c0-85b2-cc3e-5b3e-8c686397d2d6, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.33:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+energy: old {'kmax': 21, 'complete_tests': 159012, 'min_capture': 0.6997599137323495, 'median_capture': 0.8719504474724585} wide {'kmax': 31, 'complete_tests': 500092, 'min_capture': 0.999999999999809, 'median_capture': 1.0000000000000024, 'M_rule': 455944, 'rule_basis': 'absolute', 'min_capture_M_rule': 0.9800002794636156, 'kmax_at_M_rule': 31}
+offline old: M=154116 rows=437 100s
+offline wide: M=455944 rows={'1e-06': 443, '1e-08': 875, '1e-10': 875} 181s
+projection floor: 7.8630e-03 / 1.2194e-03
+visibility (sigma_min/sigma_max): {'old': 0.4641067847734156, 'wide1e-06': 0.7870206428199281, 'wide1e-08': 0.7855183135411985, 'wide1e-10': 0.7855183135411985}
+head_frozen: 8.5415e-03 / 1.8721e-03
+span_frozen: 1.0590e-01 / 6.0656e-02
+old_s20_i3: 1.0675e-02 / 3.8064e-03
+wide1e-06_s20_i3: 1.1200e-02 / 4.0319e-03
+wide1e-06_s20_i6: 1.1200e-02 / 4.0319e-03
+wide1e-06_s40_i3: 1.0659e-02 / 4.1167e-03
+wide1e-06_s40_i6: 1.0659e-02 / 4.1167e-03
+wide1e-08_s20_i3: 1.0957e-02 / 4.0754e-03
+wide1e-08_s20_i6: 1.0957e-02 / 4.0754e-03
+wide1e-08_s40_i3: 1.0409e-02 / 4.2202e-03
+wide1e-08_s40_i6: 1.0409e-02 / 4.2202e-03
+wide1e-10_s20_i3: 1.0957e-02 / 4.0754e-03
+wide1e-10_s20_i6: 1.0957e-02 / 4.0754e-03
+wide1e-10_s40_i3: 1.0409e-02 / 4.2202e-03
+wide1e-10_s40_i6: 1.0409e-02 / 4.2202e-03
+done
+RUN_EXIT=0

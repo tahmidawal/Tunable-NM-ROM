@@ -66,3 +66,17 @@ Run w3 (development, same cohort, no bar attached, diagnostic):
   much of the span's error is drift;
 - the ratio of the smallest to the largest singular value of the tested coefficient Jacobian at the
   initial state (8 cases), for the old-test and each wide-test compression.
+
+## Amendment 2 (2026-12-04, after w3, before run w4)
+
+w3 result: the truncation is not a confound (tolerances 1e-8 and 1e-10 keep the same rows and give the
+same errors as 1e-6 to within 3% of the error); the span's best fit is 3 to 5.5 times below its error
+(paired medians), so the bank is not the limit; the smallest-to-largest singular value ratio at the
+initial state is 0.46 / 0.38 with the old tests and 0.79 / 0.77 with the wide tests, so visibility by
+this measure is not the limit either. The span's error appears by the first output frame (t = 0.04) and
+is then flat.
+
+Run w4 (development, diagnostic, no bar): for the frozen head, the item-4 rule span at 20, 40 and 80
+steps, and the best fit, at each output frame: error, centroid displacement from the reference,
+error after centroid alignment, in-bank drift and out-of-bank part. Question: is the early error a
+position (frame) offset or a change of shape inside the bank?

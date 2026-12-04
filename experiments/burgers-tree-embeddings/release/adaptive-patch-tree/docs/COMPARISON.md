@@ -1,30 +1,85 @@
-# All methods side by side (2D Burgers, viscosity 0.001, target about 1% error)
+# All methods side by side
 
-Compiled by hand on 2026-12-03 from the generated reports: `results/RESULTS.md`, `results/study/earlier_methods_2d.json` and
-`nonlinear/SUMMARY.md`. Those files are the source of every number; if they disagree with this page, they are right.
+Compiled by hand on 2026-12-04 from the result files: `results/RESULTS.md` and `results/**/result.json` (polynomial tree, spectral, the
+first Basilisk runs), `nonlinear/SUMMARY.md` and `nonlinear/adaptive/SUMMARY.md` (trained-decoder trees), `results/study/` (earlier
+reduced-model rows), and the private baselines repository (original codes pinned by commit: Basilisk re-runs, AMReX, DendroJAX, pyMOR,
+the authors' NM-ROM and Neural Galerkin codes). Those files are the source of every number; if they disagree with this page, they are right.
 
-| Method | What kind | Error reached | Solve time | Unknowns | Needs training? |
+Error is the relative L2 distance from the reference, worst over the output times; time is warm solve time. Where three values are
+given they are for the three sharp cases in order.
+
+## 2D Burgers, viscosity 0.001 (pulse / ridge / two pulses)
+
+| Method | Kind | Error | Time | Unknowns | Training |
 |---|---|---|---|---|---|
-| **This repository: tree with a trained decoder** (`nonlinear/`) | nonlinear reduced model on a tree | 0.9-1.0% (2.0% on the ridge case) | 0.4-0.5 s | about 1,000 | yes, once: 31 minutes |
-| **This repository: tree with polynomial patches** (`atree/`) | adaptive tree, nothing learned | 1% | 0.2-0.8 s | 1,300-5,000 | no |
-| Basilisk | classical adaptive quadtree | 1% | 0.6-1.5 s | 3,500-8,200 cells | no |
-| POD + LSPG (own implementation, no hyper-reduction) | linear reduced model | 0.4-1.5% | 36-128 s | 2,048-4,096 | yes, 504 solved cases |
-| CROM-style network (own implementation) | nonlinear reduced model | 2.6-2.8%, never reaches 1% | 49 s | 64 | yes, over an hour |
-| Autoencoder NM-ROM (own implementation) | nonlinear reduced model | 18-25%, never reaches 1% | 3-8 s | 64-256 | yes, minutes |
-| Uniform spectral solver | classical, simple boxes only | 1% | 0.07-0.23 s | 4,000-16,000 | no |
+| **Polynomial tree** (`atree/`) | adaptive tree | 1% | 0.19 / 0.82 / 0.69 s | 1,300-5,000 | none |
+| **Polynomial tree, one CPU core** | same | 1% | 0.09 / 1.22 / 0.46 s | same | none |
+| **Adaptive tree with trained decoder** (`nonlinear/adaptive/`) | adaptive tree, trained leaves | 0.77 / 0.95 / 0.77% | 0.36 / 0.57 / 0.41 s | 750-1,000 | once, 31 minutes |
+| **Same, distilled decoder** | same | 0.77 / 0.93 / 1.10% | 0.28 / 0.35 / 0.33 s | similar | once |
+| Basilisk, one CPU core | classical quadtree | 1% | 0.6 / 1.5 / 1.2 s | 3,500-8,200 cells | none |
+| Uniform spectral | classical, boxes only | 1% | 0.07 / 0.23 / 0.07 s | 4,000-16,000 | none |
+| POD + LSPG (own implementation, no hyper-reduction) | linear reduced model | 0.4-1.5% | 36 / 128 / 36 s | 2,048-4,096 | 504 cases |
+| POD-Galerkin + DEIM (pyMOR library) | linear reduced model | 2.9-29%; 21 of 48 runs diverged | 12-18 s | 256-2,048 | 504 cases |
+| NM-ROM (authors' code) | nonlinear reduced model | fails on unseen initial fields (Galerkin 33-76%) | about 65 s | 10 | 4 or 12 fields |
+| Autoencoder NM-ROM (own implementation) | nonlinear reduced model | 18-25% | 3-8 s | 64-256 | minutes |
+| CROM-style network (own implementation) | nonlinear reduced model | 2.6-2.8% | 49 s | 64 | over an hour |
+| CROM (authors' code) | nonlinear reduced model | training did not finish in 10 hours with the authors' schedule; shortened run pending | | | |
+| Neural Galerkin (authors' code) | network evolved by the equation | pulse 26-29%; smooth 6.2%; ridge and two pulses pending | 314-741 s; 2,390 s | 200 | none |
+| First (overlapping) tree of the study | adaptive tree | 1% | 17 / 45 / 24 s | 4,000-10,000 | none |
+
+## 2D Burgers, viscosity 0.00025
+
+| Method | Error | Time |
+|---|---|---|
+| **Polynomial tree** | 1% | 0.81 / 2.39 / 1.02 s |
+| **Adaptive tree with trained decoder** | 1.1-1.3% | 0.64 / 1.33 / 0.88 s |
+| Basilisk, one CPU core | 1% | 10 / 36 / 26 s |
+| Uniform spectral | 1% | 1.3 s |
+
+## 3D Burgers, viscosity 0.002 (pulse / thin sheet / two pulses)
+
+| Method | Error | Time |
+|---|---|---|
+| **Polynomial tree** | 1% | 0.36 / 3.1 / 0.83 s |
+| **Polynomial tree, tighter** | 0.07-0.11% | 2.3-32 s |
+| **Polynomial tree, one CPU core** | 1% | 0.96 / 40 / 7.5 s |
+| Basilisk octree, one CPU core | 1% | 2.2 / 187 / 62 s |
+| DendroJAX (private paralab octree code; our Burgers application) | 0.014 / 0.055 / 0.013% | 28 / 32 / 28 s |
+| Uniform spectral | 1% | 0.05 / 5.3 / 0.26 s |
+
+## 2D Navier-Stokes, double shear layers
+
+| Method | Reynolds 2,000 | Reynolds 10,000 |
+|---|---|---|
+| **Polynomial tree, one GPU** (weakly compressible) | 0.41% in 14 s | 0.90% in 65 s |
+| **Polynomial tree, one CPU core** | 1.3% in 18 s; 0.41% in 119 s | 4.7% in 76 s; 2.5% in 500 s |
+| AMReX incflo, one CPU core | 0.26% in 4 s; 0.06% in 32 s | 1.9% in 36-39 s; 0.3% in 210-342 s |
+| Basilisk, one CPU core | 0.96% in 1.0 s | 2.4% in 101 s; 0.85% in 623 s |
+| Uniform spectral | below 0.001% in 0.5 s | below 0.001% in 0.8 s |
+
+## Flow past a cylinder (DFG 2D-2, Reynolds 100)
+
+| Method | Drag error | Lift error | Seconds per simulated time unit |
+|---|---|---|---|
+| **Polynomial tree with an immersed cylinder** (leaf 1/12 to 1/23 of the diameter) | 0.2-1.9% | 0.6-5.6% | 74-156 |
+| Basilisk, its best three runs | 0.7-1.1% | 2.7-5.1% | 137-399 |
+| Body-fitted finite elements (earlier study) | 0.01% | 0.04% | 381 |
+| Trained POD-Galerkin, rank 16 (earlier study) | 0.02% against the finite-element solution | | 0.28 s per rollout after training |
 
 ## In one line each
 
-- **Against the reduced models:** both trees reach 1% in under a second; the autoencoder and CROM-style models never reach 1%, and POD takes 36-128 s.
-- **Against the classical adaptive quadtree:** faster at equal accuracy (also on one CPU core each for the polynomial tree), with fewer unknowns.
-- **Trained-decoder tree against polynomial tree:** a tie on time; the decoder tree uses fewer unknowns and 2.5-9 times fewer time steps.
-- **Against the uniform spectral solver:** it is 3-10 times faster on this simple box. It cannot handle a cylinder or other shapes.
+- **Reduced-order models on 2D Burgers:** none reaches 1% in under 36 s; the authors' NM-ROM fails on initial fields it was not trained on; hyper-reduced POD is unstable or slower than the solver it reduces.
+- **Basilisk:** slower than the polynomial tree on Burgers in 2D and 3D (also one CPU core each), and narrowly on the cylinder.
+- **AMReX:** faster and more accurate than the polynomial tree on Navier-Stokes, like for like on one CPU core.
+- **DendroJAX:** the polynomial tree is faster down to about 0.1% error; DendroJAX is more accurate beyond that, at 25 s or more.
+- **Uniform spectral solvers:** faster on these simple boxes except the 3D sheet at 1%; they cannot handle the cylinder.
+- **Trained-decoder tree against polynomial tree:** 1.4-4.2 times fewer unknowns on front cases; time between equal and 1.35 times faster on an A100 at viscosity 0.001, about equal at 0.00025, slower on smooth fields and on the local GPU, and sensitive to the refinement thresholds.
 
 ## Read with care
 
-- **Hardware differs.** The polynomial tree, the reduced models and the spectral solver were timed on one A100 GPU; the trained-decoder
-  tree on a local GB10 GPU (where the polynomial tree takes 0.28-0.80 s for these cases); Basilisk on one CPU core.
-- **The reduced-model rows are the study's own implementations.** The authors' original codes have not been trained on this benchmark.
-- **The trained-decoder tree** row is the fixed-tree version: single-precision network evaluation, and 2% rather than 1% on the ridge case. The adaptive version (`nonlinear/adaptive/SUMMARY.md`), timed against the adaptive polynomial tree on the same A100 at equal error: 1.4-4.2 times fewer unknowns on front cases; solve time between equal and 1.35 times faster at viscosity 0.001, about equal at 0.00025, slower on the smooth case; sensitive to thresholds.
-- **Development cases only.** The study's sealed test cohort has not been scored.
-- Other problems (3D Burgers, Navier-Stokes, flow past a cylinder) are in `results/RESULTS.md`; the trained decoder has only been tried on 2D Burgers.
+- **Hardware differs.** The trees, the spectral solvers, DendroJAX and the reduced models ran on one A100 GPU; Basilisk and AMReX on one CPU core. The one-CPU-core rows of the polynomial tree are the like-for-like comparison.
+- **Warm timing.** The trees are compiled just in time; compilation (seconds to tens of seconds) is excluded, except on the cylinder.
+- **"Own implementation" rows** are the study's reimplementations; they are kept beside, not instead of, the authors' codes.
+- **Categories of the original codes** (unmodified, minimal patch, third-party library) and every patch are recorded in the baselines repository.
+- **Development cases only.** Settings were explored on them. The sealed test cohort has not been scored.
+- **Pending:** CROM with the authors' code, and Neural Galerkin on the ridge and two-pulse cases.

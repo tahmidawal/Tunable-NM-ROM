@@ -1,0 +1,344 @@
+{
+ "meta": {
+  "job": null,
+  "commit": null,
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "jax": "0.10.1",
+  "x64": true
+ },
+ "status": "complete",
+ "version": "ns-v1",
+ "method": "atree, weakly compressible Navier-Stokes, RK4",
+ "source_result_sha256": "978db776909fc71d2ac4b21ebeb581b67b34324398e51ac7e45f775820e12467",
+ "scoring": "uniform 1024^2 cell-centre grid, relative L2 of the velocity against the incompressible spectral reference",
+ "rows": [
+  {
+   "key": "nsA_thick_p3_tol0.01_L7_Ma0.1_adapt",
+   "status": "ok",
+   "case": "nsA_thick",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 7,
+   "mach": 0.1,
+   "adapt": true,
+   "trees": {
+    "0": {
+     "leaves": 160,
+     "unknowns": 7680,
+     "levels": {
+      "3": 32,
+      "4": 128
+     }
+    },
+    "0.3": {
+     "leaves": 160,
+     "unknowns": 7680,
+     "levels": {
+      "3": 32,
+      "4": 128
+     }
+    },
+    "0.6": {
+     "leaves": 160,
+     "unknowns": 7680,
+     "levels": {
+      "3": 32,
+      "4": 128
+     }
+    },
+    "0.9": {
+     "leaves": 184,
+     "unknowns": 8832,
+     "levels": {
+      "3": 24,
+      "4": 160
+     }
+    },
+    "1.2": {
+     "leaves": 220,
+     "unknowns": 10560,
+     "levels": {
+      "3": 12,
+      "4": 208
+     }
+    }
+   },
+   "errors": [
+    0.0018468999522827975,
+    0.002394662882494177,
+    0.005624685423772122,
+    0.012788864863508817,
+    0.010747186408864991
+   ],
+   "worst_evolved": 0.012788864863508817,
+   "allowance": 5.290467030222787e-09,
+   "max_density_deviation": 0.014683121738629512,
+   "wall_seconds": 17.521965382969938,
+   "init_seconds": 0.2220763770164922,
+   "regrid_seconds": 17.27415512735024,
+   "steps": 4188,
+   "tree_changes": 8,
+   "new_shapes": 0,
+   "mean_leaves": 174.13636363636363,
+   "max_leaves": 232,
+   "mean_unknowns": 8358.545454545454,
+   "max_unknowns": 11136,
+   "unknowns_per_leaf": 48,
+   "dt_min": 0.0002485848943176346,
+   "dt_max": 0.00029465937161501476,
+   "cold_wall_seconds": 21.917217752954457,
+   "repeats": 2
+  },
+  {
+   "key": "nsA_thick_p3_tol0.003_L7_Ma0.05_adapt",
+   "status": "ok",
+   "case": "nsA_thick",
+   "degree": 3,
+   "tol": 0.003,
+   "lmax": 7,
+   "mach": 0.05,
+   "adapt": true,
+   "trees": {
+    "0": {
+     "leaves": 352,
+     "unknowns": 16896,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 256
+     }
+    },
+    "0.3": {
+     "leaves": 352,
+     "unknowns": 16896,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 256
+     }
+    },
+    "0.6": {
+     "leaves": 370,
+     "unknowns": 17760,
+     "levels": {
+      "3": 16,
+      "4": 138,
+      "5": 216
+     }
+    },
+    "0.9": {
+     "leaves": 304,
+     "unknowns": 14592,
+     "levels": {
+      "3": 16,
+      "4": 160,
+      "5": 128
+     }
+    },
+    "1.2": {
+     "leaves": 340,
+     "unknowns": 16320,
+     "levels": {
+      "4": 228,
+      "5": 112
+     }
+    }
+   },
+   "errors": [
+    0.00026855545276395867,
+    0.0004900208783269859,
+    0.00139765551598064,
+    0.0035592851459629003,
+    0.004057215086314814
+   ],
+   "worst_evolved": 0.004057215086314814,
+   "allowance": 5.290467030222787e-09,
+   "max_density_deviation": 0.0037419311921693676,
+   "wall_seconds": 118.61268587596714,
+   "init_seconds": 0.2780701429583132,
+   "regrid_seconds": 118.23626626742771,
+   "steps": 16128,
+   "tree_changes": 43,
+   "new_shapes": 0,
+   "mean_leaves": 343.13663366336635,
+   "max_leaves": 424,
+   "mean_unknowns": 16470.558415841584,
+   "max_unknowns": 20352,
+   "unknowns_per_leaf": 48,
+   "dt_min": 2.6180025186395284e-05,
+   "dt_max": 7.550935207036488e-05,
+   "cold_wall_seconds": 125.53629130503396,
+   "repeats": 2
+  },
+  {
+   "key": "nsB_thin_p3_tol0.01_L7_Ma0.1_adapt",
+   "status": "ok",
+   "case": "nsB_thin",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 7,
+   "mach": 0.1,
+   "adapt": true,
+   "trees": {
+    "0": {
+     "leaves": 352,
+     "unknowns": 16896,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 256
+     }
+    },
+    "0.3": {
+     "leaves": 352,
+     "unknowns": 16896,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 256
+     }
+    },
+    "0.6": {
+     "leaves": 376,
+     "unknowns": 18048,
+     "levels": {
+      "3": 16,
+      "4": 136,
+      "5": 224
+     }
+    },
+    "0.9": {
+     "leaves": 514,
+     "unknowns": 24672,
+     "levels": {
+      "3": 4,
+      "4": 150,
+      "5": 360
+     }
+    },
+    "1.2": {
+     "leaves": 412,
+     "unknowns": 19776,
+     "levels": {
+      "4": 204,
+      "5": 208
+     }
+    }
+   },
+   "errors": [
+    0.0013304012834236322,
+    0.004367937114052493,
+    0.021800172470548794,
+    0.04107822569997987,
+    0.047053152796948966
+   ],
+   "worst_evolved": 0.047053152796948966,
+   "allowance": 3.951489554733175e-10,
+   "max_density_deviation": 0.03237780711294558,
+   "wall_seconds": 76.28856269799871,
+   "init_seconds": 0.2814893120084889,
+   "regrid_seconds": 75.92839297320461,
+   "steps": 8497,
+   "tree_changes": 80,
+   "new_shapes": 0,
+   "mean_leaves": 417.314606741573,
+   "max_leaves": 574,
+   "mean_unknowns": 20031.101123595505,
+   "max_unknowns": 27552,
+   "unknowns_per_leaf": 48,
+   "dt_min": 3.8917859962905865e-05,
+   "dt_max": 0.00014919149747824248,
+   "cold_wall_seconds": 83.21662384399679,
+   "repeats": 2
+  },
+  {
+   "key": "nsB_thin_p3_tol0.003_L7_Ma0.05_adapt",
+   "status": "ok",
+   "case": "nsB_thin",
+   "degree": 3,
+   "tol": 0.003,
+   "lmax": 7,
+   "mach": 0.05,
+   "adapt": true,
+   "trees": {
+    "0": {
+     "leaves": 736,
+     "unknowns": 35328,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 128,
+      "6": 512
+     }
+    },
+    "0.3": {
+     "leaves": 736,
+     "unknowns": 35328,
+     "levels": {
+      "3": 32,
+      "4": 64,
+      "5": 128,
+      "6": 512
+     }
+    },
+    "0.6": {
+     "leaves": 754,
+     "unknowns": 36192,
+     "levels": {
+      "3": 12,
+      "4": 112,
+      "5": 302,
+      "6": 328
+     }
+    },
+    "0.9": {
+     "leaves": 742,
+     "unknowns": 35616,
+     "levels": {
+      "4": 124,
+      "5": 498,
+      "6": 120
+     }
+    },
+    "1.2": {
+     "leaves": 760,
+     "unknowns": 36480,
+     "levels": {
+      "4": 90,
+      "5": 662,
+      "6": 8
+     }
+    }
+   },
+   "errors": [
+    0.00036377938408285813,
+    0.0008849159098147737,
+    0.006209776721379485,
+    0.012957807345373294,
+    0.024749157842733602
+   ],
+   "worst_evolved": 0.024749157842733602,
+   "allowance": 3.951489554733175e-10,
+   "max_density_deviation": 0.00838023595265347,
+   "wall_seconds": 499.9743736840319,
+   "init_seconds": 0.35661513201193884,
+   "regrid_seconds": 499.253182158689,
+   "steps": 32315,
+   "tree_changes": 219,
+   "new_shapes": 0,
+   "mean_leaves": 732.2032640949554,
+   "max_leaves": 964,
+   "mean_unknowns": 35145.75667655786,
+   "max_unknowns": 46272,
+   "unknowns_per_leaf": 48,
+   "dt_min": 3.2701103170246215e-05,
+   "dt_max": 3.82446503881579e-05,
+   "cold_wall_seconds": 507.51298929401673,
+   "repeats": 2
+  }
+ ],
+ "elapsed_seconds": 1451.958566657966
+}

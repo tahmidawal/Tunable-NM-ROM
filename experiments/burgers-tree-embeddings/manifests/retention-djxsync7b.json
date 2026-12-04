@@ -1,0 +1,1614 @@
+{
+  "name": "djxsync7b",
+  "job": 7831653,
+  "source_commit": "74c8ad268a9fea500a1bfe1acc615535257b7e5e",
+  "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/djxsync7b",
+  "local": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/results/djxsync7b",
+  "checked_utc": "2026-12-04T15:00:31.207900+00:00",
+  "files": [
+    {
+      "file": "logs/7831653.err",
+      "sha256": "98ffb0bb5fc96cb2b35a5632384c0d33dcfd993f8ecbd4e74c8387b2d89d7a79",
+      "bytes": 114
+    },
+    {
+      "file": "logs/7831653.out",
+      "sha256": "b13fbd58523afa86952c91b2ff10a6194a012d36a582233eeabdbe9dda7fa9ab",
+      "bytes": 3118
+    },
+    {
+      "file": "output/result.json",
+      "sha256": "6487d156cdca6b41330464fcf1d4d55f1a94346d99aae26428437283e24dbb9b",
+      "bytes": 51589
+    },
+    {
+      "file": "output/work/dev3A_smooth_nu0.002_amr_L7_tol0.0001_sync1/run.json",
+      "sha256": "fc3ae0c76c92f2e2e372850318770c396a03f59dbb4516074941f65d09b5111f",
+      "bytes": 6923
+    },
+    {
+      "file": "output/work/dev3A_smooth_nu0.002_amr_L7_tol0.001_sync1/run.json",
+      "sha256": "079dd4f11ed8d8570ce0a9f1c38d5a8e5d14b2724596332a2851dbebf1bb3a2a",
+      "bytes": 6820
+    },
+    {
+      "file": "output/work/dev3A_smooth_nu0.002_amr_L7_tol1e-05_sync1/run.json",
+      "sha256": "ed57ee085f68ed3cb2b643eefa60726ee0978f1ac483256d4eb3da7bfe1c4639",
+      "bytes": 6953
+    },
+    {
+      "file": "output/work/dev3B_pulse_nu0.002_amr_L7_tol0.0001_sync1/run.json",
+      "sha256": "3da41d8b23e81b838288ea99a2f211eb2d97cb7942bcc7b27a7c0dd324cc84b5",
+      "bytes": 7011
+    },
+    {
+      "file": "output/work/dev3B_pulse_nu0.002_amr_L7_tol0.001_sync1/run.json",
+      "sha256": "784b4c776070c1fcaf294ad32f43c919bf497e82ac592f2683c3e83277aebe47",
+      "bytes": 7024
+    },
+    {
+      "file": "output/work/dev3B_pulse_nu0.002_amr_L7_tol1e-05_sync1/run.json",
+      "sha256": "c30539b04464e7a16ade52e9e53efbcfd3f0b31bbf78c7f0ac6817a6b21ea315",
+      "bytes": 7161
+    },
+    {
+      "file": "output/work/dev3C_sheet_nu0.002_amr_L7_tol0.0001_sync1/run.json",
+      "sha256": "3fb399bf0c9c9b62fc7400050c72224b99c44beb023b4eb63f781a0ccd5bc7cc",
+      "bytes": 7042
+    },
+    {
+      "file": "output/work/dev3C_sheet_nu0.002_amr_L7_tol0.001_sync1/run.json",
+      "sha256": "83022b63585cee428c0d16f21b1e7cf3ffc956cc60f28c8cacd8c12e0780946a",
+      "bytes": 7076
+    },
+    {
+      "file": "output/work/dev3C_sheet_nu0.002_amr_L7_tol1e-05_sync1/run.json",
+      "sha256": "af39d37ee3ad736bad80a0e9330daa20ca15a9c265b12eebfe57c92f0777cc2a",
+      "bytes": 7134
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol0.0001_sync1/run.json",
+      "sha256": "bba953648f821677bcb21b500479cebf19d0539f8db8326e1d7c71fdbc88d4c0",
+      "bytes": 7126
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol0.001_sync1/run.json",
+      "sha256": "efe7b889e43beace5af8677c5484b1f49e3a8032091f44bc73f4420a5bd8603b",
+      "bytes": 7190
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit__remesh_jit_b-107e9e93414687e9617397a87e71c3be5414050dd1890dae4d0465cd8d93905a-cache",
+      "sha256": "4427ca646a7fd35cb676a91cc0f05ad4f6e8498735bab6d2fcb835b6c68f774d",
+      "bytes": 1750292
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit__remesh_jit_b-684817bdc13557cabb36efa9b7185595966c20c65afdc1d2a49c29025a4c06b5-cache",
+      "sha256": "650d11a3fe1c0979b962da32579027dff396185a902b4ceb74f3915e488530ef",
+      "bytes": 1742217
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit__remesh_jit_b-cb5ecfb96e97279df6e15cff24a5a80fdd37a0b93caec7f59b970e2457bb194f-cache",
+      "sha256": "4dc759fcd6b7b9bf2be0102bdcc42311c6c4a5bba05ff5da44284ef896f85079",
+      "bytes": 1130601
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit__synced_fused_impl-5444fa7fe89a1cb932592a9ff972e7d258c538c8179f150255983fc0556506e2-cache",
+      "sha256": "1d653791d7b415a5354fd03e3941ea96f5869a7180d49545a5b4b1393a0980f9",
+      "bytes": 267221
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit__synced_fused_impl-cfd5c5931a58357964cac83306e222bb2c6bc43c1f02349ae542026126829756-cache",
+      "sha256": "27d19193279813227f6c9b0f551bd870102c61ae92e4acd62dbac6f1cfdf1593",
+      "bytes": 266326
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit_build_active_connectivity-8b11172e9716e381bffb3d5f111767c4a56b5eb459c428ac0639be35ca42c536-cache",
+      "sha256": "f16f175889dac36ac589bbca9ebda59261194e3ce1ebd65ab5a9d727e6c2ed41",
+      "bytes": 307346
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit_physics_step_classical_rk_fused-555a56b9a99bf12de4b9d011ec37b74c9b113927f9c68761017e346cfd539d37-cache",
+      "sha256": "9facbacbee9766a1806954d52741f6329ded20ebcf714fadbb7b64ce3e6d7283",
+      "bytes": 469589
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/jit_physics_step_classical_rk_fused-c2809da449d1a4b1dae43508451269e6e8a71c8e0ab0f5c67860d34e4694bd64-cache",
+      "sha256": "8c39497e52c4ffeaa66adc68266554541a7e6e15a1d240e0c4ab477c5e7339dd",
+      "bytes": 473707
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/-8jT1k44I6PXX8trZJHslic0vtoKTkImOss-LNykyn0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/-ZE4kqkAF5H5izHEztQ2Uucgg1z3O4IgEYEe_0AMktM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/03U15DoeG6dULTFZLXsaHNoIQ5KuXcKV8AFRSm70zpI.textproto",
+      "sha256": "d9dfff8d81281b72f6506d2dcdb27cab044c41b0347196d9caab17c0c77e807a",
+      "bytes": 188
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/0Wj_CK_imzdVLiEiyhtlNbc4LoeUsgdf5jCqrjBiAIM.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/0ueO2CcWnwgUSqvgBhdUgh0vHBjL--bYuuZY1HV7gfM.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/1SDPUj6-yVqe089DUf7c9I1Rd3ZZUyj3GoHnzOg4tf8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/1YZEGEFhF891AcBPoaha6Deqt9pU6TNChKmoa_NvJUw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/1dUM4eH8cAFi5_4jq4esTyBFtKuA59vmxNwxbqymuLw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/1ehc1O_KbYBQtxVQ-_yH-QzQ-H51gfIQzbjk8bWp1jc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/26OXNz77Yrpr_KL8r6xmrdcFcUkTEsbqdv6PZl7mfIc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2G5MK5ebjfLyxhNpgunOgcIedUsqJ4bejCvsJeWnItk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2G9hbhbs0Rzbon5mOiR2cp11cAP0gcboxGwno-JBJNM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2JnHsU8MwuAXJMdhLchHKEFhXKWyv6gM8EwF8i6WNq4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2MTl60JXdJkTEbuF2UkoZE159u8isCBGqDrCiYLsAKs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2S5yNnBD5S85wquUOPkxwrMb03AtrQy4RWQBORlJvV8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2XlzYCSFj9br6Hm1T-EJ0XRk2x8fPQhLS9v6kZoGC_E.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2bwo3z8iTM7ZRyCnIvb-rwamaK1cHIph6zEMDK5A-Dc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2ecAtopO47t4n7FdpKz6Fh9dx34WFACa5aV6DJ5Jdq8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2hsOmwyIun2y91V2bBaDeWCKERSd9yTZEBzIAShaPCQ.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2mcN4qyfou4Y6IrTnY3lXfv5C7_WFHobUMv9jTG-C9I.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2pgq34zT1r9Km2TC-PA6TV8l_qY-Dtc1PpvqbUxWi0Q.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2seo__U4yO1TO7PJzodIZnQN6bGDa2vUArZdc3dSDag.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/2xAcJvDvTvs2lZvUu03oy2n1tS18agjkFeC7GcrNrTU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/3KzDilctFM4zMVwZHr1sOE7QC4fP4RFcqfh_XquOS80.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/3x_E8tJzxpwj7UVz82kKhB0959NoB1rRgFvChBkXXWQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/48quclK5VuMY8AbILgCHkSHnBhoZVYKwpW_-gR-ua7c.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/55KcTBZCtj5z2nM4hNg3Nm62wBepUD0U8pJgAc1VXOU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5BNdjJEZZ45rtEmZGRpyGH6BEEtEupIhkRl-qpH6roQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5EaVMDlGJiJDN_vNceyTB0Pc4FnrJtHkvbt4R4k6j0k.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5SiZH1sHTvARS6q19SSsG9pgL_2wpYspItIy-ZkSQwc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5YkHxWl4s24j6ADcHCxNT0SFXm3p9tXrI5XNvo00QRw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5fbYTPaCS77N5_7mehcDIO0qBisT02Hvi4kretkxQ7o.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5igjsxtkQPO0FEiYRQgDeQL36W_67itM-7vVMFvIKQg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5rA1oQ9OjLdHC03H6BORueOXM_GxscpnPV-byngbDlY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/5slAIc8DVwrjJ4BDqI1gFErldf6O6GPe-1RJUBFK2ME.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/6697PA4sOq65-je7Bz-wXwXNBiG5w3q_PGuFGs5nKhY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/6DLOD-SnxGhH6vjjmro7a7YDVaQTuDTmXuCG-X23FlQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7AfP2nF-6zRtAcOxwUpZI3Em5_nRYl-p7tOyfw_zoDc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7Ena9NfvMHoqUqMHZE3D4Ob2mUw-pboZ8iUGCkGCyJ4.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7KS8BAdB-S-A314CcZWUeozVd7ZO1HHfLJ5FgMO6Vq8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7VoUPKQ8nlythLVa_BE3M2l2gfLRv0nRTzjP_In7pzA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7Yoc1cl7WZCh4qBGCyI70mL68vLmZpZhmLtt8sIWrX4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7_jyD3VVwHookU2jlUhHRHT27WBXv1LVCYJJgMnbqyE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/7_vFgRVx2gyJwlmTzSxyn2qAuNOpOzVYUnynSh0rnQo.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/8O1fFaCNbzWozpGrtDO94_ig012wJ5k-jjFoGr_stsg.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/8sBQkiDoH_7rLpRDwxylBmNYHngnWVgTCpVMOe8z8cM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/8snNbloHRJ6zTin-dJdfDa5djsLyWRBfr8Eb2--nwLM.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/9yF2912PYIn8s1v2WIFAxneywQZOIXeqOMmY2MHQiCs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/9z9gkJGfwS9sqNEBwFmyPBBQFHSJjNvImo5Y6xTWBBY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/A1VpIFTm_7ZSbSUgPFod8WyURD_nsWe6DPkVh8HllpI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/AFqt2R4v0rLmvya34soXp0BWXpivll6mXPhw_sZJNR8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/AH082YvMSQyAPjsP1trb0wNm14kbtnK6shvMi8m4lH0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/AnvFaskuRl1cYE6OgSBXmnZtnd_GGDadzS031nEgTcM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Ao8w5NES1nOCxCNn0hJP34LRyBgDewdglMoEn5nK1Wk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/BDf3Lb9uF3NP1YtL2C-yEhQ3D2zLkVQGpK1rsL3zMOY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/BMGc_mZQ7DE7rS9uGT5ilm5eUdfghIIzJ0ZIKZlX4bQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/BaTy8QqozTyCc4ZEpR-MADbmjWzwt0c7X0Iw--Qp85s.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/BfZvuEKEGL-P2Gn_-kiuKyCUMVaWk8gdY2pIpBh_51o.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/C9I2IVF-kWYqsS4-9LTxgofaT7vAGBcrV71petGNgbw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/CFyKvoj1UPzSD3olW9IXQNncxP0eU9cYh1ihEsyk6es.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/CUq41kYDmrFeJeZqNeia-7haPAe2gXD-ZUilT4gektk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/D3mWdZVX1tolBXJCex1aYYtJOt9_tMJihHk0-PrWGRI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/DFVjktyHEtEXoVRhTx3EgQfs5EsUNOOIQ2WZBLWOGmg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/DIVYXLG2BP5Tz6Jy6rbmE7bLBJ0Gh1s0HmRxsS5bZy4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/DJGk-_hFv3SvmWGEDUr6baRXtnvkV61IeLJpz8AcHsM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/DPrEwlJIcbJ59i7ugTDPh_oCPDNB3OSuf19mdj2BWNk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/DUO70JOpIhUx2RDYEpcv6oXLMf_BEswVlxozmutP84U.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/EHabAluEUZZ7pt1XYKO2lp3qOPTSgszqJG419XaFHp0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ER1eRHnouGZY8Po54ySezb4xvIa3MRbuYT736FdACfw.textproto",
+      "sha256": "9fb48a265b2f156f29adcf24d133e044c567b991a8d618440ccb8def940e84fb",
+      "bytes": 188
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/FiJpnlEB2itLiN_8ahGOp-hXbmzv4so83QZRpTosBcw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/FuoQrCtP_AWagmenmWTD6afmHtkR_E-YJb0JC3wzDtc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/GGeSunwaAN7BnLnD-EMolGxyXU0e2zyj4z93lpcD0CY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/GKXeOJ3ETbVAqUfki9BhfRMvXa5qo3RPyB2AoPm6pTg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/GrBqA_FzStYtWrhf5Hul9N6kfekHtBOF3Z9Nkpq26zc.textproto",
+      "sha256": "d9dfff8d81281b72f6506d2dcdb27cab044c41b0347196d9caab17c0c77e807a",
+      "bytes": 188
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/H22cF58wJLYuoj9LdOhuSCtyxUg2HxjFvIjdkZxCqjM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/HT-Nx2VzzXslfNOKCs8AbujB1NMaoZdFRiBPBLz-wYI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Hbp6xQ-bkUi5Rf5JwfkwfAgeWFksv_eJRR5LkWQhKjM.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Hzk96TBTcRLBgGPSzQNZb6wRUmmcRIwsLIzB5AfDWCI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Ic6wAj-j4BpARNgkQxShy3yK_WFcaa8P7XDhfG0UeUc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Il-DCkKIA1M3Ba8VKAxWDxZUXoCMnfpUffpWqCMMK6Q.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Ixtgs0UvW7dblBrUENHnTzds4zf8V_ykrIFRQAZLq2o.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/J0DdJpvnPmgjHHXzKG1XS1PdsIGH2sF_4nN_-CKaAZU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/J1cf9iRIer-JiIIXR4JWhQoycKqBAC_3DfxmijFVjo4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/JBw71wvb3N-mOrzd3rZwdLP1wLOHwZ2MbnAlf_VS8wQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Jdd1LfIoqIZi7Mr_JK-4lE81pv5BQD16q-W8nqnU8XI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/JjY3Vx38dcGexthJXrOCjM7xfJUBifLgCRcnZgGhE_k.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/JoFEhITke-UY3TnqO_aJQLtOkjS_xxaZZ3lsjwrKJ3A.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/JsBMjIF41gHId5binHfgiOr8DJOQ6UeaXGYIqdBUNI0.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/JsjWRn6taU0hLyG51hk3l5ACbD6KN48wZpVartLATfo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Jy8rCjg1vanqxLuz5VOOFrSVIwtBVaS8zY0TRmnWMuY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/KcYX7pahKwE1XxxkjfU5wA-I7FxwDtMYJ7jcwZYUOLg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/KnlLpEqEiratyutPlIKfnpn221hWoqW8pixf1dQB8tQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/LJfT4jqzFV4pEL_t9MCnCTPU1f_RutaaIxuoMC3-n1U.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/MCbbJwP6HurlP39upCWz3jO6vmaICE1mjUo85YPjdpA.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/MGC5Kw2Zkttul1r-ebYwTnvDVJ7hESJHZfZP7-eDzNc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/N0gTOCmBP0LM9-Qj0M7km-oU0cAdwfEMdtu0PyS9_Oo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/N6Q9gVgpfBB8GEZjmT9mIF245jC00ErLBjsy7cXU0os.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/NNIjcYHuQ7rj6ZaY2VwBuL3Y1Lbq4ebOa0qwla--Elw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/NyvFN6cIm3RfTuraqjL-ncdB-TmU4yVynFU-2XLCb0M.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/OLtwwYQv5ugUjtQPK9Nar3-OiFcnF_5JNcFO3YSf_XY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/OO2iXfYaFA469J7rgE9NWkQaedCJACllxt62qcNu7UE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/OQGF-g9nhDL22hJmXwVhbxpbD1L5pwRWP1ZRS88L1n0.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/OT-ILxynvdevnb4UAl42z7k3nuP1qPsmHs87QfyMrCE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/O_PfxJl7INFQyz43twHRdmg6dITtrJ_3Ats8z6Z4krE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ObF7ZFhUWPXN2V6bqSqKNVLgn3xJpp1iMjpxqlSwyLc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Obx0eLqK8tpqwLv7pP_LAdHo0Bjv7wkFM0_JgicgUYo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Oqh8_2-wTADxj6nDH2rck2O_R5GoHc_qZxz8MX8Z6vE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/P-5aHBGdopiGK-odD-TDmv1wzBIirLGq9k0SI7rYI2c.textproto",
+      "sha256": "2c7357f6cfb1bbf61c0dbf435dd5b18ee24a94176c613e122149424c68c1d63d",
+      "bytes": 162
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/PE4Qh0FHRNpZ3K6oY_FaqTHQ443--Gu3bH9iBuOERDY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/PI0nccENiDpePog-640MMuL7dCWCKq0YF9bbgBFAW_M.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Pg4oUdnsVcXTnt7rkZTbmwbgwb1xUiidi8jdPw9I0YQ.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/PvPrnSSVflJrWOl2HvU3c2pVwWAEpQ6_WtreiAn4FEk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/PyF9R3WVlWqbfJl33LNeydgpZJlV-0oHq62oStTrWcE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/QoVT5qvaIhrBr5vaYUEcbHAzIwQB889iIYLikAwKgPA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/R0Ghp4ggV1Z4_WD5VllXGaXd3FGC85-xGK4Z1Q7VTyg.textproto",
+      "sha256": "5bd5150efb53845417fdbdf9b12909bf896b588ef4e94f8015966f332b22f7b7",
+      "bytes": 188
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/R3Bs-ChaQkVjHPhEjJD_Yb4XrkPsNmyC7Ux-GiYY_PA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/RqLrIQS5qEUsFP5rU85a_SLYdoPuJaPhEBduBEntV9c.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/S5s2hINnwXfIisAPoI-E2GMTkyufO5yjKOTV1pAZo_I.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/SOTMU3WZytNzvKWSDGpzTXR_BElslyaTOhjjIgYtJ-w.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/SYG5jUBlBuwV-gxLHCf5hCdl8W-IU7znY388niRbwOk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/SfhAcNDlls3JSEzUOsu4e0COWT4nHY0zViST4v64UdA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/T-rEhkq7ynTPikJghk4Ld00-F9tZN7RVB1l6EizjAJE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/T1E85s1VbbQ0X_cnBiMHGfZ_Qy_-9CYq1BJzyjBW8Jk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/T3VaGaoBwfzANXxKldHbeLlmXAvxYCY8pdV7RytP6_U.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/T6kWh-REYkLZGv9KU5DZL5TZ-kgAudOnlKaDVS4eZ2Y.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/T7ERkh4124AeZErNY9Nwzr8x4D5EPejSpoCeOq4YIpM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/TE8xVrBYJICae4cAF5O81_ChmGOiHxVrWMdT8vcCK5w.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/TXfHpcGr2uDBML68_mjTIBfq3Ie-X141LcBTN2d--yg.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/TZyLzGHyE22p8n9NZJcY1RwFwDy8TCTYdXxr5cXBabo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Taxi5Q37y8zXFIhKSE2OqRhjzq3m6ib-uP9b-574zZE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Twqea5Bz-5V6spypi6uCLkxogtMl5rKgtpfijlEd5KA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/U64QZrak0pLT9QMuakCyV3bSYpjmp_5b873xENgeMEY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/UNziSHgfeAyj-Azq7JfPaXHO8bLf3_R7Aa3xuTLwlh4.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Uo7EGOzj0PWjeCG-NYJG7bocBTL4H29_XI5STOLZzZ4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/UtASJkyyjCzi1RNSR1BDrKq2t8FKlRYBziZbdwdiVaQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/V3g2cQGo4sc-f2h48m_VK_52R5x-hgW72DN1qqU5YGg.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/V8ZE2OFIkKKVc-e4TKfceFuYlgLmrE5JVN9bNDb5cgs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/VJ3ZRpGMfihqJOj4ADPiGzmv0H-WpjfVu15cXIuiS1s.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/VbE08Eyh22e8dSVvNrrfYHuSIOFEIP4HXh4ZTj2S_dM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Vc7bh5O4017pAmM9LnFbldZHkBl3do3BQTumzFtXbLo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/W5vvosbSY761Ha3WgF_rJDUFhTELYVOVNdQHoQTqvfU.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/WKAgpw_nQYqiUmmCvcBID91zfTVxMiYvj2WNOAMzkdA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/WXWxBE4QQQ5i6HkSTMydxcITsHRceMYd_MdqEfIFSCs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/WaIKMldImR4DQN537f_vlGJnMKLCecALJPB-bc8Xdao.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Wdmn0WWCuGnp7p7zsTrQbCDlVyHn300DtWJl66q8ZYE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/WwkSEP1d_A8xrWcO7w20FFh3Lwi_The0CswaKKmKYqI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/X-J8lQz-fzEvrKvmT9iHa3ZYkruYrWdP7VM1ssrQAoo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/X6bQoU1m6kve1hSn8tlZQVcdGOX1wTxEYPHQ3SwWUnU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/X8nF72-py7Xeu1Rlmh5AzXcnZtpm_YSxfFejTnZ3fVs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/XDsd7SZMmOSpCOhfrt9otCMSwl7OpyebcHtCdE9hILM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/XGH2O1j3c_q1_6Bg_d83tgXH8ryS0Fh2c-DinKF9sb8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Xe-fNl2cxUt8fFS9R66p3SFZ_sTlgmr1jKehlnKcIlQ.textproto",
+      "sha256": "2c7357f6cfb1bbf61c0dbf435dd5b18ee24a94176c613e122149424c68c1d63d",
+      "bytes": 162
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Y6uaskMHkh-Rl5ehwl5y5ESi-EVOSmzf2ZOO81YhxWY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/YFKnnTmDwu0Ncy2IxYd_Gee_nLoWIeFMZ-y0ngnmMUM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/YKz4jRW2dNdfLrF5PbwxHq-b4He2F4qSgBsdlPgyf4k.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/YYQcT-oPjE67MtAlDAGGyE6ZEZcNKqLV0kI2CPZ9iqQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/YexIeaI4nd9AaC-fif5uli5PZYG4i6pjdJW1idauwnY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/YxzwLh1JOL834ZtVl0KxPOFQ4vy-UVYn_C7F9RPqLeM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Z2e9Gy7z3lGo9ozVZiThsMbv6m95rtEHvL_YSFAldgA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ZK28ttVA9VgPkucQFIDO7L9i-gJXim-oIq6Ow8iX5bA.textproto",
+      "sha256": "98208b21f17e0401064162dfa6049cb0a92ff2048dcbb74920837907dbbf8769",
+      "bytes": 162
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Zkw1CMzjoswGX2brEDxQyqLvHKqU3iuMZV1pRKYrpVc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/Znu6ciWYpmDzNqrMkmOvnD97Wqi65mx9u14h7bzPOAQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/_SI-pr_DMU3Zpwu1JBuwgaw8CCB3uE4B0dk9uX5jiFE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/_YzlrVK7VJ_xn6F51u0-8G4Qck74MKX91wsRizysg50.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/_aiMncj8RXOE4cFgpn6w0mWe5LXq9HsOQyG0UwFQgU4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/aCla62n5d7QEfyladTo98PX6Fr-BZbPFwvPuKC2jTwc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/aPVMMgpUKfu876XUKKTRV2bcYYBthqB9eb44VCvGN80.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/aeGYnmC_t1PMnsBpIIqrsCvEwO5qQahSQZZuXfWbZY8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/azRtqC1ngMhMkpu9L5dHVFiYwhmiRWexdmZjM6BgWKg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/b2BuRJDLL8rahnt-SvNp1uSF1dY9MbWYgOs2Fxf377Y.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bACyyUtB2uk8WSYJ3IgF0Uc2kN8bLSdlAlLUjXsqzYU.textproto",
+      "sha256": "a76cbf117b727da6e33d8b7bb0eddca2dc0bc254eac69db8eaf0a40f92ca78b1",
+      "bytes": 172
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bCFChMqs-haMm1RWq9rl8Cqmo7Tj8lWM2oeNRdjqrHs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bEfa2fAS75IfxeP-juJ20kVig7GxhLYEsEdnLaYlLmE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bJKc6533ySVQDSLq6obuE0pv2Tg-jdA70e-e4F_JQro.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bba86GpAe52qYlGbHorVn7jfYGLG-Haj-8UlWZ_87cM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/bgNsZcCtHib3eNV-xAH3fTtxB5Z33eOieZ6p3q7bRGk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/cA86GzazC-CFk0A0frrjDSBFt_N38A_gklOCuHSdfjo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ceo59eBynve54ZbnFzfhc7YWWoXCL3zdjl-LmzS7gjQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/clvdSGHbbvqgrcnE77es6bmalrNPctIdis-j6nyINNA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/cqktkw-D7tOnwK01kJ05EMCPSbnjA6_53iWQlMy9sko.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/d9BizBLkmOwkCfsJq3_aNCIGBb_KvZUpXWZp2v-gp5c.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/dCl-o5atjpOOsChi_4RpC8QOsFickMdNf1gQhAzkq2s.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/dhym6BK3LZAZ-A4MZCqxlHUpA1XewdFQd9NsGH2cAyY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/dmS5kgXW2tpALHEPJZQu7Pk7qyLp6KVtZCgd8o_ABa0.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/eKDC52PDfSKkphvdcIklOk4E-_LL7XPy4RPqdTKAjzg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/eU2-emnCG_n2ZKXDO9KEdX0biKMcAfrBXPRsQxlWJco.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ekKpWal_gnkJUuhQPmw__SDXpvSeHfdoTYA44NA8beY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/f23APFT6Ze1V71T9ZgCazHgVYyu-ubVA-v5dh4T6fbs.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/fFnSvtRlVzfuG2FyR-j6AqRxja9OoJHBekJfmefP6uY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/fHKUZYoTb__MRnlP78ukLOsQhV4uvA-SDUuju5e0_FE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/fVcmJZgGrbAFZINlPoRwjBWNB8rjRccmLJTwcjFpXjg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/fW7wX8DbNcOsaZzhbR8mF1cmmdAKiRN36TDzqnmIJkI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/fv36xlDvEICHkx9HwuLIHZWPsvHTL2-mviMXPch-aEI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/gFLsBTrxO_gm2QKbm37_TSjfY86yMP9KZHpQtnTkh7I.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/gZ5avXfzbqR7Snyu158x0iSd51oOLiY-6BWm7aS0LPA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/g_ARTQQr9g2rynIXP_jyQoWqowghqo7VLxVK44NQqZk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/hIU9vRvjT6G8cvIv28r7ccIEH8-y4PfcfwcYmxcZVy0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/haHwGJWEo99EEUWMh-QLwboU9D2lUQlcYRzFMrHA2-8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/hzWcnY4gFcvnUooC2_He-MfQGhPeH-MxZXs-SL-WyIw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/i1uoFNsSEnGqf4mpcbDse_Vt6SVsUAbf3Rp8mBB8D-0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/i8pv25rNnssemMjL-Wo6o669lFHy_I30xGDRuE5WgWk.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/iaHzMdalHnPimbnsC28reSlSLF61z8B-Eok6WDYjTu0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ijCZAacrbfTJP9m2z9r4Ag4fcczO3Tf23Pqo-hVHyxU.textproto",
+      "sha256": "98208b21f17e0401064162dfa6049cb0a92ff2048dcbb74920837907dbbf8769",
+      "bytes": 162
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/im4lIV6dD2D0hxLNxZ_f0cMZolCFm8cH7Y1snEliWu4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/imt-MZk1VXSCrimT-kzyYaEe9sQCy6j26G_uyEaPve8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/j9RfHrKYhNeBi-s4CNWQJYdW4OSue4XM59Q4hPVJnjs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/jPAupi_bmkt6BgGpGmuQyr46-vaJPm2n7g_9Q6qugyo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/jdt5UtUZBhCMfYE0NaucqGnSXDwbAPYT5rHKxkEEPGc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/kFGdKyDAJmYzypVYfxwfwmCYaCZTXMve3Fc-XFNNexQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/kKFlaSeBL6qwnl41HMvtivx8qKunrdCbPVjrKx-Hlug.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/kfx8qo2pOhtPUvVc85bZwbeY9J0kl2whRuS2jJzu5pw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/l1txwe-ZiWtxgDp9Xe6N62O39fdGvGNTgia-9d3O7JA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/lFidG-Yw_gW3Ef3BhXhnVnpHy3TqiG6PvYIRzHubg58.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/lm-T5Uk7xP1RipbPJkuOV-rGhWVrfVNN9P_40qmayOA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/lpb_9NnjQErsc_zjNMOQAPjPMAj92knhbKCzPdPYZc8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mGpJoayxkPb_mEwDPRGMgljc3NgVXmtffgjn9waCU9M.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mKbkn5qTdN4i4KZ_u2Et3OHDlpsfC537ku-xaJG6d3I.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mNLj-FqtQyxyv1_mPSpzsm1a3MaBoZcULPDk6HKIQWg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mWWG7v77AnPSUKEuknIqV47dU0jSQd2XRrd_uzRkzaU.textproto",
+      "sha256": "0e3f5ba197e6ca98fddc34ecb504b28be2c3aba4b03e84ff27c6c0f08b98160b",
+      "bytes": 172
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mfzXzKe-EBvhDXW2T62uxeXgH7iliVNKidpXcCy_zd8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/mtP2Thj6D872L0Df-qTXMW8iyPHGNC184anCsh4sw-8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/myYN88-HcosuBCao61YK48-UYGK8_teHfGh5LP0p11k.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/n3LdEtn7CeRY7TnEeIxMtmpXtZrY-fwIOzz49Z31NxU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ndmVMNMVgQaY4vbz3S5ft1k7aMEGE5CklUe9iCMQKI4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/nj1DGAY4s8alN8OJM3u64kRmNZHCE5BjlZnlOCvWRWw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/nqZGNjIqGGioeV8cuvQ0OPZNQZCBzlA8erSdugP7PAc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/nv9o25gQI8DzzoKjEz50jkizXBqhXRU47LiHp-mEXhw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/oI3pgTvjEhYfC-RNm5NzqeJ4CQaeYYxSEy4g0D5ahz0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ogqD9KPlXpL7gpli4ToTC8UNNED7IvGi3Hfb9G3PbBc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/oxYbnl2OMpfOd1iWRoYUD5vHVyUQiyuaGcMY2rNEOmI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/p1023x9C-pHK_6tukCoHOCHVHKNBbaRDawXNQavWB-c.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/p6X79c_d5lfIkfoWMQY63MDyB0Ebv8ZqNClHPlofWcU.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/p6eqTWjyXEfLnHPnXJO158RQ9WWkPbxMXF3FKN2BVoY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/p7lhAdPcJdtt5i84Nll3UpsjlO-kFGD4kfRlgUtbm3c.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/pFIPYolsdwgDeKkD2ciGQTrgzG7mz39aBujeRJ92BF4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/pijZCpWA06lrJqwJodJXf8_fG4sSnfwINKLunkdV7Y0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/pzFgGlt5JrUBh2sMvRtVy6ONNeX9V_20IAjNafWs03Y.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/q-MYiMF6chbOepkQOEngDeVt5rY6G2dBjCLHvwASb0k.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/q2dlFhmyCKHqHcLDqAwjNlIpKLGENoc80BQ7mHnWAvk.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/qIONgGy18SSYlTYTehq7sjNVFNF4IErdSxSJAyE35KM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/r2PqHfo2BT5XfR1MApqIybCji36ZcGO_m-o_e0sqssE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/rEhzMMeNGNo7Z1Lxe8ohIaE4239TPeksaabfa1btgZY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/rdpdq34eTKcJS6Lvda8yW-NSXkb4icNUax0y2U_CSrI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/rixYI6MSz6uI5_vr6mS3Haty4F1hGJe8kTQiZ4H0aiM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/s-_JF7s8I9q_TsNwJZPeCXOehOVelxKU5F23n7RULQ0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/s6uglIaOWLuPwqLr4ioIM1GOFvmOf150ijxKl2xlUWM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/sZ0LRhRGeivE4Pyybyslbz4r3ZbpqRfugBaRs822_xM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/s_7faa6mQIYX-gQkXcDbEFdNkypedt3CwM4zVh1hqog.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/soFVY2hxeJuhCpl69mIgShOXfD4CGz2pecj-n98IKsM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/sr1ZIfdwXaAOtBVXbpjBN1UklnLLavhbpMKbol0tIdc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/srQ-hr_RgjyMHNAFkDYCAJVA5NrBv4Gjr_UBN_wtWzk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tOCZlNNZ_mZRyEI5gW2xNvZ2bjzP3c8r6lA9e-dSXUU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tRk9-cloAV7wW-qN8cLGN8icYUkXkux7C3k7Cve-2qY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tSBd5hBv4yqIZ_67i4YOCPcnGJdh1kgeBmmNEpXlt0w.textproto",
+      "sha256": "c28703bfeff444e7ef41b70fd0ee1fcd837c37c466a1b82f3d44308dde6018f7",
+      "bytes": 163
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tV6gdd6q_vSJZ50vjxoC_aUgrI1VF30e6nep49yLI7I.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tc9HJOw3lguo9-u0GaneWE-1VjqGrCOjFaTRvl2YanM.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/tf9eWSWFLSERnPOBjWGaVjWX0FGY4btjPvoClRTxkfI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uBU4Rg-RlZ88qertend2xS50Ko8qw799fOawPlV29vk.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uE6onSLtUMLt1mqwBk5T31ZKCDHxuhA0g__wq8wB21E.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uNNvp75wDVFWx4kg64FbIGue3dvpu53Tp5cexWEgMwo.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uPwkFZquJ5uFINGYPYBrjdFHItYosTElnU_9yCfI2dY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uuCP3pyRfx_IesCX14De9-ZM1g_066uonCvn0KYzHNQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uwGGgsiyiFUJpz31-0_t2y75fM0KbIkj_sCWRnck9kE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/uxyGzVYddX6DR18EFs4E81htgRUUttAD8Au9TvXOLp8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vB46xLQ-YMc0asfGbfPdJMcOFc2F83qbodeKMuQDQaU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vCJE-ufRSJ15OJivZnACVPEDMWyOxQLggvtWMfiwoVI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vKNWlN2PBu84ClUOyBR-tPFyFR3wOoQeZV3DKj4i_OE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vLdYM87fJhw6mgMmSgjOABJg3hXmlMiFREjbucMkOeI.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vMSkMtMBNK0H6Osyhg5nGrfeKDWildKjeFYyrBZjbRY.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vdwoAKN4P9zHQZfo9oiUKpWInq_glnODnBbEzZiTc8U.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/vkQnFI0c6Xp-sXLtorOwZcDg59kRvYRb2nwe3f91gRE.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wJDFSCeQtnjybhUlVUG-ZFdUwo_L1DNYXpXCU8MEAPA.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wP1eEkz05MMa1goXdaqDiOk74h-_8WHwC4qgjj9gRlw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wSYvmicBvGHMaZY2gyTi6jV6S-iJtmdVPdnfeM73PP0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wj3gqSeN-L1cw0so0PQ3z1DiUCsEzSBzPKYh-J-gVn4.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wjG5XILIaBDiCgzcPtnR_cL7reqq0w_bBa5O7hJ_Gz8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/wzE1T4T1PM-vi0kGapQFRgiIIxQdrlPYUnWveyWSd28.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/x664ZINah1-sr5qFRjNg68GeKhhUuhZUTYIhoDMLdJo.textproto",
+      "sha256": "d19601a2f196dfee5f9b8f1d5e593360519dc99b7f4b6ca3a0f0390b959268b0",
+      "bytes": 176
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/xEIOqqWzDcpOHk9RfsDm1kywvwyJsDEsL2cQ6E7n-Bc.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/xg2L9du3BQ_cr7hjPxK483CMGZRuXixtFtF-zcghWqU.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/yLwb7ndCr1u3b16gp6tSf-GZpeWmYJBKGBfYgH3xcpc.textproto",
+      "sha256": "03d5dc9afed058e64a19c91f71f2978e824d6d6e386296e614d0210eb5d56232",
+      "bytes": 162
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/yMhjM8D9JNM8z0OdomAZ2529ATrLV27cAsqsbr9_-jg.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/ykAPmOeh2_xJWB1vH0EuNJPdQOx_siyoGlARhgiLlXw.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/yn_k6N5G0qg4xutI_K0TKkNfk0gSR_TZ14xMs5BajK8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/zAwhBXpyDMQsuTEy3YS3Vur_LMVY5Qk4DMbqqmqOmII.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/zHMl1wmNaTPUPuRJyeQkF7fj8iv0acIkbwM54V4BJH0.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/zJQVeWAi3pegcXkf0-zZcs1BFLB-9zr8e2wRcJCjRxs.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/zORgHd-dTVvS-hi5YA3G8pJ-Q238jHrkZwfty4-KTi8.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/jax_cache/xla_gpu_per_fusion_autotune_cache_dir/zenb4xHgPmIGNEd4OjzekIxui5oLqKKb0yLY49ayScQ.textproto",
+      "sha256": "c66f0d6fa3b97822d21c150d5de00f98e02c84456a5f8d2ff346b96aa035bc65",
+      "bytes": 121
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_0.npz",
+      "sha256": "eafb02d01825a940bbdc93c5b0f99ba537876752d66108512744cda5e46e6b50",
+      "bytes": 133702404
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_1.npz",
+      "sha256": "a1b503598e267922e7239dd5caceb1851390ff780136305110aa385a18f95758",
+      "bytes": 359108284
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_2.npz",
+      "sha256": "11193d9dc0dd92472c5271651f8886b85283b45b3bea0e130f3f2ef6c42435fd",
+      "bytes": 701779004
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_3.npz",
+      "sha256": "a0326dac88d5e0caad7bba9318015e6c3769841faefe9f9bf9c65d5085109dd3",
+      "bytes": 897988724
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_4.npz",
+      "sha256": "f83fa5194333327ca39c4b30ff7320e3be39b3218965bfde47fda688992da3e4",
+      "bytes": 998158444
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/output_5.npz",
+      "sha256": "1c6547d55c027caa5cf33e20ce93bede1127c1bf8d137fd6ebcf39cc8d725cf6",
+      "bytes": 1100633124
+    },
+    {
+      "file": "output/work/dev3D_two_pulses_nu0.002_amr_L7_tol1e-05_sync1/run.json",
+      "sha256": "0fae83c0c400316be70ebec0d87e538bcfc65ce6a77f2775cb13bff71f93fdf1",
+      "bytes": 7241
+    },
+    {
+      "file": "SOURCE.sha256",
+      "sha256": "283ad836ad8a771c804940628110dc674703ebbadf1680dfc127eef5455cc86f",
+      "bytes": 208472
+    },
+    {
+      "file": "run.sbatch",
+      "sha256": "4ce20fa7939773003f02b3e4d6530fd87bc0a9234df1ff1bdcc0c6c2dd7941cd",
+      "bytes": 2315
+    }
+  ],
+  "local_and_remote_verified": true,
+  "remote_removed": false,
+  "terminal_state": "TIMEOUT",
+  "checksum_file": "FAILED-RETENTION.sha256"
+}

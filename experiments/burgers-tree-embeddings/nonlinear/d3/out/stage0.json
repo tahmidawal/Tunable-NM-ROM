@@ -1,0 +1,478 @@
+{
+ "uniform": {
+  "dev3B_pulse": {
+   "poly_p1": {
+    "2": 0.2407646119095246,
+    "3": 0.07944978809268559,
+    "4": 0.030030342244913445,
+    "5": 0.007947164762476958,
+    "6": 0.002139211946975937
+   },
+   "poly_p2": {
+    "2": 0.10213442073054481,
+    "3": 0.04432071433021991,
+    "4": 0.007476774566486886,
+    "5": 0.0016059915430185953,
+    "6": 0.00017925017397517505
+   },
+   "poly_p3": {
+    "2": 0.0635250272762779,
+    "3": 0.02139842936013044,
+    "4": 0.0033670825265566455,
+    "5": 0.0002659819653103404,
+    "6": 1.752347542919908e-05
+   },
+   "pod_10": {
+    "2": 0.18488530118943758,
+    "3": 0.08452143371504636,
+    "4": 0.026217393315995617,
+    "5": 0.004484547449752079
+   },
+   "dec_k8": {
+    "2": 0.25805063807368,
+    "3": 0.10287590041585845,
+    "4": 0.03665869043129758,
+    "5": 0.010922021714827732
+   },
+   "enc_k8": {
+    "2": 0.2721642404394882,
+    "3": 0.11759285418147479,
+    "4": 0.04133778932233467,
+    "5": 0.013619401932605298
+   }
+  }
+ },
+ "adaptive": {
+  "dev3B_pulse": {
+   "polynomial degree 3": {
+    "0.03": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 4544.0,
+     "leaves": 71.0,
+     "deepest": 3,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 4544.0
+    },
+    "0.01": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 4992.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 4992.0
+    },
+    "0.003": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 11712.0,
+     "leaves": 183.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0,
+     "cap": 5,
+     "cap_unknowns": 11712.0
+    }
+   },
+   "polynomial degree 2": {
+    "0.03": {
+     "reached": true,
+     "floor": 0.00017925017397517503,
+     "unknowns": 2106.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 2106.0
+    },
+    "0.01": {
+     "reached": true,
+     "floor": 0.00017925017397517503,
+     "unknowns": 5319.0,
+     "leaves": 197.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 7020.0
+    },
+    "0.003": {
+     "reached": true,
+     "floor": 0.00017925017397517503,
+     "unknowns": 19872.0,
+     "leaves": 736.0,
+     "deepest": 6,
+     "nonlinear_share": 0.0,
+     "cap": 5,
+     "cap_unknowns": 19872.0
+    }
+   },
+   "decoder k8 only": {
+    "0.03": {
+     "reached": true,
+     "floor": 0.01092202171482773,
+     "unknowns": 8830.0,
+     "leaves": 883.0,
+     "deepest": 5,
+     "nonlinear_share": 1.0,
+     "cap": 5,
+     "cap_unknowns": 8830.0
+    },
+    "0.01": {
+     "reached": false,
+     "floor": 0.01092202171482773
+    },
+    "0.003": {
+     "reached": false,
+     "floor": 0.01092202171482773
+    }
+   },
+   "mix: decoder k8 or degree 3, per leaf": {
+    "0.03": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 4020.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.04477611940298507,
+     "cap": 3,
+     "cap_unknowns": 3680.0
+    },
+    "0.01": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 4938.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.002025111381125962,
+     "cap": 4,
+     "cap_unknowns": 4938.0
+    },
+    "0.003": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 11658.0,
+     "leaves": 183.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0008577800651912849,
+     "cap": 5,
+     "cap_unknowns": 11658.0
+    }
+   },
+   "CONTROL linear POD 10 only": {
+    "0.03": {
+     "reached": true,
+     "floor": 0.004484547449752079,
+     "unknowns": 6030.0,
+     "leaves": 603.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 14430.0
+    },
+    "0.01": {
+     "reached": true,
+     "floor": 0.004484547449752079,
+     "unknowns": 29200.0,
+     "leaves": 2920.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0,
+     "cap": 5,
+     "cap_unknowns": 29200.0
+    },
+    "0.003": {
+     "reached": false,
+     "floor": 0.004484547449752079
+    }
+   },
+   "CONTROL mix: linear POD 10 or degree 3, per leaf": {
+    "0.03": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 3588.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.0,
+     "cap": 3,
+     "cap_unknowns": 3680.0
+    },
+    "0.01": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 4884.0,
+     "leaves": 78.0,
+     "deepest": 4,
+     "nonlinear_share": 0.0,
+     "cap": 4,
+     "cap_unknowns": 4884.0
+    },
+    "0.003": {
+     "reached": true,
+     "floor": 1.7523475426211283e-05,
+     "unknowns": 10772.0,
+     "leaves": 197.0,
+     "deepest": 5,
+     "nonlinear_share": 0.0,
+     "cap": 5,
+     "cap_unknowns": 10772.0
+    }
+   }
+  }
+ },
+ "rule": {
+  "k8": {
+   "rows": [
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.03,
+     "base": "polynomial degree 3",
+     "base_cap": 3,
+     "base_unknowns": 4544.0,
+     "dec_cap": 3,
+     "dec_unknowns": 3680.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": false,
+     "fewer_unknowns": true
+    },
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.03,
+     "base": "polynomial degree 2",
+     "base_cap": 4,
+     "base_unknowns": 2106.0,
+     "dec_cap": 3,
+     "dec_unknowns": 3680.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": true,
+     "fewer_unknowns": false
+    },
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.01,
+     "base": "polynomial degree 3",
+     "base_cap": 4,
+     "base_unknowns": 4992.0,
+     "dec_cap": 4,
+     "dec_unknowns": 4938.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": false,
+     "fewer_unknowns": true
+    },
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.01,
+     "base": "polynomial degree 2",
+     "base_cap": 4,
+     "base_unknowns": 5319.0,
+     "dec_cap": 4,
+     "dec_unknowns": 4938.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": false,
+     "fewer_unknowns": true
+    },
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.003,
+     "base": "polynomial degree 3",
+     "base_cap": 5,
+     "base_unknowns": 11712.0,
+     "dec_cap": 5,
+     "dec_unknowns": 11658.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": false,
+     "fewer_unknowns": true
+    },
+    {
+     "case": "dev3B_pulse",
+     "tol": 0.003,
+     "base": "polynomial degree 2",
+     "base_cap": 5,
+     "base_unknowns": 19872.0,
+     "dec_cap": 5,
+     "dec_unknowns": 11658.0,
+     "dec_variant": "mix: decoder k8 or degree 3, per leaf",
+     "passes": false,
+     "fewer_unknowns": true
+    }
+   ],
+   "passed": 1,
+   "total": 6,
+   "passed_vs_p3": 0,
+   "total_vs_p3": 3
+  }
+ },
+ "gap": {
+  "dec_k8|L2|dev": 0.5713045009033793,
+  "enc_k8|L2|dev": 0.6025509439106025,
+  "dec_k8|L3|dev": 0.3455848955685981,
+  "enc_k8|L3|dev": 0.39502268332665696,
+  "dec_k8|L4|dev": 0.23170272016083543,
+  "enc_k8|L4|dev": 0.2612771519858532,
+  "dec_k8|L5|dev": 0.1321388228748002,
+  "enc_k8|L5|dev": 0.1647727670409258
+ },
+ "split": {
+  "dev3B_pulse": "dev"
+ },
+ "tags": [
+  "k8"
+ ],
+ "cost": {
+  "poly_p1": 8,
+  "poly_p2": 27,
+  "poly_p3": 64,
+  "pod_10": 10,
+  "dec_k8": 10,
+  "enc_k8": 10
+ },
+ "label": {
+  "poly_p1": "polynomial degree 1 (8 numbers)",
+  "poly_p2": "polynomial degree 2 (27 numbers)",
+  "poly_p3": "polynomial degree 3 (64 numbers)",
+  "pod_10": "linear learned basis (POD), 10 modes",
+  "dec_k8": "trained decoder k8 (k=8; 10 numbers), fitted",
+  "enc_k8": "trained decoder k8, encoder guess only"
+ },
+ "evals": {
+  "k8": {
+   "tag": "k8",
+   "cfg": {
+    "k": 8,
+    "H1": 48,
+    "H": 128,
+    "HT": 256
+   },
+   "cost": 10,
+   "seconds": 431.24699211120605,
+   "fit_iters": 3,
+   "fit_precision": "single (network), double (normal equations, residual)",
+   "gpu": "cpu",
+   "job": null
+  }
+ },
+ "data": {
+  "seed": 2026120401,
+  "count": 3,
+  "modes": 32,
+  "dt": 0.0035714285714285718,
+  "accuracy": {
+   "reference_modes": 48,
+   "reference_dt": 0.0025,
+   "accept": 0.5,
+   "worst": {
+    "32": 0.05268759376480221
+   },
+   "median": {
+    "32": 0.03988768631498869
+   },
+   "chosen": 32
+  },
+  "nu": 0.002,
+  "times": [
+   0.0,
+   0.025,
+   0.05,
+   0.07500000000000001,
+   0.1,
+   0.125,
+   0.15000000000000002,
+   0.17500000000000002,
+   0.2,
+   0.225,
+   0.25
+  ],
+  "per_field": {
+   "2": 16,
+   "3": 28,
+   "4": 72,
+   "5": 144
+  },
+  "grid": {
+   "2": 128,
+   "3": 256,
+   "4": 256,
+   "5": 256
+  },
+  "kept": {
+   "2": 528,
+   "3": 924,
+   "4": 2376,
+   "5": 4752
+  },
+  "bytes": {
+   "2": 69206016,
+   "3": 121110528,
+   "4": 38928384,
+   "5": 9732096
+  },
+  "solve_seconds_median": 1.7070034742355347,
+  "families": {
+   "pulse": 1,
+   "sheet": 1,
+   "two_pulses": 1
+  },
+  "data_dir": "/tmp/claude-1002/-home-tahmid-Dev-QuadtreeNMROM/26f6a347-8831-56d4-9caa-4b6ea17a5de1/scratchpad/d3/data",
+  "umax_initial": {
+   "min": 0.8481680750846863,
+   "max": 1.136866569519043
+  },
+  "total_seconds": 42.869059801101685
+ },
+ "times": {
+  "dev3B_pulse": [
+   3
+  ]
+ },
+ "train": {
+  "k8": {
+   "tag": "k8",
+   "cfg": {
+    "k": 8,
+    "H1": 48,
+    "H": 128,
+    "HT": 256
+   },
+   "steps": 150,
+   "steps_asked": 150,
+   "steps_per_second": 4.234399101653648,
+   "batch_per_level": {
+    "2": 9,
+    "3": 9,
+    "4": 19,
+    "5": 25
+   },
+   "points_per_leaf": 512,
+   "train_leaves": {
+    "2": 352,
+    "3": 616,
+    "4": 1584,
+    "5": 3168
+   },
+   "train_cases": 2,
+   "val_cases": 1,
+   "minutes": 1.1508349299430847,
+   "n_params": 2983505,
+   "n_decoder_params": 272433,
+   "gpu": "cpu",
+   "job": null,
+   "commit": null,
+   "final": {
+    "step": 150,
+    "minutes": 1.1505131761233012,
+    "train_nmse": [
+     2.163895606994629,
+     2.234830856323242,
+     1.9563958644866943,
+     2.0295541286468506
+    ],
+    "val_nmse": [
+     0.16476060450077057,
+     0.08314639329910278,
+     0.043137725442647934,
+     0.016490992158651352
+    ]
+   }
+  }
+ }
+}

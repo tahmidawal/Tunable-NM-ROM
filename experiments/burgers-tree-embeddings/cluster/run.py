@@ -47,7 +47,7 @@ def main():
     dirty=sp.check_output(['git','-c','gc.auto=0','status','--porcelain','--',str(H)],cwd=ROOT,text=True)
     # Reconciliation intentionally updates the live ledger before this check.
     # The nonlinear/ study folder is developed in place by another process and is never a cluster driver; it does not block submissions.
-    source_dirty=[line for line in dirty.splitlines() if not line.endswith('/cluster/ledger.json') and '/nonlinear/' not in line]
+    source_dirty=[line for line in dirty.splitlines() if not line.endswith('/cluster/ledger.json') and '/nonlinear/' not in line and '/paper/' not in line and '.submit.lock' not in line]
     assert not source_dirty,'Commit and mirror source before submission: '+str(source_dirty)
     commit=sp.check_output(['git','-c','gc.auto=0','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     remote=ns+'/'+a.name
@@ -111,4 +111,8 @@ find output -type f -print0 | sort -z | xargs -0 sha256sum > OUTPUTS.sha256
     dump(H/'cluster/ledger.json',rows)
     q=ssh('squeue -u tawal01 -h -o "%i %j %T %Z"');print(job,flush=True);print(q,flush=True)
     assert sum(f'bte_{a.name} ' in line for line in q.splitlines())<=1
-if __name__=='__main__':main()
+if __name__=='__main__':
+    # several sessions submit from this lane at once: one at a time through the ledger
+    import fcntl
+    with open(H/'cluster/.submit.lock','w') as _lock:
+        fcntl.flock(_lock,fcntl.LOCK_EX);main()

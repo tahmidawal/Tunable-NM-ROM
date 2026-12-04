@@ -1,5 +1,5 @@
 {
-  "cumulative_ceiling_gpu_seconds": 438479,
+  "cumulative_ceiling_gpu_seconds": 978479,
   "batches": [
     {
       "id": "B0",
@@ -367,8 +367,20 @@
       "purpose": "Adaptive quadtree with trained decoder leaves (nonlinear/adaptive): cluster runs submitted by the delegated session",
       "configuration": "nonlinear/adaptive (see its README/SUMMARY)",
       "user_authorization": "2026-12-03: have it use the cluster, it can parallelize; this work has priority over the baselines"
+    },
+    {
+      "id": "B18",
+      "shares_ledger_with": "B16,B17",
+      "max_additional_gpu_seconds": 540000,
+      "cumulative_ceiling_gpu_seconds": 978479,
+      "max_concurrent": 14,
+      "max_seconds_per_job": 14400,
+      "status": "OPEN",
+      "registered_utc": "2026-12-04T17:45:58.537575+00:00",
+      "purpose": "Publication work: derivative-aware decoder training (dv*), 3D decoder leaves (d3*), Navier-Stokes decoder leaves (ns*), prior-work baseline DD-NM-ROM (dd*), run by delegated sessions",
+      "user_authorization": "2026-12-04: get them all done; start agents in the background (positioning and prior-work comparison; 3D and Navier-Stokes with decoder leaves; derivative-aware training)"
     }
   ],
-  "max_concurrent_owned_jobs": 8,
+  "max_concurrent_owned_jobs": 14,
   "max_minutes_per_job": 600
 }

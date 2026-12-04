@@ -13,7 +13,7 @@ assembling the reduced operators offline are the parts that grow with the mesh.
 
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
-online solve on the harder Navier--Stokes family and of \numBenchCylFast{} for a rollout on
+online solve on the harder Navier--Stokes family, with the head, and of \numBenchCylFast{} for a rollout on
 the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
 problems, and the complete-query comparison on the original Navier--Stokes family favours the
 coarse-mesh solver.
@@ -56,10 +56,10 @@ not save time at small width, and the two sparse rules tried for the wide Burger
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family,
 on development cases, the head remains \numUniHardARatio{} to \numUniHardBRatio{} times more
-accurate than the span in the median. Tests that see all of the bank do not change this, and the
-best approximation in the span is several times more accurate than the span solution, so neither
-the tests nor the bank explain the difference; we have not found its cause, and the default model
-does not cover this family. On the development cases of
+accurate than the span in the median, and enlarging the tests until they see all of the bank does
+not reduce the difference. At the output times the span contains approximations several times
+more accurate than its solution. We have not found the cause, and the default model does not cover
+this family. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
 
@@ -89,7 +89,6 @@ at reduced cost. Complete-query timings with the modified initial fit are needed
 cases. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
 persist under the accounting of \S\ref{sec:cost}. On the harder Navier--Stokes family the span
-leaves its best approximation within the first output interval although its tests see the whole
-bank; the cause of this would show whether the span can replace the head on every problem
-studied here. A lower bound on the visibility along reduced trajectories, with control
+departs from its best approximation by the first output time; the cause of this would show
+whether the span can replace the head on every problem studied here. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

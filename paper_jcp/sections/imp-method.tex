@@ -30,7 +30,7 @@
   \node[row] (ta) at (-0.9,4.55) {(a) OFFLINE \textmd{(once per problem family; weights then frozen)}};
   \node[off] (o1) at (0.55,3.55) {training states $u_i$\\(full-order runs)};
   \node[off] (o2) at (3.85,3.55) {fit bank $g_\phi$\\(loss \eqref{eq:bank-loss-joint}/\eqref{eq:bank-loss-vp})};
-  \node[off] (o3) at (7.15,3.55) {fit head $h$ to exact\\least-squares coeff.};
+  \node[off] (o3) at (7.15,3.55) {fit optional head $h$\\to least-squares coeff.};
   \node[off] (o4) at (10.45,3.55) {order bank once\\$\widehat G=G\,T$ (QR, SVD)};
   \node[off, text width=27mm] (o5) at (13.85,3.55) {per mesh: assemble\\$PKG$, tensors, nodes};
   \draw[arr] (o1) -- (o2); \draw[arr] (o2) -- (o3); \draw[arr] (o3) -- (o4); \draw[arr] (o4) -- (o5);
@@ -59,7 +59,7 @@
   \draw[arr] (c.east) -- ++(0.35,0) |- ([yshift=-2mm]G.west)
        node[pos=0.75, below, lbl] {span};
   \draw[arr] (G) -- (u);
-  \node[knob, above=1.5mm of G] {knobs: width $R'$; head or span};
+  \node[knob, above=1.5mm of G] {knob: width $R'$ (span); head optional};
 
   \node[io, text width=14mm] (res) at (14.6,-3.75) {residual\\$R(\tilde u)$};
   \node[solve, text width=40mm] (lin) at (11.0,-3.1) {linear terms, exact:\\precomputed $PKG$};
@@ -118,10 +118,11 @@ finite-difference matrix of $-\Delta$.
 \label{sec:method:manifold}
 
 Solutions of one PDE family share their spatial structure, so a few
-learned functions of space can describe all of them; the nonlinear head
-lets their combination follow features, such as moving fronts, that a
-small fixed combination misses. We do not use an encoder. The decoder writes the state as a fixed set of
-spatial functions times coefficients produced by a small network,
+learned functions of space can describe all of them; a small network, the head, can
+restrict their combination to a few latent coordinates, which helps where a small fixed
+combination misses features such as moving fronts. We do not use an encoder. The state is a
+fixed set of spatial functions times coefficients; in the span, our default (\eqref{eq:modes}),
+the coefficients are the unknowns, and with the head they are produced by the network,
 \begin{equation}
   \begin{gathered}
   \tilde u(z) = \mathcal D(z) = G\,h(z),
@@ -190,7 +191,8 @@ A head query solves
   z^{\star} = \argmin_{z}\;\tfrac12\,\norm{P\,R\big(\tilde u(z)\big)}_2^2;
   \label{eq:objective}
 \end{equation}
-a span query solves the same problem in $c$.
+a query in the span, the default, solves the same problem in $c$, with
+$\tilde u=\widehat G_{R'}c$.
 We choose $M$ with the width: $M\ge k$ for the head and $M\ge R'$ for the span (about $4R'$ in the
 Burgers benchmarks; the controlled studies of \S\ref{sec:burgers} vary this ratio). 
 %
@@ -297,7 +299,7 @@ it (\ref{app:method:eq}).
 \subsection{Model architecture}
 \label{sec:decoder}
 
-Two requirements shape the model in Figure~\ref{fig:decoder}: the head
+Two requirements shape the model in Figure~\ref{fig:decoder}: where a head is used, its
 solve needs a usable Jacobian at its stored starting code, and a sparse
 node set saves time only if the decoder can be evaluated at one node
 without the others; the learned functions are then also shared by the
@@ -346,7 +348,8 @@ and the same trained network is sampled on every mesh.
 \label{sec:method:tuning}\label{sec:method:layers}
 \subsection{Implementation and training}
 \label{sec:impl}
-Online, $J=PKG\,J_h(z)$ with the head Jacobian from forward-mode
+Online, $J=PK\widehat G_{R'}$ for the span and $J=PKG\,J_h(z)$ for the head, with the head
+Jacobian from forward-mode
 automatic differentiation in JAX \citep{Bradbury2018JAX}, and each accepted
 step solves the small damped normal equation directly. Training uses training data only: the
 coordinate network $g_\phi$ is fitted by minimising the relative

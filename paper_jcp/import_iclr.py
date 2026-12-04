@@ -155,6 +155,16 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
      "The span is a linear space with $R'$ unknowns and is our default; the head is a nonlinear\nmanifold with $k$ unknowns, which we use where the span is not accurate enough\n(\\S\\ref{sec:ns:rule}). The width $R'$ is the accuracy knob. The columns are nested, so a\nnarrower span needs no retraining and is cheaper to solve and to convert back to a field."),
     ("the head maps a latent code $z$ to bank coefficients, $\\tilde u=G\\,h(z)$, or the span of the first $R'$ ordered columns gives $\\tilde u=\\widehat G_{R'}c$;",
      "the span of the first $R'$ ordered columns gives $\\tilde u=\\widehat G_{R'}c$ (the default), or the\nhead maps a latent code $z$ to bank coefficients, $\\tilde u=G\\,h(z)$;"),
+    ("fit head $h$ to exact\\\\least-squares coeff.", "fit optional head $h$\\\\to least-squares coeff."),
+    ("knobs: width $R'$; head or span", "knob: width $R'$ (span); head optional"),
+    ("the nonlinear head lets their combination follow features, such as moving fronts, that a small fixed combination misses. We do not use an encoder. The decoder writes the state as a fixed set of spatial functions times coefficients produced by a small network,",
+     "a small network, the head, can\nrestrict their combination to a few latent coordinates, which helps where a small fixed\ncombination misses features such as moving fronts. We do not use an encoder. The state is a\nfixed set of spatial functions times coefficients; in the span, our default (\\eqref{eq:modes}),\nthe coefficients are the unknowns, and with the head they are produced by the network,"),
+    ("a span query solves the same problem in $c$.",
+     "a query in the span, the default, solves the same problem in $c$, with\n$\\tilde u=\\widehat G_{R'}c$."),
+    ("Two requirements shape the model in Figure~\\ref{fig:decoder}: the head solve needs a usable Jacobian at its stored starting code,",
+     "Two requirements shape the model in Figure~\\ref{fig:decoder}: where a head is used, its\nsolve needs a usable Jacobian at its stored starting code,"),
+    ("Online, $J=PKG\\,J_h(z)$ with the head Jacobian from forward-mode",
+     "Online, $J=PK\\widehat G_{R'}$ for the span and $J=PKG\\,J_h(z)$ for the head, with the head\nJacobian from forward-mode"),
 ]
 
 

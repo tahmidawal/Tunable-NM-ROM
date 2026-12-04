@@ -182,7 +182,7 @@ difference in \S\ref{sec:ns:matched}, more directly than the single-step compari
 \S\ref{sec:ns:why} do. A smaller difference in favour of the head remains.
 
 \paragraph{The harder family}
-The rule does not carry over to the harder family of \S\ref{sec:results:ns}. Its POD banks
+The rule cannot be met on the harder family within the test pool used so far of \S\ref{sec:results:ns}. Its POD banks
 contain wavenumbers beyond those of the dealiased Fourier tests used here: all of these tests
 together see only \numUniHardASeenPct\,\% (width 96) and \numUniHardBSeenPct\,\% (width 128)
 of the least-seen function, so \eqref{eq:rule} cannot be met within this test space. We used
@@ -198,23 +198,29 @@ the two errors is \numUniHardARatio{} and \numUniHardBRatio. The head therefore 
 better model there, and we ran no held-out cases.
 
 \paragraph{Tests that see the whole bank}
-To test whether the unseen part of the bank causes this difference, we extended the tests on the
-same \numUniWideCases{} development cases from wavevector components up to \numUniWideKmaxOld{} to
-all components up to \numUniWideKmax, the largest the $64^3$ mesh holds, with the same ordering,
-polarisations and solver. These tests see \numUniWideSeenPct\,\% of every bank function, so
-\eqref{eq:rule} is met with $M=\numUniWideATests$ and \numUniWideBTests{} tests. The median over
-cases of the ratio of span error to head error is then \numUniWideARatio{} and \numUniWideBRatio,
-no better than before. The unseen part of the bank is therefore not the cause. Nor is the bank
-itself: for the span with the earlier tests, the median over cases of the ratio of its error to
-that of the best approximation of each reference state in the span is \numUniWideFloorLo{} to
-\numUniWideFloorHi. The
-error of the span arises within the first output interval and is a change of shape within the
-span: translating the solution so that the energy centroids coincide leaves it unchanged, and
-two or four times as many time steps do not reduce it. The span on the $96^3$ mesh has
-\numUniWideMeshRatio{} times the error of the head of that mesh in the median. Exact compression
-of the residual in place of the truncated one changes the median error by at most
-\numUniWideTruncPct\,\%. We
-have not found the cause, and the head is the model we use for this family.
+To test whether the unseen part of the bank causes this difference, we enlarged the pool of tests
+on the same \numUniWideCases{} development cases from wavevector components up to
+\numUniWideKmaxOld{} to all components up to \numUniWideKmax, the largest below the Nyquist
+wavenumber of the $64^3$ mesh, with the same ordering, polarisations and solver. This pool sees
+\numUniWideSeenPct\,\% of every bank function, and \eqref{eq:rule} is met by its first
+$M=\numUniWideATests$ and \numUniWideBTests{} tests. For the setting with the lowest median error,
+the median over cases of the ratio of span error to head error is then \numUniWideARatio{} and
+\numUniWideBRatio, no better than with the earlier tests, so the unseen content of the bank does
+not explain the difference.
+
+Further diagnostics did not identify the cause. For the span with the earlier tests at twenty
+steps, the median over cases of the ratio of its largest error over the five evolved output times
+to the largest error of the best approximation in the span at those times is
+\numUniWideFloorLo{} to \numUniWideFloorHi; how well the bank represents states between output
+times was not tested. With the same tests, the excess error is already present at the first
+evolved output time, and two or four times as many time steps do not reduce it there, although
+later errors decrease. Translating each prediction so that its energy centroid coincides with that
+of the reference changes the median errors little, and most of the error is a displacement of the
+bank coefficients; these measurements do not distinguish a local displacement of the vortices from
+a deformation. Tightening the compression tolerance from $10^{-6}$ to $10^{-8}$ changes the median
+error by at most \numUniWideTruncPct\,\%. On the $96^3$ mesh, at width 96 and with the fallback
+of the previous paragraph, the median over cases of the ratio of span error to head error is
+\numUniWideMeshRatio. The head is the model we use for this family.
 
 \subsection{Scope}\label{sec:ns:scope}
 

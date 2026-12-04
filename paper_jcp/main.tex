@@ -44,8 +44,8 @@ of a family. Here the solution is a weighted sum of a fixed set of learned funct
 which we call the bank, so that a new problem is solved for a few weights only. The weights are
 found by solving the equations themselves, and no solution data is needed for the new problem.
 By default all the weights are unknowns, which we call the span. The functions of the bank are
-ordered by importance, so keeping fewer of them makes the model faster and less accurate without
-retraining, and this number is the one tuning parameter. Where the span is not accurate enough,
+ordered by importance, so keeping fewer of them reduces the cost, and the fields the model can
+represent, without retraining, and this number is the one tuning parameter. Where the span is not accurate enough,
 the weights can instead be produced by a small network from fewer numbers, which we call the head.
 Our aim is a reduced solver that is fast and that is tuned between speed and accuracy by one
 parameter. Three obstacles stand in the way, and we study each. The first is the cost of the
@@ -59,12 +59,15 @@ mesh does as well. The third is the accuracy of the span. With the test function
 the equations were checked, the head was several times more accurate on Navier--Stokes, although
 the span contains every field the head can produce. We find the cause in those test functions:
 there were too few of them to see most of the bank. When their number is chosen from the bank,
-the span comes close to the head on Navier--Stokes, with a median error \numUniNsHoMedian{} and
-\numUniNsHoBMedian{} times that of the head on two sets of new cases at a similar cost, and its
+the span comes close to the head on Navier--Stokes: on two sets of new cases the median over
+cases of the ratio of its error to that of the head is \numUniNsHoMedian{} and \numUniNsHoBMedian,
+at a similar cost, and its
 error on Burgers in two and three dimensions is no higher than before. The span with this
 number of test functions is therefore our default model. The exception is the Navier--Stokes
-problem with sharp vortices, where the head remains \numUniHardARatio{} to \numUniHardBRatio{}
-times more accurate, also with test functions that see the whole bank, and where we keep the head.
+problem with sharp vortices, where the head remains more accurate, by a median factor of
+\numUniHardARatio{} to \numUniHardBRatio{} with the earlier test functions and of
+\numUniWideARatio{} to \numUniWideBRatio{} with test functions that see the whole bank, and where
+we keep the head.
 \end{abstract}
 
 \begin{keyword}

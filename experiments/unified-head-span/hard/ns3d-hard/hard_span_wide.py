@@ -148,14 +148,20 @@ def chunked_compress(A, T, lam, Dd, sv, tol, chunk=8192):
         g3 = g3 + Q2.T @ Q2
     orth = float(jnp.max(jnp.abs(g3 - jnp.eye(g3.shape[0]))))
     U, s, _ = jnp.linalg.svd(S * w, full_matrices=False)
-    keep = int(jnp.sum(s > tol * s[0]))
-    C = U[:, :keep].T @ S
-    sym = jnp.zeros((keep, r, r)).at[:, i0, i1].set(C[:, 2 * r:2 * r + len(iu[0])])
-    sym = sym.at[:, i1, i0].set(C[:, 2 * r:2 * r + len(iu[0])])
-    Dc = jnp.transpose(C[:, 2 * r + len(iu[0]):].reshape(keep, 3, r), (1, 0, 2))
+    def cut(t):
+        keep = int(jnp.sum(s > t * s[0]))
+        C = U[:, :keep].T @ S
+        sym = jnp.zeros((keep, r, r)).at[:, i0, i1].set(C[:, 2 * r:2 * r + len(iu[0])])
+        sym = sym.at[:, i1, i0].set(C[:, 2 * r:2 * r + len(iu[0])])
+        Dc = jnp.transpose(C[:, 2 * r + len(iu[0]):].reshape(keep, 3, r), (1, 0, 2))
+        return dict(A=C[:, :r], sym=sym, lamA=C[:, r:2 * r], Dd=Dc), keep
+    tols = [tol] if np.isscalar(tol) else list(tol)
+    res = {t: cut(t) for t in tols}
     diag = dict(columns=cols, stage1_kept=int(k1.sum()), stage2_kept=int(k2.sum()), basis_orthonormality=orth,
-                singular_head=np.asarray(s[:4]).tolist(), singular_at_cut=float(s[keep - 1] / s[0]))
-    return dict(A=C[:, :r], sym=sym, lamA=C[:, r:2 * r], Dd=Dc), keep, diag
+                singular_values=np.asarray(s / s[0]).tolist(), rows={f'{t:g}': v[1] for t, v in res.items()})
+    if np.isscalar(tol):
+        return res[tol][0], res[tol][1], diag
+    return res, None, diag
 
 
 def prepare_rule(G, n, ids, lam, A, Dd, m, sv, tol):
@@ -164,7 +170,7 @@ def prepare_rule(G, n, ids, lam, A, Dd, m, sv, tol):
     tt = time.perf_counter() - tb
     off, rows, diag = chunked_compress(A[:m], T, lam[:m], Dd[:, :m], sv, tol)
     del T
-    return off, rows, dict(tensor_seconds=tt, seconds=time.perf_counter() - tb, compressed_rows=rows,
+    return off, rows, dict(tensor_seconds=tt, seconds=time.perf_counter() - tb, compressed_rows=rows if rows is not None else diag['rows'],
                            operator_checks=checks, compression=diag)
 
 
@@ -224,9 +230,15 @@ def main():
         off, rows, info = prepare_rule(G, n, ids_old, lam_old, A_o, Dd_o, m_o, sv, cfg['trunc_tol'])
         info.update(M=m_o, rule_basis=basis_o); prepared['old'] = (off, rows, m_o); rep.setdefault('offline', {})['old'] = info
         log(f"offline old: M={m_o} rows={rows} {info['seconds']:.0f}s"); save(); del A_o, Dd_o
-    off, rows, info = prepare_rule(G, n, ids_w, lam_w, A_w, Dd_w, m_w, sv, cfg['trunc_tol'])
-    info.update(M=m_w, rule_basis=basis_w); prepared['wide'] = (off, rows, m_w); rep.setdefault('offline', {})['wide'] = info
-    log(f"offline wide: M={m_w} rows={rows} {info['seconds']:.0f}s"); save(); del A_w, Dd_w
+    wtols = cfg.get('wide_trunc_tols')
+    off, rows, info = prepare_rule(G, n, ids_w, lam_w, A_w, Dd_w, m_w, sv, wtols if wtols else cfg['trunc_tol'])
+    info.update(M=m_w, rule_basis=basis_w); rep.setdefault('offline', {})['wide'] = info
+    if wtols:
+        for t, (o_, k_) in off.items():
+            prepared[f'wide{t:g}'] = (o_, k_, m_w)
+    else:
+        prepared['wide'] = (off, rows, m_w)
+    log(f"offline wide: M={m_w} rows={info['compression']['rows']} {info['seconds']:.0f}s"); save(); del A_w, Dd_w
     # ---- cohort
     arrs, pars = P.load_truth(cfg['cohort'])
     truth = [P.to_mesh(f, n) for f in P.iter_cases(arrs)]
@@ -250,11 +262,39 @@ def main():
     Gj = jnp.asarray(G)
     for label, (off, rows, m) in prepared.items():
         oargs = (off['A'], off['sym'], off['lamA'], off['Dd'])
-        grid = [(s, i) for s in cfg['rule_steps'] for i in cfg['rule_iters']] if label == 'wide' else [tuple(x) for x in cfg['control_settings']]
+        grid = [(s, i) for s in cfg['rule_steps'] for i in cfg['rule_iters']] if label.startswith('wide') else [tuple(x) for x in cfg['control_settings']]
         for steps, iters in grid:
             run = HS.make_rule_run(T / steps, steps, steps // 5, n, r, iters, HEAD['damping'])
             calls[f'{label}_s{steps}_i{iters}'] = ((lambda run, oargs: lambda u0, nu: run(u0, nu, Gj, *oargs))(run, oargs),
                                                    dict(kind=f'span_rule_{label}', rank=r, M=m, rows=rows, steps=steps, iters=iters))
+    if cfg.get('diagnostics'):
+        cen = jax.jit(lambda f: SR.grid_centroid(f))
+        fl = np.empty((len(truth), 6))
+        for c in range(len(truth)):
+            tr = jnp.asarray(truth[c]); best = []
+            for f in tr:
+                ce = cen(f); a_ = Gj.T @ SR.shift_field(f, -ce * n).ravel()
+                best.append(SR.shift_field((Gj @ a_).reshape(3, n, n, n), ce * n))
+            fl[c] = np.asarray(P.rel_err(jnp.stack(best), tr))
+        rep['projection_floor'] = dict(stats=stats(fl), errors=fl.tolist()); save()
+        log(f"projection floor: {rep['projection_floor']['stats'].get('evolved_worst'):.4e} / {rep['projection_floor']['stats'].get('evolved_median'):.4e}")
+        dtv = T / 20
+        _, _, resjac = SR.make_frozen_step(dtv, n, r, 1, HEAD['damping'])
+        vis = {}
+        for label, (off, rows, m) in prepared.items():
+            rows_v = []
+            for c in cfg['timing_cases']:
+                if c >= len(truth):
+                    continue
+                u0 = jnp.asarray(truth[c][0]); nu = float(nus[c])
+                a0 = Gj.T @ SR.shift_field(u0, -cen(u0) * n).ravel()
+                lamApre = nu * off['lamA']
+                opsv = (off['A'], off['sym'], off['A'] + 0.5 * dtv * lamApre, lamApre, off['Dd'])
+                _, jj = resjac(jnp.concatenate((a0, jnp.zeros(3))), a0, opsv)
+                sg = np.linalg.svd(np.asarray(jj[:, :r]), compute_uv=False)
+                rows_v.append([float(sg[0]), float(sg[-1])])
+            vis[label] = dict(sigma_max_min=rows_v, median_ratio=float(np.median([b / a_ for a_, b in rows_v])))
+        rep['visibility'] = vis; save(); log(f"visibility (sigma_min/sigma_max): { {k: v['median_ratio'] for k, v in vis.items()} }")
     outs = {}
     for name, (call, c) in calls.items():
         keep = set(range(len(truth))) if name.startswith('wide') else None
@@ -264,8 +304,8 @@ def main():
             outs[name] = kept
         log(f"{name}: {rep['arms'][name]['stats'].get('evolved_worst'):.4e} / {rep['arms'][name]['stats'].get('evolved_median'):.4e}")
         save()
-    for steps in cfg['rule_steps']:
-        names = [f'wide_s{steps}_i{i}' for i in cfg['rule_iters']]
+    for wl, steps in [(w_, s_) for w_ in prepared if w_.startswith('wide') for s_ in cfg['rule_steps']]:
+        names = [f'{wl}_s{steps}_i{i}' for i in cfg['rule_iters']]
         lo, hi = names[0], names[-1]
         gaps = [float(np.max(np.linalg.norm((outs[lo][c] - outs[hi][c]).reshape(6, -1), axis=1)) / np.linalg.norm(np.asarray(truth[c][0])))
                 for c in range(len(truth))]

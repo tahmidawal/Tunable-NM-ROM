@@ -29,6 +29,7 @@ sv = np.linspace(1, 0.05, r)
 for tol in (1e-13, 1e-3, 1e-1):
     ref, kref = CP.truncated_basis(jnp.asarray(A[:m]), jnp.asarray(T), jnp.asarray(lam[:m]), jnp.asarray(Dd[:, :m]), sv, tol)
     new, knew, diag = W.chunked_compress(A[:m], T, lam[:m], Dd[:, :m], sv, tol, chunk=97)
+    multi, _, _ = W.chunked_compress(A[:m], T, lam[:m], Dd[:, :m], sv, [tol, 1e-13], chunk=97); assert multi[tol][1] == knew
     res = []
     for _ in range(5):
         a, p, d = rng.normal(size=r), rng.normal(size=r), rng.normal(size=3) * 0.01

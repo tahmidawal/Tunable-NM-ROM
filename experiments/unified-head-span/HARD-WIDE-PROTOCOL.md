@@ -50,3 +50,19 @@ control experiment for the paper's stated limit, with the head kept for this fam
 ## Not in this protocol
 
 A band-limited or retrained bank (fixes b and c of the plan). They are considered only after step 2.
+
+## Amendment 1 (2026-12-04, after step 2, before run w3)
+
+Step 2 result: every control reproduces item 4 (rows 437 / 553; errors to 1e-8 relative), the wide rule
+is met outright (M = 455944 / 469036, no fallback), and the wide-test span is NOT better than the
+old-test span (paired median ratio to the head 2.15 against 2.00 at rank 96; 2.97 against 2.81 at
+rank 128). The hypothesis as registered is not supported.
+
+One confound remains before that conclusion is final: the importance-weighted truncation at 1e-6 keeps
+443 / 560 rows, almost the same as with the old tests, so it may be discarding what the new tests add.
+Run w3 (development, same cohort, no bar attached, diagnostic):
+- wide-test span at truncation tolerances 1e-6, 1e-8 and 1e-10, steps {20, 40} x sweeps {3, 6};
+- the projection floor of the span (best fit of each reference frame in the centred bank), to see how
+  much of the span's error is drift;
+- the ratio of the smallest to the largest singular value of the tested coefficient Jacobian at the
+  initial state (8 cases), for the old-test and each wide-test compression.

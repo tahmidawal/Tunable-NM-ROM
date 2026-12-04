@@ -11,6 +11,8 @@ stage0  As nonlinear/evaluate.py + report.py: every leaf of uniform tilings (lev
 deriv   As nonlinear/ridge.py, at every output and at levels 3 and 4: with every leaf on that best value fit, the error of the
         decoder field's value, gradient and Laplacian at the solver's 16 x 16 Gauss nodes, the share of the exact du/dt outside the
         tangent space, and the error of the solver's rate (volume terms only; with face terms).
+diag    The level-3 solve with every leaf a decoder leaf, repeated in double precision and with half the time step, with the anatomy of
+        its error (which leaf, its scale and latent).
 fixed   The fixed-uniform-tree solver nonlinear/msolve.py (class Strong, single-precision network) at levels 3 and 4: mixed leaves
         (the stage-1b setting) and every leaf a decoder leaf. Warm seconds are the second solve in the process.
 """
@@ -153,16 +155,35 @@ def fixed(params, name, out, plan=((3, .0025, 1), (3, .0025, 0), (4, .00125, 1),
             print(name, rec['case'], f'L{level} dt{dt} mixed{mixed}', rec['status'], 'err%', [round(100*e, 2) for e in rec['errors']], 'dec leaves', rec['decoder_leaves_at_outputs'], 'unknowns', round(rec['mean_unknowns']), 'warm', round(rec['warm_seconds'], 2), flush=True)
 
 
+# ----------------------------------------------------------------------------------------------------------------- anatomy of the level-3 all-decoder solve
+def diag(params, name, out, level=3, variants=((1, .0025), (0, .0025), (1, .00125), (1, .000625))):
+    """Every leaf a decoder leaf, time step and network precision varied (f32, dt). Per output: error, the leaf with the largest error and its share
+    of the squared error, that leaf's scale s and largest latent, the largest latent anywhere, worst conditioning and largest tangent residual."""
+    rows = []; x = (np.arange(C.N)+.5)/C.N
+    for f32, dt in variants:
+        sv = MS.Strong(params, level, 16, f32=bool(f32), penalty=10.)
+        for case in (['devC'] if QUICK else ['devB', 'devC', 'devD']):
+            z, row = R.load(C.DEV, case, C.NU); b = z['coefficients']; S = SC.sines(x, b.shape[-1]); ref = [S@b[k]@S.T for k in range(6)]; u0fn = lambda pts: B.initial(pts, row['definition']); u0 = B.initial2d(x[:, None], x[None, :], row['definition'])
+            saved, info = sv.run(u0fn, u0, dt, B.OUTPUTS, mixed=False); outs = []
+            for k, s in enumerate(saved):
+                U = sv.render(*s); e2 = C.patches((U-ref[k])**2, level).sum((1, 2)); a, t, v = sv.pack(s[0], s[1]); _, _, res, cn = sv.rate(t, jnp.asarray(s[2]), a, v); w = int(np.argmax(e2)); th = s[1]
+                outs.append(dict(error=float(np.sqrt(((U-ref[k])**2).mean())/SC.reference_norm(b[k])), worst_leaf=[w >> level, w & ((1 << level)-1)], worst_leaf_share=float(e2[w]/e2.sum()), latent_max=float(np.abs(th[:, :K]).max()),
+                                 latent_max_worst_leaf=float(np.abs(th[w, :K]).max()), scale_worst_leaf=float(th[w, K+1]), scale_min=float(np.abs(th[:, K+1]).min()), cond_max=float(np.asarray(cn).max()), tangent_residual_max=float(np.asarray(res).max())))
+            rows.append(dict(model=name, case=row['case'], level=level, f32=f32, dt=dt, ok=bool(info['ok']), gpu=GPU, outputs=outs)); json.dump(rows, open(f'{out}/{name}_diag.json', 'w'), indent=1)
+            print(name, row['case'], f'L{level} f32={f32} dt={dt}', 'err%', [round(100*o['error'], 2) for o in outs], 'worst-leaf share', [round(o['worst_leaf_share'], 2) for o in outs], 's', [round(o['scale_worst_leaf'], 3) for o in outs], '|z|', [round(o['latent_max_worst_leaf'], 1) for o in outs], flush=True)
+
+
 def load(path):
     path = f'{C.HERE}/out/model_k8.pkl' if path == 'old' else path.replace('SHARE/', os.environ.get('PTB_SHARED', '')+'/dv/').replace('HERE/', HERE+'/')
     return pickle.load(open(path, 'rb'))
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--models', required=True); ap.add_argument('--parts', default='stage0,deriv,fixed'); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', required=True); ap.add_argument('--models', required=True); ap.add_argument('--parts', default='stage0,deriv,fixed,diag'); a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     for item in a.models.split(','):
         name, path = item.split('='); params = load(path); DM.patch_widths(params); parts = a.parts.split(',')
         if 'stage0' in parts: Z = stage0(params, name, a.out)
-        else: Z = dict(np.load(f'{a.out}/{name}_leaf.npz'))
+        elif 'deriv' in parts: Z = dict(np.load(f'{a.out}/{name}_leaf.npz'))
         if 'deriv' in parts: deriv(params, name, a.out, Z)
         if 'fixed' in parts: fixed(params, name, a.out, **(dict(plan=((3, .0025, 1),)) if QUICK else {}))
+        if 'diag' in parts: diag(params, name, a.out)

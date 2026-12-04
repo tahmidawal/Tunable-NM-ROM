@@ -24181,3 +24181,8 @@ Lane `worktrees/2026-11-18-burgers-tree-embeddings` (`exp/2026-11-18-burgers-tre
 - **Positioning (no compute).** `paper/positioning/` in the lane: prior work, what can and cannot be claimed as new, related-work draft, required baselines. The method is to be described as a discontinuous-Galerkin tree whose leaves can be trained local nonlinear reduced models, not as an NM-ROM.
 - **Started, no results yet:** derivative-aware decoder training (`nonlinear/deriv`), 3D decoder leaves (`nonlinear/d3`), Navier-Stokes decoder leaves (`nonlinear/nsdec`), and the ablation with linear POD leaves in the same tree (`nonlinear/podleaf`).
 - Open: sealed test scored once after the method is frozen; same-hardware comparisons; expert check of the Basilisk and AMReX setups.
+
+### Adaptive tree: correction on CROM, DD-NM-ROM first run failed — Claude Code
+
+- **Retraction.** Earlier entries and the comparison page said the CROM authors' training "did not finish in 10 hours". Wrong reading: jobs 7829833 (10 h) and 7855427 (5 h) used about one minute of CPU in total and wrote no training log after the first minute. The training stalled at start-up on the cluster; nothing is known yet about its speed or accuracy. Comparison page corrected (`paralab/adaptive-patch-tree`). Diagnosis in progress.
+- **DD-NM-ROM, job 7860855, failed after 30 minutes, no number.** With 4 x 4 subdomains the shared residual basis cannot be stacked (subdomains of 4,802 and 4,900 residual nodes). Rerun with the authors' 2 x 2 layout: jobs 7862164 (authors' inputs, 98 x 98 grid) and 7862184 (198 x 198 grid, one override). Recorded in the baselines repository `dd_nmrom/TUNING.md` (`e36f81e`).

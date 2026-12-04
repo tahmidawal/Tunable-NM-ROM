@@ -139,8 +139,9 @@ about the same time; these runs recorded the stationarity of every step and not 
 checks of \S\ref{sec:analysis:checks}.
 
 \paragraph{The head on Burgers}
-The Burgers bank was trained together with a head of $k=16$ coordinates, which the Burgers
-benchmarks do not use. With the bank, the 8192 tests, the time step and the solver tolerance of
+The Burgers bank was trained together with a head of $k=16$ coordinates. The Burgers
+benchmarks use the span as their setting and list a head of this size only for comparison
+(Table~\ref{tab:baselines}). With the bank, the 8192 tests, the time step and the solver tolerance of
 this section, the median over cases of the ratio of head error to span error is \numUniBurgersHeadDev{} on
 the development cases and \numUniBurgersHeadHo{} on the held-out cases of
 \S\ref{sec:burgers:width}. The head runs failed a numerical check in \numUniBurgersHeadDevFail{} of

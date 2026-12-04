@@ -66,7 +66,7 @@ and tests outside the training range.
 
 Table~\ref{tab:summary} summarises the findings, which are these.
 \begin{enumerate}
-\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on meshes from $64^3$ to
+\item \emph{Mesh independence.} The reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on every mesh from $64^3$ to
 $256^3$ points. For a two-dimensional Burgers problem its time changes by at most about
 \numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
 from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
@@ -125,4 +125,6 @@ with a head of the same size and longer than that of the selected coarse-mesh so
 Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout,
 \S\ref{sec:mesh} tests the independence of the reduced solve from the mesh, and
 \S\ref{sec:analysis} relates the visibility of a trial space under the tests to the error of
-one step.
+one step. Sections~\ref{sec:ns} and~\ref{sec:burgers} compare head and span and vary the width and
+the tests, \S\ref{sec:quad} treats integration rules, \S\ref{sec:cost} times a complete query, and
+\S\ref{sec:conclusion} states the conclusions and limits.

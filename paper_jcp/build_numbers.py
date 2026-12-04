@@ -336,13 +336,14 @@ def main():
     m["MeshIterStepMax"] = str(max(r["max_iterations_in_a_step"] for r in mi))
     d128 = sc["R128|BE|frozen"]["descriptive_seconds"]["t_evolve"]
     d384 = sc["R384|BE|frozen"]["descriptive_seconds"]["t_evolve"]
-    m["MeshEvolveNarrow"] = "/".join(f"{1e3 * d128[k]:.1f}" for k in ("256", "1024", "4096"))
-    m["MeshEvolveWide"] = "/".join(f"{1e3 * d384[k]:.1f}" for k in ("256", "1024", "4096"))
+    rng = lambda v, f: f"{min(v):{f}}--{max(v):{f}}"   # a range, not a list of per-mesh values
+    m["MeshEvolveNarrow"] = rng([1e3 * d128[k] for k in ("256", "1024", "4096")], ".1f")
+    m["MeshEvolveWide"] = rng([1e3 * d384[k] for k in ("256", "1024", "4096")], ".1f")
     stg = load("stage-timing.json")["navier_stokes_hard"]
     assert set(stg) == {"r96_head", "r128_head_fast", "r192_head_fast"}
     order = ["64", "96", "128", "192", "256"]
     r96 = stg["r96_head"]
-    m["NsSolveByMesh"] = "/".join(f"{r96[n]['SOLVE']:.2f}" for n in order)
+    m["NsSolveByMesh"] = rng([r96[n]['SOLVE'] for n in order], ".2f")
     m["NsFullCoarse"], m["NsFullFine"] = f"{r96['64']['FULL']:.1f}", f"{r96['256']['FULL']:.0f}"
     m["NsIoCoarse"], m["NsIoFine"] = f"{r96['64']['ENC'] + r96['64']['DEC']:.1f}", f"{r96['256']['ENC'] + r96['256']['DEC']:.0f}"
     chg = [max(v[n]["SOLVE"] for n in order) / min(v[n]["SOLVE"] for n in order) - 1 for v in stg.values()]
@@ -447,11 +448,12 @@ def main():
         "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
         "BenchNsSolveVar": ("1--4", "At identical settings, reduced-solve time varies by 1--4\\,\\% from $64^3$ to $128^3$ within one A100 allocation"),
         "BenchPoissonOut": ("41.79", "Poisson 2D & $4096^2$ & span $R'{=}512$ & 0 & 0.99 & $<$0.01 & 41.79 & 42.39"),
-        "BenchNsCoarsen": ("0.63/1.65/0.94", "gives the head 0.63/1.65/0.94$\\times$ at $32^3$/$64^3$/$96^3$"),
+        "BenchNsCoarsen": ("0.63 and 1.65", "head between 0.63 and 1.65$\\times$ on meshes from $32^3$ to $96^3$"),
     }
     for k, (val, sentence) in quotes.items():
         assert sentence in src and val in sentence, k
         m[k] = val
+    m["BenchNsCoarsen"] = m["BenchNsCoarsen"].replace(" and ", "--")
 
     # ------------------------------------------------------------------ one model: the span with a bank-energy test count
     ub, ur, uc = load("unified-blends.json"), load("unified-rule.json"), load("unified-confirm.json")
@@ -571,7 +573,7 @@ def main():
     # ------------------------------------------------------------------ summary table for the introduction
     rows = [
         ["Does the reduced solve depend on the mesh?",
-         f"No. For Navier--Stokes it takes {m['NsSolveByMesh']}\\,ms from $64^3$ to $256^3$ points. For Burgers, from "
+         f"No. For Navier--Stokes it takes {m['NsSolveByMesh']}\\,ms on every mesh from $64^3$ to $256^3$ points. For Burgers, from "
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",

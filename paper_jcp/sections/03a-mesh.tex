@@ -16,7 +16,7 @@ time steps, and forming the six output fields. We use the three head settings wh
 tests and time steps are the same on every mesh. The stages reproduce the result of the
 uncut query to round-off.
 
-The reduced solve takes \numNsSolveByMesh\,ms on the five meshes for the head on a bank of width
+The reduced solve takes \numNsSolveByMesh\,ms on all five meshes for the head on a bank of width
 96, a change of \numNsSolveChangeMain\,\% while the number of mesh points grows by a factor of
 64 (Fig.~\ref{fig:mesh}a). Over the three settings the largest change is
 \numNsSolveChangeMax\,\% (Fig.~\ref{fig:mesh}b). In the same queries, input and output together
@@ -33,7 +33,7 @@ rule, time step (50 steps per query) and stopping tolerance on every mesh. Times
 over the six cases and three repetitions on one GPU.
 
 The time of the reduced solve is flat (Fig.~\ref{fig:mesh}c). It is \numMeshEvolveNarrow\,ms at
-$R'=128$ and \numMeshEvolveWide\,ms at $R'=384$ on the three meshes, and it changes by at most
+$R'=128$ and \numMeshEvolveWide\,ms at $R'=384$ over the three meshes, and it changes by at most
 about \numScaleEvolveChange\,\% at any width while the number of mesh points grows by a factor
 of 256. The number of Levenberg--Marquardt iterations is flat as well (Fig.~\ref{fig:mesh}d). A
 query takes between \numMeshIterMin{} and \numMeshIterMax{} iterations in total, at most

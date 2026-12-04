@@ -4,7 +4,7 @@ The benchmark timings of \S\ref{sec:results} have different boundaries. The hard
 Navier--Stokes table reports the online solve only, the cylinder table reports the rollout with
 and without field output, and the original benchmarks include the initial fit and the
 requested fields but not the transfers to and from the host. On the original Navier--Stokes family, the speedup of the head over a solver free to coarsen
-its mesh was only \numBenchNsCoarsen{} at $32^3$/$64^3$/$96^3$ (\S\ref{sec:results:fom}).
+its mesh was \numBenchNsCoarsen{} on meshes from $32^3$ to $96^3$ (\S\ref{sec:results:fom}).
 Here we examine that case more strictly and measure the time of a complete query, from host
 memory to host memory, for the coordinate-network models of \S\ref{sec:ns}, for POD models, and for classical
 solvers whose resolution is chosen to meet the same accuracy.

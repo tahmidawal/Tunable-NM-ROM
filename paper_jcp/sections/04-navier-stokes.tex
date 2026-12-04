@@ -1,10 +1,12 @@
 \section{Navier--Stokes: the head and its span}\label{sec:ns}
 
 In the benchmarks of \S\ref{sec:results:ns} the head has lower errors than the span of the
-same bank, which is unstable on the harder Navier--Stokes family (Table~\ref{tab:g1}). That
+same bank, whose error is far higher on the harder Navier--Stokes family (Table~\ref{tab:g1}). That
 comparison used different numbers of tests and different time steps for the two models, with
 three nonlinear iterations per step. The present
-comparison holds these numerical choices fixed and changes only the trial set.
+comparison holds these numerical choices fixed and changes only the trial set
+(\S\ref{sec:ns:matched}, \S\ref{sec:ns:why}). We then change the number of tests and ask whether the span needs the head at all
+(\S\ref{sec:ns:rule}).
 
 \subsection{A matched comparison}\label{sec:ns:matched}
 

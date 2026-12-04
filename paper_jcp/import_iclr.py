@@ -113,6 +113,14 @@ GENERIC = [  # conference wording that recurs: "the submission" is the first ver
 
 
 WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency with the new sections)
+    # ranges in place of slash-separated lists of per-mesh values (coauthor comment, 2026-12-04)
+    ("192: 8.3/10.1/5.9$\\times$).", "192: 5.9--10.1$\\times$ over the three meshes)."),
+    ("passed the gate: 8.3/10.1/5.9$\\times$ for the fast width-192 setting at $64^3$/$96^3$/$128^3$,", "passed the gate: 5.9--10.1$\\times$ for the fast\nwidth-192 setting on the three meshes,"),
+    ("fitted once replaces them on all three meshes at 0.90/1.23/1.39\\,\\% and 14.2/6.7/3.8$\\times$,",
+     "fitted once replaces them on all three meshes at 0.90--1.39\\,\\% error and\n3.8--14.2$\\times$ speedup (the error rises and the speedup falls as the mesh is refined),"),
+    ("head 0.63/1.65/0.94$\\times$ at $32^3$/$64^3$/$96^3$.", "head between 0.63 and 1.65$\\times$ on meshes from $32^3$ to $96^3$."),
+    ("gives 2.41/2.51/2.52\\,\\% worst-case error", "gives 2.41--2.52\\,\\% worst-case error"),
+    ("0.90/1.23/1.39\\,\\% on the same cohort.", "0.90--1.39\\,\\% on the same cohort."),
     ("The head is preferable when the linear span is inaccurate at affordable width, as on both Navier--Stokes families;",
      "Under these benchmark settings the head is\npreferable when the linear span is inaccurate at affordable width, as on\nboth Navier--Stokes families (with enough tests the span comes close to the head on the original\nfamily, \\S\\ref{sec:ns:rule});"),
     ("The nonlinear head is what makes this work: the linear span of the same bank is unstable, more so as the bank widens, and slower than the solver.",

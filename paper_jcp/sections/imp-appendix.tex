@@ -440,8 +440,8 @@ admitted only if every sentinel ratio stays below 1.25. Seed 1's timing
 block failed this gate twice at $64^3$ and $96^3$ (one 2.3\,ms solver
 sentinel); each failed timing run was repeated once under the protocol's
 rule, and seed 1's errors are reported. A third timing run of seed 1,
-outside that rule, passed the gate: 8.3/10.1/5.9$\times$ for the fast
-width-192 setting at $64^3$/$96^3$/$128^3$, inside the overall
+outside that rule, passed the gate: 5.9--10.1$\times$ for the fast
+width-192 setting on the three meshes, inside the overall
 5.1--10.2$\times$ range; the ranges of Table~\ref{tab:g1} are left at two
 seeds.
 
@@ -637,9 +637,9 @@ FNO F0 / U-Net, rerun & 128 & 9.78 / 5.01 & 2.61 / 1.23 & \\
 
 \emph{Harder Navier--Stokes.} An FNO (81\,M parameters, the better on
 validation of two sizes) trained on the head's 448/64 trajectory split
-gives 2.41/2.51/2.52\,\% worst-case error on the 32-case cohort of
+gives 2.41--2.52\,\% worst-case error on the 32-case cohort of
 Table~\ref{tab:coordnet}; the coordinate-bank head gives
-0.90/1.23/1.39\,\% on the same cohort. This is an accuracy-only comparison.
+0.90--1.39\,\% on the same cohort. This is an accuracy-only comparison.
 
 \emph{Cylinder.} Table~\ref{tab:cyl-ops} gives the six operators trained
 on the same three training trajectories (60 and 180 minutes of final

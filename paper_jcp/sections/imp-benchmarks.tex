@@ -149,12 +149,12 @@ settings; \S\ref{sec:ns} does so on the original family. Median errors differ by
 seeds at widths 96 and above. The speedup narrows with mesh and width
 (3.3$\times$ for width 192 at $128^3$). The third seed's timing run failed
 a timing-stability check twice and passed on a third attempt (fast width
-192: 8.3/10.1/5.9$\times$).
+192: 5.9--10.1$\times$ over the three meshes).
 
 \paragraph{One coordinate network for all meshes.} Table~\ref{tab:g1} uses
 per-mesh POD banks. On an earlier 32-case cohort one coordinate network
-fitted once replaces them on all three meshes at 0.90/1.23/1.39\,\% and
-14.2/6.7/3.8$\times$, level with per-mesh POD except at $128^3$
+fitted once replaces them on all three meshes at 0.90--1.39\,\% error and
+3.8--14.2$\times$ speedup (the error rises and the speedup falls as the mesh is refined), level with per-mesh POD except at $128^3$
 (1.17\,\%, 6.1$\times$); with its $64^3$ head reused it gives
 1.05/1.06\,\% at $96^3$/$128^3$ (Table~\ref{tab:coordnet}).
 
@@ -274,7 +274,7 @@ with the mesh. Matched cuDSS and AmgX steppers are
 1.2--8.3$\times$ slower than ours on Burgers 2D; AmgX beats our
 accurate 3D setting at $64^3$ (\ref{app:gpusolvers}). On the
 original Navier--Stokes family a coarsening solver gives the
-head 0.63/1.65/0.94$\times$ at $32^3$/$64^3$/$96^3$. Transform solvers are
+head between 0.63 and 1.65$\times$ on meshes from $32^3$ to $96^3$. Transform solvers are
 faster than ours on box Poisson and heat 3D; our fast setting is
 1.1--1.4$\times$ ahead on heat 2D.
 

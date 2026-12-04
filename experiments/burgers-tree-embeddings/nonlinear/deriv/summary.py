@@ -25,7 +25,8 @@ def label(m):
     return f'`{m}`: '+s+(f", first layer {wd['first']}" if wd['first'] != 48 or wd['hidden'] != 128 else '')
 
 
-ev = lambda m, part: (lambda f: J(f) if f else None)(find(f'*/{m}_{part}.json'))
+PREFER = {'old': 'dveBl'}                                                      # the existing decoder evaluated in the same job as the first new one
+ev = lambda m, part: (lambda f: J(f) if f else None)((lambda p: p if os.path.exists(p) else find(f'*/{m}_{part}.json'))(f'{CL}/{PREFER.get(m, "-")}/{m}_{part}.json'))
 have = lambda part: [m for m in MODELS if ev(m, part)]
 mean = lambda x: float(np.mean(x))
 
@@ -101,6 +102,15 @@ if ms:
                     cells.append('-' if not r else (f"{pct(r[0]['worst_evolved'])}, {r[0]['mean_unknowns']:,.0f}, {r[0]['warm_seconds']:.2f}" if 'worst_evolved' in r[0] else f"blew up before output {r[0]['reached_output']+1}"))
                 W(f"| {c} | {l} | {'mixed (polynomial + decoder)' if mx else 'all decoder'} | "+' | '.join(cells)+' |')
     W('')
+    rep = [(os.path.basename(os.path.dirname(f)), J(f)) for f in sorted(glob.glob(f'{CL}/*/old_fixed.json'))]
+    if len(rep) > 1:
+        W('The existing decoder was solved in two jobs on different GPUs; the same code and weights give different errors where a solve is sensitive (worst error):\n')
+        W('| case | level | leaves | '+' | '.join(f"`{j}` ({r[0]['gpu']})" for j, r in rep)+' |'); W('|---|---|---|'+'---|'*len(rep))
+        for c in CASES:
+            for l in (3, 4):
+                for mx in (1, 0):
+                    W(f"| {c} | {l} | {'mixed' if mx else 'all decoder'} | "+' | '.join(next((pct(x['worst_evolved']) if 'worst_evolved' in x else 'blew up') for x in r if x['case'] == c and x['level'] == l and x['mixed'] == mx) for j, r in rep)+' |')
+        W('')
 
 ms = have('diag')
 if ms:
@@ -145,7 +155,7 @@ def adaptive(tag, title):
         for m in ms:
             for r in runs[m][0]:
                 if r['case'] != c or r['config'] != base: continue
-                if 'worst_evolved' not in r: W(f"| {c} | {label(m)} | {r['status']} | | | | | | |"); continue
+                if 'worst_evolved' not in r: W(f"| {c} | {label(m)} | {'blew up (non-finite, raised an error)' if r['status'] == 'failed' else r['status']} | | | | | | |"); continue
                 tp = poly_time_at([p for p in runs[m][1] if p['case'] == c], r['worst_evolved'])
                 W(f"| {c} | {label(m)} | {pct(r['worst_evolved'])} | {r['mean_unknowns']:,.0f} | 1/{round(1/r['smallest_leaf'])} | {r['steps']} | {r['warm_seconds']:.2f} | {'%.2f' % tp if tp else 'outside the measured range'} | {'%.2f' % (tp/r['warm_seconds']) if tp else '-'} |")
     W(''); W('Every setting run (the first is the base; the others change one threshold, or are the further step-C settings). Per case: time ratio (error).\n')
@@ -156,7 +166,7 @@ def adaptive(tag, title):
             for c in ['devA_smooth']+CASES:
                 r = [x for x in runs[m][0] if x['case'] == c and x['config'] == cfg]
                 if not r: cells.append('-'); continue
-                if 'worst_evolved' not in r[0]: cells.append(r[0]['status']); continue
+                if 'worst_evolved' not in r[0]: cells.append('blew up' if r[0]['status'] == 'failed' else r[0]['status']); continue
                 tp = poly_time_at([p for p in runs[m][1] if p['case'] == c], r[0]['worst_evolved']); cells.append(f"{tp/r[0]['warm_seconds']:.2f} ({pct(r[0]['worst_evolved'])})" if tp else f"outside ({pct(r[0]['worst_evolved'])})")
                 if tp and c != 'devA_smooth': nf += tp/r[0]['warm_seconds'] > 1; spread.setdefault((m, c), []).append((cfg, tp/r[0]['warm_seconds'], r[0]['worst_evolved']))
                 elif c != 'devA_smooth': spread.setdefault((m, c), []).append((cfg, None, r[0]['worst_evolved']))
@@ -175,6 +185,6 @@ if glob.glob(f'{CL}/*/nu*_*.json'):
     W('## (e) Adaptive mixed tree against the adaptive polynomial tree\n'); W('Step-C code and settings of `nonlinear/adaptive`, unchanged; only the decoder weights differ. Warm seconds = second solve in the process. Viscosity 0.00025 is zero-shot for every decoder (trained at 0.001 only).\n')
     adaptive('nu1e-3', 'Viscosity 0.001'); adaptive('nu2.5e-4', 'Viscosity 0.00025 (zero-shot)')
 
-for k in ('answers', 'failures', 'limits'):
-    if NOTES.get(k): W({'answers': '## What the measurements say', 'failures': '## Failures', 'limits': '## Limits'}[k]+'\n'); L.extend(f'- {x}' for x in NOTES[k]); W('')
+for k in ('answers', 'failures', 'limits', 'status'):
+    if NOTES.get(k): W({'answers': '## What the measurements say', 'failures': '## Failures', 'limits': '## Limits', 'status': '## Status'}[k]+'\n'); L.extend(f'- {x}' for x in NOTES[k]); W('')
 open(f'{HERE}/SUMMARY.md', 'w').write('\n'.join(L)+'\n'); print(f'SUMMARY.md: {len(L)} lines')

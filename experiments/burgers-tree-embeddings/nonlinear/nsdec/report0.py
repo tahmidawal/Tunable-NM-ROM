@@ -46,12 +46,12 @@ def solve(c, k, options, tol, cap=7):
     return dict(unknowns=float(found['cost'].sum()), leaves=float(found['leaves'].sum()), deepest=int(found['deep'].max()), nonpoly_leaves=float(found['nl'].sum()), error=float(np.sqrt(found['res'].sum()/E))), floor
 
 
-P3 = {l: ['poly_p3'] for l in range(2, 8)}; variants = {'p3': P3}
+P3 = {l: ['poly_p3'] for l in range(2, 8)}; variants = {'p3': P3, 'p5': {l: ['poly_p5'] for l in range(2, 8)}}
 for t in TAGS:
     variants[f'dec_{t}'] = {l: [f'dec_{t}'] for l in range(2, 6)}; variants[f'mix_{t}'] = {l: P3[l]+([f'dec_{t}'] if l < 6 else []) for l in range(2, 8)}
     n = COST[f'dec_{t}']
     if f'pod_{n}' in COST: variants[f'pod_{n}'] = {l: [f'pod_{n}'] for l in range(2, 6)}; variants[f'podmix_{n}'] = {l: P3[l]+([f'pod_{n}'] if l < 6 else []) for l in range(2, 8)}
-VLAB = {'p3': 'polynomial p3 only'}
+VLAB = {'p3': 'polynomial p3 only', 'p5': 'polynomial p5 only'}
 for t in TAGS:
     n = COST[f'dec_{t}']; VLAB[f'dec_{t}'] = f'trained decoder {t} only ({n} numbers)'; VLAB[f'mix_{t}'] = f'mix: decoder {t} or p3 per leaf'; VLAB[f'pod_{n}'] = f'control: POD-{n} only'; VLAB[f'podmix_{n}'] = f'control mix: POD-{n} or p3 per leaf'
 out = dict(cases=CASES, tags=TAGS, cost=COST, uniform={}, adaptive={}, stop={}, pressure={}, gap={}, source=dict(job=EV['meta'].get('job'), commit=EV['meta'].get('commit'), device=EV.get('device')))
@@ -80,7 +80,7 @@ for c in CASES:
 for c, s in EV['split'].items():                                       # gap check: uniform tilings, worst of the evolved times
     u = EV['uniform'][c]; ks = [k for k in u if k != '0']
     out['gap'][c] = dict(split=s, rows={r: {l: max(u[k][r][l] for k in ks) for l in u[ks[0]][r]} for r in u[ks[0]] if r.startswith(('dec_', 'poly_p3', 'enc_'))})
-out['pod'] = EV.get('pod'); json.dump(out, open(f'{HERE}/out/stage0{a.tag}.json', 'w'), indent=1)
+out['pod'] = EV.get('pod')
 
 # ---------------------------------------------------------------- markdown ----------------------------------------------------------------
 pc = lambda x: '-' if x is None else f'{100*x:.2f}%' if x >= 1e-3 else f'{100*x:.3f}%'; leaf = lambda l: '-' if l is None else f'1/{1 << l}'; L = []
@@ -92,27 +92,24 @@ for c in CASES:
     for r in sorted(COST, key=lambda r: (not r.startswith('poly'), not r.startswith('dec'), not r.startswith('enc'), not r.startswith('pod'), COST[r])):
         u = out['uniform'][c][r]; L.append(f"| {LAB[r]} | {COST[r]} | "+' | '.join(pc(u[l]['worst']) if l in u else '-' for l in range(2, 8))+' |')
     L.append('')
-L += ['## Best tiling for a target error (Lagrangian tree search per time, no 2:1 balance; an estimate)', '', 'Cell: velocity unknowns / unknowns with r (smallest leaf in that tiling). Worst of the four evolved times.', '']
-vs = list(variants); L += ['| case | target | '+' | '.join(VLAB[v] for v in vs)+' |', '|---|---|'+'---|'*len(vs)]
+PODS = sorted({COST[f'dec_{t}'] for t in TAGS if f"pod_{COST[f'dec_{t}']}" in COST}); cell = lambda d: f"{d['unknowns']:,.0f} / {d['total_unknowns']:,.0f} ({leaf(d['deepest'])})" if d['reached'] else f"not reached (floor {pc(d['floor'])})"
+L += ['## Best tiling for a target error (Lagrangian tree search per time, no 2:1 balance; an estimate)', '', 'Cell: velocity unknowns / unknowns with r (smallest leaf in that tiling). Worst of the four evolved times. "mix" = each leaf is either a decoder leaf or a degree-3 polynomial leaf.', '']
+L += ['| case | target | polynomial p3 only (32) | polynomial p5 only (72) | '+' | '.join(f"mix, decoder {t} ({COST[f'dec_{t}']})" for t in TAGS)+' |', '|---|---|---|---|'+'---|'*len(TAGS)]
 for c in CASES:
-    for tol in TOLS:
-        cells = []
-        for v in vs:
-            d = out['adaptive'][c][v][str(tol)]; cells.append(f"{d['unknowns']:,.0f} / {d['total_unknowns']:,.0f} ({leaf(d['deepest'])})" if d['reached'] else f"not reached (floor {pc(d['floor'])})")
-        L.append(f'| {c} | {pc(tol)} | '+' | '.join(cells)+' |')
-L += ['', '## Stop rule: does the decoder let leaves be at least 2x larger at equal error?', '', 'For each representation, the largest "smallest leaf" with which the target is still reachable (all leaves at that level or coarser), and the unknowns (velocity / with r) of the best such tiling. PASS = at least 2x larger than polynomial p3.', '']
-L += ['| case | target | '+' | '.join(VLAB[v] for v in vs)+' | '+' | '.join(f'{v}: ratio, verdict' for v in vs if v.startswith(('dec_', 'mix_')))+' |', '|---|---|'+'---|'*(len(vs)+sum(v.startswith(('dec_', 'mix_')) for v in vs))]
+    for tol in TOLS: L.append(f'| {c} | {pc(tol)} | '+' | '.join(cell(out['adaptive'][c][v][str(tol)]) for v in ['p3', 'p5']+[f'mix_{t}' for t in TAGS])+' |')
+L += ['', 'Decoder leaves only (no polynomial leaves), and the linear control with the same number of unknowns per leaf (POD or p3 per leaf):', '', '| case | target | '+' | '.join(f'decoder {t} only' for t in TAGS)+' | '+' | '.join(f'control mix POD-{n}' for n in PODS)+' |', '|---|---|'+'---|'*(len(TAGS)+len(PODS))]
 for c in CASES:
-    for tol in TOLS:
-        cells = []
-        for v in vs:
-            d = out['adaptive'][c][v][str(tol)]; cells.append(f"{leaf(d['cap'])}: {d['cap_unknowns']:,.0f} / {d['cap_total_unknowns']:,.0f}" if d['cap'] is not None else 'not reached')
-        for v in vs:
-            if v.startswith(('dec_', 'mix_')):
-                s = out['stop'][c][str(tol)][v]; cells.append(f"{s['leaf_ratio']:g}x, {'PASS' if s['passes'] else 'fail'}" if s['level'] is not None else 'not reached, fail')
-        L.append(f'| {c} | {pc(tol)} | '+' | '.join(cells)+' |')
-np_ = sum(out['stop'][c][str(t)][v]['passes'] for c in CASES for t in TOLS for v in vs if v.startswith('mix_')); nt = sum(1 for c in CASES for t in TOLS for v in vs if v.startswith('mix_'))
-L += ['', f'Mix rows passing the 2x rule: {np_} of {nt}.', '']
+    for tol in TOLS: L.append(f'| {c} | {pc(tol)} | '+' | '.join(cell(out['adaptive'][c][v][str(tol)]) for v in [f'dec_{t}' for t in TAGS]+[f'podmix_{n}' for n in PODS])+' |')
+capc = lambda d: f"{leaf(d['cap'])}: {d['cap_unknowns']:,.0f} / {d['cap_total_unknowns']:,.0f}" if d['cap'] is not None else 'not reached'
+def verdict(c, tol, v):
+    s_ = out['stop'][c][str(tol)][v]; return f"{capc(out['adaptive'][c][v][str(tol)])}; {s_['leaf_ratio']:g}x {'PASS' if s_['passes'] else 'fail'}" if s_['level'] is not None else 'not reached; fail'
+L += ['', '## Stop rule: does the decoder let leaves be at least 2x larger at equal error?', '', 'For each representation: the largest "smallest leaf" with which the target is still reachable (every leaf that size or larger), the unknowns (velocity / with r) of the best such tiling, and the ratio of that leaf size to the polynomial one. PASS = at least 2x.', '']
+L += ['| case | target | polynomial p3 only | polynomial p5 only (not part of the rule) | '+' | '.join(f'mix, decoder {t}' for t in TAGS)+' | '+' | '.join(f'control mix POD-{n}' for n in PODS)+' |', '|---|---|---|---|'+'---|'*(len(TAGS)+len(PODS))]
+for c in CASES:
+    for tol in TOLS: L.append(f"| {c} | {pc(tol)} | {capc(out['adaptive'][c]['p3'][str(tol)])} | {capc(out['adaptive'][c]['p5'][str(tol)])} | "+' | '.join(verdict(c, tol, v) for v in [f'mix_{t}' for t in TAGS]+[f'podmix_{n}' for n in PODS])+' |')
+L += ['', 'Passing (case, target) pairs out of 6: '+', '.join(f"decoder {t} mix {sum(out['stop'][c][str(tol)][f'mix_{t}']['passes'] for c in CASES for tol in TOLS)}; decoder {t} only {sum(out['stop'][c][str(tol)][f'dec_{t}']['passes'] for c in CASES for tol in TOLS)}" for t in TAGS)
+      + '; '+', '.join(f"POD-{n} mix {sum(out['stop'][c][str(tol)][f'podmix_{n}']['passes'] for c in CASES for tol in TOLS)}" for n in PODS)+'.', '']
+out['passes'] = {v: sum(out['stop'][c][str(tol)][v]['passes'] for c in CASES for tol in TOLS) for v in variants if v != 'p3'}; json.dump(out, open(f'{HERE}/out/stage0{a.tag}.json', 'w'), indent=1)
 L += ['## Gap check: training, validation and development flows (uniform tilings, worst evolved time)', '', '| flow | split | representation | level 2 | level 3 | level 4 | level 5 |', '|---|---|---|---|---|---|---|']
 for c, g in out['gap'].items():
     for r, u in g['rows'].items():
@@ -120,4 +117,18 @@ for c, g in out['gap'].items():
         L.append(f"| {c} | {g['split']} | {LAB[r]} | "+' | '.join(pc(u[str(l)]) if str(l) in u else pc(u.get(l)) for l in range(2, 6))+' |')
 L += ['', '## Pressure (the field r - 1 = p / c^2 follows it): degree-3 polynomial leaves, relative L2 error of p minus its mean, worst evolved time', '', '| case | '+' | '.join(f'level {l}' for l in range(2, 8))+' |', '|---|'+'---|'*6]
 for c in CASES: L.append(f'| {c} | '+' | '.join(pc(out['pressure'][c][l]) for l in range(2, 8))+' |')
+import glob
+TR = {os.path.basename(f)[6:-5]: json.load(open(f)) for f in sorted(glob.glob(f'{HERE}/out/train_*.json'))}
+if TR:
+    L += ['', '## The trained decoders', '', 'Root-mean-square error of the encoder guess on normalized leaves (leaf standard deviation = 1), last checkpoint; validation = 16 flows not trained on. Single precision, one A100.', '',
+          '| decoder | latent size k | numbers per leaf | decoder weights | steps | minutes | training: level 2 / 3 / 4 / 5 | validation: level 2 / 3 / 4 / 5 |', '|---|---|---|---|---|---|---|---|']
+    for t in TAGS:
+        if t in TR: r = TR[t]; g = r['log'][-1]; L.append(f"| {t} | {r['k']} | {r['k']+3} | {r['n_decoder_params']:,} | {r['steps_done']:,} | {r['minutes']:.0f} | "+' / '.join(f'{100*x**.5:.1f}%' for x in g['train_nmse'])+' | '+' / '.join(f'{100*x**.5:.1f}%' for x in g['val_nmse'])+' |')
+if os.path.exists(f'{HERE}/out/data.json'):
+    D = json.load(open(f'{HERE}/out/data.json')); ck = D['checks']; PXS = {2: 64, 3: 64, 4: 64, 5: 32}
+    L += ['', '## Training data', '', f"{sum(c['case'] < 'nstrain1000' for c in D['cases'])} training flows and {sum(c['case'] >= 'nstrain1000' for c in D['cases'])} validation flows (`nsgen.py`, seed {D['seed']}), spectral scheme at {D['N']}^2, {len(D['times'])} times each. "
+          f"Largest difference between the {D['N']}^2 and {2*D['N']}^2 solutions over {len(ck['train_vs_2N'])} flows (the hardest by thickness and viscosity, plus random ones): {max(c['worst'] for c in ck['train_vs_2N']):.1e} relative L2 of the velocity. "
+          f"The same scheme reproduces the stored development references to {max(max(v) for k, v in ck.items() if k.startswith('dev_')):.1e}. Device retries: {len(D['retries'])}.", '',
+          '| level | leaf width | samples per axis | training leaves kept | selected before the cap | of all leaves |', '|---|---|---|---|---|---|']
+    for l in (2, 3, 4, 5): k = D['kept'][f'train_L{l}']; L.append(f"| {l} | 1/{1 << l} | {PXS[l]} | {k['leaves']:,} | {k['selected_before_cap']:,} | {D['available_train_leaves'][str(l)]:,} |")
 open(f'{HERE}/STAGE0{a.tag}.md', 'w').write('\n'.join(L)+'\n'); print('\n'.join(L))

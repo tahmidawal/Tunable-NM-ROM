@@ -22,6 +22,7 @@ Monitoring on leaves of the 25 held-aside training cases (512 per level, encoder
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `dvt0` | 0 | 0 | 0 | 48 / 128 | 40,000 of 40,000 | 19 | NVIDIA A100 80GB PCIe | 2.08% / 1.05% / 0.46% / 0.26% | 7.15% / 3.55% / 1.76% / 1.11% | 47.44% / 33.75% / 25.50% / 23.37% | 13.45% / 6.25% / 0.80% / 0.40% |
 | `dvtB` | 1 | 0.1 | 0 | 48 / 128 | 40,000 of 40,000 | 33 | NVIDIA A100 80GB PCIe | 2.41% / 1.02% / 0.48% / 0.30% | 4.39% / 2.07% / 0.89% / 0.53% | 22.36% / 11.01% / 3.26% / 2.13% | 12.04% / 5.85% / 0.70% / 0.35% |
+| `dvtC` | 1 | 1 | 0 | 48 / 128 | 40,000 of 40,000 | 59 | NVIDIA L40S | 3.35% / 1.68% / 0.75% / 0.50% | 4.94% / 2.43% / 1.12% / 0.74% | 21.11% / 10.06% / 2.69% / 1.95% | 12.39% / 5.85% / 0.69% / 0.36% |
 
 ## (a) Held-out representation (stage 0)
 
@@ -30,13 +31,21 @@ Every leaf of a uniform tiling fitted to the reference field (value fit, as in s
 | case | decoder | level 3 | level 4 | level 5 | level 6 | encoder guess only, level 3 |
 |---|---|---|---|---|---|---|
 | devB_pulse | existing decoder (value loss) | 0.62% | 0.27% | 0.10% | 0.02% | 0.74% |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | 0.67% | 0.26% | 0.08% | 0.02% | 0.81% |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.50% | 0.21% | 0.05% | 0.02% | 0.91% |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.62% | 0.24% | 0.05% | 0.02% | 1.10% |
 | devC_ridge | existing decoder (value loss) | 0.75% | 0.34% | 0.15% | 0.06% | 1.18% |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | 1.07% | 0.30% | 0.14% | 0.05% | 1.38% |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.56% | 0.23% | 0.11% | 0.04% | 1.76% |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.84% | 0.32% | 0.13% | 0.06% | 1.97% |
 | devD_two_pulses | existing decoder (value loss) | 0.62% | 0.31% | 0.08% | 0.02% | 0.75% |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | 0.71% | 0.25% | 0.08% | 0.02% | 0.87% |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.59% | 0.19% | 0.05% | 0.02% | 1.12% |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.77% | 0.23% | 0.06% | 0.02% | 1.75% |
 | devA_smooth | existing decoder (value loss) | 0.25% | 0.04% | 0.01% | 0.00% | 0.38% |
+| devA_smooth | `dvt0`: value only (control, this pipeline) | 0.30% | 0.05% | 0.01% | 0.00% | 0.37% |
 | devA_smooth | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.25% | 0.04% | 0.00% | 0.00% | 0.54% |
+| devA_smooth | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.25% | 0.03% | 0.00% | 0.00% | 0.81% |
 
 Unknowns of the best per-leaf tiling that reaches a target error (an estimate; no solve), decoder leaves only (10 numbers each); in brackets the largest "smallest leaf" that still reaches the target. Degree-3 polynomial leaves for reference.
 
@@ -44,16 +53,24 @@ Unknowns of the best per-leaf tiling that reaches a target error (an estimate; n
 |---|---|---|---|---|
 | devB_pulse | polynomial p3 | 1,216 (1/32) | 1,360 (1/32) | 1,792 (1/64) |
 | devB_pulse | existing decoder (value loss) | 640 (1/8) | 640 (1/8) | 760 (1/16) |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | 640 (1/8) | 640 (1/8) | 760 (1/16) |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 640 (1/8) | 640 (1/8) | 730 (1/16) |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | 640 (1/8) | 640 (1/8) | 730 (1/16) |
 | devC_ridge | polynomial p3 | 1,552 (1/32) | 2,368 (1/64) | 3,904 (1/128) |
 | devC_ridge | existing decoder (value loss) | 640 (1/8) | 640 (1/8) | 970 (1/32) |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | 640 (1/8) | 670 (1/16) | 910 (1/16) |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 640 (1/8) | 640 (1/8) | 790 (1/16) |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | 640 (1/8) | 640 (1/8) | 910 (1/32) |
 | devD_two_pulses | polynomial p3 | 1,360 (1/32) | 1,936 (1/64) | 2,608 (1/64) |
 | devD_two_pulses | existing decoder (value loss) | 640 (1/8) | 640 (1/8) | 790 (1/32) |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | 640 (1/8) | 640 (1/8) | 790 (1/16) |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 640 (1/8) | 640 (1/8) | 730 (1/16) |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | 640 (1/8) | 640 (1/8) | 760 (1/16) |
 | devA_smooth | polynomial p3 | 1,024 (1/8) | 1,024 (1/8) | 1,120 (1/16) |
 | devA_smooth | existing decoder (value loss) | 640 (1/8) | 640 (1/8) | 640 (1/8) |
+| devA_smooth | `dvt0`: value only (control, this pipeline) | 640 (1/8) | 640 (1/8) | 640 (1/8) |
 | devA_smooth | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 640 (1/8) | 640 (1/8) | 640 (1/8) |
+| devA_smooth | `dvtC`: value + 1 x gradient + 1 x laplacian | 640 (1/8) | 640 (1/8) | 640 (1/8) |
 
 ## (b), (c) Derivatives of the fitted leaves and the tangent space
 
@@ -62,43 +79,74 @@ Every leaf on its best value fit of the reference (as above). At the solver's 16
 | case | level | decoder | value | gradient | Laplacian | exact du/dt outside the tangent space | rate error, volume terms | rate error, with face terms |
 |---|---|---|---|---|---|---|---|---|
 | devB_pulse | 3 | existing decoder (value loss) | 0.51% | 6.88% | 37.00% | 6.17% | 8.73% | 7.41% |
+| devB_pulse | 3 | `dvt0`: value only (control, this pipeline) | 0.52% | 6.67% | 25.39% | 6.04% | 6.87% | 4.61% |
 | devB_pulse | 3 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.41% | 3.98% | 9.62% | 4.38% | 2.99% | 2.51% |
+| devB_pulse | 3 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.47% | 4.64% | 13.00% | 4.82% | 4.72% | 3.39% |
 | devC_ridge | 3 | existing decoder (value loss) | 0.61% | 6.35% | 19.39% | 5.23% | 4.70% | 4.27% |
+| devC_ridge | 3 | `dvt0`: value only (control, this pipeline) | 0.64% | 5.80% | 17.59% | 4.69% | 4.30% | 3.64% |
 | devC_ridge | 3 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.49% | 4.10% | 10.62% | 3.77% | 2.69% | 2.48% |
+| devC_ridge | 3 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.69% | 4.86% | 11.54% | 4.36% | 3.56% | 3.17% |
 | devD_two_pulses | 3 | existing decoder (value loss) | 0.57% | 7.04% | 25.84% | 6.25% | 6.37% | 5.03% |
+| devD_two_pulses | 3 | `dvt0`: value only (control, this pipeline) | 0.62% | 7.86% | 25.43% | 6.94% | 7.62% | 4.82% |
 | devD_two_pulses | 3 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.47% | 4.58% | 12.96% | 4.57% | 3.72% | 3.67% |
+| devD_two_pulses | 3 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.59% | 5.28% | 14.96% | 5.79% | 4.66% | 4.28% |
 | devB_pulse | 4 | existing decoder (value loss) | 0.20% | 4.21% | 24.57% | 3.48% | 4.99% | 3.35% |
+| devB_pulse | 4 | `dvt0`: value only (control, this pipeline) | 0.19% | 4.12% | 23.25% | 3.09% | 5.24% | 2.72% |
 | devB_pulse | 4 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.13% | 2.25% | 7.91% | 1.92% | 2.58% | 1.87% |
+| devB_pulse | 4 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.16% | 2.30% | 7.19% | 2.06% | 2.43% | 2.21% |
 | devC_ridge | 4 | existing decoder (value loss) | 0.23% | 3.58% | 15.22% | 2.79% | 3.99% | 2.36% |
+| devC_ridge | 4 | `dvt0`: value only (control, this pipeline) | 0.24% | 3.53% | 13.62% | 2.80% | 3.55% | 2.33% |
 | devC_ridge | 4 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.17% | 2.18% | 6.95% | 2.02% | 1.98% | 1.48% |
+| devC_ridge | 4 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.21% | 2.48% | 7.86% | 2.21% | 2.44% | 1.89% |
 | devD_two_pulses | 4 | existing decoder (value loss) | 0.22% | 4.35% | 23.32% | 3.54% | 4.28% | 3.45% |
+| devD_two_pulses | 4 | `dvt0`: value only (control, this pipeline) | 0.22% | 4.09% | 21.22% | 3.30% | 4.03% | 2.73% |
 | devD_two_pulses | 4 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.14% | 2.27% | 8.42% | 2.25% | 2.19% | 1.80% |
+| devD_two_pulses | 4 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.16% | 2.36% | 8.18% | 2.49% | 2.05% | 1.85% |
 
 The row of the earlier diagnosis (ridge, level 3, output 1, t = 0.05):
 
 | case | level, output | decoder | value | gradient | Laplacian | exact du/dt outside the tangent space | rate error, volume terms | rate error, with face terms |
 |---|---|---|---|---|---|---|---|---|
 | devC_ridge | 3, 1 | existing decoder (value loss) | 0.74% | 7.14% | 25.50% | 5.67% | 4.79% | 4.56% |
+| devC_ridge | 3, 1 | `dvt0`: value only (control, this pipeline) | 1.10% | 7.72% | 25.11% | 5.90% | 5.91% | 5.61% |
 | devC_ridge | 3, 1 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.55% | 4.88% | 15.66% | 4.15% | 2.83% | 2.64% |
+| devC_ridge | 3, 1 | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.83% | 5.74% | 17.09% | 4.58% | 3.97% | 3.55% |
 
 ## (d) Fixed uniform tree (`msolve.Strong`)
 
 Levels 3 and 4, 16 x 16 nodes, single-precision network, time steps 0.0025 / 0.00125, sensor 0.003 (the stage-1b settings). Worst error of the five outputs, mean unknowns, warm seconds. GPU: NVIDIA L40S (the decoders ran one after another; seconds are comparable within a row only if the GPU is the same).
 
-| case | level | leaves | existing decoder (value loss): error, unknowns, warm s | `dvtB`: value + 1 x gradient + 0.1 x laplacian: error, unknowns, warm s |
+| case | level | leaves | existing decoder (value loss): error, unknowns, warm s | `dvt0`: value only (control, this pipeline): error, unknowns, warm s | `dvtB`: value + 1 x gradient + 0.1 x laplacian: error, unknowns, warm s | `dvtC`: value + 1 x gradient + 1 x laplacian: error, unknowns, warm s |
+|---|---|---|---|---|---|---|
+| devB_pulse | 3 | mixed (polynomial + decoder) | 1.03%, 996, 0.21 | 0.93%, 997, 0.20 | 0.91%, 997, 0.20 | 1.04%, 997, 0.21 |
+| devB_pulse | 3 | all decoder | 0.93%, 640, 0.50 | 0.79%, 640, 0.50 | 0.63%, 640, 0.50 | 7.14%, 640, 0.50 |
+| devB_pulse | 4 | mixed (polynomial + decoder) | 0.47%, 4,055, 0.35 | 0.39%, 4,056, 0.35 | 0.51%, 4,056, 0.35 | 0.59%, 4,056, 0.35 |
+| devB_pulse | 4 | all decoder | 1.48%, 2,560, 3.81 | 2.93%, 2,560, 3.80 | 9.31%, 2,560, 3.82 | 6.59%, 2,560, 3.81 |
+| devC_ridge | 3 | mixed (polynomial + decoder) | 2.99%, 958, 0.21 | 2.79%, 962, 0.21 | 4.75%, 959, 0.22 | 18.13%, 952, 0.22 |
+| devC_ridge | 3 | all decoder | 2.17%, 640, 0.49 | 1.61%, 640, 0.49 | 15.18%, 640, 0.50 | 5.59%, 640, 0.49 |
+| devC_ridge | 4 | mixed (polynomial + decoder) | 2.55%, 3,997, 0.47 | 0.53%, 3,997, 0.47 | 8.59%, 3,989, 0.48 | 16.45%, 3,985, 0.48 |
+| devC_ridge | 4 | all decoder | 0.51%, 2,560, 3.81 | 0.49%, 2,560, 3.80 | 15.93%, 2,560, 3.82 | 15.92%, 2,560, 3.80 |
+| devD_two_pulses | 3 | mixed (polynomial + decoder) | 0.89%, 966, 0.22 | 0.89%, 965, 0.22 | 0.81%, 965, 0.22 | 3.91%, 964, 0.22 |
+| devD_two_pulses | 3 | all decoder | 0.88%, 640, 0.49 | 0.89%, 640, 0.49 | 0.79%, 640, 0.50 | 4.14%, 640, 0.49 |
+| devD_two_pulses | 4 | mixed (polynomial + decoder) | 0.46%, 4,027, 0.39 | 0.41%, 4,028, 0.39 | 0.30%, 4,027, 0.39 | 0.34%, 4,028, 0.39 |
+| devD_two_pulses | 4 | all decoder | 0.46%, 2,560, 3.82 | 0.33%, 2,560, 3.80 | 3.49%, 2,560, 3.82 | 0.31%, 2,560, 3.81 |
+
+The existing decoder was solved in two jobs on different GPUs; the same code and weights give different errors where a solve is sensitive (worst error):
+
+| case | level | leaves | `dveBl` (NVIDIA L40S) | `dveo` (NVIDIA A100 80GB PCIe) |
 |---|---|---|---|---|
-| devB_pulse | 3 | mixed (polynomial + decoder) | 1.03%, 996, 0.21 | 0.91%, 997, 0.20 |
-| devB_pulse | 3 | all decoder | 0.93%, 640, 0.50 | 0.63%, 640, 0.50 |
-| devB_pulse | 4 | mixed (polynomial + decoder) | 0.47%, 4,055, 0.35 | 0.51%, 4,056, 0.35 |
-| devB_pulse | 4 | all decoder | 1.48%, 2,560, 3.81 | 9.31%, 2,560, 3.82 |
-| devC_ridge | 3 | mixed (polynomial + decoder) | 2.99%, 958, 0.21 | 4.75%, 959, 0.22 |
-| devC_ridge | 3 | all decoder | 2.17%, 640, 0.49 | 15.18%, 640, 0.50 |
-| devC_ridge | 4 | mixed (polynomial + decoder) | 2.55%, 3,997, 0.47 | 8.59%, 3,989, 0.48 |
-| devC_ridge | 4 | all decoder | 0.51%, 2,560, 3.81 | 15.93%, 2,560, 3.82 |
-| devD_two_pulses | 3 | mixed (polynomial + decoder) | 0.89%, 966, 0.22 | 0.81%, 965, 0.22 |
-| devD_two_pulses | 3 | all decoder | 0.88%, 640, 0.49 | 0.79%, 640, 0.50 |
-| devD_two_pulses | 4 | mixed (polynomial + decoder) | 0.46%, 4,027, 0.39 | 0.30%, 4,027, 0.39 |
-| devD_two_pulses | 4 | all decoder | 0.46%, 2,560, 3.82 | 3.49%, 2,560, 3.82 |
+| devB_pulse | 3 | mixed | 1.03% | 1.03% |
+| devB_pulse | 3 | all decoder | 0.93% | 0.93% |
+| devB_pulse | 4 | mixed | 0.47% | 0.47% |
+| devB_pulse | 4 | all decoder | 1.48% | 1.30% |
+| devC_ridge | 3 | mixed | 2.99% | 2.99% |
+| devC_ridge | 3 | all decoder | 2.17% | 2.17% |
+| devC_ridge | 4 | mixed | 2.55% | 2.10% |
+| devC_ridge | 4 | all decoder | 0.51% | 0.51% |
+| devD_two_pulses | 3 | mixed | 0.89% | 0.89% |
+| devD_two_pulses | 3 | all decoder | 0.88% | 0.88% |
+| devD_two_pulses | 4 | mixed | 0.46% | 0.46% |
+| devD_two_pulses | 4 | all decoder | 0.46% | 0.46% |
 
 ### Anatomy of the level-3 solve with every leaf a decoder leaf
 
@@ -110,26 +158,50 @@ The same solve with the network in double precision and with the time step halve
 | devB_pulse | existing decoder (value loss) | double | 0.0025 | 0.60% / 0.73% / 0.59% / 0.63% / 0.93% | 35%, 0.031, 1.3 |
 | devB_pulse | existing decoder (value loss) | single | 0.00125 | 0.60% / 0.73% / 0.59% / 0.63% / 0.96% | 37%, 0.030, 1.4 |
 | devB_pulse | existing decoder (value loss) | single | 0.000625 | 0.60% / 0.73% / 0.59% / 0.63% / 0.96% | 37%, 0.030, 1.4 |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | single | 0.0025 | 0.58% / 0.79% / 0.65% / 0.65% / 0.74% | 28%, 0.098, 1.2 |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | double | 0.0025 | 0.58% / 0.79% / 0.65% / 0.65% / 0.74% | 28%, 0.098, 1.2 |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | single | 0.00125 | 0.58% / 0.79% / 0.65% / 0.65% / 0.72% | 30%, 0.098, 1.2 |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | single | 0.000625 | 0.58% / 0.79% / 0.65% / 0.65% / 0.73% | 30%, 0.098, 1.2 |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.0025 | 0.41% / 0.42% / 0.43% / 0.56% / 0.63% | 36%, 0.097, 2.3 |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | double | 0.0025 | 0.41% / 0.42% / 0.43% / 0.56% / 0.63% | 36%, 0.097, 2.3 |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.00125 | 0.41% / 0.42% / 0.43% / 0.56% / 0.64% | 36%, 0.097, 2.3 |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.000625 | 0.41% / 0.42% / 0.43% / 0.56% / 0.64% | 36%, 0.097, 2.3 |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.0025 | 0.37% / 0.54% / 0.59% / 2.24% / 7.14% | 44%, 0.218, 1.0 |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | double | 0.0025 | 0.37% / 0.54% / 0.59% / 2.24% / 7.14% | 44%, 0.218, 1.0 |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.00125 | 0.37% / 0.54% / 0.59% / 2.24% / 7.12% | 44%, 0.218, 1.0 |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.000625 | 0.37% / 0.54% / 0.59% / 2.24% / 7.12% | 44%, 0.218, 1.0 |
 | devC_ridge | existing decoder (value loss) | single | 0.0025 | 1.23% / 2.12% / 2.17% / 2.06% / 2.00% | 36%, 0.205, 1.6 |
 | devC_ridge | existing decoder (value loss) | double | 0.0025 | 1.23% / 2.12% / 2.17% / 2.06% / 2.00% | 36%, 0.205, 1.6 |
 | devC_ridge | existing decoder (value loss) | single | 0.00125 | 1.23% / 2.12% / 2.14% / 1.96% / 1.83% | 35%, 0.080, 1.8 |
 | devC_ridge | existing decoder (value loss) | single | 0.000625 | 1.23% / 2.14% / 2.16% / 1.97% / 1.84% | 35%, 0.080, 1.8 |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | single | 0.0025 | 1.46% / 1.61% / 1.58% / 1.42% / 1.48% | 52%, 0.207, 1.4 |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | double | 0.0025 | 1.46% / 1.61% / 1.58% / 1.42% / 1.48% | 52%, 0.207, 1.4 |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | single | 0.00125 | 1.46% / 1.54% / 1.48% / 1.29% / 1.32% | 42%, 0.207, 1.4 |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | single | 0.000625 | 1.46% / 1.56% / 1.50% / 1.30% / 1.33% | 43%, 0.207, 1.4 |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.0025 | 0.85% / 3.49% / 11.96% / 13.05% / 16.74% | 91%, 0.031, 7.7 |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | double | 0.0025 | 0.85% / 2.90% / 8.76% / 13.40% / 19.23% | 85%, 0.013, 15.8 |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.00125 | 0.85% / 0.96% / 1.05% / 2.44% / 4.94% | 92%, 0.167, 1.1 |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.000625 | 0.85% / 0.94% / 1.06% / 2.47% / 4.97% | 90%, 0.167, 1.1 |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.0025 | 1.16% / 1.66% / 1.96% / 3.60% / 5.59% | 37%, 0.177, 1.5 |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | double | 0.0025 | 1.16% / 1.66% / 1.96% / 3.59% / 5.58% | 37%, 0.177, 1.5 |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.00125 | 1.16% / 2.55% / 14.35% / 16.08% / 16.48% | 78%, 0.082, 6.1 |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.000625 | 1.16% / 2.54% / 13.40% / 15.81% / 16.16% | 78%, 0.077, 6.4 |
 | devD_two_pulses | existing decoder (value loss) | single | 0.0025 | 0.54% / 0.76% / 0.82% / 0.86% / 0.88% | 38%, 0.123, 1.3 |
 | devD_two_pulses | existing decoder (value loss) | double | 0.0025 | 0.54% / 0.76% / 0.82% / 0.86% / 0.88% | 38%, 0.123, 1.3 |
 | devD_two_pulses | existing decoder (value loss) | single | 0.00125 | 0.54% / 0.76% / 0.82% / 0.85% / 0.88% | 38%, 0.123, 1.3 |
 | devD_two_pulses | existing decoder (value loss) | single | 0.000625 | 0.54% / 0.76% / 0.82% / 0.85% / 0.88% | 38%, 0.123, 1.3 |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | single | 0.0025 | 0.70% / 0.87% / 0.84% / 0.87% / 0.89% | 33%, 0.124, 1.3 |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | double | 0.0025 | 0.70% / 0.87% / 0.84% / 0.87% / 0.89% | 33%, 0.124, 1.3 |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | single | 0.00125 | 0.70% / 0.87% / 0.84% / 0.87% / 0.89% | 33%, 0.124, 1.3 |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | single | 0.000625 | 0.70% / 0.87% / 0.84% / 0.87% / 0.89% | 33%, 0.124, 1.3 |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.0025 | 0.38% / 0.69% / 0.74% / 0.79% / 0.69% | 45%, 0.122, 1.4 |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | double | 0.0025 | 0.38% / 0.69% / 0.74% / 0.79% / 0.69% | 45%, 0.122, 1.4 |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.00125 | 0.38% / 0.69% / 0.74% / 0.79% / 0.69% | 45%, 0.123, 1.4 |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | single | 0.000625 | 0.38% / 0.69% / 0.74% / 0.80% / 0.69% | 45%, 0.122, 1.4 |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.0025 | 0.41% / 0.71% / 0.98% / 3.73% / 4.14% | 73%, 0.105, 3.2 |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | double | 0.0025 | 0.41% / 0.71% / 0.98% / 3.73% / 4.14% | 73%, 0.105, 3.2 |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.00125 | 0.41% / 0.71% / 0.98% / 3.75% / 4.16% | 73%, 0.105, 3.2 |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | single | 0.000625 | 0.41% / 0.71% / 0.98% / 3.75% / 4.16% | 73%, 0.105, 3.2 |
 
 ## (e) Adaptive mixed tree against the adaptive polynomial tree
 
@@ -137,20 +209,28 @@ Step-C code and settings of `nonlinear/adaptive`, unchanged; only the decoder we
 
 ### Viscosity 0.001
 
-GPU: NVIDIA A100 80GB PCIe. Jobs: `old` in `dvadB1`, `dvtB` in `dvadB1`. The polynomial tree at the same error is read off its own error-time front measured in the same job (log-log interpolation, never extrapolated). Ratio > 1: the decoder tree is faster.
+GPU: NVIDIA A100 80GB PCIe. Jobs: `old` in `dvadB1`, `dvt0` in `dvadC1`, `dvtB` in `dvadB1`, `dvtC` in `dvadC1`. The polynomial tree at the same error is read off its own error-time front measured in the same job (log-log interpolation, never extrapolated). Ratio > 1: the decoder tree is faster.
 
 Base setting (step C, unchanged): `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4`.
 
 | case | decoder | error | unknowns | smallest leaf | steps | warm s | polynomial tree at the same error: warm s | time ratio polynomial / decoder |
 |---|---|---|---|---|---|---|---|---|
 | devB_pulse | existing decoder (value loss) | 0.77% | 752 | 1/16 | 174 | 0.39 | 0.36 | 0.92 |
+| devB_pulse | `dvt0`: value only (control, this pipeline) | 0.79% | 752 | 1/16 | 174 | 0.36 | 0.34 | 0.94 |
 | devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.77% | 677 | 1/16 | 118 | 0.28 | 0.36 | 1.29 |
+| devB_pulse | `dvtC`: value + 1 x gradient + 1 x laplacian | 2.37% | 678 | 1/16 | 118 | 0.26 | 0.18 | 0.71 |
 | devC_ridge | existing decoder (value loss) | 0.95% | 998 | 1/16 | 194 | 0.62 | 0.73 | 1.17 |
+| devC_ridge | `dvt0`: value only (control, this pipeline) | 1.03% | 992 | 1/16 | 194 | 0.55 | 0.72 | 1.30 |
 | devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.89% | 908 | 1/16 | 193 | 0.57 | 0.74 | 1.28 |
+| devC_ridge | `dvtC`: value + 1 x gradient + 1 x laplacian | blew up (non-finite, raised an error) | | | | | | |
 | devD_two_pulses | existing decoder (value loss) | 0.77% | 930 | 1/16 | 147 | 0.44 | 0.55 | 1.24 |
+| devD_two_pulses | `dvt0`: value only (control, this pipeline) | 0.86% | 971 | 1/16 | 185 | 0.49 | 0.52 | 1.06 |
 | devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.75% | 914 | 1/16 | 142 | 0.44 | 0.55 | 1.24 |
+| devD_two_pulses | `dvtC`: value + 1 x gradient + 1 x laplacian | 1.75% | 925 | 1/16 | 157 | 0.44 | 0.29 | 0.66 |
 | devA_smooth | existing decoder (value loss) | 0.27% | 950 | 1/8 | 69 | 0.18 | 0.07 | 0.37 |
+| devA_smooth | `dvt0`: value only (control, this pipeline) | 0.35% | 950 | 1/8 | 69 | 0.17 | 0.06 | 0.37 |
 | devA_smooth | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.29% | 951 | 1/8 | 69 | 0.18 | 0.07 | 0.36 |
+| devA_smooth | `dvtC`: value + 1 x gradient + 1 x laplacian | 0.28% | 951 | 1/8 | 69 | 0.17 | 0.06 | 0.37 |
 
 Every setting run (the first is the base; the others change one threshold, or are the further step-C settings). Per case: time ratio (error).
 
@@ -165,6 +245,15 @@ Every setting run (the first is the base; the others change one threshold, or ar
 | existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,FAST,dsplit_max=4` | 0.37 (0.27%) | 0.88 (0.78%) | 1.26 (0.87%) | 1.26 (0.62%) | 2 of 3 |
 | existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=3` | 0.37 (0.27%) | 1.32 (1.06%) | 1.31 (2.65%) | 2.07 (0.89%) | 3 of 3 |
 | existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=5` | 0.38 (0.27%) | 0.91 (0.77%) | 1.15 (0.95%) | 1.23 (0.77%) | 2 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.37 (0.35%) | 0.94 (0.79%) | 1.30 (1.03%) | 1.06 (0.86%) | 2 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.28 (0.36%) | 0.82 (0.76%) | 1.19 (1.00%) | 0.81 (0.82%) | 1 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.58 (0.42%) | 0.76 (0.97%) | 0.63 (2.50%) | 1.17 (1.02%) | 1 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,FAST,dsplit_max=4` | 0.39 (0.35%) | 1.01 (0.79%) | 1.34 (1.21%) | 1.14 (0.89%) | 3 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,FAST,dsplit_max=4` | 0.39 (0.34%) | 1.18 (0.66%) | 1.22 (0.95%) | 1.19 (0.64%) | 3 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,FAST,dsplit_max=4` | 0.38 (0.35%) | 1.04 (0.82%) | 1.28 (1.21%) | 1.18 (0.86%) | 3 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,FAST,dsplit_max=4` | 0.36 (0.35%) | 0.93 (0.78%) | 1.24 (1.04%) | 1.55 (0.57%) | 2 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=3` | 0.36 (0.35%) | 1.35 (1.28%) | 1.50 (2.29%) | 2.14 (0.90%) | 3 of 3 |
+| `dvt0`: value only (control, this pipeline) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=5` | 0.36 (0.35%) | 0.91 (0.79%) | 1.19 (1.03%) | 1.03 (0.86%) | 2 of 3 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.36 (0.29%) | 1.29 (0.77%) | 1.28 (0.89%) | 1.24 (0.75%) | 3 of 3 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.27 (0.29%) | 1.30 (0.68%) | outside (7.17%) | 0.97 (0.70%) | 1 of 3 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.56 (0.40%) | 0.90 (1.78%) | 0.57 (2.74%) | 1.50 (1.06%) | 1 of 3 |
@@ -180,6 +269,15 @@ Every setting run (the first is the base; the others change one threshold, or ar
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dlo=4,dsplit_max=4` | 0.33 (0.11%) | 0.82 (0.87%) | 1.23 (1.29%) | 1.56 (0.57%) | 2 of 3 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4,cdec=0.03` | 0.49 (0.29%) | 1.15 (0.92%) | 1.43 (1.21%) | 1.44 (0.75%) | 3 of 3 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4,cdec=0.04` | 0.48 (0.29%) | 1.07 (0.92%) | 1.28 (1.21%) | 1.32 (0.75%) | 3 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.37 (0.28%) | 0.71 (2.37%) | blew up | 0.66 (1.75%) | 0 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.28 (0.28%) | 0.58 (1.57%) | outside (12.95%) | 0.47 (1.74%) | 0 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=4` | 0.58 (0.39%) | 0.83 (1.56%) | outside (9.60%) | 1.17 (1.32%) | 1 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,FAST,dsplit_max=4` | 0.38 (0.28%) | 1.20 (1.71%) | 0.64 (2.53%) | 1.25 (0.99%) | 2 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,FAST,dsplit_max=4` | 0.36 (0.28%) | 0.55 (2.34%) | outside (7.18%) | 0.79 (1.63%) | 0 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,FAST,dsplit_max=4` | 0.37 (0.28%) | 0.70 (2.37%) | outside (12.76%) | 0.66 (1.75%) | 0 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,FAST,dsplit_max=4` | 0.37 (0.28%) | 0.51 (2.37%) | outside (28.89%) | 0.83 (1.21%) | 0 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=3` | 0.37 (0.28%) | 1.23 (1.71%) | 1.12 (4.44%) | outside (4.11%) | 2 of 3 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,dsplit_max=5` | 0.37 (0.28%) | 0.71 (2.37%) | 0.18 (4.09%) | 1.02 (0.72%) | 1 of 3 |
 
 Sensitivity over the 9 settings every decoder was run with (base and one threshold changed at a time): range of the time ratio and of the error per front case.
 
@@ -188,7 +286,97 @@ Sensitivity over the 9 settings every decoder was run with (base and one thresho
 | existing decoder (value loss) | devB_pulse | 0.64 - 1.32 | 0.73% - 1.13% | 0 |
 | existing decoder (value loss) | devC_ridge | 0.57 - 1.31 | 0.84% - 2.65% | 0 |
 | existing decoder (value loss) | devD_two_pulses | 0.95 - 2.07 | 0.62% - 1.04% | 0 |
+| `dvt0`: value only (control, this pipeline) | devB_pulse | 0.76 - 1.35 | 0.66% - 1.28% | 0 |
+| `dvt0`: value only (control, this pipeline) | devC_ridge | 0.63 - 1.50 | 0.95% - 2.50% | 0 |
+| `dvt0`: value only (control, this pipeline) | devD_two_pulses | 0.81 - 2.14 | 0.57% - 1.02% | 0 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | devB_pulse | 0.90 - 1.30 | 0.68% - 1.78% | 0 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | devC_ridge | 0.57 - 1.47 | 0.78% - 7.17% | 1 |
 | `dvtB`: value + 1 x gradient + 0.1 x laplacian | devD_two_pulses | 0.97 - 2.19 | 0.54% - 1.06% | 0 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | devB_pulse | 0.51 - 1.23 | 1.56% - 2.37% | 0 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | devC_ridge | 0.18 - 1.12 | 2.53% - 28.89% | 5 |
+| `dvtC`: value + 1 x gradient + 1 x laplacian | devD_two_pulses | 0.47 - 1.25 | 0.72% - 4.11% | 1 |
+
+### Viscosity 0.00025 (zero-shot)
+
+GPU: NVIDIA A100 80GB PCIe. Jobs: `old` in `dvadB2`, `dvtB` in `dvadB2`. The polynomial tree at the same error is read off its own error-time front measured in the same job (log-log interpolation, never extrapolated). Ratio > 1: the decoder tree is faster.
+
+Base setting (step C, unchanged): `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6`.
+
+| case | decoder | error | unknowns | smallest leaf | steps | warm s | polynomial tree at the same error: warm s | time ratio polynomial / decoder |
+|---|---|---|---|---|---|---|---|---|
+| devB_pulse | existing decoder (value loss) | 1.29% | 1,483 | 1/32 | 309 | 0.65 | 0.74 | 1.15 |
+| devB_pulse | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 1.35% | 1,482 | 1/32 | 309 | 0.66 | 0.73 | 1.10 |
+| devC_ridge | existing decoder (value loss) | 1.13% | 3,031 | 1/64 | 392 | 1.40 | 1.95 | 1.39 |
+| devC_ridge | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 1.04% | 3,037 | 1/32 | 366 | 1.28 | 2.33 | 1.82 |
+| devD_two_pulses | existing decoder (value loss) | 1.09% | 2,445 | 1/32 | 353 | 0.91 | 0.94 | 1.04 |
+| devD_two_pulses | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 1.46% | 2,439 | 1/32 | 352 | 0.91 | 0.72 | 0.78 |
+| devA_smooth | existing decoder (value loss) | 0.15% | 1,179 | 1/32 | 71 | 0.19 | 0.06 | 0.34 |
+| devA_smooth | `dvtB`: value + 1 x gradient + 0.1 x laplacian | 0.15% | 1,179 | 1/32 | 71 | 0.19 | 0.06 | 0.33 |
+
+Every setting run (the first is the base; the others change one threshold, or are the further step-C settings). Per case: time ratio (error).
+
+| decoder | setting | devA_smooth | devB_pulse | devC_ridge | devD_two_pulses | front cases faster at equal error |
+|---|---|---|---|---|---|---|
+| existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.34 (0.15%) | 1.15 (1.29%) | 1.39 (1.13%) | 1.04 (1.09%) | 3 of 3 |
+| existing decoder (value loss) | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.35 (0.15%) | 0.77 (1.07%) | 1.08 (0.94%) | 0.64 (1.02%) | 1 of 3 |
+| existing decoder (value loss) | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.41 (0.04%) | 1.12 (0.96%) | 0.85 (1.74%) | 1.03 (0.88%) | 2 of 3 |
+| existing decoder (value loss) | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | outside (0.49%) | 0.61 (3.76%) | 1.24 (3.22%) | 0.68 (2.08%) | 1 of 3 |
+| existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=5` | 0.36 (0.15%) | 1.16 (1.29%) | 1.35 (1.20%) | 1.05 (1.09%) | 3 of 3 |
+| existing decoder (value loss) | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,FAST,lmax=9,dsplit_max=6` | 0.35 (0.15%) | 1.13 (1.29%) | 1.46 (1.13%) | 1.07 (1.09%) | 3 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.33 (0.15%) | 1.10 (1.35%) | 1.82 (1.04%) | 0.78 (1.46%) | 2 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.35 (0.15%) | 0.88 (1.35%) | 1.11 (1.05%) | 0.77 (1.03%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.01,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.34 (0.15%) | 0.82 (0.78%) | 1.06 (0.73%) | 0.58 (0.89%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | 0.40 (0.04%) | 0.31 (3.32%) | 0.46 (3.64%) | outside (2.81%) | 0 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6` | outside (0.49%) | 0.59 (3.78%) | 1.21 (3.18%) | 0.68 (2.06%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=5` | 0.34 (0.15%) | 1.09 (1.35%) | 1.88 (1.04%) | 0.79 (1.46%) | 2 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,FAST,lmax=9,dsplit_max=7` | 0.34 (0.15%) | 0.88 (1.35%) | 1.13 (1.05%) | 0.79 (1.03%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,FAST,lmax=9,dlo=6,dsplit_max=7` | 0.34 (0.15%) | 0.78 (0.60%) | 1.20 (0.68%) | 0.63 (0.88%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,FAST,lmax=9,split_growth=3,dsplit_max=8` | 0.35 (0.15%) | 0.87 (1.35%) | 1.11 (1.05%) | 0.79 (1.03%) | 1 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,FAST,lmax=9,dsplit_max=6` | 0.35 (0.15%) | 1.08 (1.35%) | 1.85 (1.04%) | 0.75 (1.46%) | 2 of 3 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,lmax=9,dsplit_max=6,cdec=0.03` | 0.34 (0.15%) | 0.50 (2.94%) | blew up (non-finite) | 0.99 (1.44%) | 0 of 3 |
+
+Sensitivity over the 6 settings every decoder was run with (base and one threshold changed at a time): range of the time ratio and of the error per front case.
+
+| decoder | case | time ratio: lowest - highest | error: lowest - highest | settings outside the polynomial tree's measured range |
+|---|---|---|---|---|
+| existing decoder (value loss) | devB_pulse | 0.61 - 1.16 | 0.96% - 3.76% | 0 |
+| existing decoder (value loss) | devC_ridge | 0.85 - 1.46 | 0.94% - 3.22% | 0 |
+| existing decoder (value loss) | devD_two_pulses | 0.64 - 1.07 | 0.88% - 2.08% | 0 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | devB_pulse | 0.31 - 1.10 | 1.35% - 3.78% | 0 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | devC_ridge | 0.46 - 1.88 | 1.04% - 3.64% | 0 |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | devD_two_pulses | 0.68 - 0.79 | 1.03% - 2.81% | 1 |
+
+## What the measurements say
+
+- **INTERIM (first derivative-aware decoder `dvtB`, plus the control `dvt0` and the heavier weighting `dvtC`; the tangent-term, lighter-weighting and wider-first-layer decoders are not evaluated yet).**
+- **Derivatives and rate at the best fit: better, and it is the loss.** With `dvtB` the fitted leaves have a lower value error, a gradient error about 0.6 times and a Laplacian error about 0.3-0.6 times those of the existing decoder, the share of the true rate outside the tangent space falls by a quarter to a half, and the solver's rate error falls by 30-65% (tables (b), (c)). The control retrained with the value loss alone stays at or near the existing decoder's level on these, so the gain comes from the loss, not from retraining.
+- **The rate error is reduced, not removed.** On coarse leaves (level 3) 2.5-3.7% of the rate is still wrong and about 4% of the true rate is still outside the tangent space. The training monitor shows why the second number barely moves: the tangent-space share is almost the same for every loss weighting (last column of the training table); it is set by the 8 latents, not by derivative accuracy.
+- **Ridge on coarse leaves: not fixed.** With every leaf a level-3 decoder leaf and half the time step, `dvtB` holds the ridge at about 1% through t = 0.15 where the existing decoder sits at 2.1%, but then one leaf whose scale has become small takes about 90% of the error and the run ends near 5%; at the standard time step it ends near 17% (anatomy table). Mixed leaves at level 3 and the adaptive tree with decoder leaves only at the coarsest level (`dsplit_max=3`) are also worse on the ridge than with the existing decoder (tables (d), (e)).
+- **Part of the old 2% is training-run noise.** The control (same value loss, retrained) gives 1.5-1.6% on the same level-3 ridge solve where the existing decoder gives 2.1-2.2%, and 0.5% where the existing decoder gives 2.1-2.6% on the level-4 mixed solve. Differences of that size between two decoders cannot be credited to a loss.
+- **Larger leaves at equal error: not shown.** In the representation estimate the 0.3% target is reached with a smallest leaf of 1/16 instead of 1/32 on the ridge and the two pulses, but the control does the same. In the adaptive solves the smallest leaf is unchanged at the base setting and the unknowns fall by 2-10%.
+- **Adaptive tree against the polynomial tree, base setting.** Viscosity 0.001: the time ratio improves on the pulse (same error, fewer steps), and is within the control's range on the ridge and the two pulses. Viscosity 0.00025: better on the ridge, worse on the two pulses, unchanged on the pulse. No change on the smooth case.
+- **Threshold sensitivity: worse, not better.** With `dvtB` an earlier switch to decoder leaves (`tol_up=1e-3`) fails on the ridge at viscosity 0.001 (the existing decoder and the control are fine there) and on all three front cases at 0.00025 (the existing decoder is fine; the control was not run at that viscosity); a larger decoder time-step factor (`cdec=0.03`) blows up on the ridge at 0.00025. The error range over the one-at-a-time settings is wider than for the existing decoder (sensitivity tables).
+- **Heavier Laplacian weight (`dvtC`) is worse on everything that matters:** higher value error, no better derivatives after fitting than `dvtB`, and solves that fail on most front cases, fixed tree and adaptive.
+- **Interim verdict: do not adopt derivative-aware training as the default yet.** It measurably improves what it targets, but the solver on top of it loses robustness (single leaves with a small scale run away), and the equal-error time against the polynomial tree improves on one case only at the base setting.
+
+## Failures
+
+- First training jobs ran out of GPU memory: the 11 GB coefficient array was captured by the compiled functions and copied into each. Fixed by passing it as an argument (3 jobs lost, a few minutes each).
+- `dvtB`, fixed tree, every leaf a decoder leaf: ridge 15-17% at level 3 and 16% at level 4, pulse 9% and two pulses 3.5% at level 4, against 0.5-2.2% for the existing decoder. In each case one leaf carries most of the error; its scale is small and its latent has left the usual range. Halving the time step removes the level-3 ridge failure up to t = 0.15 only.
+- `dvtB`, adaptive tree: `tol_up=1e-3` gives 7.2% on the ridge (viscosity 0.001) and 2.8-3.6% on the front cases at 0.00025; `dsplit_max=3` gives 4.7% on the ridge; `cdec=0.03` at 0.00025 blows up on the ridge.
+- `dvtC` (gradient and Laplacian weights 1 and 1): the adaptive base setting blows up on the ridge and loses 2-3x accuracy on the pulse and two pulses; the one-at-a-time settings on the ridge are at 2.5-29%.
+- The share of the true rate outside the tangent space is not reduced by any weighting on the training monitor (about 12-13% at level 3 with the encoder guess for all three).
+
+## Limits
+
+- Development cases only (the sealed test cohort was never opened); nothing here was tuned, the solver settings are those of step C and stage 1b.
+- One training run per loss weighting, one seed. The control shows that two trainings of the same loss differ by up to a factor of 1.4-5 in solver error on sensitive cases, so single-run differences smaller than that are not evidence.
+- Fixed-tree solves and derivative diagnostics ran on an L40S (existing decoder and new ones in the same or a sibling job on the same GPU type); every adaptive-tree timing is from an A100, decoder and polynomial tree in the same job. No table mixes GPUs for timings.
+- Sensitive solves are not reproducible to the digit across GPUs (table under (d)).
+- Single-precision network evaluation in the solvers and in training, as before.
+
+## Status
+
+- Measured: items (a)-(e) for `dvtB` at both viscosities; (a)-(d) and (e) at viscosity 0.001 for the control `dvt0` and for `dvtC`.
+- Training on the cluster when this was written: `dvtT` (tangent term, job `dvtT3`) and `dvtA` (weights 0.1 and 0.01, job `dvtA1`). Not started: the wider-first-layer decoder, evaluation of `dvtT` / `dvtA`, viscosity 0.00025 for the decoders other than `dvtB`.
 

@@ -1,0 +1,32 @@
+{
+ "answers": [
+  "**INTERIM (first derivative-aware decoder `dvtB`, plus the control `dvt0` and the heavier weighting `dvtC`; the tangent-term, lighter-weighting and wider-first-layer decoders are not evaluated yet).**",
+  "**Derivatives and rate at the best fit: better, and it is the loss.** With `dvtB` the fitted leaves have a lower value error, a gradient error about 0.6 times and a Laplacian error about 0.3-0.6 times those of the existing decoder, the share of the true rate outside the tangent space falls by a quarter to a half, and the solver's rate error falls by 30-65% (tables (b), (c)). The control retrained with the value loss alone stays at or near the existing decoder's level on these, so the gain comes from the loss, not from retraining.",
+  "**The rate error is reduced, not removed.** On coarse leaves (level 3) 2.5-3.7% of the rate is still wrong and about 4% of the true rate is still outside the tangent space. The training monitor shows why the second number barely moves: the tangent-space share is almost the same for every loss weighting (last column of the training table); it is set by the 8 latents, not by derivative accuracy.",
+  "**Ridge on coarse leaves: not fixed.** With every leaf a level-3 decoder leaf and half the time step, `dvtB` holds the ridge at about 1% through t = 0.15 where the existing decoder sits at 2.1%, but then one leaf whose scale has become small takes about 90% of the error and the run ends near 5%; at the standard time step it ends near 17% (anatomy table). Mixed leaves at level 3 and the adaptive tree with decoder leaves only at the coarsest level (`dsplit_max=3`) are also worse on the ridge than with the existing decoder (tables (d), (e)).",
+  "**Part of the old 2% is training-run noise.** The control (same value loss, retrained) gives 1.5-1.6% on the same level-3 ridge solve where the existing decoder gives 2.1-2.2%, and 0.5% where the existing decoder gives 2.1-2.6% on the level-4 mixed solve. Differences of that size between two decoders cannot be credited to a loss.",
+  "**Larger leaves at equal error: not shown.** In the representation estimate the 0.3% target is reached with a smallest leaf of 1/16 instead of 1/32 on the ridge and the two pulses, but the control does the same. In the adaptive solves the smallest leaf is unchanged at the base setting and the unknowns fall by 2-10%.",
+  "**Adaptive tree against the polynomial tree, base setting.** Viscosity 0.001: the time ratio improves on the pulse (same error, fewer steps), and is within the control's range on the ridge and the two pulses. Viscosity 0.00025: better on the ridge, worse on the two pulses, unchanged on the pulse. No change on the smooth case.",
+  "**Threshold sensitivity: worse, not better.** With `dvtB` an earlier switch to decoder leaves (`tol_up=1e-3`) fails on the ridge at viscosity 0.001 (the existing decoder and the control are fine there) and on all three front cases at 0.00025 (the existing decoder is fine; the control was not run at that viscosity); a larger decoder time-step factor (`cdec=0.03`) blows up on the ridge at 0.00025. The error range over the one-at-a-time settings is wider than for the existing decoder (sensitivity tables).",
+  "**Heavier Laplacian weight (`dvtC`) is worse on everything that matters:** higher value error, no better derivatives after fitting than `dvtB`, and solves that fail on most front cases, fixed tree and adaptive.",
+  "**Interim verdict: do not adopt derivative-aware training as the default yet.** It measurably improves what it targets, but the solver on top of it loses robustness (single leaves with a small scale run away), and the equal-error time against the polynomial tree improves on one case only at the base setting."
+ ],
+ "failures": [
+  "First training jobs ran out of GPU memory: the 11 GB coefficient array was captured by the compiled functions and copied into each. Fixed by passing it as an argument (3 jobs lost, a few minutes each).",
+  "`dvtB`, fixed tree, every leaf a decoder leaf: ridge 15-17% at level 3 and 16% at level 4, pulse 9% and two pulses 3.5% at level 4, against 0.5-2.2% for the existing decoder. In each case one leaf carries most of the error; its scale is small and its latent has left the usual range. Halving the time step removes the level-3 ridge failure up to t = 0.15 only.",
+  "`dvtB`, adaptive tree: `tol_up=1e-3` gives 7.2% on the ridge (viscosity 0.001) and 2.8-3.6% on the front cases at 0.00025; `dsplit_max=3` gives 4.7% on the ridge; `cdec=0.03` at 0.00025 blows up on the ridge.",
+  "`dvtC` (gradient and Laplacian weights 1 and 1): the adaptive base setting blows up on the ridge and loses 2-3x accuracy on the pulse and two pulses; the one-at-a-time settings on the ridge are at 2.5-29%.",
+  "The share of the true rate outside the tangent space is not reduced by any weighting on the training monitor (about 12-13% at level 3 with the encoder guess for all three)."
+ ],
+ "limits": [
+  "Development cases only (the sealed test cohort was never opened); nothing here was tuned, the solver settings are those of step C and stage 1b.",
+  "One training run per loss weighting, one seed. The control shows that two trainings of the same loss differ by up to a factor of 1.4-5 in solver error on sensitive cases, so single-run differences smaller than that are not evidence.",
+  "Fixed-tree solves and derivative diagnostics ran on an L40S (existing decoder and new ones in the same or a sibling job on the same GPU type); every adaptive-tree timing is from an A100, decoder and polynomial tree in the same job. No table mixes GPUs for timings.",
+  "Sensitive solves are not reproducible to the digit across GPUs (table under (d)).",
+  "Single-precision network evaluation in the solvers and in training, as before."
+ ],
+ "status": [
+  "Measured: items (a)-(e) for `dvtB` at both viscosities; (a)-(d) and (e) at viscosity 0.001 for the control `dvt0` and for `dvtC`.",
+  "Training on the cluster when this was written: `dvtT` (tangent term, job `dvtT3`) and `dvtA` (weights 0.1 and 0.01, job `dvtA1`). Not started: the wider-first-layer decoder, evaluation of `dvtT` / `dvtA`, viscosity 0.00025 for the decoders other than `dvtB`."
+ ]
+}

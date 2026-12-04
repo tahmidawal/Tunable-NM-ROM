@@ -96,17 +96,18 @@ if R1:
     for kk in pod:
         pr = [(get(pod[kk], c, g), get(dec, c, g)) for c in fr for g in F1]; er = [a['err']/b['err'] for a, b in pr if a is not None and b is not None and np.isfinite(a['err'])]
         if er: med[kk] = (np.median(er), sum(e <= 1 for e in er), len(er))
-    w('## Verdict\n')
+    w('## Verdict\n'); MAIN = [('level', 8), ('level', 16), ('level', 24)]
     p1 = S0['part1']; rms = lambda l, r: np.sqrt(p1[f'val|L{l}']['pod_level'][str(r)]['mean']/p1[f'val|L{l}']['decoder_dec']['mean'])
     txt = (f'The nonlinearity is what pays. With the same 8 latents per leaf, fitted on the same leaves with the same normalisation, a linear POD leaf represents a leaf of width 1/8 or 1/16 with {rms(3, 8):.0f} and {rms(4, 8):.0f} times the decoder\'s root-mean-square error, '
            f'and 32 modes still do not match the 8-latent decoder at those widths ({rms(3, 32):.1f} and {rms(4, 32):.1f} times); 8 POD modes are also worse than the 16-number cubic polynomial at every level. '
            'In the adaptive solver, with the decoder\'s own settings and only the leaf model swapped, POD leaves gave '
-           + ', '.join(f'{med[kk][0]:.1f} times the decoder\'s error with k = {kk[1]}'+(' (pooled basis)' if kk[0] == 'pooled' else '') for kk in med)
-           + ' (medians over the decoder study\'s settings and 3 front cases); '+(f'in none of the {sum(v[2] for v in med.values())} cells' if sum(v[1] for v in med.values()) == 0 else f'in {sum(v[1] for v in med.values())} of the {sum(v[2] for v in med.values())} cells')+' was a POD run as accurate as the decoder run. '
+           + ', '.join(f'{med[kk][0]:.1f} times with k = {kk[1]}' for kk in med if kk in MAIN)+' the decoder\'s error'
+           + ' (per-level bases; medians over the decoder study\'s 15 settings and 3 front cases); '+(f'in none of the {sum(v[2] for v in med.values())} cells' if sum(v[1] for v in med.values()) == 0 else f'in {sum(v[1] for v in med.values())} of the {sum(v[2] for v in med.values())} cells')+' (all bases and mode counts) was a POD run as accurate as the decoder run. '
            'At equal error, letting the POD trees refine as far as they need, the cheapest POD tree needs '
-           + '; '.join(f'{rng(report_solve.name(*kk), 0)} the decoder tree\'s unknowns with k = {kk[1]}'+(' (pooled)' if kk[0] == 'pooled' else '') for kk in pod)
+           + '; '.join(f'{rng(report_solve.name(*kk), 0)} with k = {kk[1]}' for kk in pod if kk in MAIN)+' the decoder tree\'s unknowns'
            + f'. The polynomial-only tree needs {rng(P, 0)}. So a linear local basis of 8 modes buys nothing over plain polynomial leaves, and 16 or 24 modes buy a modest saving that stays far from the decoder\'s; '
            f'in solve time the POD trees were {min(float(rng(report_solve.name(*kk), 1).split("-")[0]) for kk in pod):.1f} to {max(float(rng(report_solve.name(*kk), 1).split("x")[0].split("-")[1]) for kk in pod):.1f} times slower than the decoder tree at equal error (same code path; see the limits). '
-           'Per-level and pooled bases behave alike, so the conditioning on leaf size is not what separates the two models. On the smooth case, where no leaf holds a front, POD leaves with 16 or more modes do as well as the decoder.')
+           + ('The pooled basis and k = 9 (as many degrees of freedom as the decoder leaf) give the same picture ('+'; '.join(f'{report_solve.name(*kk)[4:]}: {rng(report_solve.name(*kk), 0)}' for kk in pod if kk not in MAIN)+'), so the conditioning on leaf size is not what separates the two models. ' if any(kk not in MAIN for kk in pod) else '')
+           + 'On the smooth case, where no leaf holds a front, POD leaves with 16 or more modes do as well as the decoder.')
     w(txt+'\n')
 open(OUT, 'w').write('\n'.join(L)+'\n'); print('wrote', OUT, len(L), 'lines')

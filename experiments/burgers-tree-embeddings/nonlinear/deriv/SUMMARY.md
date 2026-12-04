@@ -114,22 +114,22 @@ The row of the earlier diagnosis (ridge, level 3, output 1, t = 0.05):
 
 ## (d) Fixed uniform tree (`msolve.Strong`)
 
-Levels 3 and 4, 16 x 16 nodes, single-precision network, time steps 0.0025 / 0.00125, sensor 0.003 (the stage-1b settings). Worst error of the five outputs, mean unknowns, warm seconds. GPU: NVIDIA L40S (the decoders ran one after another; seconds are comparable within a row only if the GPU is the same).
+Levels 3 and 4, 16 x 16 nodes, single-precision network, time steps 0.0025 / 0.00125, sensor 0.003 (the stage-1b settings). Worst error of the five outputs and mean unknowns. No seconds are given here: the decoders have the same size and cost, and these solves did not all run on an A100 (GPU: NVIDIA L40S).
 
-| case | level | leaves | existing decoder (value loss): error, unknowns, warm s | `dvt0`: value only (control, this pipeline): error, unknowns, warm s | `dvtB`: value + 1 x gradient + 0.1 x laplacian: error, unknowns, warm s | `dvtC`: value + 1 x gradient + 1 x laplacian: error, unknowns, warm s |
+| case | level | leaves | existing decoder (value loss): error, unknowns | `dvt0`: value only (control, this pipeline): error, unknowns | `dvtB`: value + 1 x gradient + 0.1 x laplacian: error, unknowns | `dvtC`: value + 1 x gradient + 1 x laplacian: error, unknowns |
 |---|---|---|---|---|---|---|
-| devB_pulse | 3 | mixed (polynomial + decoder) | 1.03%, 996, 0.21 | 0.93%, 997, 0.20 | 0.91%, 997, 0.20 | 1.04%, 997, 0.21 |
-| devB_pulse | 3 | all decoder | 0.93%, 640, 0.50 | 0.79%, 640, 0.50 | 0.63%, 640, 0.50 | 7.14%, 640, 0.50 |
-| devB_pulse | 4 | mixed (polynomial + decoder) | 0.47%, 4,055, 0.35 | 0.39%, 4,056, 0.35 | 0.51%, 4,056, 0.35 | 0.59%, 4,056, 0.35 |
-| devB_pulse | 4 | all decoder | 1.48%, 2,560, 3.81 | 2.93%, 2,560, 3.80 | 9.31%, 2,560, 3.82 | 6.59%, 2,560, 3.81 |
-| devC_ridge | 3 | mixed (polynomial + decoder) | 2.99%, 958, 0.21 | 2.79%, 962, 0.21 | 4.75%, 959, 0.22 | 18.13%, 952, 0.22 |
-| devC_ridge | 3 | all decoder | 2.17%, 640, 0.49 | 1.61%, 640, 0.49 | 15.18%, 640, 0.50 | 5.59%, 640, 0.49 |
-| devC_ridge | 4 | mixed (polynomial + decoder) | 2.55%, 3,997, 0.47 | 0.53%, 3,997, 0.47 | 8.59%, 3,989, 0.48 | 16.45%, 3,985, 0.48 |
-| devC_ridge | 4 | all decoder | 0.51%, 2,560, 3.81 | 0.49%, 2,560, 3.80 | 15.93%, 2,560, 3.82 | 15.92%, 2,560, 3.80 |
-| devD_two_pulses | 3 | mixed (polynomial + decoder) | 0.89%, 966, 0.22 | 0.89%, 965, 0.22 | 0.81%, 965, 0.22 | 3.91%, 964, 0.22 |
-| devD_two_pulses | 3 | all decoder | 0.88%, 640, 0.49 | 0.89%, 640, 0.49 | 0.79%, 640, 0.50 | 4.14%, 640, 0.49 |
-| devD_two_pulses | 4 | mixed (polynomial + decoder) | 0.46%, 4,027, 0.39 | 0.41%, 4,028, 0.39 | 0.30%, 4,027, 0.39 | 0.34%, 4,028, 0.39 |
-| devD_two_pulses | 4 | all decoder | 0.46%, 2,560, 3.82 | 0.33%, 2,560, 3.80 | 3.49%, 2,560, 3.82 | 0.31%, 2,560, 3.81 |
+| devB_pulse | 3 | mixed (polynomial + decoder) | 1.03%, 996 | 0.93%, 997 | 0.91%, 997 | 1.04%, 997 |
+| devB_pulse | 3 | all decoder | 0.93%, 640 | 0.79%, 640 | 0.63%, 640 | 7.14%, 640 |
+| devB_pulse | 4 | mixed (polynomial + decoder) | 0.47%, 4,055 | 0.39%, 4,056 | 0.51%, 4,056 | 0.59%, 4,056 |
+| devB_pulse | 4 | all decoder | 1.48%, 2,560 | 2.93%, 2,560 | 9.31%, 2,560 | 6.59%, 2,560 |
+| devC_ridge | 3 | mixed (polynomial + decoder) | 2.99%, 958 | 2.79%, 962 | 4.75%, 959 | 18.13%, 952 |
+| devC_ridge | 3 | all decoder | 2.17%, 640 | 1.61%, 640 | 15.18%, 640 | 5.59%, 640 |
+| devC_ridge | 4 | mixed (polynomial + decoder) | 2.55%, 3,997 | 0.53%, 3,997 | 8.59%, 3,989 | 16.45%, 3,985 |
+| devC_ridge | 4 | all decoder | 0.51%, 2,560 | 0.49%, 2,560 | 15.93%, 2,560 | 15.92%, 2,560 |
+| devD_two_pulses | 3 | mixed (polynomial + decoder) | 0.89%, 966 | 0.89%, 965 | 0.81%, 965 | 3.91%, 964 |
+| devD_two_pulses | 3 | all decoder | 0.88%, 640 | 0.89%, 640 | 0.79%, 640 | 4.14%, 640 |
+| devD_two_pulses | 4 | mixed (polynomial + decoder) | 0.46%, 4,027 | 0.41%, 4,028 | 0.30%, 4,027 | 0.34%, 4,028 |
+| devD_two_pulses | 4 | all decoder | 0.46%, 2,560 | 0.33%, 2,560 | 3.49%, 2,560 | 0.31%, 2,560 |
 
 The existing decoder was solved in two jobs on different GPUs; the same code and weights give different errors where a solve is sensitive (worst error):
 

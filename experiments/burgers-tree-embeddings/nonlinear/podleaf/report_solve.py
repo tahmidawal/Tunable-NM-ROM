@@ -45,7 +45,7 @@ def write(w, load, polyrows, norm, CL, AD, CASES, pc, short):
     for case in fronts:
         for c in F1: w(f'| {case} | `{c}` | {fmt(get(dec, case, c))} | '+' | '.join(fmt(get(pod[kk], case, c)) for kk in pod)+' |')
     w('')
-    w('Over these settings and the three front cases (cells present for both):\n')
+    w('Over these settings and the three front cases (cells present for both; the pooled bases and k = 9 were run on 5 of the 15 settings: base, `dsplit_max=3`, `dsplit_max=5`, `split_growth=3`, `dlo=4,dsplit_max=5`, two of which let leaves refine further and take more steps, so their seconds ratio is not comparable with the 45-cell rows):\n')
     w('| leaf model | cells | POD error / decoder error: median (min-max) | POD unknowns / decoder unknowns: median | POD seconds / decoder seconds: median | cells where POD is at least as accurate | cells where POD is at least as accurate AND uses no more unknowns | runs that blew up |'); w('|---|---|---|---|---|---|---|---|')
     for kk in pod:
         pr = [(get(pod[kk], case, c), get(dec, case, c)) for case in fronts for c in F1]; pr = [(a, b) for a, b in pr if a is not None and b is not None]; bad = sum(not np.isfinite(a['err']) for a, b in pr); ok = [(a, b) for a, b in pr if np.isfinite(a['err'])]

@@ -20,6 +20,7 @@ ORDER = ['old', 'dvt0', 'dvtA', 'dvtB', 'dvtC', 'dvtT', 'dvtW']; MODELS = [m for
 
 
 def label(m):
+    if m.endswith('tr'): return label(m[:-2])+' **+ latent trust region**'
     if m == 'old': return 'existing decoder (value loss)'
     w = TRAIN[m]['weights']; wd = TRAIN[m]['widths']; s = 'value only (control, this pipeline)' if not any(w.values()) else 'value + '+' + '.join(f'{v:g} x {k}' for k, v in w.items() if v)
     return f'`{m}`: '+s+(f", first layer {wd['first']}" if wd['first'] != 48 or wd['hidden'] != 128 else '')
@@ -91,15 +92,15 @@ if ms:
 ms = have('fixed')
 if ms:
     F = {m: ev(m, 'fixed') for m in ms}; W('## (d) Fixed uniform tree (`msolve.Strong`)\n')
-    W(f"Levels 3 and 4, 16 x 16 nodes, single-precision network, time steps 0.0025 / 0.00125, sensor 0.003 (the stage-1b settings). Worst error of the five outputs, mean unknowns, warm seconds. GPU: {', '.join(sorted({r['gpu'] for m in ms for r in F[m]}))} (the decoders ran one after another; seconds are comparable within a row only if the GPU is the same).\n")
-    W('| case | level | leaves | '+' | '.join(label(m)+': error, unknowns, warm s' for m in ms)+' |'); W('|---|---|---|'+'---|'*len(ms))
+    W(f"Levels 3 and 4, 16 x 16 nodes, single-precision network, time steps 0.0025 / 0.00125, sensor 0.003 (the stage-1b settings). Worst error of the five outputs and mean unknowns. No seconds are given here: the decoders have the same size and cost, and these solves did not all run on an A100 (GPU: {', '.join(sorted({r['gpu'] for m in ms for r in F[m]}))}).\n")
+    W('| case | level | leaves | '+' | '.join(label(m)+': error, unknowns' for m in ms)+' |'); W('|---|---|---|'+'---|'*len(ms))
     for c in CASES:
         for l in (3, 4):
             for mx in (1, 0):
                 cells = []
                 for m in ms:
                     r = [x for x in F[m] if x['case'] == c and x['level'] == l and x['mixed'] == mx]
-                    cells.append('-' if not r else (f"{pct(r[0]['worst_evolved'])}, {r[0]['mean_unknowns']:,.0f}, {r[0]['warm_seconds']:.2f}" if 'worst_evolved' in r[0] else f"blew up before output {r[0]['reached_output']+1}"))
+                    cells.append('-' if not r else (f"{pct(r[0]['worst_evolved'])}, {r[0]['mean_unknowns']:,.0f}" if 'worst_evolved' in r[0] else f"blew up before output {r[0]['reached_output']+1}"))
                 W(f"| {c} | {l} | {'mixed (polynomial + decoder)' if mx else 'all decoder'} | "+' | '.join(cells)+' |')
     W('')
     rep = [(os.path.basename(os.path.dirname(f)), J(f)) for f in sorted(glob.glob(f'{CL}/*/old_fixed.json'))]
@@ -124,6 +125,27 @@ if ms:
     W('')
 
 
+# ------------------------------------------------------------------------------------------------ diagnosis of the runaway leaf
+TR = {os.path.basename(f)[:-11]: J(f) for f in sorted(glob.glob(f'{CL}/*/*_track.json'))}; RG = {os.path.basename(f)[:-11]: J(f) for f in sorted(glob.glob(f'{HERE}/out/range/*_range.json'))}
+if TR:
+    W('## Diagnosis of the runaway leaf\n')
+    W('Fixed uniform level-3 tree, every leaf a decoder leaf, ridge. Every 5 steps and for every leaf: the largest latent component `|z|max`, the scale `s`, the conditioning of the tangent Gram matrix `J^T W J` (columns scaled to unit norm) and the share of the leaf\'s right-hand side outside its tangent space. The leaf-size input `c` is fixed by the level and is inside the trained range for every leaf throughout. "Training range" = encoder latents of 20,000 training leaves of that level (`out/range/`).\n')
+    if RG:
+        W('| decoder | level | training leaves: `|z|max` median / 99% / 99.9% / largest | fitted held-out development leaves: `|z|max` 99.9% / largest |'); W('|---|---|---|---|')
+        for m in [m for m in MODELS if m in RG]:
+            for l in ('3', '4', '5', '6'):
+                a_ = RG[m]['training_encoder'].get(l); b_ = RG[m]['development_fitted'].get(l)
+                if a_: W(f"| {label(m)} | {l} | "+' / '.join(f"{a_['zmax'][k]:.2f}" for k in ('median', 'q99', 'q99.9', 'max'))+' | '+(f"{b_['zmax']['q99.9']:.2f} / {b_['zmax']['max']:.2f}" if b_ else '-')+' |')
+        W('')
+    first = lambda T_, v, lim: next((f'{t:.4f}' for t, x in zip(T_, v) if x > lim), 'never')
+    W('The leaf with the largest error at the end of each run, in time:\n')
+    W('| decoder | case | time step | errors at t = 0.05 .. 0.25 | worst leaf: share of the squared error at those outputs | its scale `s` at t = 0 | out-of-tangent share first > 0.1 at t = | `|z|max` first above the training 99.9% at t = | above the largest training latent at t = | `|z|max` at the end | conditioning: largest over the run | every other leaf: largest `|z|max` over the run | GPU |'); W('|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+    for m in [m for m in MODELS if m in TR]:
+        for r in TR[m]:
+            w = r['worst']; T_ = r['times']; z9 = RG[m]['training_encoder']['3']['zmax']['q99.9'] if m in RG else float('nan'); zx = RG[m]['training_encoder']['3']['zmax']['max'] if m in RG else float('nan')
+            W(f"| {label(m)} | {r['case']} | {r['dt']:g} | "+' / '.join(pct(e) for e in r['errors'][1:])+' | '+' / '.join(f'{x:.0%}' for x in r['worst_leaf_share'][1:])+f" | {w['s'][0]:.3f} | {first(T_, w['res'], .1)} | {first(T_, w['zmax'], z9)} | {first(T_, w['zmax'], zx)} | {w['zmax'][-1]:.1f} | {max(w['cond']):.0f} | {max(r['other_leaves']['zmax_max']):.1f} | {r.get('gpu', '')} |")
+    W('')
+
 # ------------------------------------------------------------------------------------------------ (e) adaptive tree
 def front(poly):
     p = sorted(poly, key=lambda r: r['worst_evolved']); return [r for r in p if not any(q['worst_evolved'] <= r['worst_evolved'] and q['wall_seconds'] < r['wall_seconds'] for q in p if q is not r)]
@@ -147,7 +169,7 @@ def adaptive(tag, title):
     runs = {}                                                                                    # model -> (rows, polynomial rows of the same job)
     for f in files:
         m = os.path.basename(f)[len(tag)+1:-5]; d = os.path.dirname(f); pf = glob.glob(f'{d}/polytree_{tag}_*/result.json'); poly = [r for p in pf for r in J(p).get('rows', []) if r.get('status') == 'ok']; runs[m] = (J(f), poly, os.path.basename(d))
-    ms = [m for m in MODELS if m in runs]; W(f'### {title}\n')
+    ms = [x for m in MODELS for x in (m, m+'tr') if x in runs]; W(f'### {title}\n')
     gpus = sorted({r['meta']['gpu'] for m in ms for r in runs[m][0]}); W(f"GPU: {', '.join(gpus)}. Jobs: "+', '.join(f'`{m}` in `{runs[m][2]}`' for m in ms)+'. The polynomial tree at the same error is read off its own error-time front measured in the same job (log-log interpolation, never extrapolated). Ratio > 1: the decoder tree is faster.\n')
     base = runs[ms[0]][0][0]['config']; W(f'Base setting (step C, unchanged): `{short(base)}`.\n')
     W('| case | decoder | error | unknowns | smallest leaf | steps | warm s | polynomial tree at the same error: warm s | time ratio polynomial / decoder |'); W('|---|---|---|---|---|---|---|---|---|')
@@ -158,6 +180,21 @@ def adaptive(tag, title):
                 if 'worst_evolved' not in r: W(f"| {c} | {label(m)} | {'blew up (non-finite, raised an error)' if r['status'] == 'failed' else r['status']} | | | | | | |"); continue
                 tp = poly_time_at([p for p in runs[m][1] if p['case'] == c], r['worst_evolved'])
                 W(f"| {c} | {label(m)} | {pct(r['worst_evolved'])} | {r['mean_unknowns']:,.0f} | 1/{round(1/r['smallest_leaf'])} | {r['steps']} | {r['warm_seconds']:.2f} | {'%.2f' % tp if tp else 'outside the measured range'} | {'%.2f' % (tp/r['warm_seconds']) if tp else '-'} |")
+    trs = [m for m in ms if m.endswith('tr') and m[:-2] in runs]
+    if trs:
+        W(''); W('Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region.\n')
+        W('| decoder | setting | case | error | unknowns | warm s | time ratio | trust switches |'); W('|---|---|---|---|---|---|---|---|')
+        def cellr(rows, poly, c, cfg):
+            r = [x for x in rows if x['case'] == c and x['config'] == cfg]
+            if not r: return None
+            r = r[0]
+            if 'worst_evolved' not in r: return ('blew up', '-', '-', '-', r)
+            tp = poly_time_at([p for p in poly if p['case'] == c], r['worst_evolved']); return (pct(r['worst_evolved']), f"{r['mean_unknowns']:,.0f}", f"{r['warm_seconds']:.2f}", '%.2f' % (tp/r['warm_seconds']) if tp else 'outside', r)
+        for m in trs:
+            for cfg in dict.fromkeys(r['config'] for r in runs[m][0]):
+                for c in CASES:
+                    a_ = cellr(runs[m[:-2]][0], runs[m[:-2]][1], c, cfg); b_ = cellr(runs[m][0], runs[m][1], c, cfg)
+                    if a_ and b_: W(f"| {label(m[:-2])} | `{short(cfg)}` | {c} | "+' | '.join(f'{x} -> {y}' for x, y in zip(a_[:4], b_[:4]))+f" | {b_[4].get('trust_switches', '-')} |")
     W(''); W('Every setting run (the first is the base; the others change one threshold, or are the further step-C settings). Per case: time ratio (error).\n')
     W('| decoder | setting | devA_smooth | devB_pulse | devC_ridge | devD_two_pulses | front cases faster at equal error |'); W('|---|---|---|---|---|---|---|'); spread = {}
     for m in ms:

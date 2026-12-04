@@ -51,7 +51,7 @@ def track(params, name, out, level=3, plan=((1, .0025), (1, .00125)), cases=('de
                 if not ok: break
                 score(k)
             w = int(np.argmax(leaf_err[-1])); A = {k_: np.asarray(v_) for k_, v_ in ser.items()}
-            rows.append(dict(model=name, case=row['case'], level=level, f32=f32, dt=dt, ok=ok, errors=errs, times=T_, worst_leaf=[w >> level, w & ((1 << level)-1)], worst_leaf_share=[float(e[w]/e.sum()) for e in leaf_err],
+            rows.append(dict(model=name, case=row['case'], level=level, f32=f32, dt=dt, ok=ok, gpu=E.GPU, errors=errs, times=T_, worst_leaf=[w >> level, w & ((1 << level)-1)], worst_leaf_share=[float(e[w]/e.sum()) for e in leaf_err],
                              worst=dict(zmax=A['zmax'][:, w].tolist(), s=A['s'][:, w].tolist(), cond=A['cond'][:, w].tolist(), res=A['res'][:, w].tolist()),
                              all_leaves=dict(zmax_max=A['zmax'].max(1).tolist(), cond_max=A['cond'].max(1).tolist(), res_max=A['res'].max(1).tolist(), res_median=np.median(A['res'], 1).tolist(), s_abs_min=np.abs(A['s']).min(1).tolist()),
                              other_leaves=dict(zmax_max=np.delete(A['zmax'], w, 1).max(1).tolist(), res_max=np.delete(A['res'], w, 1).max(1).tolist(), cond_max=np.delete(A['cond'], w, 1).max(1).tolist())))

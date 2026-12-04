@@ -25,12 +25,14 @@ user pays for the whole computation from the initial field to the returned solut
 coarse classical solver is a strong competitor at moderate accuracy
 \citep{McGreivy2024Weak,Romor2025Explicable}.
 
-We study an NM-ROM whose decoder is formed from a \emph{spatial bank} and a \emph{head}. A
-coordinate network defines the $R$ spatial functions of the bank, and the head is a small
-network that maps $k$ latent coordinates to bank coefficients. The bank is ordered once after
-training, so a query can also be solved in the linear span of the first $R'\le R$ bank
-functions without retraining. The reduced equations minimise fixed moments of the discrete
-residual. Because the bank is a function of the coordinate, it can be evaluated at any point, which
+We study a reduced model whose trial set is built from a \emph{spatial bank}. A coordinate
+network defines the $R$ spatial functions of the bank, which is ordered once after training. By
+default a query is solved in the linear span of the first $R'\le R$ bank functions, so the width
+$R'$ trades accuracy for cost without retraining, and the number of tests is fixed from the bank
+(\S\ref{sec:method:rule}). A \emph{head}, a small network that maps $k$ latent coordinates to
+bank coefficients, restricts the solve to a $k$-dimensional manifold inside that span; we use it
+where the span is not accurate enough. The reduced equations minimise fixed moments of the
+discrete residual. Because the bank is a function of the coordinate, it can be evaluated at any point, which
 permits integration rules that are not tied to mesh nodes. The coordinate network is one
 realisation of the bank. The headline Navier--Stokes benchmarks use per-mesh POD banks with a
 head, the original benchmarks include both kinds of bank, and the cylinder uses Galerkin
@@ -103,9 +105,11 @@ bank function. With the number of tests chosen from the bank, so that every bank
 seen to 98\,\%, the median over cases of the ratio of span error to head error is \numUniNsHoMedian{} and
 \numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
 solve time, and on Burgers in two and three dimensions its error is no higher than with the
-earlier number of tests. The span with this rule, with its width as the only setting, then
-serves both problems. On the harder Navier--Stokes family the rule cannot be met and, on development cases, the head
-remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median. Three ways of combining
+earlier number of tests. We therefore take the span with this rule, with its width as the only
+setting, as the default model. On the harder Navier--Stokes family, on development cases, the head
+remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median. Tests that see
+all of the bank leave these ratios at \numUniWideARatio{} and \numUniWideBRatio, so content of the
+bank that the tests miss is not the cause, and we keep the head for that family. Three ways of combining
 head and span in one solve gave no improvement over the better of the two
 (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
 \item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the

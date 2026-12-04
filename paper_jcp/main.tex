@@ -43,26 +43,28 @@ initial condition or parameter. A reduced-order model shares one structure among
 of a family. Here the solution is a weighted sum of a fixed set of learned functions of space,
 which we call the bank, so that a new problem is solved for a few weights only. The weights are
 found by solving the equations themselves, and no solution data is needed for the new problem.
-They are either all unknowns, which we call the span, or are produced by a small network from
-fewer numbers, which we call the head. Our aim is a reduced solver that is fast and that is
-tuned between speed and accuracy by one parameter. Three obstacles stand in the way, and we
-study each. The first is the cost of the mesh. In the fast forms of the model the reduced solve
-does not depend on the mesh, and only reading the input and writing the output grow with it.
-The second is the comparison with a conventional solver of the same accuracy. The model is
-faster on a Navier--Stokes problem with sharp vortices, by a factor of \numBenchHardAll{} in
-the solve, and on flow past a cylinder, by a factor of \numBenchCylFast{} before the output
-fields are written. On smoother problems the advantage is small or absent, because a conventional solver on a
-coarse mesh does as well. The third is that the two forms suited different problems: the head
-was several times more accurate on Navier--Stokes and the span was better on Burgers, so the
-form had to be chosen for each problem. For Navier--Stokes we find the cause in the test
-functions against which the equations are checked: there were too few of them to see most of
-the bank. When their
-number is chosen from the bank, the span comes close to the head on Navier--Stokes, with a
-median error \numUniNsHoMedian{} and \numUniNsHoBMedian{} times that of the head on two sets of new
-cases at a similar cost, and its error on Burgers in two and three dimensions is no higher than
-before. The span, with its width as the only tuning parameter, then serves these problems. The
-exception is the Navier--Stokes problem with sharp vortices, where the head remains
-\numUniHardARatio{} to \numUniHardBRatio{} times more accurate.
+By default all the weights are unknowns, which we call the span. The functions of the bank are
+ordered by importance, so keeping fewer of them makes the model faster and less accurate without
+retraining, and this number is the one tuning parameter. Where the span is not accurate enough,
+the weights can instead be produced by a small network from fewer numbers, which we call the head.
+Our aim is a reduced solver that is fast and that is tuned between speed and accuracy by one
+parameter. Three obstacles stand in the way, and we study each. The first is the cost of the
+mesh. In the fast forms of the model the reduced solve does not depend on the mesh, and only
+reading the input and writing the output grow with it. The second is the comparison with a
+conventional solver of the same accuracy. The model is faster on a Navier--Stokes problem with
+sharp vortices, where it uses the head, by a factor of \numBenchHardAll{} in the solve, and on
+flow past a cylinder, by a factor of \numBenchCylFast{} before the output fields are written. On
+smoother problems the advantage is small or absent, because a conventional solver on a coarse
+mesh does as well. The third is the accuracy of the span. With the test functions against which
+the equations were checked, the head was several times more accurate on Navier--Stokes, although
+the span contains every field the head can produce. We find the cause in those test functions:
+there were too few of them to see most of the bank. When their number is chosen from the bank,
+the span comes close to the head on Navier--Stokes, with a median error \numUniNsHoMedian{} and
+\numUniNsHoBMedian{} times that of the head on two sets of new cases at a similar cost, and its
+error on Burgers in two and three dimensions is no higher than before. The span with this
+number of test functions is therefore our default model. The exception is the Navier--Stokes
+problem with sharp vortices, where the head remains \numUniHardARatio{} to \numUniHardBRatio{}
+times more accurate, also with test functions that see the whole bank, and where we keep the head.
 \end{abstract}
 
 \begin{keyword}

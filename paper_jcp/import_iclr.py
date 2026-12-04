@@ -148,6 +148,13 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
      "The harder family tests a regime in which the matched solver needs a finer mesh."),
     ("heat runs completed only 6--7 epochs", "the heat FNO runs completed only 6--7 epochs"),
     ("The accurate NM-ROM setting is the span with $R'=384$;", "For Burgers, the accurate NM-ROM setting is the span with $R'=384$;"),
+    # span by default (author decision, 2026-12-04)
+    ("and its weights are either produced by the nonlinear head from a few latent unknowns or solved for directly on the first $R'$ bank functions.",
+     "and its weights are solved for directly on the first $R'$ bank functions, which is our\ndefault, or produced by a nonlinear head from a few latent unknowns."),
+    ("The head is a nonlinear manifold with $k$ unknowns; the span is a linear space with $R'$ unknowns. The width $R'$ is the accuracy knob. The columns are nested, so narrowing the span needs no retraining, and cheaper to solve and to convert back to a field.",
+     "The span is a linear space with $R'$ unknowns and is our default; the head is a nonlinear\nmanifold with $k$ unknowns, which we use where the span is not accurate enough\n(\\S\\ref{sec:ns:rule}). The width $R'$ is the accuracy knob. The columns are nested, so a\nnarrower span needs no retraining and is cheaper to solve and to convert back to a field."),
+    ("the head maps a latent code $z$ to bank coefficients, $\\tilde u=G\\,h(z)$, or the span of the first $R'$ ordered columns gives $\\tilde u=\\widehat G_{R'}c$;",
+     "the span of the first $R'$ ordered columns gives $\\tilde u=\\widehat G_{R'}c$ (the default), or the\nhead maps a latent code $z$ to bank coefficients, $\\tilde u=G\\,h(z)$;"),
 ]
 
 

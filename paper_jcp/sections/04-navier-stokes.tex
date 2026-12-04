@@ -195,8 +195,26 @@ error of the span falls from \numUniHardASpanPct\,\% to \numUniHardARulePct\,\% 
 from \numUniHardBSpanPct\,\% to \numUniHardBRulePct\,\% at width 128. The head has
 \numUniHardAHeadPct\,\% and \numUniHardBHeadPct\,\%, and the median over cases of the ratio of
 the two errors is \numUniHardARatio{} and \numUniHardBRatio. The head therefore remains the
-better model there, and we ran no held-out cases. We did not test whether the unseen part of
-the bank causes the remaining difference.
+better model there, and we ran no held-out cases.
+
+\paragraph{Tests that see the whole bank}
+To test whether the unseen part of the bank causes this difference, we extended the tests on the
+same \numUniWideCases{} development cases from wavevector components up to \numUniWideKmaxOld{} to
+all components up to \numUniWideKmax, the largest the $64^3$ mesh holds, with the same ordering,
+polarisations and solver. These tests see \numUniWideSeenPct\,\% of every bank function, so
+\eqref{eq:rule} is met with $M=\numUniWideATests$ and \numUniWideBTests{} tests. The median over
+cases of the ratio of span error to head error is then \numUniWideARatio{} and \numUniWideBRatio,
+no better than before. The unseen part of the bank is therefore not the cause. Nor is the bank
+itself: for the span with the earlier tests, the median over cases of the ratio of its error to
+that of the best approximation of each reference state in the span is \numUniWideFloorLo{} to
+\numUniWideFloorHi. The
+error of the span arises within the first output interval and is a change of shape within the
+span: translating the solution so that the energy centroids coincide leaves it unchanged, and
+two or four times as many time steps do not reduce it. The span on the $96^3$ mesh has
+\numUniWideMeshRatio{} times the error of the head of that mesh in the median. Exact compression
+of the residual in place of the truncated one changes the median error by at most
+\numUniWideTruncPct\,\%. We
+have not found the cause, and the head is the model we use for this family.
 
 \subsection{Scope}\label{sec:ns:scope}
 

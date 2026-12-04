@@ -52,4 +52,5 @@ split it off as its own PDF at submission. To change imported text, add a substi
 2. A quadrature rule for the wide Burgers model that passes the Section 6.4 conditions.
 3. (Done 2026-12-03, Sections 4.3, 5.4 and the last appendix: the span with a bank-energy test count; combinations of
    head and span gave no improvement.) Open: a bank or tests for which the span matches the head on the harder
-   Navier--Stokes family.
+   Navier--Stokes family. Tests that see the whole bank were tried on 2026-12-04 and do not close the gap
+   (`reports/2026-12-04-harder-ns-wide-tests.md` on main); the cause is open.

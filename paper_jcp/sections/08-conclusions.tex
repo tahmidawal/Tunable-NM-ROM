@@ -32,9 +32,10 @@ the median over cases of the ratio of span error to head error is \numUniNsHoMed
 \numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{}
 times the solve time, and after compression the solve has nearly the same size and the same
 median iteration count on three meshes. On Burgers
-in two and three dimensions the same rule gives errors no higher than before. For these
-problems one model is enough: the span of the ordered bank, with its width as the setting and
-the number of tests fixed by the bank.
+in two and three dimensions the same rule gives errors no higher than before. We therefore use
+one default model, the span of the ordered bank, with its width as the setting and the number of
+tests fixed by the bank, and keep the head for the problem on which this span is not accurate
+enough.
 
 For the Burgers family, widening the span lowered the largest error even at fixed tests. Raising the number of tests
 as well brought the widest model on development cases to the projection error of its initial
@@ -53,9 +54,12 @@ used the original initial fit on development cases; the cost with the modified f
 unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
-made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the test rule cannot be met within the dealiased tests we use, because
-the bank has content outside them, and on development cases the head remains
-\numUniHardARatio{} to \numUniHardBRatio{} times more accurate than the span in the median. On the development cases of
+made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family,
+on development cases, the head remains \numUniHardARatio{} to \numUniHardBRatio{} times more
+accurate than the span in the median. Tests that see all of the bank do not change this, and the
+best approximation in the span is several times more accurate than the span solution, so neither
+the tests nor the bank explain the difference; we have not found its cause, and the default model
+does not cover this family. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
 
@@ -84,6 +88,8 @@ A quadrature rule for the wide Burgers model that meets the conditions of
 at reduced cost. Complete-query timings with the modified initial fit are needed on held-out
 cases. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
-persist under the accounting of \S\ref{sec:cost}. A bank
-whose content stays within the tests, or tests that reach the content of a POD bank, would show whether the span can replace the head on the harder Navier--Stokes family. A lower bound on the visibility along reduced trajectories, with control
+persist under the accounting of \S\ref{sec:cost}. On the harder Navier--Stokes family the span
+leaves its best approximation within the first output interval although its tests see the whole
+bank; the cause of this would show whether the span can replace the head on every problem
+studied here. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

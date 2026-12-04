@@ -540,6 +540,36 @@ def main():
         m[f"UniHard{tag}Ratio"] = f"{a[best]['paired_median_ratio_to_head']:.1f}"
         m[f"UniHard{tag}SeenPct"] = pct(uc["item4"][key]["energy"]["min_capture_complete"], 0)
         assert a[best]["paired_median_ratio_to_head"] > 1.5 and a["span_frozen"]["median"] / a[best]["median"] > 10
+    # harder family, tests extended to the mesh limit (reports/2026-12-04-harder-ns-wide-tests.md): no improvement
+    hw = load("unified-hard-wide.json")
+    for tag, key in (("A", "96"), ("B", "128")):
+        R = hw["ranks"][key]
+        assert max(R["controls_max_relative"].values()) < 1e-6                                  # old-test arms reproduce item 4
+        assert abs(R["energy"]["old_min_capture"] - uc["item4"]["r" + key]["energy"]["min_capture_complete"]) < 1e-12
+        wide, old = R["arms"][R["best_wide"]], R["arms"][R["best_old"]]
+        assert abs(old["paired_median_ratio"] - uc["item4"]["r" + key]["arms"][R["best_old"].replace("old", "rule")]["paired_median_ratio_to_head"]) < 1e-6
+        assert R["energy"]["wide_min_capture"] >= 0.98 and R["energy"]["rule_basis_wide"] == "absolute"   # the rule is met outright
+        assert wide["paired_median_ratio"] >= old["paired_median_ratio"]                          # "no improvement"
+        assert R["truncation_max_change"] < 0.03                                                 # compression is not the cause
+        assert R["floor"]["paired_median_ratio"]["old_s20_i3"] > 2                               # the bank is not the limit
+        m[f"UniWide{tag}Ratio"] = f"{wide['paired_median_ratio']:.1f}"
+        m[f"UniWide{tag}Tests"] = str(R["energy"]["M_rule_wide"])
+    m["UniWideKmaxOld"], m["UniWideKmax"] = str(hw["ranks"]["96"]["energy"]["old_kmax"]), str(hw["ranks"]["96"]["energy"]["wide_kmax"])
+    m["UniWideSeenPct"] = pct(min(hw["ranks"][k]["energy"]["wide_min_capture"] for k in ("96", "128")), 0)
+    fr = [hw["ranks"][k]["floor"]["paired_median_ratio"]["old_s20_i3"] for k in ("96", "128")]
+    m["UniWideFloorLo"], m["UniWideFloorHi"] = f"{min(fr):.1f}", f"{max(fr):.1f}"
+    mh = hw["mesh96"]
+    m["UniWideMeshRatio"] = f"{mh['arms'][mh['best_wide']]['paired_median_ratio']:.1f}"
+    assert mh["arms"][mh["best_wide"]]["paired_median_ratio"] > 1.5                               # a finer mesh does not close the gap
+    m["UniWideCases"] = str(hw["ranks"]["96"]["cases"])
+    m["UniWideTruncPct"] = pct(max(hw["ranks"][k]["truncation_max_change"] for k in ("96", "128")), 1)
+    for key in ("96", "128"):
+        tr = hw["ranks"][key]["trace"]
+        s20, fit = tr["old_s20_i3"], tr["best_fit"]
+        assert s20["error"][1] > 3 * fit["error"][1]                                             # leaves its best fit in the first interval
+        assert max(abs(a / e - 1) for a, e in zip(s20["aligned_error"][1:], s20["error"][1:])) < 0.03   # not a position offset
+        assert s20["in_bank_drift"][1] > 0.9 * s20["error"][1]                                   # a change of shape inside the bank
+        assert min(tr["old_s40_i3"]["error"][1], tr["old_s80_i3"]["error"][1]) >= 0.95 * s20["error"][1]   # smaller steps do not help
     # blends of head and span (round 1): never better than the better variant
     nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
     blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
@@ -587,7 +617,7 @@ def main():
         ["Where does the span suffice once the tests see the bank?",
          f"On the smoother Navier--Stokes family, where the median ratio of its error to that of the head is "
          f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases, and on Burgers, where its error is no higher than with the earlier tests. On the harder family "
-         f"(development cases) the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate.", "\\S\\ref{sec:ns:rule}"],
+         f"(development cases) the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate, also with tests that see the whole bank.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "

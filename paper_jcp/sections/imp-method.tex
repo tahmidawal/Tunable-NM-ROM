@@ -87,9 +87,8 @@ bank to full-order training states (\ref{app:bank-loss}), fit the
 head to their exact least-squares bank coefficients, order the bank once,
 and assemble tests, reduced operators and nonlinear-term nodes for each
 mesh; all of it is charged as offline cost (Table~\ref{tab:breakeven}).
-\textbf{(b) Online, each query:} the head maps a latent code $z$ to bank
-coefficients, $\tilde u=G\,h(z)$, or the span of the first $R'$ ordered
-columns gives $\tilde u=\widehat G_{R'}c$; the residual, tested against
+\textbf{(b) Online, each query:} the span of the first $R'$ ordered columns gives $\tilde u=\widehat G_{R'}c$ (the default), or the
+head maps a latent code $z$ to bank coefficients, $\tilde u=G\,h(z)$; the residual, tested against
 $M$ fixed tests $P$ with precomputed linear terms and a sparse node set for
 the nonlinear term, is solved by one least-squares solve (linear PDE in the
 span) or Levenberg--Marquardt steps. Dashed tag: choices made at query
@@ -103,9 +102,8 @@ PDE in a few unknowns, at a cost that barely depends on $N$ apart
 from forming the output field. This needs
 three ingredients. First, a compact set of candidate solutions, the trial
 manifold (\S\ref{sec:method:manifold}): the solution is a weighted sum of
-the functions in the spatial bank, and its weights are either produced by
-the nonlinear head from a few latent unknowns or solved for directly on
-the first $R'$ bank functions. Second, a way to choose the right
+the functions in the spatial bank, and its weights are solved for directly on the first $R'$ bank functions, which is our
+default, or produced by a nonlinear head from a few latent unknowns. Second, a way to choose the right
 candidate without knowing the answer (\S\ref{sec:method:weak}). Third, a
 way to evaluate the PDE without visiting all $N$ nodes
 (\S\ref{sec:method:precomp}): linear terms are computed once offline, and
@@ -168,10 +166,10 @@ A query then solves in one of two ways,
   \quad(\text{span}),
   \label{eq:modes}
 \end{equation}
-where $\widehat G_{R'}$ holds the first $R'\le R$ columns. The head is a
-nonlinear manifold with $k$ unknowns; the span is a linear space with $R'$
-unknowns. The width $R'$ is the accuracy knob. The columns are nested, so
-narrowing the span needs no retraining, and cheaper to solve and to convert back to a field.
+where $\widehat G_{R'}$ holds the first $R'\le R$ columns. The span is a linear space with $R'$ unknowns and is our default; the head is a nonlinear
+manifold with $k$ unknowns, which we use where the span is not accurate enough
+(\S\ref{sec:ns:rule}). The width $R'$ is the accuracy knob. The columns are nested, so a
+narrower span needs no retraining and is cheaper to solve and to convert back to a field.
 
 \subsection{Projecting the PDE onto the manifold}
 \label{sec:method:weak}

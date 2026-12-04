@@ -72,7 +72,41 @@ def norm(rows, label):
     return [dict(case=r['case'], label=label, cfg=short(r['config']), err=r.get('worst_evolved', np.inf) if r['status'] == 'ok' else np.inf, status=r['status'], unk=r['mean_unknowns'], sec=r['warm_seconds'], hmin=r['smallest_leaf'], nd=r['mean_decoder_leaves'], steps=r['steps'], gpu=r['meta']['gpu'], file=r.get('file', '')) for r in rows]
 
 
+R1 = None
 CL = os.environ.get('POD_RESULTS', f'{H}/out/cluster'); OUT = os.environ.get('POD_SUMMARY', f'{H}/SUMMARY.md')
 if glob.glob(f'{CL}/*/pod_*.json'):
-    import report_solve; report_solve.write(w, load, polyrows, norm, CL, AD, CASES, pc, short)
+    import report_solve; R1 = report_solve.write(w, load, polyrows, norm, CL, AD, CASES, pc, short); report_solve.write_low(w, load, polyrows, norm, CL, AD, CASES, pc, short)
+
+# ------------------------------------------------------------------ limits and verdict
+w('## What was not done, and limits\n')
+w('- **Development cases only.** The sealed test cohort was never opened. Thresholds for the POD trees come from the decoder study\'s sweep plus six settings added for POD; nothing on the decoder side was rerun for tuning or changed.')
+w('- **One equation, one training set.** 2D Burgers, POD of the leaves of the 479 training cases at viscosity 0.001. A POD fitted per case, or per time window, was not tried: it would no longer be the same data and the same offline/online split as the decoder.')
+w('- **Seconds favour neither side cleanly.** POD leaves go through the decoder\'s code path (automatic differentiation of a degree-15 polynomial at every node, the decoder\'s time-step rule `dt = 0.02 h / max|u|` for every non-polynomial leaf, double precision). A hand-written POD leaf with tabulated modes and its own step rule would be faster per step. The unknown counts and errors do not depend on this; read the seconds as "same implementation", not as the best a POD leaf could do.')
+w('- **Stored numbers.** A POD leaf is charged k + 2 unknowns although it has k + 1 degrees of freedom. Charging k + 1 would lower the POD unknown counts by at most one per POD leaf (a few percent of the totals).')
+w('- **Mode count.** Up to 24 modes in the solver and 32 in the representation tables. Larger k was not run: 24 modes already store 26 numbers per leaf against 16 for the polynomial leaf.')
+w('- **Viscosity 0.00025** was run for two mode counts and four settings only.\n')
+if R1:
+    eq = R1['eq']; fr = CASES[1:]; D = 'trained decoder k=8'; P = 'polynomial tree (no learned leaves)'
+    def rng(label, i):
+        v = [eq[(c, T, label)][i]/eq[(c, T, D)][i] for c in fr for T in (0.02, 0.01, 0.006) if eq.get((c, T, label)) and eq.get((c, T, D))]
+        miss = sum(eq.get((c, T, label)) is None for c in fr for T in (0.02, 0.01, 0.006))
+        return (f'{min(v):.1f}-{max(v):.1f}x' if v else '-')+(f' (target not reached in {miss} of 9)' if miss else '')
+    pod = R1['pod']; dec = R1['dec']; get = lambda rows, case, cfg: next((r for r in rows if r['case'] == case and r['cfg'] == cfg), None); F1 = list(dict.fromkeys(r['cfg'] for r in dec))
+    med = {}
+    for kk in pod:
+        pr = [(get(pod[kk], c, g), get(dec, c, g)) for c in fr for g in F1]; er = [a['err']/b['err'] for a, b in pr if a is not None and b is not None and np.isfinite(a['err'])]
+        if er: med[kk] = (np.median(er), sum(e <= 1 for e in er), len(er))
+    w('## Verdict\n')
+    p1 = S0['part1']; rms = lambda l, r: np.sqrt(p1[f'val|L{l}']['pod_level'][str(r)]['mean']/p1[f'val|L{l}']['decoder_dec']['mean'])
+    txt = (f'The nonlinearity is what pays. With the same 8 latents per leaf, fitted on the same leaves with the same normalisation, a linear POD leaf represents a leaf of width 1/8 or 1/16 with {rms(3, 8):.0f} and {rms(4, 8):.0f} times the decoder\'s root-mean-square error, '
+           f'and 32 modes still do not match the 8-latent decoder at those widths ({rms(3, 32):.1f} and {rms(4, 32):.1f} times); 8 POD modes are also worse than the 16-number cubic polynomial at every level. '
+           'In the adaptive solver, with the decoder\'s own settings and only the leaf model swapped, POD leaves gave '
+           + ', '.join(f'{med[kk][0]:.1f} times the decoder\'s error with k = {kk[1]}'+(' (pooled basis)' if kk[0] == 'pooled' else '') for kk in med)
+           + ' (medians over the decoder study\'s settings and 3 front cases); '+(f'in none of the {sum(v[2] for v in med.values())} cells' if sum(v[1] for v in med.values()) == 0 else f'in {sum(v[1] for v in med.values())} of the {sum(v[2] for v in med.values())} cells')+' was a POD run as accurate as the decoder run. '
+           'At equal error, letting the POD trees refine as far as they need, the cheapest POD tree needs '
+           + '; '.join(f'{rng(report_solve.name(*kk), 0)} the decoder tree\'s unknowns with k = {kk[1]}'+(' (pooled)' if kk[0] == 'pooled' else '') for kk in pod)
+           + f'. The polynomial-only tree needs {rng(P, 0)}. So a linear local basis of 8 modes buys nothing over plain polynomial leaves, and 16 or 24 modes buy a modest saving that stays far from the decoder\'s; '
+           f'in solve time the POD trees were {min(float(rng(report_solve.name(*kk), 1).split("-")[0]) for kk in pod):.1f} to {max(float(rng(report_solve.name(*kk), 1).split("x")[0].split("-")[1]) for kk in pod):.1f} times slower than the decoder tree at equal error (same code path; see the limits). '
+           'Per-level and pooled bases behave alike, so the conditioning on leaf size is not what separates the two models. On the smooth case, where no leaf holds a front, POD leaves with 16 or more modes do as well as the decoder.')
+    w(txt+'\n')
 open(OUT, 'w').write('\n'.join(L)+'\n'); print('wrote', OUT, len(L), 'lines')

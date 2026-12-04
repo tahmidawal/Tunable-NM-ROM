@@ -91,3 +91,36 @@ def write(w, load, polyrows, norm, CL, AD, CASES, pc, short):
     open(os.path.join(os.path.dirname(os.environ.get('POD_SUMMARY', os.path.dirname(os.path.abspath(__file__))+'/SUMMARY.md')), 'RESULTS_ALL.md'), 'w').write('\n'.join(A)+'\n')
     w('Every POD run, one row each: `RESULTS_ALL.md`.\n')
     return dict(eq=eq, pod=pod, dec=dec, poly=poly)
+
+
+def write_low(w, load, polyrows, norm, CL, AD, CASES, pc, short):
+    """Viscosity 0.00025: the decoder is used zero-shot (trained at 0.001); the per-level POD bases are reused by the same rule (same bin of c = two levels finer)."""
+    pod = {k: norm(load(f'{CL}/*/pod_level_k{k}_nu0.00025.json'), name('level', k)) for k in (8, 16, 24)}; pod = {k: v for k, v in pod.items() if v}
+    if not pod: return
+    dec = norm(load(f'{AD}/adf2a/f2_nu2.5e-4.json'), 'decoder k=8'); poly = polyrows(f'{AD}/adf2a/polytree_f2_nu2.5e-4/result.json'); fronts = CASES[1:]
+    get = lambda rows, case, cfg: next((r for r in rows if r['case'] == case and r['cfg'] == cfg), None); cfgs = list(dict.fromkeys(r['cfg'] for v in pod.values() for r in v))
+    fmt = lambda r: '-' if r is None else (f"{pc(r['err'])}, {r['unk']:,.0f}, {r['sec']:.2f} s" if np.isfinite(r['err']) else f"{r['status']}")
+    w('## Stage 1 at viscosity 0.00025 (a smaller check)\n')
+    w(f'The decoder was trained at viscosity 0.001 only and is reused here through its size input c (leaves two levels finer see the same c); the per-level POD bases are reused by the same rule. Front cases, {len(cfgs)} settings, k = {", ".join(str(k) for k in pod)}. '
+      f'POD runs: GPU {", ".join(sorted({r["gpu"] for v in pod.values() for r in v}))}; decoder and polynomial rows retained from `nonlinear/adaptive/out/cluster/adf2a` (GPU {", ".join(sorted({r["gpu"] for r in dec}))}). Each cell: error, unknowns, warm seconds.\n')
+    w('| case | setting | trained decoder k=8 | '+' | '.join(name('level', k) for k in pod)+' |'); w('|---|---|---|'+'---|'*len(pod))
+    for case in fronts:
+        for c in cfgs: w(f'| {case} | `{c}` | {fmt(get(dec, case, c))} | '+' | '.join(fmt(get(pod[k], case, c)) for k in pod)+' |')
+    w('')
+    anc = sorted(glob.glob(f'{CL}/*/anchor_decoder_k8_nu2.5e-4.json'))
+    if anc:
+        a = norm(json.load(open(anc[0])), 'decoder k=8'); pr = [(x, get(dec, x['case'], x['cfg'])) for x in a]; pr = [(x, y) for x, y in pr if y is not None and np.isfinite(x['err']) and np.isfinite(y['err'])]
+        p = polyrows(os.path.dirname(anc[0])+'/polytree_anchor_decoder_k8_nu2.5e-4/result.json'); pp = [x['sec']/y['sec'] for x in p for y in poly if y['case'] == x['case'] and y['label'] == x['label']]
+        if pr: w(f"Timing check in the same job (decoder tree rerun at two retained settings, polynomial ladder rerun): decoder seconds ratio to the retained job, median {np.median([x['sec']/y['sec'] for x, y in pr]):.2f} (largest error difference {100*max(abs(x['err']-y['err']) for x, y in pr):.3f} percentage points); polynomial tree seconds ratio, median "+(f'{np.median(pp):.2f}' if pp else '-')+'.\n')
+    w('Cheapest run that reaches a target error, over all settings run for each leaf model (decoder: its 11 retained settings; polynomial tree: its 8 retained runs):\n')
+    methods = [('polynomial tree (no learned leaves)', poly), ('trained decoder k=8 (zero-shot)', dec)]+[(name('level', k), pod[k]) for k in pod]
+    w('| case | target | '+' | '.join(m[0] for m in methods)+' |'); w('|---|---|'+'---|'*len(methods))
+    for case in fronts:
+        for T in (0.02, 0.0125):
+            cells = []
+            for label, rows in methods:
+                ok = [r for r in rows if r['case'] == case and r['err'] <= T]
+                if not ok: cells.append('-'); continue
+                a = min(ok, key=lambda r: r['unk']); b = min(ok, key=lambda r: r['sec']); cells.append(f"{a['unk']:,.0f} unknowns ({pc(a['err'])}, {a['sec']:.2f} s); fastest {b['sec']:.2f} s ({pc(b['err'])}, {b['unk']:,.0f})")
+            w(f'| {case} | {pc(T, 2)} | '+' | '.join(cells)+' |')
+    w('')

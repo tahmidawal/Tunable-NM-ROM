@@ -78,6 +78,8 @@ Each POD job first reran the decoder tree at two of its retained settings and th
 
 | job | GPU | decoder tree: largest error difference to the retained run | decoder tree: seconds ratio, median (min-max) | polynomial tree: seconds ratio, median (min-max) |
 |---|---|---|---|---|
+| pla16 | NVIDIA A100 80GB PCIe | 0.000 percentage points | 1.00 (0.88-1.08) | 0.94 (0.84-1.00) |
+| pla24 | NVIDIA A100 80GB PCIe | 0.000 percentage points | 1.07 (1.00-1.10) | 1.03 (0.98-1.18) |
 | pla8 | NVIDIA A100 80GB PCIe | 0.000 percentage points | 1.05 (0.96-1.07) | 1.02 (0.90-1.10) |
 
 ### The decoder study's base setting, leaf model swapped
@@ -88,101 +90,156 @@ Setting `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` (decoder or POD l
 |---|---|---|---|---|---|---|---|---|---|
 | devA_smooth | trained decoder | 8 | 10 | 0.27% | 950 | 2.8 | 1/8 | 69 | 0.18 |
 | devA_smooth | POD per-level, k=8 | 8 | 10 | 0.71% | 956 | 2.6 | 1/16 | 71 | 0.11 |
+| devA_smooth | POD per-level, k=16 | 16 | 18 | 0.25% | 972 | 2.6 | 1/8 | 69 | 0.11 |
+| devA_smooth | POD per-level, k=24 | 24 | 26 | 0.15% | 993 | 2.6 | 1/8 | 69 | 0.13 |
 | devB_pulse | trained decoder | 8 | 10 | 0.77% | 752 | 5.2 | 1/16 | 174 | 0.36 |
 | devB_pulse | POD per-level, k=8 | 8 | 10 | 9.46% | 858 | 5.1 | 1/16 | 180 | 0.24 |
+| devB_pulse | POD per-level, k=16 | 16 | 18 | 4.41% | 893 | 5.6 | 1/16 | 177 | 0.24 |
+| devB_pulse | POD per-level, k=24 | 24 | 26 | 3.26% | 930 | 5.1 | 1/16 | 177 | 0.29 |
 | devC_ridge | trained decoder | 8 | 10 | 0.95% | 998 | 15.1 | 1/16 | 194 | 0.57 |
 | devC_ridge | POD per-level, k=8 | 8 | 10 | 10.59% | 1,407 | 16.1 | 1/16 | 211 | 0.31 |
+| devC_ridge | POD per-level, k=16 | 16 | 18 | 6.14% | 1,168 | 20.3 | 1/16 | 204 | 0.30 |
+| devC_ridge | POD per-level, k=24 | 24 | 26 | 3.88% | 1,354 | 19.0 | 1/16 | 203 | 0.35 |
 | devD_two_pulses | trained decoder | 8 | 10 | 0.77% | 930 | 12.4 | 1/16 | 147 | 0.41 |
 | devD_two_pulses | POD per-level, k=8 | 8 | 10 | 10.29% | 1,209 | 10.5 | 1/16 | 197 | 0.29 |
+| devD_two_pulses | POD per-level, k=16 | 16 | 18 | 4.82% | 1,231 | 11.7 | 1/16 | 194 | 0.30 |
+| devD_two_pulses | POD per-level, k=24 | 24 | 26 | 3.16% | 1,261 | 12.5 | 1/16 | 191 | 0.35 |
 
 ### All 15 settings of the decoder study, front cases
 
 Each cell: error, unknowns, warm seconds. First row of each case is the base setting.
 
-| case | setting | trained decoder k=8 | POD per-level, k=8 |
-|---|---|---|---|
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.77%, 752, 0.36 s | 9.46%, 858, 0.24 s |
-| devB_pulse | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.82%, 943, 0.48 s | 10.56%, 1,024, 0.24 s |
-| devB_pulse | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 1.13%, 744, 0.34 s | 9.46%, 810, 0.22 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 0.87%, 723, 0.35 s | 11.79%, 848, 0.24 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.73%, 765, 0.39 s | 7.55%, 858, 0.25 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 0.82%, 701, 0.30 s | 9.46%, 858, 0.24 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.78%, 759, 0.37 s | 9.46%, 858, 0.24 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 1.06%, 658, 0.17 s | 15.15%, 654, 0.10 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.77%, 752, 0.36 s | 3.34%, 1,149, 0.71 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.73%, 766, 0.39 s | 3.56%, 1,149, 0.69 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.43%, 1,143, 0.92 s | 2.90%, 1,215, 0.68 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.49%, 1,036, 0.34 s | 3.34%, 1,191, 0.69 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.49%, 1,036, 0.35 s | 6.46%, 1,035, 0.22 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 0.77%, 752, 0.37 s | 9.46%, 858, 0.27 s |
-| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 0.77%, 752, 0.36 s | 9.46%, 858, 0.26 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.95%, 998, 0.57 s | 10.59%, 1,407, 0.31 s |
-| devC_ridge | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.84%, 1,079, 0.65 s | 10.53%, 1,394, 0.33 s |
-| devC_ridge | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 2.31%, 932, 0.59 s | 10.80%, 1,094, 0.30 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 1.23%, 969, 0.54 s | 10.61%, 1,401, 0.31 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.90%, 1,078, 0.65 s | 10.59%, 1,420, 0.29 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 1.09%, 905, 0.64 s | 10.79%, 1,204, 0.30 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.87%, 1,168, 0.53 s | 10.59%, 1,407, 0.30 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 2.65%, 791, 0.23 s | 19.84%, 806, 0.14 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.95%, 998, 0.57 s | 5.07%, 2,004, 0.87 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.96%, 1,113, 0.62 s | 5.17%, 1,998, 0.86 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.42%, 1,933, 1.67 s | 3.07%, 2,513, 2.42 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.53%, 1,672, 0.56 s | 5.07%, 2,099, 0.88 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.53%, 1,672, 0.56 s | 10.23%, 1,661, 0.29 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 1.20%, 1,026, 0.54 s | 10.60%, 1,408, 0.32 s |
-| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 1.20%, 1,026, 0.57 s | 10.60%, 1,408, 0.33 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.77%, 930, 0.41 s | 10.29%, 1,209, 0.29 s |
-| devD_two_pulses | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.74%, 898, 0.57 s | 7.00%, 1,456, 0.31 s |
-| devD_two_pulses | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 1.04%, 883, 0.37 s | 10.02%, 1,058, 0.26 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 0.90%, 848, 0.35 s | 10.46%, 1,158, 0.28 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.67%, 944, 0.51 s | 7.26%, 1,264, 0.29 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 0.77%, 930, 0.41 s | 10.32%, 1,149, 0.29 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.62%, 1,130, 0.46 s | 10.29%, 1,209, 0.28 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 0.89%, 841, 0.23 s | 13.99%, 824, 0.14 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.77%, 930, 0.42 s | 4.75%, 1,650, 0.79 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.63%, 949, 0.51 s | 4.27%, 1,655, 0.77 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.58%, 1,703, 0.96 s | 2.95%, 1,858, 0.76 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.58%, 1,575, 0.43 s | 3.85%, 1,783, 0.79 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.58%, 1,575, 0.45 s | 6.34%, 1,562, 0.27 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 0.70%, 937, 0.41 s | 10.30%, 1,216, 0.32 s |
-| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 0.70%, 937, 0.40 s | 10.30%, 1,216, 0.31 s |
+| case | setting | trained decoder k=8 | POD per-level, k=8 | POD per-level, k=16 | POD per-level, k=24 |
+|---|---|---|---|---|---|
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.77%, 752, 0.36 s | 9.46%, 858, 0.24 s | 4.41%, 893, 0.24 s | 3.26%, 930, 0.29 s |
+| devB_pulse | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.82%, 943, 0.48 s | 10.56%, 1,024, 0.24 s | 4.96%, 1,101, 0.26 s | 3.26%, 1,189, 0.33 s |
+| devB_pulse | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 1.13%, 744, 0.34 s | 9.46%, 810, 0.22 s | 5.09%, 838, 0.23 s | 3.33%, 856, 0.27 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 0.87%, 723, 0.35 s | 11.79%, 848, 0.24 s | 6.25%, 885, 0.24 s | 3.53%, 917, 0.28 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.73%, 765, 0.39 s | 7.55%, 858, 0.25 s | 3.92%, 896, 0.24 s | 2.68%, 939, 0.27 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 0.82%, 701, 0.30 s | 9.46%, 858, 0.24 s | 5.09%, 866, 0.25 s | 3.36%, 889, 0.26 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.78%, 759, 0.37 s | 9.46%, 858, 0.24 s | 4.41%, 893, 0.24 s | 3.26%, 930, 0.27 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 1.06%, 658, 0.17 s | 15.15%, 654, 0.10 s | 9.29%, 686, 0.11 s | 6.41%, 731, 0.13 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.77%, 752, 0.36 s | 3.34%, 1,149, 0.71 s | 2.12%, 1,203, 0.56 s | 1.81%, 1,236, 0.57 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.73%, 766, 0.39 s | 3.56%, 1,149, 0.69 s | 2.45%, 1,191, 0.50 s | 1.81%, 1,221, 0.55 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.43%, 1,143, 0.92 s | 2.90%, 1,215, 0.68 s | 1.19%, 1,260, 0.59 s | 0.81%, 1,303, 0.66 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.49%, 1,036, 0.34 s | 3.34%, 1,191, 0.69 s | 1.82%, 1,246, 0.57 s | 1.79%, 1,266, 0.68 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.49%, 1,036, 0.35 s | 6.46%, 1,035, 0.22 s | 3.22%, 1,076, 0.22 s | 1.83%, 1,112, 0.30 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 0.77%, 752, 0.37 s | 9.46%, 858, 0.27 s | 4.41%, 893, 0.25 s | 3.26%, 930, 0.31 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 0.77%, 752, 0.36 s | 9.46%, 858, 0.26 s | 4.41%, 893, 0.26 s | 3.26%, 930, 0.32 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.95%, 998, 0.57 s | 10.59%, 1,407, 0.31 s | 6.14%, 1,168, 0.30 s | 3.88%, 1,354, 0.35 s |
+| devC_ridge | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.84%, 1,079, 0.65 s | 10.53%, 1,394, 0.33 s | 6.13%, 1,283, 0.32 s | 3.83%, 1,446, 0.38 s |
+| devC_ridge | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 2.31%, 932, 0.59 s | 10.80%, 1,094, 0.30 s | 6.19%, 1,133, 0.31 s | 3.97%, 1,214, 0.37 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 1.23%, 969, 0.54 s | 10.61%, 1,401, 0.31 s | 6.14%, 1,222, 0.29 s | 3.88%, 1,315, 0.34 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.90%, 1,078, 0.65 s | 10.59%, 1,420, 0.29 s | 6.14%, 1,259, 0.29 s | 3.89%, 1,405, 0.33 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 1.09%, 905, 0.64 s | 10.79%, 1,204, 0.30 s | 6.22%, 1,234, 0.30 s | 3.90%, 1,354, 0.34 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.87%, 1,168, 0.53 s | 10.59%, 1,407, 0.30 s | 6.06%, 1,420, 0.30 s | 3.88%, 1,446, 0.33 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 2.65%, 791, 0.23 s | 19.84%, 806, 0.14 s | 14.22%, 911, 0.14 s | 11.53%, 986, 0.15 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.95%, 998, 0.57 s | 5.07%, 2,004, 0.87 s | 2.07%, 1,924, 0.87 s | 1.55%, 2,112, 0.96 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.96%, 1,113, 0.62 s | 5.17%, 1,998, 0.86 s | 2.17%, 1,936, 0.81 s | 1.40%, 2,036, 0.94 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.42%, 1,933, 1.67 s | 3.07%, 2,513, 2.42 s | 1.08%, 2,550, 1.84 s | 1.25%, 2,524, 1.59 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.53%, 1,672, 0.56 s | 5.07%, 2,099, 0.88 s | 1.98%, 2,224, 0.89 s | 1.37%, 2,395, 1.18 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.53%, 1,672, 0.56 s | 10.23%, 1,661, 0.29 s | 5.53%, 1,773, 0.30 s | 3.34%, 1,888, 0.37 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 1.20%, 1,026, 0.54 s | 10.60%, 1,408, 0.32 s | 6.14%, 1,172, 0.32 s | 3.86%, 1,359, 0.35 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 1.20%, 1,026, 0.57 s | 10.60%, 1,408, 0.33 s | 6.14%, 1,172, 0.30 s | 3.86%, 1,359, 0.35 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.77%, 930, 0.41 s | 10.29%, 1,209, 0.29 s | 4.82%, 1,231, 0.30 s | 3.16%, 1,261, 0.35 s |
+| devD_two_pulses | `tol_up=1e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 0.74%, 898, 0.57 s | 7.00%, 1,456, 0.31 s | 4.82%, 1,272, 0.36 s | 3.16%, 1,401, 0.42 s |
+| devD_two_pulses | `tol_up=1e-2,tol_split=0.05,tol_fit=3e-3,dsplit_max=4` | 1.04%, 883, 0.37 s | 10.02%, 1,058, 0.26 s | 4.86%, 1,134, 0.27 s | 3.21%, 1,186, 0.33 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.1,tol_fit=3e-3,dsplit_max=4` | 0.90%, 848, 0.35 s | 10.46%, 1,158, 0.28 s | 5.80%, 1,157, 0.29 s | 3.35%, 1,203, 0.34 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.025,tol_fit=3e-3,dsplit_max=4` | 0.67%, 944, 0.51 s | 7.26%, 1,264, 0.29 s | 3.88%, 1,276, 0.29 s | 2.59%, 1,336, 0.33 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-2,dsplit_max=4` | 0.77%, 930, 0.41 s | 10.32%, 1,149, 0.29 s | 4.91%, 1,176, 0.28 s | 3.19%, 1,281, 0.32 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=1e-3,dsplit_max=4` | 0.62%, 1,130, 0.46 s | 10.29%, 1,209, 0.28 s | 4.82%, 1,284, 0.30 s | 3.13%, 1,314, 0.32 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=3` | 0.89%, 841, 0.23 s | 13.99%, 824, 0.14 s | 9.16%, 911, 0.14 s | 6.26%, 996, 0.15 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=5` | 0.77%, 930, 0.42 s | 4.75%, 1,650, 0.79 s | 1.59%, 1,760, 0.71 s | 1.26%, 1,791, 0.80 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3` | 0.63%, 949, 0.51 s | 4.27%, 1,655, 0.77 s | 2.45%, 1,759, 0.66 s | 1.92%, 1,815, 0.72 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,split_growth=3,dlo=4` | 0.58%, 1,703, 0.96 s | 2.95%, 1,858, 0.76 s | 1.30%, 1,983, 0.68 s | 0.86%, 2,063, 0.98 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=5` | 0.58%, 1,575, 0.43 s | 3.85%, 1,783, 0.79 s | 1.35%, 1,940, 0.69 s | 1.18%, 2,035, 0.91 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=4,dsplit_max=4` | 0.58%, 1,575, 0.45 s | 6.34%, 1,562, 0.27 s | 3.03%, 1,631, 0.27 s | 2.03%, 1,700, 0.36 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.03` | 0.70%, 937, 0.41 s | 10.30%, 1,216, 0.32 s | 4.85%, 1,233, 0.31 s | 3.16%, 1,268, 0.37 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=4,cdec=0.04` | 0.70%, 937, 0.40 s | 10.30%, 1,216, 0.31 s | 4.85%, 1,233, 0.31 s | 3.16%, 1,268, 0.38 s |
 
 Over these settings and the three front cases (cells present for both):
 
 | leaf model | cells | POD error / decoder error: median (min-max) | POD unknowns / decoder unknowns: median | POD seconds / decoder seconds: median | cells where POD is at least as accurate | cells where POD is at least as accurate AND uses no more unknowns | runs that blew up |
 |---|---|---|---|---|---|---|---|
 | POD per-level, k=8 | 45 | 10.9x (4.3x-19.2x) | 1.22 | 0.66 | 0 | 0 | 0 |
+| POD per-level, k=16 | 45 | 5.7x (2.1x-10.4x) | 1.22 | 0.66 | 0 | 0 | 0 |
+| POD per-level, k=24 | 45 | 3.7x (1.5x-7.1x) | 1.30 | 0.80 | 0 | 0 | 0 |
 
 ### Equal error: the cheapest run of each leaf model that reaches a target
 
 For each case and target error, over ALL settings run for that leaf model: the run with the fewest unknowns that reaches the target, and the fastest run that reaches it ("-" = no run reached it). POD leaves were given 6 settings more than the decoder (listed below the table) that let linear leaves refine down to width 1/64 or exist only at fine levels; the decoder tree and the polynomial tree have only their retained runs (15 settings; 8 runs of degree 2 and 3).
 
-| case | target | polynomial tree (no learned leaves) | trained decoder k=8 | POD per-level, k=8 |
-|---|---|---|---|---|
-| devB_pulse | 2.0% | 1,329 unknowns (1.00%, 0.24 s); fastest 0.24 s (1.00%, 1,329) | 658 unknowns (1.06%, 0.17 s); fastest 0.17 s (1.06%, 658) | 1,427 unknowns (1.49%, 0.75 s); fastest 0.75 s (1.49%, 1,427) |
-| devB_pulse | 1.0% | 1,329 unknowns (1.00%, 0.24 s); fastest 0.24 s (1.00%, 1,329) | 701 unknowns (0.82%, 0.30 s); fastest 0.30 s (0.82%, 701) | 1,741 unknowns (0.45%, 2.05 s); fastest 2.05 s (0.45%, 1,741) |
-| devB_pulse | 0.6% | 1,845 unknowns (0.59%, 0.59 s); fastest 0.59 s (0.59%, 1,845) | 1,036 unknowns (0.49%, 0.34 s); fastest 0.34 s (0.49%, 1,036) | 1,741 unknowns (0.45%, 2.05 s); fastest 2.05 s (0.45%, 1,741) |
-| devC_ridge | 2.0% | 3,810 unknowns (0.75%, 0.75 s); fastest 0.75 s (0.75%, 3,810) | 905 unknowns (1.09%, 0.64 s); fastest 0.53 s (0.87%, 1,168) | 3,324 unknowns (1.96%, 2.86 s); fastest 2.82 s (0.79%, 3,861) |
-| devC_ridge | 1.0% | 3,810 unknowns (0.75%, 0.75 s); fastest 0.75 s (0.75%, 3,810) | 998 unknowns (0.95%, 0.57 s); fastest 0.53 s (0.87%, 1,168) | 3,861 unknowns (0.79%, 2.82 s); fastest 2.82 s (0.79%, 3,861) |
-| devC_ridge | 0.6% | 4,807 unknowns (0.44%, 1.54 s); fastest 1.02 s (0.43%, 5,003) | 1,672 unknowns (0.53%, 0.56 s); fastest 0.56 s (0.53%, 1,672) | - |
-| devD_two_pulses | 2.0% | 1,979 unknowns (1.74%, 0.28 s); fastest 0.28 s (1.74%, 1,979) | 841 unknowns (0.89%, 0.23 s); fastest 0.23 s (0.89%, 841) | 2,264 unknowns (1.66%, 2.12 s); fastest 1.25 s (1.84%, 2,411) |
-| devD_two_pulses | 1.0% | 2,854 unknowns (0.64%, 0.60 s); fastest 0.60 s (0.64%, 2,854) | 841 unknowns (0.89%, 0.23 s); fastest 0.23 s (0.89%, 841) | 2,848 unknowns (0.49%, 2.13 s); fastest 2.13 s (0.49%, 2,848) |
-| devD_two_pulses | 0.6% | 3,037 unknowns (0.57%, 0.65 s); fastest 0.65 s (0.57%, 3,037) | 1,575 unknowns (0.58%, 0.43 s); fastest 0.43 s (0.58%, 1,575) | 2,848 unknowns (0.49%, 2.13 s); fastest 2.13 s (0.49%, 2,848) |
-| devA_smooth | 2.0% | 371 unknowns (1.36%, 0.04 s); fastest 0.04 s (1.36%, 371) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 440 unknowns (0.61%, 0.08 s); fastest 0.08 s (0.61%, 440) |
-| devA_smooth | 1.0% | 608 unknowns (0.75%, 0.06 s); fastest 0.06 s (0.75%, 608) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 440 unknowns (0.61%, 0.08 s); fastest 0.08 s (0.61%, 440) |
-| devA_smooth | 0.6% | 648 unknowns (0.37%, 0.06 s); fastest 0.06 s (0.37%, 648) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 998 unknowns (0.60%, 0.11 s); fastest 0.11 s (0.60%, 998) |
+| case | target | polynomial tree (no learned leaves) | trained decoder k=8 | POD per-level, k=8 | POD per-level, k=16 | POD per-level, k=24 |
+|---|---|---|---|---|---|---|
+| devB_pulse | 2.0% | 1,329 unknowns (1.00%, 0.24 s); fastest 0.24 s (1.00%, 1,329) | 658 unknowns (1.06%, 0.17 s); fastest 0.17 s (1.06%, 658) | 1,427 unknowns (1.49%, 0.75 s); fastest 0.75 s (1.49%, 1,427) | 1,246 unknowns (1.82%, 0.57 s); fastest 0.57 s (1.82%, 1,246) | 1,112 unknowns (1.83%, 0.30 s); fastest 0.30 s (1.83%, 1,112) |
+| devB_pulse | 1.0% | 1,329 unknowns (1.00%, 0.24 s); fastest 0.24 s (1.00%, 1,329) | 701 unknowns (0.82%, 0.30 s); fastest 0.30 s (0.82%, 701) | 1,741 unknowns (0.45%, 2.05 s); fastest 2.05 s (0.45%, 1,741) | 1,448 unknowns (0.65%, 0.69 s); fastest 0.69 s (0.65%, 1,448) | 1,276 unknowns (0.89%, 0.75 s); fastest 0.66 s (0.81%, 1,303) |
+| devB_pulse | 0.6% | 1,845 unknowns (0.59%, 0.59 s); fastest 0.59 s (0.59%, 1,845) | 1,036 unknowns (0.49%, 0.34 s); fastest 0.34 s (0.49%, 1,036) | 1,741 unknowns (0.45%, 2.05 s); fastest 2.05 s (0.45%, 1,741) | 1,741 unknowns (0.45%, 1.89 s); fastest 1.89 s (0.45%, 1,741) | 1,472 unknowns (0.48%, 0.87 s); fastest 0.85 s (0.48%, 1,472) |
+| devC_ridge | 2.0% | 3,810 unknowns (0.75%, 0.75 s); fastest 0.75 s (0.75%, 3,810) | 905 unknowns (1.09%, 0.64 s); fastest 0.53 s (0.87%, 1,168) | 3,324 unknowns (1.96%, 2.86 s); fastest 2.82 s (0.79%, 3,861) | 2,224 unknowns (1.98%, 0.89 s); fastest 0.89 s (1.98%, 2,224) | 2,036 unknowns (1.40%, 0.94 s); fastest 0.94 s (1.40%, 2,036) |
+| devC_ridge | 1.0% | 3,810 unknowns (0.75%, 0.75 s); fastest 0.75 s (0.75%, 3,810) | 998 unknowns (0.95%, 0.57 s); fastest 0.53 s (0.87%, 1,168) | 3,861 unknowns (0.79%, 2.82 s); fastest 2.82 s (0.79%, 3,861) | 3,088 unknowns (0.96%, 2.20 s); fastest 2.20 s (0.96%, 3,088) | 2,659 unknowns (0.93%, 4.04 s); fastest 1.64 s (0.68%, 3,065) |
+| devC_ridge | 0.6% | 4,807 unknowns (0.44%, 1.54 s); fastest 1.02 s (0.43%, 5,003) | 1,672 unknowns (0.53%, 0.56 s); fastest 0.56 s (0.53%, 1,672) | - | 3,910 unknowns (0.50%, 2.53 s); fastest 2.53 s (0.50%, 3,910) | 3,930 unknowns (0.50%, 3.04 s); fastest 3.04 s (0.50%, 3,930) |
+| devD_two_pulses | 2.0% | 1,979 unknowns (1.74%, 0.28 s); fastest 0.28 s (1.74%, 1,979) | 841 unknowns (0.89%, 0.23 s); fastest 0.23 s (0.89%, 841) | 2,264 unknowns (1.66%, 2.12 s); fastest 1.25 s (1.84%, 2,411) | 1,760 unknowns (1.59%, 0.71 s); fastest 0.68 s (1.30%, 1,983) | 1,791 unknowns (1.26%, 0.80 s); fastest 0.72 s (1.92%, 1,815) |
+| devD_two_pulses | 1.0% | 2,854 unknowns (0.64%, 0.60 s); fastest 0.60 s (0.64%, 2,854) | 841 unknowns (0.89%, 0.23 s); fastest 0.23 s (0.89%, 841) | 2,848 unknowns (0.49%, 2.13 s); fastest 2.13 s (0.49%, 2,848) | 2,294 unknowns (0.76%, 0.77 s); fastest 0.77 s (0.76%, 2,294) | 2,063 unknowns (0.86%, 0.98 s); fastest 0.98 s (0.49%, 2,341) |
+| devD_two_pulses | 0.6% | 3,037 unknowns (0.57%, 0.65 s); fastest 0.65 s (0.57%, 3,037) | 1,575 unknowns (0.58%, 0.43 s); fastest 0.43 s (0.58%, 1,575) | 2,848 unknowns (0.49%, 2.13 s); fastest 2.13 s (0.49%, 2,848) | 2,658 unknowns (0.56%, 1.87 s); fastest 1.87 s (0.56%, 2,658) | 2,341 unknowns (0.49%, 0.98 s); fastest 0.98 s (0.49%, 2,341) |
+| devA_smooth | 2.0% | 371 unknowns (1.36%, 0.04 s); fastest 0.04 s (1.36%, 371) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 440 unknowns (0.61%, 0.08 s); fastest 0.08 s (0.61%, 440) | 445 unknowns (0.36%, 0.07 s); fastest 0.07 s (0.36%, 445) | 451 unknowns (0.37%, 0.09 s); fastest 0.09 s (0.37%, 451) |
+| devA_smooth | 1.0% | 608 unknowns (0.75%, 0.06 s); fastest 0.06 s (0.75%, 608) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 440 unknowns (0.61%, 0.08 s); fastest 0.08 s (0.61%, 440) | 445 unknowns (0.36%, 0.07 s); fastest 0.07 s (0.36%, 445) | 451 unknowns (0.37%, 0.09 s); fastest 0.09 s (0.37%, 451) |
+| devA_smooth | 0.6% | 648 unknowns (0.37%, 0.06 s); fastest 0.06 s (0.37%, 648) | 440 unknowns (0.38%, 0.10 s); fastest 0.10 s (0.38%, 440) | 998 unknowns (0.60%, 0.11 s); fastest 0.11 s (0.60%, 998) | 445 unknowns (0.36%, 0.07 s); fastest 0.07 s (0.36%, 445) | 451 unknowns (0.37%, 0.09 s); fastest 0.09 s (0.37%, 451) |
 
 Extra settings run for POD leaves only: `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dsplit_max=6`; `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,dsplit_max=6`; `tol_up=3e-3,tol_split=0.01,tol_fit=3e-3,dsplit_max=6`; `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=5,dsplit_max=6`; `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,dlo=5,dsplit_max=6`; `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,dlo=6,dsplit_max=6`.
 
 Unknowns of the cheapest run that reaches the target, relative to the trained decoder (front cases; > 1 means the leaf model needs more unknowns than the decoder tree):
 
-| target | polynomial tree (no learned leaves) | POD per-level, k=8 |
-|---|---|---|
-| 2.0% | 2.02, 4.21, 2.35 / time 1.46, 1.41, 1.18 | 2.17, 3.68, 2.69 / time 4.47, 5.28, 5.33 |
-| 1.0% | 1.90, 3.82, 3.40 / time 0.81, 1.41, 2.56 | 2.48, 3.87, 3.39 / time 6.76, 5.28, 9.12 |
-| 0.6% | 1.78, 2.88, 1.93 / time 1.71, 1.82, 1.53 | 1.68, -, 1.81 / time 5.99, -, 4.97 |
+| target | polynomial tree (no learned leaves) | POD per-level, k=8 | POD per-level, k=16 | POD per-level, k=24 |
+|---|---|---|---|---|
+| 2.0% | 2.02, 4.21, 2.35 / time 1.46, 1.41, 1.18 | 2.17, 3.68, 2.69 / time 4.47, 5.28, 5.33 | 1.89, 2.46, 2.09 / time 3.38, 1.67, 2.91 | 1.69, 2.25, 2.13 / time 1.77, 1.76, 3.08 |
+| 1.0% | 1.90, 3.82, 3.40 / time 0.81, 1.41, 2.56 | 2.48, 3.87, 3.39 / time 6.76, 5.28, 9.12 | 2.07, 3.09, 2.73 / time 2.26, 4.11, 3.30 | 1.82, 2.66, 2.45 / time 2.17, 3.07, 4.20 |
+| 0.6% | 1.78, 2.88, 1.93 / time 1.71, 1.82, 1.53 | 1.68, -, 1.81 / time 5.99, -, 4.97 | 1.68, 2.34, 1.69 / time 5.52, 4.52, 4.35 | 1.42, 2.35, 1.49 / time 2.49, 5.43, 2.29 |
 
 Each cell: pulse, ridge, two pulses; then the same for the fastest run's seconds.
 
 Every POD run, one row each: `RESULTS_ALL.md`.
+
+## Stage 1 at viscosity 0.00025 (a smaller check)
+
+The decoder was trained at viscosity 0.001 only and is reused here through its size input c (leaves two levels finer see the same c); the per-level POD bases are reused by the same rule. Front cases, 4 settings, k = 8, 24. POD runs: GPU NVIDIA A100 80GB PCIe; decoder and polynomial rows retained from `nonlinear/adaptive/out/cluster/adf2a` (GPU NVIDIA A100 80GB PCIe). Each cell: error, unknowns, warm seconds.
+
+| case | setting | trained decoder k=8 | POD per-level, k=8 | POD per-level, k=24 |
+|---|---|---|---|---|
+| devB_pulse | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,lmax=9,dsplit_max=6` | 1.29%, 1,483, 0.64 s | 5.87%, 1,626, 0.80 s | 2.06%, 1,799, 0.92 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=6` | 1.07%, 1,548, 0.98 s | 4.28%, 1,699, 0.83 s | 1.32%, 1,867, 0.98 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dlo=6,dsplit_max=7` | 0.61%, 2,121, 1.32 s | 1.85%, 2,434, 1.98 s | 0.83%, 2,535, 2.44 s |
+| devB_pulse | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=8` | - | 2.01%, 2,080, 1.87 s | 1.03%, 2,204, 2.39 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,lmax=9,dsplit_max=6` | 1.13%, 3,031, 1.33 s | 6.67%, 3,596, 1.44 s | 2.45%, 4,279, 1.79 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=6` | 0.94%, 3,317, 2.65 s | 5.84%, 3,891, 1.49 s | 2.26%, 4,474, 1.77 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dlo=6,dsplit_max=7` | 0.73%, 5,126, 2.80 s | 3.09%, 6,073, 3.74 s | 1.23%, 6,652, 4.98 s |
+| devC_ridge | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=8` | - | 3.70%, 5,623, 3.97 s | 1.36%, 6,033, 5.22 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,lmax=9,dsplit_max=6` | 1.09%, 2,445, 0.88 s | 5.98%, 2,690, 0.98 s | 1.97%, 3,072, 1.25 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=6` | 1.02%, 2,610, 1.50 s | 4.56%, 2,793, 1.07 s | 1.82%, 3,132, 1.21 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dlo=6,dsplit_max=7` | 0.85%, 3,582, 1.69 s | 1.87%, 4,124, 2.41 s | 1.12%, 4,420, 3.11 s |
+| devD_two_pulses | `tol_up=3e-3,tol_split=0.02,tol_fit=3e-3,lmax=9,dsplit_max=8` | - | 2.60%, 3,567, 2.34 s | 1.15%, 3,962, 3.22 s |
+
+Timing check in the same job (decoder tree rerun at two retained settings, polynomial ladder rerun): decoder seconds ratio to the retained job, median 1.04 (largest error difference 0.000 percentage points); polynomial tree seconds ratio, median 1.04.
+
+Cheapest run that reaches a target error, over all settings run for each leaf model (decoder: its 11 retained settings; polynomial tree: its 8 retained runs):
+
+| case | target | polynomial tree (no learned leaves) | trained decoder k=8 (zero-shot) | POD per-level, k=8 | POD per-level, k=24 |
+|---|---|---|---|---|---|
+| devB_pulse | 2.00% | 2,162 unknowns (1.70%, 0.40 s); fastest 0.40 s (1.70%, 2,162) | 1,463 unknowns (1.29%, 0.52 s); fastest 0.52 s (1.29%, 1,463) | 2,434 unknowns (1.85%, 1.98 s); fastest 1.98 s (1.85%, 2,434) | 1,867 unknowns (1.32%, 0.98 s); fastest 0.98 s (1.32%, 1,867) |
+| devB_pulse | 1.25% | 3,185 unknowns (0.67%, 0.88 s); fastest 0.88 s (0.67%, 3,185) | 1,548 unknowns (1.07%, 0.98 s); fastest 0.72 s (0.96%, 2,021) | - | 2,204 unknowns (1.03%, 2.39 s); fastest 2.39 s (1.03%, 2,204) |
+| devC_ridge | 2.00% | 5,802 unknowns (1.89%, 1.33 s); fastest 1.33 s (1.89%, 5,802) | 3,031 unknowns (1.13%, 1.33 s); fastest 0.95 s (1.19%, 3,040) | - | 6,033 unknowns (1.36%, 5.22 s); fastest 4.98 s (1.23%, 6,652) |
+| devC_ridge | 1.25% | 8,579 unknowns (1.25%, 1.41 s); fastest 1.41 s (1.25%, 8,579) | 3,031 unknowns (1.13%, 1.33 s); fastest 0.95 s (1.19%, 3,040) | - | 6,652 unknowns (1.23%, 4.98 s); fastest 4.98 s (1.23%, 6,652) |
+| devD_two_pulses | 2.00% | 4,127 unknowns (1.23%, 0.95 s); fastest 0.84 s (1.11%, 4,753) | 2,389 unknowns (1.64%, 0.69 s); fastest 0.69 s (1.64%, 2,389) | 4,124 unknowns (1.87%, 2.41 s); fastest 2.41 s (1.87%, 4,124) | 3,072 unknowns (1.97%, 1.25 s); fastest 1.21 s (1.82%, 3,132) |
+| devD_two_pulses | 1.25% | 4,127 unknowns (1.23%, 0.95 s); fastest 0.84 s (1.11%, 4,753) | 2,445 unknowns (1.09%, 0.88 s); fastest 0.88 s (1.09%, 2,445) | - | 3,962 unknowns (1.15%, 3.22 s); fastest 3.11 s (1.12%, 4,420) |
+
+## What was not done, and limits
+
+- **Development cases only.** The sealed test cohort was never opened. Thresholds for the POD trees come from the decoder study's sweep plus six settings added for POD; nothing on the decoder side was rerun for tuning or changed.
+- **One equation, one training set.** 2D Burgers, POD of the leaves of the 479 training cases at viscosity 0.001. A POD fitted per case, or per time window, was not tried: it would no longer be the same data and the same offline/online split as the decoder.
+- **Seconds favour neither side cleanly.** POD leaves go through the decoder's code path (automatic differentiation of a degree-15 polynomial at every node, the decoder's time-step rule `dt = 0.02 h / max|u|` for every non-polynomial leaf, double precision). A hand-written POD leaf with tabulated modes and its own step rule would be faster per step. The unknown counts and errors do not depend on this; read the seconds as "same implementation", not as the best a POD leaf could do.
+- **Stored numbers.** A POD leaf is charged k + 2 unknowns although it has k + 1 degrees of freedom. Charging k + 1 would lower the POD unknown counts by at most one per POD leaf (a few percent of the totals).
+- **Mode count.** Up to 24 modes in the solver and 32 in the representation tables. Larger k was not run: 24 modes already store 26 numbers per leaf against 16 for the polynomial leaf.
+- **Viscosity 0.00025** was run for two mode counts and four settings only.
+
+## Verdict
+
+The nonlinearity is what pays. With the same 8 latents per leaf, fitted on the same leaves with the same normalisation, a linear POD leaf represents a leaf of width 1/8 or 1/16 with 8 and 12 times the decoder's root-mean-square error, and 32 modes still do not match the 8-latent decoder at those widths (2.3 and 2.4 times); 8 POD modes are also worse than the 16-number cubic polynomial at every level. In the adaptive solver, with the decoder's own settings and only the leaf model swapped, POD leaves gave 10.9 times the decoder's error with k = 8, 5.7 times the decoder's error with k = 16, 3.7 times the decoder's error with k = 24 (medians over the decoder study's settings and 3 front cases); in none of the 135 cells was a POD run as accurate as the decoder run. At equal error, letting the POD trees refine as far as they need, the cheapest POD tree needs 1.7-3.9x (target not reached in 1 of 9) the decoder tree's unknowns with k = 8; 1.7-3.1x the decoder tree's unknowns with k = 16; 1.4-2.7x the decoder tree's unknowns with k = 24. The polynomial-only tree needs 1.8-4.2x. So a linear local basis of 8 modes buys nothing over plain polynomial leaves, and 16 or 24 modes buy a modest saving that stays far from the decoder's; in solve time the POD trees were 1.7 to 9.1 times slower than the decoder tree at equal error (same code path; see the limits). Per-level and pooled bases behave alike, so the conditioning on leaf size is not what separates the two models. On the smooth case, where no leaf holds a front, POD leaves with 16 or more modes do as well as the decoder.
 

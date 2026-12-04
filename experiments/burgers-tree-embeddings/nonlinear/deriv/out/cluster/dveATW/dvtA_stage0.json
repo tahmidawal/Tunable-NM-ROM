@@ -1,0 +1,376 @@
+{
+ "model": "dvtA",
+ "uniform": {
+  "devB_pulse": {
+   "p3": {
+    "3": 0.09288323563301988,
+    "4": 0.042625151388382236,
+    "5": 0.009347642194939025,
+    "6": 0.0013101340288576195,
+    "7": 9.92288354726412e-05
+   },
+   "enc": {
+    "3": 0.007620340603663167,
+    "4": 0.0033014485268819567,
+    "5": 0.0008824797128006325,
+    "6": 0.0002874780135333823
+   },
+   "dec": {
+    "3": 0.0053946610315569465,
+    "4": 0.0019945106872395427,
+    "5": 0.0005581533750114647,
+    "6": 0.0001284647723668571
+   }
+  },
+  "devC_ridge": {
+   "p3": {
+    "3": 0.14804795926975095,
+    "4": 0.0675662528294894,
+    "5": 0.024379675241566638,
+    "6": 0.004709993232619889,
+    "7": 0.00042907627718182645
+   },
+   "enc": {
+    "3": 0.012072079463047825,
+    "4": 0.004243248061128787,
+    "5": 0.0018311741596873882,
+    "6": 0.0007518699018758977
+   },
+   "dec": {
+    "3": 0.007593593630373292,
+    "4": 0.002654410821428729,
+    "5": 0.0014017050552416345,
+    "6": 0.0004932720402568631
+   }
+  },
+  "devD_two_pulses": {
+   "p3": {
+    "3": 0.08212331618163998,
+    "4": 0.042336662990300894,
+    "5": 0.010378538462982345,
+    "6": 0.001608683954035385,
+    "7": 0.0001233258499208315
+   },
+   "enc": {
+    "3": 0.007813897589880589,
+    "4": 0.0029284731233406524,
+    "5": 0.000850103373392753,
+    "6": 0.0003021574254715351
+   },
+   "dec": {
+    "3": 0.005579429643758067,
+    "4": 0.0020492988867643128,
+    "5": 0.0005104015932487981,
+    "6": 0.0001376395701797997
+   }
+  },
+  "devA_smooth": {
+   "p3": {
+    "3": 0.005296608669126194,
+    "4": 0.0005553670963412305,
+    "5": 4.572840991678718e-05,
+    "6": 2.945366232538458e-06,
+    "7": 1.539021042007946e-07
+   },
+   "enc": {
+    "3": 0.004443009777961128,
+    "4": 0.0007187543102767584,
+    "5": 8.848697121344907e-05,
+    "6": 2.3871899460785417e-05
+   },
+   "dec": {
+    "3": 0.0026276008362073828,
+    "4": 0.00044352601219704895,
+    "5": 3.974085639694437e-05,
+    "6": 1.2243316025601753e-05
+   }
+  }
+ },
+ "tiling": {
+  "devB_pulse": {
+   "polynomial p3": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 1216.0,
+     "deepest": 5,
+     "cap": 5,
+     "cap_unknowns": 1216.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 1360.0,
+     "deepest": 6,
+     "cap": 5,
+     "cap_unknowns": 1360.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 1792.0,
+     "deepest": 6,
+     "cap": 6,
+     "cap_unknowns": 1792.0
+    }
+   },
+   "decoder only": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 730.0,
+     "deepest": 4,
+     "cap": 4,
+     "cap_unknowns": 730.0
+    }
+   },
+   "mix": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 730.0,
+     "deepest": 4,
+     "cap": 4,
+     "cap_unknowns": 730.0
+    }
+   }
+  },
+  "devC_ridge": {
+   "polynomial p3": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 1552.0,
+     "deepest": 5,
+     "cap": 5,
+     "cap_unknowns": 1552.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 2368.0,
+     "deepest": 6,
+     "cap": 6,
+     "cap_unknowns": 2368.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 3904.0,
+     "deepest": 7,
+     "cap": 7,
+     "cap_unknowns": 3904.0
+    }
+   },
+   "decoder only": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 820.0,
+     "deepest": 5,
+     "cap": 4,
+     "cap_unknowns": 850.0
+    }
+   },
+   "mix": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 820.0,
+     "deepest": 5,
+     "cap": 4,
+     "cap_unknowns": 856.0
+    }
+   }
+  },
+  "devD_two_pulses": {
+   "polynomial p3": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 1360.0,
+     "deepest": 5,
+     "cap": 5,
+     "cap_unknowns": 1360.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 1936.0,
+     "deepest": 6,
+     "cap": 6,
+     "cap_unknowns": 1936.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 2608.0,
+     "deepest": 6,
+     "cap": 6,
+     "cap_unknowns": 2608.0
+    }
+   },
+   "decoder only": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 760.0,
+     "deepest": 4,
+     "cap": 4,
+     "cap_unknowns": 760.0
+    }
+   },
+   "mix": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 760.0,
+     "deepest": 4,
+     "cap": 4,
+     "cap_unknowns": 760.0
+    }
+   }
+  },
+  "devA_smooth": {
+   "polynomial p3": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 1024.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 1024.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 1024.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 1120.0,
+     "deepest": 4,
+     "cap": 4,
+     "cap_unknowns": 1120.0
+    }
+   },
+   "decoder only": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    }
+   },
+   "mix": {
+    "0.03": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.01": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    },
+    "0.003": {
+     "reached": true,
+     "unknowns": 640.0,
+     "deepest": 3,
+     "cap": 3,
+     "cap_unknowns": 640.0
+    }
+   }
+  }
+ },
+ "gpu": "NVIDIA A100 80GB PCIe"
+}

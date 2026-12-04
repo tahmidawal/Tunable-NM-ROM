@@ -28,7 +28,15 @@ OFF8 = list(itertools.product((0, 1), repeat=3))
 
 
 def dbucket(n):
-    return max(4, 4*int(np.ceil(n/4))) if n <= 32 else (8*int(np.ceil(n/8)) if n <= 96 else 16*int(np.ceil(n/16)))
+    """Padded number of reduced leaves: 4, 8, 12, 16, 24, 32, 48, 64, 96, ... (few distinct compiled shapes)."""
+    b = 4
+    while b < n: b = b+4 if b < 16 else (b*3//2 if (b & (b-1)) == 0 else b*4//3)
+    return b
+
+
+HOST = dict(lmin=2, lmax=6, dlo=2, dhi=5, tol_up=3e-3, tol_dn=1e-3, tol_split=np.inf, tol_fit=np.inf, tol_merge=0., coarsen=None, check=5, dwell=4, cfl=.7, cdec=.02, wexp=1., pivot=3,
+            fit_iters=10, sw_iters=4, fit_pts=16, sw_pts=8, merge_screen=.25, cooldown=6, max_merge_fits=4, dsplit_max=None, split_growth=1., tree=True, fixed_dt=None, buffer=1)
+KERNEL = ('nq', 'nf', 'nqp', 'f32', 'pdeg', 'damp', 'sfloor', 'penalty')
 
 
 def load_model(path):
@@ -173,6 +181,17 @@ class Tree3:
 
         self.advance, self.rate, self.sense, self.step_sense, self.flux_debug = jax.jit(advance_), jax.jit(rate), jax.jit(sense_), step_sense, flux_debug
         self._R = {}; self._fits = {}; self.shapes = set(); self.reset_stats()
+
+    def configure(self, **kw):
+        """Set the host-side parameters (thresholds, levels, fit settings) without rebuilding the compiled kernels."""
+        d = dict(HOST); d.update(kw)
+        for k, v in d.items(): setattr(self, k, v)
+        if self.coarsen is None: self.coarsen = .8*2.**-(self.q-1+self.wexp)
+        if self.dsplit_max is None: self.dsplit_max = self.dhi
+        if self.kind == 'none': self.tol_up = np.inf
+        fk = (self.fit_iters, self.sw_iters, self.fit_pts, self.sw_pts)
+        if getattr(self, '_fk', None) != fk: self._fits = {}; self._fk = fk
+        return self
 
     # ------------------------------------------------------------------ linear (POD) leaves
     def _pod_setup(self, pod, V):

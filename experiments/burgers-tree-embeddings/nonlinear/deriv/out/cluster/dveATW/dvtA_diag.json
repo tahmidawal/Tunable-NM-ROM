@@ -1,0 +1,1142 @@
+[
+ {
+  "model": "dvtA",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.005018473982826218,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.43171312655152333,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.9823945164680481,
+    "scale_worst_leaf": 0.10490387066209095,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.15732699264533065
+   },
+   {
+    "error": 0.004804319366354332,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5734123977038246,
+    "latent_max": 2.781642685326823,
+    "latent_max_worst_leaf": 0.8493885352031545,
+    "scale_worst_leaf": 0.21454566536224354,
+    "scale_min": 0.0005521458059266752,
+    "cond_max": 44.643243003586086,
+    "tangent_residual_max": 0.1525173914473811
+   },
+   {
+    "error": 0.0064277719419300414,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7473186771185142,
+    "latent_max": 2.7806014927288385,
+    "latent_max_worst_leaf": 0.6398854463177701,
+    "scale_worst_leaf": 0.23237136381887827,
+    "scale_min": 0.0005553530719485903,
+    "cond_max": 40.65604370028295,
+    "tangent_residual_max": 0.3240260640341845
+   },
+   {
+    "error": 0.004516891833544376,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.641030719275075,
+    "latent_max": 2.7892033413059223,
+    "latent_max_worst_leaf": 1.2325990633763866,
+    "scale_worst_leaf": 0.18255055541898546,
+    "scale_min": 0.0005592030640956724,
+    "cond_max": 34.82798370906885,
+    "tangent_residual_max": 0.402740113286364
+   },
+   {
+    "error": 0.00591126630922039,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4736965124625213,
+    "latent_max": 2.801838292541408,
+    "latent_max_worst_leaf": 1.323373649732488,
+    "scale_worst_leaf": 0.11012189394236462,
+    "scale_min": 0.0005635850986636641,
+    "cond_max": 34.859767498320856,
+    "tangent_residual_max": 0.20243454369103572
+   },
+   {
+    "error": 0.007434407041790439,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.38131301907248494,
+    "latent_max": 4.0022291138204915,
+    "latent_max_worst_leaf": 4.0022291138204915,
+    "scale_worst_leaf": 0.025548925630346674,
+    "scale_min": 0.0005683663860529828,
+    "cond_max": 29.658575502266714,
+    "tangent_residual_max": 0.14945478225150358
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.008629460304867541,
+    "worst_leaf": [
+     4,
+     2
+    ],
+    "worst_leaf_share": 0.3262403191668624,
+    "latent_max": 2.8008787631988525,
+    "latent_max_worst_leaf": 1.3940379619598389,
+    "scale_worst_leaf": 0.22131785155637154,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.3873214563106577
+   },
+   {
+    "error": 0.011424863619783949,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.3701394468559013,
+    "latent_max": 2.788839338779721,
+    "latent_max_worst_leaf": 0.8965344780909549,
+    "scale_worst_leaf": 0.26138141592417563,
+    "scale_min": 0.0005520742300774655,
+    "cond_max": 51.5409839604549,
+    "tangent_residual_max": 0.37401270934870057
+   },
+   {
+    "error": 0.021934541907008904,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.8048261131854889,
+    "latent_max": 5.218249383815564,
+    "latent_max_worst_leaf": 5.218249383815564,
+    "scale_worst_leaf": 0.036401936522020235,
+    "scale_min": 0.0005551337927097605,
+    "cond_max": 56.882481374012414,
+    "tangent_residual_max": 0.3419910761364435
+   },
+   {
+    "error": 0.03062525637670531,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.8421703898195577,
+    "latent_max": 2.811360102231221,
+    "latent_max_worst_leaf": 2.7799020074060854,
+    "scale_worst_leaf": 0.1723800129765921,
+    "scale_min": 0.0005588283559173075,
+    "cond_max": 48.67161375040818,
+    "tangent_residual_max": 0.3403474736828938
+   },
+   {
+    "error": 0.05041964084770821,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.8160659952917677,
+    "latent_max": 2.7955631606991935,
+    "latent_max_worst_leaf": 1.4489862143047285,
+    "scale_worst_leaf": 0.21417413956350315,
+    "scale_min": 0.0005630761661430988,
+    "cond_max": 38.49278832641259,
+    "tangent_residual_max": 0.25102996335191824
+   },
+   {
+    "error": 0.05092008249912266,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.6925155101796969,
+    "latent_max": 4.474786613091332,
+    "latent_max_worst_leaf": 1.4514860184917402,
+    "scale_worst_leaf": 0.18662139624878404,
+    "scale_min": 0.000567753464523023,
+    "cond_max": 35.02304304548265,
+    "tangent_residual_max": 0.49371987275530616
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.003167102471048642,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.34228552790507866,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.8959977626800537,
+    "scale_worst_leaf": 0.14054184280844775,
+    "scale_min": 0.0005462552644918995,
+    "cond_max": 51.43870585670678,
+    "tangent_residual_max": 0.1573269926453307
+   },
+   {
+    "error": 0.0036104067344542726,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.45428152454247483,
+    "latent_max": 2.7816451017727313,
+    "latent_max_worst_leaf": 0.8141728955193297,
+    "scale_worst_leaf": 0.2717584548213282,
+    "scale_min": 0.0005521216794827678,
+    "cond_max": 44.2489077434381,
+    "tangent_residual_max": 0.15252075269973447
+   },
+   {
+    "error": 0.006569518850934799,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7885412248049071,
+    "latent_max": 2.7805921051897866,
+    "latent_max_worst_leaf": 0.99553102037596,
+    "scale_worst_leaf": 0.25753831902028584,
+    "scale_min": 0.0005552218556290184,
+    "cond_max": 40.7419943767942,
+    "tangent_residual_max": 0.14979920748227676
+   },
+   {
+    "error": 0.007475297400806228,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6745730302857499,
+    "latent_max": 2.7891479987712855,
+    "latent_max_worst_leaf": 1.3618143202403157,
+    "scale_worst_leaf": 0.1507649389013397,
+    "scale_min": 0.0005589094414426159,
+    "cond_max": 35.340494215297916,
+    "tangent_residual_max": 0.2698411017887126
+   },
+   {
+    "error": 0.007075767467215707,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.2993142118547487,
+    "latent_max": 2.801730698783893,
+    "latent_max_worst_leaf": 1.997362541286708,
+    "scale_worst_leaf": 0.13332015062163755,
+    "scale_min": 0.000563107872611503,
+    "cond_max": 44.01771631986766,
+    "tangent_residual_max": 0.1486675182573515
+   },
+   {
+    "error": 0.008141072315540345,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.48023148217845607,
+    "latent_max": 2.8149672623019084,
+    "latent_max_worst_leaf": 0.959050197372526,
+    "scale_worst_leaf": 0.12142206813042436,
+    "scale_min": 0.0005677084595757832,
+    "cond_max": 47.39507486173898,
+    "tangent_residual_max": 0.14945851011573155
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.005018473800634954,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4317130809496448,
+    "latent_max": 2.7994319025582626,
+    "latent_max_worst_leaf": 0.982397972279921,
+    "scale_worst_leaf": 0.10490384154069261,
+    "scale_min": 0.0005462550666827054,
+    "cond_max": 51.445315440689896,
+    "tangent_residual_max": 0.15732374908006538
+   },
+   {
+    "error": 0.004804320953661298,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5734112994968015,
+    "latent_max": 2.781642017455079,
+    "latent_max_worst_leaf": 0.8493888194968561,
+    "scale_worst_leaf": 0.21454568435927043,
+    "scale_min": 0.0005521459978755645,
+    "cond_max": 44.642873344037305,
+    "tangent_residual_max": 0.15251514903168042
+   },
+   {
+    "error": 0.006427767024273229,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7473178639246171,
+    "latent_max": 2.7806000896176855,
+    "latent_max_worst_leaf": 0.6398854567032324,
+    "scale_worst_leaf": 0.23237136398780536,
+    "scale_min": 0.0005553533965610428,
+    "cond_max": 40.656151942160385,
+    "tangent_residual_max": 0.3240259920618309
+   },
+   {
+    "error": 0.004516908766601775,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6410327667068343,
+    "latent_max": 2.7892013364508927,
+    "latent_max_worst_leaf": 1.2325991707463768,
+    "scale_worst_leaf": 0.18255053725208792,
+    "scale_min": 0.0005592034681753781,
+    "cond_max": 34.82797502466315,
+    "tangent_residual_max": 0.40274053118610126
+   },
+   {
+    "error": 0.0059112960346360205,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.4736924712397672,
+    "latent_max": 2.801836057624677,
+    "latent_max_worst_leaf": 1.3233739124353032,
+    "scale_worst_leaf": 0.11012187480267996,
+    "scale_min": 0.00056358553810364,
+    "cond_max": 34.85971370059911,
+    "tangent_residual_max": 0.20243473664445058
+   },
+   {
+    "error": 0.007434632709146993,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.38134759791158224,
+    "latent_max": 4.002429757213605,
+    "latent_max_worst_leaf": 4.002429757213605,
+    "scale_worst_leaf": 0.02554814156545763,
+    "scale_min": 0.000568366823967779,
+    "cond_max": 29.6585771822752,
+    "tangent_residual_max": 0.14945441676188273
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.008629474306043838,
+    "worst_leaf": [
+     4,
+     2
+    ],
+    "worst_leaf_share": 0.32624011775612255,
+    "latent_max": 2.8008788485210214,
+    "latent_max_worst_leaf": 1.3940171085967044,
+    "scale_worst_leaf": 0.22131777811431497,
+    "scale_min": 0.0005462550666827054,
+    "cond_max": 51.44531544067655,
+    "tangent_residual_max": 0.3873112546607185
+   },
+   {
+    "error": 0.01142489189894623,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.3701372127047381,
+    "latent_max": 2.7888336464924586,
+    "latent_max_worst_leaf": 0.8965344298760578,
+    "scale_worst_leaf": 0.26138149622044843,
+    "scale_min": 0.0005520742051539545,
+    "cond_max": 51.54088152424975,
+    "tangent_residual_max": 0.3740078507101858
+   },
+   {
+    "error": 0.035892214081932404,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.9290783053664223,
+    "latent_max": 3.848423436894667,
+    "latent_max_worst_leaf": 3.848423436894667,
+    "scale_worst_leaf": 0.03508647755347504,
+    "scale_min": 0.0005551337671878494,
+    "cond_max": 56.882566624413926,
+    "tangent_residual_max": 0.3419880759370217
+   },
+   {
+    "error": 0.04197986419197931,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.9075348750569867,
+    "latent_max": 2.929007729943348,
+    "latent_max_worst_leaf": 1.3202393594552122,
+    "scale_worst_leaf": 0.19063912413571077,
+    "scale_min": 0.0005588283179992583,
+    "cond_max": 48.692467843946545,
+    "tangent_residual_max": 0.33236009678954104
+   },
+   {
+    "error": 0.04713370759204143,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.9294025375649482,
+    "latent_max": 2.795568623464632,
+    "latent_max_worst_leaf": 1.2910270690085863,
+    "scale_worst_leaf": 0.2370681806776937,
+    "scale_min": 0.0005630761342472358,
+    "cond_max": 38.544948168344966,
+    "tangent_residual_max": 0.25102769781932016
+   },
+   {
+    "error": 0.050929411580231586,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.9144384461122778,
+    "latent_max": 3.943259319440186,
+    "latent_max_worst_leaf": 1.4072550239228405,
+    "scale_worst_leaf": 0.20807029897409524,
+    "scale_min": 0.0005677534336296283,
+    "cond_max": 30.890101013069238,
+    "tangent_residual_max": 0.21258607785416353
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 0,
+  "dt": 0.0025,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.0031671009385266075,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.342284693300309,
+    "latent_max": 2.7994319025585472,
+    "latent_max_worst_leaf": 0.8959980490572153,
+    "scale_worst_leaf": 0.14054185308627978,
+    "scale_min": 0.0005462550783120295,
+    "cond_max": 51.438440445458816,
+    "tangent_residual_max": 0.15732374908021868
+   },
+   {
+    "error": 0.0036104129820936433,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.45427851654598844,
+    "latent_max": 2.781644543285168,
+    "latent_max_worst_leaf": 0.8141730122714268,
+    "scale_worst_leaf": 0.27175846332827563,
+    "scale_min": 0.0005521216904961023,
+    "cond_max": 44.24857615284136,
+    "tangent_residual_max": 0.15251773047101316
+   },
+   {
+    "error": 0.006569515849200604,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7885410274741891,
+    "latent_max": 2.780591096542128,
+    "latent_max_worst_leaf": 0.9955312015098634,
+    "scale_worst_leaf": 0.2575383101014805,
+    "scale_min": 0.0005552218701528011,
+    "cond_max": 40.74190988254385,
+    "tangent_residual_max": 0.1497975076985686
+   },
+   {
+    "error": 0.007475301663047653,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6745741084279925,
+    "latent_max": 2.7891465176190486,
+    "latent_max_worst_leaf": 1.3618142579266856,
+    "scale_worst_leaf": 0.15076492344517123,
+    "scale_min": 0.0005589094601957406,
+    "cond_max": 35.33881047102723,
+    "tangent_residual_max": 0.26984169040365524
+   },
+   {
+    "error": 0.007075770559060649,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.2993134400859715,
+    "latent_max": 2.801729076683982,
+    "latent_max_worst_leaf": 1.9973624665192518,
+    "scale_worst_leaf": 0.13332013947592536,
+    "scale_min": 0.0005631078892966036,
+    "cond_max": 44.01542688974156,
+    "tangent_residual_max": 0.14866689498281282
+   },
+   {
+    "error": 0.008141073814205561,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.48023293514748294,
+    "latent_max": 2.8149657776253614,
+    "latent_max_worst_leaf": 0.9590503337676528,
+    "scale_worst_leaf": 0.12142205822024334,
+    "scale_min": 0.0005677084793839234,
+    "cond_max": 47.395160225698255,
+    "tangent_residual_max": 0.14945786655641002
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.005018473982826218,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.43171312655152333,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.9823945164680481,
+    "scale_worst_leaf": 0.10490387066209095,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.15732699264533065
+   },
+   {
+    "error": 0.004804288612241486,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5734072067066224,
+    "latent_max": 2.7816427450478227,
+    "latent_max_worst_leaf": 0.8493875295014508,
+    "scale_worst_leaf": 0.214545655555143,
+    "scale_min": 0.0005521458016454605,
+    "cond_max": 44.64327232277771,
+    "tangent_residual_max": 0.1525173781773692
+   },
+   {
+    "error": 0.006427708397864827,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7473142636369772,
+    "latent_max": 2.78060149004325,
+    "latent_max_worst_leaf": 0.6398842681413651,
+    "scale_worst_leaf": 0.23237133710078434,
+    "scale_min": 0.0005553530732041854,
+    "cond_max": 40.65600597308945,
+    "tangent_residual_max": 0.3240268794045242
+   },
+   {
+    "error": 0.004516917116704283,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6410343340238301,
+    "latent_max": 2.7892033345072704,
+    "latent_max_worst_leaf": 1.2325986816071381,
+    "scale_worst_leaf": 0.18255054546499375,
+    "scale_min": 0.0005592030641140187,
+    "cond_max": 34.82808451090197,
+    "tangent_residual_max": 0.4027340718248609
+   },
+   {
+    "error": 0.0059091486819666805,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.47402643449713816,
+    "latent_max": 2.8018382349154383,
+    "latent_max_worst_leaf": 1.3233731372051978,
+    "scale_worst_leaf": 0.11012186676183565,
+    "scale_min": 0.000563585094181277,
+    "cond_max": 34.85973649598883,
+    "tangent_residual_max": 0.20239821481921028
+   },
+   {
+    "error": 0.00717442899819431,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3422992071640628,
+    "latent_max": 3.9424603186999465,
+    "latent_max_worst_leaf": 3.9424603186999465,
+    "scale_worst_leaf": 0.026759704238622593,
+    "scale_min": 0.000568366373181387,
+    "cond_max": 29.662550181488562,
+    "tangent_residual_max": 0.149454698243871
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.008629460304867541,
+    "worst_leaf": [
+     4,
+     2
+    ],
+    "worst_leaf_share": 0.3262403191668624,
+    "latent_max": 2.8008787631988525,
+    "latent_max_worst_leaf": 1.3940379619598389,
+    "scale_worst_leaf": 0.22131785155637154,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.3873214563106577
+   },
+   {
+    "error": 0.01142614941281405,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.36985886895453446,
+    "latent_max": 2.7888393256944473,
+    "latent_max_worst_leaf": 0.8965502528909592,
+    "scale_worst_leaf": 0.26138901528496833,
+    "scale_min": 0.0005520742352068316,
+    "cond_max": 51.541485251246165,
+    "tangent_residual_max": 0.3740126145482781
+   },
+   {
+    "error": 0.010004275498822138,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.2964708840418899,
+    "latent_max": 4.034962754462492,
+    "latent_max_worst_leaf": 1.3763261578799175,
+    "scale_worst_leaf": 0.28868652209460766,
+    "scale_min": 0.0005551337994611475,
+    "cond_max": 56.88291984563245,
+    "tangent_residual_max": 0.34199098491654456
+   },
+   {
+    "error": 0.008418765735566231,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.25351184384451825,
+    "latent_max": 3.0257913550045092,
+    "latent_max_worst_leaf": 1.5311673151923253,
+    "scale_worst_leaf": 0.20117664239104358,
+    "scale_min": 0.0005588283569327383,
+    "cond_max": 48.69479688273636,
+    "tangent_residual_max": 0.3691227248534202
+   },
+   {
+    "error": 0.00850984689100541,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.28174242632819174,
+    "latent_max": 2.795560834488042,
+    "latent_max_worst_leaf": 1.2050011623013823,
+    "scale_worst_leaf": 0.2412753375805028,
+    "scale_min": 0.000563076169094845,
+    "cond_max": 38.603277757173586,
+    "tangent_residual_max": 0.25103284948268034
+   },
+   {
+    "error": 0.008020028136992463,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.33151020918632873,
+    "latent_max": 3.50221857885599,
+    "latent_max_worst_leaf": 1.4370831731951177,
+    "scale_worst_leaf": 0.20606342629456773,
+    "scale_min": 0.0005677534568962885,
+    "cond_max": 30.774950279452117,
+    "tangent_residual_max": 0.20687572204857793
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.00125,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.003167102471048642,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.34228552790507866,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.8959977626800537,
+    "scale_worst_leaf": 0.14054184280844775,
+    "scale_min": 0.0005462552644918995,
+    "cond_max": 51.43870585670678,
+    "tangent_residual_max": 0.1573269926453307
+   },
+   {
+    "error": 0.003610420752864326,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.45428082627197913,
+    "latent_max": 2.7816451721151196,
+    "latent_max_worst_leaf": 0.8141718912129475,
+    "scale_worst_leaf": 0.27175842574284903,
+    "scale_min": 0.0005521216869424565,
+    "cond_max": 44.248810531796096,
+    "tangent_residual_max": 0.1525206630545682
+   },
+   {
+    "error": 0.0065696062647522665,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7885441315918632,
+    "latent_max": 2.7805921409096648,
+    "latent_max_worst_leaf": 0.9955315518579654,
+    "scale_worst_leaf": 0.2575382965157581,
+    "scale_min": 0.0005552218679700516,
+    "cond_max": 40.74196535337719,
+    "tangent_residual_max": 0.1497989859645481
+   },
+   {
+    "error": 0.007475784551713941,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6746063087498695,
+    "latent_max": 2.789148023824275,
+    "latent_max_worst_leaf": 1.361810116869522,
+    "scale_worst_leaf": 0.15076481706839606,
+    "scale_min": 0.0005589094482831273,
+    "cond_max": 35.34042834310276,
+    "tangent_residual_max": 0.2698300937275542
+   },
+   {
+    "error": 0.007076497426196678,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.29982106987148477,
+    "latent_max": 2.801730602269696,
+    "latent_max_worst_leaf": 1.9976857914406239,
+    "scale_worst_leaf": 0.1333203448437918,
+    "scale_min": 0.0005631078754589445,
+    "cond_max": 44.02026961538929,
+    "tangent_residual_max": 0.14866769242443592
+   },
+   {
+    "error": 0.008141149846497149,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.4792935254472257,
+    "latent_max": 2.8149673360930385,
+    "latent_max_worst_leaf": 0.9586525351294006,
+    "scale_worst_leaf": 0.1214345474378548,
+    "scale_min": 0.0005677084597691632,
+    "cond_max": 47.39529181205989,
+    "tangent_residual_max": 0.149458650903542
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devB_pulse",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.005018473982826218,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.43171312655152333,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.9823945164680481,
+    "scale_worst_leaf": 0.10490387066209095,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.15732699264533065
+   },
+   {
+    "error": 0.004804286472454596,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.5734067255510186,
+    "latent_max": 2.781642732351808,
+    "latent_max_worst_leaf": 0.8493874886783019,
+    "scale_worst_leaf": 0.21454565858133332,
+    "scale_min": 0.0005521457986130665,
+    "cond_max": 44.643134358244815,
+    "tangent_residual_max": 0.15251736642469343
+   },
+   {
+    "error": 0.006427704347833106,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7473139588476517,
+    "latent_max": 2.7806015389615006,
+    "latent_max_worst_leaf": 0.6398842113998432,
+    "scale_worst_leaf": 0.2323713392966209,
+    "scale_min": 0.0005553530743279065,
+    "cond_max": 40.65602570862786,
+    "tangent_residual_max": 0.32402729508075434
+   },
+   {
+    "error": 0.004516919322412966,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6410345074011724,
+    "latent_max": 2.789203315947207,
+    "latent_max_worst_leaf": 1.2325986576691428,
+    "scale_worst_leaf": 0.18255054537792106,
+    "scale_min": 0.0005592030662938463,
+    "cond_max": 34.82809860733234,
+    "tangent_residual_max": 0.40273368503669565
+   },
+   {
+    "error": 0.005908977946117625,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.47405363229865805,
+    "latent_max": 2.8018381900872726,
+    "latent_max_worst_leaf": 1.3233730342348515,
+    "scale_worst_leaf": 0.11012186367000314,
+    "scale_min": 0.0005635850933763708,
+    "cond_max": 34.859773260586444,
+    "tangent_residual_max": 0.20239617462185575
+   },
+   {
+    "error": 0.007243814683284518,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.3547621900977955,
+    "latent_max": 3.9868447166735055,
+    "latent_max_worst_leaf": 3.9868447166735055,
+    "scale_worst_leaf": 0.02665049008465908,
+    "scale_min": 0.0005683663706252716,
+    "cond_max": 29.662623843664456,
+    "tangent_residual_max": 0.14945467659791778
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devC_ridge",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.008629460304867541,
+    "worst_leaf": [
+     4,
+     2
+    ],
+    "worst_leaf_share": 0.3262403191668624,
+    "latent_max": 2.8008787631988525,
+    "latent_max_worst_leaf": 1.3940379619598389,
+    "scale_worst_leaf": 0.22131785155637154,
+    "scale_min": 0.0005462550912300836,
+    "cond_max": 51.44571834730132,
+    "tangent_residual_max": 0.3873214563106577
+   },
+   {
+    "error": 0.011425982493127705,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.3698478686211938,
+    "latent_max": 2.7888393261402067,
+    "latent_max_worst_leaf": 0.8965499000432371,
+    "scale_worst_leaf": 0.26138920397757504,
+    "scale_min": 0.0005520742310563781,
+    "cond_max": 51.54156050705326,
+    "tangent_residual_max": 0.3740130963312025
+   },
+   {
+    "error": 0.010115621630796592,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.29492178533911767,
+    "latent_max": 4.072825434096078,
+    "latent_max_worst_leaf": 1.376606326516363,
+    "scale_worst_leaf": 0.2887039868356795,
+    "scale_min": 0.0005551337980944623,
+    "cond_max": 56.882783676642084,
+    "tangent_residual_max": 0.3419914638284409
+   },
+   {
+    "error": 0.008428273748436325,
+    "worst_leaf": [
+     4,
+     3
+    ],
+    "worst_leaf_share": 0.2524021900669525,
+    "latent_max": 3.0179619290193815,
+    "latent_max_worst_leaf": 1.5312792341894153,
+    "scale_worst_leaf": 0.2011676530505653,
+    "scale_min": 0.0005588283489611994,
+    "cond_max": 48.69560320166557,
+    "tangent_residual_max": 0.3710081837417738
+   },
+   {
+    "error": 0.008570363274737706,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.2927802590439827,
+    "latent_max": 2.7955607831285154,
+    "latent_max_worst_leaf": 1.2044967673664664,
+    "scale_worst_leaf": 0.24118826733079032,
+    "scale_min": 0.0005630761607728143,
+    "cond_max": 38.604951501858864,
+    "tangent_residual_max": 0.25103287184334294
+   },
+   {
+    "error": 0.008034360744484268,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.33327992200771694,
+    "latent_max": 3.486846690699711,
+    "latent_max_worst_leaf": 1.4380328550384942,
+    "scale_worst_leaf": 0.20594155597782132,
+    "scale_min": 0.0005677534532069876,
+    "cond_max": 30.773057847182066,
+    "tangent_residual_max": 0.20687566190002735
+   }
+  ]
+ },
+ {
+  "model": "dvtA",
+  "case": "devD_two_pulses",
+  "level": 3,
+  "f32": 1,
+  "dt": 0.000625,
+  "ok": true,
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "outputs": [
+   {
+    "error": 0.003167102471048642,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.34228552790507866,
+    "latent_max": 2.799436330795288,
+    "latent_max_worst_leaf": 0.8959977626800537,
+    "scale_worst_leaf": 0.14054184280844775,
+    "scale_min": 0.0005462552644918995,
+    "cond_max": 51.43870585670678,
+    "tangent_residual_max": 0.1573269926453307
+   },
+   {
+    "error": 0.0036104212526849038,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.45428066989943855,
+    "latent_max": 2.781645209545786,
+    "latent_max_worst_leaf": 0.8141718334804274,
+    "scale_worst_leaf": 0.2717584281440224,
+    "scale_min": 0.0005521216857474079,
+    "cond_max": 44.248824790564434,
+    "tangent_residual_max": 0.1525207434750682
+   },
+   {
+    "error": 0.006569611700271507,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.7885442708340473,
+    "latent_max": 2.7805922618582657,
+    "latent_max_worst_leaf": 0.9955315572712139,
+    "scale_worst_leaf": 0.25753829271784323,
+    "scale_min": 0.0005552218637849988,
+    "cond_max": 40.741853522054456,
+    "tangent_residual_max": 0.14979905217643788
+   },
+   {
+    "error": 0.007475818669219578,
+    "worst_leaf": [
+     3,
+     3
+    ],
+    "worst_leaf_share": 0.6746091058572266,
+    "latent_max": 2.7891480004900266,
+    "latent_max_worst_leaf": 1.3618098049337282,
+    "scale_worst_leaf": 0.15076480630382427,
+    "scale_min": 0.0005589094492519495,
+    "cond_max": 35.34047222102274,
+    "tangent_residual_max": 0.26982866266003286
+   },
+   {
+    "error": 0.007076508993766847,
+    "worst_leaf": [
+     3,
+     4
+    ],
+    "worst_leaf_share": 0.2998411183373873,
+    "latent_max": 2.801730663731532,
+    "latent_max_worst_leaf": 1.9976958848315245,
+    "scale_worst_leaf": 0.13332038324308015,
+    "scale_min": 0.0005631078763920052,
+    "cond_max": 44.02026775997995,
+    "tangent_residual_max": 0.1486674530507715
+   },
+   {
+    "error": 0.008141280228741601,
+    "worst_leaf": [
+     4,
+     4
+    ],
+    "worst_leaf_share": 0.47928037794950834,
+    "latent_max": 2.8149673165703955,
+    "latent_max_worst_leaf": 0.958648148586093,
+    "scale_worst_leaf": 0.12143447932294878,
+    "scale_min": 0.000567708461822943,
+    "cond_max": 47.39528769152152,
+    "tangent_residual_max": 0.149458670051493
+   }
+  ]
+ }
+]

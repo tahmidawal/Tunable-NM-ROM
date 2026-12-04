@@ -36,6 +36,7 @@ def main():
     meta = dict(tag=a.tag, gpu=str(jax.devices()[0].device_kind), job=os.environ.get('SLURM_JOB_ID'), commit=os.environ.get('SOURCE_COMMIT'), kind=a.kind, model=os.path.basename(a.model) if a.kind == 'decoder' else None, grid=N)
     save = lambda: json.dump(dict(meta=meta, rows=rows), open(path, 'w'), indent=1)
     model = A.load_model(a.model) if a.kind == 'decoder' else None; pod = dict(np.load(a.pod)) if a.kind == 'pod' else None
+    solvers = {}                                                       # compiled kernels are shared by every config with the same quadrature
     for cname in a.cases.split(','):
         case, b, u0 = load_case(cname); refgrid = [np.asarray(C.synth(b[k], N)) for k in range(6)]; rn = [float(np.sqrt((g**2).mean())) for g in refgrid]
         err = lambda k, g: float(np.sqrt(((g-refgrid[k])**2).mean())/rn[k])
@@ -54,15 +55,18 @@ def main():
             kw = {}
             for kv in cfg.split(','):
                 k, v = kv.split('='); kw[k] = int(v) if k in INT else float(v)
-            level = kw.pop('level', None); adapt = bool(kw.pop('adapt', 1)); sv = A.Tree3(model, kind=a.kind, pod=pod, **kw)
+            level = kw.pop('level', None); adapt = bool(kw.pop('adapt', 1)); kern = {k: kw.pop(k) for k in list(kw) if k in A.KERNEL}; key = tuple(sorted(kern.items()))
+            if key not in solvers: solvers[key] = A.Tree3(model, kind=a.kind, pod=pod, **kern)
+            sv = solvers[key].configure(**kw)
             try:
                 cold = None
                 for r in range(a.repeats):
                     saved, info = sv.run(u0, OUT, adapt=adapt, level=level, log=f'{case} {cfg}' if r == 0 else None); cold = info['wall'] if r == 0 else cold
                     if not info['ok']: break
+                msolve = mem()
                 errs = [err(k, sv.render(s_, N)) for k, s_ in enumerate(saved)]; errs += [float('nan')]*(6-len(errs)); integ = [sv.integral(s_) for s_ in saved]
                 rows.append(dict(method={'decoder': 'decoder tree', 'pod': 'linear POD tree', 'none': 'polynomial leaves in this code'}[a.kind], case=case, setting=cfg, errors=errs, worst=max(errs[1:]) if info['ok'] else None, unknowns=info['mean_unknowns'], max_unknowns=info['max_unknowns'],
-                                 leaves=info['mean_leaves'], reduced_leaves=info['mean_reduced_leaves'], smallest_leaf=info['smallest_leaf'], steps=info['steps'], warm_seconds=info['wall'], cold_seconds=cold, ok=bool(info['ok']), integrals=integ, info=info, **mem()))
+                                 leaves=info['mean_leaves'], reduced_leaves=info['mean_reduced_leaves'], smallest_leaf=info['smallest_leaf'], steps=info['steps'], warm_seconds=info['wall'], cold_seconds=cold, ok=bool(info['ok']), integrals=integ, info=info, peak_bytes_after_solve=msolve.get('peak_bytes'), **mem()))
             except Exception as e_: rows.append(dict(method=a.kind, case=case, setting=cfg, ok=False, error=repr(e_)[:400]))
             save(); print(a.kind, case, cfg, {k: rows[-1].get(k) for k in ('ok', 'worst', 'unknowns', 'reduced_leaves', 'steps', 'warm_seconds', 'error')}, flush=True)
     meta['status'] = 'complete'; save()

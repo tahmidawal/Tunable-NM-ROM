@@ -9,6 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(
 if os.path.abspath(a.src) != f'{HERE}/out':
     for f in ('leaf.npz', 'eval0.json'): shutil.copy(f'{a.src}/{f}', f'{HERE}/out/{f}')
 Z = dict(np.load(f'{HERE}/out/leaf.npz')); EV = json.load(open(f'{HERE}/out/eval0.json')); COST = EV['cost']; CASES = [c for c, s in EV['split'].items() if s == 'dev']; T = [1, 2, 3, 4]; TOLS = [.03, .01, .003]
+COST = {r: v for r, v in COST.items() if not (r.startswith('pod_') and v > 32)}                # 30 modes + 2 constants were computed: a larger label would be the same basis
 TAGS = [r[4:] for r in COST if r.startswith('dec_')]; RCOST = 16                      # r stays a degree-3 polynomial on every leaf
 has = lambda c, k, l, r: f'{c}|t{k}|L{l}|{r}' in Z
 LAB = {'poly_p2': 'polynomial p2', 'poly_p3': 'polynomial p3', 'poly_p5': 'polynomial p5', 'burgers_k8': '2D Burgers decoder k=8, zero-shot, per component (fitted)'}
@@ -49,11 +50,11 @@ def solve(c, k, options, tol, cap=7):
 P3 = {l: ['poly_p3'] for l in range(2, 8)}; variants = {'p3': P3, 'p5': {l: ['poly_p5'] for l in range(2, 8)}}
 for t in TAGS:
     variants[f'dec_{t}'] = {l: [f'dec_{t}'] for l in range(2, 6)}; variants[f'mix_{t}'] = {l: P3[l]+([f'dec_{t}'] if l < 6 else []) for l in range(2, 8)}
-    n = COST[f'dec_{t}']
+    n = min(COST[f'dec_{t}'], 32)
     if f'pod_{n}' in COST: variants[f'pod_{n}'] = {l: [f'pod_{n}'] for l in range(2, 6)}; variants[f'podmix_{n}'] = {l: P3[l]+([f'pod_{n}'] if l < 6 else []) for l in range(2, 8)}
 VLAB = {'p3': 'polynomial p3 only', 'p5': 'polynomial p5 only'}
 for t in TAGS:
-    n = COST[f'dec_{t}']; VLAB[f'dec_{t}'] = f'trained decoder {t} only ({n} numbers)'; VLAB[f'mix_{t}'] = f'mix: decoder {t} or p3 per leaf'; VLAB[f'pod_{n}'] = f'control: POD-{n} only'; VLAB[f'podmix_{n}'] = f'control mix: POD-{n} or p3 per leaf'
+    n = min(COST[f'dec_{t}'], 32); VLAB[f'dec_{t}'] = f'trained decoder {t} only ({n} numbers)'; VLAB[f'mix_{t}'] = f'mix: decoder {t} or p3 per leaf'; VLAB[f'pod_{n}'] = f'control: POD-{n} only'; VLAB[f'podmix_{n}'] = f'control mix: POD-{n} or p3 per leaf'
 out = dict(cases=CASES, tags=TAGS, cost=COST, uniform={}, adaptive={}, stop={}, pressure={}, gap={}, source=dict(job=EV['meta'].get('job'), commit=EV['meta'].get('commit'), device=EV.get('device')))
 for c in CASES:
     out['uniform'][c] = {r: {l: dict(worst=max(np.sqrt(Z[f'{c}|t{k}|L{l}|{r}'].astype(float).sum()/Z[f'{c}|t{k}|energy']) for k in T), t0=float(np.sqrt(Z[f'{c}|t0|L{l}|{r}'].astype(float).sum()/Z[f'{c}|t0|energy'])))
@@ -92,7 +93,7 @@ for c in CASES:
     for r in sorted(COST, key=lambda r: (not r.startswith('poly'), not r.startswith('dec'), not r.startswith('enc'), not r.startswith('pod'), COST[r])):
         u = out['uniform'][c][r]; L.append(f"| {LAB[r]} | {COST[r]} | "+' | '.join(pc(u[l]['worst']) if l in u else '-' for l in range(2, 8))+' |')
     L.append('')
-PODS = sorted({COST[f'dec_{t}'] for t in TAGS if f"pod_{COST[f'dec_{t}']}" in COST}); cell = lambda d: f"{d['unknowns']:,.0f} / {d['total_unknowns']:,.0f} ({leaf(d['deepest'])})" if d['reached'] else f"not reached (floor {pc(d['floor'])})"
+PODS = sorted({min(COST[f'dec_{t}'], 32) for t in TAGS if f"pod_{min(COST[f'dec_{t}'], 32)}" in COST}); cell = lambda d: f"{d['unknowns']:,.0f} / {d['total_unknowns']:,.0f} ({leaf(d['deepest'])})" if d['reached'] else f"not reached (floor {pc(d['floor'])})"
 L += ['## Best tiling for a target error (Lagrangian tree search per time, no 2:1 balance; an estimate)', '', 'Cell: velocity unknowns / unknowns with r (smallest leaf in that tiling). Worst of the four evolved times. "mix" = each leaf is either a decoder leaf or a degree-3 polynomial leaf.', '']
 L += ['| case | target | polynomial p3 only (32) | polynomial p5 only (72) | '+' | '.join(f"mix, decoder {t} ({COST[f'dec_{t}']})" for t in TAGS)+' |', '|---|---|---|---|'+'---|'*len(TAGS)]
 for c in CASES:

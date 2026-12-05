@@ -1,0 +1,89 @@
+{
+ "fixed_poly_vs_release_uniform_L3_t0.05": {
+  "velocity_rel_l2": 1.4927152925550732e-05,
+  "r_max": 8.524863726044885e-08,
+  "steps": [
+   166,
+   163
+  ]
+ },
+ "adaptive_vs_fixed_uniform_all_single": {
+  "theta": 3.66436923304736e-07,
+  "coefficients": 9.167549623148347e-11,
+  "reduced_leaves": 64
+ },
+ "adaptive_vs_fixed_uniform_mixed_single": {
+  "theta": 4.187155866475223e-08,
+  "coefficients": 6.335540276674852e-10,
+  "reduced_leaves": 32
+ },
+ "adaptive_vs_fixed_uniform_all_double": {
+  "theta": 7.771561172376096e-15,
+  "coefficients": 1.4958601848510944e-18,
+  "reduced_leaves": 64
+ },
+ "adaptive_vs_fixed_uniform_mixed_double": {
+  "theta": 2.220446049250313e-16,
+  "coefficients": 2.220446049250313e-16,
+  "reduced_leaves": 32
+ },
+ "adaptive_poly_vs_release_nonuniform_t0.02": {
+  "leaves": {
+   "3": 32,
+   "4": 128
+  },
+  "velocity_rel_l2": 1.1348299890823226e-05,
+  "r_max": 6.182754752614983e-09,
+  "steps": [
+   134,
+   132
+  ],
+  "integral_drift": [
+   4.440892098500626e-16,
+   1.1752751549742868e-16,
+   7.539270856921076e-17
+  ]
+ },
+ "two_sided_flux_mismatch": {
+  "max": 0.0,
+  "face_pieces": 204,
+  "half_face_pieces": 40,
+  "leaves": {
+   "poly": {
+    "3": 15,
+    "4": 6
+   },
+   "red": {
+    "2": 8,
+    "3": 15,
+    "4": 2
+   }
+  }
+ },
+ "integral_change_split_reduced": [
+  4.440892098500626e-16,
+  1.9949319973733282e-17,
+  2.032879073410321e-18
+ ],
+ "integral_drift_20_steps_mixed_tree": [
+  5.048139017915787e-08,
+  1.5664148937579586e-07,
+  7.800995740779083e-09
+ ],
+ "switch_reduced_to_polynomial_and_back": {
+  "integral_change": [
+   [
+    0.0,
+    4.711350384475899e-09,
+    1.4440785104166687e-09
+   ],
+   [
+    0.0,
+    1.9081958235744878e-17,
+    7.209944447028604e-18
+   ]
+  ],
+  "velocity_change_to_polynomial": 0.03752423886567727,
+  "velocity_change_round_trip": 0.032482883336913494
+ }
+}

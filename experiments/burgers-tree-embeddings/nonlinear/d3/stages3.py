@@ -23,3 +23,7 @@ STAGES.update(
     adaQ=[['run3.py', 'x', '--tag', 'ada_quad_decoder', '--cases', CASES, '--configs', QUAD, '--poly', POLY]],
     adaP=[['run3.py', 'x', '--tag', 'ada_sweep_pod', '--kind', 'pod', '--cases', CASES, '--configs', ';'.join(f'level={l},nq=12,{F}' for l in (2, 3))+';'+SWEEP, '--poly', POLY]],
 )
+# ---- second round: settings aimed at accuracy (reduced leaves at 1/8 only, tighter initial fit, earlier switching) and at cost (fewer nodes, cheaper fits)
+V2 = [dict(dlo=3), dict(dlo=3, dhi=4), dict(tol_fit=1e-3), dict(tol_fit=3e-3, tol_up=1e-3), dict(tol_fit=1e-3, tol_up=1e-3), dict(dlo=3, tol_up=1e-3), dict(tol_fit=3e-3, cdec=0.01), dict(dlo=3, cdec=0.01),
+      dict(nq=8, dlo=3), dict(nq=8, tol_fit=3e-3), dict(nq=8, dhi=2), dict(nq=8, tol_fit=3e-3, check=10, fit_pts=8, fit_iters=6), dict(nq=10, tol_fit=3e-3), dict(nq=10, dlo=3)]
+STAGES.update(adaB=[['run3.py', 'x', '--tag', 'ada_round2_decoder', '--cases', 'dev3A,'+CASES, '--configs', ';'.join([cfg(BASE)]+[cfg({**BASE, **v}) for v in V2]), '--poly', POLY]])

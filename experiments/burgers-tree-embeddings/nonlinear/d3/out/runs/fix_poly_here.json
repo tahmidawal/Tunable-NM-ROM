@@ -1,0 +1,653 @@
+{
+ "meta": {
+  "tag": "fix_poly_here",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "job": "7867394",
+  "commit": "5cdcf3a4ed33e2c2a726ebffd896559351930457",
+  "kind": "none",
+  "model": null,
+  "grid": 256,
+  "status": "complete"
+ },
+ "rows": [
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3B_pulse",
+   "setting": "level=2,nq=6,tree=0",
+   "errors": [
+    0.12683992903024152,
+    0.12880384973450507,
+    0.11638793778770803,
+    0.0980207617223741,
+    0.08064741934820398,
+    0.06776430278291411
+   ],
+   "worst": 0.12880384973450507,
+   "unknowns": 4096.0,
+   "max_unknowns": 4096,
+   "leaves": 64.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.25,
+   "steps": 32,
+   "warm_seconds": 0.08628887729719281,
+   "cold_seconds": 7.393520865123719,
+   "ok": true,
+   "integrals": [
+    0.019574293242974036,
+    0.019572856844427042,
+    0.019568779852764187,
+    0.019562748300347346,
+    0.01955514390950184,
+    0.019546207812714746
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.08628887729719281,
+    "init_seconds": 0.008940649218857288,
+    "loop_seconds": 0.07237448217347264,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.00010179821401834488,
+    "steps": 32,
+    "dt_min": 0.004914510576815592,
+    "dt_max": 0.008526262875122585,
+    "mean_unknowns": 4096.0,
+    "max_unknowns": 4096,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 64.0
+     },
+     "dec": {
+      "2": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 389676288,
+   "bytes": 268032
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3B_pulse",
+   "setting": "level=3,nq=6,tree=0",
+   "errors": [
+    0.011455595844832099,
+    0.021843282456818398,
+    0.02098561062909504,
+    0.022860072382104486,
+    0.02157733479630406,
+    0.016944287625655596
+   ],
+   "worst": 0.022860072382104486,
+   "unknowns": 32768.0,
+   "max_unknowns": 32768,
+   "leaves": 512.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.125,
+   "steps": 116,
+   "warm_seconds": 0.3428141251206398,
+   "cold_seconds": 6.061971338931471,
+   "ok": true,
+   "integrals": [
+    0.019574777397716618,
+    0.01957228834527355,
+    0.01956681263281227,
+    0.01955947744085506,
+    0.01955066040718755,
+    0.019540565677958463
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.3428141251206398,
+    "init_seconds": 0.06644456833600998,
+    "loop_seconds": 0.2674547345377505,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.0002031289041042328,
+    "steps": 116,
+    "dt_min": 0.0016739896463769666,
+    "dt_max": 0.002360822336353486,
+    "mean_unknowns": 32768.0,
+    "max_unknowns": 32768,
+    "mean_leaves": 512.0,
+    "max_leaves": 512,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "3": 512.0
+     },
+     "dec": {
+      "3": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 389676288,
+   "bytes": 268032
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3B_pulse",
+   "setting": "level=4,nq=6,tree=0",
+   "errors": [
+    0.0012314237289877512,
+    0.00235660192597848,
+    0.00310352865230992,
+    0.00422462281513165,
+    0.0032883485702954653,
+    0.002763659152764768
+   ],
+   "worst": 0.00422462281513165,
+   "unknowns": 262144.0,
+   "max_unknowns": 262144,
+   "leaves": 4096.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.0625,
+   "steps": 399,
+   "warm_seconds": 3.201566964853555,
+   "cold_seconds": 8.745386944618076,
+   "ok": true,
+   "integrals": [
+    0.01957477709620454,
+    0.019571728779047393,
+    0.019565790390456392,
+    0.01955799799007392,
+    0.01954873985160877,
+    0.01953824262604291
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.201566964853555,
+    "init_seconds": 0.5205837567336857,
+    "loop_seconds": 2.634770474396646,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.0011341935023665428,
+    "steps": 399,
+    "dt_min": 0.0005088528201109693,
+    "dt_max": 0.0006512026378510067,
+    "mean_unknowns": 262144.0,
+    "max_unknowns": 262144,
+    "mean_leaves": 4096.0,
+    "max_leaves": 4096,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.0625,
+    "mean_by_level": {
+     "poly": {
+      "4": 4096.0
+     },
+     "dec": {
+      "4": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 411047680,
+   "bytes": 269568
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3C_sheet",
+   "setting": "level=2,nq=6,tree=0",
+   "errors": [
+    0.2969269232210069,
+    0.2550514302182683,
+    0.2436391282497766,
+    0.22520851786565554,
+    0.2200336423217148,
+    0.21679981668642204
+   ],
+   "worst": 0.2550514302182683,
+   "unknowns": 4096.0,
+   "max_unknowns": 4096,
+   "leaves": 64.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.25,
+   "steps": 45,
+   "warm_seconds": 0.10971658118069172,
+   "cold_seconds": 3.7686678245663643,
+   "ok": true,
+   "integrals": [
+    0.02878211963326597,
+    0.028780661577129933,
+    0.02877632624140179,
+    0.028769350795519476,
+    0.028760633956722417,
+    0.028751015902681608
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.10971658118069172,
+    "init_seconds": 0.008827625308185816,
+    "loop_seconds": 0.0957509744912386,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.0001196814700961113,
+    "steps": 45,
+    "dt_min": 0.005140207869271975,
+    "dt_max": 0.005887833704582415,
+    "mean_unknowns": 4096.0,
+    "max_unknowns": 4096,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 64.0
+     },
+     "dec": {
+      "2": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 411047680,
+   "bytes": 268800
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3C_sheet",
+   "setting": "level=3,nq=6,tree=0",
+   "errors": [
+    0.08954185276551704,
+    0.10886140631402944,
+    0.0834451648551618,
+    0.09095915407808894,
+    0.0819331331823206,
+    0.0750557080190673
+   ],
+   "worst": 0.10886140631402944,
+   "unknowns": 32768.0,
+   "max_unknowns": 32768,
+   "leaves": 512.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.125,
+   "steps": 138,
+   "warm_seconds": 0.40689022606238723,
+   "cold_seconds": 4.145181129220873,
+   "ok": true,
+   "integrals": [
+    0.02859056467672093,
+    0.02858789655282616,
+    0.02858201188227209,
+    0.028574108958190098,
+    0.028564581846659207,
+    0.028553643578477818
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.40689022606238723,
+    "init_seconds": 0.06560503132641315,
+    "loop_seconds": 0.3311100462451577,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.00027500977739691734,
+    "steps": 138,
+    "dt_min": 0.0008964706609775608,
+    "dt_max": 0.0019786715988319224,
+    "mean_unknowns": 32768.0,
+    "max_unknowns": 32768,
+    "mean_leaves": 512.0,
+    "max_leaves": 512,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "3": 512.0
+     },
+     "dec": {
+      "3": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 411047680,
+   "bytes": 268032
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3C_sheet",
+   "setting": "level=4,nq=6,tree=0",
+   "errors": [
+    0.008665179506019593,
+    0.03503979501045782,
+    0.02572200656078032,
+    0.02749960788663543,
+    0.018753172492639837,
+    0.016722741989560714
+   ],
+   "worst": 0.03503979501045782,
+   "unknowns": 262144.0,
+   "max_unknowns": 262144,
+   "leaves": 4096.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.0625,
+   "steps": 442,
+   "warm_seconds": 3.485771821346134,
+   "cold_seconds": 7.321857531089336,
+   "ok": true,
+   "integrals": [
+    0.028589420003429247,
+    0.02858617300649683,
+    0.02857981524642786,
+    0.028571438492146762,
+    0.02856145248365608,
+    0.028550097204095216
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.485771821346134,
+    "init_seconds": 0.5153997843153775,
+    "loop_seconds": 2.9203466451726854,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.001227471511811018,
+    "steps": 442,
+    "dt_min": 0.0001382504228344128,
+    "dt_max": 0.000600412396658539,
+    "mean_unknowns": 262144.0,
+    "max_unknowns": 262144,
+    "mean_leaves": 4096.0,
+    "max_leaves": 4096,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.0625,
+    "mean_by_level": {
+     "poly": {
+      "4": 4096.0
+     },
+     "dec": {
+      "4": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 413315584,
+   "bytes": 268544
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3D_two_pulses",
+   "setting": "level=2,nq=6,tree=0",
+   "errors": [
+    0.10482652035180291,
+    0.1250336103346689,
+    0.13043270726285322,
+    0.12250638870255051,
+    0.10868501757573906,
+    0.09807484199483188
+   ],
+   "worst": 0.13043270726285322,
+   "unknowns": 4096.0,
+   "max_unknowns": 4096,
+   "leaves": 64.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.25,
+   "steps": 38,
+   "warm_seconds": 0.0869745840318501,
+   "cold_seconds": 3.488452665042132,
+   "ok": true,
+   "integrals": [
+    0.02279239563784459,
+    0.022791200205414017,
+    0.022787040818729273,
+    0.022780880570292757,
+    0.02277341803300703,
+    0.022765086965768344
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.0869745840318501,
+    "init_seconds": 0.008630901109427214,
+    "loop_seconds": 0.07420432940125465,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 7.173418998718262e-05,
+    "steps": 38,
+    "dt_min": 0.005528976807849371,
+    "dt_max": 0.007221064451020928,
+    "mean_unknowns": 4096.0,
+    "max_unknowns": 4096,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 64.0
+     },
+     "dec": {
+      "2": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 413315584,
+   "bytes": 268544
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3D_two_pulses",
+   "setting": "level=3,nq=6,tree=0",
+   "errors": [
+    0.009836901355138022,
+    0.018142854372681306,
+    0.027710317416145457,
+    0.03613802085646958,
+    0.03761171951179612,
+    0.03293331459461931
+   ],
+   "worst": 0.03761171951179612,
+   "unknowns": 32768.0,
+   "max_unknowns": 32768,
+   "leaves": 512.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.125,
+   "steps": 127,
+   "warm_seconds": 0.38615958485752344,
+   "cold_seconds": 3.949673180002719,
+   "ok": true,
+   "integrals": [
+    0.02279281291591624,
+    0.022790323988108756,
+    0.022784850487940857,
+    0.022777513900597797,
+    0.022768690104182254,
+    0.022758586943940923
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.38615958485752344,
+    "init_seconds": 0.06584672210738063,
+    "loop_seconds": 0.311077740509063,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.0002776714973151684,
+    "steps": 127,
+    "dt_min": 0.00037719245240094845,
+    "dt_max": 0.0021176202578053484,
+    "mean_unknowns": 32768.0,
+    "max_unknowns": 32768,
+    "mean_leaves": 512.0,
+    "max_leaves": 512,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "3": 512.0
+     },
+     "dec": {
+      "3": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 413315584,
+   "bytes": 268544
+  },
+  {
+   "method": "polynomial leaves in this code",
+   "case": "dev3D_two_pulses",
+   "setting": "level=4,nq=6,tree=0",
+   "errors": [
+    0.000816393326333929,
+    0.00225002566939338,
+    0.004680404411623438,
+    0.006707450205801101,
+    0.008448923520522907,
+    0.008785281824363453
+   ],
+   "worst": 0.008785281824363453,
+   "unknowns": 262144.0,
+   "max_unknowns": 262144,
+   "leaves": 4096.0,
+   "reduced_leaves": 0.0,
+   "smallest_leaf": 0.0625,
+   "steps": 416,
+   "warm_seconds": 3.3571888473816216,
+   "cold_seconds": 7.239044715184718,
+   "ok": true,
+   "integrals": [
+    0.022792812774003555,
+    0.02278976445595962,
+    0.022783826055564255,
+    0.022776033644270412,
+    0.022766775485244563,
+    0.022756278211509724
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.3571888473816216,
+    "init_seconds": 0.5583777730353177,
+    "loop_seconds": 2.748646446503699,
+    "fit_seconds": 0.0,
+    "regrid_seconds": 0.0012102746404707432,
+    "steps": 416,
+    "dt_min": 0.00016587023327035988,
+    "dt_max": 0.0006240185827720689,
+    "mean_unknowns": 262144.0,
+    "max_unknowns": 262144,
+    "mean_leaves": 4096.0,
+    "max_leaves": 4096,
+    "mean_reduced_leaves": 0.0,
+    "max_reduced_leaves": 0,
+    "smallest_leaf": 0.0625,
+    "mean_by_level": {
+     "poly": {
+      "4": 4096.0
+     },
+     "dec": {
+      "4": 0.0
+     }
+    },
+    "to_reduced": 0,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 432,
+     "laplacian": 216
+    },
+    "tree_changes": 0,
+    "fits": 0,
+    "new_shapes": 0
+   },
+   "peak_bytes": 413315584,
+   "bytes": 268032
+  }
+ ]
+}

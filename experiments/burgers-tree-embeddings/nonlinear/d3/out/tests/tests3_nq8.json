@@ -1,0 +1,86 @@
+{
+ "nq": 8,
+ "case": "dev3B_pulse",
+ "gpu": "NVIDIA A100 80GB PCIe",
+ "model": "model_k16.pkl",
+ "uniform": {
+  "dudt_max_diff": 6.548641648673748e-07,
+  "dudt_scale": 5.5473228311110665,
+  "reduced_leaves": 11,
+  "leaves": 64,
+  "dtheta_max_diff": 4.685712573193612e-05,
+  "dtheta_scale": 8.199569841069446,
+  "dC_max_diff": 4.423544863740858e-17,
+  "dC_scale": 0.009449579618571022,
+  "dudt_single_vs_double": 2.332812262036832e-06
+ },
+ "jumps": {
+  "leaves": 85,
+  "reduced_leaves": 18,
+  "levels": {
+   "2": 61,
+   "3": 24
+  },
+  "face_pieces": 444,
+  "fine_faces_at_jumps": 56,
+  "two_sided_advective_flux_mismatch": 0.0,
+  "two_sided_diffusive_flux_mismatch": 0.0,
+  "outside_state_error_coarse_polynomial": 6.938893903907228e-17,
+  "outside_state_error_coarse_reduced": 0.0002845633683372789,
+  "umax": 0.6645519919804889
+ },
+ "conservation": {
+  "polynomial_only": {
+   "rate_of_integral": 5.300054190098115e-06,
+   "wall_outflow": -5.300054190102138e-06,
+   "imbalance": -4.0234064994579266e-18,
+   "relative_to_gross_face_flux": 1.9758225158805834e-16
+  },
+  "mixed": {
+   "rate_of_integral": 0.00019761059172229006,
+   "wall_outflow": 6.291874367157573e-07,
+   "imbalance": 0.00019823977915900583,
+   "relative_to_gross_face_flux": 0.009674972485008771
+  }
+ },
+ "transfers": {
+  "polynomial_children": {
+   "children_reduced": 0,
+   "field_change_after_split": 0.010006332816364209,
+   "field_change_after_split_and_merge": 0.0036707672120133896,
+   "fit_seconds_warm_or_cold": 10.167937569320202,
+   "integral_drift_split": 3.469446951953614e-18,
+   "integral_drift_merge": -3.469446951953614e-18,
+   "leaves_after": 64
+  },
+  "reduced_children_fit8pts_4it": {
+   "children_reduced": 88,
+   "field_change_after_split": 0.009842056866530155,
+   "field_change_after_split_and_merge": 0.0014370248956766232,
+   "fit_seconds_warm_or_cold": 3.714682012796402,
+   "integral_drift_split": 6.938893903907228e-18,
+   "integral_drift_merge": 0.0,
+   "leaves_after": 64
+  },
+  "reduced_children_fit16pts_4it": {
+   "children_reduced": 88,
+   "field_change_after_split": 0.009882143653542966,
+   "field_change_after_split_and_merge": 0.0014512715819650598,
+   "fit_seconds_warm_or_cold": 4.053916009142995,
+   "integral_drift_split": 3.469446951953614e-18,
+   "integral_drift_merge": 3.469446951953614e-18,
+   "leaves_after": 64
+  },
+  "reduced_children_fit16pts_10it": {
+   "children_reduced": 88,
+   "field_change_after_split": 0.009863750577115384,
+   "field_change_after_split_and_merge": 0.0014326534117274645,
+   "fit_seconds_warm_or_cold": 4.440367119386792,
+   "integral_drift_split": 3.469446951953614e-18,
+   "integral_drift_merge": 0.0,
+   "leaves_after": 64
+  },
+  "polynomial_leaves_max_coefficient_change": 2.7755575615628914e-17,
+  "integral_drift_switch_to_reduced": 0.0
+ }
+}

@@ -59,6 +59,13 @@ def load(p):
    if not c[0] or '.' in c[0]:continue
    a=dict(zip(lines[0].split('|'),c));tres=dict(x.split('=',1) for x in a['AllocTRES'].split(',') if '=' in x)
    a['allocated_gpu_seconds']=int(a['ElapsedRaw'])*int(tres.get('gres/gpu',0));accounting.append(a)
+  if any(a['State']=='RESIZING' for a in accounting):
+   batch=[dict(zip(lines[0].split('|'),line.split('|'))) for line in lines[1:] if line.split('|')[0].endswith('.batch')]
+   assert len(batch)==1 and batch[0]['State']=='COMPLETED'
+   final=accounting[-1].copy();final['scheduler_parent_elapsed_sum']=sum(int(a['ElapsedRaw']) for a in accounting)
+   final['accounting_note']='Memory adjustment arrived after start. Slurm RESIZING parent incorrectly starts at submission; completed batch/extern interval is the actual allocation, independently confirmed by recorded StartTime before resizing.'
+   final['ElapsedRaw']=batch[0]['ElapsedRaw'];final['allocated_gpu_seconds']=int(batch[0]['ElapsedRaw'])
+   accounting=[final]
  return dict(name=p.name,config=cfg,provenance=prov,result=res,observed=obs,comparisons=comparisons,qualification=qual,
   completed=read(p/'output/completion.json',{}).get('completed',False),accounting=accounting,
   gpu_preflight='jax_backend=gpu' in log,run_exit='RUN_EXIT=0' in log,log_issues=issues,

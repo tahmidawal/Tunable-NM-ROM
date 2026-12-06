@@ -14,8 +14,9 @@ The [protocol](../COSTHO-PROTOCOL.md) fixes cohorts, settings and matching befor
 |---|---|---|---|---:|---|---|
 | costho-smoke | 7945927 | NVIDIA L40S | FAILED | 35 | True | False |
 | costho-smoke2 | 7946030 | NVIDIA L40S | FAILED | 37 | True | False |
+| costho-smoke3 | 7946084 | NVIDIA L40S | COMPLETED | 258 | True | True |
 
-Total allocated GPU time: 72 seconds (0.02 hours).
+Total allocated GPU time: 330 seconds (0.0916667 hours).
 
 ## Held-out targets
 

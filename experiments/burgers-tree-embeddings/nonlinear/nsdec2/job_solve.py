@@ -159,9 +159,14 @@ def finalize(row):
     warm=row['repetitions'][1:]
     if not warm:row['status']='cold_only';return
     clean=all(bool(s['own_gpu']) and not s['foreign'] for r in warm for s in r['contention'])
-    row.update(status='ok' if clean else 'contended',warm_seconds_median=float(np.median([r['seconds'] for r in warm])),
-               warm_seconds=[r['seconds'] for r in warm],worst_evolved=max(r['worst_evolved'] for r in warm),
-               mean_unknowns=float(np.mean([r['mean_unknowns'] for r in warm])),
+    median=float(np.median([r['seconds'] for r in warm]))
+    pick=min(range(len(warm)),key=lambda i:abs(warm[i]['seconds']-median))
+    paired=warm[pick]
+    row.update(status='ok' if clean else 'contended',warm_seconds_median=median,
+               warm_seconds=[r['seconds'] for r in warm],worst_evolved=paired['worst_evolved'],
+               mean_unknowns=paired['mean_unknowns'],representative_repeat=pick+1,representative_seconds=paired['seconds'],
+               max_repeat_error=max(r['worst_evolved'] for r in warm),
+               repeat_error_spread=max(r['worst_evolved'] for r in warm)-min(r['worst_evolved'] for r in warm),
                timing_outliers=int(sum(r['seconds']>1.5*np.median([v['seconds'] for v in warm]) for r in warm)))
 
 

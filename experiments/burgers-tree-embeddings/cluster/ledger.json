@@ -4497,7 +4497,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-06T01:41:35.818920+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 540,
+    "elapsed_seconds": 765,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -4512,6 +4512,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T01:51:02.952450+00:00"
+    "submitted_utc": "2026-12-06T01:51:02.952450+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "ns2poly1",
+    "id": 7917683,
+    "reserved_minutes": 60,
+    "commit": "815a97b9714f033c936f35edde928c50686f3494",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2poly1",
+    "driver": "nonlinear/nsdec2/job_solve.py",
+    "args": "--modes poly --grids 128,256 --tols 0.0003,0.0001 --repeats 2 --released 3:0.01:7 --lmax 5",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T01:54:48.461800+00:00"
   }
 ]

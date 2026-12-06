@@ -28,4 +28,26 @@ def filtered(cmd, *a, **k):
 
 run.sp.check_output = filtered
 with open(f'{LANE}/cluster/.submit.lock', 'w') as lock:
-    fcntl.flock(lock, fcntl.LOCK_EX); run.main()
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if len(sys.argv)>1 and sys.argv[1]=='submit':
+        name=sys.argv[sys.argv.index('--name')+1]
+        minutes=int(sys.argv[sys.argv.index('--minutes')+1])
+        assert name.startswith('ns2') and name.isalnum(),name
+        queue=orig(['ssh','tufts-login','squeue -u tawal01 -h -o "%i %j %T"'],text=True)
+        assert sum(line.split()[1].startswith('bte_ns2') for line in queue.splitlines())<3,'three ns2 jobs already queued/running'
+        owned=[r for r in json.load(open(f'{LANE}/cluster/ledger.json')) if r['name'].startswith('ns2')]
+        actual={}
+        if owned:
+            ids=','.join(str(r['id']) for r in owned)
+            acct=orig(['ssh','tufts-login',f'sacct -j {ids} -X -n -P --format=JobID,State,ElapsedRaw'],text=True)
+            for line in acct.splitlines():
+                parts=line.split('|')
+                if len(parts)>=3 and parts[0].isdigit():actual[int(parts[0])]=(parts[1],int(parts[2]))
+        terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}
+        charged=0
+        for r in owned:
+            status,elapsed=actual.get(r['id'],('PENDING',0))
+            charged+=elapsed if status.split()[0] in terminal else r['reserved_minutes']*60
+        assert charged+60*minutes<=40*3600,('ns2 budget including reservations',charged,minutes)
+        print('ns2 budget seconds including reservations',charged,'new reservation',60*minutes,flush=True)
+    run.main()

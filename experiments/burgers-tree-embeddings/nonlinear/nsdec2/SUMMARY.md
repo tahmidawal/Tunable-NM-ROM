@@ -42,6 +42,82 @@ These direct-grid and complete polynomial-space solves are accuracy diagnostics,
 | nsB_thin | direct_grid | 512 | 0.5 | 4.7144e-07% | — |
 | nsB_thin | full_poly_limit | 512 | 1 | 0.00039213% | 3.46e-13 |
 
+## Adaptive time-step qualification: ns2bqual
+
+Decoder `h9b1q8r25w128`. Actual output velocity fields are compared between complete trajectories. Adaptation remains active; changes in the tree are therefore included. This is an accuracy diagnostic, not a warm timing comparison.
+
+| case | method | threshold | step factor | worst reference error | comparison step factor | worst velocity field gap | same output trees |
+|---|---|---:|---:|---:|---:|---:|---|
+| nsB_thin | dec | 0.003 | 1 | 2.4024% | 0.5 | 0.36965% | False |
+| nsB_thin | dec | 0.003 | 1 | 2.4024% | 0.25 | 0.35604% | False |
+| nsB_thin | dec | 0.003 | 0.5 | 2.5585% | 0.25 | 0.26517% | False |
+| nsB_thin | dec | 0.003 | 0.25 | 2.5391% | — | — | — |
+| nsB_thin | dec | 0.002 | 1 | 3.2631% | 0.5 | 0.26154% | False |
+| nsB_thin | dec | 0.002 | 1 | 3.2631% | 0.25 | 0.22343% | False |
+| nsB_thin | dec | 0.002 | 0.5 | 3.3227% | 0.25 | 0.18255% | False |
+| nsB_thin | dec | 0.002 | 0.25 | 3.3089% | — | — | — |
+| nsB_thin | dec | 0.001 | 1 | 2.2822% | 0.5 | 0.049347% | False |
+| nsB_thin | dec | 0.001 | 1 | 2.2822% | 0.25 | 0.053794% | False |
+| nsB_thin | dec | 0.001 | 0.5 | 2.2844% | 0.25 | 0.049872% | False |
+| nsB_thin | dec | 0.001 | 0.25 | 2.2832% | — | — | — |
+| nsA_thick | dec | 0.007 | 1 | 0.44043% | 0.5 | 5.4784e-05% | True |
+| nsA_thick | dec | 0.007 | 1 | 0.44043% | 0.25 | 5.5648e-05% | True |
+| nsA_thick | dec | 0.007 | 0.5 | 0.44043% | 0.25 | 3.1562e-06% | True |
+| nsA_thick | dec | 0.007 | 0.25 | 0.44043% | — | — | — |
+| nsA_thick | dec | 0.005 | 1 | 0.29004% | 0.5 | 0.0015654% | True |
+| nsA_thick | dec | 0.005 | 1 | 0.29004% | 0.25 | 0.0016544% | True |
+| nsA_thick | dec | 0.005 | 0.5 | 0.28995% | 0.25 | 0.00010712% | True |
+| nsA_thick | dec | 0.005 | 0.25 | 0.28994% | — | — | — |
+| nsA_thick | dec | 0.003 | 1 | 0.13771% | 0.5 | 0.00011352% | True |
+| nsA_thick | dec | 0.003 | 1 | 0.13771% | 0.25 | 0.00012047% | True |
+| nsA_thick | dec | 0.003 | 0.5 | 0.13771% | 0.25 | 6.9965e-06% | True |
+| nsA_thick | dec | 0.003 | 0.25 | 0.13771% | — | — | — |
+| nsA_thick | pod | 0.007 | 1 | 0.47731% | 0.5 | 5.0658e-07% | True |
+| nsA_thick | pod | 0.007 | 1 | 0.47731% | 0.25 | 5.3681e-07% | True |
+| nsA_thick | pod | 0.007 | 0.5 | 0.47731% | 0.25 | 3.0297e-08% | True |
+| nsA_thick | pod | 0.007 | 0.25 | 0.47731% | — | — | — |
+| nsA_thick | pod | 0.005 | 1 | 0.3285% | 0.5 | 1.963e-07% | True |
+| nsA_thick | pod | 0.005 | 1 | 0.3285% | 0.25 | 2.0844e-07% | True |
+| nsA_thick | pod | 0.005 | 0.5 | 0.3285% | 0.25 | 1.2168e-08% | True |
+| nsA_thick | pod | 0.005 | 0.25 | 0.3285% | — | — | — |
+| nsA_thick | pod | 0.003 | 1 | 0.25689% | 0.5 | 3.2301e-07% | True |
+| nsA_thick | pod | 0.003 | 1 | 0.25689% | 0.25 | 3.4299e-07% | True |
+| nsA_thick | pod | 0.003 | 0.5 | 0.25689% | 0.25 | 2.0048e-08% | True |
+| nsA_thick | pod | 0.003 | 0.25 | 0.25689% | — | — | — |
+| nsA_thick | poly | 0.003 | 1 | 0.35843% | 0.5 | 3.291e-07% | True |
+| nsA_thick | poly | 0.003 | 1 | 0.35843% | 0.25 | 3.4926e-07% | True |
+| nsA_thick | poly | 0.003 | 0.5 | 0.35843% | 0.25 | 2.0288e-08% | True |
+| nsA_thick | poly | 0.003 | 0.25 | 0.35843% | — | — | — |
+| nsB_thin | pod | 0.005 | 1 | 6.1088% | 0.5 | 9.8562e-05% | True |
+| nsB_thin | pod | 0.005 | 1 | 6.1088% | 0.25 | 0.091448% | False |
+| nsB_thin | pod | 0.005 | 0.5 | 6.1088% | 0.25 | 0.091452% | False |
+| nsB_thin | pod | 0.005 | 0.25 | 6.1121% | — | — | — |
+| nsB_thin | pod | 0.003 | 1 | 2.1065% | 0.5 | 0.031123% | False |
+| nsB_thin | pod | 0.003 | 1 | 2.1065% | 0.25 | 0.031123% | False |
+| nsB_thin | pod | 0.003 | 0.5 | 2.1065% | 0.25 | 6.3816e-06% | True |
+| nsB_thin | pod | 0.003 | 0.25 | 2.1065% | — | — | — |
+| nsB_thin | pod | 0.002 | 1 | 2.1522% | 0.5 | 0.037167% | False |
+| nsB_thin | pod | 0.002 | 1 | 2.1522% | 0.25 | 0.037167% | False |
+| nsB_thin | pod | 0.002 | 0.5 | 2.152% | 0.25 | 5.3771e-06% | True |
+| nsB_thin | pod | 0.002 | 0.25 | 2.152% | — | — | — |
+| nsB_thin | poly | 0.003 | 1 | 2.2553% | 0.5 | 0.00012492% | True |
+| nsB_thin | poly | 0.003 | 1 | 2.2553% | 0.25 | 0.00013243% | True |
+| nsB_thin | poly | 0.003 | 0.5 | 2.2553% | 0.25 | 7.9377e-06% | True |
+| nsB_thin | poly | 0.003 | 0.25 | 2.2553% | — | — | — |
+
+## Adaptive time-step qualification: ns2edge
+
+Decoder `h9q8r25w128`. Actual output velocity fields are compared between complete trajectories. Adaptation remains active; changes in the tree are therefore included. This is an accuracy diagnostic, not a warm timing comparison.
+
+| case | method | threshold | step factor | worst reference error | comparison step factor | worst velocity field gap | same output trees |
+|---|---|---:|---:|---:|---:|---:|---|
+| nsB_thin | dec | 0.00275 | 1 | 4.8852% | 0.5 | 0.36123% | False |
+| nsB_thin | dec | 0.00275 | 0.5 | 4.9391% | — | — | — |
+| nsB_thin | dec | 0.0025 | 1 | 2.9637% | 0.5 | 0.40724% | False |
+| nsB_thin | dec | 0.0025 | 0.5 | 2.9451% | — | — | — |
+| nsB_thin | dec | 0.00225 | 1 | 3.0395% | 0.5 | 0.3335% | False |
+| nsB_thin | dec | 0.00225 | 0.5 | 3.06% | — | — | — |
+
 ## Adaptive time-step qualification: ns2hqual
 
 Decoder `h9q8r25w128`. Actual output velocity fields are compared between complete trajectories. Adaptation remains active; changes in the tree are therefore included. This is an accuracy diagnostic, not a warm timing comparison.
@@ -112,26 +188,26 @@ Decoder `h9q8r25w128`. Actual output velocity fields are compared between comple
 
 ## Trained decoders
 
-| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |
+| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | arithmetic / sample storage |
 |---|---:|---|---:|---:|---|---:|---|
-| ns2btrain / h5b1q8r25w128 (homogeneous, polynomial degree 1) | 5 / 9 | 8 / 128 | 0.25 | 120000 | L2: 34.6%, L3: 22.6%, L4: 15.4%, L5: 9.73% | 51,589 / 577,605 | float64 |
-| ns2btrain / h5b2q8r25w128 (homogeneous, polynomial degree 2) | 5 / 14 | 8 / 128 | 0.25 | 120000 | L2: 36.4%, L3: 25.9%, L4: 18.4%, L5: 10.8% | 51,589 / 577,605 | float64 |
-| ns2btrain / h9b1q8r25w128 (homogeneous, polynomial degree 1) | 9 / 13 | 8 / 128 | 0.25 | 120000 | L2: 20.1%, L3: 10.4%, L4: 7%, L5: 4.25% | 52,873 / 587,877 | float64 |
-| ns2captrain / h13q16r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 16 / 128 | 0.25 | 120000 | L2: 14.2%, L3: 5.68%, L4: 2.83%, L5: 1.39% | 105,997 / 1,504,406 | float64 |
-| ns2captrain / h13q8r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 8 / 128 | 0.25 | 120000 | L2: 12%, L3: 4.53%, L4: 2.7%, L5: 1.33% | 54,157 / 598,130 | float64 |
-| ns2captrain / h17q16r25w128 (homogeneous, polynomial degree 0) | 17 / 18 | 16 / 128 | 0.25 | 120000 | L2: 12.1%, L3: 4.2%, L4: 1.97%, L5: 1.06% | 108,049 / 1,520,822 | float64 |
-| ns2htrain / h9q8r25 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | 18,569 / 313,408 | float64 |
-| ns2htrain / h9q8r25w128 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | 52,873 / 587,858 | float64 |
-| ns2htrain / h9q8s64 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | 18,569 / 313,408 | float64 |
-| ns2rtrain / k16q8r25 (standard, polynomial degree 0) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | 19,920 / 324,187 | float64 |
-| ns2rtrain / k4q8r25 (standard, polynomial degree 0) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | 17,604 / 305,659 | float64 |
-| ns2rtrain / k8q8r1 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | 18,376 / 311,835 | float64 |
-| ns2rtrain / k8q8r25 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | 18,376 / 311,835 | float64 |
-| ns2rtrain / k8q8r25w128 (standard, polynomial degree 0) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | 52,552 / 585,261 | float64 |
-| ns2rtrain / k8q8s64 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | 18,376 / 311,835 | float64 |
-| ns2train16 / k16 (standard, polynomial degree 0) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | 107,536 / 1,516,662 | float64 |
-| ns2train8 / k8 (standard, polynomial degree 0) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | 103,432 / 1,483,828 | float64 |
-| ns2trainq8 / k8q8 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 |
+| ns2btrain / h5b1q8r25w128 (homogeneous, polynomial degree 1) | 5 / 9 | 8 / 128 | 0.25 | 120000 | L2: 34.6%, L3: 22.6%, L4: 15.4%, L5: 9.73% | 51,589 / 577,605 | float64 / float64 |
+| ns2btrain / h5b2q8r25w128 (homogeneous, polynomial degree 2) | 5 / 14 | 8 / 128 | 0.25 | 120000 | L2: 36.4%, L3: 25.9%, L4: 18.4%, L5: 10.8% | 51,589 / 577,605 | float64 / float64 |
+| ns2btrain / h9b1q8r25w128 (homogeneous, polynomial degree 1) | 9 / 13 | 8 / 128 | 0.25 | 120000 | L2: 20.1%, L3: 10.4%, L4: 7%, L5: 4.25% | 52,873 / 587,877 | float64 / float64 |
+| ns2captrain / h13q16r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 16 / 128 | 0.25 | 120000 | L2: 14.2%, L3: 5.68%, L4: 2.83%, L5: 1.39% | 105,997 / 1,504,406 | float64 / float64 |
+| ns2captrain / h13q8r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 8 / 128 | 0.25 | 120000 | L2: 12%, L3: 4.53%, L4: 2.7%, L5: 1.33% | 54,157 / 598,130 | float64 / float64 |
+| ns2captrain / h17q16r25w128 (homogeneous, polynomial degree 0) | 17 / 18 | 16 / 128 | 0.25 | 120000 | L2: 12.1%, L3: 4.2%, L4: 1.97%, L5: 1.06% | 108,049 / 1,520,822 | float64 / float64 |
+| ns2htrain / h9q8r25 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | 18,569 / 313,408 | float64 / float64 |
+| ns2htrain / h9q8r25w128 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | 52,873 / 587,858 | float64 / float64 |
+| ns2htrain / h9q8s64 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | 18,569 / 313,408 | float64 / float64 |
+| ns2rtrain / k16q8r25 (standard, polynomial degree 0) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | 19,920 / 324,187 | float64 / float64 |
+| ns2rtrain / k4q8r25 (standard, polynomial degree 0) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | 17,604 / 305,659 | float64 / float64 |
+| ns2rtrain / k8q8r1 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | 18,376 / 311,835 | float64 / float64 |
+| ns2rtrain / k8q8r25 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | 18,376 / 311,835 | float64 / float64 |
+| ns2rtrain / k8q8r25w128 (standard, polynomial degree 0) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | 52,552 / 585,261 | float64 / float64 |
+| ns2rtrain / k8q8s64 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | 18,376 / 311,835 | float64 / float64 |
+| ns2train16 / k16 (standard, polynomial degree 0) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | 107,536 / 1,516,662 | float64 / float32 (ineligible for final) |
+| ns2train8 / k8 (standard, polynomial degree 0) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | 103,432 / 1,483,828 | float64 / float32 (ineligible for final) |
+| ns2trainq8 / k8q8 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 / float32 (ineligible for final) |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.
 
@@ -650,6 +726,25 @@ Equal-error comparison: fewest measured unknowns among rows meeting each release
 | nsB_thin | 2.47492% | dec | 2.21% | 14201 | 3.558 |
 | nsB_thin | 2.47492% | pod | 2.253% | 9031 | 2.493 |
 
+## Evolution sweep: ns2edge
+
+GPU: NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. Source `214979d391bdf91f7724d8b0e45f13dcb8f141e4`; job 7920435. All rows retained below.
+
+Decoder `h9q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+Analytic initial-field evaluation is inside the solve timer.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.28 [44.28]; 0 | ok |
+| nsB_thin | dec | 256 / 0.00275 / dt ×1 | 4.88% | 8987.3 | 110 | 4.104 [4.104]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0025 / dt ×1 | 2.97% | 9397.8 | 111.4 | 4.092 [4.092]; 0 | ok |
+| nsB_thin | dec | 256 / 0.00225 / dt ×1 | 3.036% | 9691.4 | 108.1 | 4.139 [4.139]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2edge.png)
+
 ## Evolution sweep: ns2h9
 
 GPU: NVIDIA A100 80GB PCIe, GPU-93ae5f8d-299a-28bc-9b53-07a050aa9da5. Source `a137b6644fbb0302e2810b1c2a17fdb004076ea1`; job 7918443. All rows retained below.
@@ -990,7 +1085,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T05:59:01.329961+00:00: 8.1389 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 8.2296 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T06:31:09.867174+00:00: 9.6133 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 9.704 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -1018,8 +1113,9 @@ Observed 2026-12-06T05:59:01.329961+00:00: 8.1389 A100 allocation hours plus 0.0
 | ns2base2 | 7919500 | COMPLETED | 0.48167 |
 | ns2base5 | 7919532 | COMPLETED | 0.51778 |
 | ns2hqual | 7919785 | COMPLETED | 0.36806 |
-| ns2bqual | 7919816 | RUNNING | 0.30417 |
-| ns2final | 7919940 | RUNNING | 0.086667 |
+| ns2bqual | 7919816 | COMPLETED | 0.82278 |
+| ns2final | 7919940 | RUNNING | 0.62222 |
+| ns2edge | 7920435 | COMPLETED | 0.42028 |
 
 ## Current verdict
 
@@ -1032,6 +1128,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | `out/ns2base2/solve.json` | 7919500 | `ddc771f1cc1ed834ab4bb5a2999b65dd18800167` | `81f431886fbd3eb4400aaf6fbf78a105d0c95a16e80a21f416ae0b78a13868a2` |
 | `out/ns2base5/solve.json` | 7919532 | `258a263acb34129714876b1ede8e84ab1522b110` | `6ef39b4f85203686815e609214e8426fe63924f6f1ad845d7144b17830fe7091` |
 | `out/ns2base9/solve.json` | 7919494 | `45258fb7f2ac8e89ed9c6779bb90adaabe3eaee4` | `2fdbf7cac8019e8beb5f8be547f49f207b731b6d46908bfe6f527c081a09cce9` |
+| `out/ns2bqual/accuracy.json` | 7919816 | `1fdf0b68752737741374ee6f40f5bdc3b5d7d45c` | `9038d20cff1c1e7a3d514c094b0280cb6e8125b89e605d06b81d4c32ee6485ed` |
 | `out/ns2btrain/train_h5b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `528d0e3d7d55ecd61266a9b57f8fbd791e005d08303734fa83c17f4d756ae8cd` |
 | `out/ns2btrain/train_h5b2q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `12a2fb62fd78e830723a2ff8b8c51d2401ca14a1930c845f880b606cdc6cdc8d` |
 | `out/ns2btrain/train_h9b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `2e02e49bfd18ff33cecec43cfda0909e83d6ee2db5a24c87af3d383e80fc0ef2` |
@@ -1042,6 +1139,8 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | `out/ns2captrain/train_h17q16r25w128.json` | 7919010 | `cbe14e1f6b7a134167353bd98e99916b83c9c744` | `149ecd59a431cfa70d5b64c7c1ce406d42ebe558431880cc5afdcec36c9c5a61` |
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2econ8/solve.json` | 7917891 | `75ab9b622d67cafd9d51abc8aa4be79936d3620e` | `8339aae3fd9c69edd7e825e92be0b876b90aac54bd58e0aa3cc2324d3b0809c6` |
+| `out/ns2edge/solve.json` | 7920435 | `214979d391bdf91f7724d8b0e45f13dcb8f141e4` | `cc62097f503e2b459894f3d75d3d4ab7fdf6bd512dbb509eb362ee2c5ee5fa66` |
+| `out/ns2edge/accuracy.json` | 7920435 | `214979d391bdf91f7724d8b0e45f13dcb8f141e4` | `21b353bbf5dca3c0cca88e03e786d5780d7d3bebae9326c3b5b9f4adb967f69c` |
 | `out/ns2grid1/gridcheck.json` | 7918155 | `d9d8f6475f16e3190d818ff8837300f123c8fe5d` | `5d2fd0a4de60ba8a791a9c61df8ffdbab574b65837f46534ec690f4de97706c7` |
 | `out/ns2h9/solve.json` | 7918443 | `a137b6644fbb0302e2810b1c2a17fdb004076ea1` | `bf12ceb21a6802a1db846d15a21681da71970823a5aa0f5bb8875177eee7a30c` |
 | `out/ns2hqual/accuracy.json` | 7919785 | `b3a4ddd8f05d59a4c95fa7db873785a31be50e64` | `616b4e41c7c5e08c875394df99ad0e6601aad260618e51b1d32f25fe1a1f6bd5` |

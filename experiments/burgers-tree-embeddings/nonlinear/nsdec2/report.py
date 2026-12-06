@@ -37,6 +37,11 @@ def main():
         assert final_path.exists(),'Generate the verified closing report first.'
         final=json.loads(final_path.read_text())
         lines+=['## Selected comparison','',f"Final repeated job: `{final['job']}`. See [REPORT.md](REPORT.md) for the compact equal-error table and verdict, and [METHOD.md](METHOD.md) for the formulation. All exploratory configurations and failures are retained below; they are not substituted for the final same-job comparison.",'']
+        lines+=['| case | error ceiling | method | worst error | mean unknowns | median warm seconds | timing outliers |','|---|---:|---|---:|---:|---:|---:|']
+        for case,s in final['selection'].items():
+            for mode,r in s['rows'].items():
+                lines.append(f"| {case} | {100*s['error_cap']:.6g}% | {mode} | {100*r['worst_evolved']:.6g}% | {r['mean_unknowns']:.6g} | {r['warm_seconds_median']:.6g} | {r['timing_outliers']} |")
+        lines+=['']
         lines+=['Final qualification requires the halved-step trajectory to remain within the same error cap and the output velocity field change to stay below one tenth of that cap. Candidates are checked in increasing unknown count; no unchecked cheaper candidate is skipped. Sweep status `ok` means a finite, uncontended measurement, not automatic numerical qualification.','','| case | method | threshold | mean unknowns | half-step error | field gap | check job | decision |','|---|---|---:|---:|---:|---:|---|---|']
         for r in final['qualification']:
             lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['mean_unknowns']:.6g} | {100*r['halved_step_error']:.6g}% | {100*r['field_gap']:.6g}% | {r['accuracy_job']} | {r['decision']} |")
@@ -68,7 +73,7 @@ def main():
         verification_path=C.HERE/'out/verification.json'
         verification=json.loads(verification_path.read_text()) if verification_path.exists() else {'jobs':[]}
         weights={Path(v['file']).name:v for j in verification['jobs'] for v in j.get('models',[])}
-        lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |','|---|---:|---|---:|---:|---|---:|---|']
+        lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | arithmetic / sample storage |','|---|---:|---|---:|---:|---|---:|---|']
         for p,d in trains:
             last=d['log'][-1];k=d['config']['k']
             architecture=d['config'].get('architecture','standard')
@@ -76,7 +81,9 @@ def main():
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
             w=weights.get(f"model_{d['config']['tag']}.pkl")
             size=f"{w['neural_parameters']:,} / {w['bytes']:,}" if w else 'not retained'
-            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}, polynomial degree {d['config'].get('base_p',0)}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {size} | {d['precision']} |")
+            storage=next(v['config'].get('storage','float32') for _,v in data if v['config']['tag']==d['config']['data'])
+            precision=f"{d['precision']} / {storage}"+(' (ineligible for final)' if storage!='float64' else '')
+            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}, polynomial degree {d['config'].get('base_p',0)}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {size} | {precision} |")
         lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.','']
         for p,d in trains:
             if 'postfit_validation' not in d:continue

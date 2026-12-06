@@ -437,3 +437,10 @@ field checks will finish and be retained. `ns2final` remains the selected
 repeated comparison. The report generator can combine verified field-check
 sources while keeping every reported performance row in that one timing job;
 it records the check source per selected or excluded candidate.
+
+`ns2bqual` and `ns2edge` have finished, been checksum-retained, and had their
+owned staging directories removed. The intermediate thresholds remain above
+the fine error cap after step halving too. The richer complement's apparent
+medium-threshold gain also fails the field-gap gate and stays above the cap
+at the quarter step; its finer stable row uses more unknowns than the chosen
+homogeneous model. All values are now in generated SUMMARY.md.

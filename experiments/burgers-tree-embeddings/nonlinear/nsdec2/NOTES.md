@@ -747,3 +747,5 @@ r2a7physical, nsB_thin: 0 / 8.
 r2a7solver64, nsA_thick: 8 / 8.
 r2a7solver64, nsB_thin: 0 / 8.
 These remain two-repetition exploratory measurements; the larger-step follow-up and final repeated comparison determine the performance verdict.
+
+The already trained higher-capacity continued model must also receive an FFT cost probe before closing. The earlier multi-stage tune plan was pruned before its FFT stages, so there is no measurement of that combination. This uses the existing model, existing fused FFT solver and matched controls, at the original useful thick/thin threshold anchors and larger steps. It addresses the remaining capacity-plus-step option without introducing a new network or operator. The strongest original qualified FFT decoder remains a required final anchor regardless of this probe outcome.

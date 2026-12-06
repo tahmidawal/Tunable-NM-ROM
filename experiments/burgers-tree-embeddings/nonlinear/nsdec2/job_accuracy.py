@@ -28,6 +28,7 @@ def main():
     ap.add_argument('--sensor-mode',default='euler',choices=['euler','tangent'])
     ap.add_argument('--leaf-policy',default='economical',choices=['enrich','economical'])
     ap.add_argument('--fit-iters',type=int,default=8)
+    ap.add_argument('--base-p',type=int,default=0)
     ap.add_argument('--check-dt',type=float,default=.025)
     ap.add_argument('--predictor',type=float,default=.025)
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
@@ -52,7 +53,7 @@ def main():
                     sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,
                               leaf=mode,tol=tol,lmin=2,lmax=a.lmax,check_dt=a.check_dt,
                               predictor=a.predictor,sensor_mode=a.sensor_mode,leaf_policy=a.leaf_policy,
-                              fit_iters=a.fit_iters)
+                              fit_iters=a.fit_iters,base_p=a.base_p)
                     sv.dt*=factor
                     with Contention() as check:saved,info=sv.run(initial,NS.OUTPUTS)
                     uv=[tuple(np.asarray(v) for v in velocity(jnp.asarray(sv.render_numpy(st,1024)))) for st in saved]

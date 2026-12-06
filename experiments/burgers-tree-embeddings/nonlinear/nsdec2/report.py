@@ -68,15 +68,15 @@ def main():
         for p,d in trains:
             last=d['log'][-1];k=d['config']['k']
             architecture=d['config'].get('architecture','standard')
-            dimension=k+(1 if architecture=='homogeneous' else 2)
+            dimension=k+(d['config'].get('base_p',0)+1)**2+(0 if architecture=='homogeneous' else 1)
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
             w=weights.get(f"model_{d['config']['tag']}.pkl")
             size=f"{w['neural_parameters']:,} / {w['bytes']:,}" if w else 'not retained'
-            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {size} | {d['precision']} |")
+            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}, polynomial degree {d['config'].get('base_p',0)}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {size} | {d['precision']} |")
         lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.','']
         for p,d in trains:
             if 'postfit_validation' not in d:continue
-            lines+=[f"### Validation after latent fitting: {p['name']} / {d['config']['tag']}",'','State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']
+            lines+=[f"### Validation after latent fitting: {p['name']} / {d['config']['tag']}",'','State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']
             for l,r in d['postfit_validation'].items():
                 vals={k:np.sqrt(v) for k,v in r.items() if k.endswith('squared_errors')}
                 pair=lambda k:f"{100*np.median(vals[k]):.3g}% / {100*np.quantile(vals[k],.9):.3g}%"
@@ -89,7 +89,7 @@ def main():
         config=d['config']
         lines+=[f"## Evolution sweep: {p['name']}",'',f"GPU: {d['meta']['gpu']}. Source `{p['source_commit']}`; job {p['job']}. All rows retained below.",'',
                 f"Decoder `{config['model']}`; sensor `{config.get('sensor_mode','euler')}`; leaf policy `{config.get('leaf_policy','enrich')}`; decoder polynomial correction degree {config.get('base_p',0)}; predictor {config['predictor']}; adaptation interval {config['check_dt']}; time-step multiplier {config['dt_factor']}. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.",'',
-                '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |',
+                '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |',
                 '|---|---|---|---:|---:|---:|---|---|']
         if config['repeats']<6:
             lines[-2:-2]=[f"Exploratory pilot: {config['repeats']-1} warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.",'']
@@ -105,6 +105,7 @@ def main():
                 poly_dim=(r['p']+1)**2
                 nd=(poly_dim*info['mean_leaves']-info['mean_unknowns'])/(poly_dim-nt) if poly_dim!=nt else None
             times=', '.join(fmt(v,4) for v in r.get('warm_seconds',[]))
+            if times:times=f"{fmt(r['warm_seconds_median'],4)} [{times}]; {r['timing_outliers']}"
             error=None if r.get('worst_evolved') is None else 100*r['worst_evolved']
             lines.append(f"| {r['case']} | {r['method']} | {setting} | {fmt(error,4)}% | {fmt(r.get('mean_unknowns'),5)} | {fmt(nd,4)} | {times or '—'} | {r['status']} |")
             if r['status']=='failed':lines+=['',f"Failure `{r['case']}` / `{setting}`: `{r.get('exception','unknown')}`",'']
@@ -152,6 +153,7 @@ def main():
             '- **Worst error:** largest relative velocity error over the output times; initial error is stored separately.',
             '- **Mean unknowns:** independently evolved leaf coordinates averaged with physical time as weight; fixed shared network weights and FFT scratch arrays are reported separately.',
             '- **Warm / cold:** solve with relevant compiled kernels already cached / first solve including compilation.',
+            '- **Timing outlier:** a retained warm solve taking more than 1.5 times its setting’s median; no such repetitions are discarded.',
             '- **Development / validation:** the two cases used to guide method choices / independent generated flows used to monitor training.',
             '- **Resolution gap:** difference between two spectral resolutions on the same generated flow.',
             '- **Provisional:** the relevant complete comparisons or numerical checks have not all finished.','']

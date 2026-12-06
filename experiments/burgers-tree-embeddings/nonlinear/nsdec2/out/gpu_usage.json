@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T04:13:51.341317+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T04:39:27.322479+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -146,10 +146,10 @@
       "name": "ns2h9",
       "job": 7918443,
       "reserved_minutes": 180,
-      "state": "RUNNING",
-      "elapsed_seconds": 2287,
+      "state": "COMPLETED",
+      "elapsed_seconds": 3172,
       "start": "2026-12-05T22:35:44",
-      "end": "Unknown",
+      "end": "2026-12-05T23:28:36",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
     {
@@ -171,10 +171,30 @@
       "start": "2026-12-05T23:05:22",
       "end": "2026-12-05T23:10:34",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2cap8",
+      "job": 7919059,
+      "reserved_minutes": 120,
+      "state": "RUNNING",
+      "elapsed_seconds": 1352,
+      "start": "2026-12-05T23:16:55",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2cap16",
+      "job": 7919075,
+      "reserved_minutes": 180,
+      "state": "RUNNING",
+      "elapsed_seconds": 1201,
+      "start": "2026-12-05T23:19:26",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 15344,
-  "gpu_hours": 4.262222222222222,
+  "total_elapsed_seconds": 18782,
+  "gpu_hours": 5.217222222222222,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -329,11 +349,46 @@
       "start_realtime_us": 1796527681260643,
       "end_realtime_us": 1796527704256821,
       "elapsed_seconds": 22.996178
+    },
+    {
+      "scope": "run-ra565cb56d12342e7ba33c30b5eededec.scope",
+      "command": "Started run-ra565cb56d12342e7ba33c30b5eededec.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 1.",
+      "start_realtime_us": 1796531593238685,
+      "end_realtime_us": 1796531598955009,
+      "elapsed_seconds": 5.716324
+    },
+    {
+      "scope": "run-r8fd6708b85024121a3b7849d41d9d9c3.scope",
+      "command": "Started run-r8fd6708b85024121a3b7849d41d9d9c3.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 1 --trained-base.",
+      "start_realtime_us": 1796531684495559,
+      "end_realtime_us": 1796531695619827,
+      "elapsed_seconds": 11.124268
+    },
+    {
+      "scope": "run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope",
+      "command": "Started run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 2 --trained-base.",
+      "start_realtime_us": 1796531793842713,
+      "end_realtime_us": 1796531805037376,
+      "elapsed_seconds": 11.194663
+    },
+    {
+      "scope": "run-r784d5fe5e6d046988f037dd13e7130f0.scope",
+      "command": "Started run-r784d5fe5e6d046988f037dd13e7130f0.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 2.",
+      "start_realtime_us": 1796531807517929,
+      "end_realtime_us": 1796531813126386,
+      "elapsed_seconds": 5.608457
+    },
+    {
+      "scope": "run-r0b604770754a46e992908a0a044afb1b.scope",
+      "command": "Started run-r0b604770754a46e992908a0a044afb1b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+      "start_realtime_us": 1796531850941529,
+      "end_realtime_us": 1796531860688179,
+      "elapsed_seconds": 9.74665
     }
   ],
-  "local_elapsed_seconds": 219.351501,
-  "local_gpu_hours": 0.06093097250000001,
-  "total_gpu_hours": 4.323153194722222,
+  "local_elapsed_seconds": 262.741863,
+  "local_gpu_hours": 0.07298385083333334,
+  "total_gpu_hours": 5.290206073055556,
   "budget_gpu_hours": 40,
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
 }

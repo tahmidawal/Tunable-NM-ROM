@@ -66,7 +66,7 @@ def augment(coef, key):
     return cc.reshape(coef.shape)
 
 
-def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.,homogeneous=False):
+def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.,homogeneous=False,base_p=0):
     """State loss, optionally with the physical normalized-rate directional derivative.
 
     Matching the derivative of decode(encode(x)) forces the decoder tangent to
@@ -75,16 +75,22 @@ def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.,homogeneous=False):
     """
     x=augment(x,key)
     z=encode(p,x,c)
-    rec=decode(p,z,c,homogeneous)
+    def high(z):
+        y=decode(p,z,c,homogeneous)
+        if base_p:
+            q=int(np.sqrt(y.shape[-1]));base=jnp.asarray([i*q+j for i in range(base_p+1) for j in range(base_p+1)])
+            y=y.at[...,base].set(0.)
+        return y
+    rec=high(z)
     loss=jnp.mean(jnp.sum((rec-x)**2,axis=1))+1e-7*jnp.mean(z*z)
     if rate_weight:
         d=augment(direction,key)
-        _,dr=jax.jvp(lambda v:decode(p,encode(p,v,c),c,homogeneous),(x,),(d,))
+        _,dr=jax.jvp(lambda v:high(encode(p,v,c)),(x,),(d,))
         loss+=rate_weight*jnp.mean(jnp.sum((dr-d)**2,axis=1))
     return loss
 
 
-def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False):
+def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False,normalize_base=False):
     """Conservative nonlinear L2 projection; previous latents can warm-start.
 
     Polynomial base coefficients are explicit. Standard leaves fit scale with
@@ -98,7 +104,7 @@ def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False):
     def f(t,c):
         return high(t,c) if homogeneous else t[-1]*high(t[:k],c)
     def fit1(coef,c,previous,use_previous):
-        y,mean,scale = normalize(coef)
+        y,mean,scale = normalize(coef.at[base].set(0.) if normalize_base else coef)
         # Initialize with the original full-profile encoder. Polynomial low
         # moments, when requested, are then independent physical coordinates.
         z = encode(p,y,c)

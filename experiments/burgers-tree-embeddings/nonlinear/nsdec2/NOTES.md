@@ -308,3 +308,28 @@ two FFT resolutions with the same-grid polynomial and POD controls. The other
 higher-order trained model remains a validation-only variant unless further
 evidence justifies evolving it. Final performance claims will still require
 both cases and the repeated same-job comparison.
+
+### Train the polynomial complement, rather than mask it afterward
+
+The larger compact map improves independent fitting diagnostics but does not
+improve the medium-threshold thin-case evolution. This reinforces that more
+latent coordinates alone do not fix the solver mismatch. Added a targeted
+alternative: independent tensor-bilinear or tensor-biquadratic coefficients,
+with the homogeneous decoder trained only on the remaining coefficient shape
+and its normalized rate. This differs from the earlier failed post-hoc
+low-moment probe, whose latent coordinates had already been trained to encode
+those removed moments. The matching POD control receives the same independent
+polynomial block and the same total coordinate count.
+
+Local wrapped checks pass for training gradients, mixed-tree weak action,
+conservation, homogeneity, warm projection, and exact low-polynomial
+reconstruction for both decoder and POD. The original homogeneous fixture
+reproduces its earlier results unchanged. The three next training variants
+compare a smaller bilinear complement, a richer bilinear complement, and a
+biquadratic complement; all use the existing independent float64 state/rate
+samples. No new data or benchmark references enter training.
+
+The complete `ns2h9` sweep is now retained with its staging directory removed.
+It supplies a viable development benchmark candidate against the released
+method, while the same-formulation thin-case controls remain stronger in
+unknown count. The complement experiment targets that distinction explicitly.

@@ -89,27 +89,27 @@ Decoder `h9q8r25w128`. Actual output velocity fields are compared between comple
 
 | job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |
 |---|---:|---|---:|---:|---|---:|---|
-| ns2captrain / h13q16r25w128 (homogeneous) | 13 / 14 | 16 / 128 | 0.25 | 120000 | L2: 14.2%, L3: 5.68%, L4: 2.83%, L5: 1.39% | 105,997 / 1,504,406 | float64 |
-| ns2captrain / h13q8r25w128 (homogeneous) | 13 / 14 | 8 / 128 | 0.25 | 120000 | L2: 12%, L3: 4.53%, L4: 2.7%, L5: 1.33% | 54,157 / 598,130 | float64 |
-| ns2captrain / h17q16r25w128 (homogeneous) | 17 / 18 | 16 / 128 | 0.25 | 120000 | L2: 12.1%, L3: 4.2%, L4: 1.97%, L5: 1.06% | 108,049 / 1,520,822 | float64 |
-| ns2htrain / h9q8r25 (homogeneous) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | 18,569 / 313,408 | float64 |
-| ns2htrain / h9q8r25w128 (homogeneous) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | 52,873 / 587,858 | float64 |
-| ns2htrain / h9q8s64 (homogeneous) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | 18,569 / 313,408 | float64 |
-| ns2rtrain / k16q8r25 (standard) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | 19,920 / 324,187 | float64 |
-| ns2rtrain / k4q8r25 (standard) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | 17,604 / 305,659 | float64 |
-| ns2rtrain / k8q8r1 (standard) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | 18,376 / 311,835 | float64 |
-| ns2rtrain / k8q8r25 (standard) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | 18,376 / 311,835 | float64 |
-| ns2rtrain / k8q8r25w128 (standard) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | 52,552 / 585,261 | float64 |
-| ns2rtrain / k8q8s64 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | 18,376 / 311,835 | float64 |
-| ns2train16 / k16 (standard) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | 107,536 / 1,516,662 | float64 |
-| ns2train8 / k8 (standard) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | 103,432 / 1,483,828 | float64 |
-| ns2trainq8 / k8q8 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 |
+| ns2captrain / h13q16r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 16 / 128 | 0.25 | 120000 | L2: 14.2%, L3: 5.68%, L4: 2.83%, L5: 1.39% | 105,997 / 1,504,406 | float64 |
+| ns2captrain / h13q8r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 8 / 128 | 0.25 | 120000 | L2: 12%, L3: 4.53%, L4: 2.7%, L5: 1.33% | 54,157 / 598,130 | float64 |
+| ns2captrain / h17q16r25w128 (homogeneous, polynomial degree 0) | 17 / 18 | 16 / 128 | 0.25 | 120000 | L2: 12.1%, L3: 4.2%, L4: 1.97%, L5: 1.06% | 108,049 / 1,520,822 | float64 |
+| ns2htrain / h9q8r25 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | 18,569 / 313,408 | float64 |
+| ns2htrain / h9q8r25w128 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | 52,873 / 587,858 | float64 |
+| ns2htrain / h9q8s64 (homogeneous, polynomial degree 0) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | 18,569 / 313,408 | float64 |
+| ns2rtrain / k16q8r25 (standard, polynomial degree 0) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | 19,920 / 324,187 | float64 |
+| ns2rtrain / k4q8r25 (standard, polynomial degree 0) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | 17,604 / 305,659 | float64 |
+| ns2rtrain / k8q8r1 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | 18,376 / 311,835 | float64 |
+| ns2rtrain / k8q8r25 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | 18,376 / 311,835 | float64 |
+| ns2rtrain / k8q8r25w128 (standard, polynomial degree 0) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | 52,552 / 585,261 | float64 |
+| ns2rtrain / k8q8s64 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | 18,376 / 311,835 | float64 |
+| ns2train16 / k16 (standard, polynomial degree 0) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | 107,536 / 1,516,662 | float64 |
+| ns2train8 / k8 (standard, polynomial degree 0) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | 103,432 / 1,483,828 | float64 |
+| ns2trainq8 / k8q8 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.
 
 ### Validation after latent fitting: ns2captrain / h13q16r25w128
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2captrain / h13q8r25w128
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -131,7 +131,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2captrain / h17q16r25w128
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -142,7 +142,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2htrain / h9q8r25
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -153,7 +153,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2htrain / h9q8r25w128
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -164,7 +164,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2htrain / h9q8s64
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -175,7 +175,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k16q8r25
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -186,7 +186,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k4q8r25
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -197,7 +197,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k8q8r1
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -208,7 +208,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k8q8r25
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -219,7 +219,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k8q8r25w128
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -230,7 +230,7 @@ State and normalized physical-rate errors on independent validation leaves. Entr
 
 ### Validation after latent fitting: ns2rtrain / k8q8s64
 
-State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
 
 | level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
 |---|---|---|---|---|---|---|
@@ -247,27 +247,27 @@ Decoder `k8q8`; sensor `tangent`; leaf policy `economical`; decoder polynomial c
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
-| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
-| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.745 | ok |
-| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.6 | ok |
-| nsA_thick | dec | 256 / 0.03 | 4.109% | 654 | 64.83 | 2.501 | ok |
-| nsA_thick | dec | 256 / 0.01 | 1.012% | 1356.9 | 134.9 | 3.174 | ok |
-| nsA_thick | dec | 256 / 0.003 | 0.4821% | 1962.8 | 168 | 3.425 | ok |
-| nsA_thick | dec | 256 / 0.001 | 0.2266% | 4097.5 | 133.4 | 3.585 | ok |
-| nsA_thick | dec | 256 / 0.0003 | 0.02671% | 6880 | 101.5 | 3.836 | ok |
-| nsA_thick | pod | 256 / 0.03 | 3.242% | 670.5 | 65.58 | 1.864 | ok |
-| nsA_thick | pod | 256 / 0.01 | 0.7938% | 1474.5 | 144.9 | 2.466 | ok |
-| nsA_thick | pod | 256 / 0.003 | 0.3062% | 2085 | 169.8 | 2.511 | ok |
-| nsA_thick | pod | 256 / 0.001 | 0.1751% | 4169.5 | 133.7 | 2.64 | ok |
-| nsA_thick | pod | 256 / 0.0003 | 0.02827% | 6891.5 | 89.42 | 2.622 | ok |
-| nsA_thick | poly | 256 / 0.03 | 2.11% | 1032 | 0 | 1.318 | ok |
-| nsA_thick | poly | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.48 | ok |
-| nsA_thick | poly | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.547 | ok |
-| nsA_thick | poly | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.674 | ok |
-| nsA_thick | poly | 256 / 0.0003 | 0.01827% | 6488 | 0 | 1.702 | ok |
-| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.43 | ok |
-| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.92 | ok |
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.745 [6.745]; 0 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.6 [15.6]; 0 | ok |
+| nsA_thick | dec | 256 / 0.03 | 4.109% | 654 | 64.83 | 2.501 [2.501]; 0 | ok |
+| nsA_thick | dec | 256 / 0.01 | 1.012% | 1356.9 | 134.9 | 3.174 [3.174]; 0 | ok |
+| nsA_thick | dec | 256 / 0.003 | 0.4821% | 1962.8 | 168 | 3.425 [3.425]; 0 | ok |
+| nsA_thick | dec | 256 / 0.001 | 0.2266% | 4097.5 | 133.4 | 3.585 [3.585]; 0 | ok |
+| nsA_thick | dec | 256 / 0.0003 | 0.02671% | 6880 | 101.5 | 3.836 [3.836]; 0 | ok |
+| nsA_thick | pod | 256 / 0.03 | 3.242% | 670.5 | 65.58 | 1.864 [1.864]; 0 | ok |
+| nsA_thick | pod | 256 / 0.01 | 0.7938% | 1474.5 | 144.9 | 2.466 [2.466]; 0 | ok |
+| nsA_thick | pod | 256 / 0.003 | 0.3062% | 2085 | 169.8 | 2.511 [2.511]; 0 | ok |
+| nsA_thick | pod | 256 / 0.001 | 0.1751% | 4169.5 | 133.7 | 2.64 [2.64]; 0 | ok |
+| nsA_thick | pod | 256 / 0.0003 | 0.02827% | 6891.5 | 89.42 | 2.622 [2.622]; 0 | ok |
+| nsA_thick | poly | 256 / 0.03 | 2.11% | 1032 | 0 | 1.318 [1.318]; 0 | ok |
+| nsA_thick | poly | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.48 [1.48]; 0 | ok |
+| nsA_thick | poly | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.547 [1.547]; 0 | ok |
+| nsA_thick | poly | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.674 [1.674]; 0 | ok |
+| nsA_thick | poly | 256 / 0.0003 | 0.01827% | 6488 | 0 | 1.702 [1.702]; 0 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.43 [17.43]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.92 [43.92]; 0 | ok |
 | nsB_thin | dec | 256 / 0.03 | —% | — | — | — | failed |
 
 Failure `nsB_thin` / `256 / 0.03`: `AssertionError('nonfinite at 0.325')`
@@ -280,18 +280,18 @@ Failure `nsB_thin` / `256 / 0.01`: `AssertionError('nonfinite at 0.2749999999999
 
 Failure `nsB_thin` / `256 / 0.003`: `AssertionError('nonfinite at 0.5750000000000002')`
 
-| nsB_thin | dec | 256 / 0.001 | 2.21% | 14201 | 96.13 | 3.558 | ok |
-| nsB_thin | dec | 256 / 0.0003 | 0.1758% | 18056 | 93.29 | 3.609 | ok |
-| nsB_thin | pod | 256 / 0.03 | 28.3% | 2665 | 168.5 | 2.396 | ok |
-| nsB_thin | pod | 256 / 0.01 | 35.01% | 5538 | 124.3 | 2.559 | ok |
-| nsB_thin | pod | 256 / 0.003 | 2.253% | 9031 | 99.5 | 2.493 | ok |
-| nsB_thin | pod | 256 / 0.001 | 2.258% | 13561 | 100.5 | 2.516 | ok |
-| nsB_thin | pod | 256 / 0.0003 | 0.1519% | 17986 | 94.42 | 2.602 | ok |
-| nsB_thin | poly | 256 / 0.03 | 28.73% | 3644 | 0 | 1.53 | ok |
-| nsB_thin | poly | 256 / 0.01 | 34.98% | 6112 | 0 | 1.691 | ok |
-| nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.719 | ok |
-| nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.872 | ok |
-| nsB_thin | poly | 256 / 0.0003 | 0.1641% | 18492 | 0 | 1.754 | ok |
+| nsB_thin | dec | 256 / 0.001 | 2.21% | 14201 | 96.13 | 3.558 [3.558]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 | 0.1758% | 18056 | 93.29 | 3.609 [3.609]; 0 | ok |
+| nsB_thin | pod | 256 / 0.03 | 28.3% | 2665 | 168.5 | 2.396 [2.396]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 | 35.01% | 5538 | 124.3 | 2.559 [2.559]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 | 2.253% | 9031 | 99.5 | 2.493 [2.493]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 | 2.258% | 13561 | 100.5 | 2.516 [2.516]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 | 0.1519% | 17986 | 94.42 | 2.602 [2.602]; 0 | ok |
+| nsB_thin | poly | 256 / 0.03 | 28.73% | 3644 | 0 | 1.53 [1.53]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 | 34.98% | 6112 | 0 | 1.691 [1.691]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.719 [1.719]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.872 [1.872]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 | 0.1641% | 18492 | 0 | 1.754 [1.754]; 0 | ok |
 
 ![Same-job complete sweep](out/figures/ns2econ8.png)
 
@@ -316,6 +316,86 @@ Equal-error comparison: fewest measured unknowns among rows meeting each release
 | nsB_thin | 2.47492% | dec | 2.21% | 14201 | 3.558 |
 | nsB_thin | 2.47492% | pod | 2.253% | 9031 | 2.493 |
 
+## Evolution sweep: ns2h9
+
+GPU: NVIDIA A100 80GB PCIe, GPU-93ae5f8d-299a-28bc-9b53-07a050aa9da5. Source `a137b6644fbb0302e2810b1c2a17fdb004076ea1`; job 7918443. All rows retained below.
+
+Decoder `h9q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 7.087 [7.087]; 0 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.66 [15.66]; 0 | ok |
+| nsA_thick | dec | 256 / 0.02 / dt ×1 | 2.888% | 714.75 | 70.88 | 3 [3]; 0 | ok |
+| nsA_thick | dec | 256 / 0.01 / dt ×1 | 1.684% | 1092 | 108.8 | 3.367 [3.367]; 0 | ok |
+| nsA_thick | dec | 256 / 0.007 / dt ×1 | 0.7248% | 1344.6 | 133.9 | 3.521 [3.521]; 0 | ok |
+| nsA_thick | dec | 256 / 0.003 / dt ×1 | 0.3317% | 1755.4 | 162.8 | 3.779 [3.779]; 0 | ok |
+| nsA_thick | dec | 256 / 0.002 / dt ×1 | 0.2974% | 2070.8 | 166.4 | 3.895 [3.895]; 0 | ok |
+| nsA_thick | dec | 256 / 0.001 / dt ×1 | 0.204% | 3243.4 | 148.9 | 3.968 [3.968]; 0 | ok |
+| nsA_thick | dec | 256 / 0.0003 / dt ×1 | 0.03127% | 6169.1 | 110.6 | 4.1 [4.1]; 0 | ok |
+| nsA_thick | pod | 256 / 0.02 / dt ×1 | 3.189% | 815 | 78.83 | 2.014 [2.014]; 0 | ok |
+| nsA_thick | pod | 256 / 0.01 / dt ×1 | 0.7879% | 1487 | 146.2 | 2.211 [2.211]; 0 | ok |
+| nsA_thick | pod | 256 / 0.007 / dt ×1 | 0.6115% | 1653.5 | 163.1 | 2.524 [2.524]; 0 | ok |
+| nsA_thick | pod | 256 / 0.003 / dt ×1 | 0.2872% | 2056.5 | 169.9 | 2.548 [2.548]; 0 | ok |
+| nsA_thick | pod | 256 / 0.002 / dt ×1 | 0.2141% | 2530.5 | 162.3 | 2.549 [2.549]; 0 | ok |
+| nsA_thick | pod | 256 / 0.001 / dt ×1 | 0.1616% | 4107.5 | 135.4 | 2.663 [2.663]; 0 | ok |
+| nsA_thick | pod | 256 / 0.0003 / dt ×1 | 0.02887% | 6870.5 | 95.58 | 2.656 [2.656]; 0 | ok |
+| nsA_thick | poly | 256 / 0.02 / dt ×1 | 1.991% | 1188 | 0 | 1.347 [1.347]; 0 | ok |
+| nsA_thick | poly | 256 / 0.01 / dt ×1 | 0.9546% | 2188 | 0 | 1.497 [1.497]; 0 | ok |
+| nsA_thick | poly | 256 / 0.007 / dt ×1 | 0.5418% | 2376 | 0 | 1.473 [1.473]; 0 | ok |
+| nsA_thick | poly | 256 / 0.003 / dt ×1 | 0.3584% | 2792 | 0 | 1.557 [1.557]; 0 | ok |
+| nsA_thick | poly | 256 / 0.002 / dt ×1 | 0.3305% | 3224 | 0 | 1.574 [1.574]; 0 | ok |
+| nsA_thick | poly | 256 / 0.001 / dt ×1 | 0.2165% | 4428 | 0 | 1.64 [1.64]; 0 | ok |
+| nsA_thick | poly | 256 / 0.0003 / dt ×1 | 0.01827% | 6488 | 0 | 1.722 [1.722]; 0 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.33 [17.33]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.94 [43.94]; 0 | ok |
+| nsB_thin | dec | 256 / 0.02 / dt ×1 | 21.96% | 3480.3 | 139.1 | 3.99 [3.99]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×1 | 10.49% | 5093.8 | 122.2 | 3.994 [3.994]; 0 | ok |
+| nsB_thin | dec | 256 / 0.007 / dt ×1 | 11.68% | 6126.9 | 117.7 | 4.01 [4.01]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 / dt ×1 | 3.01% | 8721.6 | 110.7 | 3.869 [3.869]; 0 | ok |
+| nsB_thin | dec | 256 / 0.002 / dt ×1 | 2.185% | 10175 | 107.6 | 3.892 [3.892]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×1 | 2.19% | 13404 | 104.4 | 3.87 [3.87]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×1 | 0.1704% | 17976 | 94 | 4.089 [4.089]; 0 | ok |
+| nsB_thin | pod | 256 / 0.02 / dt ×1 | 27.2% | 3821 | 147.2 | 2.53 [2.53]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 35.52% | 5541.5 | 123.8 | 2.579 [2.579]; 0 | ok |
+| nsB_thin | pod | 256 / 0.007 / dt ×1 | 6.544% | 6474 | 108.3 | 2.566 [2.566]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.197% | 9018.5 | 99.58 | 2.47 [2.47]; 0 | ok |
+| nsB_thin | pod | 256 / 0.002 / dt ×1 | 2.152% | 10447 | 102.2 | 2.542 [2.542]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.258% | 13561 | 100.5 | 2.508 [2.508]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1519% | 17934 | 93.08 | 2.589 [2.589]; 0 | ok |
+| nsB_thin | poly | 256 / 0.02 / dt ×1 | 27.89% | 4380 | 0 | 1.552 [1.552]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.673 [1.673]; 0 | ok |
+| nsB_thin | poly | 256 / 0.007 / dt ×1 | 27.43% | 6520 | 0 | 1.695 [1.695]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.672 [1.672]; 0 | ok |
+| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.753 [1.753]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.787 [1.787]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.812 [1.812]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2h9.png)
+
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsA_thick | 0.952675% | released | 0.9527% | 8216.3 | 7.087 |
+| nsA_thick | 0.952675% | poly | 0.5418% | 2376 | 1.473 |
+| nsA_thick | 0.952675% | dec | 0.7248% | 1344.6 | 3.521 |
+| nsA_thick | 0.952675% | pod | 0.7879% | 1487 | 2.211 |
+| nsA_thick | 0.405722% | released | 0.4057% | 16473 | 15.66 |
+| nsA_thick | 0.405722% | poly | 0.3584% | 2792 | 1.557 |
+| nsA_thick | 0.405722% | dec | 0.3317% | 1755.4 | 3.779 |
+| nsA_thick | 0.405722% | pod | 0.2872% | 2056.5 | 2.548 |
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.33 |
+| nsB_thin | 13.5823% | poly | 2.255% | 9452 | 1.672 |
+| nsB_thin | 13.5823% | dec | 10.49% | 5093.8 | 3.994 |
+| nsB_thin | 13.5823% | pod | 6.544% | 6474 | 2.566 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 43.94 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.672 |
+| nsB_thin | 2.47492% | dec | 2.185% | 10175 | 3.892 |
+| nsB_thin | 2.47492% | pod | 2.197% | 9018.5 | 2.47 |
+
 ## Evolution sweep: ns2poly1
 
 GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `815a97b9714f033c936f35edde928c50686f3494`; job 7917683. All rows retained below.
@@ -324,18 +404,18 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
-| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
-| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 7.089 | ok |
-| nsA_thick | poly | 128 / 0.0003 | 0.02587% | 5796 | 0 | 0.8853 | ok |
-| nsA_thick | poly | 128 / 0.0001 | 0.008742% | 7120 | 0 | 0.8888 | ok |
-| nsA_thick | poly | 256 / 0.0003 | 0.01827% | 6472 | 0 | 1.657 | ok |
-| nsA_thick | poly | 256 / 0.0001 | 0.009898% | 7880 | 0 | 1.618 | ok |
-| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.3 | ok |
-| nsB_thin | poly | 128 / 0.0003 | 1.043% | 13128 | 0 | 0.8023 | ok |
-| nsB_thin | poly | 128 / 0.0001 | 0.8387% | 16004 | 0 | 0.806 | ok |
-| nsB_thin | poly | 256 / 0.0003 | 2.154% | 11768 | 0 | 1.568 | ok |
-| nsB_thin | poly | 256 / 0.0001 | 2.155% | 13048 | 0 | 1.536 | ok |
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 7.089 [7.089]; 0 | ok |
+| nsA_thick | poly | 128 / 0.0003 | 0.02587% | 5796 | 0 | 0.8853 [0.8853]; 0 | ok |
+| nsA_thick | poly | 128 / 0.0001 | 0.008742% | 7120 | 0 | 0.8888 [0.8888]; 0 | ok |
+| nsA_thick | poly | 256 / 0.0003 | 0.01827% | 6472 | 0 | 1.657 [1.657]; 0 | ok |
+| nsA_thick | poly | 256 / 0.0001 | 0.009898% | 7880 | 0 | 1.618 [1.618]; 0 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.3 [17.3]; 0 | ok |
+| nsB_thin | poly | 128 / 0.0003 | 1.043% | 13128 | 0 | 0.8023 [0.8023]; 0 | ok |
+| nsB_thin | poly | 128 / 0.0001 | 0.8387% | 16004 | 0 | 0.806 [0.806]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 | 2.154% | 11768 | 0 | 1.568 [1.568]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0001 | 2.155% | 13048 | 0 | 1.536 [1.536]; 0 | ok |
 
 ## Evolution sweep: ns2rate8
 
@@ -345,32 +425,32 @@ Decoder `k8q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynom
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
-| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
-| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.689 | ok |
-| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.24 | ok |
-| nsA_thick | dec | 256 / 0.01 / dt ×0.5 | 0.8559% | 1191.1 | 118.5 | 5.399 | ok |
-| nsA_thick | dec | 256 / 0.007 / dt ×0.5 | 0.7539% | 1399.3 | 139 | 5.476 | ok |
-| nsA_thick | dec | 256 / 0.003 / dt ×0.5 | 0.2818% | 1782.8 | 163.2 | 5.699 | ok |
-| nsA_thick | dec | 256 / 0.002 / dt ×0.5 | 0.2352% | 2109.5 | 166.4 | 5.801 | ok |
-| nsA_thick | dec | 256 / 0.001 / dt ×0.5 | 0.1345% | 3437.5 | 146.1 | 5.973 | ok |
-| nsA_thick | dec | 256 / 0.0003 / dt ×0.5 | 0.03481% | 6309.6 | 111.7 | 6.219 | ok |
-| nsA_thick | pod | 256 / 0.01 / dt ×1 | 0.7879% | 1487 | 146.2 | 2.164 | ok |
-| nsA_thick | pod | 256 / 0.007 / dt ×1 | 0.6115% | 1653.5 | 163.1 | 2.19 | ok |
-| nsA_thick | pod | 256 / 0.003 / dt ×1 | 0.2872% | 2056.5 | 169.9 | 2.485 | ok |
-| nsA_thick | pod | 256 / 0.002 / dt ×1 | 0.2141% | 2530.5 | 162.3 | 2.444 | ok |
-| nsA_thick | pod | 256 / 0.001 / dt ×1 | 0.1616% | 4107.5 | 135.4 | 2.57 | ok |
-| nsA_thick | pod | 256 / 0.0003 / dt ×1 | 0.02887% | 6870.5 | 95.58 | 2.558 | ok |
-| nsA_thick | poly | 256 / 0.01 / dt ×1 | 0.9546% | 2188 | 0 | 1.455 | ok |
-| nsA_thick | poly | 256 / 0.007 / dt ×1 | 0.5418% | 2376 | 0 | 1.443 | ok |
-| nsA_thick | poly | 256 / 0.003 / dt ×1 | 0.3584% | 2792 | 0 | 1.483 | ok |
-| nsA_thick | poly | 256 / 0.002 / dt ×1 | 0.3305% | 3224 | 0 | 1.546 | ok |
-| nsA_thick | poly | 256 / 0.001 / dt ×1 | 0.2165% | 4428 | 0 | 1.675 | ok |
-| nsA_thick | poly | 256 / 0.0003 / dt ×1 | 0.01827% | 6488 | 0 | 1.678 | ok |
-| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.45 | ok |
-| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.32 | ok |
-| nsB_thin | dec | 256 / 0.01 / dt ×0.5 | 11.74% | 5473.8 | 120.9 | 6.196 | ok |
-| nsB_thin | dec | 256 / 0.007 / dt ×0.5 | 12.84% | 6252.6 | 115.6 | 6.213 | ok |
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.689 [6.689]; 0 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.24 [15.24]; 0 | ok |
+| nsA_thick | dec | 256 / 0.01 / dt ×0.5 | 0.8559% | 1191.1 | 118.5 | 5.399 [5.399]; 0 | ok |
+| nsA_thick | dec | 256 / 0.007 / dt ×0.5 | 0.7539% | 1399.3 | 139 | 5.476 [5.476]; 0 | ok |
+| nsA_thick | dec | 256 / 0.003 / dt ×0.5 | 0.2818% | 1782.8 | 163.2 | 5.699 [5.699]; 0 | ok |
+| nsA_thick | dec | 256 / 0.002 / dt ×0.5 | 0.2352% | 2109.5 | 166.4 | 5.801 [5.801]; 0 | ok |
+| nsA_thick | dec | 256 / 0.001 / dt ×0.5 | 0.1345% | 3437.5 | 146.1 | 5.973 [5.973]; 0 | ok |
+| nsA_thick | dec | 256 / 0.0003 / dt ×0.5 | 0.03481% | 6309.6 | 111.7 | 6.219 [6.219]; 0 | ok |
+| nsA_thick | pod | 256 / 0.01 / dt ×1 | 0.7879% | 1487 | 146.2 | 2.164 [2.164]; 0 | ok |
+| nsA_thick | pod | 256 / 0.007 / dt ×1 | 0.6115% | 1653.5 | 163.1 | 2.19 [2.19]; 0 | ok |
+| nsA_thick | pod | 256 / 0.003 / dt ×1 | 0.2872% | 2056.5 | 169.9 | 2.485 [2.485]; 0 | ok |
+| nsA_thick | pod | 256 / 0.002 / dt ×1 | 0.2141% | 2530.5 | 162.3 | 2.444 [2.444]; 0 | ok |
+| nsA_thick | pod | 256 / 0.001 / dt ×1 | 0.1616% | 4107.5 | 135.4 | 2.57 [2.57]; 0 | ok |
+| nsA_thick | pod | 256 / 0.0003 / dt ×1 | 0.02887% | 6870.5 | 95.58 | 2.558 [2.558]; 0 | ok |
+| nsA_thick | poly | 256 / 0.01 / dt ×1 | 0.9546% | 2188 | 0 | 1.455 [1.455]; 0 | ok |
+| nsA_thick | poly | 256 / 0.007 / dt ×1 | 0.5418% | 2376 | 0 | 1.443 [1.443]; 0 | ok |
+| nsA_thick | poly | 256 / 0.003 / dt ×1 | 0.3584% | 2792 | 0 | 1.483 [1.483]; 0 | ok |
+| nsA_thick | poly | 256 / 0.002 / dt ×1 | 0.3305% | 3224 | 0 | 1.546 [1.546]; 0 | ok |
+| nsA_thick | poly | 256 / 0.001 / dt ×1 | 0.2165% | 4428 | 0 | 1.675 [1.675]; 0 | ok |
+| nsA_thick | poly | 256 / 0.0003 / dt ×1 | 0.01827% | 6488 | 0 | 1.678 [1.678]; 0 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.45 [17.45]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.32 [44.32]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×0.5 | 11.74% | 5473.8 | 120.9 | 6.196 [6.196]; 0 | ok |
+| nsB_thin | dec | 256 / 0.007 / dt ×0.5 | 12.84% | 6252.6 | 115.6 | 6.213 [6.213]; 0 | ok |
 | nsB_thin | dec | 256 / 0.003 / dt ×0.5 | —% | — | — | — | failed |
 
 Failure `nsB_thin` / `256 / 0.003 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
@@ -379,20 +459,20 @@ Failure `nsB_thin` / `256 / 0.003 / dt ×0.5`: `AssertionError('nonfinite at 1.0
 
 Failure `nsB_thin` / `256 / 0.002 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
 
-| nsB_thin | dec | 256 / 0.001 / dt ×0.5 | 2.166% | 13460 | 102.9 | 5.941 | ok |
-| nsB_thin | dec | 256 / 0.0003 / dt ×0.5 | 0.1733% | 17981 | 91.96 | 6.051 | ok |
-| nsB_thin | pod | 256 / 0.01 / dt ×1 | 35.52% | 5541.5 | 123.8 | 2.658 | ok |
-| nsB_thin | pod | 256 / 0.007 / dt ×1 | 6.544% | 6474 | 108.3 | 2.658 | ok |
-| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.197% | 9018.5 | 99.58 | 2.503 | ok |
-| nsB_thin | pod | 256 / 0.002 / dt ×1 | 2.152% | 10447 | 102.2 | 2.601 | ok |
-| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.258% | 13561 | 100.5 | 2.598 | ok |
-| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1519% | 17934 | 93.08 | 2.692 | ok |
-| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.695 | ok |
-| nsB_thin | poly | 256 / 0.007 / dt ×1 | 27.43% | 6520 | 0 | 1.742 | ok |
-| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.719 | ok |
-| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.739 | ok |
-| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.865 | ok |
-| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.893 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×0.5 | 2.166% | 13460 | 102.9 | 5.941 [5.941]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×0.5 | 0.1733% | 17981 | 91.96 | 6.051 [6.051]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 35.52% | 5541.5 | 123.8 | 2.658 [2.658]; 0 | ok |
+| nsB_thin | pod | 256 / 0.007 / dt ×1 | 6.544% | 6474 | 108.3 | 2.658 [2.658]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.197% | 9018.5 | 99.58 | 2.503 [2.503]; 0 | ok |
+| nsB_thin | pod | 256 / 0.002 / dt ×1 | 2.152% | 10447 | 102.2 | 2.601 [2.601]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.258% | 13561 | 100.5 | 2.598 [2.598]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1519% | 17934 | 93.08 | 2.692 [2.692]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.695 [1.695]; 0 | ok |
+| nsB_thin | poly | 256 / 0.007 / dt ×1 | 27.43% | 6520 | 0 | 1.742 [1.742]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.719 [1.719]; 0 | ok |
+| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.739 [1.739]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.865 [1.865]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.893 [1.893]; 0 | ok |
 
 ![Same-job complete sweep](out/figures/ns2rate8.png)
 
@@ -425,30 +505,30 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
-| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
-| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.871 | ok |
-| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.96 | ok |
-| nsA_thick | dec | 256 / 0.01 | 1.357% | 1938.5 | 4.417 | 2.482 | ok |
-| nsA_thick | dec | 256 / 0.003 | 0.3364% | 2775.4 | 0.6042 | 2.297 | ok |
-| nsA_thick | dec | 256 / 0.001 | 0.2165% | 4428 | 0 | 2.208 | ok |
-| nsA_thick | pod | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.714 | ok |
-| nsA_thick | pod | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.842 | ok |
-| nsA_thick | pod | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.876 | ok |
-| nsA_thick | poly | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.456 | ok |
-| nsA_thick | poly | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.501 | ok |
-| nsA_thick | poly | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.635 | ok |
-| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.26 | ok |
-| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.39 | ok |
-| nsB_thin | dec | 256 / 0.01 | 34.98% | 6097.9 | 0.02083 | 2.276 | ok |
-| nsB_thin | dec | 256 / 0.003 | 2.255% | 9452 | 0 | 2.328 | ok |
-| nsB_thin | dec | 256 / 0.001 | 2.243% | 14064 | 0 | 2.427 | ok |
-| nsB_thin | pod | 256 / 0.01 | 34.98% | 6112 | 0 | 1.988 | ok |
-| nsB_thin | pod | 256 / 0.003 | 2.255% | 9452 | 0 | 2.086 | ok |
-| nsB_thin | pod | 256 / 0.001 | 2.243% | 14064 | 0 | 2.156 | ok |
-| nsB_thin | poly | 256 / 0.01 | 34.98% | 6112 | 0 | 1.673 | ok |
-| nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.752 | ok |
-| nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.814 | ok |
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.871 [6.871]; 0 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.96 [15.96]; 0 | ok |
+| nsA_thick | dec | 256 / 0.01 | 1.357% | 1938.5 | 4.417 | 2.482 [2.482]; 0 | ok |
+| nsA_thick | dec | 256 / 0.003 | 0.3364% | 2775.4 | 0.6042 | 2.297 [2.297]; 0 | ok |
+| nsA_thick | dec | 256 / 0.001 | 0.2165% | 4428 | 0 | 2.208 [2.208]; 0 | ok |
+| nsA_thick | pod | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.714 [1.714]; 0 | ok |
+| nsA_thick | pod | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.842 [1.842]; 0 | ok |
+| nsA_thick | pod | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.876 [1.876]; 0 | ok |
+| nsA_thick | poly | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.456 [1.456]; 0 | ok |
+| nsA_thick | poly | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.501 [1.501]; 0 | ok |
+| nsA_thick | poly | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.635 [1.635]; 0 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.26 [17.26]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.39 [43.39]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 | 34.98% | 6097.9 | 0.02083 | 2.276 [2.276]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 | 2.255% | 9452 | 0 | 2.328 [2.328]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 | 2.243% | 14064 | 0 | 2.427 [2.427]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 | 34.98% | 6112 | 0 | 1.988 [1.988]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 | 2.255% | 9452 | 0 | 2.086 [2.086]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 | 2.243% | 14064 | 0 | 2.156 [2.156]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 | 34.98% | 6112 | 0 | 1.673 [1.673]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.752 [1.752]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.814 [1.814]; 0 | ok |
 
 Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
 
@@ -479,40 +559,40 @@ Decoder `k8`; sensor `tangent`; leaf policy `enrich`; decoder polynomial correct
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
-| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
-| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.23 | ok |
-| nsA_thick | dec | 512 / 0.03 | 2.878% | 1060 | 0.8333 | 6.559 | ok |
-| nsA_thick | dec | 512 / 0.01 | 1.162% | 2140.9 | 3.688 | 8.029 | ok |
-| nsA_thick | dec | 512 / 0.003 | 0.3937% | 3056.8 | 1.375 | 7.854 | ok |
-| nsA_thick | dec | 512 / 0.001 | 0.2272% | 4995.8 | 6.375 | 9.38 | ok |
-| nsA_thick | dec | 512 / 0.0003 | 0.01639% | 7157.4 | 0.6042 | 8.33 | ok |
-| nsA_thick | pod | 512 / 0.03 | 2.282% | 1100 | 0 | 6.201 | ok |
-| nsA_thick | pod | 512 / 0.01 | 0.9941% | 2296 | 0 | 6.733 | ok |
-| nsA_thick | pod | 512 / 0.003 | 0.3933% | 3119.5 | 0.08333 | 6.965 | ok |
-| nsA_thick | pod | 512 / 0.001 | 0.1961% | 4965 | 1.833 | 7.663 | ok |
-| nsA_thick | pod | 512 / 0.0003 | 0.01647% | 7174 | 0.3333 | 7.667 | ok |
-| nsA_thick | poly | 512 / 0.03 | 2.282% | 1100 | 0 | 5.669 | ok |
-| nsA_thick | poly | 512 / 0.01 | 0.9941% | 2296 | 0 | 5.915 | ok |
-| nsA_thick | poly | 512 / 0.003 | 0.3932% | 3112 | 0 | 6.12 | ok |
-| nsA_thick | poly | 512 / 0.001 | 0.2117% | 5080 | 0 | 6.561 | ok |
-| nsA_thick | poly | 512 / 0.0003 | 0.01642% | 7148 | 0 | 6.67 | ok |
-| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.38 | ok |
-| nsB_thin | dec | 512 / 0.03 | 32.51% | 3783.5 | 2.917 | 6.083 | ok |
-| nsB_thin | dec | 512 / 0.01 | 31.03% | 6484.3 | 2.458 | 6.511 | ok |
-| nsB_thin | dec | 512 / 0.003 | 5.958% | 11095 | 1.688 | 6.387 | ok |
-| nsB_thin | dec | 512 / 0.001 | 3.627% | 16033 | 0.8542 | 6.304 | ok |
-| nsB_thin | dec | 512 / 0.0003 | 0.2033% | 21609 | 0.3958 | 6.206 | ok |
-| nsB_thin | pod | 512 / 0.03 | 28.41% | 3946.5 | 0.25 | 5.018 | ok |
-| nsB_thin | pod | 512 / 0.01 | 31.91% | 6471.5 | 0.08333 | 5.327 | ok |
-| nsB_thin | pod | 512 / 0.003 | 4.883% | 10756 | 0 | 5.474 | ok |
-| nsB_thin | pod | 512 / 0.001 | 3.608% | 16104 | 0 | 5.596 | ok |
-| nsB_thin | pod | 512 / 0.0003 | 0.2062% | 21664 | 0 | 5.714 | ok |
-| nsB_thin | poly | 512 / 0.03 | 28.42% | 3980 | 0 | 3.995 | ok |
-| nsB_thin | poly | 512 / 0.01 | 31.91% | 6476 | 0 | 4.294 | ok |
-| nsB_thin | poly | 512 / 0.003 | 4.883% | 10756 | 0 | 4.504 | ok |
-| nsB_thin | poly | 512 / 0.001 | 3.608% | 16104 | 0 | 4.61 | ok |
-| nsB_thin | poly | 512 / 0.0003 | 0.2062% | 21664 | 0 | 4.697 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.23 [15.23]; 0 | ok |
+| nsA_thick | dec | 512 / 0.03 | 2.878% | 1060 | 0.8333 | 6.559 [6.559]; 0 | ok |
+| nsA_thick | dec | 512 / 0.01 | 1.162% | 2140.9 | 3.688 | 8.029 [8.029]; 0 | ok |
+| nsA_thick | dec | 512 / 0.003 | 0.3937% | 3056.8 | 1.375 | 7.854 [7.854]; 0 | ok |
+| nsA_thick | dec | 512 / 0.001 | 0.2272% | 4995.8 | 6.375 | 9.38 [9.38]; 0 | ok |
+| nsA_thick | dec | 512 / 0.0003 | 0.01639% | 7157.4 | 0.6042 | 8.33 [8.33]; 0 | ok |
+| nsA_thick | pod | 512 / 0.03 | 2.282% | 1100 | 0 | 6.201 [6.201]; 0 | ok |
+| nsA_thick | pod | 512 / 0.01 | 0.9941% | 2296 | 0 | 6.733 [6.733]; 0 | ok |
+| nsA_thick | pod | 512 / 0.003 | 0.3933% | 3119.5 | 0.08333 | 6.965 [6.965]; 0 | ok |
+| nsA_thick | pod | 512 / 0.001 | 0.1961% | 4965 | 1.833 | 7.663 [7.663]; 0 | ok |
+| nsA_thick | pod | 512 / 0.0003 | 0.01647% | 7174 | 0.3333 | 7.667 [7.667]; 0 | ok |
+| nsA_thick | poly | 512 / 0.03 | 2.282% | 1100 | 0 | 5.669 [5.669]; 0 | ok |
+| nsA_thick | poly | 512 / 0.01 | 0.9941% | 2296 | 0 | 5.915 [5.915]; 0 | ok |
+| nsA_thick | poly | 512 / 0.003 | 0.3932% | 3112 | 0 | 6.12 [6.12]; 0 | ok |
+| nsA_thick | poly | 512 / 0.001 | 0.2117% | 5080 | 0 | 6.561 [6.561]; 0 | ok |
+| nsA_thick | poly | 512 / 0.0003 | 0.01642% | 7148 | 0 | 6.67 [6.67]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.38 [44.38]; 0 | ok |
+| nsB_thin | dec | 512 / 0.03 | 32.51% | 3783.5 | 2.917 | 6.083 [6.083]; 0 | ok |
+| nsB_thin | dec | 512 / 0.01 | 31.03% | 6484.3 | 2.458 | 6.511 [6.511]; 0 | ok |
+| nsB_thin | dec | 512 / 0.003 | 5.958% | 11095 | 1.688 | 6.387 [6.387]; 0 | ok |
+| nsB_thin | dec | 512 / 0.001 | 3.627% | 16033 | 0.8542 | 6.304 [6.304]; 0 | ok |
+| nsB_thin | dec | 512 / 0.0003 | 0.2033% | 21609 | 0.3958 | 6.206 [6.206]; 0 | ok |
+| nsB_thin | pod | 512 / 0.03 | 28.41% | 3946.5 | 0.25 | 5.018 [5.018]; 0 | ok |
+| nsB_thin | pod | 512 / 0.01 | 31.91% | 6471.5 | 0.08333 | 5.327 [5.327]; 0 | ok |
+| nsB_thin | pod | 512 / 0.003 | 4.883% | 10756 | 0 | 5.474 [5.474]; 0 | ok |
+| nsB_thin | pod | 512 / 0.001 | 3.608% | 16104 | 0 | 5.596 [5.596]; 0 | ok |
+| nsB_thin | pod | 512 / 0.0003 | 0.2062% | 21664 | 0 | 5.714 [5.714]; 0 | ok |
+| nsB_thin | poly | 512 / 0.03 | 28.42% | 3980 | 0 | 3.995 [3.995]; 0 | ok |
+| nsB_thin | poly | 512 / 0.01 | 31.91% | 6476 | 0 | 4.294 [4.294]; 0 | ok |
+| nsB_thin | poly | 512 / 0.003 | 4.883% | 10756 | 0 | 4.504 [4.504]; 0 | ok |
+| nsB_thin | poly | 512 / 0.001 | 3.608% | 16104 | 0 | 4.61 [4.61]; 0 | ok |
+| nsB_thin | poly | 512 / 0.0003 | 0.2062% | 21664 | 0 | 4.697 [4.697]; 0 | ok |
 
 ![Same-job complete sweep](out/figures/ns2tan8.png)
 
@@ -568,7 +648,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T04:13:51.341317+00:00: 4.2622 A100 allocation hours plus 0.060931 GB10 smoke-test scope hours = 4.3232 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T04:39:27.322479+00:00: 5.2172 A100 allocation hours plus 0.072984 GB10 smoke-test scope hours = 5.2902 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -586,9 +666,11 @@ Observed 2026-12-06T04:13:51.341317+00:00: 4.2622 A100 allocation hours plus 0.0
 | ns2grid1 | 7918155 | COMPLETED | 0.018611 |
 | ns2rate8 | 7918318 | COMPLETED | 0.78861 |
 | ns2htrain | 7918341 | COMPLETED | 0.060833 |
-| ns2h9 | 7918443 | RUNNING | 0.63528 |
+| ns2h9 | 7918443 | COMPLETED | 0.88111 |
 | ns2hstep | 7918454 | COMPLETED | 0.53194 |
 | ns2captrain | 7919010 | COMPLETED | 0.086667 |
+| ns2cap8 | 7919059 | RUNNING | 0.37556 |
+| ns2cap16 | 7919075 | RUNNING | 0.33361 |
 
 ## Current verdict
 
@@ -604,6 +686,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2econ8/solve.json` | 7917891 | `75ab9b622d67cafd9d51abc8aa4be79936d3620e` | `8339aae3fd9c69edd7e825e92be0b876b90aac54bd58e0aa3cc2324d3b0809c6` |
 | `out/ns2grid1/gridcheck.json` | 7918155 | `d9d8f6475f16e3190d818ff8837300f123c8fe5d` | `5d2fd0a4de60ba8a791a9c61df8ffdbab574b65837f46534ec690f4de97706c7` |
+| `out/ns2h9/solve.json` | 7918443 | `a137b6644fbb0302e2810b1c2a17fdb004076ea1` | `bf12ceb21a6802a1db846d15a21681da71970823a5aa0f5bb8875177eee7a30c` |
 | `out/ns2hstep/accuracy.json` | 7918454 | `cd7c3b67d73e9caa84223244f2d9668e58d1e7cd` | `7f3d73c64bfd271e911a5c33d868461acefd80d474100a3fda9f4f72f3e736c6` |
 | `out/ns2htrain/train_h9q8r25.json` | 7918341 | `8d81748d25a15fa6af46a5021d5f8ad90d56f76c` | `0dbe5150046202da735b4631aa05ed987b89ad61335afcf86758bdf8db8e09cf` |
 | `out/ns2htrain/train_h9q8r25w128.json` | 7918341 | `8d81748d25a15fa6af46a5021d5f8ad90d56f76c` | `b12a2694747d12ad11bd33d728622b3ee9e9e683753677cd3054a4ccb3ade810` |
@@ -639,6 +722,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 - **Worst error:** largest relative velocity error over the output times; initial error is stored separately.
 - **Mean unknowns:** independently evolved leaf coordinates averaged with physical time as weight; fixed shared network weights and FFT scratch arrays are reported separately.
 - **Warm / cold:** solve with relevant compiled kernels already cached / first solve including compilation.
+- **Timing outlier:** a retained warm solve taking more than 1.5 times its setting’s median; no such repetitions are discarded.
 - **Development / validation:** the two cases used to guide method choices / independent generated flows used to monitor training.
 - **Resolution gap:** difference between two spectral resolutions on the same generated flow.
 - **Provisional:** the relevant complete comparisons or numerical checks have not all finished.

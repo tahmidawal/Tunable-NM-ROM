@@ -43,10 +43,12 @@ class Solver:
         self.k=model['k'] if model else 0
         self.base_p=base_p
         self.homogeneous=bool(model and model.get('architecture')=='homogeneous')
+        self.split_pod=bool(model and model.get('trained_base_p',0)>0)
+        if self.split_pod:assert model['trained_base_p']==base_p,'match the trained polynomial complement'
         self.base_ids=np.array([i*self.q+j for i in range(base_p+1) for j in range(base_p+1)])
         self.NT=self.k+len(self.base_ids)+(0 if self.homogeneous else 1)
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
-        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters,base_p,self.homogeneous) if model else (None,None)
+        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters,base_p,self.homogeneous,self.split_pod) if model else (None,None)
         self.decode=lambda z,c:M.decode(self.params,z,c,self.homogeneous).at[...,self.base_ids].set(0.)
         if model:
             def project_increment(th,c,dc,G):
@@ -63,6 +65,10 @@ class Solver:
                 return J@v
             self._project_increment=jax.jit(jax.vmap(project_increment,in_axes=(0,0,0,None)))
         self.kernels={};self.tables={}
+
+    def pod_basis(self,l):
+        base=self.base_ids if self.split_pod else np.array([0])
+        return np.concatenate([np.eye(self.q**2)[:,base],self.model['pod'][l][:,:self.NT-len(base)]],axis=1)
 
     def table(self,l,q):
         key=l,q
@@ -138,9 +144,7 @@ class Solver:
                         else:
                             _,sensor_rf=self.fit_batch(sensor_target,l,theta);fits+=len(cand)
                 else:
-                    V=self.model['pod'][l][:,:self.NT-1]
-                    E=np.zeros((self.q**2,1));E[0]=1
-                    basis=np.concatenate([E,V],axis=1)
+                    basis=self.pod_basis(l)
                     Phi=np.einsum('xa,abj,yb->xyj',Br,basis.reshape(self.q,self.q,-1),Br,optimize=True).reshape(-1,self.NT)
                     theta=P[cand].reshape(len(cand),-1)@np.linalg.pinv(Phi).T
                     rf=theta@basis.T
@@ -187,8 +191,11 @@ class Solver:
             l=g['level'];m=N//2**l;t=g['theta'];kind=g['kind']
             if kind=='poly':q=self.p+1;coef=t.reshape(-1,q,q)
             elif kind=='pod':
-                q=self.q;coef=(t[:,1:]@self.model['pod'][l][:,:self.NT-1].T).reshape(-1,q,q)
-                coef[:,0,0]+=t[:,0]
+                q=self.q
+                if self.split_pod:coef=(t@self.pod_basis(l).T).reshape(-1,q,q)
+                else:
+                    coef=(t[:,1:]@self.model['pod'][l][:,:self.NT-1].T).reshape(-1,q,q)
+                    coef[:,0,0]+=t[:,0]
             else:
                 q=self.q
                 coef=np.asarray(self.redrender(jnp.asarray(t),jnp.full(len(t),float(C.condition(l,self.nu))))).reshape(-1,q,q)
@@ -207,7 +214,7 @@ class Solver:
             B,Bi,G=self.table(l,q);B,G,Bi=map(jnp.asarray,(B,G,Bi))
             cf=jnp.asarray(float(C.condition(l,self.nu)))
             if kind=='pod':
-                basis=np.concatenate([np.eye(q*q)[:,:1],self.model['pod'][l][:,:self.NT-1]],axis=1)
+                basis=self.pod_basis(l)
                 basis=jnp.asarray(basis)
             else:basis=None
             specs.append((l,kind,q,B,G,Bi,cf,basis))

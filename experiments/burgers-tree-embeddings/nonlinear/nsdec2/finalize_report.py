@@ -62,13 +62,18 @@ def main():
         for mode,r in s['rows'].items():
             text.append(f"| {case} | {names[mode]} | {100*r['worst_evolved']:.4f}% | {r['mean_unknowns']:,.0f} | {r['warm_seconds_median']:.3f} |")
     text+=['']
-    comparisons=[];contributions=[]
+    comparisons=[];contributions=[];shares=[]
     for case,s in selection.items():
         rows=s['rows'];nn=rows['dec'];base=rows['released'];poly=rows['poly'];pod=rows['pod']
-        comparisons.append(f"{case}: {base['mean_unknowns']/nn['mean_unknowns']:.2f}× fewer unknowns and {base['warm_seconds_median']/nn['warm_seconds_median']:.2f}× faster")
-        contributions.append(f"{case}: {100*(1-nn['mean_unknowns']/poly['mean_unknowns']):+.1f}% unknown reduction versus the incompressible polynomial, {100*(1-nn['mean_unknowns']/pod['mean_unknowns']):+.1f}% versus POD")
+        comparisons.append(f"{case}: {100*(1-nn['mean_unknowns']/base['mean_unknowns']):.1f}% fewer unknowns and {base['warm_seconds_median']/nn['warm_seconds_median']:.2f}× faster")
+        def change(other):
+            value=100*(1-nn['mean_unknowns']/other['mean_unknowns'])
+            return f"{abs(value):.1f}% {'fewer' if value>=0 else 'more'}"
+        contributions.append(f"{case}: {change(poly)} unknowns than incompressible polynomial, {change(pod)} than POD")
+        nn_leaves=nn['repetitions'][nn['representative_repeat']]['info']['mean_decoder_leaves']
+        shares.append(100*dim*nn_leaves/nn['mean_unknowns'])
     text+=['Against the released solver, '+ '; '.join(comparisons)+'.', '',
-           'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+'. The table also shows the cost relative to those controls.', '',
+           'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+f". Trained leaves carry {shares[0]:.1f}% / {shares[1]:.1f}% of evolved coordinates (A/B).", '',
            f"Step-halving field gaps are {100*gaps['nsA_thick']:.4g}% / {100*gaps['nsB_thin']:.4g}% (A/B). GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
            'Unresolved: general tree Poisson solvers and sealed-case generalization are untested. Split-acoustic and acoustic-trajectory training were unnecessary after the incompressible win. Sealed data remained unopened.', '',
            'Glossary: worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; FFT = fast Fourier transform.', '']

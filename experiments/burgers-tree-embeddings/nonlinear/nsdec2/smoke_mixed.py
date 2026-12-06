@@ -7,11 +7,16 @@ from solver import Solver,blocks
 import jax
 import jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
-ap=argparse.ArgumentParser();ap.add_argument('--base-p',type=int,default=0);ap.add_argument('--homogeneous',action='store_true');a=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--base-p',type=int,default=0);ap.add_argument('--homogeneous',action='store_true');ap.add_argument('--trained-base',action='store_true');a=ap.parse_args()
 rng=np.random.default_rng(7);q=4;k=3
 basis=np.eye(q*q)[:,1:]
+if a.trained_base:
+    assert a.base_p>0
+    base=[q*i+j for i in range(a.base_p+1) for j in range(a.base_p+1)]
+    basis=np.eye(q*q)[:,np.setdiff1d(np.arange(q*q),base)]
 params=M.init(jax.random.PRNGKey(1),k,basis,16)
 model=dict(params=params,k=k,q=q,pod={l:basis for l in C.LEVELS},architecture='homogeneous' if a.homogeneous else 'standard')
+if a.trained_base:model['trained_base_p']=a.base_p
 sv=Solver(.001,N=64,model=model,leaf='dec',lmin=1,lmax=2,adapt=False,base_p=a.base_p)
 t=rng.normal(size=(4,sv.NT))*.15
 if not a.homogeneous:t[:,-1]=1.2
@@ -66,4 +71,21 @@ if a.homogeneous:
     R['homogeneous_warm_projection_error']=float(jnp.max(jnp.abs(reconstructed-target)))
     assert R['homogeneous_warm_projection_error']<1e-10,R
     name=f'smoke_homogeneous_base{a.base_p}.json'
+if a.trained_base:
+    name=f'smoke_trainedbase{a.base_p}.json'
+    x=(np.arange(64)+.5)/64;X,Y=np.meshgrid(x,x,indexing='ij')
+    low=.7+.1*X+.2*Y+.1*X*Y
+    if a.base_p==2:low+=.1*X**2+.03*Y**2+.02*X**2*Y**2
+    for mode in ('dec','pod'):
+        sp=Solver(.001,N=64,model=model,leaf=mode,lmin=2,lmax=2,tol=1e-8,leaf_policy='economical',base_p=a.base_p)
+        gg,_=sp.project_tree(low)
+        R[mode+'_low_moment_reconstruction_error']=float(np.max(np.abs(sp.render_numpy(gg)-low)))
+        assert all(g['kind']==mode for g in gg),gg
+        assert R[mode+'_low_moment_reconstruction_error']<1e-10,R
+        if mode=='pod':
+            st,ii,mm=sp.pack(gg);_,rh,renderp=sp.kernel(gg)
+            pp=rh(st,ii,mm)
+            ratep=(np.asarray(renderp(tuple(v+eps*r for v,r in zip(st,pp)),ii,mm))-np.asarray(renderp(tuple(v-eps*r for v,r in zip(st,pp)),ii,mm)))/(2*eps)
+            R[mode+'_low_moment_mean_rate']=float(ratep.mean())
+            assert abs(R[mode+'_low_moment_mean_rate'])<1e-7,R
 C.save(C.HERE/'out'/name,R);print(R,flush=True)

@@ -1,0 +1,65 @@
+source_commit=59b7e6fdcb8ef38657340a9d7e39c764611c2b4a job=7911187 host=pax144
+NVIDIA A100-PCIE-40GB, GPU-0b2a024c-28eb-cef6-c2e0-40338d5b4e8e, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.22:/projects/paralab  4.6T  2.8T  1.9T  61% /cluster/tufts/paralab
+jax_backend=gpu
+regenerated 1/2 18s
+reference reproduction: max relative gap 0.00e+00
+regenerated 1/4 15s
+gram rows 24/24
+eigh dimension 24
+pod rank=24 orth=1.610e-10 energy_tail=3.080e-07
+bank control: {'subspace': {'96': {'min_cosine': 0.9559181741353132, 'median_cosine': 0.9999268788921161}}}
+gram rows 84/84
+eigh dimension 84
+pod rank=57 orth=7.437e-06 energy_tail=1.278e-12
+r96 old-bank floor median by frame [0.086 0.729 0.725 0.382 0.102 0.25  0.306 0.224 0.164 0.287 0.344 0.276
+ 0.246 0.364 0.417 0.343 0.277 0.387 0.477 0.443 0.446]
+r96 head median by frame [0.088 0.867 0.833 0.415 0.251 0.427 0.431 0.304 0.218 0.327 0.379 0.317
+ 0.298 0.404 0.454 0.399 0.357 0.437 0.514 0.488 0.515]
+r96 old-bank span s20 median by frame [0.086 0.796 0.785 0.524 0.424 0.472 0.483 0.442 0.44  0.505 0.547 0.532
+ 0.536 0.599 0.629 0.585 0.552 0.614 0.681 0.66  0.641]
+r96 dense-bank floor median by frame [2.177 2.23  2.428 2.708 3.03  3.371 3.72  4.068 4.406 4.727 5.028 5.307
+ 5.563 5.799 6.018 6.229 6.442 6.67  6.924 7.215 7.547]
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_dense.py", line 194, in <module>
+    main()
+    ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_dense.py", line 175, in main
+    R_[f'dense_s{steps}_i{iters}'] = run_errors(rule_call(Gd, offd, n, r, steps, iters, T, steps // (FRAMES - 1)), truth, nus).tolist()
+                                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_dense.py", line 62, in run_errors
+    return np.asarray([np.asarray(P.rel_err(call(jnp.asarray(tr[0]), float(nu)), jnp.asarray(tr))) for tr, nu in zip(truth, nus)])
+                                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_dense.py", line 78, in <lambda>
+    return lambda u0, nu: run(u0, nu, Gj, *oargs)
+                          ~~~^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_span.py", line 48, in run
+    _, (fields, rn) = jax.lax.scan(block, (w0, w0, c0), None, length=nsteps // out_every)
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_span.py", line 43, in block
+    carry, rn = jax.lax.scan(step, carry, None, length=out_every)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hard_span.py", line 39, in step
+    new, rn = solve(w + (w - previous), w[:r], ops)
+              ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-shift/shift_rom.py", line 530, in solve
+    w, norms = jax.lax.scan(body, w0, None, length=iters, unroll=iters)
+               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-shift/shift_rom.py", line 524, in body
+    res, jac = residual_and_jacobian(w, prev, ops)
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-dense-20261205/d0-dense-smoke/code/experiments/unified-head-span/hard/ns3d-shift/shift_rom.py", line 515, in residual_and_jacobian
+    symmid = jnp.einsum("msk,k->ms", sym, mid)            # d(2*advection)/d(mid)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/einsum.py", line 309, in einsum
+    operands, contractions = contract_path(
+                             ~~~~~~~~~~~~~^
+          *operands, einsum_call=True, use_blas=True, optimize=path_type)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/opt_einsum/contract.py", line 324, in contract_path
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: Size of label 'k' for operand 1 (57) does not match previous terms (60).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

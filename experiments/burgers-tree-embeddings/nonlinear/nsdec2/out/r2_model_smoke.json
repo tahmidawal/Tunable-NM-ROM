@@ -1,0 +1,27 @@
+{
+  "pod_orthogonality": 2.55351295663786e-15,
+  "rows": [
+    {
+      "backend": "fft",
+      "mode": "dec",
+      "unknowns": 128.0
+    },
+    {
+      "backend": "tree",
+      "mode": "dec",
+      "unknowns": 128.0,
+      "residual": 9.903304476383038e-09
+    },
+    {
+      "backend": "fft",
+      "mode": "pod",
+      "unknowns": 128.0
+    },
+    {
+      "backend": "tree",
+      "mode": "pod",
+      "unknowns": 128.0,
+      "residual": 9.625999027043366e-09
+    }
+  ]
+}

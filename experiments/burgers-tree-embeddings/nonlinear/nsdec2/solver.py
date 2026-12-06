@@ -208,13 +208,16 @@ class Solver:
     def kernel(self,groups):
         key=tuple((g['level'],g['kind'],int(np.ceil(len(g['ids'])/16))*16) for g in groups)
         if key in self.kernels:return self.kernels[key]
-        specs=[]
+        specs=[];pod_inverse={}
         for l,kind,L in key:
             q=self.p+1 if kind=='poly' else self.q
             B,Bi,G=self.table(l,q);B,G,Bi=map(jnp.asarray,(B,G,Bi))
             cf=jnp.asarray(float(C.condition(l,self.nu)))
             if kind=='pod':
                 basis=self.pod_basis(l)
+                gram=np.kron(self.table(l,q)[2],self.table(l,q)[2])
+                mass=basis.T@gram@basis;diagonal=np.diag(mass)
+                pod_inverse[l]=jnp.asarray(np.linalg.inv(mass+np.diag(self.damp*(diagonal+diagonal.mean()))))
                 basis=jnp.asarray(basis)
             else:basis=None
             specs.append((l,kind,q,B,G,Bi,cf,basis))
@@ -254,12 +257,15 @@ class Solver:
                     val=jnp.einsum('ax,nxy,by->nab',Bi,rb,Bi).reshape(t.shape)
                 else:
                     b=jnp.einsum('xa,nxy,yb->nab',B,rb,B).reshape(len(t),-1)/(m*m)
-                    GJ=jnp.einsum('ab,nbcj,cd->nadj',G,J.reshape(len(t),q,q,self.NT),G).reshape(J.shape)
-                    mass=jnp.einsum('nqi,nqj->nij',J,GJ)
-                    load=jnp.einsum('nqi,nq->ni',J,b)
-                    diag=jnp.diagonal(mass,axis1=1,axis2=2)
-                    mass=mass+jax.vmap(jnp.diag)(self.damp*(diag+diag.mean(1,keepdims=True)))
-                    val=jnp.linalg.solve(mass,load[...,None])[...,0]
+                    if kind=='pod':
+                        val=(b@basis)@pod_inverse[l].T
+                    else:
+                        GJ=jnp.einsum('ab,nbcj,cd->nadj',G,J.reshape(len(t),q,q,self.NT),G).reshape(J.shape)
+                        mass=jnp.einsum('nqi,nqj->nij',J,GJ)
+                        load=jnp.einsum('nqi,nq->ni',J,b)
+                        diag=jnp.diagonal(mass,axis1=1,axis2=2)
+                        mass=mass+jax.vmap(jnp.diag)(self.damp*(diag+diag.mean(1,keepdims=True)))
+                        val=jnp.linalg.solve(mass,load[...,None])[...,0]
                     if kind=='dec' and not self.homogeneous:
                         scale=jnp.where(jnp.abs(t[:,-1])>1e-8,t[:,-1],1e-8)
                         val=val.at[:,:self.k].divide(scale[:,None])
@@ -308,7 +314,7 @@ class Solver:
                 t+=interval;steps+=n;groups=evolved
                 if self.adaptive and t<outputs[-1]-1e-12:
                     tf=time.perf_counter();field=self.render_numpy(groups)
-                    sensor=field+self.predictor*np.asarray(self.rhs_grid(jnp.asarray(field)))
+                    sensor=field+self.predictor*np.asarray(self.rhs_grid(jnp.asarray(field))) if self.predictor else None
                     updated,st=self.project_tree(field,groups,sensor)
                     changes+=int([(g['level'],g['kind'],g['ids'].tolist()) for g in groups]!=[(g['level'],g['kind'],g['ids'].tolist()) for g in updated])
                     stats['fits']+=st['fits'];groups=updated;fit_time+=time.perf_counter()-tf

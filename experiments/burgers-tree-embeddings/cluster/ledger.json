@@ -4972,8 +4972,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-06T07:45:40.512113+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 209,
+    "state": "COMPLETED",
+    "elapsed_seconds": 321,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -4988,6 +4988,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T07:49:58.772467+00:00"
+    "submitted_utc": "2026-12-06T07:49:58.772467+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 87,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "ns2r2dist",
+    "id": 7933393,
+    "reserved_minutes": 90,
+    "commit": "0d162192e1c57d5732f89e73ac012f5eb9627c02",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2dist",
+    "driver": "nonlinear/nsdec2/job_distill.py",
+    "args": "--teacher h9q8r25w128 --tag r2dist32 --width 32 --steps 120000",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T07:52:03.225749+00:00"
   }
 ]

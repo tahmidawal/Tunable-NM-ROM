@@ -174,7 +174,10 @@ class TreeSolver:
             for mode,rows,ok,J in zip((0,1,2),ix,mask,js):
                 if not len(rows):continue
                 rr=rate[rows]
-                if mode:
+                if mode==2:
+                    val=jnp.einsum('nqi,nq->ni',J,rr)/(1+2e-10)
+                    rr=jnp.pad(val,((0,0),(0,16-self.NT)))
+                elif mode==1:
                     mass=jnp.einsum('nqi,nqj->nij',J,J);load=jnp.einsum('nqi,nq->ni',J,rr)
                     diagonal=jnp.diagonal(mass,axis1=1,axis2=2)
                     mass+=jax.vmap(jnp.diag)(1e-10*(diagonal+diagonal.mean(1,keepdims=True)))

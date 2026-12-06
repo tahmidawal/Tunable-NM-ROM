@@ -30,7 +30,7 @@ def main():
     ap.add_argument('--specs',default='tree:0.003:1:0.05;tree:0.001:1:0.05;fft:0.003:4:0.1;uniform:64:1:0;uniform:128:1:0')
     ap.add_argument('--grid',type=int,default=256);ap.add_argument('--lmax',type=int,default=5)
     ap.add_argument('--fit-iters',type=int,default=5);ap.add_argument('--end',type=float,default=1.2)
-    ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
+    ap.add_argument('--predictor',type=float,default=.025);ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     path=C.SHARED/'models'/f'model_{a.model}.pkl'
     with path.open('rb') as f:model=pickle.load(f)
@@ -49,14 +49,14 @@ def main():
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':
                         sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
-                                  check_dt=interval,fit_iters=a.fit_iters,leaf_policy='economical',predictor=.025)
+                                  check_dt=interval,fit_iters=a.fit_iters,leaf_policy='economical',predictor=a.predictor)
                         sv.dt*=factor
                         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
                         run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)
                         fields=lambda st:tuple(np.asarray(v) for v in vel(jnp.asarray(sv.render_numpy(st,1024))))
                     elif backend=='tree':
                         sv=TreeSolver(case['nu'],model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
-                                      check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol)
+                                      check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol,predictor=a.predictor)
                         run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)
                         fields=sv.fields
                     else:raise ValueError(backend)

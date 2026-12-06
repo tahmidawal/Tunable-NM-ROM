@@ -105,7 +105,8 @@ def main():
                 lines.append(f"| {s['case']} / {s['form']} | {s['label']} | — | — | — | — | no qualified row: {detail} |")
             else:
                 aux='—' if q['elliptic_unknowns'] is None else f"{q['elliptic_unknowns']:.7g}"
-                lines.append(f"| {s['case']} / {s['form']} | {s['label']} / {q['model']} / {q['setting']} | {100*q['error']:.7g}% | {q['unknowns']:.7g} | {q['seconds']:.7g} s | {aux} | {q['qualified']} |")
+                tolerance='' if q['poisson_tolerance'] is None else f" / Poisson target {q['poisson_tolerance']:g}"
+                lines.append(f"| {s['case']} / {s['form']} | {s['label']} / {q['model']} / {q['setting']}{tolerance} | {100*q['error']:.7g}% | {q['unknowns']:.7g} | {q['seconds']:.7g} s | {aux} | {q['qualified']} |")
         lines+=['','| Case / coupling | Against control | Coordinate ratio to smallest | Time ratio to fastest |','|---|---|---:|---:|']
         for p in final['comparisons']:
             for c in p['controls']:
@@ -233,7 +234,13 @@ def main():
         lines+=['','Only the encoder changes in this arm; the decoder, POD, coordinate dimension and data remain fixed. The fitted column is the optimized teacher fit, not an achieved zero-iteration online error.','']
     for source in sources:
         group=[r for r in rows if r['file']==source['file']];cfg=group[0]['config'];meta=group[0]['meta']
-        lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, polynomial correction degree {cfg.get('base_p',0)}, leaf policy {cfg.get('leaf_policy','economical')}, max tree level {cfg['lmax']}; FFT quadrature width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array). "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',
+        backends={i['row']['backend'] for i in group}
+        if all(b.startswith('tree') for b in backends):grid_note=f"native DG quadrature; Poisson relative-residual target {cfg['poisson_tol']:g}; grid argument unused, with no online FFT grid"
+        elif all(b.startswith('uniform') for b in backends):grid_note='uniform spectral product grids are specified per setting; grid argument unused'
+        elif backends=={'released'}:grid_note='released DG quadrature; grid argument unused'
+        else:grid_note=f"FFT rows use width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting"
+        if any(b.startswith('tree') for b in backends) and not all(b.startswith('tree') for b in backends):grid_note+=f"; native Poisson relative-residual target {cfg['poisson_tol']:g}"
+        lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, polynomial correction degree {cfg.get('base_p',0)}, leaf policy {cfg.get('leaf_policy','economical')}, max tree level {cfg['lmax']}; {grid_note}. "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',
                   '| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |',
                   '|---|---|---|---:|---:|---|---:|---:|---|']
         if source['status']!='complete':lines.insert(len(lines)-3,'Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.')

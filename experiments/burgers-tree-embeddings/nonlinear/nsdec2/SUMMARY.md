@@ -273,7 +273,7 @@ Only the encoder changes in this arm; the decoder, POD, coordinate dimension and
 
 ## ns2r2amort / r2a7physical
 
-Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -336,7 +336,7 @@ Diagnostics:
 
 ## ns2r2amort / r2a7physical
 
-Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -399,7 +399,7 @@ Diagnostics:
 
 ## ns2r2amort / r2a7solver64
 
-Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -462,7 +462,7 @@ Diagnostics:
 
 ## ns2r2amort / r2a7solver64
 
-Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `d9584953e2efae724c18f75557e02b92481d5b59`; Slurm 7939132; NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -525,7 +525,7 @@ Diagnostics:
 
 ## ns2r2classic / r2h7q4w32
 
-Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -595,7 +595,7 @@ Diagnostics:
 
 ## ns2r2compact / r2dist32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -658,7 +658,7 @@ Diagnostics:
 
 ## ns2r2compact / r2h5q4w32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -721,7 +721,7 @@ Diagnostics:
 
 ## ns2r2compact / r2h9q8w32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -784,7 +784,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h9q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 0.001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -803,7 +803,7 @@ Diagnostics:
 
 ## ns2r2cost / r2a7solver64
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -867,7 +867,7 @@ Diagnostics:
 
 ## ns2r2cost / r2a7solver64
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -896,7 +896,7 @@ Diagnostics:
 
 ## ns2r2cost / r2a7solver64
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -962,7 +962,7 @@ Diagnostics:
 
 ## ns2r2cost / r2a7solver64
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -992,7 +992,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h13q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 0.001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1017,7 +1017,7 @@ Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80
 
 ## ns2r2cost / r2h9q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 0.001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1033,7 +1033,7 @@ Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80
 
 ## ns2r2cost / r2h13q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 0.001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1062,7 +1062,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h13q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1104,7 +1104,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h9q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1128,7 +1128,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h13q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1170,7 +1170,7 @@ Diagnostics:
 
 ## ns2r2cost / r2h9q8fine128
 
-Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `738c05a8e70c72fc59924a7e2a887d103ab6b107`; Slurm 7940393; NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1194,7 +1194,7 @@ Diagnostics:
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1222,7 +1222,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1235,7 +1235,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1248,7 +1248,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1276,7 +1276,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1289,7 +1289,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2cubic / r2a7solver64
 
-Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 0.0001; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1302,7 +1302,7 @@ Source `cd56365ca7017f18427155aba4fc11cd1dda8d57`; Slurm 7940547; NVIDIA A100 80
 
 ## ns2r2fft7 / r2h7q4w32
 
-Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1383,7 +1383,7 @@ Diagnostics:
 
 ## ns2r2hp / r2h9q8fine128
 
-Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -1440,7 +1440,7 @@ Diagnostics:
 
 ## ns2r2hp / r2h13q8fine128
 
-Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1479,7 +1479,7 @@ Diagnostics:
 
 ## ns2r2hp / r2h13q8fine128
 
-Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `c468a576c03723de9b6c4bd4f593cdc08eb89a28`; Slurm 7939786; NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1508,7 +1508,7 @@ Diagnostics:
 
 ## ns2r2hpe / r2h9q8fine128
 
-Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -1577,7 +1577,7 @@ Diagnostics:
 
 ## ns2r2hpe / r2h13q8fine128
 
-Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1618,7 +1618,7 @@ Diagnostics:
 
 ## ns2r2hpe / r2h13q8fine128
 
-Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1655,7 +1655,7 @@ Diagnostics:
 
 ## ns2r2hpe / r2h13q8fine128
 
-Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `2f086110effbc39d9317e7a88cabdc86679141a5`; Slurm 7939945; NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy enrich, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1692,7 +1692,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1706,7 +1706,7 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1723,7 +1723,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1740,7 +1740,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1754,7 +1754,7 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1771,7 +1771,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a13fine
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1788,7 +1788,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1802,7 +1802,7 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1819,7 +1819,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1836,7 +1836,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1850,7 +1850,7 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1867,7 +1867,7 @@ Diagnostics:
 
 ## ns2r2policy / r2a9physical
 
-Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy enrich, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1884,7 +1884,7 @@ Diagnostics:
 
 ## ns2r2small / r2h13q8fine128
 
-Source `570a1fbbfe021db42c49423a797eb4bc53fa3f21`; Slurm 7939385; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `570a1fbbfe021db42c49423a797eb4bc53fa3f21`; Slurm 7939385; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -1953,7 +1953,7 @@ Diagnostics:
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -1983,7 +1983,7 @@ Diagnostics:
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2013,7 +2013,7 @@ Diagnostics:
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2085,7 +2085,7 @@ Diagnostics:
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2099,7 +2099,7 @@ Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2116,7 +2116,7 @@ Diagnostics:
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2133,7 +2133,7 @@ Diagnostics:
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2147,7 +2147,7 @@ Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 0, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2164,7 +2164,7 @@ Diagnostics:
 
 ## ns2r2strong / r2a13fine
 
-Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 1, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2181,7 +2181,7 @@ Diagnostics:
 
 ## ns2r2tree0 / r2h7q4w32
 
-Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 4; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 4; native DG quadrature; Poisson relative-residual target 1e-08; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2203,7 +2203,7 @@ Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80
 
 ## ns2r2tree1 / r2h7q4w32
 
-Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; native DG quadrature; Poisson relative-residual target 1e-08; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2249,7 +2249,7 @@ Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80
 
 ## ns2r2tree8 / r2h9q8w32
 
-Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80GB PCIe, GPU-c5306a2f-78c3-a94a-601d-88b481116295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80GB PCIe, GPU-c5306a2f-78c3-a94a-601d-88b481116295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 5; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2295,7 +2295,7 @@ Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80
 
 ## ns2r2tune / h9q8r25w128
 
-Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -2363,7 +2363,7 @@ Diagnostics:
 
 ## ns2r2tune / h9q8r25w128
 
-Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2397,7 +2397,7 @@ Diagnostics:
 
 ## ns2r2tune / h9q8r25w128
 
-Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; native DG quadrature; Poisson relative-residual target 1e-06; grid argument unused, with no online FFT grid. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2439,7 +2439,7 @@ Diagnostics:
 
 ## ns2r2tune / r2h7q4w32
 
-Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, polynomial correction degree 0, leaf policy economical, max tree level 6; uniform spectral product grids are specified per setting; grid argument unused. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2585,7 +2585,7 @@ Diagnostics:
 
 ## ns2r2widefft / r2h13q8fine128
 
-Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2612,7 +2612,7 @@ Diagnostics:
 
 ## ns2r2widefft / r2h13q8fine128
 
-Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, polynomial correction degree 0, leaf policy economical, max tree level 6; FFT rows use width 256 (65536 scratch values per scalar array); native/released rows do not use that grid, and uniform widths are specified per setting. Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -2639,7 +2639,7 @@ Diagnostics:
 
 ## GPU accounting
 
-Observed 2026-12-06T17:11:21.218680+00:00: 30.30236 total GPU-hours; 19.69193 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T19:45:36.083742+00:00: 32.87319 total GPU-hours; 22.26276 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -2665,7 +2665,7 @@ Observed 2026-12-06T17:11:21.218680+00:00: 30.30236 total GPU-hours; 19.69193 Ro
 | ns2r2widefft | 7940820 | COMPLETED | 0.2236111 |
 | ns2r2strong | 7941023 | COMPLETED | 0.3941667 |
 | ns2r2policy | 7941132 | COMPLETED | 0.4805556 |
-| ns2r2final2 | 7942828 | RUNNING | 0.7997222 |
+| ns2r2final2 | 7942828 | RUNNING | 3.370556 |
 
 ## Source fingerprints
 

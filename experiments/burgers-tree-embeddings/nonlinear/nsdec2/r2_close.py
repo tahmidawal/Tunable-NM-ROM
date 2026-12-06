@@ -15,7 +15,8 @@ def short(item):
         times=r['warm_seconds'],outliers=r['timing_outliers'],
         trained_share=info.get('reduced_leaf_dimension',0)*info['mean_decoder_leaves']/r['mean_unknowns'],mean_leaves=info['mean_leaves'],
         elliptic_unknowns=info.get('streamfunction_order',4)**2*info['mean_leaves'] if r['backend'].startswith('tree') else None,
-        grid=info.get('fft_grid',item['config']['grid']),source_commit=item['source_commit'],
+        grid=info.get('fft_grid'),poisson_tolerance=item['config'].get('poisson_tol') if r['backend'].startswith('tree') else None,
+        fit_iterations=item['config'].get('fit_iters'),source_commit=item['source_commit'],
         profile={k:info.get(k) for k in ('steps','cg_iterations','fits','exact_fit_reuses','projection_seconds','setup_seconds','tree_changes')})
 
 
@@ -149,7 +150,7 @@ def main():
             if label=='polynomial' and q is not None:degrees.append('P7' if q['method']=='poly7' else 'P3')
         name=f"{form} / {label}"+(f" ({'/'.join(degrees)})" if degrees else '')
         lines.append('| '+name+' | '+' | '.join(cells)+' |')
-    lines+=['', 'Frozen error ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). Selected new-method rows pass independent half-step field checks; native rows also pass tight Poisson checks. Trained polynomial corrections additionally pass resolved small-step references. All thresholds, failures, repetitions, auxiliary storage and selected models appear in SUMMARY.md.','']
+    lines+=['', 'Frozen error ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). Rows select fastest qualified configurations; ratios use smallest control states and fastest control times. New-method rows pass half-step field checks; native rows pass tight Poisson checks; trained polynomial corrections pass resolved small-step references. Full sweeps, failures, repetitions, auxiliary storage and selected models appear in SUMMARY.md.','']
     winning_forms=[form for form,yes in result['learned_win_by_form'].items() if yes]
     lines.append('**Learned-leaf verdict:** '+('both-case strict goal met for '+', '.join(winning_forms)+'.' if winning_forms else 'the strict goal is not met.'))
     for p in comparison:

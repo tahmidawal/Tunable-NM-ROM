@@ -30,6 +30,8 @@ def main():
     ap.add_argument('--q', type=int, default=16)
     ap.add_argument('--perframe', type=int, default=128)
     ap.add_argument('--check', type=int, default=4)
+    ap.add_argument('--rates', action='store_true', help='store independently generated physical vorticity rates too')
+    ap.add_argument('--storage', choices=['float32','float64'], default='float32')
     a = ap.parse_args()
     dst = C.SHARED / 'data' / a.tag
     assert not dst.exists(), f'Refuse to overwrite {dst}'
@@ -42,7 +44,17 @@ def main():
     xx = np.stack(np.meshgrid(x, x, indexing='ij'), -1)
     Bt = B.T * w
     data = {s: {l: [] for l in C.LEVELS} for s in ('train', 'val')}
+    rates = {s: {l: [] for l in C.LEVELS} for s in ('train', 'val')}
     extras = {s: {l: [] for l in C.LEVELS} for s in ('train', 'val')}
+    kx,ky=map(jnp.asarray,NR.wavenumbers(a.N));k2=kx*kx+ky*ky
+    inv=jnp.where(k2>0,1/jnp.maximum(k2,1),0.)
+    cut=(jnp.abs(kx)<=2*np.pi*(a.N//3))&(jnp.abs(ky)<=2*np.pi*(a.N//3))
+    @jax.jit
+    def physical_rate(wh,nu):
+        ir=lambda z:jnp.fft.irfft2(z,(a.N,a.N))
+        u,v=ir(1j*ky*inv*wh),ir(-1j*kx*inv*wh)
+        wx,wy=ir(1j*kx*wh),ir(1j*ky*wh)
+        return ir(-(cut*jnp.fft.rfft2(u*wx+v*wy))-nu*k2*wh)
     ids = list(range(a.ntrain)) + list(range(1000, 1000+a.nval))
     for ci in ids:
         case = G.case(ci)
@@ -54,6 +66,8 @@ def main():
         for ti, wh in enumerate(W):
             f = np.asarray(jnp.fft.irfft2(wh, (a.N, a.N)))
             fs = spline_filter(f, order=3, mode='grid-wrap')
+            if a.rates:
+                rs=spline_filter(np.asarray(physical_rate(wh,case['nu'])),order=3,mode='grid-wrap')
             for l in C.LEVELS:
                 n = 2**l
                 ix = np.stack(np.meshgrid(np.arange(n), np.arange(n), indexing='ij'), -1).reshape(-1,2)
@@ -70,7 +84,11 @@ def main():
                 reco = np.einsum('xa,nab,yb->nxy', B, coef, B, optimize=True)
                 err = np.sum((vals-reco)**2*w[None,:,None]*w[None,None,:], axis=(1,2))
                 floor.append((l, float(err.sum()), float(np.sum(vals**2*w[None,:,None]*w[None,None,:]))))
-                data[split][l].append(coef.astype(np.float32))
+                data[split][l].append(coef.astype(a.storage))
+                if a.rates:
+                    rv=map_coordinates(rs,pts.reshape(-1,2).T,order=3,mode='grid-wrap',prefilter=False).reshape(vals.shape)
+                    rc=np.einsum('ax,nxy,by->nab',Bt,rv,Bt,optimize=True)
+                    rates[split][l].append(rc.astype(a.storage))
                 extras[split][l].append(np.tile([ci,ti,case['nu']], (len(sel),1)))
         case['coefficient_floor_relative_l2'] = {
             str(l): float(np.sqrt(sum(r[1] for r in floor if r[0]==l)/sum(r[2] for r in floor if r[0]==l))) for l in C.LEVELS}
@@ -79,7 +97,9 @@ def main():
         print(ci, 'seconds', round(time.perf_counter()-t0), 'floor', case['coefficient_floor_relative_l2'], flush=True)
     for split in data:
         for l in C.LEVELS:
-            for name, chunks in ((f'{split}_L{l}', data[split][l]), (f'info_{split}_L{l}', extras[split][l])):
+            arrays=[(f'{split}_L{l}',data[split][l]),(f'info_{split}_L{l}',extras[split][l])]
+            if a.rates:arrays.append((f'rate_{split}_L{l}',rates[split][l]))
+            for name, chunks in arrays:
                 path = dst / (name+'.npy')
                 np.save(path, np.concatenate(chunks))
                 result['files'].append(dict(path=str(path), sha256=C.sha(path), bytes=path.stat().st_size))

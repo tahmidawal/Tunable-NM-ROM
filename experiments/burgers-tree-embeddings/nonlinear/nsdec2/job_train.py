@@ -22,6 +22,7 @@ def main():
     ap.add_argument('--batch',type=int,default=512)
     ap.add_argument('--seed',type=int,default=2026120502)
     ap.add_argument('--lr',type=float,default=.001)
+    ap.add_argument('--rate-weight',type=float,default=0.)
     a=ap.parse_args()
     t0=time.perf_counter()
     src=C.SHARED/'data'/a.data
@@ -38,7 +39,14 @@ def main():
             cc[:,0]=0
             scale=np.linalg.norm(cc,axis=1)
             cc/=np.maximum(scale[:,None],1e-12)
-            dst[l]=(cc,C.condition(l,info[:,2]))
+            dr=np.zeros_like(cc)
+            if a.rate_weight:
+                rp=src/f'rate_{split}_L{l}.npy'
+                dr=np.load(rp).astype(np.float64).reshape(cc.shape);dr[:,0]=0
+                dr-=cc*np.sum(cc*dr,axis=1,keepdims=True)
+                dr/=np.maximum(np.linalg.norm(dr,axis=1,keepdims=True),1e-12)
+                provenance.append(dict(path=str(rp),sha256=C.sha(rp),count=len(dr),split=split,level=l,kind='rate'))
+            dst[l]=(cc,C.condition(l,info[:,2]),dr)
             provenance.append(dict(path=str(path),sha256=C.sha(path),count=len(cc),split=split,level=l))
     D=q*q
     # Exact symmetry average of the covariance; constants kept separate.
@@ -47,6 +55,7 @@ def main():
     for l in C.LEVELS:
         xx=data[l][0]
         raw=xx.T@xx/len(xx)
+        if a.rate_weight:raw+=a.rate_weight*(data[l][2].T@data[l][2])/len(xx)
         ids=np.arange(D).reshape(q,q)
         cov=np.zeros_like(raw)
         for trans in (False,True):
@@ -63,26 +72,27 @@ def main():
     opt=optax.chain(optax.clip_by_global_norm(1.),optax.adam(sched))
     state=opt.init(params)
     @jax.jit
-    def loss(p,x,c,key):
-        x=M.augment(x,key)
-        z=M.encode(p,x,c); pred=M.decode(p,z,c)
-        return jnp.mean(jnp.sum((pred-x)**2,axis=1))+1e-7*jnp.mean(z*z)
+    def loss(p,x,c,d,key):
+        return M.autoencoder_loss(p,x,c,key,d,a.rate_weight)
     @jax.jit
-    def step(p,state,x,c,key):
-        value,grad=jax.value_and_grad(loss)(p,x,c,key)
+    def step(p,state,x,c,d,key):
+        value,grad=jax.value_and_grad(loss)(p,x,c,d,key)
         update,state=opt.update(grad,state,p)
         return optax.apply_updates(p,update),state,value
     @jax.jit
-    def evaluate(p,x,c):
+    def evaluate(p,x,c,d):
         z=M.encode(p,x,c)
-        return jnp.mean(jnp.sum((M.decode(p,z,c)-x)**2,axis=1))
+        state=jnp.mean(jnp.sum((M.decode(p,z,c)-x)**2,axis=1))
+        _,dr=jax.jvp(lambda v:M.decode(p,M.encode(p,v,c),c),(x,),(d,))
+        return state,jnp.mean(jnp.sum((dr-d)**2,axis=1))
     vb={l:tuple(jnp.asarray(t[:1024]) for t in val[l]) for l in C.LEVELS}
     # Device-resident training avoids one host transfer per step.
     dx=jnp.asarray(np.concatenate([data[l][0] for l in C.LEVELS]))
     dc=jnp.asarray(np.concatenate([data[l][1] for l in C.LEVELS]))
+    dd=jnp.asarray(np.concatenate([data[l][2] for l in C.LEVELS]))
     offsets=np.cumsum([0]+[len(data[l][0]) for l in C.LEVELS])
     @jax.jit
-    def chunk(p,st,key,n,dx,dc):
+    def chunk(p,st,key,n,dx,dc,dd):
         def body(_,carry):
             p,st,key,v=carry
             key,k1,k2=jax.random.split(key,3)
@@ -92,20 +102,21 @@ def main():
                 kk=jax.random.fold_in(k1,i)
                 rows.append(jax.random.randint(kk,(a.batch//len(C.LEVELS),),int(offsets[i]),int(offsets[i+1])))
             ix=jnp.concatenate(rows)
-            p,st,v=step(p,st,dx[ix],dc[ix],k2)
+            p,st,v=step(p,st,dx[ix],dc[ix],dd[ix],k2)
             return p,st,key,v
         return jax.lax.fori_loop(0,n,body,(p,st,key,jnp.array(0.)))
     res=dict(meta=C.metadata(),config=vars(a),provenance=provenance,status='running',log=[],precision='float64',q=q)
     key=jax.random.PRNGKey(a.seed+1)
     for start in range(0,a.steps,1000):
         count=min(1000,a.steps-start)
-        params,state,key,lv=chunk(params,state,key,count,dx,dc)
+        params,state,key,lv=chunk(params,state,key,count,dx,dc,dd)
+        metrics={str(l):tuple(map(float,evaluate(params,*vb[l]))) for l in C.LEVELS}
         row=dict(step=start+count,seconds=time.perf_counter()-t0,train_mse=float(lv),
-                 val_mse={str(l):float(evaluate(params,*vb[l])) for l in C.LEVELS})
+                 val_mse={l:v[0] for l,v in metrics.items()},val_rate_mse={l:v[1] for l,v in metrics.items()})
         res['log'].append(row)
         print(row,flush=True)
         payload=dict(params=jax.tree_util.tree_map(np.asarray,params),k=a.k,q=q,width=a.width,
-                     pod=bases,pod_pooled=basis,seed=a.seed,data_tag=a.data,steps=start+count)
+                     pod=bases,pod_pooled=basis,seed=a.seed,data_tag=a.data,steps=start+count,rate_weight=a.rate_weight)
         path=out/f'model_{a.tag}.pkl'
         with path.open('wb') as f: pickle.dump(payload,f)
         res.update(model_sha256=C.sha(path),model_bytes=path.stat().st_size)

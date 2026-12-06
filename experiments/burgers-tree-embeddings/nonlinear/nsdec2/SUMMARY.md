@@ -42,6 +42,56 @@ GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `81
 | nsB_thin | poly | 256 / 0.0003 | 2.154% | 11768 | 0 | 1.568 | ok |
 | nsB_thin | poly | 256 / 0.0001 | 2.155% | 13048 | 0 | 1.536 | ok |
 
+## Evolution sweep: ns2solve8
+
+GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `b0e793d3e50b14bbcb114674509a93624f2b522d`; job 7917737. All rows retained below.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.871 | ok |
+| nsA_thick | released | 3:0.003:7 | 0.4057% | 16473 | — | 15.96 | ok |
+| nsA_thick | dec | 256 / 0.01 | 1.357% | 1938.5 | 4.417 | 2.482 | ok |
+| nsA_thick | dec | 256 / 0.003 | 0.3364% | 2775.4 | 0.6042 | 2.297 | ok |
+| nsA_thick | dec | 256 / 0.001 | 0.2165% | 4428 | 0 | 2.208 | ok |
+| nsA_thick | pod | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.714 | ok |
+| nsA_thick | pod | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.842 | ok |
+| nsA_thick | pod | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.876 | ok |
+| nsA_thick | poly | 256 / 0.01 | 0.9546% | 2188 | 0 | 1.456 | ok |
+| nsA_thick | poly | 256 / 0.003 | 0.3584% | 2792 | 0 | 1.501 | ok |
+| nsA_thick | poly | 256 / 0.001 | 0.2165% | 4428 | 0 | 1.635 | ok |
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.26 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.39 | ok |
+| nsB_thin | dec | 256 / 0.01 | 34.98% | 6097.9 | 0.02083 | 2.276 | ok |
+| nsB_thin | dec | 256 / 0.003 | 2.255% | 9452 | 0 | 2.328 | ok |
+| nsB_thin | dec | 256 / 0.001 | 2.243% | 14064 | 0 | 2.427 | ok |
+| nsB_thin | pod | 256 / 0.01 | 34.98% | 6112 | 0 | 1.988 | ok |
+| nsB_thin | pod | 256 / 0.003 | 2.255% | 9452 | 0 | 2.086 | ok |
+| nsB_thin | pod | 256 / 0.001 | 2.243% | 14064 | 0 | 2.156 | ok |
+| nsB_thin | poly | 256 / 0.01 | 34.98% | 6112 | 0 | 1.673 | ok |
+| nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.752 | ok |
+| nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.814 | ok |
+
+Equal-error comparison: fewest measured unknowns among rows meeting each target. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsA_thick | 1% | released | 0.9527% | 8216.3 | 6.871 |
+| nsA_thick | 1% | poly | 0.9546% | 2188 | 1.456 |
+| nsA_thick | 1% | dec | 0.3364% | 2775.4 | 2.297 |
+| nsA_thick | 1% | pod | 0.9546% | 2188 | 1.714 |
+| nsA_thick | 0.5% | released | 0.4057% | 16473 | 15.96 |
+| nsA_thick | 0.5% | poly | 0.3584% | 2792 | 1.501 |
+| nsA_thick | 0.5% | dec | 0.3364% | 2775.4 | 2.297 |
+| nsA_thick | 0.5% | pod | 0.3584% | 2792 | 1.842 |
+| nsB_thin | 2.5% | released | 2.475% | 35148 | 43.39 |
+| nsB_thin | 2.5% | poly | 2.255% | 9452 | 1.752 |
+| nsB_thin | 2.5% | dec | 2.255% | 9452 | 2.328 |
+| nsB_thin | 2.5% | pod | 2.255% | 9452 | 2.086 |
+| nsB_thin | 1% | released | target not reached | — | — |
+| nsB_thin | 1% | poly | target not reached | — | — |
+| nsB_thin | 1% | dec | target not reached | — | — |
+| nsB_thin | 1% | pod | target not reached | — | — |
+
 ## Representation only: ns2repr8
 
 No evolution. Each reference snapshot is independently fitted; this is a representation diagnostic, not a solver result.
@@ -90,6 +140,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2poly1/solve.json` | 7917683 | `815a97b9714f033c936f35edde928c50686f3494` | `06761fce1f141da947ec83627600bfecd1757dd3c24ef12d94bc63526cfc2d6d` |
 | `out/ns2repr8/repr.json` | 7917708 | `29be868d7523e16006c6b6850ac61b5603c60eb4` | `1836bdc4def066318912f72681fd13b4699be9f6a3c3bd0623c9d247714b193b` |
+| `out/ns2solve8/solve.json` | 7917737 | `b0e793d3e50b14bbcb114674509a93624f2b522d` | `23cb4074156fff2650bf491ef408bf85d0ed198f5ef86301e5efabe1b9c7a209` |
 | `out/ns2train16/train.json` | 7917810 | `ad823a47c5b3a0a48ae1ad1cae35ce9f4024c701` | `9ae93ae9c4de34ccfc54a5327cc60f0cd7a481e4220242274ec934c83aace74c` |
 | `out/ns2train8/train.json` | 7917669 | `6c0846c050e16f50650d67e4d54b0690c8032190` | `e5e75968c61c6e3642640860eafc82a9a545b314da012f2a70d13e5c519bf6e9` |
 

@@ -102,3 +102,13 @@ The existing Euler sensor remains available and is the default. The mixed-tree
 fixture now compares this projection with the actual solver rate's directional
 derivative (`out/smoke_mixed.json`); it passes. The wider latent decoder training
 `ns2train16` is complete, checksummed, retained, and its job staging removed.
+
+Prepared an additional solver-relevant training option before seeing the full
+finer-grid sweep: independent generated trajectories supply the physical
+vorticity rate as well as the state. The optional loss matches the directional
+derivative of the autoencoder reconstruction along the normalized physical
+rate. State and rate receive identical symmetry augmentation. The POD control
+receives the same state/rate covariance weighting. New rate data will use
+float64 storage; existing v1 training remains reproducible. A finite-difference
+check of the training loss gradient passes (`out/smoke_training.json`). This is
+an implemented experiment option, not yet a measured improvement.

@@ -12,8 +12,10 @@ The [protocol](../COSTHO-PROTOCOL.md) fixes cohorts, settings and matching befor
 
 | Run | Job | GPU | State | Allocated GPU-seconds | GPU preflight | Normal exit |
 |---|---|---|---|---:|---|---|
+| costho-smoke | 7945927 | NVIDIA L40S | FAILED | 35 | True | False |
+| costho-smoke2 | 7946030 | NVIDIA L40S | FAILED | 37 | True | False |
 
-Total allocated GPU time: 0 seconds (0 hours).
+Total allocated GPU time: 72 seconds (0.02 hours).
 
 ## Held-out targets
 
@@ -45,7 +47,8 @@ Stored-state field parity: 0/0 control records passed.
 ## Failures, retractions and limits
 
 Held-out pre-timing method/case numerical failures: 0. Detailed failed checks and raw invocations are retained.
-- costho-smoke: completion=False; log issues=[].
+- costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
+- costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].
 
 Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.
 

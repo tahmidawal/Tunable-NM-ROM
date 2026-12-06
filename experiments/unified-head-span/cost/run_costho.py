@@ -257,7 +257,12 @@ def main():
     learned_assets = args.out / "deployed_assets/learned"
     save_assets(learned_assets, G, operators, params, codes)
     if any(t.get("kind") == "span_c" for t in cfg.get("targets", [])):
-        import compress as CP
+        # Both the frozen initializer and cost harness contain compress.py.
+        # Resolve this offline cost operator implementation by its actual path.
+        import importlib.util
+        compression_spec = importlib.util.spec_from_file_location('costho_compression', HERE/'compress.py')
+        CP = importlib.util.module_from_spec(compression_spec)
+        compression_spec.loader.exec_module(CP)
         tb = time.perf_counter()
         rule = cfg["energy_rule"]
         big, big_checks = SR.build_operators_fast(G, cfg["n"], cfg["M_max"], check_modes=8)

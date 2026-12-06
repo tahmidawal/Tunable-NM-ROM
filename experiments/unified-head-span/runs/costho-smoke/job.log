@@ -1,0 +1,14 @@
+source_commit=5d6400ffc6d13dbeb4143394418e754c47d79510 job=7945927 host=pax026
+NVIDIA L40S, GPU-4464fdc5-84c5-c683-cde7-a3869b488c2f, 46068 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.36:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+building learned-bank weak operators
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/ns-costho-20261206/costho-smoke/code/experiments/unified-head-span/cost/run_costho.py", line 451, in <module>
+    main()
+    ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/ns-costho-20261206/costho-smoke/code/experiments/unified-head-span/cost/run_costho.py", line 268, in main
+    off, kept = CP.truncated_basis(*raw, sv, cfg["trunc_tol"])
+                ^^^^^^^^^^^^^^^^^^
+AttributeError: module 'compress' has no attribute 'truncated_basis'

@@ -82,7 +82,7 @@ def main():
     dc=jnp.asarray(np.concatenate([data[l][1] for l in C.LEVELS]))
     offsets=np.cumsum([0]+[len(data[l][0]) for l in C.LEVELS])
     @jax.jit
-    def chunk(p,st,key,n):
+    def chunk(p,st,key,n,dx,dc):
         def body(_,carry):
             p,st,key,v=carry
             key,k1,k2=jax.random.split(key,3)
@@ -99,7 +99,7 @@ def main():
     key=jax.random.PRNGKey(a.seed+1)
     for start in range(0,a.steps,1000):
         count=min(1000,a.steps-start)
-        params,state,key,lv=chunk(params,state,key,count)
+        params,state,key,lv=chunk(params,state,key,count,dx,dc)
         row=dict(step=start+count,seconds=time.perf_counter()-t0,train_mse=float(lv),
                  val_mse={str(l):float(evaluate(params,*vb[l])) for l in C.LEVELS})
         res['log'].append(row)

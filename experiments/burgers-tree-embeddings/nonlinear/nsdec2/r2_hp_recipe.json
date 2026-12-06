@@ -1,0 +1,38 @@
+[
+  {
+    "label": "hpP3",
+    "model": "r2h13q8fine128",
+    "modes": "poly",
+    "specs": "treehp6:0.007:1:0.1;treehp6:0.005:1:0.1;treehp6:0.003:1:0.1;treehp6:0.001:1:0.1;treehp6:0.003:2:0.1;treehp6:0.001:2:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  },
+  {
+    "label": "hpP7",
+    "model": "r2h13q8fine128",
+    "modes": "poly7",
+    "specs": "treehp6:0.01:1:0.1;treehp6:0.003:1:0.1;treehp6:0.001:1:0.1;treehp6:0.003:2:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  },
+  {
+    "label": "hpfine9",
+    "model": "r2h9q8fine128",
+    "modes": "dec,pod",
+    "specs": "treehp6:0.007:1:0.1;treehp6:0.003:1:0.1;treehp6:0.001:1:0.1;treehp6:0.003:2:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  },
+  {
+    "label": "hpfine13",
+    "model": "r2h13q8fine128",
+    "modes": "dec,pod",
+    "specs": "treehp6:0.007:1:0.1;treehp6:0.003:1:0.1;treehp6:0.001:1:0.1;treehp6:0.003:2:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  }
+]

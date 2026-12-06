@@ -11,11 +11,21 @@ def read_comparisons():
         if not (folder/'retained.json').exists():continue
         keep=json.loads((folder/'retained.json').read_text())
         for path in sorted(folder.glob('comparison*.json')):
-            d=json.loads(path.read_text());assert d['status']=='complete'
+            d=json.loads(path.read_text());assert d['status'] in ('complete','running')
             record=next(r for r in keep['files'] if r['file']==str(path.relative_to(C.HERE)))
             assert C.sha(path)==record['sha256']
-            sources.append(dict(file=str(path.relative_to(C.HERE)),sha256=C.sha(path),job=keep['job'],commit=keep['source_commit']))
-            for r in d['rows']:rows.append(dict(row=r,config=d['config'],meta=d['meta'],job=keep['name'],id=keep['job'],source_commit=keep['source_commit'],file=str(path.relative_to(C.HERE))))
+            sources.append(dict(file=str(path.relative_to(C.HERE)),sha256=C.sha(path),job=keep['job'],commit=keep['source_commit'],status=d['status']))
+            measured=list(d['rows']);present={(r['case'],r['setting'],r['method']) for r in measured}
+            if d['status']!='complete':
+                # Preserve the original incomplete JSON and show every missing
+                # configuration explicitly; never manufacture a success row.
+                for case in d['config']['cases'].split(','):
+                    for spec in d['config']['specs'].split(';'):
+                        backend=spec.split(':')[0]
+                        modes=['spectral'] if backend.startswith('uniform') else ['released'] if backend=='released' else d['config']['modes'].split(',')
+                        for mode in modes:
+                            if (case,spec,mode) not in present:measured.append(dict(case=case,backend=backend,method=mode,setting=spec,status='no completed measurement',repetitions=[],exception='incomplete allocation; no complete row retained'))
+            for r in measured:rows.append(dict(row=r,config=d['config'],meta=d['meta'],job=keep['name'],id=keep['job'],source_commit=keep['source_commit'],measurement_status=d['status'],file=str(path.relative_to(C.HERE))))
     return rows,sources
 
 
@@ -71,7 +81,7 @@ def main():
         for p in final['comparisons']:
             for c in p['controls']:
                 if 'time_ratio' in c:lines.append(f"| {p['case']} / {p['form']} | {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
-        lines+=['','![Full measured error–cost tradeoffs](out/r2_tradeoffs.png)','','All panels retain every finite final setting and all five warm times. Failed settings remain in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
+        lines+=['','![Measured error–cost tradeoffs](out/r2_tradeoffs.png)','','The displayed error range and counts outside it are explicit on the figure; whiskers span all five warm times. Every finite value and failed setting remains in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
     consistency=sorted((C.HERE/'out').glob('r2_consistency_q*.json'))
     if consistency:
         lines+=['## Native spatial consistency fixtures','','These local fixtures compare the initial thin-case weak rate with independently integrated analytic derivatives. They are numerical debugging, not evolved accuracy or cluster timing results. An earlier coarse-range monotonicity assertion failed; its stdout is retained in out/r2_consistency_initial_failure.txt. The wider refinement range exposes the unresolved derivative errors.','',
@@ -80,6 +90,12 @@ def main():
             d=json.loads(path.read_text())
             for r in d['rows']:lines.append(f"| {d['q']} / L{r['level']} | {100*r['velocity_error']:.6g}% | {100*r['relative_weak_rate_error']:.6g}% | {100*r['advection_error']:.6g}% | {100*r['diffusion_error']:.6g}% | {r['poisson_residual']:.6g} |")
         lines+=['','The weak rate is the time derivative integrated against local polynomial test modes. These initial-time tests do not certify the adaptive full trajectory; the benchmark field checks below remain mandatory.','']
+    hpcheck=C.HERE/'out/r2_hp_identities.json'
+    if hpcheck.exists():
+        lines+=['## Degree-aware action fixtures','','Local algebra/conservation checks, not benchmark timings. Matched-quadrature polynomial limits agree; changing quadrature for a random discontinuous streamfunction changes the nonlinear LF speed integral and is separately recorded.','',
+                '| Mixed mesh | Cubic limit (same quadrature) | Degree-seven limit | Natural cubic G8 (constant velocity) | Random-velocity G8/G16 difference | Circulation rate | Viscous enstrophy rate |','|---|---:|---:|---:|---:|---:|---:|']
+        for r in json.loads(hpcheck.read_text())['rows']:lines.append(f"| {r['mixed_tree']} | {r['cubic_limit_relative_difference']:.6g} | {r['degree_seven_limit_relative_difference']:.6g} | {r['natural_cubic_G8_constant_velocity_difference']:.6g} | {r['random_velocity_G8_G16_quadrature_difference']:.6g} | {r['mixed_degree_circulation']:.6g} | {r['viscous_enstrophy_rate']:.6g} |")
+        lines+=['','Negative viscous enstrophy rate is dissipation. G8/G16 means eight/sixteen Gauss nodes per axis.','']
     new_data=sorted((C.HERE/'out').glob('ns2r2*/data.json'))
     if new_data:
         lines+=['## Training data lineage','','| Job / tag | Source | Generation grid | Training / validation flows |','|---|---|---:|---:|']
@@ -119,6 +135,7 @@ def main():
         lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, max tree level {cfg['lmax']}; FFT quadrature width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array). "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',
                   '| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |',
                   '|---|---|---|---:|---:|---|---:|---:|---|']
+        if source['status']!='complete':lines.insert(len(lines)-3,'Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.')
         for item in group:
             r=item['row'];tag=f"{r['backend']} / {r['method']}"
             if 'warm_seconds' not in r:

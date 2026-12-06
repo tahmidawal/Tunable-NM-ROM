@@ -102,11 +102,14 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
             assert d['model_sha256'] in trained,(p['name'],d['model_sha256'])
             stats['training_provenance']=trained[d['model_sha256']]
         if Path(r['file']).name.startswith('comparison') and r['file'].endswith('.json'):
-            assert d['status']=='complete' and d['model_sha256'] in trained,p['name']
+            assert d['status'] in ('complete','running') and d['model_sha256'] in trained,p['name']
+            if d['status']!='complete':assert manifest['terminal_state'].split()[0]!='COMPLETED'
             stats['training_provenance']=trained[d['model_sha256']]
             stats.setdefault('comparison_training',{})[Path(r['file']).name]=trained[d['model_sha256']]
             cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.split(':')[0].startswith('uniform') or sp.split(':')[0]=='released' else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))
-            assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
+            assert len(d['rows'])<=expected,(p['name'],len(d['rows']),expected)
+            if d['status']=='complete':assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
+            else:stats.setdefault('incomplete_sweeps',[]).append(dict(file=r['file'],completed_rows=len(d['rows']),expected_rows=expected,terminal_state=manifest['terminal_state']))
             for row in d['rows']:
                 assert row['case'] in ('nsA_thick','nsB_thin')
                 if row['status']!='ok':

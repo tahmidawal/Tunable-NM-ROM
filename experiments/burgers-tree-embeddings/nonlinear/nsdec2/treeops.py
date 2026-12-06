@@ -106,7 +106,7 @@ def make_poisson(tolerance=1e-9,maxiter=400):
     return jax.jit(solve),jax.jit(mat)
 
 
-def make_action(ref,nu,psi_ref=None):
+def make_action(ref,nu,psi_ref=None,hp=False):
     psi_ref=psi_ref or ref
     PB,PD,Pe=map(jnp.asarray,(psi_ref.B,psi_ref.D,psi_ref.e))
     Pdt=jnp.asarray(np.stack([psi_ref.dphi(ref.x),psi_ref.dphi(ref.x/2),psi_ref.dphi(.5+ref.x/2)]))
@@ -123,7 +123,7 @@ def make_action(ref,nu,psi_ref=None):
         v=jnp.einsum('ng,nbg->nb',f,Tt[codes[:,0]])
         v=e[side][None,:,None]*v[:,None,:]
         return jnp.moveaxis(v,1,1+axis)
-    def rhs(omega,psi,invh,geo):
+    def rhs(omega,psi,invh,geo,active=None):
         w=dg.apply(omega,[B,B]);u=dg.apply(psi,[PB,PD])*invh[:,1,None,None]
         v=-dg.apply(psi,[PD,PB])*invh[:,0,None,None]
         R=invh[:,0,None,None]*dg.apply(u*w,[Dt,Bt])+invh[:,1,None,None]*dg.apply(v*w,[Bt,Dt])
@@ -141,5 +141,21 @@ def make_action(ref,nu,psi_ref=None):
             flux=un*.5*(wm+wp)-.5*jnp.maximum(jnp.abs(um),jnp.abs(up))*(wp-wm)
             R=R.at[g['m']].add(-g['sm'][:,None,None]*lift(flux,1,g['cm'],axis))
             R=R.at[g['p']].add(g['sp'][:,None,None]*lift(flux,0,g['cp'],axis))
-        return R+diffusion(omega[:,None],invh,geo,jnp.zeros(1))[:,0]
+        if not hp:return R+diffusion(omega[:,None],invh,geo,jnp.zeros(1))[:,0]
+        # Periodic hp-LDG: the auxiliary gradient lives in each cell's actual
+        # polynomial space. Cubic fallback cells must not retain degree-seven
+        # lifting modes before taking its divergence.
+        for axis,g in enumerate(geo):
+            mats=[Bt,Bt];mats[axis]=Dt;ih=invh[:,axis,None,None]
+            wm=trace(omega,g['m'],1,g['cm'],axis);wp=trace(omega,g['p'],0,g['cp'],axis)
+            Q=-ih*dg.apply(w,mats)
+            Q=Q.at[g['m']].add(g['sm'][:,None,None]*lift(wm,1,g['cm'],axis))
+            Q=Q.at[g['p']].add(-g['sp'][:,None,None]*lift(wm,0,g['cp'],axis))
+            Q*=active
+            q=dg.apply(Q,[B,B]);R-=nu*ih*dg.apply(q,mats)
+            qp=trace(Q,g['p'],0,g['cp'],axis)
+            qh=qp+g['tau'][:,None]*(wp-wm)
+            R=R.at[g['m']].add(nu*g['sm'][:,None,None]*lift(qh,1,g['cm'],axis))
+            R=R.at[g['p']].add(-nu*g['sp'][:,None,None]*lift(qh,0,g['cp'],axis))
+        return R*active
     return jax.jit(rhs)

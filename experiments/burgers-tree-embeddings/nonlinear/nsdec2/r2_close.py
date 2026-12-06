@@ -44,6 +44,7 @@ def main():
     verified=json.loads((C.HERE/'out/verification.json').read_text());assert verified['status']=='passed'
     v=next(v for v in verified['jobs'] if v['name']==a.job)
     assert all(i['config']['repeats']>=6 and i['config']['end']==1.2 for i in rows)
+    assert all(i['measurement_status']=='complete' for i in rows),'final sweep is incomplete'
     usage=json.loads((C.HERE/'out/gpu_usage.json').read_text());b=usage['round2_budget']
     assert usage['round2_gpu_hours']<=b['additional_gpu_hours'] and usage['total_gpu_hours']<=b['effective_ceiling_gpu_hours']
     terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}
@@ -127,7 +128,7 @@ def main():
     for p in comparison:
         if p['trained'] is None:
             s=next(s for s in selected if s['case']==p['case'] and s['form']==p['form'] and s['label']=='trained');q=s['best_error_attempt']
-            text='no finite measured row' if q is None else f"best measured error {100*q['error']:.5g}%, qualification: {q['qualified']}"
+            text='no finite measured row' if q is None else f"best error {100*q['error']:.5g}%, {q['unknowns']:.6g} coordinates / {q['seconds']:.5g}s; rejected: {q['qualified']}"
             lines.append(f"{p['case']} {p['form']}: {text}.")
         else:
             parts=[]
@@ -146,7 +147,7 @@ def main():
         else:lines.append(f'{case}: incomplete equal-error qualification; no tree superiority claim.')
     revisions=', '.join(f'`{c[:9]}`' for c in training_commits)
     lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; training {revisions}; allocation {result['slurm']}. Sealed cases and nonperiodic generalization remain untested.",'',
-        'Glossary: POD is a trained linear leaf. DG couples neighboring cells through fluxes. SIP is the symmetric Poisson discretization. Warm means compiled kernels are cached. Unknowns are time-weighted evolving coordinates; auxiliary storage is additional.']
+        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. A decoder is a trained nonlinear map; POD is its linear control. DG uses neighboring face fluxes; SIP discretizes the Poisson equation recovering streamfunction. FFT transforms Fourier modes; spectral advances those modes directly. Worst error is maximum relative velocity error at output times. Unknowns are time-weighted evolving coordinates; fixed weights and auxiliary work arrays are additional. Warm median is the middle cached-compilation runtime; half-step checks halve the time increment.']
     report='\n'.join(lines)+'\n'
     words=sum(bool(re.search(r'\w',word)) for word in report.split())
     assert words<500,('report word limit excluding Markdown punctuation',words)

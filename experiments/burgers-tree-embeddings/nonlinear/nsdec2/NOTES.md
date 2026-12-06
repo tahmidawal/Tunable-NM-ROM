@@ -633,3 +633,38 @@ representative invocation's saved velocity fields, rather than assuming that
 the last warm invocation is identical. All repetitions' errors and paired costs
 remain saved. The extra field arrays are scoring-only host storage, outside
 the timer; no online state or method changes.
+
+Validation cost improvement only: independent half-step trajectories may reuse
+the main solver's compiled kernels. Every run still rebuilds its initial field
+and tree, with a zero initial Poisson guess; no final state is reused. The
+fresh-instance comparison is retained in out/r2_half_cache_check.json. This
+changes validation compilation overhead, not any reported main warm time.
+
+The local-degree audit exposed a concrete remaining native cost penalty:
+embedded cubic fallback cells retained degree-seven auxiliary-gradient lifting
+modes and used the global high-order finest-cell time-step bound. Added periodic
+hp-LDG with each cell's true gradient space and the released degree/width
+eigenvalue estimate. Both POD and polynomial controls receive the same rule;
+the pure cubic baseline keeps its natural low-cost action. Polynomial-limit,
+mixed-degree circulation, viscous dissipation and active trained/POD evolution
+fixtures pass. The first active-count fixture used exact equality on a floating
+physical-time average; changing that assertion to a numerical tolerance passed.
+
+Only the owned allocation ns2r2small (7939385) was cancelled, after checking its
+numeric id/account/name, to replace the superseded embedded-cubic calibration
+with this degree-aware measurement. All saved completed rows and logs were
+checksummed, retained, and staging removed; the incomplete sweep and every
+missing completed measurement are explicit in the generated tables. It is not
+a completed sweep or a numerical failure. Its full allocated time is charged.
+The remaining search is one degree-aware pilot with the existing two continued
+capacities and controls, then the frozen final repeated comparison. No further
+network family or operator variant is planned.
+
+An extra fixture initially assumed the cubic G8 and G16 actions would match
+for arbitrary random streamfunctions. That assertion failed because LF uses a
+pointwise maximum/absolute velocity, which is not a polynomial. The retained
+fixture now distinguishes this quadrature difference from the polynomial-space
+identity: matched quadrature agrees to roundoff; constant velocity also agrees
+across G8/G16. The natural cubic baseline retains its lower-cost quadrature,
+and the POD and trained arms share the higher-order quadrature. No equality
+claim across arbitrary LF quadratures is made.

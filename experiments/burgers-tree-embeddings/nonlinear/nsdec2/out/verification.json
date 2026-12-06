@@ -1170,6 +1170,44 @@
       ]
     },
     {
+      "name": "ns2r2small",
+      "job": 7939385,
+      "source_commit": "570a1fbbfe021db42c49423a797eb4bc53fa3f21",
+      "source_files_verified": 138,
+      "output_checksums_verified": 5,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "[2026-12-06T05:51:05.214] error: *** JOB 7939385 ON pax106 CANCELLED AT 2026-12-06T05:51:05 DUE to SIGNAL Terminated ***"
+      ],
+      "accepted_timing_rows": 4,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2fine6/train_r2h13q8fine128.json",
+        "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+        "data_tag": "rates6",
+        "data_storage": "float64",
+        "resume_from": "3be7c977aa0bb628f7d482bba1208d0a0dea9bef6991c4b8478ddf93f284fd53"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2fine6/train_r2h13q8fine128.json",
+          "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+          "data_tag": "rates6",
+          "data_storage": "float64",
+          "resume_from": "3be7c977aa0bb628f7d482bba1208d0a0dea9bef6991c4b8478ddf93f284fd53"
+        }
+      },
+      "incomplete_sweeps": [
+        {
+          "file": "out/ns2r2small/comparison.json",
+          "completed_rows": 4,
+          "expected_rows": 20,
+          "terminal_state": "CANCELLED by 34493"
+        }
+      ]
+    },
+    {
       "name": "ns2r2solvertrain",
       "job": 7936885,
       "source_commit": "9589661068a1eab33916e0f9f1ce401c5e3e4ac4",

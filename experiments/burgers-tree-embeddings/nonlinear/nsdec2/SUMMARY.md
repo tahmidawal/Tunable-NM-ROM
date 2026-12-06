@@ -28,6 +28,17 @@ These local fixtures compare the initial thin-case weak rate with independently 
 
 The weak rate is the time derivative integrated against local polynomial test modes. These initial-time tests do not certify the adaptive full trajectory; the benchmark field checks below remain mandatory.
 
+## Degree-aware action fixtures
+
+Local algebra/conservation checks, not benchmark timings. Matched-quadrature polynomial limits agree; changing quadrature for a random discontinuous streamfunction changes the nonlinear LF speed integral and is separately recorded.
+
+| Mixed mesh | Cubic limit (same quadrature) | Degree-seven limit | Natural cubic G8 (constant velocity) | Random-velocity G8/G16 difference | Circulation rate | Viscous enstrophy rate |
+|---|---:|---:|---:|---:|---:|---:|
+| False | 1.70068e-16 | 1.40171e-16 | 2.46266e-15 | 0.0195476 | 0 | -1008.54 |
+| True | 1.65779e-16 | 1.54414e-16 | 2.39355e-15 | 0.0209314 | 3.55271e-15 | -1127.6 |
+
+Negative viscous enstrophy rate is dissipation. G8/G16 means eight/sixteen Gauss nodes per axis.
+
 ## Training data lineage
 
 | Job / tag | Source | Generation grid | Training / validation flows |
@@ -360,6 +371,41 @@ Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80
 | nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
 | nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
 
+## ns2r2small / r2h13q8fine128
+
+Source `570a1fbbfe021db42c49423a797eb4bc53fa3f21`; Slurm 7939385; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree8p6 / dec | tree8p6:0.007:8:0.1 | 0.6554095% | 1827.167 | 17.7543 [17.7543]; 0 | 99.927% | 4698 | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | tree8p6 / pod | tree8p6:0.007:8:0.1 | 0.7200266% | 2570.333 | 26.38285 [26.3829]; 0 | 0% | 6606 | error above cap; half-step error above cap |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:8:0.1 | 0.266457% | 3192.833 | 51.78533 [51.7853]; 0 | 99.791% | 8208 | qualified |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:8:0.1 | 0.2977855% | 3727 | 104.2912 [104.291]; 0 | 0% | 9576 | qualified |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.007:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.007:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:4:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / dec / tree8p6:0.007:8:0.1 | 0.6614158% | 0.0628674% | 9.99953e-07 |
+| nsA_thick / pod / tree8p6:0.007:8:0.1 | 0.720027% | 7.033703e-06% | 9.99991e-07 |
+| nsA_thick / dec / tree8p6:0.003:8:0.1 | 0.2659187% | 0.002349705% | 9.99997e-07 |
+| nsA_thick / pod / tree8p6:0.003:8:0.1 | 0.2977854% | 7.12753e-06% | 9.99991e-07 |
+
 ## ns2r2steps / r2h13q8fine128
 
 Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
@@ -538,7 +584,7 @@ Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80
 
 ## GPU accounting
 
-Observed 2026-12-06T10:04:30.553053+00:00: 15.40698 total GPU-hours; 4.796544 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T10:54:45.831214+00:00: 17.73172 total GPU-hours; 7.121283 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -552,9 +598,11 @@ Observed 2026-12-06T10:04:30.553053+00:00: 15.40698 total GPU-hours; 4.796544 Ro
 | ns2r2solvertrain | 7936885 | FAILED | 0.005833333 |
 | ns2r2solvertrainb | 7937406 | COMPLETED | 0.3275 |
 | ns2r2fine6 | 7939125 | COMPLETED | 0.06111111 |
-| ns2r2amort | 7939132 | RUNNING | 0.3330556 |
-| ns2r2tune | 7939190 | RUNNING | 0.2241667 |
-| ns2r2classic | 7939239 | RUNNING | 0.1238889 |
+| ns2r2amort | 7939132 | RUNNING | 1.170556 |
+| ns2r2tune | 7939190 | RUNNING | 1.061667 |
+| ns2r2classic | 7939239 | COMPLETED | 0.1475 |
+| ns2r2steps | 7939320 | COMPLETED | 0.1205556 |
+| ns2r2small | 7939385 | CANCELLED by 34493 | 0.4655556 |
 
 ## Source fingerprints
 
@@ -565,6 +613,7 @@ Observed 2026-12-06T10:04:30.553053+00:00: 15.40698 total GPU-hours; 4.796544 Ro
 | `out/ns2r2compact/comparison_r2h5q4w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `8bd2ec5b1a460e2f7962145dee15167b9527cb03c32d852515548dab2a554e90` |
 | `out/ns2r2compact/comparison_r2h9q8w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `96d8221aa1f816b0e06ed51a00f77152703a624fad545b2878cc7a2be62ab79d` |
 | `out/ns2r2fft7/comparison.json` | 7933188 | `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb` | `d835f0926848d0c69282cd6ac9285ad89b314efc17dc07a46c34f9f429e3a14a` |
+| `out/ns2r2small/comparison.json` | 7939385 | `570a1fbbfe021db42c49423a797eb4bc53fa3f21` | `4cf1eccf354a97b862132c1b0a170267994a7cba664c83f07277b6dcc57aeb59` |
 | `out/ns2r2steps/comparison_P3steps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `77723d42e5ac63ed5b16265b25b2ef71999dc9bd9bf1bb236df2d490e3756c70` |
 | `out/ns2r2steps/comparison_P7steps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `a0ad0f988d4ffc978242d9966c10192f47d42373cb38d1daf657a7ac200cdd18` |
 | `out/ns2r2steps/comparison_trainedsteps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `9ebb3b8a9031ebc81ec70b821c62f35cb8c732fbd5819e7e964f32466b7aa4e9` |

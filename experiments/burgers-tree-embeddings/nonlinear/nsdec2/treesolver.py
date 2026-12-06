@@ -54,11 +54,11 @@ class TreeField:
 
 class TreeSolver:
     def __init__(self,nu,model=None,leaf='poly',tol=.001,lmin=2,lmax=5,check_dt=.05,
-                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4):
+                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4,degree_cfl=False):
         assert psi_q in (4,6,8)
         self.nu,self.model,self.leaf,self.tol=nu,model,leaf,tol
         self.lmin,self.lmax,self.check_dt=lmin,lmax,check_dt
-        self.predictor,self.dt_factor,self.hysteresis=predictor,dt_factor,hysteresis
+        self.predictor,self.dt_factor,self.hysteresis=predictor,dt_factor,hysteresis;self.degree_cfl=degree_cfl
         self.ref=dg.Ref(3,8);self.psiref=dg.Ref(psi_q-1,8);self.psi_q=psi_q;self.psi_D=psi_q**2
         self.omega_to_psi=np.array([i*psi_q+j for i in range(4) for j in range(4)])
         self.q=4;self.k=model['k'] if model else 0;self.NT=self.k+1
@@ -230,7 +230,10 @@ class TreeSolver:
                 interval=min(self.check_dt,output-t)
                 mesh,g,theta,psi,ix,mask,cf,pods,it,res=setup(lev,idx,kind,th,psi_old)
                 iters+=it;worstres=max(worstres,res)
-                bound=self.dt_factor*min(.3*mesh.hmin/(1.5*7),.08*mesh.hmin**2/(self.nu*16**2))
+                if self.degree_cfl:
+                    lam=1.2*16*1.5/mesh.hmin+4.2*self.nu*256/mesh.hmin**2
+                    bound=self.dt_factor*.7*2.78/lam
+                else:bound=self.dt_factor*min(.3*mesh.hmin/(1.5*7),.08*mesh.hmin**2/(self.nu*16**2))
                 n=int(np.ceil(interval/bound));dt=interval/n
                 theta,psi,it,res=self.kernels[(mesh.shape_key,tuple(len(x) for x in ix))](theta,psi,ix,mask,cf,pods,mesh.invh,mesh.geo,g,dt,n)
                 th=np.asarray(theta)[:mesh.L];psi_old=np.asarray(psi)[:mesh.L];steps+=n;iters+=int(it);worstres=max(worstres,float(res))
@@ -264,7 +267,7 @@ class TreeSolver:
                           mean_leaves=sum(r['interval']*r['leaves'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['interval']*r['decoder_leaves'] for r in hist)/t,
                           history=hist,steps=steps,cg_iterations=iters,max_poisson_residual=worstres,fits=fit_count,
-                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=4,polynomial_order=4,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle',poisson_diagnostics_scope='all RK, setup, predictor solves')
+                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=4,polynomial_order=4,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle',poisson_diagnostics_scope='all RK, setup, predictor solves',time_step_rule='cell degree and width; released eigenvalue estimate' if self.degree_cfl else 'global cubic conservative bound')
 
     def fields(self,st,N=1024):
         # Analytic differentiation of the tree streamfunction for the scorer.

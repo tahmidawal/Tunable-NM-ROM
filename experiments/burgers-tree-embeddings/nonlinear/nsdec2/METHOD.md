@@ -195,3 +195,33 @@ in streamfunction and the zero-mean convention that fixes it; **auxiliary
 elliptic unknowns** are streamfunction coefficients solved each stage;
 **normal continuity** means matching velocity across a shared face;
 **integrating factor** treats linear viscous decay exactly within each step.
+
+### Degree-aware native correction
+
+`treehp6` keeps the same trained output, POD, streamfunction and face coupling,
+but its LDG auxiliary gradient lives in each cell's actual polynomial space.
+Cubic fallback cells retain only cubic gradient modes before the divergence;
+trained/POD and full degree-seven cells retain the complete order-eight space.
+The common face flux is conservative across both degree and mesh changes.
+Uniform and mixed-tree fixtures match the natural cubic and full degree-seven
+actions at matched quadrature to roundoff, and check mixed-degree circulation
+conservation and viscous energy dissipation. The natural eight-point cubic
+control differs through quadrature of the nonlinear LF speed (pointwise maximum
+and absolute velocity); its constant-velocity limit also matches to roundoff.
+
+Its candidate step bound uses the released method's measured eigenvalue rule
+at each actual cell degree and width:
+
+$$
+\Lambda=\max_K\left(1.2q_K^2\frac{U_*}{h_K}
+ +4.2\nu q_K^4\frac{1}{h_K^2}\right),\qquad
+\Delta t_{\max}=s\,\frac{0.7\times2.78}{\Lambda},\qquad U_*=1.5.
+$$
+
+Here $q_K$ is four on cubic cells and eight on trained/POD or full seventh-degree
+cells; $s$ is the measured step multiplier. This is a candidate estimate, not a
+rigorous nonlinear stability guarantee; every selected row still needs the
+independent field half-step check. Pure cubic controls use their natural
+lower-order action with this same estimate. Earlier embedded-cubic and global
+high-order step-bound pilots remain visible and cannot establish a final
+learned-leaf win.

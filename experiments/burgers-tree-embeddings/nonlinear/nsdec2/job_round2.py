@@ -79,7 +79,7 @@ def uniform_galerkin(case,N,factor,outputs):
         for _ in outputs:a=advance(a);saved.append(np.asarray(a))
         return saved,dict(wall_seconds=time.perf_counter()-start,mean_unknowns=M*M,mean_decoder_leaves=0,mean_leaves=1,
                           projection_seconds=0.,steps=n*len(outputs),dt=dt,fft_grid=N,grid_storage_values=N*N,
-                          active_fourier_real_unknowns=M*M,initial_projection_grid=initN,new_kernel_shapes=1)
+                          active_fourier_real_unknowns=M*M,active_state_real_storage=2*M*(K+1),initial_projection_grid=initN,new_kernel_shapes=1)
     def fields(a):
         wh=np.zeros((N,N//2+1),dtype=np.complex128);wh[ix,:K+1]=a
         return NR.velocity_grid(wh,N,1024)[:2]
@@ -120,11 +120,12 @@ def main():
                         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
                         run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)
                         fields=lambda st:tuple(np.asarray(v) for v in vel(jnp.asarray(sv.render_numpy(st,1024))))
-                    elif backend in ('tree','tree4p6','tree4p8','tree8','tree8p6','tree8p8'):
+                    elif backend in ('tree','tree4p6','tree4p8','tree8','tree8p6','tree8p8','treehp6'):
                         pure_poly=mode in ('poly','poly7')
-                        cls=HighTreeSolver if mode=='poly7' or (backend.startswith('tree8') and not pure_poly) else TreeSolver
-                        extra=dict(psi_q=6 if backend.endswith('p6') else 8 if backend.endswith('p8') else 4)
+                        cls=HighTreeSolver if mode=='poly7' or ((backend.startswith('tree8') or backend=='treehp6') and not pure_poly) else TreeSolver
+                        extra=dict(psi_q=6 if backend.endswith('p6') or backend=='treehp6' else 8 if backend.endswith('p8') else 4)
                         if mode=='poly7':extra['poly_q']=8
+                        if backend=='treehp6':extra['hp' if cls is HighTreeSolver else 'degree_cfl']=True
                         sv=cls(case['nu'],model=None if pure_poly else model,leaf='poly' if pure_poly else mode,tol=value,lmin=2,lmax=a.lmax,
                                       check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol if ptol is None else ptol,predictor=a.predictor,**extra)
                         run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)
@@ -155,12 +156,20 @@ def main():
                     base=uv_by_repeat[pick+1];row['field_check_repeat']=pick+1
                     if a.half:
                         # Field comparison uses a full independent halved-step trajectory.
-                        half_run,half_fields,_=make(factor/2)
+                        if sv is not None:
+                            # run() resets the state/tree/Poisson guess. Reusing
+                            # compiled kernels avoids charging validation with
+                            # duplicate compilation, without reusing a solution.
+                            if backend=='fft':sv.dt*=.5
+                            else:sv.dt_factor*=.5
+                            half_run,half_fields=run,fields
+                        else:half_run,half_fields,_=make(factor/2)
                         burn()
                         with Contention() as check:hs,hi=half_run()
                         hu=[half_fields(st) for st in hs]
                         row['step_check']=dict(factor=factor/2,errors=[relative(u,r) for u,r in zip(hu,reference)],
-                                               gaps=[relative(u,v) for u,v in zip(base,hu)],info=hi,contention=check.records)
+                                               gaps=[relative(u,v) for u,v in zip(base,hu)],info=hi,contention=check.records,
+                                               initial_state='fresh initial field/tree and zero initial Poisson guess; cached kernels may be reused')
                     if a.elliptic_check and backend.startswith('tree'):
                         tight_run,tight_fields,_=make(factor,a.poisson_tol/10)
                         burn()

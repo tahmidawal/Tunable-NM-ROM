@@ -1,7 +1,7 @@
 """Periodic tree-local SIP Poisson, DG transport and LDG diffusion.
 
 Only balanced quadtree leaves and their face neighbours occur in the fine
-operator. A fixed 4x4 continuous bilinear coarse space preconditions GPU CG;
+operator. A fixed level-two DG coarse space preconditions GPU CG;
 there are no uniform-grid values or FFTs in this module.
 """
 import numpy as np
@@ -42,25 +42,31 @@ def geometry(ref,lev,idx,penalty=4.):
             mins.append(m);plus.append(p)
     E=dg.bucket(len(edges),2*Lp);edge=np.zeros((E,D,D));edge[:len(edges)]=edges
     mi=np.full(E,Lp-1,np.int32);pi=mi.copy();mi[:len(edges)]=mins;pi[:len(edges)]=plus
-    # Coarse Q1 hats are continuous, exactly representable on every leaf.
-    coarse=np.zeros((Lp,D,16));pts=dg.points(ref,2,lev,idx)
-    for a in range(4):
-        for b in range(4):
-            dx=np.abs((pts[...,0]-a/4+.5)%1-.5)*4
-            dy=np.abs((pts[...,1]-b/4+.5)%1-.5)*4
-            v=np.maximum(1-dx,0)*np.maximum(1-dy,0)
-            coarse[:L,:,a*4+b]=dg.napply(v,[ref.Bt]*2).reshape(L,D)
-    def action(x):
-        y=np.einsum('nij,njk->nik',diagonal,x)
-        np.add.at(y,mi,np.einsum('nij,njk->nik',edge,x[pi]))
-        np.add.at(y,pi,np.einsum('nji,njk->nik',edge,x[mi]))
-        return y
-    kc=np.einsum('nia,nib->ab',coarse,action(coarse));ones=np.ones(16)/4
-    ci=np.linalg.inv(kc+np.outer(ones,ones))
+    # Geometric coarse space: all tensor-cubic coefficients on level two.
+    # Prolongation is block-sparse (one ancestor per fine leaf), so applying
+    # the two-level preconditioner remains local plus a fixed 256x256 solve.
+    coarse=np.zeros((Lp,D,D));coarse_ids=np.zeros(Lp,np.int32)
+    assert lev.min()>=2
+    for row,(l,ii) in enumerate(zip(lev,idx)):
+        depth=int(l)-2;parent=ii//2**depth;coarse_ids[row]=parent[0]*4+parent[1]
+        transform=np.eye(D)
+        for step in range(depth-1,-1,-1):
+            dx,dy=(ii//2**step)%2
+            transform=np.kron(ref.child[dx],ref.child[dy])@transform
+        coarse[row]=transform
+    blocks=np.zeros((16,16,D,D))
+    local=np.einsum('nai,nab,nbj->nij',coarse,diagonal,coarse,optimize=True)
+    np.add.at(blocks,(coarse_ids,coarse_ids),local)
+    off=np.einsum('nai,nab,nbj->nij',coarse[mi],edge,coarse[pi],optimize=True)
+    np.add.at(blocks,(coarse_ids[mi],coarse_ids[pi]),off)
+    np.add.at(blocks,(coarse_ids[pi],coarse_ids[mi]),off.transpose(0,2,1))
+    kc=blocks.transpose(0,2,1,3).reshape(16*D,16*D)
+    gauge=np.zeros((16,D));gauge[:,0]=.25
+    ci=np.linalg.inv(kc+np.outer(gauge.ravel(),gauge.ravel()))
     mass=np.zeros(Lp);mass[:L]=h*h
     null=np.zeros((Lp,D));null[:L,0]=1/np.sqrt(L)
     return mesh,dict(diagonal=jnp.asarray(diagonal),edge=jnp.asarray(edge),mi=jnp.asarray(mi),pi=jnp.asarray(pi),
-                     inverse=jnp.asarray(np.linalg.inv(diagonal)),coarse=jnp.asarray(coarse),ci=jnp.asarray(ci),
+                     inverse=jnp.asarray(np.linalg.inv(diagonal)),coarse=jnp.asarray(coarse),coarse_ids=jnp.asarray(coarse_ids),ci=jnp.asarray(ci),
                      mass=jnp.asarray(mass),null=jnp.asarray(null),L=L)
 
 
@@ -71,8 +77,15 @@ def make_poisson(tolerance=1e-9,maxiter=400):
         y=y.at[g['pi']].add(jnp.einsum('nji,nj->ni',g['edge'],x[g['mi']]))
         return y+g['null']*jnp.sum(g['null']*x)
     def pre(r,g):
-        c=jnp.einsum('nia,ni->a',g['coarse'],r)
-        z=jnp.einsum('nij,nj->ni',g['inverse'],r)+jnp.einsum('nia,a->ni',g['coarse'],g['ci']@c)
+        # Symmetric damped block-Jacobi / Galerkin coarse / block-Jacobi
+        # V-cycle. The two smoothing passes keep the PCG preconditioner SPD.
+        z=.5*jnp.einsum('nij,nj->ni',g['inverse'],r)
+        residual=r-mat(z,g)
+        local=jnp.einsum('nia,ni->na',g['coarse'],residual)
+        c=jnp.zeros((16,r.shape[1])).at[g['coarse_ids']].add(local)
+        correction=(g['ci']@c.ravel()).reshape(c.shape)[g['coarse_ids']]
+        z+=jnp.einsum('nia,na->ni',g['coarse'],correction)
+        z+=.5*jnp.einsum('nij,nj->ni',g['inverse'],r-mat(z,g))
         return z-g['null']*jnp.sum(g['null']*z)
     def solve(omega,guess,g):
         b=omega*g['mass'][:,None]

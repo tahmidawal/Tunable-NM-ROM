@@ -213,6 +213,7 @@ def blocks(callables,reps,burn_count,seed,consume=None):
 def timing(cfg,rep,save):
     n=cfg['mesh']; b=cfg['intervals']; par=params(cfg)
     calls,sources=model_calls(cfg,n,0,cfg['arms'],b); rep['input_sha256']=sources
+    rep['frozen_heads']={name:h for name,(_,h,_) in calls.items()}
     candidates=cfg['candidates']; solvers={}; rep['attempts']=[]
     for key in candidates:
         scheme,m,s=key.split('|'); m,s=int(m),int(s); assert s%b==0
@@ -281,7 +282,8 @@ def main():
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled and os.environ['JAX_DEFAULT_MATMUL_PRECISION']=='highest'
     assert Path(cfg['references']).is_relative_to(NS)
     a.out.mkdir(parents=True,exist_ok=False); t0=time.perf_counter()
-    rep=dict(schema='HOAT-v1',config=cfg,source_commit=os.environ.get('SOURCE_COMMIT'),job_id=os.environ.get('SLURM_JOB_ID'),
+    rep=dict(schema='HOAT-v1',family='B',horizon=.2,reference_config=dict(mesh=192,dt=.00025,output_dt=.01),
+             config=cfg,source_commit=os.environ.get('SOURCE_COMMIT'),job_id=os.environ.get('SLURM_JOB_ID'),
              gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip(),
              precision='float64',matmul_precision='highest',backend=jax.default_backend())
     def save():

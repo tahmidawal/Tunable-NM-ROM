@@ -43,6 +43,7 @@ def main():
      per_case=[float(np.median(cc['SOLVE|'+best]))/float(np.median(cc[arm])) for cc in final['cases'].values()] if best else []
      records.append(dict(seed=seed,mesh=n,arm=arm,table_row=arm in TABLE,intervals=b,dt=.2/b,stat=stat,
        error=target['target'],head_ms=rms,solver_ms=fms,speedup=fms/rms if best else None,matched=best,
+       matched_solver_stats=ladder[best]['stats'][str(n)][str(b)] if best else None,
        eligible_count=target['eligible_count'],shortlist=candidates,gate_passed=tim['gate_passed'],agreement_passed=tim['agreement_passed'],
        qualified=bool(best and tim['gate_passed'] and tim['agreement_passed']),per_case_speedups=per_case,timing_job=tim['job_id']))
  for name,v in docs.items():

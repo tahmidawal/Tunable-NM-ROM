@@ -24,6 +24,59 @@ These ceilings are the actual released fine-row errors from Round 1, frozen befo
 
 All new models use independently generated float64 training flows. These normalized coefficient errors are representation diagnostics, not evolved velocity errors. Distillation targets the trained teacher and its latent derivative on training leaves; neither development solution enters its loss.
 
+## ns2r2fft7 / r2h7q4w32
+
+Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | fft / poly | fft:0.005:4:0.1 | 0.5212483% | 2560 | 0.3624836 [0.362484]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.005:4:0.1 | 0.656659% | 1437.333 | 0.8730452 [0.873045]; 0 | 95.64% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.005:4:0.1 | 0.9191997% | 1666.667 | 0.5741097 [0.57411]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.003:4:0.1 | 0.3935909% | 2800 | 0.3760377 [0.376038]; 0 | 0% | — | qualified |
+| nsA_thick | fft / dec | fft:0.003:4:0.1 | 0.5444916% | 1717.333 | 0.9096939 [0.909694]; 0 | 93.556% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:4:0.1 | 0.8574311% | 2128 | 0.6164939 [0.616494]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:4:0.1 | 0.2405916% | 4544 | 0.399518 [0.399518]; 0 | 0% | — | qualified |
+| nsA_thick | fft / dec | fft:0.001:4:0.1 | 0.1545185% | 3104.667 | 1.152233 [1.15223]; 0 | 87.975% | — | qualified |
+| nsA_thick | fft / pod | fft:0.001:4:0.1 | 0.2398015% | 3530.667 | 0.654188 [0.654188]; 0 | 0% | — | qualified |
+| nsA_thick | fft / poly | fft:0.003:8:0.1 | 9.646901% | 2800 | 0.2280676 [0.228068]; 0 | 0% | — | error above cap; half-step field gap above gate |
+| nsA_thick | fft / dec | fft:0.003:8:0.1 | 0.5452732% | 1716.667 | 0.6209161 [0.620916]; 0 | 93.631% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.9999999999999999') |
+| nsA_thick | uniform / spectral | uniform:64:1:0 | 0.05683897% | 4096 | 0.08187352 [0.0818735]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:128:1:0 | 5.632988e-05% | 16384 | 0.1663462 [0.166346]; 0 | 0% | — | qualified |
+| nsB_thin | fft / poly | fft:0.005:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.6') |
+| nsB_thin | fft / dec | fft:0.005:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.6') |
+| nsB_thin | fft / pod | fft:0.005:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.6') |
+| nsB_thin | fft / poly | fft:0.003:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.6') |
+| nsB_thin | fft / dec | fft:0.003:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5') |
+| nsB_thin | fft / pod | fft:0.003:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5') |
+| nsB_thin | fft / poly | fft:0.001:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.6') |
+| nsB_thin | fft / dec | fft:0.001:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5') |
+| nsB_thin | fft / pod | fft:0.001:4:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5') |
+| nsB_thin | fft / poly | fft:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5') |
+| nsB_thin | fft / dec | fft:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.1') |
+| nsB_thin | fft / pod | fft:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.4') |
+| nsB_thin | uniform / spectral | uniform:64:1:0 | 24.87482% | 4096 | 0.08201014 [0.0820101]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:128:1:0 | 2.6423% | 16384 | 0.1659026 [0.165903]; 0 | 0% | — | error above cap; half-step error above cap |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / fft:0.005:4:0.1 | 0.5212472% | 5.178938e-05% | 0 |
+| nsA_thick / dec / fft:0.005:4:0.1 | 0.6566073% | 0.0003125681% | 0 |
+| nsA_thick / pod / fft:0.005:4:0.1 | 0.9192% | 9.338617e-05% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.3935912% | 3.82908e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.1 | 0.5444833% | 0.0002469973% | 0 |
+| nsA_thick / pod / fft:0.003:4:0.1 | 0.8574297% | 7.94878e-05% | 0 |
+| nsA_thick / poly / fft:0.001:4:0.1 | 0.2405909% | 3.505134e-05% | 0 |
+| nsA_thick / dec / fft:0.001:4:0.1 | 0.1545172% | 4.597215e-05% | 0 |
+| nsA_thick / pod / fft:0.001:4:0.1 | 0.2397994% | 3.687571e-05% | 0 |
+| nsA_thick / poly / fft:0.003:8:0.1 | 0.3935909% | 9.642835% | 0 |
+| nsA_thick / dec / fft:0.003:8:0.1 | 0.5444916% | 0.01258349% | 0 |
+| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | 0 |
+| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | 0 |
+| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
+| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
+
 ## ns2r2tree0 / r2h7q4w32
 
 Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 4; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
@@ -54,6 +107,7 @@ Observed 2026-12-06T07:26:33.723636+00:00: 10.61044 total GPU-hours; 0 Round 2 h
 
 | File | Job | Commit | SHA256 |
 |---|---:|---|---|
+| `out/ns2r2fft7/comparison.json` | 7933188 | `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb` | `d835f0926848d0c69282cd6ac9285ad89b314efc17dc07a46c34f9f429e3a14a` |
 | `out/ns2r2tree0/comparison.json` | 7931965 | `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f` | `67303ed369409d18ba69bf233796a0b1d7c87fad427414f9c9dce127b0397c33` |
 
 ## Glossary

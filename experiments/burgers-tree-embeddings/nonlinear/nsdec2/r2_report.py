@@ -70,7 +70,7 @@ def main():
                 import pickle
                 model=pickle.loads(model_file.read_bytes());nt=model['k']+1
             share=100*nt*info['mean_decoder_leaves']/r['mean_unknowns']
-            aux=16*info['mean_leaves'] if r['backend']=='tree' else None
+            aux=16*info['mean_leaves'] if r['backend'].startswith('tree') else None
             times=', '.join(f'{v:.6g}' for v in r['warm_seconds'])
             lines.append(f"| {r['case']} | {tag} | {r['setting']} | {100*r['worst_evolved']:.7g}% | {r['mean_unknowns']:.7g} | {r['warm_seconds_median']:.7g} [{times}]; {r['timing_outliers']} | {share:.5g}% | {aux:.7g} | {qualification(item, bool(a.final_job))} |" if aux is not None else f"| {r['case']} | {tag} | {r['setting']} | {100*r['worst_evolved']:.7g}% | {r['mean_unknowns']:.7g} | {r['warm_seconds_median']:.7g} [{times}]; {r['timing_outliers']} | {share:.5g}% | — | {qualification(item, bool(a.final_job))} |")
         lines+=['','| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |','|---|---:|---:|---:|']

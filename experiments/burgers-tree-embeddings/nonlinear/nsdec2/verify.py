@@ -101,7 +101,7 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                     if 'history' in rep['info']:
                         h=rep['info']['history'];mean=sum(v['interval']*v['unknowns'] for v in h)/sum(v['interval'] for v in h)
                         assert abs(mean-rep['mean_unknowns'])<1e-8
-                    if row['backend']=='tree':assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
+                    if row['backend'].startswith('tree'):assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
                     assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
                 assert abs(float(np.median(times))-row['warm_seconds_median'])<1e-12
                 if 'step_check' in row:

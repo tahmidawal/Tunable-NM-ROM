@@ -7,6 +7,7 @@ import jax
 import jax.numpy as jnp
 from solver import Solver
 from treesolver import TreeSolver
+from treesolver_high import HighTreeSolver
 from job_solve import references,relative,burn,Contention
 from bench import ns_cases as NS,ns_spectral as NR
 import spectral
@@ -54,8 +55,9 @@ def main():
                         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
                         run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)
                         fields=lambda st:tuple(np.asarray(v) for v in vel(jnp.asarray(sv.render_numpy(st,1024))))
-                    elif backend=='tree':
-                        sv=TreeSolver(case['nu'],model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
+                    elif backend in ('tree','tree8'):
+                        cls=HighTreeSolver if backend=='tree8' else TreeSolver
+                        sv=cls(case['nu'],model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
                                       check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol,predictor=a.predictor)
                         run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)
                         fields=sv.fields
@@ -71,7 +73,7 @@ def main():
                         assert np.isfinite(errors).all()
                         if backend=='fft':
                             layouts=[{f"L{g['level']}_{g['kind']}":len(g['ids']) for g in st} for st in saved]
-                        elif backend=='tree':layouts=[{f"L{l}_{k}":int(np.sum((st['lev']==l)&(st['kind']==k))) for l in np.unique(st['lev']) for k in np.unique(st['kind'])} for st in saved]
+                        elif backend.startswith('tree'):layouts=[{f"L{l}_{k}":int(np.sum((st['lev']==l)&(st['kind']==k))) for l in np.unique(st['lev']) for k in np.unique(st['kind'])} for st in saved]
                         else:layouts=[]
                         row['repetitions'].append(dict(cold=rep==0,seconds=info['wall_seconds'],errors=errors,worst_evolved=max(errors[1:]),
                                                       mean_unknowns=info['mean_unknowns'],info=info,contention=check.records,output_layouts=layouts))

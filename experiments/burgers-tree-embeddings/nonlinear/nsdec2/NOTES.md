@@ -292,3 +292,19 @@ than the polynomial, and a higher-output-order variant that may retain coarse
 thin layers. Both use the same float64 state/rate data and training loss. This
 is a measured capacity check; the polynomial formulation's gain alone is not
 being attributed to nonlinear learning.
+
+The standard rate-trained sweep `ns2rate8`, complete adaptive field checks
+`ns2hstep`, and larger homogeneous training suite `ns2captrain` are retained
+with checksums and their staging directories removed. The thin-case coarse
+homogeneous check has substantial step sensitivity; the tighter check has a
+field gap within the predeclared fraction of the released error cap. SUMMARY.md
+contains every field gap, reference error and tree-change comparison.
+
+The next capacity pilots focus on the difficult thin case. The compact-output
+thirteen-latent model tests a higher-capacity leaf that remains smaller than
+its polynomial alternative. The sixteen-order, seventeen-latent model tests
+whether a richer output space retains larger patches; it will be checked at
+two FFT resolutions with the same-grid polynomial and POD controls. The other
+higher-order trained model remains a validation-only variant unless further
+evidence justifies evolving it. Final performance claims will still require
+both cases and the repeated same-job comparison.

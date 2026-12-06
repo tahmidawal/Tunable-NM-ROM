@@ -17,7 +17,7 @@ $$
 
 with its constant coefficient set to zero. Here both the skip basis and angular network are learned; the conditioning scalar combines the known leaf level and viscosity. A small radius regularizer defines the map at zero. Training uses independently generated flows, exact square symmetries, reconstruction loss, and optionally the directional derivative of the autoencoder along the physical vorticity rate. The development references never enter training. The POD control uses the same samples and rate weighting, with a separate linear basis at each level and the same total independent coordinates per reduced leaf.
 
-At every RK4 stage, the current leaf field is reconstructed on a periodic uniform grid. FFTs solve the streamfunction equation and apply a symmetrically filtered, skew-symmetric advection action plus spectral diffusion. The resulting rate is integrated against the polynomial basis or nonlinear tangent. If $J$ is the sampled representation tangent and $W$ the grid quadrature, the nonlinear coordinate rate solves
+At every RK4 stage, the current leaf field is reconstructed on a periodic uniform grid. FFTs solve the streamfunction equation and apply a symmetrically filtered, skew-symmetric advection action plus spectral diffusion. The rate is first integrated against the full tensor Legendre test basis, whose dimension exceeds the nonlinear leaf's coordinate count. The resulting weak coefficient load is then projected onto the decoder tangent using the matching discrete mass matrix. If $J$ is the sampled representation tangent and $W$ the grid quadrature, the nonlinear coordinate rate solves
 
 $$
 (J^T WJ+\Lambda)\dot z=J^T W\mathcal R(\omega).

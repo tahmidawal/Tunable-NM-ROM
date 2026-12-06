@@ -81,6 +81,16 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                 for rep in row['repetitions'][1:]:
                     assert all(s['own_gpu'] and not s['foreign'] for s in rep['contention'])
                     assert rep['seconds']>0 and rep['mean_unknowns']>0
+                    assert np.isfinite(rep['errors']).all() and rep['worst_evolved']==max(rep['errors'][1:])
+                    if 'unknown_history' in rep:
+                        h=np.array(rep['unknown_history'])
+                        mean=np.sum(np.diff(np.r_[0.,h[:,0]])*h[:,1])/cfg['end']
+                        assert abs(mean-rep['mean_unknowns'])<1e-8
+                    if 'history' in rep['info']:
+                        h=rep['info']['history'];mean=sum(v['interval']*v['unknowns'] for v in h)/sum(v['interval'] for v in h)
+                        assert abs(mean-rep['mean_unknowns'])<1e-8
+                    if 'new_kernel_shapes' in rep['info']:
+                        assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes'],(p['name'],'new compilation in a warm pass')
                 stats['accepted_timing_rows']+=1
     records.append(stats)
 C.save(C.HERE/'out/verification.json',dict(status='passed',jobs=records))

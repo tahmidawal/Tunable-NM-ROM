@@ -23,15 +23,16 @@ for i,case in enumerate(('nsA_thick','nsB_thin')):
     for mode in names:
         modes=[r for r in d['rows'] if r['case']==case and r['method']==mode]
         for N in sorted({r.get('N',0) for r in modes}):
-            rows=[r for r in modes if r.get('N',0)==N and r['status']=='ok']
-            rows.sort(key=lambda r:r['worst_evolved'])
-            if not rows:continue
-            x=np.array([100*r['worst_evolved'] for r in rows])
+            rows=[r for r in modes if r.get('N',0)==N]
+            rows.sort(key=lambda r:r.get('tol',float(r.get('setting','0:0:0').split(':')[1])),reverse=True)
+            if not any(r['status']=='ok' for r in rows):continue
+            # A failed threshold breaks the line; never interpolate across it.
+            x=np.array([100*r['worst_evolved'] if r['status']=='ok' else np.nan for r in rows])
             label=names[mode]+(f' (N={N})' if N else '')
             style=dict(color=colors[mode],marker='o' if N<=256 else 's',markersize=4,linewidth=1.3,label=label)
-            axes[i,0].plot(x,[r['mean_unknowns'] for r in rows],**style)
-            y=np.array([r['warm_seconds_median'] for r in rows])
-            lo=np.array([min(r['warm_seconds']) for r in rows]);hi=np.array([max(r['warm_seconds']) for r in rows])
+            axes[i,0].plot(x,[r['mean_unknowns'] if r['status']=='ok' else np.nan for r in rows],**style)
+            y=np.array([r['warm_seconds_median'] if r['status']=='ok' else np.nan for r in rows])
+            lo=np.array([min(r['warm_seconds']) if r['status']=='ok' else np.nan for r in rows]);hi=np.array([max(r['warm_seconds']) if r['status']=='ok' else np.nan for r in rows])
             axes[i,1].errorbar(x,y,yerr=[y-lo,hi-y],capsize=2,**style)
     failures=[f"{m}: {sum(r['status']!='ok' for r in d['rows'] if r['case']==case and r['method']==m)}" for m in names if any(r['status']!='ok' for r in d['rows'] if r['case']==case and r['method']==m)]
     for j in range(2):
@@ -41,7 +42,7 @@ for i,case in enumerate(('nsA_thick','nsB_thin')):
         ax.grid(True,which='major',alpha=.2)
         if failures:ax.text(.02,.02,'Failed/ineligible settings — '+', '.join(failures),transform=ax.transAxes,fontsize=8)
 axes[0,0].legend(fontsize=8)
-fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\nWarm whiskers show the complete repetition range; all thresholds and failures are in SUMMARY.md",fontsize=11)
+fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\nLines follow refinement thresholds; whiskers show every warm repetition; failures remain in SUMMARY.md",fontsize=11)
 dst=C.HERE/'out/figures';dst.mkdir(parents=True,exist_ok=True)
 fig.savefig(dst/f'{a.job}.png',dpi=180)
 print(dst/f'{a.job}.png')

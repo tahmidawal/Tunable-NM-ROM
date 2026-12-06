@@ -89,7 +89,7 @@ def main():
         config=d['config']
         lines+=[f"## Evolution sweep: {p['name']}",'',f"GPU: {d['meta']['gpu']}. Source `{p['source_commit']}`; job {p['job']}. All rows retained below.",'',
                 f"Decoder `{config['model']}`; sensor `{config.get('sensor_mode','euler')}`; leaf policy `{config.get('leaf_policy','enrich')}`; decoder polynomial correction degree {config.get('base_p',0)}; predictor {config['predictor']}; adaptation interval {config['check_dt']}; time-step multiplier {config['dt_factor']}. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.",'',
-                '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |',
+                '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds (all repeats) | status |',
                 '|---|---|---|---:|---:|---:|---|---|']
         if config['repeats']<6:
             lines[-2:-2]=[f"Exploratory pilot: {config['repeats']-1} warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.",'']
@@ -98,6 +98,12 @@ def main():
             if 'dt_factor' in r:setting+=f" / dt ×{r['dt_factor']:g}"
             rr=r.get('repetitions',[]);ix=r.get('representative_repeat',len(rr)-1)
             nd=rr[ix]['info'].get('mean_decoder_leaves') if rr else None
+            if rr and r['method']=='pod':
+                info=rr[ix]['info']
+                training=next(v for _,v in trains if v['config']['tag']==config['model'])
+                nt=info.get('reduced_leaf_dimension',training['config']['k']+(1 if training['config'].get('architecture')=='homogeneous' else 2))
+                poly_dim=(r['p']+1)**2
+                nd=(poly_dim*info['mean_leaves']-info['mean_unknowns'])/(poly_dim-nt) if poly_dim!=nt else None
             times=', '.join(fmt(v,4) for v in r.get('warm_seconds',[]))
             error=None if r.get('worst_evolved') is None else 100*r['worst_evolved']
             lines.append(f"| {r['case']} | {r['method']} | {setting} | {fmt(error,4)}% | {fmt(r.get('mean_unknowns'),5)} | {fmt(nd,4)} | {times or '—'} | {r['status']} |")

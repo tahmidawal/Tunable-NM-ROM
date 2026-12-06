@@ -102,6 +102,7 @@ def main():
                                      leaf_dimension=model['k']+(a.base_p+1)**2+(architecture!='homogeneous'))
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12]
     assert outputs and outputs[-1]==a.end,'end must be a benchmark output time'
+    result['output_times']=[0.]+outputs
     def persist(row):
         result['rows'].append(row);C.save(out/'solve.json',result)
         print({k:v for k,v in row.items() if k!='repetitions'},flush=True)
@@ -132,7 +133,7 @@ def main():
                     mean=float(np.sum(np.diff(tt)*np.array([r[1] for r in history]))/outputs[-1])
                     row['repetitions'].append(dict(cold=rep==0,errors=e,worst_evolved=max(e[1:]),mean_unknowns=mean,
                                                     released_chunk_mean_unknowns=info['mean_unknowns'],seconds=info['wall_seconds'],
-                                                    info=info,contention=check.records))
+                                                    info=info,unknown_history=list(history),contention=check.records))
                 finalize(row)
             except Exception as ex:row.update(status='failed',exception=repr(ex),traceback=traceback.format_exc())
             persist(row)

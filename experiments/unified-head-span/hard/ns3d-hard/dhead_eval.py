@@ -126,6 +126,12 @@ def main():
     arms = RK.RankArms(64, .2, Gdense, ops); del ops
     truths, nus = reference(cfg, rep, save)
     Gold, oldops = P.load_rom(cfg['old_bank'], 64)
+    rep['old_bank_sha256'] = sha(Path(cfg['old_bank'])/'output/G_64.npy')
+    rep['old_ops_sha256'] = sha(Path(cfg['old_bank'])/'output/ops_64.npz')
+    if cfg['mode']=='fresh':
+        pinned = json.loads(Path(cfg['frozen_file']).read_text())
+        assert rep['old_bank_sha256'] == pinned['old_bank_sha256']
+        assert rep['old_ops_sha256'] == pinned['old_ops_sha256']
     oldarms = RK.RankArms(64, .2, Gold, oldops); del oldops
     oldev = np.asarray(json.loads((Path(cfg['old_bank'])/'output/bank.json').read_text())['meshes']['64']['pod_eigenvalues'])
     newev = np.load(Path(cfg['dense_bank'])/'eigenvalues.npy')

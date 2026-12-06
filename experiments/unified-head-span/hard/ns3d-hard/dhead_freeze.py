@@ -21,6 +21,7 @@ def main():
     assert dev['reference_control']['passed']
     frozen=dict(status='frozen-before-heldout',heldout_seed=2026120622,heldout_cases=64,
                 source_hashes={k:sha(p) for k,p in paths.items()},arms={},bank_hashes=dev['bank_hashes_verified'],
+                old_bank_sha256=dev['old_bank_sha256'],old_ops_sha256=dev['old_ops_sha256'],
                 selection_rule='Minimum worst evolved output-time error, then minimum (steps*iters,M) within 5%.')
     for r,rr in dev['ranks'].items():
         rows=[x for x in rr['development_rows'] if x['output_stats']['finite']]

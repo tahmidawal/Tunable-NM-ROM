@@ -58,10 +58,18 @@
     {
       "run": "dh02-eval-smoke",
       "job_id": "7946002",
-      "state": "NOT_YET_PULLED",
-      "allocated_gpu_seconds": null,
-      "gpu": null,
-      "complete": false
+      "state": "COMPLETED",
+      "allocated_gpu_seconds": 322,
+      "gpu": "NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd",
+      "complete": true,
+      "allocated_gpus": 1,
+      "elapsed_seconds": 322,
+      "node": "pax144",
+      "exit_code": "0:0",
+      "gpu_preflight": true,
+      "clean_exit": true,
+      "warning_lines": [],
+      "checksum_verified": true
     },
     {
       "run": "dh10-data-0",
@@ -110,8 +118,8 @@
   "ranks": {},
   "failures": [],
   "retractions": [],
-  "allocated_gpu_seconds": 89,
-  "allocated_gpu_hours": 0.024722222222222222,
+  "allocated_gpu_seconds": 411,
+  "allocated_gpu_hours": 0.11416666666666667,
   "budget_gpu_seconds": 144000,
   "status": "Provisional: required runs or accounting are still incomplete.",
   "complete": false

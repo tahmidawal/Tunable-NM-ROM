@@ -31,7 +31,9 @@ def init(key, k, basis, width=128):
 
 
 def encode(p, coef, c):
-    return coef@p['basis']+network(p['enc'],jnp.concatenate([coef,c[...,None]],-1))
+    inputs=jnp.concatenate([coef,c[...,None]],-1)
+    z=coef@p['basis']+network(p['enc'],inputs)
+    return z+network(p['enc_refine'],inputs) if 'enc_refine' in p else z
 
 
 def decode(p, z, c, homogeneous=False):
@@ -90,7 +92,7 @@ def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.,homogeneous=False,b
     return loss
 
 
-def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False,normalize_base=False):
+def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False,normalize_base=False,fused_solve=True):
     """Conservative nonlinear L2 projection; previous latents can warm-start.
 
     Polynomial base coefficients are explicit. Standard leaves fit scale with
@@ -119,7 +121,8 @@ def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False,normalize_
             J = jax.jacfwd(f)(t,c)
             A = J.T@J
             d = jnp.diag(A)
-            step = jnp.linalg.solve(A+jnp.diag(lam*(d+1e-10)),-J.T@r)
+            matrix=A+jnp.diag(lam*(d+1e-10));load=-J.T@r
+            step = small_spd_solve(matrix,load) if homogeneous and fused_solve else jnp.linalg.solve(matrix,load)
             trial = t+step
             val = cost(trial)
             ok = jnp.isfinite(val)&(val<err)

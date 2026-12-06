@@ -10,6 +10,8 @@ HERE = Path(__file__).resolve().parent
 LANE = HERE.parents[1]
 for path in (LANE / 'release/adaptive-patch-tree', HERE.parent / 'nsdec'):
     sys.path.insert(0, str(path))
+# Own modules must win over read-only legacy helpers with generic names.
+sys.path.insert(0,str(HERE))
 SHARED = Path(os.environ.get('NS2_SHARED', '/cluster/tufts/paralab/tawal01/ptb-shared/ns2'))
 LEVELS = (2, 3, 4, 5)
 

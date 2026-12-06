@@ -532,3 +532,24 @@ difference between spectral-flow training and online solver trajectories.
 It will use fresh generated training/validation ids, never development frames.
 The existing compact/distilled and native pilots will finish; their complete
 arrays and failures remain part of the generated summary.
+
+The first solver-trajectory training allocation failed before data generation:
+importing the wrapper resolved the legacy trainer after common.py prepended
+read-only helper paths. Its log and source are retained; no training result is
+accepted. Own-module precedence is now explicit and the wrapper's import
+resolution was checked in a short wrapped local process. The next unique
+allocation reuses the still-absent immutable data tag. Failed allocation and
+local import-check time are included in accounting.
+
+The strongest classical row will use a compact Fourier Galerkin state with
+strict alias-free product padding and timed oversampled initial projection.
+Active real Fourier modes and FFT scratch size are both reported. An operator
+fixture agrees with the released full-grid integrating-factor implementation
+when both have identical mode support. This avoids weakening the classical
+comparison through aliased coarse initial sampling or counting zero padding
+as independently evolved state.
+
+Two remaining inexpensive cost measurements are prepared: fused small SPD
+solves inside latent fitting, and a trained encoder correction supervised by
+optimized training-leaf latents, with the decoder/POD unchanged. The latter
+will test zero-iteration fitting. No development states enter those labels.

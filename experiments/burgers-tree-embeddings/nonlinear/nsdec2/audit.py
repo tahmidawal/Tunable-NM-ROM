@@ -22,7 +22,7 @@ for r in owned:
 # scope is included: its start message must name this exact owned script path.
 base=['journalctl','--user','--since','2026-12-05','--no-pager','-o','json']
 starts=[json.loads(x) for x in subprocess.check_output(base+['--grep','nsdec2'],text=True).splitlines()]
-starts=[x for x in starts if 'Started ' in x.get('MESSAGE','') and '/python nonlinear/nsdec2/' in x['MESSAGE']]
+starts=[x for x in starts if 'Started ' in x.get('MESSAGE','') and ('/python nonlinear/nsdec2/' in x['MESSAGE'] or ('/python -c' in x['MESSAGE'] and 'nonlinear/nsdec2' in x['MESSAGE']))]
 units=[x['USER_UNIT'] for x in starts]
 events=[json.loads(x) for x in subprocess.check_output(base+['USER_UNIT='+x for x in units],text=True).splitlines()] if units else []
 local=[]

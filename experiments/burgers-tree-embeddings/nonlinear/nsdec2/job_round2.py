@@ -24,6 +24,42 @@ def uniform(case,N,factor,outputs):
     return run,lambda st:NR.velocity_grid(st,N,1024)[:2]
 
 
+def uniform_galerkin(case,N,factor,outputs):
+    """Compact Fourier Galerkin state, padded only for dealiased FFT products."""
+    K=(N-1)//3;M=2*K+1;ix=np.r_[np.arange(K+1),np.arange(N-K,N)]
+    kx,ky=NR.wavenumbers(N);kx=jnp.asarray(kx[ix]);ky=jnp.asarray(ky[:,:K+1]);kk=kx*kx+ky*ky
+    inverse=jnp.where(kk>0,1/jnp.maximum(kk,1.),0.)
+    n=int(np.ceil(.3/(factor*.5/(N*1.2))));dt=.3/n;E=jnp.exp(-case['nu']*kk*dt/2);E2=E*E
+    def expand(a):
+        wh=jnp.zeros((N,N//2+1),dtype=jnp.complex128)
+        return wh.at[ix,:K+1].set(a)
+    def nl(a):
+        ir=lambda a:jnp.fft.irfft2(expand(a),(N,N))
+        u,v=ir(1j*ky*inverse*a),ir(-1j*kx*inverse*a)
+        wx,wy=ir(1j*kx*a),ir(1j*ky*a)
+        wh=-jnp.fft.rfft2(u*wx+v*wy)
+        return wh[ix,:K+1]
+    @jax.jit
+    def advance(a):
+        def step(_,w):
+            k1=nl(w);k2=nl(E*(w+.5*dt*k1));k3=nl(E*w+.5*dt*k2);k4=nl(E2*w+dt*E*k3)
+            return E2*w+dt/6*(E2*k1+2*E*(k2+k3)+k4)
+        return jax.lax.fori_loop(0,n,step,a)
+    initN=max(1024,4*N);ii=np.r_[np.arange(K+1),np.arange(initN-K,initN)]
+    def run():
+        start=time.perf_counter();x=np.arange(initN)/initN;X,Y=np.meshgrid(x,x,indexing='ij')
+        wh=jnp.fft.rfft2(jnp.asarray(NS.vorticity(X,Y,case)))
+        a=wh[ii,:K+1]*(N/initN)**2;saved=[np.asarray(a)]
+        for _ in outputs:a=advance(a);saved.append(np.asarray(a))
+        return saved,dict(wall_seconds=time.perf_counter()-start,mean_unknowns=M*M,mean_decoder_leaves=0,mean_leaves=1,
+                          projection_seconds=0.,steps=n*len(outputs),dt=dt,fft_grid=N,grid_storage_values=N*N,
+                          active_fourier_real_unknowns=M*M,initial_projection_grid=initN,new_kernel_shapes=1)
+    def fields(a):
+        wh=np.zeros((N,N//2+1),dtype=np.complex128);wh[ix,:K+1]=a
+        return NR.velocity_grid(wh,N,1024)[:2]
+    return run,fields
+
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True)
     ap.add_argument('--model',default='r2h7q4w32');ap.add_argument('--cases',default='nsA_thick,nsB_thin')
@@ -43,10 +79,11 @@ def main():
         reference,_,refhash=references(case);reference=reference[:len(outputs)+1]
         for spec in a.specs.split(';'):
             backend,value,factor,interval=spec.split(':');value=float(value);factor=float(factor);interval=float(interval)
-            modes=['spectral'] if backend=='uniform' else a.modes.split(',')
+            modes=['spectral'] if backend.startswith('uniform') else a.modes.split(',')
             for mode in modes:
                 row=dict(case=case['case'],backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
                 def make(factor,ptol=None):
+                    if backend=='uniformgal':return (*uniform_galerkin(case,int(value),factor,outputs),None)
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':
                         sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,

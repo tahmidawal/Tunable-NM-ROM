@@ -572,6 +572,41 @@ def main():
         assert s20["in_bank_drift"][1] > 0.9 * s20["error"][1]                                   # a change of shape inside the bank
         assert min(tr["old_s40_i3"]["error"][1], tr["old_s80_i3"]["error"][1]) >= 0.95 * s20["error"][1]   # smaller steps: not at the first output
         assert tr["old_s40_i3"]["error"][-1] < s20["error"][-1]                                  # ... although later errors decrease
+    # harder family, states between output times (reports/2026-12-05-harder-ns-dense-bank.md)
+    hd = load("harder-dense.json")
+    dg, db, dh = hd["diag"], hd["bank"], hd["heldout"]
+    assert dg["supported"] and dg["reproduction_gap_max"] < 1e-8 and max(dg["controls"].values()) < 1e-6
+    assert not db["passed"] and dh["confirmed"]                                                    # output-times bar missed; all-times criterion confirmed
+    m["DenseCases"], m["DenseHoCases"] = str(dg["cases"]), str(dh["cases"])
+    for tag, key in (("A", "96"), ("B", "128")):
+        m[f"DenseFloorRatio{tag}"] = f"{dg['reading_factor'][key]:.0f}"
+        at = dg["all_times"]
+        m[f"DenseHeadAll{tag}"], m[f"DenseHeadOut{tag}"] = pct(at[f"{key}:head"]["all_median"], 2), pct(at[f"{key}:head"]["output_median"], 2)
+        m[f"DenseSpanOldAll{tag}"] = pct(at[f"{key}:old_s20_i3"]["all_median"], 2)
+        m[f"DenseFloorOldAll{tag}"] = pct(at[f"{key}:floor_old"]["all_median"], 2)
+        assert at[f"{key}:old_s20_i3"]["all_median"] <= at[f"{key}:head"]["all_median"]          # head no better than the span over all times
+        c = dh["criteria"][int(key)] if int(key) in dh["criteria"] else dh["criteria"][key]
+        m[f"DenseHoAllMed{tag}"], m[f"DenseHoAllWorst{tag}"] = f"{c['all_median_ratio']:.2f}", f"{c['all_worst_ratio']:.2f}"
+        m[f"DenseHoOutMed{tag}"], m[f"DenseHoOutWorst{tag}"] = f"{c['out_median_ratio']:.2f}", f"{c['out_worst_ratio']:.2f}"
+        m[f"DenseHoTime{tag}"] = f"{c['time_ratio']:.2f}"
+        m[f"DenseHoHeadFactor{tag}"] = f"{c['head_all_median'] / c['head_out_median']:.1f}"
+        assert c["all_median_ratio"] <= 1 and c["all_worst_ratio"] <= 1 and c["out_median_ratio"] > 1 and c["out_worst_ratio"] > 1.10
+    # matched-solver speedup at the output times and at all times (reports/2026-12-06-harder-ns-alltimes-speedup.md)
+    ha = load("harder-alltimes.json")
+    heads = {k: v for k, v in ha["arms"].items() if "head" in k}
+    spans = {k: v for k, v in ha["arms"].items() if k.startswith("span21")}
+    assert ha["reproduction_gap_max"] < 1e-8 and len(heads) == 3 and len(spans) == 4
+    so = [v["speedup"]["out_worst"] for v in heads.values()]; sa = [v["speedup"]["all_worst"] for v in heads.values()]
+    ss = [v["speedup"]["all_worst"] for v in spans.values()]
+    assert all(x is not None for x in so + sa + ss)
+    assert all(v["speedup"]["all_worst"] < v["speedup"]["out_worst"] for v in heads.values())    # the head's speedup shrinks over all times
+    assert min(sa + ss) > 1                                                                       # still faster than the matched solver
+    assert all(abs(v["speedup"]["all_worst"] - v["speedup"]["out_worst"]) < 1e-9 for v in spans.values())  # no loss for the 21-frame span
+    m["AllSpeedCases"], m["AllSpeedMesh"] = str(ha["cases"]), str(ha["mesh"])
+    m["AllSpeedHeadOut"] = f"{min(so):.1f}--{max(so):.1f}"
+    m["AllSpeedHeadAll"] = f"{min(sa):.1f}--{max(sa):.1f}"
+    m["AllSpeedSpanAll"] = f"{min(ss):.1f}--{max(ss):.1f}"
+    m["AllSpeedLadder"] = str(ha["ladder_size"])
     # blends of head and span (round 1): never better than the better variant
     nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
     blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
@@ -609,7 +644,7 @@ def main():
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
-         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve. On a cylinder, "
+         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; {m['AllSpeedHeadAll']}$\\times$ with errors at every 0.01 (development, $64^3$). On a cylinder, "
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smoother problems a coarse-mesh or transform solver removes or "
          "reduces the advantage.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",
@@ -619,7 +654,7 @@ def main():
         ["Where does the span suffice once the tests see the bank?",
          f"On the smoother Navier--Stokes family, where the median ratio of its error to that of the head is "
          f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases, and on Burgers, where its error is no higher than with the earlier tests. On the harder family "
-         f"(development cases) the head stays {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate in the median, and {m['UniWideARatio']} to {m['UniWideBRatio']}$\\times$ with tests that see the whole bank.", "\\S\\ref{sec:ns:rule}"],
+         f"(development cases) the head is {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate at the six output times, from which its bank was built; with a bank built from every 0.01 the span has {m['DenseHoAllMedB']}--{m['DenseHoAllMedA']}$\\times$ the head's error over all times (held-out).", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "

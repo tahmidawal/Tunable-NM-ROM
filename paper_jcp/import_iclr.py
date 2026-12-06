@@ -165,6 +165,12 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
      "Two requirements shape the model in Figure~\\ref{fig:decoder}: where a head is used, its\nsolve needs a usable Jacobian at its stored starting code,"),
     ("Online, $J=PKG\\,J_h(z)$ with the head Jacobian from forward-mode",
      "Online, $J=PK\\widehat G_{R'}$ for the span and $J=PKG\\,J_h(z)$ for the head, with the head\nJacobian from forward-mode"),
+    ("is built from centred training snapshots and evaluated in the moving frame of",
+     "is built from the centred snapshots of 128 training trajectories at the six output times\nand evaluated in the moving frame of"),
+    ("Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver.",
+     "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver. These errors are\nmaxima over the six output times; with errors at every 0.01 the speedup is smaller\n(\\numAllSpeedHeadAll{} on development cases at $64^3$, \\S\\ref{sec:ns:rule})."),
+    ("is trained per mesh as an auto-decoder on 512 training trajectories (448 training, 64 validation).",
+     "is trained per mesh as an auto-decoder on the bank coefficients of 512 training trajectories at\nevery 0.01 (448 training, 64 validation)."),
 ]
 
 

@@ -52,7 +52,9 @@ parameter. Three obstacles stand in the way, and we study each. The first is the
 mesh. In the fast forms of the model the reduced solve does not depend on the mesh, and only
 reading the input and writing the output grow with it. The second is the comparison with a
 conventional solver of the same accuracy. The model is faster on a Navier--Stokes problem with
-sharp vortices, where it uses the head, by a factor of \numBenchHardAll{} in the solve, and on
+sharp vortices, by a factor of \numBenchHardAll{} in the solve with the head when errors are
+compared at six output times, and of \numAllSpeedHeadAll{} on development cases when they are
+compared at every 0.01; and on
 flow past a cylinder, by a factor of \numBenchCylFast{} before the output fields are written. On
 smoother problems the advantage is small or absent, because a conventional solver on a coarse
 mesh does as well. The third is the accuracy of the span. With the test functions against which
@@ -63,11 +65,12 @@ the span comes close to the head on Navier--Stokes: on two sets of new cases the
 cases of the ratio of its error to that of the head is \numUniNsHoMedian{} and \numUniNsHoBMedian,
 at a similar cost, and its
 error on Burgers in two and three dimensions is no higher than before. The span with this
-number of test functions is therefore our default model. The exception is the Navier--Stokes
-problem with sharp vortices, where the head remains more accurate, by a median factor of
-\numUniHardARatio{} to \numUniHardBRatio{} with the earlier test functions and of
-\numUniWideARatio{} to \numUniWideBRatio{} with test functions that see the whole bank, and where
-we keep the head.
+number of test functions is therefore our default model. On the Navier--Stokes problem with
+sharp vortices the head was more accurate at the six output times at which errors were reported,
+by a median factor of \numUniHardARatio{} to \numUniHardBRatio. Its bank had been built from the
+solutions at those six times only. With a bank built from every 0.01, the span has
+\numDenseHoAllMedB{} to \numDenseHoAllMedA{} times the head's error over the whole sampled
+trajectory, in the median over new cases, though it remains slightly behind at the six output times.
 \end{abstract}
 
 \begin{keyword}

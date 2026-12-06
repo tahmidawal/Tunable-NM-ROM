@@ -13,7 +13,9 @@ assembling the reduced operators offline are the parts that grow with the mesh.
 
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
-online solve on the harder Navier--Stokes family, with the head, and of \numBenchCylFast{} for a rollout on
+online solve on the harder Navier--Stokes family, with the head and errors compared at six output
+times (\numAllSpeedHeadAll{} when they are compared at every 0.01, on development cases at $64^3$),
+and of \numBenchCylFast{} for a rollout on
 the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
 problems, and the complete-query comparison on the original Navier--Stokes family favours the
 coarse-mesh solver.
@@ -54,12 +56,11 @@ used the original initial fit on development cases; the cost with the modified f
 unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
-made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family,
-on development cases, the head remains \numUniHardARatio{} to \numUniHardBRatio{} times more
-accurate than the span in the median, and enlarging the tests until they see all of the bank does
-not reduce the difference. At the output times the span contains approximations several times
-more accurate than its solution. We have not found the cause, and the default model does not cover
-this family. On the development cases of
+made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the
+reported errors were measured at the six times from which the bank had been built, which favoured
+the head; between those times every model was several times less accurate. With a bank built from
+every 0.01 the span is more accurate than the head over the sampled trajectory but slightly less
+accurate at the output times, and the comparator is a head trained for the earlier bank. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
 
@@ -88,7 +89,7 @@ A quadrature rule for the wide Burgers model that meets the conditions of
 at reduced cost. Complete-query timings with the modified initial fit are needed on held-out
 cases. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
-persist under the accounting of \S\ref{sec:cost}. On the harder Navier--Stokes family the span
-departs from its best approximation by the first output time; the cause of this would show
-whether the span can replace the head on every problem studied here. A lower bound on the visibility along reduced trajectories, with control
+persist under the accounting of \S\ref{sec:cost}. A head trained on the bank built from every
+0.01, and held-out timings at all meshes with errors at every time step, would complete the
+comparison on the harder Navier--Stokes family. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

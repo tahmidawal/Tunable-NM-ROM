@@ -76,7 +76,9 @@ $256^3$ points. For a two-dimensional Burgers problem its time changes by at mos
 from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
 the mesh (\S\ref{sec:mesh}).
 \item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
-\numBenchHardAll{} times faster than the matched solver, and on the cylinder a rollout is
+\numBenchHardAll{} times faster than the matched solver with errors compared at six output times;
+compared at every 0.01, on development cases at $64^3$, the speedup is \numAllSpeedHeadAll{}
+(\S\ref{sec:ns:rule}). On on the cylinder a rollout is
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
 targets. On the original benchmarks the fast setting is faster than the matched configuration of
 the named solver on the same mesh in \numBenchCellsFaster{} of \numBenchCells{} combinations
@@ -108,10 +110,12 @@ seen to 98\,\%, the median over cases of the ratio of span error to head error i
 solve time, and on Burgers in two and three dimensions its error is no higher than with the
 earlier number of tests. We therefore take the span with this rule, with its width as the only
 setting, as the default model. On the harder Navier--Stokes family, on development cases, the head
-remains \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median. Enlarging the
-tests until they see all of the bank leaves these ratios at \numUniWideARatio{} and
-\numUniWideBRatio, so the unseen content of the bank does not explain the difference, and we keep
-the head for that family. Three ways of combining
+is \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median at the six output
+times, and enlarging the tests leaves this unchanged. The cause is the bank: it was built from the
+solutions at those six times, and between them its projection error is an order of magnitude
+larger. Over all times at every 0.01 the head is no more accurate than the span, and with a bank
+built from every 0.01 the span has \numDenseHoAllMedB{} to \numDenseHoAllMedA{} times the head's
+error in the median on held-out cases, while remaining slightly behind at the output times. Three ways of combining
 head and span in one solve gave no improvement over the better of the two
 (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
 \item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the

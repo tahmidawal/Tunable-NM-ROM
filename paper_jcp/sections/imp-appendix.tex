@@ -415,10 +415,10 @@ at $192^3$ with $\Delta t=2.5{\times}10^{-4}$, stored truncated to
 $128^3$.
 
 \emph{Model.} Per mesh ($64^3$, $96^3$, $128^3$) a POD bank of rank
-$R\in\{64,96,128,192\}$ is built from centred training snapshots and
-evaluated in the moving frame of \ref{app:method:ns}; the head
-($k=8$, width 256, linear skip) is trained per mesh as an auto-decoder on
-512 training trajectories (448 training, 64 validation). Number of tests
+$R\in\{64,96,128,192\}$ is built from the centred snapshots of 128 training trajectories at the six output times
+and evaluated in the moving frame of \ref{app:method:ns}; the head
+($k=8$, width 256, linear skip) is trained per mesh as an auto-decoder on the bank coefficients of 512 training trajectories at
+every 0.01 (448 training, 64 validation). Number of tests
 $M\in\{292,584,1168,2336\}$, step count $\{10,20,40\}$ and three
 Gauss--Newton sweeps per step were selected on 64 development cases by a
 rule fixed in advance (smallest error, then cheapest within 5\,\%); the

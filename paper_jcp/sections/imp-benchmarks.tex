@@ -141,8 +141,9 @@ Figure~\ref{fig:ns-head-span} compares the head and the same bank's span.
 In Table~\ref{tab:g1} the fast width-192 setting is below 0.5\,\% on every
 mesh and seed and 5.1--10.2$\times$ faster than the matched solver, which
 needs meshes of $100^3$ to $120^3$.
-Across all settings the head is 3.3--11.7$\times$ faster than its matched
-solver. Under these separately selected benchmark settings the head has a far lower trajectory error than
+Across all settings the head is 3.3--11.7$\times$ faster than its matched solver. These errors are
+maxima over the six output times; with errors at every 0.01 the speedup is smaller
+(\numAllSpeedHeadAll{} on development cases at $64^3$, \S\ref{sec:ns:rule}). Under these separately selected benchmark settings the head has a far lower trajectory error than
 the span of the same bank, whose error grows as the bank widens, and the span is slower than its
 matched solver. These runs do not isolate the effect of the trial set from that of the numerical
 settings; \S\ref{sec:ns} does so on the original family. Median errors differ by less than 0.03 percentage points between

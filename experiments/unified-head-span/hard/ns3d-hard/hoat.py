@@ -63,6 +63,7 @@ def burn():
 
 def measure(fn, reps=3):
     for _ in range(2): jax.block_until_ready(fn())
+    burn()
     ts=[]; v=None
     for _ in range(reps):
         t=time.perf_counter(); v=fn(); jax.block_until_ready(v); ts.append((time.perf_counter()-t)*1000)
@@ -237,6 +238,8 @@ def timing(cfg,rep,save):
                     e=np.asarray(P.rel_err(v,tr[frame_indices(b)])); old=np.asarray(cfg['expected_rom_errors'][name][str(c)]); tol=1e-9
                 gap=float(np.max(np.abs(e-old)))
                 return dict(errors=e.tolist(),gap=gap,passed=bool(gap<=tol),tolerance=tol)
+            # Compile every callable before burn-in; compilation can leave the GPU idle.
+            for fn in cl.values(): jax.block_until_ready(fn())
             burn(); s0,_=blocks(sent,cfg.get('reps',9),2,1)
             samples,checks=blocks(cl,cfg.get('reps',9),2,1000+c,check)
             s1,_=blocks(sent,cfg.get('reps',9),1,5)

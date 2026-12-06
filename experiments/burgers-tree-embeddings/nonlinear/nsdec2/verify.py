@@ -33,6 +33,8 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
         d=json.loads((C.HERE/r['file']).read_text())
         if 'meta' in d:
             assert d['meta']['f64'] and d['meta']['matmul_precision']=='highest',(p['name'],d['meta'])
+            assert d['meta']['commit']==p['source_commit'] and str(d['meta']['job'])==str(p['job']),p['name']
+            assert 'A100' in d['meta']['gpu'] and d['meta']['device'].startswith('cuda:'),p['name']
         if 'rows' in d and 'solve.json' in r['file']:
             assert d['status']=='complete',p['name']
             for row in d['rows']:

@@ -33,10 +33,10 @@ def main():
            'All solver timings below are within the named job on its recorded GPU. Each repetition pairs its own solve time, error and unknown count. Initial fitting, adaptation, Poisson work and output-state retention are included; compilation appears in the cold pass. Scoring is outside the solve timer, as in the released benchmark. Error is worst relative velocity error over the benchmark output times, evaluated on the reference scoring grid. Unknowns are weighted by physical time; the released code’s original chunk average is also retained in JSON.', '',
            'Only the two development cases are scored. Training and validation flows are independent seeded samples. No sealed cohort has been opened.', '']
     if data:
-        lines+=['## Training-flow qualification','','| job | spectral grid | training / validation flows | largest vorticity resolution gap | largest velocity resolution gap |','|---|---:|---:|---:|---:|']
+        lines+=['## Training-flow qualification','','| job | spectral grid | training / validation flows | coefficient storage | largest vorticity resolution gap | largest velocity resolution gap |','|---|---:|---:|---|---:|---:|']
         for p,d in data:
             gap=lambda key:max((max(r[key]) for r in d['checks']),default=None)
-            lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {fmt(gap('vorticity_errors'))} | {fmt(gap('velocity_errors'))} |")
+            lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {d['config'].get('storage','float32')} | {fmt(gap('vorticity_errors'))} | {fmt(gap('velocity_errors'))} |")
         lines+=['','Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.','']
     for p,d in grids:
         lines+=[f"## Grid and time-step qualification: {p['name']}",'','These direct-grid and complete polynomial-space solves are accuracy diagnostics, not reduced-method efficiency results. Direct-grid scoring uses Fourier interpolation; polynomial scoring uses the actual leaf reconstruction.','','| case | method | grid | time-step factor | worst error | largest grid difference from direct action |','|---|---|---:|---:|---:|---:|']
@@ -76,6 +76,8 @@ def main():
             lines.append(f"| {r['case']} | {r['method']} | {setting} | {fmt(error,4)}% | {fmt(r.get('mean_unknowns'),5)} | {fmt(nd,4)} | {times or '—'} | {r['status']} |")
             if r['status']=='failed':lines+=['',f"Failure `{r['case']}` / `{setting}`: `{r.get('exception','unknown')}`",'']
         lines+=['']
+        figure=C.HERE/'out/figures'/f"{p['name']}.png"
+        if figure.exists():lines+=[f"![Same-job complete sweep](out/figures/{p['name']}.png)",'']
         if set(r['method'] for r in d['rows'])>={'released','poly','dec','pod'}:
             lines+=['Equal-error comparison: fewest measured unknowns among rows meeting each target. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.','','| case | target | method | error | mean unknowns | median warm seconds |','|---|---:|---|---:|---:|---:|']
             for case,targets in (('nsA_thick',(.01,.005)),('nsB_thin',(.025,.01))):

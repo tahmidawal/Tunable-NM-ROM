@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T02:57:40.894185+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T03:07:05.548386+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -96,10 +96,10 @@
       "name": "ns2econ8",
       "job": 7917891,
       "reserved_minutes": 180,
-      "state": "RUNNING",
-      "elapsed_seconds": 1519,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1977,
       "start": "2026-12-05T21:32:21",
-      "end": "Unknown",
+      "end": "2026-12-05T22:05:18",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
     {
@@ -111,10 +111,20 @@
       "start": "2026-12-05T21:47:12",
       "end": "2026-12-05T21:54:52",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2grid1",
+      "job": 7918155,
+      "reserved_minutes": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 67,
+      "start": "2026-12-05T22:01:10",
+      "end": "2026-12-05T22:02:17",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 7247,
-  "gpu_hours": 2.0130555555555554,
+  "total_elapsed_seconds": 7772,
+  "gpu_hours": 2.158888888888889,
   "budget_gpu_hours": 40,
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
 }

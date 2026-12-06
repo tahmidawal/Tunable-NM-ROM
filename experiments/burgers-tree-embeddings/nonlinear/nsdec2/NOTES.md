@@ -194,3 +194,28 @@ evolution candidate. The sixteen-latent model is also retained for an additional
 capacity check. The larger-output-order tangent-sensor sweep `ns2tan8` is
 retained too: most thin-case leaves still fall back to polynomials, so its good
 tight-threshold accuracy is not evidence of a substantial learned contribution.
+
+The first `ns2rate8` submission failed during archive extraction with an
+unexpected EOF (exit 143), before a batch script or job was created. Queue and
+ledger checks confirmed this, and the cluster share had ample free space. The
+exact owned partial staging directory was removed before retrying through the
+lane tool. The incident is recorded in `out/submission_failure_ns2rate8.json`;
+it consumed no allocated GPU time. Its cause is not established.
+
+The low-moment complement's smaller-step probe is now retained over the same
+physical interval as the failed default-step probe
+(`out/diag_econ_base1_smallstep40.json`). It remains finite there, but this is
+only a short debugging result, not a complete stability or accuracy finding.
+
+The complete economical compact-decoder sweep is retained as `ns2econ8`, with
+all failed and successful thresholds. It has active trained leaves and points
+that beat the released tree on both development cases, but only one warm timing
+per point so far. Against the incompressible polynomial and POD controls, the
+learned contribution is still weaker, especially on the thin case. This is why
+the rate-trained sweep and final repeated comparison remain necessary.
+
+`ns2grid1` verifies that the full polynomial leaf-space limit agrees with the
+direct Fourier action to roundoff and resolves both development cases well
+below the target errors. The much larger reduced-tree errors therefore cannot
+be attributed to a hard Fourier-grid accuracy floor. All diagnostic rows and
+step-halving results are generated in SUMMARY.md.

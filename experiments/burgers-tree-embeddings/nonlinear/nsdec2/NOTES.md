@@ -509,3 +509,26 @@ transfers, optimized POD, three thresholds, both cases and matched step checks.
 The next compact/distilled comparison will share one allocated GPU, followed
 by a repeated final job after the measured settings are chosen. Pilot timings
 are not final performance claims. The stricter primary verdict remains open.
+
+### Interpretation and the remaining solver-training arm
+
+Retracted progress inference: early commentary compared a compact pilot's wall
+time with Round 1. Those allocations differ, so that is not accepted speedup
+evidence. All final speed claims must use rows in the same repeated A100 job.
+The native pilot's stored component breakdown identifies Poisson iteration
+work as its principal cost; fitting is a smaller component there.
+
+The updated native implementation measures a symmetric geometric DG coarse
+cycle, richer streamfunctions and a looser explicit elliptic tolerance, with
+actual residuals and field qualification retained. The higher-order learned
+patch must be able to replace several cubic leaves; equal-order compression
+alone is not assumed to make native evolution faster. All matched polynomial
+and POD controls receive the same local action and Poisson space.
+
+A final serious training arm is prepared: regenerate independent thin-family
+members on the cluster through the actual polynomial FFT tree, and train on
+its tested weak rates and resulting fields. This addresses the remaining
+difference between spectral-flow training and online solver trajectories.
+It will use fresh generated training/validation ids, never development frames.
+The existing compact/distilled and native pilots will finish; their complete
+arrays and failures remain part of the generated summary.

@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T07:26:33.723636+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T08:18:18.401835+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435,7930905,7931965,7933188,7933393,7933906,7934360,7934642 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -271,10 +271,80 @@
       "start": "2026-12-06T01:03:21",
       "end": "2026-12-06T01:28:34",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2train",
+      "job": 7930905,
+      "reserved_minutes": 90,
+      "state": "COMPLETED",
+      "elapsed_seconds": 290,
+      "start": "2026-12-06T02:38:24",
+      "end": "2026-12-06T02:43:14",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2tree0",
+      "job": 7931965,
+      "reserved_minutes": 120,
+      "state": "COMPLETED",
+      "elapsed_seconds": 321,
+      "start": "2026-12-06T02:45:57",
+      "end": "2026-12-06T02:51:18",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2fft7",
+      "job": 7933188,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 844,
+      "start": "2026-12-06T02:49:59",
+      "end": "2026-12-06T03:04:03",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2dist",
+      "job": 7933393,
+      "reserved_minutes": 90,
+      "state": "COMPLETED",
+      "elapsed_seconds": 70,
+      "start": "2026-12-06T02:53:00",
+      "end": "2026-12-06T02:54:10",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2tree1",
+      "job": 7933906,
+      "reserved_minutes": 180,
+      "state": "RUNNING",
+      "elapsed_seconds": 1155,
+      "start": "2026-12-06T02:59:03",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2compact",
+      "job": 7934360,
+      "reserved_minutes": 240,
+      "state": "RUNNING",
+      "elapsed_seconds": 792,
+      "start": "2026-12-06T03:05:06",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2tree8",
+      "job": 7934642,
+      "reserved_minutes": 240,
+      "state": "RUNNING",
+      "elapsed_seconds": 35,
+      "start": "2026-12-06T03:17:43",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 37871,
-  "gpu_hours": 10.519722222222223,
+  "total_elapsed_seconds": 41378,
+  "gpu_hours": 11.49388888888889,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -485,11 +555,116 @@
       "start_realtime_us": 1796533144689678,
       "end_realtime_us": 1796533165776906,
       "elapsed_seconds": 21.087228
+    },
+    {
+      "scope": "run-rfb9e68b0d079430492b1b18ba032882b.scope",
+      "command": "Started run-rfb9e68b0d079430492b1b18ba032882b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_smoke.py.",
+      "start_realtime_us": 1796542747737604,
+      "end_realtime_us": 1796542754352439,
+      "elapsed_seconds": 6.614835
+    },
+    {
+      "scope": "run-r2291d330cf2248a1aaa99d03f29c0284.scope",
+      "command": "Started run-r2291d330cf2248a1aaa99d03f29c0284.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_tree_evolve.py.",
+      "start_realtime_us": 1796542877829454,
+      "end_realtime_us": 1796542881805244,
+      "elapsed_seconds": 3.97579
+    },
+    {
+      "scope": "run-r6e12c17110d54223a928867819d5919e.scope",
+      "command": "Started run-r6e12c17110d54223a928867819d5919e.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_jacobian_check.py.",
+      "start_realtime_us": 1796542976853638,
+      "end_realtime_us": 1796542984600608,
+      "elapsed_seconds": 7.74697
+    },
+    {
+      "scope": "run-rfa97b2a0416d45b887727871464e1e3c.scope",
+      "command": "Started run-rfa97b2a0416d45b887727871464e1e3c.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_transfer_check.py.",
+      "start_realtime_us": 1796543198865591,
+      "end_realtime_us": 1796543199921987,
+      "elapsed_seconds": 1.056396
+    },
+    {
+      "scope": "run-r484558e27c5d4680a763ed77f056d669.scope",
+      "command": "Started run-r484558e27c5d4680a763ed77f056d669.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_model_check.py.",
+      "start_realtime_us": 1796543578683454,
+      "end_realtime_us": 1796543589511102,
+      "elapsed_seconds": 10.827648
+    },
+    {
+      "scope": "run-r38b6cbffa06a45beadc887a1634c7302.scope",
+      "command": "Started run-r38b6cbffa06a45beadc887a1634c7302.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_model_check.py.",
+      "start_realtime_us": 1796543611746553,
+      "end_realtime_us": 1796543624190587,
+      "elapsed_seconds": 12.444034
+    },
+    {
+      "scope": "run-rb5a88b84bcc3459590b0ee4034bbdc34.scope",
+      "command": "Started run-rb5a88b84bcc3459590b0ee4034bbdc34.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_fused_check.py.",
+      "start_realtime_us": 1796543698378550,
+      "end_realtime_us": 1796543703223863,
+      "elapsed_seconds": 4.845313
+    },
+    {
+      "scope": "run-red4c0a547e23461bb086234c9c0d186a.scope",
+      "command": "Started run-red4c0a547e23461bb086234c9c0d186a.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_fused_check.py.",
+      "start_realtime_us": 1796544124236511,
+      "end_realtime_us": 1796544129637910,
+      "elapsed_seconds": 5.401399
+    },
+    {
+      "scope": "run-rb22aaf6a009e46fab85a0e7b462a5906.scope",
+      "command": "Started run-rb22aaf6a009e46fab85a0e7b462a5906.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_high_check.py.",
+      "start_realtime_us": 1796544333218628,
+      "end_realtime_us": 1796544347122736,
+      "elapsed_seconds": 13.904108
+    },
+    {
+      "scope": "run-r569511facd674ec688f1d23f8015a850.scope",
+      "command": "Started run-r569511facd674ec688f1d23f8015a850.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_smoke.py.",
+      "start_realtime_us": 1796544520281676,
+      "end_realtime_us": 1796544526379290,
+      "elapsed_seconds": 6.097614
+    },
+    {
+      "scope": "run-r7306175b42934dcdae38d4be93c6d412.scope",
+      "command": "Started run-r7306175b42934dcdae38d4be93c6d412.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_smoke.py.",
+      "start_realtime_us": 1796544556496710,
+      "end_realtime_us": 1796544562813330,
+      "elapsed_seconds": 6.31662
+    },
+    {
+      "scope": "run-r5bb06739b291454a8bba3cd1e41c64e8.scope",
+      "command": "Started run-r5bb06739b291454a8bba3cd1e41c64e8.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_high_check.py.",
+      "start_realtime_us": 1796544595376621,
+      "end_realtime_us": 1796544610328020,
+      "elapsed_seconds": 14.951399
+    },
+    {
+      "scope": "run-r6492e95a7ba44914b9af7109779b905d.scope",
+      "command": "Started run-r6492e95a7ba44914b9af7109779b905d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_high_check.py.",
+      "start_realtime_us": 1796544713360096,
+      "end_realtime_us": 1796544728158626,
+      "elapsed_seconds": 14.79853
+    },
+    {
+      "scope": "run-r8832952420884afda601807f8fd1941b.scope",
+      "command": "Started run-r8832952420884afda601807f8fd1941b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_spd_check.py.",
+      "start_realtime_us": 1796544921228530,
+      "end_realtime_us": 1796544927955827,
+      "elapsed_seconds": 6.727297
     }
   ],
-  "local_elapsed_seconds": 326.569827,
-  "local_gpu_hours": 0.09071384083333332,
-  "total_gpu_hours": 10.610436063055555,
-  "budget_gpu_hours": 40,
-  "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
+  "local_elapsed_seconds": 442.27778,
+  "local_gpu_hours": 0.12285493888888889,
+  "total_gpu_hours": 11.616743827777777,
+  "budget_gpu_hours": 70,
+  "round2_budget": {
+    "initial_gpu_hours": 10.610436063055555,
+    "additional_gpu_hours": 30,
+    "total_ceiling_gpu_hours": 70,
+    "effective_ceiling_gpu_hours": 40.61043606305556
+  },
+  "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation",
+  "round2_gpu_hours": 1.0063077647222212
 }

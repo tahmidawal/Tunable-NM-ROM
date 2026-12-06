@@ -76,3 +76,106 @@ Early state-only pilot models used float32 sample storage despite double-precisi
 - **Hysteresis:** stricter merging than retention, to reduce representation switching.
 - **Cold / warm:** first compiled execution / execution using cached kernels.
 - **Evolved unknowns:** independent coordinates advanced by the time integrator.
+
+## Round 2: local tree coupling and matched controls
+
+The first-round speedup over the released solver is a formulation result. A
+learned-leaf claim now requires lower evolved coordinate count and lower warm
+cost than both the polynomial and equal-size POD controls in the same
+incompressible formulation on each development case. The final repeated job
+must also include classical uniform pseudo-spectral resolution/step sweeps.
+The original reports are preserved as `R1-REPORT.md` and `R1-SUMMARY.md`.
+
+The native solver stores only a balanced quadtree. Streamfunction coefficients
+on that tree solve a periodic symmetric interior penalty (SIP) weak Poisson
+system. For scalar trial and test functions $\psi$ and $v$, its bilinear form is
+
+$$
+a(\psi,v)=\sum_K\int_K\nabla\psi\cdot\nabla v
+-\sum_F\int_F\{\partial_n\psi\}[v]
+-\sum_F\int_F\{\partial_n v\}[\psi]
++\sum_F\int_F\frac{4(p_\psi+1)^2}{h_F}[\psi][v].
+$$
+
+Face integrals use the fine subface on nonconforming interfaces. The constant
+nullspace is removed, and the computed streamfunction is given zero mean.
+GPU conjugate gradients (CG) solve the symmetric stiffness system, warm-started
+from the preceding Runge–Kutta stage. Every invocation reports the actual
+relative residual, iteration count and tolerance. Initial pilots used local
+block inverses plus a continuous bilinear coarse correction. The stronger
+implementation uses a symmetric two-level cycle with damped block-Jacobi
+pre/post-smoothing and exact Galerkin correction in the fixed level-two DG
+space. Its prolongation/restriction is block-sparse. The coarse inverse has
+size $16(p_\psi+1)^2$, additional fixed workspace; it is built and charged when
+the mesh changes. There is no FFT or uniform-grid field in native online work.
+
+Velocity inside a leaf is the rotated polynomial gradient of the solved
+streamfunction. The vorticity action uses conservative volume terms and a
+local Lax–Friedrichs flux with averaged normal velocity. Diffusion uses the
+released alternating LDG gradient/flux construction. All rate loads are
+integrated against polynomial test modes before projection onto a trained
+leaf's tangent; no pointwise residual is minimized. The SIP streamfunction
+is discontinuous, so global normal-velocity continuity is an approximation
+that improves with refinement, rather than an exact discrete claim.
+
+The compact native arm uses cubic output and streamfunction spaces. The
+higher-order arm uses trained order-eight output, cubic polynomial fallback,
+and streamfunction orders four, six or eight. Its reduced leaf can replace
+several cubic leaves. All arms have equally sized POD controls learned from
+the same independent data. At output order $q$, $2q$ Gauss points per axis give
+four times as many quadrature points as test modes. Polynomial and reduced
+leaves in an arm share its quadrature, Poisson space, fluxes and time-step
+checks. Elliptic coefficients are reported as auxiliary unknowns alongside
+the evolved coordinate count; they are not independently time-integrated.
+
+Regridding uses the current local field and a short local DG rate predictor.
+Restriction/prolongation of polynomial moments across the dyadic hierarchy
+is exact. Neural coordinates are fitted to those moments. No uniform-grid
+render is used for native fitting or adaptation. Streamfunction warm starts
+are transferred by the same local moment operations. Balancing-induced
+children are checked again and refined if needed. Scoring differentiates
+the saved tree streamfunction on the common scoring points outside the solve
+timer; it does not substitute an FFT velocity for the native method.
+
+The FFT arm retains its original action but now batches trained leaves across
+levels, fuses decoder values and tangents, reuses unchanged coordinates when
+transferred coefficients agree to roundoff, and uses a small fused SPD solve
+for each regularized tangent Gram system. Constant POD mass inverses are
+precomputed. Larger time steps, fewer fitting iterations, longer adaptation
+intervals and a state-only indicator are measured ablations, not presumed
+improvements. Failures and underrefinement remain in the complete sweeps.
+
+The uniform classical baseline directly advances periodic Fourier vorticity
+with two-thirds dealiasing, an exact viscous integrating factor and RK4. Its
+initial evaluation, transforms, integration and retained outputs are timed.
+Resolution and time-step factors are swept, and velocity errors use the same
+reference, scoring grid and output times as both tree versions.
+
+```mermaid
+flowchart TD
+    trained[Fixed trained decoder or POD weights]:::weights
+    state[Balanced tree: evolving vorticity coordinates]:::state
+    decode[Local coefficient reconstruction]:::work
+    poisson[Tree SIP Poisson: warm CG and geometric coarse cycle]:::work
+    velocity[Rotated streamfunction gradient on each leaf]:::work
+    action[Local weak volumes, face fluxes and diffusion]:::work
+    tangent[Leaf tangent projection and RK4]:::work
+    adapt[Local predictor and exact moment transfers]:::work
+    state --> decode --> poisson --> velocity --> action --> tangent --> state
+    trained --> decode
+    trained --> tangent
+    action --> adapt --> state
+    classDef weights fill:#d9ead3,stroke:#38761d,color:#111;
+    classDef state fill:#fce5cd,stroke:#b45f06,color:#111;
+    classDef work fill:#d9eaf7,stroke:#16537e,color:#111;
+```
+
+Additional glossary: **SIP** is symmetric interior penalty, a weak elliptic
+method joining neighboring cells; **LDG** is local discontinuous Galerkin
+for diffusion; **CG** is conjugate gradients; **Galerkin coarse correction**
+solves the same operator in a smaller nested space; **Jacobi smoothing** uses
+local diagonal-block inverses; **nullspace/gauge** is the arbitrary constant
+in streamfunction and the zero-mean convention that fixes it; **auxiliary
+elliptic unknowns** are streamfunction coefficients solved each stage;
+**normal continuity** means matching velocity across a shared face;
+**integrating factor** treats linear viscous decay exactly within each step.

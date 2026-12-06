@@ -438,6 +438,82 @@
       "models": []
     },
     {
+      "name": "ns2r2dist",
+      "job": 7933393,
+      "source_commit": "0d162192e1c57d5732f89e73ac012f5eb9627c02",
+      "source_files_verified": 118,
+      "output_checksums_verified": 7,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2r2dist/model_r2dist32.pkl",
+          "sha256": "cacfad0b13fb9c9ff9bf54a224859881ef4bbc32f2042c8048a34dcbc991445d",
+          "all_weights_float64": true,
+          "neural_parameters": 30217,
+          "bytes": 406657,
+          "architecture": "homogeneous"
+        }
+      ]
+    },
+    {
+      "name": "ns2r2train",
+      "job": 7930905,
+      "source_commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+      "source_files_verified": 110,
+      "output_checksums_verified": 11,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2r2train/model_r2h5q4w32.pkl",
+          "sha256": "3a278718d53b0b0c704aa175012bcef2c8ebbe2606d93f2c0f7ad6dd9ad01596",
+          "all_weights_float64": true,
+          "neural_parameters": 3685,
+          "bytes": 40716,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2r2train/model_r2h7q4w32.pkl",
+          "sha256": "9f63dd3b52800e9cdb223de4c6d899efbdbbf1a7243e991adcfb9150afc3fc38",
+          "all_weights_float64": true,
+          "neural_parameters": 3847,
+          "bytes": 42012,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2r2train/model_r2h9q8w32.pkl",
+          "sha256": "9fddbf449a0dca735056e3b802f3925e3d6ae753e109fa0cd748bc79e992ff23",
+          "all_weights_float64": true,
+          "neural_parameters": 7561,
+          "bytes": 225354,
+          "architecture": "homogeneous"
+        }
+      ]
+    },
+    {
+      "name": "ns2r2tree0",
+      "job": 7931965,
+      "source_commit": "cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f",
+      "source_files_verified": 116,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 6,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2train/train_r2h7q4w32.json",
+        "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      }
+    },
+    {
       "name": "ns2rate8",
       "job": 7918318,
       "source_commit": "c7558e15017d32eece62b62aa501c1fcc5e37bfd",

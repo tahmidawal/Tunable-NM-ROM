@@ -483,3 +483,29 @@ grid/FFT may enter its online action or adaptation. Full uniform spectral
 resolution/step sweeps will be timed beside the final matched tree methods.
 Numerical checks must cover elliptic residual and gauge, face coverage,
 conservation, eigenfunctions, and actual output-field step sensitivity.
+
+### Round 2 implementation and pilot ledger
+
+`ns2r2train` trains compact homogeneous order-four maps (five or seven latents)
+and an order-eight width-32 map, using the existing independent rate dataset.
+`ns2r2dist` distils the first-round order-eight teacher's values and tangents
+on training leaves only. Both are retained with their training losses and
+source hashes. `ns2r2tree0` is the initial short-trajectory tree pilot; it used
+quadrature resampling at regrids and is not eligible for final comparisons.
+
+Subsequent tree sources use exact dyadic moment restriction/prolongation.
+Mixed-level face coverage, SIP symmetry, gauge/residual, constant/circulation
+preservation, manufactured Poisson refinement, integral transfer, and active
+nonlinear/POD evolution fixtures are retained under out/r2_*.json.
+The fused homogeneous tangent matches automatic differentiation to roundoff.
+The FFT implementation now batches all nonlinear leaves across levels in each
+stage. Constant POD mass inverses are precomputed; Gauss-DG POD uses its
+orthonormal projection, so the linear control is optimized too.
+
+`ns2r2fft7` measures compact seven-latent FFT leaves, both controls, larger
+steps and less frequent adaptation, with a half-step field comparison per
+setting. `ns2r2tree1` is the full-trajectory tree-native pilot with exact
+transfers, optimized POD, three thresholds, both cases and matched step checks.
+The next compact/distilled comparison will share one allocated GPU, followed
+by a repeated final job after the measured settings are chosen. Pilot timings
+are not final performance claims. The stricter primary verdict remains open.

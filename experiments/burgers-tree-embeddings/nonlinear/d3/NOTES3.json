@@ -1,0 +1,20 @@
+{
+ "Verdict": [
+  "**At equal error the trained-decoder octree needs fewer unknowns than the released adaptive polynomial octree in 162 of 163 comparable runs (median 4x, up to 13.6x on the axis-aligned sheet), and the linear POD-18 control with the same 18 numbers per leaf is 6-14x less accurate than the decoder at the same setting, so the gain comes from the nonlinear leaf; but on the same A100 it is slower in 159 of those 163 runs (median 0.40x the polynomial speed for model_k16, 0.13x for the wide decoder).**",
+  "**model_k16 never reaches 1% on either sheet (best 1.05% axis-aligned, 1.08% oblique); the wide decoder reaches 0.77% and 0.83%, but only with reduced leaves restricted to 1/8 (about 21,000-24,000 unknowns, 3.6x and 1.4x fewer than polynomial) at 3-18x the polynomial time, and no error below about 0.3% is treated as resolved.**"
+ ],
+ "Failures and things that did not work": [
+  "Speed: the decoder tree is faster than the polynomial tree at equal error in only 4 of 163 comparable runs (all with reduced leaves held at 1/4 width, `dhi=2`, at 0.97-3.6% error; 1.01-1.39x faster). Network evaluation in the time loop dominates (cost table above); the wide decoder roughly doubles it.",
+  "Accuracy ceiling: the most accurate runs sit on their own t = 0 error, i.e. on the fit of the initial field by 1/8-wide reduced leaves (fit table above). The tree has no deeper reduced leaves (levels 4-5 are polynomial by design), so tightening thresholds does not go below that line; it only adds polynomial leaves (the dlo=3 rows, about 20,000 unknowns).",
+  "Quadrature: on the axis-aligned sheet the error is not monotone in the number of network points (fixed level 2: 14.97% / 3.60% / 5.01% at 8 / 12 / 16 nodes per axis; adaptive base: 4.49% / 2.02% / 2.32% / 1.83% at 8 / 10 / 12 / 16). Sheet rows at 1/4-wide reduced leaves therefore carry quadrature error of order 0.5-1 percentage points. At 1/8 leaves (1.37% / 1.06% / 1.05%) and on every other case (pulse, two pulses, oblique sheet: flat to 0.02 points) the quadrature is settled at 12 nodes.",
+  "A transfer of a decoder leaf (split or merge) is a new fit and changes the field by up to about 1% of its norm (tests table); the integral of a decoder leaf is conserved only up to quadrature.",
+  "The POD-18 control has no run inside the polynomial error range on any case (best 2.83% pulse, 9.01% axis sheet, 4.61% two pulses, 3.03% oblique sheet), so it gets no equal-error ratio; on the axis sheet it is also very slow (37 s base setting) because many leaves fail the fit check and are refitted."
+ ],
+ "Limits": [
+  "Training-reference margin: training solutions use 128 modes per axis; against 256 modes on 16 cases the worst difference is 0.094% (acceptance line 0.10%). Errors below about 0.3% (smooth case 0.26-0.29%) are not claimed as resolved.",
+  "Development cases only (dev3A-D plus the oblique-sheet case obl3_sheet, built for this check and not in the training data). Thresholds and the 7 wide-decoder settings were chosen after seeing development-case results; nothing here has been scored on the sealed test cohort.",
+  "Oblique sheet: half of the training sheets are within 25 degrees of an axis. The oblique sheet costs the decoder more than the axis-aligned one in unknown ratio (median 2.6x vs 8.9x for model_k16) and it is the case where the decoder's time disadvantage is largest (0.12x median).",
+  "Equal-error numbers interpolate log-log between the five polynomial runs of the same job; the nearest measured polynomial run is listed next to each, without interpolation. All timings: NVIDIA A100 80GB PCIe on the Tufts cluster, one job per GPU, warm second solve in the process.",
+  "Which decoder: sweep 1, round 2, the quadrature sweep, the tests and the fixed-octree rows labelled \"decoder tree\" use model_k16; the wide model_k16w appears only in rows labelled \"decoder tree, wide\" (job d3adaW1: fixed octree at levels 2-3 and 5 adaptive settings)."
+ ]
+}

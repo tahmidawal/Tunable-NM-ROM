@@ -100,15 +100,20 @@ def main():
         nn_leaves=nn['repetitions'][nn['representative_repeat']]['info']['mean_decoder_leaves']
         shares.append(100*dim*nn_leaves/nn['mean_unknowns'])
     text+=['Against the released solver, '+ '; '.join(comparisons)+'.', '',
-           'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+f". Trained leaves carry {shares[0]:.1f}% / {shares[1]:.1f}% of evolved coordinates (A/B).", '',
+           'The formulation accounts for much of the speed gain; both same-formulation controls are faster. The learned contribution is '+ '; '.join(contributions)+f". Trained leaves carry {shares[0]:.1f}% / {shares[1]:.1f}% of evolved coordinates (A/B).", '',
            f"Nonlinear step-halving field gaps are {100*gaps['nsA_thick']['dec']:.4g}% / {100*gaps['nsB_thin']['dec']:.4g}% (A/B); both controls are also checked. GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
            'Unresolved: general tree Poisson solvers and sealed-case generalization are untested. Split-acoustic and acoustic-trajectory training were unnecessary after the incompressible win. Sealed data remained unopened.', '',
            'Glossary: vorticity = local rotation; quadtree = recursively divided squares; decoder = learned field map; homogeneous = scales with amplitude; rate-trained = learns states and derivatives; Poisson solve = global velocity recovery; weak action = projection onto test modes; worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; outlier = retained time above 1.5× median; FFT = fast Fourier transform.', '']
     report='\n'.join(text)
     assert len(re.findall(r'\S+',report))<500,len(re.findall(r'\S+',report))
+    # The checksum-retained solve JSON already preserves every repetition and
+    # tree history. Keep this derived selection record small and refer to it.
+    selected_summary={case:dict(error_cap=s['error_cap'],rows={
+        mode:{k:v for k,v in row.items() if k!='repetitions'}
+        for mode,row in s['rows'].items()}) for case,s in selection.items()}
     C.save(C.HERE/'out/final_selection.json',dict(job=a.job,job_id=keep['job'],source_commit=keep['source_commit'],
         training=checked['training_provenance'],solve_sha256=C.sha(path),accuracy_sources=accuracy_sources,
-        selection=selection,qualification=qualification,step_gaps=gaps,gpu_usage=usage,
+        selection=selected_summary,qualification=qualification,step_gaps=gaps,gpu_usage=usage,
         report_words=len(re.findall(r'\S+',report))))
     (C.HERE/'REPORT.md').write_text(report)
     print(report)

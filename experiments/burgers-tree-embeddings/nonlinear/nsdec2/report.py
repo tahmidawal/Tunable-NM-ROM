@@ -69,6 +69,16 @@ def main():
                 tail='— | — | —' if g is None else f"{g['other_dt_factor']:g} | {100*g['worst_evolved_gap']:.5g}% | {g['same_output_trees']}"
                 lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['dt_factor']:g} | {100*r['worst_evolved']:.5g}% | {tail} |")
         lines+=['']
+        if p['name']=='ns2bqual':
+            candidate=[r for r in d['rows'] if r['case']=='nsB_thin' and r['method']=='dec' and r['tol']==.003]
+            original=next(r for r in candidate if r['dt_factor']==1.)
+            half=next(r for r in candidate if r['dt_factor']==.5)
+            quarter=next(r for r in candidate if r['dt_factor']==.25)
+            pilot=next(v for pk,v in solves if pk['name']=='ns2base9')
+            reference=next(r for r in pilot['rows'] if r['case']=='nsB_thin' and r['method']=='released' and r['setting']=='3:0.003:7')
+            cap=reference['max_repeat_error']
+            gap=next(g['worst_evolved_gap'] for g in original['field_gaps_to_other_steps'] if g['other_dt_factor']==.5)
+            lines += [f"Retracted inference: the richer trained bilinear complement's apparent thin-case count advantage at threshold {original['tol']:g} does not qualify. Its original / half / quarter-step errors are {100*original['worst_evolved']:.6g}% / {100*half['worst_evolved']:.6g}% / {100*quarter['worst_evolved']:.6g}%, against the pilot's released fine cap of {100*cap:.6g}%. Its half-step field gap is {100*gap:.6g}%, above the declared {100*.1*cap:.6g}% gate. The original measurement is retained; the inference of a robust same-formulation win from that point is withdrawn.", '']
     if trains:
         verification_path=C.HERE/'out/verification.json'
         verification=json.loads(verification_path.read_text()) if verification_path.exists() else {'jobs':[]}
@@ -127,7 +137,7 @@ def main():
         figure=C.HERE/'out/figures'/f"{p['name']}.png"
         if figure.exists():lines+=[f"![Same-job complete sweep](out/figures/{p['name']}.png)",'']
         if set(r['method'] for r in d['rows'])>={'released','poly','dec','pod'}:
-            lines+=['Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.','','| case | target | method | error | mean unknowns | median warm seconds |','|---|---:|---|---:|---:|---:|']
+            lines+=['Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. Every time is from the selected setting’s own repetitions. These sweep-only selections do not apply step-refinement qualification; they are not the final qualified verdict.','','| case | target | method | error | mean unknowns | median warm seconds |','|---|---:|---|---:|---:|---:|']
             for case in ('nsA_thick','nsB_thin'):
                 targets=sorted({r.get('max_repeat_error',r['worst_evolved']) for r in d['rows'] if r['case']==case and r['method']=='released' and r['status']=='ok'},reverse=True)
                 for target in targets:

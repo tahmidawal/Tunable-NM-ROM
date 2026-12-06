@@ -1,0 +1,833 @@
+{
+  "job": "ns2final",
+  "job_id": 7919940,
+  "source_commit": "214dcc90e199966204d0993b2181e4581480c21a",
+  "training": {
+    "file": "out/ns2htrain/train_h9q8r25w128.json",
+    "commit": "8d81748d25a15fa6af46a5021d5f8ad90d56f76c",
+    "data_tag": "rates1",
+    "data_storage": "float64"
+  },
+  "solve_sha256": "1308eb58796b5a44b9f82c3df7c8ab1cbfb8b9f21f38b31cad8774a097d3b57e",
+  "accuracy_sources": [
+    {
+      "job": "ns2hqual",
+      "sha256": "616b4e41c7c5e08c875394df99ad0e6601aad260618e51b1d32f25fe1a1f6bd5",
+      "source_commit": "b3a4ddd8f05d59a4c95fa7db873785a31be50e64"
+    }
+  ],
+  "selection": {
+    "nsA_thick": {
+      "error_cap": 0.004057215086317219,
+      "rows": {
+        "released": {
+          "case": "nsA_thick",
+          "method": "released",
+          "setting": "3:0.003:7",
+          "mach": 0.05,
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "ok",
+          "warm_seconds_median": 15.269919691607356,
+          "warm_seconds": [
+            15.288389321416616,
+            15.269919691607356,
+            15.238174756988883,
+            15.268873507156968,
+            15.310041079297662
+          ],
+          "worst_evolved": 0.00405721508631671,
+          "mean_unknowns": 16472.628798329042,
+          "representative_repeat": 2,
+          "representative_seconds": 15.269919691607356,
+          "max_repeat_error": 0.004057215086317219,
+          "repeat_error_spread": 3.6914915568786455e-15,
+          "timing_outliers": 0
+        },
+        "dec": {
+          "case": "nsA_thick",
+          "method": "dec",
+          "N": 256,
+          "tol": 0.003,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "ok",
+          "warm_seconds_median": 3.73470569960773,
+          "warm_seconds": [
+            3.790942672640085,
+            3.718886135146022,
+            3.73470569960773,
+            3.743113663047552,
+            3.726489707827568
+          ],
+          "worst_evolved": 0.003317170301394353,
+          "mean_unknowns": 1755.3750000000005,
+          "representative_repeat": 3,
+          "representative_seconds": 3.73470569960773,
+          "max_repeat_error": 0.003317170301394353,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        },
+        "poly": {
+          "case": "nsA_thick",
+          "method": "poly",
+          "N": 256,
+          "tol": 0.003,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "ok",
+          "warm_seconds_median": 1.4748127274215221,
+          "warm_seconds": [
+            1.4829668179154396,
+            1.4797747302800417,
+            1.4720774553716183,
+            1.4721941705793142,
+            1.4748127274215221
+          ],
+          "worst_evolved": 0.003584292124801636,
+          "mean_unknowns": 2792.000000000001,
+          "representative_repeat": 5,
+          "representative_seconds": 1.4748127274215221,
+          "max_repeat_error": 0.003584292124801636,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        },
+        "pod": {
+          "case": "nsA_thick",
+          "method": "pod",
+          "N": 256,
+          "tol": 0.003,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "ok",
+          "warm_seconds_median": 2.442286806181073,
+          "warm_seconds": [
+            2.442286806181073,
+            2.415459405630827,
+            2.4445661287754774,
+            2.4129561353474855,
+            2.457928007468581
+          ],
+          "worst_evolved": 0.002872408516659833,
+          "mean_unknowns": 2056.5000000000005,
+          "representative_repeat": 1,
+          "representative_seconds": 2.442286806181073,
+          "max_repeat_error": 0.002872408516659833,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        }
+      }
+    },
+    "nsB_thin": {
+      "error_cap": 0.02474915784244538,
+      "rows": {
+        "released": {
+          "case": "nsB_thin",
+          "method": "released",
+          "setting": "3:0.003:7",
+          "mach": 0.05,
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "ok",
+          "warm_seconds_median": 43.24222554452717,
+          "warm_seconds": [
+            43.13747850060463,
+            43.14720360003412,
+            43.24588497541845,
+            43.25418380089104,
+            43.24222554452717
+          ],
+          "worst_evolved": 0.02474915784230876,
+          "mean_unknowns": 35147.70051054711,
+          "representative_repeat": 5,
+          "representative_seconds": 43.24222554452717,
+          "max_repeat_error": 0.02474915784244538,
+          "repeat_error_spread": 2.1931068072689186e-13,
+          "timing_outliers": 0
+        },
+        "dec": {
+          "case": "nsB_thin",
+          "method": "dec",
+          "N": 256,
+          "tol": 0.002,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "ok",
+          "warm_seconds_median": 3.976178891956806,
+          "warm_seconds": [
+            4.0561605747789145,
+            3.9818559754639864,
+            3.9672193247824907,
+            3.976178891956806,
+            3.9386924747377634
+          ],
+          "worst_evolved": 0.02186220258662945,
+          "mean_unknowns": 10178.625000000002,
+          "representative_repeat": 4,
+          "representative_seconds": 3.976178891956806,
+          "max_repeat_error": 0.02186220258662945,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        },
+        "poly": {
+          "case": "nsB_thin",
+          "method": "poly",
+          "N": 256,
+          "tol": 0.003,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "ok",
+          "warm_seconds_median": 1.7304376363754272,
+          "warm_seconds": [
+            1.7605109605938196,
+            1.7377104554325342,
+            1.7185056414455175,
+            1.7239198349416256,
+            1.7304376363754272
+          ],
+          "worst_evolved": 0.022553473965711793,
+          "mean_unknowns": 9452.000000000002,
+          "representative_repeat": 5,
+          "representative_seconds": 1.7304376363754272,
+          "max_repeat_error": 0.022553473965711793,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        },
+        "pod": {
+          "case": "nsB_thin",
+          "method": "pod",
+          "N": 256,
+          "tol": 0.003,
+          "p": 3,
+          "lmin": 2,
+          "lmax": 6,
+          "requested_lmax": 6,
+          "dt_factor": 1.0,
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "ok",
+          "warm_seconds_median": 2.6200915426015854,
+          "warm_seconds": [
+            2.664856778457761,
+            2.6158843636512756,
+            2.5984694957733154,
+            2.6200915426015854,
+            2.6272795535624027
+          ],
+          "worst_evolved": 0.02196781923388944,
+          "mean_unknowns": 9018.500000000004,
+          "representative_repeat": 4,
+          "representative_seconds": 2.6200915426015854,
+          "max_repeat_error": 0.02196781923388944,
+          "repeat_error_spread": 0.0,
+          "timing_outliers": 0
+        }
+      }
+    }
+  },
+  "qualification": [
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.003,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.004057215086317219,
+      "measured_error": 0.003317170301394353,
+      "mean_unknowns": 1755.3750000000005,
+      "halved_step_error": 0.0033171696272379166,
+      "field_gap": 1.2964063888431307e-08,
+      "decision": "selected"
+    },
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.003,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.004057215086317219,
+      "measured_error": 0.003584292124801636,
+      "mean_unknowns": 2792.000000000001,
+      "halved_step_error": 0.00358429211978779,
+      "field_gap": 3.290962686780606e-09,
+      "decision": "selected"
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.003,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.004057215086317219,
+      "measured_error": 0.002872408516659833,
+      "mean_unknowns": 2056.5000000000005,
+      "halved_step_error": 0.0028724084680742295,
+      "field_gap": 9.466003771400366e-09,
+      "decision": "selected"
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.002,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.02474915784244538,
+      "measured_error": 0.02186220258662945,
+      "mean_unknowns": 10178.625000000002,
+      "halved_step_error": 0.021870107909469652,
+      "field_gap": 0.0021431805972744584,
+      "decision": "selected"
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.003,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.02474915784244538,
+      "measured_error": 0.022553473965711793,
+      "mean_unknowns": 9452.000000000002,
+      "halved_step_error": 0.022553474538487796,
+      "field_gap": 1.2492210411863032e-06,
+      "decision": "selected"
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.003,
+      "dt_factor": 1.0,
+      "accuracy_job": "ns2hqual",
+      "error_cap": 0.02474915784244538,
+      "measured_error": 0.02196781923388944,
+      "mean_unknowns": 9018.500000000004,
+      "halved_step_error": 0.02196779420874743,
+      "field_gap": 1.187539594634473e-06,
+      "decision": "selected"
+    }
+  ],
+  "step_gaps": {
+    "nsA_thick": {
+      "dec": 1.2964063888431307e-08,
+      "poly": 3.290962686780606e-09,
+      "pod": 9.466003771400366e-09
+    },
+    "nsB_thin": {
+      "dec": 0.0021431805972744584,
+      "poly": 1.2492210411863032e-06,
+      "pod": 1.187539594634473e-06
+    }
+  },
+  "gpu_usage": {
+    "observed_utc": "2026-12-06T07:26:33.723636+00:00",
+    "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+    "jobs": [
+      {
+        "name": "ns2data1",
+        "job": 7917596,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 890,
+        "start": "2026-12-05T20:41:36",
+        "end": "2026-12-05T20:56:26",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2train8",
+        "job": 7917669,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 48,
+        "start": "2026-12-05T20:56:28",
+        "end": "2026-12-05T20:57:16",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2poly1",
+        "job": 7917683,
+        "reserved_minutes": 60,
+        "state": "COMPLETED",
+        "elapsed_seconds": 355,
+        "start": "2026-12-05T20:54:49",
+        "end": "2026-12-05T21:00:44",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2repr8",
+        "job": 7917708,
+        "reserved_minutes": 45,
+        "state": "COMPLETED",
+        "elapsed_seconds": 64,
+        "start": "2026-12-05T21:01:29",
+        "end": "2026-12-05T21:02:33",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2solve8",
+        "job": 7917737,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 966,
+        "start": "2026-12-05T21:06:22",
+        "end": "2026-12-05T21:22:28",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2train16",
+        "job": 7917810,
+        "reserved_minutes": 90,
+        "state": "COMPLETED",
+        "elapsed_seconds": 77,
+        "start": "2026-12-05T21:13:14",
+        "end": "2026-12-05T21:14:31",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2tan8",
+        "job": 7917844,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 2015,
+        "start": "2026-12-05T21:20:39",
+        "end": "2026-12-05T21:54:14",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2trainq8",
+        "job": 7917868,
+        "reserved_minutes": 60,
+        "state": "COMPLETED",
+        "elapsed_seconds": 67,
+        "start": "2026-12-05T21:27:08",
+        "end": "2026-12-05T21:28:15",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2rates1",
+        "job": 7917874,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 786,
+        "start": "2026-12-05T21:29:11",
+        "end": "2026-12-05T21:42:17",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2econ8",
+        "job": 7917891,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1977,
+        "start": "2026-12-05T21:32:21",
+        "end": "2026-12-05T22:05:18",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2rtrain",
+        "job": 7918063,
+        "reserved_minutes": 90,
+        "state": "COMPLETED",
+        "elapsed_seconds": 460,
+        "start": "2026-12-05T21:47:12",
+        "end": "2026-12-05T21:54:52",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2grid1",
+        "job": 7918155,
+        "reserved_minutes": 60,
+        "state": "COMPLETED",
+        "elapsed_seconds": 67,
+        "start": "2026-12-05T22:01:10",
+        "end": "2026-12-05T22:02:17",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2rate8",
+        "job": 7918318,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 2839,
+        "start": "2026-12-05T22:16:22",
+        "end": "2026-12-05T23:03:41",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2htrain",
+        "job": 7918341,
+        "reserved_minutes": 60,
+        "state": "COMPLETED",
+        "elapsed_seconds": 219,
+        "start": "2026-12-05T22:21:10",
+        "end": "2026-12-05T22:24:49",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2h9",
+        "job": 7918443,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 3172,
+        "start": "2026-12-05T22:35:44",
+        "end": "2026-12-05T23:28:36",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2hstep",
+        "job": 7918454,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1915,
+        "start": "2026-12-05T22:39:15",
+        "end": "2026-12-05T23:11:10",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2captrain",
+        "job": 7919010,
+        "reserved_minutes": 30,
+        "state": "COMPLETED",
+        "elapsed_seconds": 312,
+        "start": "2026-12-05T23:05:22",
+        "end": "2026-12-05T23:10:34",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2cap8",
+        "job": 7919059,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1679,
+        "start": "2026-12-05T23:16:55",
+        "end": "2026-12-05T23:44:54",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2cap16",
+        "job": 7919075,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1821,
+        "start": "2026-12-05T23:19:26",
+        "end": "2026-12-05T23:49:47",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2btrain",
+        "job": 7919392,
+        "reserved_minutes": 30,
+        "state": "COMPLETED",
+        "elapsed_seconds": 252,
+        "start": "2026-12-05T23:45:03",
+        "end": "2026-12-05T23:49:15",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2base9",
+        "job": 7919494,
+        "reserved_minutes": 150,
+        "state": "COMPLETED",
+        "elapsed_seconds": 2989,
+        "start": "2026-12-06T00:02:07",
+        "end": "2026-12-06T00:51:56",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2base2",
+        "job": 7919500,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1734,
+        "start": "2026-12-06T00:04:07",
+        "end": "2026-12-06T00:33:01",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2base5",
+        "job": 7919532,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1864,
+        "start": "2026-12-06T00:07:08",
+        "end": "2026-12-06T00:38:12",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2hqual",
+        "job": 7919785,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1325,
+        "start": "2026-12-06T00:34:45",
+        "end": "2026-12-06T00:56:50",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2bqual",
+        "job": 7919816,
+        "reserved_minutes": 150,
+        "state": "COMPLETED",
+        "elapsed_seconds": 2962,
+        "start": "2026-12-06T00:40:46",
+        "end": "2026-12-06T01:30:08",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2final",
+        "job": 7919940,
+        "reserved_minutes": 180,
+        "state": "COMPLETED",
+        "elapsed_seconds": 5503,
+        "start": "2026-12-06T00:53:49",
+        "end": "2026-12-06T02:25:32",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      },
+      {
+        "name": "ns2edge",
+        "job": 7920435,
+        "reserved_minutes": 120,
+        "state": "COMPLETED",
+        "elapsed_seconds": 1513,
+        "start": "2026-12-06T01:03:21",
+        "end": "2026-12-06T01:28:34",
+        "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      }
+    ],
+    "total_elapsed_seconds": 37871,
+    "gpu_hours": 10.519722222222223,
+    "local_scopes": [
+      {
+        "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
+        "command": "Started run-r9b07da38f09d4009906b7aca03deef1d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+        "start_realtime_us": 1796521658005625,
+        "end_realtime_us": 1796521659528549,
+        "elapsed_seconds": 1.522924
+      },
+      {
+        "scope": "run-r360b66d247ab4c478d1573b4ccdf2d3a.scope",
+        "command": "Started run-r360b66d247ab4c478d1573b4ccdf2d3a.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+        "start_realtime_us": 1796521688988579,
+        "end_realtime_us": 1796521694506103,
+        "elapsed_seconds": 5.517524
+      },
+      {
+        "scope": "run-rba8c630ce18d4be9b3675c9205ac9e47.scope",
+        "command": "Started run-rba8c630ce18d4be9b3675c9205ac9e47.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796521828023621,
+        "end_realtime_us": 1796521833907537,
+        "elapsed_seconds": 5.883916
+      },
+      {
+        "scope": "run-r70ce143965bd43898e1710d3a88b5ce3.scope",
+        "command": "Started run-r70ce143965bd43898e1710d3a88b5ce3.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+        "start_realtime_us": 1796521931106805,
+        "end_realtime_us": 1796521936203134,
+        "elapsed_seconds": 5.096329
+      },
+      {
+        "scope": "run-re000c19646a944f38abeb81994943abf.scope",
+        "command": "Started run-re000c19646a944f38abeb81994943abf.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796521963412562,
+        "end_realtime_us": 1796521969019783,
+        "elapsed_seconds": 5.607221
+      },
+      {
+        "scope": "run-rb807a05ea3c1477db68f992e6fb4ee4d.scope",
+        "command": "Started run-rb807a05ea3c1477db68f992e6fb4ee4d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py.",
+        "start_realtime_us": 1796522849847725,
+        "end_realtime_us": 1796522865448176,
+        "elapsed_seconds": 15.600451
+      },
+      {
+        "scope": "run-r67fd029553e943cca72ea1e33686353d.scope",
+        "command": "Started run-r67fd029553e943cca72ea1e33686353d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796523531607530,
+        "end_realtime_us": 1796523541433197,
+        "elapsed_seconds": 9.825667
+      },
+      {
+        "scope": "run-rcbec0dc8a2f04e93b2abf0e7017f1f08.scope",
+        "command": "Started run-rcbec0dc8a2f04e93b2abf0e7017f1f08.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py.",
+        "start_realtime_us": 1796523747767869,
+        "end_realtime_us": 1796523753085539,
+        "elapsed_seconds": 5.31767
+      },
+      {
+        "scope": "run-r35bc027da848448c9dc11e8497f4b298.scope",
+        "command": "Started run-r35bc027da848448c9dc11e8497f4b298.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796523869080531,
+        "end_realtime_us": 1796523876519479,
+        "elapsed_seconds": 7.438948
+      },
+      {
+        "scope": "run-rd127c0129ee44bbb8b8d1ae12032c570.scope",
+        "command": "Started run-rd127c0129ee44bbb8b8d1ae12032c570.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --save diag_econ_initial.json.",
+        "start_realtime_us": 1796524208330685,
+        "end_realtime_us": 1796524221852051,
+        "elapsed_seconds": 13.521366
+      },
+      {
+        "scope": "run-r8dd8c0713ad74bc6b381a618be2186d6.scope",
+        "command": "Started run-r8dd8c0713ad74bc6b381a618be2186d6.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --base-p 1.",
+        "start_realtime_us": 1796525261813580,
+        "end_realtime_us": 1796525271876863,
+        "elapsed_seconds": 10.063283
+      },
+      {
+        "scope": "run-r40fa059fdc65412693f4d01808dbe9b6.scope",
+        "command": "Started run-r40fa059fdc65412693f4d01808dbe9b6.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796525301471580,
+        "end_realtime_us": 1796525309141429,
+        "elapsed_seconds": 7.669849
+      },
+      {
+        "scope": "run-r2fa2654c60aa409a912d11bf709b4702.scope",
+        "command": "Started run-r2fa2654c60aa409a912d11bf709b4702.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --save diag_econ_base1.json.",
+        "start_realtime_us": 1796525346024232,
+        "end_realtime_us": 1796525359780429,
+        "elapsed_seconds": 13.756197
+      },
+      {
+        "scope": "run-rd8c7fe8e26fe4120953070794a34d134.scope",
+        "command": "Started run-rd8c7fe8e26fe4120953070794a34d134.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --save diag_econ_base1.json.",
+        "start_realtime_us": 1796525472909629,
+        "end_realtime_us": 1796525487221385,
+        "elapsed_seconds": 14.311756
+      },
+      {
+        "scope": "run-ra79a3bf76e5a4a7d8b650f03db213ba4.scope",
+        "command": "Started run-ra79a3bf76e5a4a7d8b650f03db213ba4.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --save diag_econ_base1_smallstep.json.",
+        "start_realtime_us": 1796525679904627,
+        "end_realtime_us": 1796525694402604,
+        "elapsed_seconds": 14.497977
+      },
+      {
+        "scope": "run-rf52996a56d0941c9858ed3c79d083d87.scope",
+        "command": "Started run-rf52996a56d0941c9858ed3c79d083d87.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --save diag_econ_base1_smallstep.json.",
+        "start_realtime_us": 1796525732598663,
+        "end_realtime_us": 1796525746980279,
+        "elapsed_seconds": 14.381616
+      },
+      {
+        "scope": "run-r60ca6cb4b58349f19f9596416530196e.scope",
+        "command": "Started run-r60ca6cb4b58349f19f9596416530196e.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --steps 40 --save diag_econ_base1_smallstep40.json.",
+        "start_realtime_us": 1796525779600542,
+        "end_realtime_us": 1796525793470850,
+        "elapsed_seconds": 13.870308
+      },
+      {
+        "scope": "run-r6f3020ad90dd4335bda1a9beb3cefd46.scope",
+        "command": "Started run-r6f3020ad90dd4335bda1a9beb3cefd46.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+        "start_realtime_us": 1796526808549644,
+        "end_realtime_us": 1796526817662651,
+        "elapsed_seconds": 9.113007
+      },
+      {
+        "scope": "run-rcc594fc123774ce1a4f2b898979a36ee.scope",
+        "command": "Started run-rcc594fc123774ce1a4f2b898979a36ee.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous.",
+        "start_realtime_us": 1796526926794566,
+        "end_realtime_us": 1796526932228820,
+        "elapsed_seconds": 5.434254
+      },
+      {
+        "scope": "run-r7dd96aecf4dd40d898d7c040c2ed5072.scope",
+        "command": "Started run-r7dd96aecf4dd40d898d7c040c2ed5072.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+        "start_realtime_us": 1796526962599654,
+        "end_realtime_us": 1796526970320400,
+        "elapsed_seconds": 7.720746
+      },
+      {
+        "scope": "run-r2dd7c6dd40dc485c9b7df0e22fb2fc2b.scope",
+        "command": "Started run-r2dd7c6dd40dc485c9b7df0e22fb2fc2b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+        "start_realtime_us": 1796527006502558,
+        "end_realtime_us": 1796527016706872,
+        "elapsed_seconds": 10.204314
+      },
+      {
+        "scope": "run-r2b92e28152da47ffad30e0161060cab2.scope",
+        "command": "Started run-r2b92e28152da47ffad30e0161060cab2.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2htrain/model_h9q8r25w128.pkl --policy economical --tol 0.003 --save diag_homogeneous_initial.json.",
+        "start_realtime_us": 1796527681260643,
+        "end_realtime_us": 1796527704256821,
+        "elapsed_seconds": 22.996178
+      },
+      {
+        "scope": "run-ra565cb56d12342e7ba33c30b5eededec.scope",
+        "command": "Started run-ra565cb56d12342e7ba33c30b5eededec.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 1.",
+        "start_realtime_us": 1796531593238685,
+        "end_realtime_us": 1796531598955009,
+        "elapsed_seconds": 5.716324
+      },
+      {
+        "scope": "run-r8fd6708b85024121a3b7849d41d9d9c3.scope",
+        "command": "Started run-r8fd6708b85024121a3b7849d41d9d9c3.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 1 --trained-base.",
+        "start_realtime_us": 1796531684495559,
+        "end_realtime_us": 1796531695619827,
+        "elapsed_seconds": 11.124268
+      },
+      {
+        "scope": "run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope",
+        "command": "Started run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 2 --trained-base.",
+        "start_realtime_us": 1796531793842713,
+        "end_realtime_us": 1796531805037376,
+        "elapsed_seconds": 11.194663
+      },
+      {
+        "scope": "run-r784d5fe5e6d046988f037dd13e7130f0.scope",
+        "command": "Started run-r784d5fe5e6d046988f037dd13e7130f0.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 2.",
+        "start_realtime_us": 1796531807517929,
+        "end_realtime_us": 1796531813126386,
+        "elapsed_seconds": 5.608457
+      },
+      {
+        "scope": "run-r0b604770754a46e992908a0a044afb1b.scope",
+        "command": "Started run-r0b604770754a46e992908a0a044afb1b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+        "start_realtime_us": 1796531850941529,
+        "end_realtime_us": 1796531860688179,
+        "elapsed_seconds": 9.74665
+      },
+      {
+        "scope": "run-rec33f5049f1346438d91ef7518c3180d.scope",
+        "command": "Started run-rec33f5049f1346438d91ef7518c3180d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h9b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_initial.json.",
+        "start_realtime_us": 1796532857825748,
+        "end_realtime_us": 1796532880741315,
+        "elapsed_seconds": 22.915567
+      },
+      {
+        "scope": "run-r1562bc6324b44f89a67db59402880f90.scope",
+        "command": "Started run-r1562bc6324b44f89a67db59402880f90.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b2q8r25w128.pkl --policy economical --tol 0.003 --base-p 2 --save diag_trainedbase2_initial.json.",
+        "start_realtime_us": 1796532937915615,
+        "end_realtime_us": 1796532957740784,
+        "elapsed_seconds": 19.825169
+      },
+      {
+        "scope": "run-r327957aa12bb4905b23626c1f49c9098.scope",
+        "command": "Started run-r327957aa12bb4905b23626c1f49c9098.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_small_initial.json.",
+        "start_realtime_us": 1796533144689678,
+        "end_realtime_us": 1796533165776906,
+        "elapsed_seconds": 21.087228
+      }
+    ],
+    "local_elapsed_seconds": 326.569827,
+    "local_gpu_hours": 0.09071384083333332,
+    "total_gpu_hours": 10.610436063055555,
+    "budget_gpu_hours": 40,
+    "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
+  },
+  "report_words": 465
+}

@@ -1,5 +1,5 @@
 {
-  "observed_utc": "2026-12-06T06:31:09.867174+00:00",
+  "observed_utc": "2026-12-06T07:26:33.723636+00:00",
   "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
@@ -256,10 +256,10 @@
       "name": "ns2final",
       "job": 7919940,
       "reserved_minutes": 180,
-      "state": "RUNNING",
-      "elapsed_seconds": 2240,
+      "state": "COMPLETED",
+      "elapsed_seconds": 5503,
       "start": "2026-12-06T00:53:49",
-      "end": "Unknown",
+      "end": "2026-12-06T02:25:32",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
     {
@@ -273,8 +273,8 @@
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 34608,
-  "gpu_hours": 9.613333333333333,
+  "total_elapsed_seconds": 37871,
+  "gpu_hours": 10.519722222222223,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -489,7 +489,7 @@
   ],
   "local_elapsed_seconds": 326.569827,
   "local_gpu_hours": 0.09071384083333332,
-  "total_gpu_hours": 9.704047174166666,
+  "total_gpu_hours": 10.610436063055555,
   "budget_gpu_hours": 40,
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
 }

@@ -444,3 +444,16 @@ the fine error cap after step halving too. The richer complement's apparent
 medium-threshold gain also fails the field-gap gate and stays above the cap
 at the quarter step; its finer stable row uses more unknowns than the chosen
 homogeneous model. All values are now in generated SUMMARY.md.
+
+## 2026-12-06 — final repeated result and closeout
+
+Final job `ns2final` (7919940) completed at source `214dcc90e199966204d0993b2181e4581480c21a`. All 27 owned jobs are terminal and checksum-retained; their staging directories have been removed. No owned jobs remain queued. Shared training data and models stay in the owned paralab namespace. The verifier passed 365 finite, uncontended timing rows across all retained jobs.
+
+`nsA_thick`: at the released 0.405722% error ceiling, the trained row has 0.331717% error, 1755.38 mean unknowns, and 3.73471 median warm seconds. That is 89.3437% fewer unknowns and 4.08865 times faster than the released row, within the same final A100 job.
+`nsB_thin`: at the released 2.47492% error ceiling, the trained row has 2.18622% error, 10178.6 mean unknowns, and 3.97618 median warm seconds. That is 71.0404% fewer unknowns and 10.8753 times faster than the released row, within the same final A100 job.
+
+The primary released-baseline target is met on both development cases. The same-formulation controls are faster; on the thin case they also use fewer unknowns. The final report separates those facts from the benefit of removing acoustics and states the active trained-coordinate share. All selected nonlinear, polynomial and POD rows pass the declared half-step error and field-gap gates. The richer complement’s apparent medium-threshold gain remains withdrawn; the bounded threshold bracket did not improve the selected row.
+
+Total charged GPU use is 10.6104361 hours of 40, comprising 10.5197222 A100 allocation hours and 0.0907138408 local smoke-test scope hours. Training source `8d81748d25a15fa6af46a5021d5f8ad90d56f76c`. REPORT.md has 465 whitespace-delimited words and is generated from the retained final selection; SUMMARY.md includes every retained sweep and explicit retractions. The final full-sweep figure was visually inspected with its legend outside the data panels.
+
+No numerical solver changes followed the final source commit. Closing edits clarify the unregularized energy identity, the distinction between raw and qualified sweep selections, and the control comparison. No sealed data were opened. General tree Poisson solves and sealed-case generalization remain untested; split-acoustic and acoustic-trajectory variants were not pursued after the incompressible target was achieved. No other session’s jobs were changed or cancelled.

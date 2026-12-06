@@ -25,7 +25,7 @@ $$
 (J^T WJ+\Lambda)\dot z=J^T W\mathcal R(\omega).
 $$
 
-The diagonal regularizer $\Lambda$ is scaled by the tangent mass diagonal. Constant coefficients are explicit, and projection preserves each leaf's discrete integral. With the regularizer removed, the tangent projection inherits the skew action's discrete energy property because the field lies in its tangent span. The numerical fixtures check the actual implemented projection and its conservation residuals.
+The diagonal regularizer $\Lambda$ is scaled by the tangent mass diagonal. Constant coefficients are explicit, and projection preserves each leaf's discrete integral. In the homogeneous limit with both radius and tangent-mass regularization removed, the field lies in its tangent span, so the tangent projection inherits the skew action's discrete energy property. The numerical fixtures check the actual regularized implementation and its conservation residuals; the limiting identity is not an exact conservation claim for every implemented trajectory.
 
 The FFT grid is **auxiliary storage and computation**, fully included in solve time; it is never independently advanced in the reduced solver. This is a global Fourier coupling for a periodic benchmark, not a local DG flux or a general tree Poisson solver. Polynomial and POD controls use this same coupling and quadrature. A separately labeled direct-grid diagnostic tests the action and the complete polynomial-space limit.
 

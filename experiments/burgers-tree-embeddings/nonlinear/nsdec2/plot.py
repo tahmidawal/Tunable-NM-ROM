@@ -52,8 +52,8 @@ for i,case in enumerate(cases):
         ax.set_ylabel('Mean evolved unknowns' if j==0 else 'Median warm solve seconds')
         ax.grid(True,which='major',alpha=.2)
         if failures:ax.text(.02,.02,'Failed/ineligible settings — '+', '.join(failures),transform=ax.transAxes,fontsize=8)
-for ax in axes[:,0]:
-    if ax.get_legend_handles_labels()[0]:ax.legend(fontsize=8)
+handles,labels=axes[0,0].get_legend_handles_labels()
+if handles:fig.legend(handles,labels,loc='outside lower center',ncol=3,fontsize=9)
 phase='Exploratory pilot' if d['config']['repeats']<6 else 'Repeated comparison'
 extra='; stars mark qualified selections' if selected else ''
 fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\n{phase}: {d['config']['repeats']-1} warm repetition(s) per setting{extra}\nLines follow thresholds; whiskers retain all warm times; failures remain in SUMMARY.md",fontsize=10)

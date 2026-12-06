@@ -32,6 +32,24 @@
     "modes": "dec,pod"
   },
   {
+    "label": "nativefine13",
+    "model": "r2h13q8fine128",
+    "modes": "dec,pod",
+    "specs": "tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  },
+  {
+    "label": "nativefine9",
+    "model": "r2h9q8fine128",
+    "modes": "dec,pod",
+    "specs": "tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15
+  },
+  {
     "label": "fft7",
     "model": "r2h7q4w32",
     "specs": "fft:0.003:2:0.05;fft:0.002:2:0.05;fft:0.001:2:0.05;fft:0.002:4:0.05",

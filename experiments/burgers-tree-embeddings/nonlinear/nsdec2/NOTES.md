@@ -579,3 +579,12 @@ and higher-order classical controls. After these measured arms, freeze the
 architecture and run the full repeated comparison; report a negative verdict
 if neither trained variant beats both matched controls. Do not add an open-ended
 series of unmeasured variants.
+
+The fine-level continuation is complete and retained as ns2r2fine6. The next
+bounded pilot recipe measures both continued capacities and their equal-size
+POD controls, the original strong physical decoder, natural cubic and full
+seventh-degree native polynomial actions, and the uniform spectral resolution
+sweep. Native maximum level is raised before judging the thin-case floor.
+The amortized-fitting allocation is ns2r2amort (7939132); its encoder training
+uses independent training-leaf optimized latents, with all development solves
+reserved for measured comparisons. Neither allocation establishes a win yet.

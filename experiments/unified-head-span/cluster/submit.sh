@@ -15,7 +15,9 @@ git diff --quiet HEAD -- "$LANE" || { echo 'commit all experiment files first' >
 DRIVER=unified_ns.py; [[ "$PROB" == burgers ]] && DRIVER=unified_burgers.py; DRIVER=${5:-$DRIVER}; MEM=${MEM:-64G}
 mkdir -p "$LOCAL"
 git rev-parse HEAD > "$LOCAL/COMMIT.txt"
-git archive --format=tar.gz --output="$LOCAL/code.tar.gz" HEAD "$LANE/PROTOCOL.md" "$LANE/DHEAD-PROTOCOL.md" "$LANE/configs" "$LANE/$PROB"
+EXTRA=()
+if git cat-file -e "HEAD:$LANE/DHEAD-FROZEN.json" 2>/dev/null; then EXTRA+=("$LANE/DHEAD-FROZEN.json"); fi
+git archive --format=tar.gz --output="$LOCAL/code.tar.gz" HEAD "$LANE/PROTOCOL.md" "$LANE/DHEAD-PROTOCOL.md" "$LANE/configs" "$LANE/$PROB" "${EXTRA[@]}"
 sed -e "s|@RUN@|$RUN|g" -e "s|@TIME@|$TL|" -e "s|@PROB@|$PROB|" -e "s|@DRIVER@|$DRIVER|" \
     -e "s/gpu:a100:1/gpu:$GPU:1/" -e "s/--mem=64G/--mem=$MEM/" "$LANE/cluster/job.sbatch" > "$LOCAL/job.sbatch"
 cd "$LOCAL"; sha256sum COMMIT.txt code.tar.gz job.sbatch > INPUTS.sha256

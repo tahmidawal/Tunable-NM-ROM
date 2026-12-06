@@ -164,6 +164,9 @@ def main():
         old = next(c for k,c in frozen_old.items() if c['kind']=='head' and c['rank']==r and not k.endswith('_fast'))
         oldhd = RK.load_head(Path(cfg['old_heads'])/RK.head_file(r,8,256))
         rr['old_checkpoint_sha256'] = sha(Path(cfg['old_heads'])/RK.head_file(r,8,256))
+        if frozen_new:
+            assert rr['old_checkpoint_sha256'] == frozen_new[str(r)]['old_checkpoint_sha256']
+            assert old == frozen_new[str(r)]['paper_setting']
         rr['settings']['frozen_head'] = old
         calls = {}
         for name, aa, hh, setting in [('new_head',arms,hd,selected),('frozen_head',oldarms,oldhd,old)]:

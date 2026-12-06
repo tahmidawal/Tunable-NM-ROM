@@ -135,3 +135,24 @@ def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False,normalize_
         return v.at[:,base].set(th[:,k:k+len(base)])
     render = jax.jit(render1)
     return fit,render
+
+
+def homogeneous_value_jacobian(p,z,c):
+    """Fused exact value/Jacobian of our tanh-approximate GELU radial map.
+
+    This avoids a separate forward-mode trace for each latent. It preserves
+    the trained function and the small-radius regularizer exactly.
+    """
+    k=z.shape[-1];r=jnp.sqrt(jnp.sum(z*z,axis=-1,keepdims=True)+1e-30)
+    x=jnp.concatenate([z/r,jnp.asarray(c)[...,None]],axis=-1)
+    J=jnp.broadcast_to(jnp.eye(k+1)[:,:k],x.shape[:-1]+(k+1,k))
+    for layer in p['dec'][:-1]:
+        a=x@layer['w']+layer['b'];J=jnp.einsum('...ik,io->...ok',J,layer['w'])
+        t=jnp.tanh(np.sqrt(2/np.pi)*(a+.044715*a**3))
+        slope=.5*(1+t)+.5*a*(1-t*t)*np.sqrt(2/np.pi)*(1+3*.044715*a*a)
+        x=.5*a*(1+t);J*=slope[...,None]
+    f=x@p['dec'][-1]['w']+p['dec'][-1]['b']
+    A=jnp.einsum('...ik,io->...ok',J,p['dec'][-1]['w'])
+    y=z@p['basis'].T+r*f
+    jac=p['basis']+f[..., :,None]*(z/r)[...,None,:]+A-jnp.einsum('...ik,...k->...i',A,z)[..., :,None]*z[...,None,:]/(r*r)[...,None]
+    return y.at[...,0].set(0.),jac.at[...,0,:].set(0.)

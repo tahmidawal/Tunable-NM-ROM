@@ -4942,5 +4942,18 @@
     "elapsed_seconds": 1513,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "ns2r2train",
+    "id": 7930905,
+    "reserved_minutes": 90,
+    "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2train",
+    "driver": "nonlinear/nsdec2/job_train_suite.py",
+    "args": "--data rates1 --architecture homogeneous --steps 180000 --specs r2h5q4w32:5:4:32:0.25;r2h7q4w32:7:4:32:0.25;r2h9q8w32:9:8:32:0.25",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T07:37:34.204605+00:00"
   }
 ]

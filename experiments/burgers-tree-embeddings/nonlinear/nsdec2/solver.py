@@ -224,8 +224,12 @@ class Solver:
             if kind=='pod':
                 return (t@basis.T).reshape(-1,q,q),jnp.broadcast_to(basis,(len(t),)+basis.shape)
             def one(th):
-                z=th[:self.k]; val=self.decode(z,cf)
-                J=jax.jacfwd(lambda zz:self.decode(zz,cf))(z)
+                z=th[:self.k]
+                if self.homogeneous:
+                    val,J=M.homogeneous_value_jacobian(self.params,z,cf)
+                    val=val.at[self.base_ids].set(0.);J=J.at[self.base_ids,:].set(0.)
+                else:
+                    val=self.decode(z,cf);J=jax.jacfwd(lambda zz:self.decode(zz,cf))(z)
                 low=jnp.eye(q*q)[:,self.base_ids]
                 tangent=jnp.concatenate([J,low] if self.homogeneous else [J,low,val[:,None]],axis=1)
                 coef=val if self.homogeneous else th[-1]*val

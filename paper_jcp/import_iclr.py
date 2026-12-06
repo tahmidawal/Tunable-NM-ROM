@@ -128,7 +128,7 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
     ("The head is preferable when the linear span is inaccurate at affordable width, as on both Navier--Stokes families;",
      "Under these benchmark settings the head is\npreferable when the linear span is inaccurate at affordable width, as on\nboth Navier--Stokes families (with enough tests the span comes close to the head on the original\nfamily, \\S\\ref{sec:ns:rule});"),
     ("The nonlinear head is what makes this work: the linear span of the same bank is unstable, more so as the bank widens, and slower than the solver.",
-     "Under these separately selected benchmark settings the head has a far lower trajectory error than\nthe span of the same bank, whose error grows as the bank widens, and the span is slower than its\nmatched solver. These runs do not isolate the effect of the trial set from that of the numerical\nsettings; \\S\\ref{sec:ns} does so on the original family."),
+     "Under these separately selected benchmark settings the head has a far lower error at the evolved\noutput times than the span of the same bank, whose error grows as the bank widens, and the span is slower than its\nmatched solver. These runs do not isolate the effect of the trial set from that of the numerical\nsettings; \\S\\ref{sec:ns} does so on the original family."),
     ("In every new experiment (\\S\\ref{sec:results:ns}--\\ref{sec:results:baselines}) the settings were frozen on development cases before the held-out cases were evaluated; tables on six development cases are labelled as such.",
      "In the experiments of \\S\\ref{sec:results:ns}, \\S\\ref{sec:results:cyl} and\n\\S\\ref{sec:results:baselines} the settings of the reduced models were fixed on development or\nvalidation data before the test cases were evaluated; exceptions are identified in the\ncaptions, and tables on six development cases are labelled as such."),
     ("originally named solver (filled)", "originally named solver (open)"),
@@ -168,7 +168,7 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
     ("is built from centred training snapshots and evaluated in the moving frame of",
      "is built from the centred snapshots of 128 training trajectories at the six output times\nand evaluated in the moving frame of"),
     ("Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver.",
-     "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver. These errors are\nmaxima over the six output times; with errors at every 0.01 the speedup is smaller\n(\\numAllSpeedHeadAll{} on development cases at $64^3$, \\S\\ref{sec:ns:rule})."),
+     "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver. These errors are\nmaxima over the evolved output times; in a separate development comparison at $64^3$ the same heads\nare \\numAllSpeedHeadOut{}$\\times$ faster at the output times and \\numAllSpeedHeadAll{}$\\times$ with\nerrors at every 0.01 (\\S\\ref{sec:ns:rule})."),
     ("is trained per mesh as an auto-decoder on 512 training trajectories (448 training, 64 validation).",
      "is trained per mesh as an auto-decoder on the bank coefficients of 512 training trajectories at\nevery 0.01 (448 training, 64 validation)."),
 ]

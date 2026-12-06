@@ -14,7 +14,8 @@ assembling the reduced operators offline are the parts that grow with the mesh.
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
 online solve on the harder Navier--Stokes family, with the head and errors compared at six output
-times (\numAllSpeedHeadAll{} when they are compared at every 0.01, on development cases at $64^3$),
+times; in a separate development comparison at $64^3$ the same heads are \numAllSpeedHeadOut{}
+times faster at the output times and \numAllSpeedHeadAll{} times faster with errors at every 0.01,
 and of \numBenchCylFast{} for a rollout on
 the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
 problems, and the complete-query comparison on the original Navier--Stokes family favours the
@@ -57,10 +58,11 @@ unmeasured. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the
-reported errors were measured at the six times from which the bank had been built, which favoured
-the head; between those times every model was several times less accurate. With a bank built from
-every 0.01 the span is more accurate than the head over the sampled trajectory but slightly less
-accurate at the output times, and the comparator is a head trained for the earlier bank. On the development cases of
+reported errors were measured at the six times from which the bank had been built; between those
+times the median of the frozen heads' largest errors is several times larger. With a bank built
+from every 0.01 the span is more accurate than the head over the sampled trajectory, but at the
+output times its largest error is \numDenseHoOutWorstB{}--\numDenseHoOutWorstA{} times the head's,
+and the comparator is a head trained for the earlier bank. On the development cases of
 \S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
 value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
 

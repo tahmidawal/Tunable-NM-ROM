@@ -208,11 +208,11 @@ the median over cases of the ratio of span error to head error is then \numUniWi
 \numUniWideBRatio, no better than with the earlier tests, so the unseen content of the bank does
 not explain the difference.
 
-The following diagnostics, run before the cause was found, excluded other explanations. For the span with the earlier tests at twenty
+The following diagnostics, run before the states between output times were examined, excluded
+other explanations. For the span with the earlier tests at twenty
 steps, the median over cases of the ratio of its largest error over the five evolved output times
 to the largest error of the best approximation in the span at those times is
-\numUniWideFloorLo{} to \numUniWideFloorHi; how well the bank represents states between output
-times was not tested. With the same tests, the excess error is already present at the first
+\numUniWideFloorLo{} to \numUniWideFloorHi; the states between output times are examined in the next paragraph. With the same tests, the excess error is already present at the first
 evolved output time, and two or four times as many time steps do not reduce it there, although
 later errors decrease. Translating each prediction so that its energy centroid coincides with that
 of the reference changes the median errors little, and most of the error is a displacement of the
@@ -227,17 +227,17 @@ The POD banks of this family were built from each training trajectory at the six
 only, while the heads were trained on bank coefficients at every 0.01 (\ref{app:method:nshard}).
 We therefore regenerated the references of the \numDenseCases{} development cases with output
 every 0.01 and measured all models at those 21 times. Between the output times the projection
-error of the bank is large: its median over cases at $t=0.01$--$0.03$ exceeds that at $t=0.04$ by
-a factor of \numDenseFloorRatioA{} (width 96) and \numDenseFloorRatioB{} (width 128). Over all 21
+error of the bank is large: the largest of its medians over cases at $t=0.01$, $0.02$ and $0.03$ is
+larger than its median at $t=0.04$ by a factor of \numDenseFloorRatioA{} (width 96) and \numDenseFloorRatioB{} (width 128). Over all 21
 times the head is no more accurate than the span: the median over cases of the largest error is
 \numDenseHeadAllA\,\% and \numDenseHeadAllB\,\% for the head, \numDenseSpanOldAllA\,\% and
 \numDenseSpanOldAllB\,\% for the span with the earlier bank, and \numDenseFloorOldAllA\,\% and
 \numDenseFloorOldAllB\,\% for the projection error itself, against \numDenseHeadOutA\,\% and
-\numDenseHeadOutB\,\% for the head at the output times. The advantage of the head on this family is
-therefore an advantage at the times from which the bank was built.
+\numDenseHeadOutB\,\% for the head at the output times. With errors at every 0.01 the head's
+advantage on this family disappears; at the output times it remains.
 
-A POD bank built from all 21 times per training trajectory removes the variation of the projection
-error in time. We compared the span on this bank, at forty steps and with the test count of
+A POD bank built from all 21 times per training trajectory removes the peaks of the projection
+error between the output times. We compared the span on this bank, at forty steps and with the test count of
 \eqref{eq:rule}, with the frozen head on \numDenseHoCases{} held-out cases, using criteria fixed before
 the run. Over all 21 times the median over cases of the ratio of span error to head error is
 \numDenseHoAllMedA{} (width 96) and \numDenseHoAllMedB{} (width 128), and the ratio of the largest
@@ -248,7 +248,8 @@ largest errors \numDenseHoOutWorstA{} and \numDenseHoOutWorstB, at \numDenseHoTi
 diagnosis on development cases and then confirmed on the held-out cases. Its comparator is the
 paper's head, trained for the six-frame bank; a head trained on the new bank was not tested, and the
 two models differ in tests, steps and compression as well as in the trial set. Errors are maxima over
-21 sampled times, not over the continuous trajectory.
+the 20 sampled times after $t=0$, not over the continuous trajectory, against the five evolved
+output times of the benchmark.
 
 \paragraph{Speed at equal accuracy over all times}
 The speedups of \S\ref{sec:results:ns} compare errors at the six output times. On \numAllSpeedCases{}
@@ -257,10 +258,13 @@ development cases at $\numAllSpeedMesh^3$ we repeated that comparison with the s
 returning all 21 frames and timed the same way. Matched by the largest error over the cases, the
 seed-0 heads whose step counts give all 21 frames are \numAllSpeedHeadOut{} times faster than the
 matched solver at the output times and \numAllSpeedHeadAll{} times faster over all times. The span
-on the bank built from every 0.01 is \numAllSpeedSpanAll{} times faster on either measure, since its
-error does not depend on whether the time is an output time. These are development measurements
-at one mesh and one seed; the published table is on held-out cases with three seeds and meshes up
-to $128^3$.
+on the bank built from every 0.01 is \numAllSpeedSpanAll{} times faster on either measure: for these
+configurations the largest errors over the output times and over all times coincide. The ranges
+cover the three head configurations listed (one of them the fast setting) and four span
+configurations (widths 96 and 128, 20 and 40 steps); the held-out accuracy comparison above concerns
+the 40-step spans. These are development measurements at one mesh and one seed with an
+\numAllSpeedLadder-entry ladder; they do not re-estimate the published range, which is on held-out
+cases with three seeds, meshes up to $128^3$ and a 450-entry ladder.
 
 \subsection{Scope}\label{sec:ns:scope}
 

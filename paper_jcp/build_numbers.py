@@ -593,9 +593,9 @@ def main():
         assert c["all_median_ratio"] <= 1 and c["all_worst_ratio"] <= 1 and c["out_median_ratio"] > 1 and c["out_worst_ratio"] > 1.10
     # matched-solver speedup at the output times and at all times (reports/2026-12-06-harder-ns-alltimes-speedup.md)
     ha = load("harder-alltimes.json")
-    heads = {k: v for k, v in ha["arms"].items() if "head" in k}
-    spans = {k: v for k, v in ha["arms"].items() if k.startswith("span21")}
-    assert ha["reproduction_gap_max"] < 1e-8 and len(heads) == 3 and len(spans) == 4
+    heads = {k: ha["arms"][k] for k in ("r96_head", "r128_head", "r128_head_fast")}
+    spans = {k: ha["arms"][k] for k in ("span21_r96_s20_i3", "span21_r96_s40_i3", "span21_r128_s20_i3", "span21_r128_s40_i3")}
+    assert ha["reproduction_gap_max"] < 1e-8 and set(ha["arms"]) == set(heads) | set(spans) and ha["mesh"] == 64 and ha["cases"] == 32
     so = [v["speedup"]["out_worst"] for v in heads.values()]; sa = [v["speedup"]["all_worst"] for v in heads.values()]
     ss = [v["speedup"]["all_worst"] for v in spans.values()]
     assert all(x is not None for x in so + sa + ss)
@@ -644,7 +644,7 @@ def main():
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
-         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; {m['AllSpeedHeadAll']}$\\times$ with errors at every 0.01 (development, $64^3$). On a cylinder, "
+         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; in a separate development comparison at $64^3$, {m['AllSpeedHeadOut']}$\\times$ at the output times and {m['AllSpeedHeadAll']}$\\times$ with errors at every 0.01. On a cylinder, "
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smoother problems a coarse-mesh or transform solver removes or "
          "reduces the advantage.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",
@@ -654,7 +654,7 @@ def main():
         ["Where does the span suffice once the tests see the bank?",
          f"On the smoother Navier--Stokes family, where the median ratio of its error to that of the head is "
          f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases, and on Burgers, where its error is no higher than with the earlier tests. On the harder family "
-         f"(development cases) the head is {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate at the six output times, from which its bank was built; with a bank built from every 0.01 the span has {m['DenseHoAllMedB']}--{m['DenseHoAllMedA']}$\\times$ the head's error over all times (held-out).", "\\S\\ref{sec:ns:rule}"],
+         f"(development cases) the head is {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate at the six output times, from which its bank was built; with a bank built from every 0.01 the span has {m['DenseHoAllMedB']}--{m['DenseHoAllMedA']}$\\times$ the head's error over all times in the median (held-out), and {m['DenseHoOutWorstB']}--{m['DenseHoOutWorstA']}$\\times$ its largest error at the output times.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "

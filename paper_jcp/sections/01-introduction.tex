@@ -76,8 +76,9 @@ $256^3$ points. For a two-dimensional Burgers problem its time changes by at mos
 from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
 the mesh (\S\ref{sec:mesh}).
 \item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
-\numBenchHardAll{} times faster than the matched solver with errors compared at six output times;
-compared at every 0.01, on development cases at $64^3$, the speedup is \numAllSpeedHeadAll{}
+\numBenchHardAll{} times faster than the matched solver, with errors compared at six output times.
+In a separate comparison on development cases at $64^3$, the same heads are \numAllSpeedHeadOut{}
+times faster at the output times and \numAllSpeedHeadAll{} times faster with errors at every 0.01
 (\S\ref{sec:ns:rule}). On on the cylinder a rollout is
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
 targets. On the original benchmarks the fast setting is faster than the matched configuration of
@@ -111,11 +112,13 @@ solve time, and on Burgers in two and three dimensions its error is no higher th
 earlier number of tests. We therefore take the span with this rule, with its width as the only
 setting, as the default model. On the harder Navier--Stokes family, on development cases, the head
 is \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median at the six output
-times, and enlarging the tests leaves this unchanged. The cause is the bank: it was built from the
-solutions at those six times, and between them its projection error is an order of magnitude
-larger. Over all times at every 0.01 the head is no more accurate than the span, and with a bank
-built from every 0.01 the span has \numDenseHoAllMedB{} to \numDenseHoAllMedA{} times the head's
-error in the median on held-out cases, while remaining slightly behind at the output times. Three ways of combining
+times, and enlarging the tests leaves this unchanged. The bank was built from the solutions at
+those six times, and between them its projection error is an order of magnitude larger. With errors
+at every 0.01 the head is no more accurate than the span, and with a bank built from every 0.01 the
+span has \numDenseHoAllMedB{} to \numDenseHoAllMedA{} times the head's error in the median on
+held-out cases; at the output times its median and largest errors remain \numDenseHoOutMedB{}--\numDenseHoOutMedA{}
+and \numDenseHoOutWorstB{}--\numDenseHoOutWorstA{} times the head's. Why the head is more accurate
+at the output times is not established. Three ways of combining
 head and span in one solve gave no improvement over the better of the two
 (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
 \item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the

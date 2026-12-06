@@ -2,6 +2,79 @@
   "status": "passed",
   "jobs": [
     {
+      "name": "ns2btrain",
+      "job": 7919392,
+      "source_commit": "ae5607e894c940a02dc3fb8d1d12a440c082b935",
+      "source_files_verified": 109,
+      "output_checksums_verified": 11,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2btrain/model_h5b1q8r25w128.pkl",
+          "sha256": "946435a0e4a3f78d78b65d06a7420cdbaa8aca1fb07a2424b43bf169ec7c0b68",
+          "all_weights_float64": true,
+          "neural_parameters": 51589,
+          "bytes": 577605,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2btrain/model_h5b2q8r25w128.pkl",
+          "sha256": "3bf6c8ff1fab1cdcab2eccd6883dbabb1c004302d9fee417a820306fa0854ef8",
+          "all_weights_float64": true,
+          "neural_parameters": 51589,
+          "bytes": 577605,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2btrain/model_h9b1q8r25w128.pkl",
+          "sha256": "fc9753ecf5b42c4735a9fa6084737b32800a51ce156a156ac03bd3b3bf326ecf",
+          "all_weights_float64": true,
+          "neural_parameters": 52873,
+          "bytes": 587877,
+          "architecture": "homogeneous"
+        }
+      ]
+    },
+    {
+      "name": "ns2cap16",
+      "job": 7919075,
+      "source_commit": "6f2f270aa6a03aca84d01c8e4a7f746d335d468e",
+      "source_files_verified": 109,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 26,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2captrain/train_h17q16r25w128.json",
+        "commit": "cbe14e1f6b7a134167353bd98e99916b83c9c744",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      }
+    },
+    {
+      "name": "ns2cap8",
+      "job": 7919059,
+      "source_commit": "ee2ffe89c79a1021214feb778b0dd9c59104b0c9",
+      "source_files_verified": 109,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 20,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2captrain/train_h13q8r25w128.json",
+        "commit": "cbe14e1f6b7a134167353bd98e99916b83c9c744",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      }
+    },
+    {
       "name": "ns2captrain",
       "job": 7919010,
       "source_commit": "cbe14e1f6b7a134167353bd98e99916b83c9c744",

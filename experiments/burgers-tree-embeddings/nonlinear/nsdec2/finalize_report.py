@@ -19,6 +19,7 @@ def main():
     checked=next(r for r in checks['jobs'] if r['name']==a.job)
     assert checks['status']=='passed' and checked['training_provenance']['data_storage']=='float64'
     assert d['status']=='complete' and d['config']['repeats']>=6
+    assert d.get('initial_field_evaluation_timed')
     assert set(d['config']['cases'].split(','))=={'nsA_thick','nsB_thin'}
     usage=json.loads((C.HERE/'out/gpu_usage.json').read_text())
     assert all(r['state'].split()[0] in ('COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED') for r in usage['jobs'])

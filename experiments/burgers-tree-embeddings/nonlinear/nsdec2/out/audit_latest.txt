@@ -1,0 +1,425 @@
+{
+  "observed_utc": "2026-12-06T04:59:41.322798+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "jobs": [
+    {
+      "name": "ns2data1",
+      "job": 7917596,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 890,
+      "start": "2026-12-05T20:41:36",
+      "end": "2026-12-05T20:56:26",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2train8",
+      "job": 7917669,
+      "reserved_minutes": 120,
+      "state": "COMPLETED",
+      "elapsed_seconds": 48,
+      "start": "2026-12-05T20:56:28",
+      "end": "2026-12-05T20:57:16",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2poly1",
+      "job": 7917683,
+      "reserved_minutes": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 355,
+      "start": "2026-12-05T20:54:49",
+      "end": "2026-12-05T21:00:44",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2repr8",
+      "job": 7917708,
+      "reserved_minutes": 45,
+      "state": "COMPLETED",
+      "elapsed_seconds": 64,
+      "start": "2026-12-05T21:01:29",
+      "end": "2026-12-05T21:02:33",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2solve8",
+      "job": 7917737,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 966,
+      "start": "2026-12-05T21:06:22",
+      "end": "2026-12-05T21:22:28",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2train16",
+      "job": 7917810,
+      "reserved_minutes": 90,
+      "state": "COMPLETED",
+      "elapsed_seconds": 77,
+      "start": "2026-12-05T21:13:14",
+      "end": "2026-12-05T21:14:31",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2tan8",
+      "job": 7917844,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 2015,
+      "start": "2026-12-05T21:20:39",
+      "end": "2026-12-05T21:54:14",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2trainq8",
+      "job": 7917868,
+      "reserved_minutes": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 67,
+      "start": "2026-12-05T21:27:08",
+      "end": "2026-12-05T21:28:15",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2rates1",
+      "job": 7917874,
+      "reserved_minutes": 120,
+      "state": "COMPLETED",
+      "elapsed_seconds": 786,
+      "start": "2026-12-05T21:29:11",
+      "end": "2026-12-05T21:42:17",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2econ8",
+      "job": 7917891,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1977,
+      "start": "2026-12-05T21:32:21",
+      "end": "2026-12-05T22:05:18",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2rtrain",
+      "job": 7918063,
+      "reserved_minutes": 90,
+      "state": "COMPLETED",
+      "elapsed_seconds": 460,
+      "start": "2026-12-05T21:47:12",
+      "end": "2026-12-05T21:54:52",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2grid1",
+      "job": 7918155,
+      "reserved_minutes": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 67,
+      "start": "2026-12-05T22:01:10",
+      "end": "2026-12-05T22:02:17",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2rate8",
+      "job": 7918318,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 2839,
+      "start": "2026-12-05T22:16:22",
+      "end": "2026-12-05T23:03:41",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2htrain",
+      "job": 7918341,
+      "reserved_minutes": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 219,
+      "start": "2026-12-05T22:21:10",
+      "end": "2026-12-05T22:24:49",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2h9",
+      "job": 7918443,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 3172,
+      "start": "2026-12-05T22:35:44",
+      "end": "2026-12-05T23:28:36",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2hstep",
+      "job": 7918454,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1915,
+      "start": "2026-12-05T22:39:15",
+      "end": "2026-12-05T23:11:10",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2captrain",
+      "job": 7919010,
+      "reserved_minutes": 30,
+      "state": "COMPLETED",
+      "elapsed_seconds": 312,
+      "start": "2026-12-05T23:05:22",
+      "end": "2026-12-05T23:10:34",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2cap8",
+      "job": 7919059,
+      "reserved_minutes": 120,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1679,
+      "start": "2026-12-05T23:16:55",
+      "end": "2026-12-05T23:44:54",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2cap16",
+      "job": 7919075,
+      "reserved_minutes": 180,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1821,
+      "start": "2026-12-05T23:19:26",
+      "end": "2026-12-05T23:49:47",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2btrain",
+      "job": 7919392,
+      "reserved_minutes": 30,
+      "state": "COMPLETED",
+      "elapsed_seconds": 252,
+      "start": "2026-12-05T23:45:03",
+      "end": "2026-12-05T23:49:15",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    }
+  ],
+  "total_elapsed_seconds": 19981,
+  "gpu_hours": 5.550277777777778,
+  "local_scopes": [
+    {
+      "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
+      "command": "Started run-r9b07da38f09d4009906b7aca03deef1d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+      "start_realtime_us": 1796521658005625,
+      "end_realtime_us": 1796521659528549,
+      "elapsed_seconds": 1.522924
+    },
+    {
+      "scope": "run-r360b66d247ab4c478d1573b4ccdf2d3a.scope",
+      "command": "Started run-r360b66d247ab4c478d1573b4ccdf2d3a.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+      "start_realtime_us": 1796521688988579,
+      "end_realtime_us": 1796521694506103,
+      "elapsed_seconds": 5.517524
+    },
+    {
+      "scope": "run-rba8c630ce18d4be9b3675c9205ac9e47.scope",
+      "command": "Started run-rba8c630ce18d4be9b3675c9205ac9e47.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796521828023621,
+      "end_realtime_us": 1796521833907537,
+      "elapsed_seconds": 5.883916
+    },
+    {
+      "scope": "run-r70ce143965bd43898e1710d3a88b5ce3.scope",
+      "command": "Started run-r70ce143965bd43898e1710d3a88b5ce3.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke.py.",
+      "start_realtime_us": 1796521931106805,
+      "end_realtime_us": 1796521936203134,
+      "elapsed_seconds": 5.096329
+    },
+    {
+      "scope": "run-re000c19646a944f38abeb81994943abf.scope",
+      "command": "Started run-re000c19646a944f38abeb81994943abf.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796521963412562,
+      "end_realtime_us": 1796521969019783,
+      "elapsed_seconds": 5.607221
+    },
+    {
+      "scope": "run-rb807a05ea3c1477db68f992e6fb4ee4d.scope",
+      "command": "Started run-rb807a05ea3c1477db68f992e6fb4ee4d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py.",
+      "start_realtime_us": 1796522849847725,
+      "end_realtime_us": 1796522865448176,
+      "elapsed_seconds": 15.600451
+    },
+    {
+      "scope": "run-r67fd029553e943cca72ea1e33686353d.scope",
+      "command": "Started run-r67fd029553e943cca72ea1e33686353d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796523531607530,
+      "end_realtime_us": 1796523541433197,
+      "elapsed_seconds": 9.825667
+    },
+    {
+      "scope": "run-rcbec0dc8a2f04e93b2abf0e7017f1f08.scope",
+      "command": "Started run-rcbec0dc8a2f04e93b2abf0e7017f1f08.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py.",
+      "start_realtime_us": 1796523747767869,
+      "end_realtime_us": 1796523753085539,
+      "elapsed_seconds": 5.31767
+    },
+    {
+      "scope": "run-r35bc027da848448c9dc11e8497f4b298.scope",
+      "command": "Started run-r35bc027da848448c9dc11e8497f4b298.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796523869080531,
+      "end_realtime_us": 1796523876519479,
+      "elapsed_seconds": 7.438948
+    },
+    {
+      "scope": "run-rd127c0129ee44bbb8b8d1ae12032c570.scope",
+      "command": "Started run-rd127c0129ee44bbb8b8d1ae12032c570.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --save diag_econ_initial.json.",
+      "start_realtime_us": 1796524208330685,
+      "end_realtime_us": 1796524221852051,
+      "elapsed_seconds": 13.521366
+    },
+    {
+      "scope": "run-r8dd8c0713ad74bc6b381a618be2186d6.scope",
+      "command": "Started run-r8dd8c0713ad74bc6b381a618be2186d6.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --base-p 1.",
+      "start_realtime_us": 1796525261813580,
+      "end_realtime_us": 1796525271876863,
+      "elapsed_seconds": 10.063283
+    },
+    {
+      "scope": "run-r40fa059fdc65412693f4d01808dbe9b6.scope",
+      "command": "Started run-r40fa059fdc65412693f4d01808dbe9b6.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796525301471580,
+      "end_realtime_us": 1796525309141429,
+      "elapsed_seconds": 7.669849
+    },
+    {
+      "scope": "run-r2fa2654c60aa409a912d11bf709b4702.scope",
+      "command": "Started run-r2fa2654c60aa409a912d11bf709b4702.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --save diag_econ_base1.json.",
+      "start_realtime_us": 1796525346024232,
+      "end_realtime_us": 1796525359780429,
+      "elapsed_seconds": 13.756197
+    },
+    {
+      "scope": "run-rd8c7fe8e26fe4120953070794a34d134.scope",
+      "command": "Started run-rd8c7fe8e26fe4120953070794a34d134.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --save diag_econ_base1.json.",
+      "start_realtime_us": 1796525472909629,
+      "end_realtime_us": 1796525487221385,
+      "elapsed_seconds": 14.311756
+    },
+    {
+      "scope": "run-ra79a3bf76e5a4a7d8b650f03db213ba4.scope",
+      "command": "Started run-ra79a3bf76e5a4a7d8b650f03db213ba4.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --save diag_econ_base1_smallstep.json.",
+      "start_realtime_us": 1796525679904627,
+      "end_realtime_us": 1796525694402604,
+      "elapsed_seconds": 14.497977
+    },
+    {
+      "scope": "run-rf52996a56d0941c9858ed3c79d083d87.scope",
+      "command": "Started run-rf52996a56d0941c9858ed3c79d083d87.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --save diag_econ_base1_smallstep.json.",
+      "start_realtime_us": 1796525732598663,
+      "end_realtime_us": 1796525746980279,
+      "elapsed_seconds": 14.381616
+    },
+    {
+      "scope": "run-r60ca6cb4b58349f19f9596416530196e.scope",
+      "command": "Started run-r60ca6cb4b58349f19f9596416530196e.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2trainq8/model_k8q8.pkl --policy economical --tol 0.003 --base-p 1 --dt-factor 0.1 --steps 40 --save diag_econ_base1_smallstep40.json.",
+      "start_realtime_us": 1796525779600542,
+      "end_realtime_us": 1796525793470850,
+      "elapsed_seconds": 13.870308
+    },
+    {
+      "scope": "run-r6f3020ad90dd4335bda1a9beb3cefd46.scope",
+      "command": "Started run-r6f3020ad90dd4335bda1a9beb3cefd46.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+      "start_realtime_us": 1796526808549644,
+      "end_realtime_us": 1796526817662651,
+      "elapsed_seconds": 9.113007
+    },
+    {
+      "scope": "run-rcc594fc123774ce1a4f2b898979a36ee.scope",
+      "command": "Started run-rcc594fc123774ce1a4f2b898979a36ee.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous.",
+      "start_realtime_us": 1796526926794566,
+      "end_realtime_us": 1796526932228820,
+      "elapsed_seconds": 5.434254
+    },
+    {
+      "scope": "run-r7dd96aecf4dd40d898d7c040c2ed5072.scope",
+      "command": "Started run-r7dd96aecf4dd40d898d7c040c2ed5072.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py.",
+      "start_realtime_us": 1796526962599654,
+      "end_realtime_us": 1796526970320400,
+      "elapsed_seconds": 7.720746
+    },
+    {
+      "scope": "run-r2dd7c6dd40dc485c9b7df0e22fb2fc2b.scope",
+      "command": "Started run-r2dd7c6dd40dc485c9b7df0e22fb2fc2b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+      "start_realtime_us": 1796527006502558,
+      "end_realtime_us": 1796527016706872,
+      "elapsed_seconds": 10.204314
+    },
+    {
+      "scope": "run-r2b92e28152da47ffad30e0161060cab2.scope",
+      "command": "Started run-r2b92e28152da47ffad30e0161060cab2.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2htrain/model_h9q8r25w128.pkl --policy economical --tol 0.003 --save diag_homogeneous_initial.json.",
+      "start_realtime_us": 1796527681260643,
+      "end_realtime_us": 1796527704256821,
+      "elapsed_seconds": 22.996178
+    },
+    {
+      "scope": "run-ra565cb56d12342e7ba33c30b5eededec.scope",
+      "command": "Started run-ra565cb56d12342e7ba33c30b5eededec.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 1.",
+      "start_realtime_us": 1796531593238685,
+      "end_realtime_us": 1796531598955009,
+      "elapsed_seconds": 5.716324
+    },
+    {
+      "scope": "run-r8fd6708b85024121a3b7849d41d9d9c3.scope",
+      "command": "Started run-r8fd6708b85024121a3b7849d41d9d9c3.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 1 --trained-base.",
+      "start_realtime_us": 1796531684495559,
+      "end_realtime_us": 1796531695619827,
+      "elapsed_seconds": 11.124268
+    },
+    {
+      "scope": "run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope",
+      "command": "Started run-ra373f6edff5644ea8a6ff1f5ed0b5554.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous --base-p 2 --trained-base.",
+      "start_realtime_us": 1796531793842713,
+      "end_realtime_us": 1796531805037376,
+      "elapsed_seconds": 11.194663
+    },
+    {
+      "scope": "run-r784d5fe5e6d046988f037dd13e7130f0.scope",
+      "command": "Started run-r784d5fe5e6d046988f037dd13e7130f0.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_training.py --homogeneous --base-p 2.",
+      "start_realtime_us": 1796531807517929,
+      "end_realtime_us": 1796531813126386,
+      "elapsed_seconds": 5.608457
+    },
+    {
+      "scope": "run-r0b604770754a46e992908a0a044afb1b.scope",
+      "command": "Started run-r0b604770754a46e992908a0a044afb1b.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/smoke_mixed.py --homogeneous.",
+      "start_realtime_us": 1796531850941529,
+      "end_realtime_us": 1796531860688179,
+      "elapsed_seconds": 9.74665
+    },
+    {
+      "scope": "run-rec33f5049f1346438d91ef7518c3180d.scope",
+      "command": "Started run-rec33f5049f1346438d91ef7518c3180d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h9b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_initial.json.",
+      "start_realtime_us": 1796532857825748,
+      "end_realtime_us": 1796532880741315,
+      "elapsed_seconds": 22.915567
+    },
+    {
+      "scope": "run-r1562bc6324b44f89a67db59402880f90.scope",
+      "command": "Started run-r1562bc6324b44f89a67db59402880f90.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b2q8r25w128.pkl --policy economical --tol 0.003 --base-p 2 --save diag_trainedbase2_initial.json.",
+      "start_realtime_us": 1796532937915615,
+      "end_realtime_us": 1796532957740784,
+      "elapsed_seconds": 19.825169
+    },
+    {
+      "scope": "run-r327957aa12bb4905b23626c1f49c9098.scope",
+      "command": "Started run-r327957aa12bb4905b23626c1f49c9098.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_small_initial.json.",
+      "start_realtime_us": 1796533144689678,
+      "end_realtime_us": 1796533165776906,
+      "elapsed_seconds": 21.087228
+    }
+  ],
+  "local_elapsed_seconds": 326.569827,
+  "local_gpu_hours": 0.09071384083333332,
+  "total_gpu_hours": 5.640991618611111,
+  "budget_gpu_hours": 40,
+  "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
+}

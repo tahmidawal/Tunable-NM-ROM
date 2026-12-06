@@ -1,0 +1,65 @@
+{
+  "case": "nsB_thin",
+  "config": {
+    "model": "out/ns2btrain/model_h5b2q8r25w128.pkl",
+    "policy": "economical",
+    "tol": 0.003,
+    "base_p": 2,
+    "dt_factor": 1.0,
+    "damp": 1e-10,
+    "steps": 4,
+    "save": "diag_trainedbase2_initial.json"
+  },
+  "tree": [
+    {
+      "level": 3,
+      "kind": "dec",
+      "leaves": 32
+    },
+    {
+      "level": 4,
+      "kind": "dec",
+      "leaves": 64
+    },
+    {
+      "level": 5,
+      "kind": "poly",
+      "leaves": 256
+    }
+  ],
+  "conditioning": [
+    {
+      "level": 3,
+      "smallest_scaled_mass_eigenvalue_ratio": 0.13661701679953056,
+      "median_ratio": 0.13951032166464328,
+      "smallest_amplitude": 0.00017623899081871134
+    },
+    {
+      "level": 4,
+      "smallest_scaled_mass_eigenvalue_ratio": 0.0341198752657065,
+      "median_ratio": 0.0589011212874936,
+      "smallest_amplitude": 0.0014639133970725216
+    }
+  ],
+  "max_parameter_rate": [
+    1.7853469029137394,
+    1.894643165369014,
+    128.28329961812068
+  ],
+  "finite": true,
+  "largest_field_magnitude": 79.50504143443487,
+  "stable_short_probe": true,
+  "relative_field_change": 0.011331692308886483,
+  "relative_enstrophy_change": -0.004378269290099162,
+  "mean_drift": -2.0783652576739087e-12,
+  "dt": 0.0010416666666666667,
+  "meta": {
+    "job": null,
+    "commit": null,
+    "device": "cuda:0",
+    "jax": "0.10.1",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6"
+  }
+}

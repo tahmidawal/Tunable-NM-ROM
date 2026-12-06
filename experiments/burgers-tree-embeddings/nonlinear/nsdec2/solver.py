@@ -283,7 +283,9 @@ class Solver:
         return tuple(state),tuple(ids),tuple(masks)
 
     def run(self,initial,outputs):
-        started=time.perf_counter();groups,stats=self.project_tree(initial)
+        started=time.perf_counter()
+        if callable(initial):initial=initial()
+        groups,stats=self.project_tree(initial)
         init_time=time.perf_counter()-started
         saved=[groups];t=0.;hist=[];changes=0;fit_time=init_time;steps=0
         for target in outputs:

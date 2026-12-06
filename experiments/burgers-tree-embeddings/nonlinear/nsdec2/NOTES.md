@@ -333,3 +333,23 @@ The complete `ns2h9` sweep is now retained with its staging directory removed.
 It supplies a viable development benchmark candidate against the released
 method, while the same-formulation thin-case controls remain stronger in
 unknown count. The complement experiment targets that distinction explicitly.
+
+### Retained capacity results and final complement pilots
+
+The complete `ns2cap8`, `ns2cap16`, and `ns2btrain` outputs are checksum-retained
+and their owned staging directories removed. The compact larger decoder does
+not improve the thin-case medium thresholds; the higher-order accurate rows
+largely revert to polynomial leaves. All rows, including nonmonotone errors,
+remain in the generated summary. Capacity alone is not the solution.
+
+All three properly trained low-polynomial complements pass wrapped local
+initial-condition conditioning and short evolution probes; raw diagnostics are
+in `out/diag_trainedbase*_initial.json`. Their validation errors normalize the
+remaining high-order shape, so they are not directly comparable with earlier
+full-shape normalized diagnostics. Full thin-case evolution will decide.
+
+The next sweep driver evaluates the analytic initial field inside its solve
+timer. Earlier pilot timings already included initial tree fitting but built
+that field just before the timer; they are explicitly labelled in SUMMARY.md.
+The final repeated comparison will include both costs. Effective maximum tree
+levels are now reported separately from requested levels at each FFT grid.

@@ -93,6 +93,7 @@ def main():
                 '|---|---|---|---:|---:|---:|---|---|']
         if config['repeats']<6:
             lines[-2:-2]=[f"Exploratory pilot: {config['repeats']-1} warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.",'']
+        lines[-2:-2]=[('Analytic initial-field evaluation is inside the solve timer.' if d.get('initial_field_evaluation_timed') else 'This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.'),'']
         for r in d['rows']:
             setting=r.get('setting',f"{r.get('N')} / {r.get('tol')}")
             if 'dt_factor' in r:setting+=f" / dt ×{r['dt_factor']:g}"

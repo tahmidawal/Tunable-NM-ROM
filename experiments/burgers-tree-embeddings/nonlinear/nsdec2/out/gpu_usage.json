@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T04:39:27.322479+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T04:59:41.322798+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -176,25 +176,35 @@
       "name": "ns2cap8",
       "job": 7919059,
       "reserved_minutes": 120,
-      "state": "RUNNING",
-      "elapsed_seconds": 1352,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1679,
       "start": "2026-12-05T23:16:55",
-      "end": "Unknown",
+      "end": "2026-12-05T23:44:54",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
     {
       "name": "ns2cap16",
       "job": 7919075,
       "reserved_minutes": 180,
-      "state": "RUNNING",
-      "elapsed_seconds": 1201,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1821,
       "start": "2026-12-05T23:19:26",
-      "end": "Unknown",
+      "end": "2026-12-05T23:49:47",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2btrain",
+      "job": 7919392,
+      "reserved_minutes": 30,
+      "state": "COMPLETED",
+      "elapsed_seconds": 252,
+      "start": "2026-12-05T23:45:03",
+      "end": "2026-12-05T23:49:15",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 18782,
-  "gpu_hours": 5.217222222222222,
+  "total_elapsed_seconds": 19981,
+  "gpu_hours": 5.550277777777778,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -384,11 +394,32 @@
       "start_realtime_us": 1796531850941529,
       "end_realtime_us": 1796531860688179,
       "elapsed_seconds": 9.74665
+    },
+    {
+      "scope": "run-rec33f5049f1346438d91ef7518c3180d.scope",
+      "command": "Started run-rec33f5049f1346438d91ef7518c3180d.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h9b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_initial.json.",
+      "start_realtime_us": 1796532857825748,
+      "end_realtime_us": 1796532880741315,
+      "elapsed_seconds": 22.915567
+    },
+    {
+      "scope": "run-r1562bc6324b44f89a67db59402880f90.scope",
+      "command": "Started run-r1562bc6324b44f89a67db59402880f90.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b2q8r25w128.pkl --policy economical --tol 0.003 --base-p 2 --save diag_trainedbase2_initial.json.",
+      "start_realtime_us": 1796532937915615,
+      "end_realtime_us": 1796532957740784,
+      "elapsed_seconds": 19.825169
+    },
+    {
+      "scope": "run-r327957aa12bb4905b23626c1f49c9098.scope",
+      "command": "Started run-r327957aa12bb4905b23626c1f49c9098.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/diag_initial.py --model out/ns2btrain/model_h5b1q8r25w128.pkl --policy economical --tol 0.003 --base-p 1 --save diag_trainedbase1_small_initial.json.",
+      "start_realtime_us": 1796533144689678,
+      "end_realtime_us": 1796533165776906,
+      "elapsed_seconds": 21.087228
     }
   ],
-  "local_elapsed_seconds": 262.741863,
-  "local_gpu_hours": 0.07298385083333334,
-  "total_gpu_hours": 5.290206073055556,
+  "local_elapsed_seconds": 326.569827,
+  "local_gpu_hours": 0.09071384083333332,
+  "total_gpu_hours": 5.640991618611111,
   "budget_gpu_hours": 40,
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
 }

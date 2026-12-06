@@ -103,6 +103,7 @@ def main():
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12]
     assert outputs and outputs[-1]==a.end,'end must be a benchmark output time'
     result['output_times']=[0.]+outputs
+    result['initial_field_evaluation_timed']=True
     def persist(row):
         result['rows'].append(row);C.save(out/'solve.json',result)
         print({k:v for k,v in row.items() if k!='repetitions'},flush=True)
@@ -139,14 +140,15 @@ def main():
             persist(row)
         for N in map(int,a.grids.split(',')):
             x=(np.arange(N)+.5)/N;X,Y=np.meshgrid(x,x,indexing='ij')
-            initial=NS.vorticity(X,Y,case)
+            initial=lambda:NS.vorticity(X,Y,case)
+            effective_lmax=min(a.lmax,int(np.log2(N))-2)
             for mode in modes:
                 for tol in map(float,a.tols.split(',')):
                     factor=a.linear_dt_factor if mode in ('poly','pod') and a.linear_dt_factor is not None else a.dt_factor
-                    row=dict(case=case['case'],method=mode,N=N,tol=tol,p=a.p,lmin=a.lmin,lmax=a.lmax,dt_factor=factor,reference_sha256=refhash,repetitions=[])
+                    row=dict(case=case['case'],method=mode,N=N,tol=tol,p=a.p,lmin=a.lmin,lmax=effective_lmax,requested_lmax=a.lmax,dt_factor=factor,reference_sha256=refhash,repetitions=[])
                     try:
                         sv=Solver(case['nu'],N=N,p=a.p,model=model if mode!='poly' else None,leaf=mode,tol=tol,
-                                  lmin=a.lmin,lmax=min(a.lmax,int(np.log2(N))-2),check_dt=a.check_dt,
+                                  lmin=a.lmin,lmax=effective_lmax,check_dt=a.check_dt,
                                   fit_iters=a.fit_iters,adapt=bool(a.adapt),predictor=a.predictor,sensor_mode=a.sensor_mode,
                                   leaf_policy=a.leaf_policy,base_p=a.base_p)
                         sv.dt*=factor

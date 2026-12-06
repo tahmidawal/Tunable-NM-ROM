@@ -41,7 +41,8 @@ for i,case in enumerate(('nsA_thick','nsB_thin')):
         ax.set_ylabel('Mean evolved unknowns' if j==0 else 'Median warm solve seconds')
         ax.grid(True,which='major',alpha=.2)
         if failures:ax.text(.02,.02,'Failed/ineligible settings — '+', '.join(failures),transform=ax.transAxes,fontsize=8)
-axes[0,0].legend(fontsize=8)
+for ax in axes[:,0]:
+    if ax.get_legend_handles_labels()[0]:ax.legend(fontsize=8)
 fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\nLines follow refinement thresholds; whiskers show every warm repetition; failures remain in SUMMARY.md",fontsize=11)
 dst=C.HERE/'out/figures';dst.mkdir(parents=True,exist_ok=True)
 fig.savefig(dst/f'{a.job}.png',dpi=180)

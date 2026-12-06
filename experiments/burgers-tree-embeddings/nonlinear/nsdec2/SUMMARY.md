@@ -89,6 +89,9 @@ Decoder `h9q8r25w128`. Actual output velocity fields are compared between comple
 
 | job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |
 |---|---:|---|---:|---:|---|---:|---|
+| ns2btrain / h5b1q8r25w128 (homogeneous, polynomial degree 1) | 5 / 9 | 8 / 128 | 0.25 | 120000 | L2: 34.6%, L3: 22.6%, L4: 15.4%, L5: 9.73% | 51,589 / 577,605 | float64 |
+| ns2btrain / h5b2q8r25w128 (homogeneous, polynomial degree 2) | 5 / 14 | 8 / 128 | 0.25 | 120000 | L2: 36.4%, L3: 25.9%, L4: 18.4%, L5: 10.8% | 51,589 / 577,605 | float64 |
+| ns2btrain / h9b1q8r25w128 (homogeneous, polynomial degree 1) | 9 / 13 | 8 / 128 | 0.25 | 120000 | L2: 20.1%, L3: 10.4%, L4: 7%, L5: 4.25% | 52,873 / 587,877 | float64 |
 | ns2captrain / h13q16r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 16 / 128 | 0.25 | 120000 | L2: 14.2%, L3: 5.68%, L4: 2.83%, L5: 1.39% | 105,997 / 1,504,406 | float64 |
 | ns2captrain / h13q8r25w128 (homogeneous, polynomial degree 0) | 13 / 14 | 8 / 128 | 0.25 | 120000 | L2: 12%, L3: 4.53%, L4: 2.7%, L5: 1.33% | 54,157 / 598,130 | float64 |
 | ns2captrain / h17q16r25w128 (homogeneous, polynomial degree 0) | 17 / 18 | 16 / 128 | 0.25 | 120000 | L2: 12.1%, L3: 4.2%, L4: 1.97%, L5: 1.06% | 108,049 / 1,520,822 | float64 |
@@ -106,6 +109,39 @@ Decoder `h9q8r25w128`. Actual output velocity fields are compared between comple
 | ns2trainq8 / k8q8 (standard, polynomial degree 0) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.
+
+### Validation after latent fitting: ns2btrain / h5b1q8r25w128
+
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+
+| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
+|---|---|---|---|---|---|---|
+| 2 | 26% / 48.4% | 67.4% / 90.2% | 44.6% / 70.2% | 78.3% / 93.9% | 907 / 723 | 997 / 832 |
+| 3 | 15.3% / 32.6% | 38.5% / 72.8% | 23.3% / 49.9% | 47.3% / 88.8% | 681 / 349 | 773 / 501 |
+| 4 | 7.62% / 22.8% | 27.8% / 56.5% | 15.7% / 42.4% | 50.7% / 82.6% | 411 / 150 | 742 / 525 |
+| 5 | 4.58% / 13.1% | 18.8% / 40.7% | 9.03% / 28.1% | 31.9% / 57.8% | 168 / 46 | 465 / 178 |
+
+### Validation after latent fitting: ns2btrain / h5b2q8r25w128
+
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+
+| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
+|---|---|---|---|---|---|---|
+| 2 | 26.9% / 52.4% | 67.7% / 89.4% | 48.1% / 74.7% | 82.8% / 94.9% | 952 / 783 | 996 / 901 |
+| 3 | 14.7% / 40.5% | 39.1% / 72.9% | 29.1% / 58.7% | 63% / 88% | 642 / 366 | 803 / 645 |
+| 4 | 8.96% / 26% | 25.3% / 54.8% | 19.8% / 58% | 54.1% / 79.5% | 462 / 125 | 766 / 577 |
+| 5 | 4.27% / 14.2% | 16.1% / 36.8% | 12.1% / 40.4% | 42.5% / 65.1% | 181 / 52 | 593 / 347 |
+
+### Validation after latent fitting: ns2btrain / h9b1q8r25w128
+
+State and normalized physical-rate errors on independent validation leaves, after removing the explicitly represented low polynomial coefficients. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.
+
+| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |
+|---|---|---|---|---|---|---|
+| 2 | 12.4% / 29.5% | 39.1% / 70.5% | 31.5% / 53.4% | 62.7% / 83.3% | 625 / 346 | 949 / 703 |
+| 3 | 5.69% / 15% | 16.1% / 44.6% | 12.7% / 31.6% | 26% / 67.2% | 227 / 75 | 607 / 259 |
+| 4 | 2.62% / 9.96% | 10.1% / 27.3% | 6.52% / 19.6% | 23.2% / 46.1% | 100 / 11 | 310 / 76 |
+| 5 | 1.7% / 5.04% | 6.13% / 15.2% | 3.16% / 10.4% | 11.6% / 26.2% | 31 / 2 | 109 / 7 |
 
 ### Validation after latent fitting: ns2captrain / h13q16r25w128
 
@@ -239,6 +275,108 @@ State and normalized physical-rate errors on independent validation leaves, afte
 | 4 | 3.05% / 7.26% | 12.4% / 28.2% | 3.45% / 9.43% | 12.2% / 38% | 50 / 16 | 89 / 34 |
 | 5 | 1.59% / 3.72% | 7.65% / 14.3% | 1.3% / 3.61% | 7.2% / 14.5% | 7 / 1 | 2 / 1 |
 
+## Evolution sweep: ns2cap16
+
+GPU: NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc. Source `6f2f270aa6a03aca84d01c8e4a7f746d335d468e`; job 7919075. All rows retained below.
+
+Decoder `h17q16r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.29 [17.29]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.63 [43.63]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×1 | 21.01% | 5795.7 | 0.8333 | 2.647 [2.647]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 2.439 [2.439]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 2.512 [2.512]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 2.598 [2.598]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 34.98% | 6112 | -0 | 2.049 [2.049]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.255% | 9452 | -0 | 2.196 [2.196]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.243% | 14064 | -0 | 2.272 [2.272]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | -0 | 2.354 [2.354]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.718 [1.718]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.804 [1.804]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.878 [1.878]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.952 [1.952]; 0 | ok |
+| nsB_thin | dec | 512 / 0.01 / dt ×1 | 28.12% | 6230.8 | 6.875 | 7.456 [7.456]; 0 | ok |
+| nsB_thin | dec | 512 / 0.003 / dt ×1 | 5.097% | 10895 | 3.688 | 7.465 [7.465]; 0 | ok |
+| nsB_thin | dec | 512 / 0.001 / dt ×1 | 3.62% | 16016 | 1.688 | 7.21 [7.21]; 0 | ok |
+| nsB_thin | dec | 512 / 0.0003 / dt ×1 | 0.2032% | 21593 | 0.8542 | 7.069 [7.069]; 0 | ok |
+| nsB_thin | pod | 512 / 0.01 / dt ×1 | 30.29% | 6424.7 | 2.333 | 6.331 [6.331]; 0 | ok |
+| nsB_thin | pod | 512 / 0.003 / dt ×1 | 5.732% | 10839 | 1.333 | 6.345 [6.345]; 0 | ok |
+| nsB_thin | pod | 512 / 0.001 / dt ×1 | 3.608% | 16088 | 0.1667 | 6.25 [6.25]; 0 | ok |
+| nsB_thin | pod | 512 / 0.0003 / dt ×1 | 0.2071% | 21641 | 0.4167 | 6.451 [6.451]; 0 | ok |
+| nsB_thin | poly | 512 / 0.01 / dt ×1 | 31.91% | 6476 | 0 | 4.428 [4.428]; 0 | ok |
+| nsB_thin | poly | 512 / 0.003 / dt ×1 | 4.883% | 10756 | 0 | 4.595 [4.595]; 0 | ok |
+| nsB_thin | poly | 512 / 0.001 / dt ×1 | 3.608% | 16104 | 0 | 4.728 [4.728]; 0 | ok |
+| nsB_thin | poly | 512 / 0.0003 / dt ×1 | 0.2062% | 21664 | 0 | 4.833 [4.833]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2cap16.png)
+
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.29 |
+| nsB_thin | 13.5823% | poly | 2.255% | 9452 | 1.804 |
+| nsB_thin | 13.5823% | dec | 2.255% | 9452 | 2.439 |
+| nsB_thin | 13.5823% | pod | 2.255% | 9452 | 2.196 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 43.63 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.804 |
+| nsB_thin | 2.47492% | dec | 2.255% | 9452 | 2.439 |
+| nsB_thin | 2.47492% | pod | 2.255% | 9452 | 2.196 |
+
+## Evolution sweep: ns2cap8
+
+GPU: NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. Source `ee2ffe89c79a1021214feb778b0dd9c59104b0c9`; job 7919059. All rows retained below.
+
+Decoder `h13q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 16.65 [16.65]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 42.29 [42.29]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×1 | 5.666% | 4892.8 | 131.6 | 4.149 [4.149]; 0 | ok |
+| nsB_thin | dec | 256 / 0.005 / dt ×1 | 11.81% | 7126.2 | 117.9 | 4.218 [4.218]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 / dt ×1 | 3.457% | 8896.8 | 110.6 | 4.11 [4.11]; 0 | ok |
+| nsB_thin | dec | 256 / 0.002 / dt ×1 | 5.834% | 10617 | 108.8 | 4.113 [4.113]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×1 | 2.242% | 13689 | 106.4 | 4.123 [4.123]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×1 | 0.1554% | 18180 | 102.1 | 4.136 [4.136]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 10.41% | 5892.7 | 123.7 | 2.632 [2.632]; 0 | ok |
+| nsB_thin | pod | 256 / 0.005 / dt ×1 | 7.257% | 7500.2 | 103.9 | 2.638 [2.638]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.659% | 9276.2 | 99.92 | 2.609 [2.609]; 0 | ok |
+| nsB_thin | pod | 256 / 0.002 / dt ×1 | 2.149% | 10850 | 100.8 | 2.582 [2.582]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.251% | 13914 | 101 | 2.64 [2.64]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1489% | 18449 | 93.5 | 2.749 [2.749]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.695 [1.695]; 0 | ok |
+| nsB_thin | poly | 256 / 0.005 / dt ×1 | 3.259% | 7704 | 0 | 1.714 [1.714]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.751 [1.751]; 0 | ok |
+| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.714 [1.714]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.827 [1.827]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.921 [1.921]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2cap8.png)
+
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 16.65 |
+| nsB_thin | 13.5823% | poly | 3.259% | 7704 | 1.714 |
+| nsB_thin | 13.5823% | dec | 5.666% | 4892.8 | 4.149 |
+| nsB_thin | 13.5823% | pod | 10.41% | 5892.7 | 2.632 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 42.29 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.751 |
+| nsB_thin | 2.47492% | dec | 2.242% | 13689 | 4.123 |
+| nsB_thin | 2.47492% | pod | 2.149% | 10850 | 2.582 |
+
 ## Evolution sweep: ns2econ8
 
 GPU: NVIDIA A100 80GB PCIe, GPU-ca580b13-16ed-49fb-7c56-377442a648d0. Source `75ab9b622d67cafd9d51abc8aa4be79936d3620e`; job 7917891. All rows retained below.
@@ -246,6 +384,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-ca580b13-16ed-49fb-7c56-377442a648d0. Source `75
 Decoder `k8q8`; sensor `tangent`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -323,6 +463,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-93ae5f8d-299a-28bc-9b53-07a050aa9da5. Source `a1
 Decoder `h9q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -404,6 +546,8 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
+
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
 | nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 7.089 [7.089]; 0 | ok |
@@ -424,6 +568,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719. Source `c7
 Decoder `k8q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 0.5. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -505,6 +651,8 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
+
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
 | nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.871 [6.871]; 0 | ok |
@@ -558,6 +706,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-6481e68e-7435-8539-633a-66f852b4a8e9. Source `ce
 Decoder `k8`; sensor `tangent`; leaf policy `enrich`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
 
 Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+This pilot prepared the analytic initial field before timing; initial tree fitting and all evolution are timed. Final benchmarks also time the field evaluation.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -648,7 +798,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T04:39:27.322479+00:00: 5.2172 A100 allocation hours plus 0.072984 GB10 smoke-test scope hours = 5.2902 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T04:59:41.322798+00:00: 5.5503 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 5.641 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -669,8 +819,9 @@ Observed 2026-12-06T04:39:27.322479+00:00: 5.2172 A100 allocation hours plus 0.0
 | ns2h9 | 7918443 | COMPLETED | 0.88111 |
 | ns2hstep | 7918454 | COMPLETED | 0.53194 |
 | ns2captrain | 7919010 | COMPLETED | 0.086667 |
-| ns2cap8 | 7919059 | RUNNING | 0.37556 |
-| ns2cap16 | 7919075 | RUNNING | 0.33361 |
+| ns2cap8 | 7919059 | COMPLETED | 0.46639 |
+| ns2cap16 | 7919075 | COMPLETED | 0.50583 |
+| ns2btrain | 7919392 | COMPLETED | 0.07 |
 
 ## Current verdict
 
@@ -680,6 +831,11 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 
 | file | job | source commit | SHA256 |
 |---|---:|---|---|
+| `out/ns2btrain/train_h5b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `528d0e3d7d55ecd61266a9b57f8fbd791e005d08303734fa83c17f4d756ae8cd` |
+| `out/ns2btrain/train_h5b2q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `12a2fb62fd78e830723a2ff8b8c51d2401ca14a1930c845f880b606cdc6cdc8d` |
+| `out/ns2btrain/train_h9b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `2e02e49bfd18ff33cecec43cfda0909e83d6ee2db5a24c87af3d383e80fc0ef2` |
+| `out/ns2cap16/solve.json` | 7919075 | `6f2f270aa6a03aca84d01c8e4a7f746d335d468e` | `76581258e30f02ce2103a268223407183ddafa3fe6c010bff85fe1a5edaf069b` |
+| `out/ns2cap8/solve.json` | 7919059 | `ee2ffe89c79a1021214feb778b0dd9c59104b0c9` | `43c34252e837f7de0f4004b3b11e8fac49a8889f5112cc7612654f9be5368d72` |
 | `out/ns2captrain/train_h13q16r25w128.json` | 7919010 | `cbe14e1f6b7a134167353bd98e99916b83c9c744` | `c94d209568ce2c43de27c172a80cb8204c80a001ab6e906d9935de849eec8b90` |
 | `out/ns2captrain/train_h13q8r25w128.json` | 7919010 | `cbe14e1f6b7a134167353bd98e99916b83c9c744` | `e16f406999e80cc13238c15a5da75cdb1c4687ba3a734838fe61ef4f44170606` |
 | `out/ns2captrain/train_h17q16r25w128.json` | 7919010 | `cbe14e1f6b7a134167353bd98e99916b83c9c744` | `149ecd59a431cfa70d5b64c7c1ce406d42ebe558431880cc5afdcec36c9c5a61` |

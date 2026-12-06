@@ -34,3 +34,19 @@ Every failure and sweep stays in saved JSON. Final tables are generated from
 those JSONs. No success claim until the complete adaptive solves, equal-error
 comparison against both polynomial formulations, and equal-size POD control are
 measured together on one A100 with repeated warm timings and contention checks.
+
+### First design amendment, before any solver run
+
+The projected full-grid evolution idea above is not the primary method: its
+intermediate evolved grid would make a leaf-only unknown count ambiguous.
+Instead evolve only the leaf parameters at every RK stage. Reconstruct their
+field on the common FFT quadrature grid, invert the periodic Poisson operator,
+form the Fourier weak transport/diffusion action, and project the rate into the
+polynomial/POD/decoder tangent using the matching discrete mass matrix. The grid
+is scratch space at every stage, never an independently evolved solution.
+The original projected-evolution idea remains an unimplemented option/control.
+
+Data generation job ns2data1 (7917596), source 80dfb40ce, has passed GPU preflight
+on an A100 80GB PCIe. Training uses double precision; saved sample coefficients
+are float32 storage and converted back to double before use (storage precision
+must be checked separately if it matters at the final tolerances).

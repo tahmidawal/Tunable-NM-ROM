@@ -1,0 +1,95 @@
+"""A trained scalar coefficient decoder, shared across levels and viscosities.
+
+The output is in an orthonormal tensor Legendre basis. No analytic layer/front
+shape is imposed. The learned nonlinear map is initialized as POD plus a small
+MLP correction. The coefficient mean is zero; physical mean and amplitude are
+explicit leaf coordinates. All computations use double precision.
+"""
+import numpy as np
+import jax
+import jax.numpy as jnp
+jax.config.update('jax_enable_x64', True)
+
+
+def dense(key, ni, no, gain=1.):
+    return dict(w=gain*jax.random.normal(key, (ni,no), dtype=jnp.float64)/np.sqrt(ni), b=jnp.zeros(no))
+
+
+def network(layers, x):
+    for p in layers[:-1]:
+        x = jax.nn.gelu(x@p['w']+p['b'])
+    return x@layers[-1]['w']+layers[-1]['b']
+
+
+def init(key, k, basis, width=128):
+    keys = jax.random.split(key, 6)
+    D = basis.shape[0]
+    return dict(enc=[dense(keys[0],D+1,width),dense(keys[1],width,width),dense(keys[2],width,k,.01)],
+                dec=[dense(keys[3],k+1,width),dense(keys[4],width,width),dense(keys[5],width,D,.01)],
+                basis=jnp.asarray(basis[:,:k]))
+
+
+def encode(p, coef, c):
+    return coef@p['basis']+network(p['enc'],jnp.concatenate([coef,c[...,None]],-1))
+
+
+def decode(p, z, c):
+    y = z@p['basis'].T+network(p['dec'],jnp.concatenate([z,c[...,None]],-1))
+    return y.at[...,0].set(0.)
+
+
+def normalize(coef):
+    mean = coef[...,0]
+    cc = coef.at[...,0].set(0.)
+    scale = jnp.sqrt(jnp.sum(cc*cc,axis=-1)+1e-24)
+    return cc/scale[...,None], mean, scale
+
+
+def augment(coef, key):
+    """Exact orthogonal square symmetries in the polynomial basis."""
+    q = int(np.sqrt(coef.shape[-1]))
+    cc = coef.reshape((-1,q,q))
+    keys = jax.random.split(key,3)
+    draw = lambda k: jax.random.bernoulli(k,.5,(len(cc),1,1))
+    parity = (-1.)**jnp.arange(q)
+    cc = jnp.where(draw(keys[0]),-cc.transpose(0,2,1),cc)
+    cc = jnp.where(draw(keys[1]),-cc*parity[None,:,None],cc)
+    cc = jnp.where(draw(keys[2]),-cc*parity[None,None,:],cc)
+    return cc.reshape(coef.shape)
+
+
+def fitting_functions(params, k, iters=8):
+    """Conservative nonlinear L2 projection; previous latents can warm-start.
+
+    Only nonconstant coefficients enter the fit. The mean is copied exactly.
+    The scale is fitted with the latent, avoiding arbitrary normalized-output
+    constraints. Every LM step accepts only a reduced residual.
+    """
+    p = jax.tree_util.tree_map(jnp.asarray,params)
+    def f(t,c):
+        return t[-1]*decode(p,t[:k],c)
+    def fit1(coef,c,previous,use_previous):
+        y,mean,scale = normalize(coef)
+        z = encode(p,y,c)
+        guess = jnp.concatenate([z,jnp.ones(1)])
+        prev = jnp.concatenate([previous[:k],(previous[-1]/scale)[None]])
+        cost = lambda t: jnp.sum((f(t,c)-y)**2)
+        guess = jnp.where(use_previous & (cost(prev)<cost(guess)),prev,guess)
+        def body(_, carry):
+            t,lam,err = carry
+            r = f(t,c)-y
+            J = jax.jacfwd(f)(t,c)
+            A = J.T@J
+            d = jnp.diag(A)
+            step = jnp.linalg.solve(A+jnp.diag(lam*(d+1e-10)),-J.T@r)
+            trial = t+step
+            val = cost(trial)
+            ok = jnp.isfinite(val)&(val<err)
+            return jnp.where(ok,trial,t),jnp.clip(jnp.where(ok,lam*.3,lam*5),1e-12,1e6),jnp.where(ok,val,err)
+        t,_,err = jax.lax.fori_loop(0,iters,body,(guess,jnp.array(1e-3),cost(guess)))
+        theta = jnp.concatenate([t[:k],mean[None],(scale*t[-1])[None]])
+        cc = f(t,c)*scale
+        return theta,cc.at[0].set(mean),err*scale**2
+    fit = jax.jit(jax.vmap(fit1))
+    render = jax.jit(lambda th,c: (th[:,-1,None]*decode(p,th[:,:k],c)).at[:,0].set(th[:,k]))
+    return fit,render

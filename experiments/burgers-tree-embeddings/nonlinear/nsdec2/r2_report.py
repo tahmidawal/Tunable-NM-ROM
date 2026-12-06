@@ -72,6 +72,14 @@ def main():
             for c in p['controls']:
                 if 'time_ratio' in c:lines.append(f"| {p['case']} / {p['form']} | {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
         lines+=['','![Full measured error–cost tradeoffs](out/r2_tradeoffs.png)','','All panels retain every finite final setting and all five warm times. Failed settings remain in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
+    consistency=sorted((C.HERE/'out').glob('r2_consistency_q*.json'))
+    if consistency:
+        lines+=['## Native spatial consistency fixtures','','These local fixtures compare the initial thin-case weak rate with independently integrated analytic derivatives. They are numerical debugging, not evolved accuracy or cluster timing results. An earlier coarse-range monotonicity assertion failed; its stdout is retained in out/r2_consistency_initial_failure.txt. The wider refinement range exposes the unresolved derivative errors.','',
+                '| Output order / uniform level | Velocity error | Weak-rate error | Advection error | Diffusion error | Actual Poisson residual |','|---|---:|---:|---:|---:|---:|']
+        for path in consistency:
+            d=json.loads(path.read_text())
+            for r in d['rows']:lines.append(f"| {d['q']} / L{r['level']} | {100*r['velocity_error']:.6g}% | {100*r['relative_weak_rate_error']:.6g}% | {100*r['advection_error']:.6g}% | {100*r['diffusion_error']:.6g}% | {r['poisson_residual']:.6g} |")
+        lines+=['','The weak rate is the time derivative integrated against local polynomial test modes. These initial-time tests do not certify the adaptive full trajectory; the benchmark field checks below remain mandatory.','']
     new_data=sorted((C.HERE/'out').glob('ns2r2*/data.json'))
     if new_data:
         lines+=['## Training data lineage','','| Job / tag | Source | Generation grid | Training / validation flows |','|---|---|---:|---:|']

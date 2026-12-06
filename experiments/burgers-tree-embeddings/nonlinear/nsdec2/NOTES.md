@@ -617,3 +617,19 @@ was already charged. New sources accumulate and gate that solve as well and
 explicitly tag the scope as all RK, setup and predictor solves. Final native
 qualification requires that tag and the independent tighter-tolerance field
 check; earlier maximum-residual and iteration statistics have narrower scope.
+
+Added independent analytic weak-rate consistency fixtures on uniform native
+meshes to separate initial spatial resolution from adaptive/full-trajectory
+error. The first coarse-only range failed a monotonicity assertion; its printed
+values and failure are preserved. Extending cubic refinement and checking the
+seventh-degree action shows decreasing weak-rate errors on the finer ranges,
+with substantial derivative error still present on coarse thin-layer cells.
+This motivates adequate native resolution; it does not certify evolved error.
+All fixture numbers are generated into SUMMARY.md from saved JSON, and their
+local wrapped process time is included in accounting.
+
+Final field-sensitivity checks will compare against the actual median-time
+representative invocation's saved velocity fields, rather than assuming that
+the last warm invocation is identical. All repetitions' errors and paired costs
+remain saved. The extra field arrays are scoring-only host storage, outside
+the timer; no online state or method changes.

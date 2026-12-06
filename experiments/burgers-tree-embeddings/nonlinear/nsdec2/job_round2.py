@@ -132,11 +132,12 @@ def main():
                     else:raise ValueError(backend)
                     return run,fields,sv
                 try:
-                    run,fields,sv=make(factor)
+                    run,fields,sv=make(factor);uv_by_repeat=[]
                     for rep in range(a.repeats):
                         burn()
                         with Contention() as check:saved,info=run()
                         uv=[fields(st) for st in saved]
+                        uv_by_repeat.append(uv)
                         errors=[relative(u,r) for u,r in zip(uv,reference)]
                         assert np.isfinite(errors).all()
                         if backend=='fft':
@@ -151,9 +152,10 @@ def main():
                     row.update(status='ok' if clean else 'contended',warm_seconds=times,warm_seconds_median=median,
                                mean_unknowns=paired['mean_unknowns'],worst_evolved=paired['worst_evolved'],max_repeat_error=max(r['worst_evolved'] for r in warm),
                                representative_repeat=pick+1,timing_outliers=sum(t>1.5*median for t in times))
+                    base=uv_by_repeat[pick+1];row['field_check_repeat']=pick+1
                     if a.half:
                         # Field comparison uses a full independent halved-step trajectory.
-                        base=uv;half_run,half_fields,_=make(factor/2)
+                        half_run,half_fields,_=make(factor/2)
                         burn()
                         with Contention() as check:hs,hi=half_run()
                         hu=[half_fields(st) for st in hs]
@@ -165,7 +167,7 @@ def main():
                         with Contention() as check:ts,ti=tight_run()
                         tu=[tight_fields(st) for st in ts]
                         row['elliptic_check']=dict(tolerance=a.poisson_tol/10,errors=[relative(u,r) for u,r in zip(tu,reference)],
-                                                   gaps=[relative(u,v) for u,v in zip(uv,tu)],info=ti,contention=check.records)
+                                                   gaps=[relative(u,v) for u,v in zip(base,tu)],info=ti,contention=check.records)
                 except Exception as ex:row.update(status='check_failed' if 'warm_seconds' in row else 'failed',exception=repr(ex),traceback=traceback.format_exc());traceback.print_exc()
                 result['rows'].append(row);C.save(out/'comparison.json',result)
                 print({k:v for k,v in row.items() if k not in ('repetitions','step_check','elliptic_check','traceback')},flush=True)

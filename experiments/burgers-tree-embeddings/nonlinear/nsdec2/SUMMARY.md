@@ -13,6 +13,21 @@ All rows pair their own error, time and count. One cold pass precedes the displa
 
 These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.
 
+## Native spatial consistency fixtures
+
+These local fixtures compare the initial thin-case weak rate with independently integrated analytic derivatives. They are numerical debugging, not evolved accuracy or cluster timing results. An earlier coarse-range monotonicity assertion failed; its stdout is retained in out/r2_consistency_initial_failure.txt. The wider refinement range exposes the unresolved derivative errors.
+
+| Output order / uniform level | Velocity error | Weak-rate error | Advection error | Diffusion error | Actual Poisson residual |
+|---|---:|---:|---:|---:|---:|
+| 4 / L4 | 0.369475% | 67.6304% | 39.5472% | 160.496% | 4.44129e-10 |
+| 4 / L5 | 0.161311% | 66.4317% | 33.0719% | 159.811% | 8.3678e-10 |
+| 4 / L6 | 0.00573591% | 14.6064% | 4.35465% | 36.4095% | 7.9075e-10 |
+| 8 / L3 | 2.37234% | 69.291% | 35.9617% | 168.662% | 4.726e-10 |
+| 8 / L4 | 0.240887% | 20.696% | 4.42674% | 56.0298% | 9.781e-10 |
+| 8 / L5 | 0.102192% | 6.59214% | 1.04008% | 17.6958% | 9.18404e-10 |
+
+The weak rate is the time derivative integrated against local polynomial test modes. These initial-time tests do not certify the adaptive full trajectory; the benchmark field checks below remain mandatory.
+
 ## Training data lineage
 
 | Job / tag | Source | Generation grid | Training / validation flows |

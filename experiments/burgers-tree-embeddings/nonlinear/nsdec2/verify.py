@@ -112,6 +112,7 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                 if row['status']!='ok':
                     stats['failed_or_ineligible_rows'].append({k:v for k,v in row.items() if k not in ('repetitions','traceback')});continue
                 assert len(row['repetitions'])==cfg['repeats']
+                if 'field_check_repeat' in row:assert row['field_check_repeat']==row['representative_repeat']
                 times=[]
                 for rep in row['repetitions'][1:]:
                     assert all(v['own_gpu'] and not v['foreign'] for v in rep['contention'])

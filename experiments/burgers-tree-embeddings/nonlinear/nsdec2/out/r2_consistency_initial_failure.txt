@@ -1,0 +1,9 @@
+Captured stdout from the first local r2_consistency_check.py --q 4 invocation.
+That provisional fixture used levels 3,4,5 and asserted that the finest weak
+rate error was below half the coarsest. It failed. This is numerical debugging,
+not an evolved benchmark or a timing measurement.
+
+{'level': 3, 'relative_weak_rate_error': 0.36430076532036754, 'circulation_rate': 3.3306690738754696e-16, 'poisson_residual': 6.726004424110355e-10, 'iterations': 35}
+{'level': 4, 'relative_weak_rate_error': 0.6763043866115689, 'circulation_rate': 5.811323644522304e-17, 'poisson_residual': 4.4308063597750277e-10, 'iterations': 57}
+{'level': 5, 'relative_weak_rate_error': 0.6643171826442965, 'circulation_rate': 1.172564649543073e-16, 'poisson_residual': 9.117046931720981e-10, 'iterations': 97}
+AssertionError: final relative_weak_rate_error < initial relative_weak_rate_error / 2

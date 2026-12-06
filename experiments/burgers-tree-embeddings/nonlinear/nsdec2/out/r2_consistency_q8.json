@@ -1,0 +1,44 @@
+{
+  "case": {
+    "case": "nsB_thin",
+    "rho": 80.0,
+    "delta": 0.05,
+    "nu": 0.0001
+  },
+  "q": 8,
+  "psi_q": 6,
+  "rows": [
+    {
+      "level": 3,
+      "relative_weak_rate_error": 0.6929096511253036,
+      "advection_error": 0.35961659331283596,
+      "diffusion_error": 1.6866225472207836,
+      "velocity_error": 0.023723365884975405,
+      "circulation_rate": 2.220446049250313e-16,
+      "poisson_residual": 4.725997260447269e-10,
+      "iterations": 35
+    },
+    {
+      "level": 4,
+      "relative_weak_rate_error": 0.20695980030799874,
+      "advection_error": 0.044267418876745596,
+      "diffusion_error": 0.5602975399776409,
+      "velocity_error": 0.002408868984688445,
+      "circulation_rate": 3.325248063013042e-16,
+      "poisson_residual": 9.780999128771345e-10,
+      "iterations": 56
+    },
+    {
+      "level": 5,
+      "relative_weak_rate_error": 0.06592140303039601,
+      "advection_error": 0.010400840297175237,
+      "diffusion_error": 0.1769577488813701,
+      "velocity_error": 0.001021920986619767,
+      "circulation_rate": 6.095926714799749e-17,
+      "poisson_residual": 9.184036684718456e-10,
+      "iterations": 97
+    }
+  ],
+  "diagnostic": "analytic initial weak-rate consistency; not an evolved benchmark",
+  "converged": true
+}

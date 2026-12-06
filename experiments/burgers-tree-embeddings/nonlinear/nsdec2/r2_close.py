@@ -1,5 +1,5 @@
 """Generate the closing selection and short report; no hand-entered run values."""
-import argparse,json,subprocess
+import argparse,json,re
 from pathlib import Path
 import common as C
 from r2_report import read_comparisons,caps,qualification
@@ -55,6 +55,7 @@ def main():
     for i in rows:
         d=json.loads((C.HERE/i['file']).read_text())
         assert d['initial_field_evaluation_timed']
+        if 'warm_seconds' in i['row']:assert i['row']['field_check_repeat']==i['row']['representative_repeat']
         for rep in i['row']['repetitions']:
             if i['row']['backend'].startswith('tree'):
                 assert rep['info']['poisson_diagnostics_scope']=='all RK, setup, predictor solves'
@@ -147,8 +148,9 @@ def main():
     lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; training {revisions}; allocation {result['slurm']}. Sealed cases and nonperiodic generalization remain untested.",'',
         'Glossary: POD is a trained linear leaf. DG couples neighboring cells through fluxes. SIP is the symmetric Poisson discretization. Warm means compiled kernels are cached. Unknowns are time-weighted evolving coordinates; auxiliary storage is additional.']
     report='\n'.join(lines)+'\n'
-    assert len(report.split())<500,('report word limit',len(report.split()))
+    words=sum(bool(re.search(r'\w',word)) for word in report.split())
+    assert words<500,('report word limit excluding Markdown punctuation',words)
     (C.HERE/'REPORT.md').write_text(report)
-    print('generated',len(report.split()),'word report;',len(rows),'final configurations')
+    print('generated',words,'word report;',len(rows),'final configurations')
 
 if __name__=='__main__':main()

@@ -64,7 +64,7 @@ class Solver:
                 v=jnp.linalg.solve(mass+jnp.diag(damp*(diag+diag.mean())),load)
                 return J@v
             self._project_increment=jax.jit(jax.vmap(project_increment,in_axes=(0,0,0,None)))
-        self.kernels={};self.tables={}
+        self.kernels={};self.tables={};self.fit_reuses=0
 
     def pod_basis(self,l):
         base=self.base_ids if self.split_pod else np.array([0])
@@ -78,20 +78,30 @@ class Solver:
         return self.tables[key]
 
     def fit_batch(self,coef,level,previous=None):
-        n=len(coef);out=[];cc=[]
-        # A fixed batch avoids recompiling for every candidate count.
-        for start in range(0,n,64):
-            x=coef[start:start+64];take=len(x)
-            x=np.pad(x,((0,64-take),(0,0)))
-            pr=np.zeros((64,self.NT));use=np.zeros(64,dtype=bool)
+        n=len(coef);out=np.zeros((n,self.NT));cc=np.zeros_like(coef);done=np.zeros(n,bool)
+        cf=jnp.full(64,float(C.condition(level,self.nu)))
+        # A current leaf already lies on its trained manifold. Reuse its
+        # exact coordinates when the local coefficient transfer reproduces
+        # that field to roundoff, rather than solving the same fit again.
+        if previous is not None:
+            for start in range(0,n,64):
+                take=min(64,n-start);pr=np.pad(previous[start:start+take],((0,64-take),(0,0)))
+                valid=np.isfinite(pr[:take]).all(1);pr=np.nan_to_num(pr)
+                rendered=np.asarray(self.redrender(jnp.asarray(pr),cf))[:take]
+                error=np.linalg.norm(rendered-coef[start:start+take],axis=1)
+                exact=valid&(error<=1e-12*np.maximum(1.,np.linalg.norm(coef[start:start+take],axis=1)))
+                ids=start+np.flatnonzero(exact);out[ids]=previous[ids];cc[ids]=rendered[exact];done[ids]=True
+            self.fit_reuses+=int(done.sum())
+        remaining=np.flatnonzero(~done)
+        for start in range(0,len(remaining),64):
+            ids=remaining[start:start+64];take=len(ids)
+            x=np.pad(coef[ids],((0,64-take),(0,0)))
+            pr=np.zeros((64,self.NT));use=np.zeros(64,bool)
             if previous is not None:
-                pr[:take]=previous[start:start+take]
-                use[:take]=np.isfinite(pr[:take]).all(1)
-                pr=np.nan_to_num(pr)
-            t,y,e=self.fit(jnp.asarray(x),jnp.full(64,float(C.condition(level,self.nu))),
-                           jnp.asarray(pr),jnp.asarray(use))
-            out.append(np.asarray(t)[:take]);cc.append(np.asarray(y)[:take])
-        return np.concatenate(out),np.concatenate(cc)
+                pr[:take]=previous[ids];use[:take]=np.isfinite(pr[:take]).all(1);pr=np.nan_to_num(pr)
+            t,y,e=self.fit(jnp.asarray(x),cf,jnp.asarray(pr),jnp.asarray(use))
+            out[ids]=np.asarray(t)[:take];cc[ids]=np.asarray(y)[:take]
+        return out,cc
 
     def increment_batch(self,theta,delta,level):
         G=jnp.asarray(self.table(level,self.q)[2]);out=[]
@@ -306,7 +316,7 @@ class Solver:
         return tuple(state),tuple(ids),tuple(masks)
 
     def run(self,initial,outputs):
-        started=time.perf_counter()
+        started=time.perf_counter();self.fit_reuses=0
         if callable(initial):initial=initial()
         groups,stats=self.project_tree(initial)
         init_time=time.perf_counter()-started
@@ -337,7 +347,7 @@ class Solver:
                           steps=steps,tree_changes=changes,mean_unknowns=sum(r['unknowns']*r['interval'] for r in hist)/t,
                           mean_leaves=sum(r['leaves']*r['interval'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['decoder_leaves']*r['interval'] for r in hist)/t,
-                          history=hist,fits=stats['fits'],fft_grid=self.N,auxiliary_grid_values=self.N**2,
+                          history=hist,fits=stats['fits'],exact_fit_reuses=self.fit_reuses,fft_grid=self.N,auxiliary_grid_values=self.N**2,
                           new_kernel_shapes=len(self.kernels),dt_bound=self.dt,
                           reduced_leaf_dimension=self.NT,decoder_polynomial_degree=self.base_p,
                           decoder_architecture='homogeneous' if self.homogeneous else 'standard')

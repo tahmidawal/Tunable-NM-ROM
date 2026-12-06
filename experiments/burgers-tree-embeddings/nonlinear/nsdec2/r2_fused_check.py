@@ -16,4 +16,8 @@ grid=np.asarray(evaluate(state,ids,masks));reference=sv.render_numpy(groups)
 error=float(np.max(abs(grid-reference)));rate=rhs(state,ids,masks)
 assert error<1e-13 and all(np.isfinite(x).all() for x in rate)
 row=dict(mixed_level_value_error=error,levels=[g['level'] for g in groups],trained_leaves=sum(len(g['ids']) for g in groups))
+g=groups[-1];coef=np.asarray(sv.redrender(jnp.asarray(g['theta']),jnp.full(len(g['ids']),float(C.condition(g['level'],sv.nu)))))
+th,rendered=sv.fit_batch(coef,g['level'],g['theta'])
+assert sv.fit_reuses==len(g['ids']) and np.array_equal(th,g['theta']) and np.max(abs(rendered-coef))<1e-13
+row['exact_fit_reuses']=sv.fit_reuses
 print(row);C.save(C.HERE/'out/r2_fused.json',row)

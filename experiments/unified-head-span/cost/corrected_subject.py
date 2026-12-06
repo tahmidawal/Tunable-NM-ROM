@@ -58,6 +58,8 @@ def native_subject(name, family, kind, rank, cfg, asset_path, override=None):
         return QueryResult(value['fields'], bool(value['qualified'] and np.isfinite(stats).all()), diagnostic)
 
     def qualify(u0, viscosity, primary_fields, path):
+        # Decimal points in dt names are suffixes to Path.with_suffix; sanitize the stem.
+        path = path.with_name(path.name.replace('.', 'p'))
         path.parent.mkdir(parents=True, exist_ok=True)
         record = state['last_record']
         A.save_invocation(path.with_name(path.name+'_primary'), record, assets[5])

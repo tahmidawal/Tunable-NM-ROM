@@ -43,3 +43,9 @@ A duplicate error computation introduced while retaining failed-call metrics is 
 ## Amendment 2 — smoke-only import collision
 
 Both first smoke jobs failed during offline operator compression, before references or method outcomes were produced. Importing the shared initializer prepended the NS folder, and `import compress` consequently resolved its different helper rather than `cost/compress.py`. Resolve the inherited cost compression file by an explicit file path. No numerical setting or gate changes. Repeat the amended development smoke as `costho-smoke3`; retain both failed attempts and their scheduler charges.
+
+## Amendment 3 — audit filename retention, before real runs
+
+The passing development smoke exposed a retention bug: `Path.with_suffix` interprets the decimal point in a subject's time-step label as a suffix. Some detailed primary/secondary smoke audit files were overwritten; the complete compact qualification records, timing records, and all checks remain in `numerical_qualification.json` and the invocation JSONL. Do not claim those overwritten detailed smoke arrays were retained. Sanitize decimal points in audit stems before passing them to the unchanged fit API. A CPU-only enumeration checks that every registered case/head/tolerance/file combination has a unique path. Query arithmetic and timing code are unchanged; the passing amended GPU smoke remains the numerical validation for the real runs.
+
+The smoke memory adjustment reached Slurm after the job had started. Its RESIZING parent record incorrectly includes pending time, so actual allocation is reconciled using the completed batch/extern interval and the recorded pre-resize StartTime. Both raw parent records remain retained. Subsequent runs request their memory at submission and are not resized.

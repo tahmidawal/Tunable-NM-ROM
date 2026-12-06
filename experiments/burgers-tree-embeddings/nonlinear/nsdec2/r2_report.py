@@ -87,7 +87,7 @@ def main():
             for c in p['controls']:
                 if 'time_ratio' in c:lines.append(f"| {p['case']} / {p['form']} | {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
         lines+=['','### Selected invocation cost counters','','All components and counters below belong to the same median-time invocation as the selection. Projection includes fitting/regridding and its predictor; setup includes tree geometry and Poisson setup. Their remainder includes stepping and output retention, not an isolated neural evaluation timer.','',
-                '| Case / formulation / leaf | Steps | CG iterations (all solves) | Fit calls / exact fit reuses | Projection seconds | Setup seconds |','|---|---:|---:|---:|---:|---:|']
+                '| Case / formulation / leaf | Steps | CG iterations (all solves) | Leaf fits / exact reuses | Projection seconds | Setup seconds |','|---|---:|---:|---:|---:|---:|']
         for s in final['selection']:
             q=s['value']
             if q is None or s['form'] not in ('fft','tree'):continue
@@ -106,6 +106,31 @@ def main():
                 lines.append(f"| {entry['tier']} / {entry['case']} / {entry['form']} | {100*entry['cap']:.7g}% | {100*q['error']:.7g}% / {q['unknowns']:.7g} / {q['seconds']:.7g} | "+' | '.join(parts)+' |')
             for tier,forms in frontiers['shared_winning_models'].items():lines.append(f"\n{tier} shared winning models: "+('; '.join(f"{form}: {', '.join(models) if models else 'none'}" for form,models in forms.items()))+'.')
         lines+=['','![Measured error–cost tradeoffs](out/r2_tradeoffs.png)','','The displayed error range and counts outside it are explicit on the figure; whiskers span all five warm times. Every finite value and failed setting remains in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
+    lines+=['## Measured trained-leaf attempts','',
+            'This overview groups each recorded model/configuration and case. Qualification here applies the frozen fine error and half-step gates; exploratory pilots still lack final repetition/elliptic certification. Ratios compare the fastest qualifying trained point with the fastest or smallest qualifying controls from the same allocation and coupling, using POD from the same model. A ratio below one in one column is not a joint learned-leaf win. Full failures and missing measurements remain below.','',
+            '| Allocation / model / case / coupling | Recorded / planned trained settings | Fine / coarse half-step qualified | Lowest finite error | Fastest fine-qualified trained unknowns / seconds | Count / time ratio versus polynomial | Count / time ratio versus matched POD |',
+            '|---|---:|---:|---:|---|---|---|']
+    for source in sources:
+        subset=[i for i in rows if i['file']==source['file'] and i['row']['method']=='dec']
+        for case,backend in sorted({(i['row']['case'],i['row']['backend']) for i in subset}):
+            group=[i for i in subset if i['row']['case']==case and i['row']['backend']==backend]
+            recorded=[i for i in group if i['row']['status']!='no completed measurement']
+            fine=[i for i in recorded if qualification(i)=='qualified']
+            coarse=[i for i in recorded if qualification(i,error_cap=caps(True)[case])=='qualified']
+            finite=[i['row']['max_repeat_error'] for i in recorded if 'max_repeat_error' in i['row']]
+            err='—' if not finite else f'{100*min(finite):.6g}%'
+            candidate=min(fine,key=lambda i:i['row']['warm_seconds_median']) if fine else None
+            ratios=[]
+            for modes in ({'poly','polyhp','poly7'},{'pod'}):
+                # source.job is the Slurm numeric id; item.job is its name.
+                controls=[i for i in rows if i['id']==source['job'] and i['row']['case']==case and i['row']['backend']==backend and i['row']['method'] in modes and qualification(i)=='qualified'
+                          and (modes!={'pod'} or i['config']['model']==group[0]['config']['model'])]
+                if candidate is None or not controls:ratios.append('—');continue
+                cr=candidate['row'];few=min(i['row']['mean_unknowns'] for i in controls);fast=min(i['row']['warm_seconds_median'] for i in controls)
+                ratios.append(f"{cr['mean_unknowns']/few:.6g} / {cr['warm_seconds_median']/fast:.6g}")
+            c=group[0];value='—' if candidate is None else f"{candidate['row']['mean_unknowns']:.7g} / {candidate['row']['warm_seconds_median']:.7g}"
+            lines.append(f"| {c['job']} / {c['config']['model']} / {case} / {backend} | {len(recorded)} / {len(group)} | {len(fine)} / {len(coarse)} | {err} | {value} | "+' | '.join(ratios)+' |')
+    lines+=['','Leaf fits count candidate leaf targets, including rate/sensor targets where used; they are not GPU batch-call counts. Exact reuses avoid a fit for an unchanged retained coordinate set.','']
     consistency=sorted((C.HERE/'out').glob('r2_consistency_q*.json'))
     if consistency:
         lines+=['## Native spatial consistency fixtures','','These local fixtures compare the initial thin-case weak rate with independently integrated analytic derivatives. They are numerical debugging, not evolved accuracy or cluster timing results. An earlier coarse-range monotonicity assertion failed; its stdout is retained in out/r2_consistency_initial_failure.txt. The wider refinement range exposes the unresolved derivative errors.','',

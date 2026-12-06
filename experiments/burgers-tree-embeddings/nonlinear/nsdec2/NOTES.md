@@ -734,3 +734,5 @@ POD. Those runs retain tight Poisson work so an inexact velocity cannot hide a
 stability failure. Separately, zero-iteration CG returns the already computed
 actual initial residual instead of applying the operator again; nonzero solves
 still recompute the actual residual. The old/new numerical check passes again.
+
+The closing summary now also generates a compact per-allocation attempt overview from the retained rows, with both original error tiers, qualified counts, and count/time ratios to controls within the same allocation. Exploratory qualification is explicitly weaker than final five-repeat plus elliptic certification. Reporting labels now call the fit counter leaf targets, rather than batch calls; the numerical counter itself is unchanged.

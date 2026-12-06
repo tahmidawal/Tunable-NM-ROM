@@ -13,6 +13,36 @@ All rows pair their own error, time and count. One cold pass precedes the displa
 
 These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.
 
+## Measured trained-leaf attempts
+
+This overview groups each recorded model/configuration and case. Qualification here applies the frozen fine error and half-step gates; exploratory pilots still lack final repetition/elliptic certification. Ratios compare the fastest qualifying trained point with the fastest or smallest qualifying controls from the same allocation and coupling, using POD from the same model. A ratio below one in one column is not a joint learned-leaf win. Full failures and missing measurements remain below.
+
+| Allocation / model / case / coupling | Recorded / planned trained settings | Fine / coarse half-step qualified | Lowest finite error | Fastest fine-qualified trained unknowns / seconds | Count / time ratio versus polynomial | Count / time ratio versus matched POD |
+|---|---:|---:|---:|---|---|---|
+| ns2r2compact / r2dist32 / nsA_thick / fft | 4 / 4 | 0 / 0 | 1.51427% | — | — | — |
+| ns2r2compact / r2dist32 / nsB_thin / fft | 4 / 4 | 0 / 0 | 14.7491% | — | — | — |
+| ns2r2compact / r2h5q4w32 / nsA_thick / fft | 4 / 4 | 0 / 0 | 4.11732% | — | — | — |
+| ns2r2compact / r2h5q4w32 / nsB_thin / fft | 4 / 4 | 0 / 0 | 17.4141% | — | — | — |
+| ns2r2compact / r2h9q8w32 / nsA_thick / fft | 4 / 4 | 0 / 0 | 1.70331% | — | — | — |
+| ns2r2compact / r2h9q8w32 / nsB_thin / fft | 4 / 4 | 0 / 0 | 16.3297% | — | — | — |
+| ns2r2fft7 / r2h7q4w32 / nsA_thick / fft | 4 / 4 | 1 / 4 | 0.154519% | 3104.667 / 1.152233 | 1.10881 / 3.06414 | 0.879343 / 1.76132 |
+| ns2r2fft7 / r2h7q4w32 / nsB_thin / fft | 4 / 4 | 0 / 0 | — | — | — | — |
+| ns2r2hp / r2h9q8fine128 / nsA_thick / treehp6 | 2 / 4 | 1 / 2 | 0.315132% | 2940.5 / 149.1154 | 1.09069 / 27.0783 | 0.909808 / 0.864428 |
+| ns2r2hp / r2h9q8fine128 / nsB_thin / treehp6 | 0 / 4 | 0 / 0 | — | — | — | — |
+| ns2r2small / r2h13q8fine128 / nsA_thick / tree8p6 | 2 / 5 | 1 / 2 | 0.266457% | 3192.833 / 51.78533 | — | 0.856677 / 0.496546 |
+| ns2r2small / r2h13q8fine128 / nsB_thin / tree8p6 | 0 / 5 | 0 / 0 | — | — | — | — |
+| ns2r2steps / r2h13q8fine128 / nsA_thick / tree8p6 | 5 / 5 | 0 / 0 | — | — | — | — |
+| ns2r2steps / r2h13q8fine128 / nsB_thin / tree8p6 | 5 / 5 | 0 / 0 | — | — | — | — |
+| ns2r2tree0 / r2h7q4w32 / nsA_thick / tree | 2 / 2 | 0 / 0 | 0.439224% | — | — | — |
+| ns2r2tree1 / r2h7q4w32 / nsA_thick / tree | 3 / 3 | 3 / 3 | 0.0788544% | 3380.667 / 39.65932 | 0.591853 / 1.21124 | 0.894988 / 0.976614 |
+| ns2r2tree1 / r2h7q4w32 / nsB_thin / tree | 3 / 3 | 0 / 0 | 16.9716% | — | — | — |
+| ns2r2tree8 / r2h9q8w32 / nsA_thick / tree8p6 | 3 / 3 | 2 / 3 | 0.225117% | 6275.5 / 88.77703 | 1.35716 / 1.76512 | 1.96632 / 1.77204 |
+| ns2r2tree8 / r2h9q8w32 / nsB_thin / tree8p6 | 3 / 3 | 0 / 3 | 6.07158% | — | — | — |
+| ns2r2tune / h9q8r25w128 / nsA_thick / tree8p6 | 3 / 5 | 2 / 2 | 0.155073% | 3359.5 / 52.54308 | — | 1.02097 / 0.91269 |
+| ns2r2tune / h9q8r25w128 / nsB_thin / tree8p6 | 0 / 5 | 0 / 0 | — | — | — | — |
+
+Leaf fits count candidate leaf targets, including rate/sensor targets where used; they are not GPU batch-call counts. Exact reuses avoid a fit for an unchanged retained coordinate set.
+
 ## Native spatial consistency fixtures
 
 These local fixtures compare the initial thin-case weak rate with independently integrated analytic derivatives. They are numerical debugging, not evolved accuracy or cluster timing results. An earlier coarse-range monotonicity assertion failed; its stdout is retained in out/r2_consistency_initial_failure.txt. The wider refinement range exposes the unresolved derivative errors.
@@ -913,7 +943,7 @@ Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80
 
 ## GPU accounting
 
-Observed 2026-12-06T11:33:46.047182+00:00: 19.268 total GPU-hours; 8.65756 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T12:48:16.036353+00:00: 22.70261 total GPU-hours; 12.09217 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -927,12 +957,14 @@ Observed 2026-12-06T11:33:46.047182+00:00: 19.268 total GPU-hours; 8.65756 Round
 | ns2r2solvertrain | 7936885 | FAILED | 0.005833333 |
 | ns2r2solvertrainb | 7937406 | COMPLETED | 0.3275 |
 | ns2r2fine6 | 7939125 | COMPLETED | 0.06111111 |
-| ns2r2amort | 7939132 | RUNNING | 1.820556 |
+| ns2r2amort | 7939132 | RUNNING | 3.062222 |
 | ns2r2tune | 7939190 | CANCELLED by 34493 | 1.365278 |
 | ns2r2classic | 7939239 | COMPLETED | 0.1475 |
 | ns2r2steps | 7939320 | COMPLETED | 0.1205556 |
 | ns2r2small | 7939385 | CANCELLED by 34493 | 0.4655556 |
-| ns2r2hp | 7939786 | RUNNING | 0.5747222 |
+| ns2r2hp | 7939786 | CANCELLED by 34493 | 1.581667 |
+| ns2r2hpe | 7939945 | RUNNING | 1.183333 |
+| ns2r2cost | 7940393 | RUNNING | 0.001111111 |
 
 ## Source fingerprints
 

@@ -1,8 +1,8 @@
-"""Higher-order learned vorticity leaves, cubic Poisson, all coupling tree-local.
+"""Higher-order learned vorticity leaves with tree-local elliptic coupling.
 
 Polynomial leaves remain cubic; learned/POD leaves have order-eight output
-and can replace several polynomial leaves. Both use the same cubic tree
-streamfunction solve and overintegrated local action.
+and can replace several polynomial leaves. Both use the same configurable-order
+tree streamfunction solve and overintegrated local action.
 """
 import time
 import numpy as np

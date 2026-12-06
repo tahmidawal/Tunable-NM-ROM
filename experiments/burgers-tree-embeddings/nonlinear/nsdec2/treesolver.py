@@ -9,6 +9,49 @@ import jax
 import jax.numpy as jnp
 
 
+class TreeField:
+    """Piecewise-polynomial evaluation and exact dyadic moment transfer."""
+    def __init__(self,solver,lev,idx,coef):
+        self.solver=solver;self.lev=lev;self.idx=idx;self.coef=coef
+        alllev=[lev];allidx=[idx];allcoef=[coef]
+        # Assemble every missing ancestor from its four child moments.
+        current={int(l):(idx[lev==l].copy(),coef[lev==l].copy()) for l in np.unique(lev)}
+        for l in range(int(lev.max()),0,-1):
+            if l not in current:continue
+            ii,cc=current[l];par=ii//2;unique,inverse=np.unique(par,axis=0,return_inverse=True)
+            accum=np.zeros((len(unique),4,4))
+            for dx in (0,1):
+                for dy in (0,1):
+                    take=(ii[:,0]%2==dx)&(ii[:,1]%2==dy)
+                    restricted=dg.napply(cc[take],[solver.ref.child[dx].T,solver.ref.child[dy].T])/4
+                    np.add.at(accum,inverse[take],restricted)
+            if l-1 in current:
+                oi,oc=current[l-1];unique=np.concatenate([oi,unique]);accum=np.concatenate([oc,accum])
+            current[l-1]=(unique,accum)
+        self.levels=[];self.indices=[];self.values=[]
+        for l,(ii,cc) in current.items():
+            self.levels.extend([l]*len(ii));self.indices.extend(ii);self.values.extend(cc)
+        self.levels=np.asarray(self.levels);self.indices=np.asarray(self.indices);self.values=np.asarray(self.values)
+        self.look=T.Index(self.levels,self.indices)
+    def __call__(self,pts):return self.solver.evaluate(self.lev,self.idx,self.coef,pts)
+    def project(self,lev,idx):
+        out=np.zeros((len(lev),4,4));done=np.zeros(len(lev),bool)
+        for depth in range(int(lev.max())+1):
+            take=np.flatnonzero((~done)&(lev>=depth))
+            if not len(take):continue
+            ll=lev[take]-depth;ii=idx[take]//2**depth;rows=self.look.find(ll,ii);ok=rows>=0
+            selected=take[ok];v=self.values[rows[ok]].copy()
+            for step in range(depth-1,-1,-1):
+                bits=(idx[selected]//2**step)%2
+                for dx in (0,1):
+                    for dy in (0,1):
+                        sub=(bits[:,0]==dx)&(bits[:,1]==dy)
+                        v[sub]=dg.napply(v[sub],[self.solver.ref.child[dx],self.solver.ref.child[dy]])
+            out[selected]=v;done[selected]=True
+        assert done.all()
+        return out
+
+
 class TreeSolver:
     def __init__(self,nu,model=None,leaf='poly',tol=.001,lmin=2,lmax=5,check_dt=.05,
                  fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6):
@@ -53,7 +96,8 @@ class TreeSolver:
 
     def fit_cells(self,lev,idx,fn,sensor,previous=None):
         pts=dg.points(self.ref,2,lev,idx);v=fn(pts);s=v if sensor is None else sensor(pts)
-        coeff=dg.napply(v,[self.ref.Bt]*2).reshape(-1,16);sc=dg.napply(s,[self.ref.Bt]*2).reshape(-1,16)
+        coeff=(fn.project(lev,idx) if hasattr(fn,'project') else dg.napply(v,[self.ref.Bt]*2)).reshape(-1,16)
+        sc=(sensor.project(lev,idx) if hasattr(sensor,'project') else dg.napply(s,[self.ref.Bt]*2)).reshape(-1,16)
         recon=dg.napply(sc.reshape(-1,4,4),[self.ref.B]*2)
         weights=self.ref.w[:,None]*self.ref.w[None,:]
         trunc=np.sum((s-recon)**2*weights,axis=(1,2))
@@ -189,12 +233,12 @@ class TreeSolver:
                     psi,it,res=self.poisson(jnp.asarray(raw.reshape(-1,16)),jnp.asarray(np.pad(psi_old,((0,mesh.Lp-len(lev)),(0,0)))),g)
                     dr=np.asarray(self.action(jnp.asarray(raw),psi.reshape(-1,4,4),mesh.invh,mesh.geo))[:mesh.L]
                     oldlev,oldidx=lev.copy(),idx.copy();oldkind=kind.copy()
-                    fn=lambda x:self.evaluate(oldlev,oldidx,coef,x)
-                    sensor=lambda x:self.evaluate(oldlev,oldidx,coef+self.predictor*dr,x)
+                    fn=TreeField(self,oldlev,oldidx,coef)
+                    sensor=TreeField(self,oldlev,oldidx,coef+self.predictor*dr)
                     old={(int(l),int(i[0]),int(i[1])) for l,i in zip(lev,idx)}
                     lev,idx,kind,th,nfit=self.adapt(fn,sensor,old);fit_count+=nfit
-                    guessfn=lambda x:self.evaluate(oldlev,oldidx,np.asarray(psi)[:len(oldlev)].reshape(-1,4,4),x)
-                    psi_old=dg.napply(guessfn(dg.points(self.ref,2,lev,idx)),[self.ref.Bt]*2).reshape(-1,16)
+                    guessfn=TreeField(self,oldlev,oldidx,np.asarray(psi)[:len(oldlev)].reshape(-1,4,4))
+                    psi_old=guessfn.project(lev,idx).reshape(-1,16)
                     changes+=int(not(np.array_equal(oldlev,lev) and np.array_equal(oldidx,idx) and np.array_equal(oldkind,kind)))
                     projection+=time.perf_counter()-t0
             mesh,g,theta,psi,ix,mask,cf,pods,it,res=setup(lev,idx,kind,th,psi_old)

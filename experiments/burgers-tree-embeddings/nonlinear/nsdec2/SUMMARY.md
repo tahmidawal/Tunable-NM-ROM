@@ -13,6 +13,8 @@ All rows pair their own error, time and count. One cold pass precedes the displa
 
 These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.
 
+Final-source runs may cache untimed velocity-field rendering only when the complete output state is byte-identical within the same fixed configuration. Every solver invocation, output state, trajectory count, and relative error is recomputed; full-state digests and reuse flags are retained per output. Runtime also verifies complete serialized-byte equality before reuse. Half-step and tighter-Poisson trajectories receive fresh field rendering. The CPU-only identity/mutation fixture is in out/r2_score_cache_check.json. This changes validation overhead, not reported solve time.
+
 ## Measured trained-leaf attempts
 
 This overview groups each recorded model/configuration and case. Qualification here applies the frozen fine error and half-step gates; exploratory pilots still lack final repetition/elliptic certification. Ratios compare the fastest qualifying trained point with the fastest or smallest qualifying controls from the same allocation and coupling, using POD from the same model. A ratio below one in one column is not a joint learned-leaf win. Full failures and missing measurements remain below.

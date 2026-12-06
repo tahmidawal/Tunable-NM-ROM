@@ -59,6 +59,8 @@ def main():
     for i in rows:
         d=json.loads((C.HERE/i['file']).read_text())
         assert d['initial_field_evaluation_timed']
+        from scorecache import POLICY
+        assert d['score_cache_policy']==POLICY
         if 'warm_seconds' in i['row']:assert i['row']['field_check_repeat']==i['row']['representative_repeat']
         for rep in i['row']['repetitions']:
             if i['row']['backend'].startswith('tree'):

@@ -762,3 +762,5 @@ nsA_thick fft:0.003:8:0.05: failed.
 nsB_thin fft:0.002:2:0.05: ok; worst error 0.062764177, unknowns 10825.5, warm seconds 2.265407, half-step field gap 0.019608456.
 nsB_thin fft:0.002:4:0.05: failed.
 The larger decoder alone does not establish the goal; stronger inverse fitting and the already implemented enrichment policy are the last cost/policy combinations before the final full repeated sweep.
+
+Final validation overhead correction: cache only untimed field rendering for complete byte-identical output states within a fixed configuration. Every solve and every saved state is recomputed and timed, and every relative error is recalculated; no main trajectory or approximate comparison is reused. Full serialized-byte equality is required in addition to a digest. Independent half-step/tight-Poisson fields remain freshly rendered. Identity/mutation/unsupported-object fixtures pass on CPU without JAX. Per-output hashes and reuse flags are retained and checked. This saves allocation time for repeated deterministic scoring and changes no reported main-solve cost or accuracy.

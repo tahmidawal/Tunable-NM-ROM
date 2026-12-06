@@ -68,6 +68,7 @@ def main():
            '| Case | Fixed fine error ceiling | Field step-gap gate |','|---|---:|---:|']
     for case,cap in caps().items():lines.append(f'| {case} | {100*cap:.7g}% | {100*.1*cap:.7g}% |')
     lines+=['','These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.','']
+    lines+=['Final-source runs may cache untimed velocity-field rendering only when the complete output state is byte-identical within the same fixed configuration. Every solver invocation, output state, trajectory count, and relative error is recomputed; full-state digests and reuse flags are retained per output. Runtime also verifies complete serialized-byte equality before reuse. Half-step and tighter-Poisson trajectories receive fresh field rendering. The CPU-only identity/mutation fixture is in out/r2_score_cache_check.json. This changes validation overhead, not reported solve time.','']
     if a.final_job:
         final=json.loads((C.HERE/'out/r2_final_selection.json').read_text());assert final['job']==a.final_job
         lines+=['## Final verdict and equal-error selections','',

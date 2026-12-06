@@ -246,3 +246,9 @@ $\min(\epsilon/10,10^{-7})$ with the candidate residual target $\epsilon$.
 Both trajectories must meet the reference error ceiling and their output-field
 gap must meet the same declared gate. Actual residuals are reported, and all
 validation compute is included in GPU accounting.
+
+### Exact reuse in untimed output rendering
+
+The final measurement driver repeats every complete solve, initial condition, adaptation and saved output. To reduce validation overhead within the GPU allocation, it can memoize only the untimed conversion of an output state to scoring-grid velocity. A cache is local to one fixed configuration and accepts only plain complete numerical states. Reuse requires equality of their full serialized bytes, verified after a SHA256 lookup; unsupported objects are rejected. Per-output digests and reuse flags are retained. Relative errors are calculated afresh against the current output-time reference. Counts and costs always come from the current invocation. Half-step and tighter-Poisson trajectories are independently solved and freshly rendered. No solver state, trajectory, timing or approximate field is reused.
+
+The CPU-only fixture checks independent identical copies, mutations in all four state formats, read-only cached field arrays and rejection of unsupported objects. SHA256 means a content fingerprint; byte-identical means every stored state value and its numerical representation agree exactly.

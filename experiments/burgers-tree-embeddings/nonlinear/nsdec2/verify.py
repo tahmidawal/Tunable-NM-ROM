@@ -112,6 +112,16 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
             else:stats.setdefault('incomplete_sweeps',[]).append(dict(file=r['file'],completed_rows=len(d['rows']),expected_rows=expected,terminal_state=manifest['terminal_state']))
             for row in d['rows']:
                 assert row['case'] in ('nsA_thick','nsB_thin')
+                if 'score_cache_policy' in d:
+                    from scorecache import POLICY
+                    assert d['score_cache_policy']==POLICY
+                    seen=set()
+                    for rep in row['repetitions']:
+                        records=rep['score_cache_records'];assert len(records)==len(rep['errors'])
+                        for record in records:
+                            digest=record['state_sha256'];assert len(digest)==64 and all(c in '0123456789abcdef' for c in digest)
+                            if record['reused']:assert digest in seen
+                            seen.add(digest)
                 if row['status']!='ok':
                     stats['failed_or_ineligible_rows'].append({k:v for k,v in row.items() if k not in ('repetitions','traceback')});continue
                 assert len(row['repetitions'])==cfg['repeats']

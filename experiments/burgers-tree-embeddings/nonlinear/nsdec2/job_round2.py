@@ -13,6 +13,7 @@ from atree import solver as RELEASE,dg
 from scipy.ndimage import map_coordinates
 from bench import ns_cases as NS,ns_spectral as NR
 import spectral
+from scorecache import ExactFieldCache,POLICY as SCORE_CACHE_POLICY
 
 
 def released(case,tolerance,factor,outputs,pressure):
@@ -100,7 +101,7 @@ def main():
     with path.open('rb') as f:model=pickle.load(f)
     result=dict(meta=C.metadata(),config=vars(a),model_sha256=C.sha(path),status='running',rows=[])
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12];assert outputs and outputs[-1]==a.end
-    result.update(output_times=[0.]+outputs,initial_field_evaluation_timed=True)
+    result.update(output_times=[0.]+outputs,initial_field_evaluation_timed=True,score_cache_policy=SCORE_CACHE_POLICY)
     _,vel=spectral.operators(1024,0,False)
     for case in NS.CASES:
         if case['case'] not in a.cases.split(','):continue
@@ -135,11 +136,11 @@ def main():
                     else:raise ValueError(backend)
                     return run,fields,sv
                 try:
-                    run,fields,sv=make(factor);uv_by_repeat=[]
+                    run,fields,sv=make(factor);uv_by_repeat=[];score_cache=ExactFieldCache(fields)
                     for rep in range(a.repeats):
                         burn()
                         with Contention() as check:saved,info=run()
-                        uv=[fields(st) for st in saved]
+                        uv,score_records=score_cache.evaluate(saved)
                         uv_by_repeat.append(uv)
                         errors=[relative(u,r) for u,r in zip(uv,reference)]
                         assert np.isfinite(errors).all()
@@ -148,7 +149,7 @@ def main():
                         elif backend.startswith('tree'):layouts=[{f"L{l}_{k}":int(np.sum((st['lev']==l)&(st['kind']==k))) for l in np.unique(st['lev']) for k in np.unique(st['kind'])} for st in saved]
                         else:layouts=[]
                         row['repetitions'].append(dict(cold=rep==0,seconds=info['wall_seconds'],errors=errors,worst_evolved=max(errors[1:]),
-                                                      mean_unknowns=info['mean_unknowns'],info=info,contention=check.records,output_layouts=layouts))
+                                                      mean_unknowns=info['mean_unknowns'],info=info,contention=check.records,output_layouts=layouts,score_cache_records=score_records))
                     warm=row['repetitions'][1:];assert warm
                     times=[r['seconds'] for r in warm];median=float(np.median(times));pick=min(range(len(warm)),key=lambda i:abs(times[i]-median));paired=warm[pick]
                     clean=all(s['own_gpu'] and not s['foreign'] for r in warm for s in r['contention'])

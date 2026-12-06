@@ -753,3 +753,12 @@ The already trained higher-capacity continued model must also receive an FFT cos
 The owned enrichment allocation ns2r2hpe was stopped by its verified numeric id after its completed fine thick-case and coarse thin-case points missed the polynomial count/time target. The full committed plan is preserved in out/superseded_ns2r2hpe.json; all completed rows and all missing or unstarted stages remain explicit. This is resource pruning, not numerical failure or a completed-sweep claim. Its remaining allocation was redirected to the existing higher-capacity FFT probe and final repeated comparison. Raw outputs were checksummed before staging removal.
 
 The strongest decoder also needs the already implemented inverse-fit cost lever, rather than applying it only to the smaller decoder. Prior encoder-training durations are retained separately from their much longer solve pilots. A targeted driver now trains only the inverse correction of an existing fixed higher-capacity decoder, on its own independent training leaves, and measures zero/one fit iteration plus matched polynomial/POD controls in the same allocation. It introduces no new decoder or PDE operator. Its targeted step anchors precede the final full threshold sweep.
+
+The final policy closure combines existing pieces rather than changing a decoder: FFT enrichment skips trained/POD fits on already passing cubic cells, and the same previously implemented inverse correction avoids repeated nonlinear fitting. The generic targeted driver now accepts enrichment and reuse of an immutable already-trained encoder, alongside inverse training of the original qualified decoder. This closes the unmeasured interaction of the successful original model, larger trained capacity, policy and fitting cost. Numerical field gates remain unchanged, and the final selected method still gets full threshold sweeps on one allocation.
+
+The higher-capacity FFT step probe completed; all rows were retained and verified. Its generated trained-point diagnostics are:
+nsA_thick fft:0.003:4:0.05: ok; worst error 0.0026570542, unknowns 2143.8333, warm seconds 1.4796698, half-step field gap 2.2027346e-06.
+nsA_thick fft:0.003:8:0.05: failed.
+nsB_thin fft:0.002:2:0.05: ok; worst error 0.062764177, unknowns 10825.5, warm seconds 2.265407, half-step field gap 0.019608456.
+nsB_thin fft:0.002:4:0.05: failed.
+The larger decoder alone does not establish the goal; stronger inverse fitting and the already implemented enrichment policy are the last cost/policy combinations before the final full repeated sweep.

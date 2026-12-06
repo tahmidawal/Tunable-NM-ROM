@@ -50,6 +50,8 @@ This overview groups each recorded model/configuration and case. Qualification h
 | ns2r2tree8 / r2h9q8w32 / nsB_thin / tree8p6 | 3 / 3 | 0 / 3 | 6.07158% | — | — | — |
 | ns2r2tune / h9q8r25w128 / nsA_thick / tree8p6 | 3 / 5 | 2 / 2 | 0.155073% | 3359.5 / 52.54308 | — | 1.02097 / 0.91269 |
 | ns2r2tune / h9q8r25w128 / nsB_thin / tree8p6 | 0 / 5 | 0 / 0 | — | — | — | — |
+| ns2r2widefft / r2h13q8fine128 / nsA_thick / fft | 2 / 2 | 1 / 1 | 0.265705% | 2143.833 / 1.47967 | 0.770055 / 3.38871 | 0.818465 / 2.56845 |
+| ns2r2widefft / r2h13q8fine128 / nsB_thin / fft | 2 / 2 | 0 / 0 | 6.27642% | — | — | — |
 
 Leaf fits count candidate leaf targets, including rate/sensor targets where used; they are not GPU batch-call counts. Exact reuses avoid a fit for an unchanged retained coordinate set.
 
@@ -1344,9 +1346,47 @@ Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80
 | nsB_thin / spectral / uniformgal:192:1:0 | 0.04111528% | 0.0001456022% | 0 |
 | nsB_thin / spectral / uniformgal:256:1:0 | 0.004244701% | 1.081648e-05% | 0 |
 
+## ns2r2widefft / r2h13q8fine128
+
+Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | fft / poly | fft:0.003:4:0.05 | 0.3698778% | 2784 | 0.4366466 [0.436647]; 0 | 0% | — | qualified |
+| nsA_thick | fft / dec | fft:0.003:4:0.05 | 0.2657054% | 2143.833 | 1.47967 [1.47967]; 0 | 98.01% | — | qualified |
+| nsA_thick | fft / pod | fft:0.003:4:0.05 | 0.3198452% | 2619.333 | 0.5760943 [0.576094]; 0 | 0% | — | qualified |
+| nsA_thick | fft / poly | fft:0.003:8:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 1.1500000000000001') |
+| nsA_thick | fft / dec | fft:0.003:8:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.9500000000000001') |
+| nsA_thick | fft / pod | fft:0.003:8:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 1.0') |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.2655811% | 0.0002202735% | 0 |
+| nsA_thick / pod / fft:0.003:4:0.05 | 0.3198455% | 0.0001950267% | 0 |
+
+## ns2r2widefft / r2h13q8fine128
+
+Source `cdfb9d59223ce157ee4c809485220a8b8c91049a`; Slurm 7940820; NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 8, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsB_thin | fft / poly | fft:0.002:2:0.05 | 2.379823% | 11288 | 0.824715 [0.824715]; 0 | 0% | — | qualified |
+| nsB_thin | fft / dec | fft:0.002:2:0.05 | 6.276418% | 10825.5 | 2.265407 [2.26541]; 0 | 13.741% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.002:2:0.05 | 2.224595% | 11006.33 | 0.9840041 [0.984004]; 0 | 0% | — | qualified |
+| nsB_thin | fft / poly | fft:0.002:4:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5499999999999999') |
+| nsB_thin | fft / dec | fft:0.002:4:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5499999999999999') |
+| nsB_thin | fft / pod | fft:0.002:4:0.05 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.5499999999999999') |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 6.22858% | 1.960846% | 0 |
+| nsB_thin / pod / fft:0.002:2:0.05 | 2.223821% | 0.08094432% | 0 |
+
 ## GPU accounting
 
-Observed 2026-12-06T13:58:01.712501+00:00: 26.02733 total GPU-hours; 15.41689 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T14:16:53.270014+00:00: 26.9265 total GPU-hours; 16.31606 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -1367,9 +1407,10 @@ Observed 2026-12-06T13:58:01.712501+00:00: 26.02733 total GPU-hours; 15.41689 Ro
 | ns2r2small | 7939385 | CANCELLED by 34493 | 0.4655556 |
 | ns2r2hp | 7939786 | CANCELLED by 34493 | 1.581667 |
 | ns2r2hpe | 7939945 | CANCELLED by 34493 | 2.318611 |
-| ns2r2cost | 7940393 | RUNNING | 1.163889 |
-| ns2r2cubic | 7940547 | RUNNING | 0.4047222 |
-| ns2r2widefft | 7940820 | RUNNING | 0.01111111 |
+| ns2r2cost | 7940393 | RUNNING | 1.478056 |
+| ns2r2cubic | 7940547 | RUNNING | 0.7188889 |
+| ns2r2widefft | 7940820 | COMPLETED | 0.2236111 |
+| ns2r2strong | 7941023 | RUNNING | 0.05833333 |
 
 ## Source fingerprints
 
@@ -1402,6 +1443,8 @@ Observed 2026-12-06T13:58:01.712501+00:00: 26.02733 total GPU-hours; 15.41689 Ro
 | `out/ns2r2tune/comparison_nativeP3.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `41ee5e1ba6d36431c77630dadd6b44ced2d9f8cdeee0b8e82978b8b4e1af0d75` |
 | `out/ns2r2tune/comparison_nativeP7.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `8fe86fead92a26321b66e025db1e46bcf7edf07cf7c82025716ac275a6cfb3a6` |
 | `out/ns2r2tune/comparison_spectral.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `a6f53c4a16c45cf002cbd533b02638d6b112a0a950ea6b6d9d39f8f0f1dd683c` |
+| `out/ns2r2widefft/comparison_widefftA.json` | 7940820 | `cdfb9d59223ce157ee4c809485220a8b8c91049a` | `04826213944ccb0ea507bb42312ee586e38018d272e5a9cc63af2ff6741be20d` |
+| `out/ns2r2widefft/comparison_widefftB.json` | 7940820 | `cdfb9d59223ce157ee4c809485220a8b8c91049a` | `e38eef5aa3b3e78a559e349001a8361415b4477f40bc3bc4be8ff6388437775f` |
 
 ## Glossary
 

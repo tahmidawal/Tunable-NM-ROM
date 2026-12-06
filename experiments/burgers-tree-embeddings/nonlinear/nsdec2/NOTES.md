@@ -391,3 +391,30 @@ threshold below that polynomial count, followed by a worse error at the next
 tighter threshold. This nonmonotonicity is retained, not interpolated away.
 `ns2bqual` therefore starts with the exact promising thin-case setting and
 compares full, half and quarter steps before final model/step selection.
+
+The apparent same-formulation thin-case count advantage at the richer
+complement's `0.003` threshold is **not accepted**: its half-step trajectory
+misses the released fine error cap. The original-step measurement remains
+valid as a recorded pilot, but the inference of a robust same-formulation win
+from that point is withdrawn. The original homogeneous decoder remains the
+leading final candidate while its fine-threshold checks finish. No new
+architecture variants are planned; the goal is the qualified repeated
+comparison against the released method, with both controls reported honestly.
+
+### Final model and sweep decision
+
+Selected `h9q8r25w128`: the homogeneous scalar decoder with nine latent
+coordinates and an explicit mean, using the float64 rate-training dataset.
+Keep `base_p=0`, the Euler predictor, economical leaf policy, FFT width 256,
+and the original step factor. Its thin-case `0.002` setting remains inside
+the released fine cap after halving the step and passes the predeclared field
+gap gate. Adaptive trees can change under step refinement; this is a bounded
+field-sensitivity check, not a claim of clean fourth-order convergence.
+
+The final job will measure both development cases, all three incompressible
+leaf types and the released solver, with one cold and five warm repetitions.
+Use the complete threshold list `0.02,0.01,0.007,0.005,0.003,0.002,0.001,0.0003`
+and released thresholds `0.01,0.007,0.005,0.003` at the released degree and
+maximum level. Every selected final row must still pass the numerical gates;
+the controls' checks and the rejected complement study will finish and be
+retained alongside it. No claim will mix timings between jobs.

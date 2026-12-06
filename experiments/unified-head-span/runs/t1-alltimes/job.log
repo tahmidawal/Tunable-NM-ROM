@@ -1,0 +1,27 @@
+source_commit=25ec3d6ee9010df08ef930c4deb9fc36a4645e7d job=7923924 host=pax051
+NVIDIA A100-PCIE-40GB, GPU-739363f0-b3e6-5b3d-e38a-0e650e0cb013, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.24:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+references ready, reproduction gap 0.0e+00
+ladder mesh 48 done
+ladder mesh 56 done
+ladder mesh 64 done
+ladder mesh 72 done
+ladder mesh 80 done
+ladder mesh 88 done
+ladder mesh 96 done
+/cluster/tufts/paralab/tawal01/hard-alltimes-20261206/t1-alltimes/code/experiments/unified-head-span/hard/ns3d-hard/hard_alltimes.py:96: RuntimeWarning: overflow encountered in divide
+  e = np.sqrt(np.maximum(np.asarray(e2), 0) / float(tn2[c][0]))
+ladder mesh 104 done
+ladder mesh 112 done
+ladder mesh 128 done
+r96_head: {'finite': True, 'out_worst': 0.008541547119365741, 'out_median': 0.001814975997034933, 'all_worst': 0.012179599863386951, 'all_median': 0.007750200571579163} 26.7 ms
+r128_head: {'finite': True, 'out_worst': 0.006714037282116526, 'out_median': 0.0011989908896118814, 'all_worst': 0.010662924493852177, 'all_median': 0.0066920720578460356} 43.3 ms
+r128_head_fast: {'finite': True, 'out_worst': 0.006974832104248434, 'out_median': 0.0011062380018961864, 'all_worst': 0.010705432495776762, 'all_median': 0.006743510754852893} 31.5 ms
+span21_r96_s20_i3: {'finite': True, 'out_worst': 0.01235885970359606, 'out_median': 0.0028964610295432675, 'all_worst': 0.01235885970359606, 'all_median': 0.0028964610295432675} 26.8 ms
+span21_r96_s40_i3: {'finite': True, 'out_worst': 0.011696228558861233, 'out_median': 0.0021624728595464908, 'all_worst': 0.011696228558861233, 'all_median': 0.0021624728595464908} 38.8 ms
+span21_r128_s20_i3: {'finite': True, 'out_worst': 0.009540286278314063, 'out_median': 0.002464499592072563, 'all_worst': 0.009540286278314063, 'all_median': 0.002475210026760283} 34.6 ms
+span21_r128_s40_i3: {'finite': True, 'out_worst': 0.008833790487378123, 'out_median': 0.0013663899759633843, 'all_worst': 0.008833790487378123, 'all_median': 0.0013663899759633843} 51.4 ms
+done
+RUN_EXIT=0

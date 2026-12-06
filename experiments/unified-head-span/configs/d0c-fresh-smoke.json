@@ -1,0 +1,83 @@
+{
+ "mesh": 64,
+ "horizon": 0.2,
+ "family": "B",
+ "truth_n": 192,
+ "truth_dt": 0.00025,
+ "bank": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/bank128_s0b",
+ "heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64",
+ "frozen": "ns3d-hard/frozen_rank",
+ "bank_inputs": [
+  "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_bank0",
+  "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_bank1"
+ ],
+ "energy_rule": 0.98,
+ "trunc_tol": 1e-06,
+ "bank_rank": 128,
+ "gram_block": 96,
+ "ranks": [
+  96
+ ],
+ "settings": [
+  [
+   20,
+   3
+  ],
+  [
+   40,
+   3
+  ]
+ ],
+ "timing_cases": [
+  0
+ ],
+ "reps": 2,
+ "mode": "fresh",
+ "seed": 2026120501,
+ "cases": 2,
+ "known_cohorts": [
+  [
+   2026111101,
+   512
+  ],
+  [
+   2026111102,
+   512
+  ],
+  [
+   2026111111,
+   512
+  ],
+  [
+   2026111112,
+   512
+  ],
+  [
+   2026111131,
+   512
+  ],
+  [
+   2026111141,
+   512
+  ],
+  [
+   2026111151,
+   512
+  ]
+ ],
+ "old_settings": [
+  [
+   20,
+   3
+  ]
+ ],
+ "dense_settings": [
+  [
+   40,
+   3
+  ]
+ ],
+ "expect_dense_eigenvalues": null,
+ "save_bank": false,
+ "bank_cases": 4
+}

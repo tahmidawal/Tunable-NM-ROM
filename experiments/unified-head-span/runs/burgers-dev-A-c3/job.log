@@ -1,0 +1,26 @@
+source_commit=d1807ff8d97d5f39aac38eaca03dd04799e760e9 job=7785196 host=pax142
+NVIDIA A100-PCIE-40GB, GPU-f035c4c0-85b2-cc3e-5b3e-8c686397d2d6, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+E1201 20:00:34.979431 4190161 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1201 20:00:38.093482 4190220 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+case 3 head err=2.5447e-02 evolved=2.2698e-02 t=2.40s stat=True it=308
+case 3 span err=2.2573e-03 evolved=2.2573e-03 t=1.65s stat=True it=151
+case 3 span_common err=2.5447e-02 evolved=1.9845e-02 t=1.66s stat=True it=152
+case 3 A_0 err=2.2573e-03 evolved=2.2573e-03 t=1.77s stat=True it=151
+case 3 A_0.0001 err=2.2573e-03 evolved=2.2573e-03 t=53.81s stat=False it=5667
+case 3 A_0.001 err=2.2572e-03 evolved=2.2572e-03 t=95.02s stat=False it=10000
+case 3 A_0.003 err=2.2566e-03 evolved=2.2566e-03 t=80.08s stat=False it=8422
+case 3 A_0.01 err=2.2493e-03 evolved=2.2493e-03 t=47.91s stat=False it=5023
+case 3 A_0.03 err=2.1883e-03 evolved=2.1883e-03 t=27.29s stat=False it=2845
+case 3 A_0.1 err=1.9146e-03 evolved=1.8528e-03 t=10.61s stat=True it=1083
+case 3 A_0.3 err=5.2214e-03 evolved=5.2214e-03 t=5.14s stat=True it=505
+case 3 A_1 err=1.5145e-02 evolved=1.5145e-02 t=3.64s stat=True it=346
+case 3 A_1e+08 err=2.5447e-02 evolved=2.2698e-02 t=3.27s stat=True it=308
+case 3 A_0_common err=2.5447e-02 evolved=1.9845e-02 t=1.79s stat=True it=151
+case 3 A_0.01_common err=2.5447e-02 evolved=1.9844e-02 t=43.89s stat=False it=4601
+case 3 A_0.1_common err=2.5447e-02 evolved=1.9742e-02 t=11.21s stat=True it=1146
+case 3 A_1e+08_common err=2.5447e-02 evolved=2.2698e-02 t=3.28s stat=True it=308
+done
+RUN_EXIT=0

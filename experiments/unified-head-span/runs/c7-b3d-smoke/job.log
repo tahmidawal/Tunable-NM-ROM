@@ -1,0 +1,12 @@
+source_commit=1026f6ea86ab81b817df2d350e85bb7aab5bf78e job=7830449 host=pax105
+NVIDIA A100 80GB PCIe, GPU-662eb49d-1d4d-a693-a62c-7fbfef041e73, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.33:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+[mesh 65] bank evaluated (250047, 512) 5.3s
+[mesh 65] A (250047, 512) 8.5s
+energy {'M_paper': 2052, 'M_rule': 4352, 'min_capture_paper': 0.839252786809361, 'median_capture_paper': 0.9929046586626604, 'min_capture_rule': 0.9801792490361442}
+case 0 span_paperM M=2052 err=3.9909e-03 evolved=2.4372e-03 t=2.03s reasons={'4': 50}
+case 0 span_rule M=4352 err=3.9909e-03 evolved=2.4145e-03 t=2.03s reasons={'4': 50}
+done
+RUN_EXIT=0

@@ -79,9 +79,11 @@ def main():
     ap.add_argument('--lmax',type=int,default=5)
     ap.add_argument('--check-dt',type=float,default=.025)
     ap.add_argument('--dt-factor',type=float,default=1.)
+    ap.add_argument('--linear-dt-factor',type=float,default=None,help='optional separately qualified step for polynomial/POD controls')
     ap.add_argument('--predictor',type=float,default=.025)
     ap.add_argument('--sensor-mode',choices=['euler','tangent'],default='euler')
     ap.add_argument('--leaf-policy',choices=['enrich','economical'],default='enrich')
+    ap.add_argument('--base-p',type=int,choices=[0,1,2],default=0,help='independent low polynomial moments on decoder leaves; POD remains equal-size')
     ap.add_argument('--fit-iters',type=int,default=8)
     ap.add_argument('--adapt',type=int,default=1)
     ap.add_argument('--repeats',type=int,default=3,help='includes one cold pass')
@@ -136,13 +138,14 @@ def main():
             initial=NS.vorticity(X,Y,case)
             for mode in modes:
                 for tol in map(float,a.tols.split(',')):
-                    row=dict(case=case['case'],method=mode,N=N,tol=tol,p=a.p,lmin=a.lmin,lmax=a.lmax,reference_sha256=refhash,repetitions=[])
+                    factor=a.linear_dt_factor if mode in ('poly','pod') and a.linear_dt_factor is not None else a.dt_factor
+                    row=dict(case=case['case'],method=mode,N=N,tol=tol,p=a.p,lmin=a.lmin,lmax=a.lmax,dt_factor=factor,reference_sha256=refhash,repetitions=[])
                     try:
                         sv=Solver(case['nu'],N=N,p=a.p,model=model if mode!='poly' else None,leaf=mode,tol=tol,
                                   lmin=a.lmin,lmax=min(a.lmax,int(np.log2(N))-2),check_dt=a.check_dt,
                                   fit_iters=a.fit_iters,adapt=bool(a.adapt),predictor=a.predictor,sensor_mode=a.sensor_mode,
-                                  leaf_policy=a.leaf_policy)
-                        sv.dt*=a.dt_factor
+                                  leaf_policy=a.leaf_policy,base_p=a.base_p)
+                        sv.dt*=factor
                         for rep in range(a.repeats):
                             burn()
                             with Contention() as check:saved,info=sv.run(initial,outputs)

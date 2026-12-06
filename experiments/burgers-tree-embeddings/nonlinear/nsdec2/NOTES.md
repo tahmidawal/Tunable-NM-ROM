@@ -156,3 +156,41 @@ rate-weighted losses, smaller and larger latent dimensions, and decoder width.
 All variants use these same float64 samples and keep their own unique shared
 model names. Selection will use the recorded validation diagnostics and actual
 development evolution, with every attempted variant retained.
+
+Prepared a low-polynomial-moment complement as another solver-side option.
+With `base_p=1`, the decoder supplies only coefficients outside the tensor
+bilinear subspace, whose four coefficients advance independently. The original
+trained map and full-profile encoder are reused; fitting minimizes the remaining
+high-mode error. A decoder with eight latents then has thirteen coordinates
+(eight latents, four polynomial coefficients and amplitude); its POD control
+has thirteen coordinates too. The motivation is to preserve smooth low-moment
+rates even when the learned shape tangent is imperfect. This is not yet a
+measured improvement. The mixed-tree conservation, tangent, coverage and
+enstrophy fixtures pass for this option; the original constant-only option
+remains the default.
+
+The trained low-moment complement does **not** pass its first real-field
+stability probe at the default step. The first probe overflowed and exposed a
+diagnostic serialization bug (nonfinite metrics were rejected rather than
+saved); the diagnostic now records those failures explicitly. After enforcing
+the low moments in the actual quadrature, the repeated probe is retained in
+`out/diag_econ_base1.json` and still becomes nonfinite within four steps. Its
+parameter rates are much larger than the constant-only decoder's. The synthetic
+algebra fixtures therefore establish only implementation identities, not this
+variant's stability. It remains experimental and is not a selected method.
+
+The broad economical tangent-sensor sweep also encounters nonfinite thin-case
+trajectories at coarse thresholds. Those failures remain in the run JSON. The
+next choices are informed by the tighter thresholds and rate-trained decoders;
+possible safeguards, if still needed, are a nonlinear predictor sensor or a
+polynomial fallback based on excessive latent motion. Neither safeguard has
+yet been claimed as a measured fix.
+
+The rate-training suite is complete and retained under `out/ns2rtrain`.
+The wider eight-latent, rate-weighted decoder improves both state fitting and
+rate-tangent validation errors over the corresponding state-only compact map;
+the generated tables include every variant and the POD controls. It is the next
+evolution candidate. The sixteen-latent model is also retained for an additional
+capacity check. The larger-output-order tangent-sensor sweep `ns2tan8` is
+retained too: most thin-case leaves still fall back to polynomials, so its good
+tight-threshold accuracy is not evidence of a substantial learned contribution.

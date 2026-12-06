@@ -63,11 +63,12 @@ def main():
     for p,d in solves:
         config=d['config']
         lines+=[f"## Evolution sweep: {p['name']}",'',f"GPU: {d['meta']['gpu']}. Source `{p['source_commit']}`; job {p['job']}. All rows retained below.",'',
-                f"Decoder `{config['model']}`; sensor `{config.get('sensor_mode','euler')}`; leaf policy `{config.get('leaf_policy','enrich')}`; predictor {config['predictor']}; adaptation interval {config['check_dt']}; time-step multiplier {config['dt_factor']}. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates.",'',
+                f"Decoder `{config['model']}`; sensor `{config.get('sensor_mode','euler')}`; leaf policy `{config.get('leaf_policy','enrich')}`; decoder polynomial correction degree {config.get('base_p',0)}; predictor {config['predictor']}; adaptation interval {config['check_dt']}; time-step multiplier {config['dt_factor']}. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.",'',
                 '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |',
                 '|---|---|---|---:|---:|---:|---|---|']
         for r in d['rows']:
             setting=r.get('setting',f"{r.get('N')} / {r.get('tol')}")
+            if 'dt_factor' in r:setting+=f" / dt ×{r['dt_factor']:g}"
             rr=r.get('repetitions',[]);ix=r.get('representative_repeat',len(rr)-1)
             nd=rr[ix]['info'].get('mean_decoder_leaves') if rr else None
             times=', '.join(fmt(v,4) for v in r.get('warm_seconds',[]))

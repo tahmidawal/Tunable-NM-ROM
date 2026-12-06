@@ -1,17 +1,19 @@
 """Conservation and tangent checks on a mixed tree with level jumps."""
 import numpy as np
+import argparse
 import common as C
 import model as M
 from solver import Solver,blocks
 import jax
 import jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
+ap=argparse.ArgumentParser();ap.add_argument('--base-p',type=int,default=0);a=ap.parse_args()
 rng=np.random.default_rng(7);q=4;k=3
 basis=np.eye(q*q)[:,1:]
 params=M.init(jax.random.PRNGKey(1),k,basis,16)
 model=dict(params=params,k=k,q=q,pod={l:basis for l in C.LEVELS})
-sv=Solver(.001,N=64,model=model,leaf='dec',lmin=1,lmax=2,adapt=False)
-t=rng.normal(size=(4,k+2))*.15;t[:,-1]=1.2
+sv=Solver(.001,N=64,model=model,leaf='dec',lmin=1,lmax=2,adapt=False,base_p=a.base_p)
+t=rng.normal(size=(4,sv.NT))*.15;t[:,-1]=1.2
 groups=[dict(level=1,kind='poly',ids=np.array([0,1,2]),theta=rng.normal(size=(3,16))*.05),
         dict(level=2,kind='dec',ids=np.array([10,11,14,15]),theta=t)]
 state,ids,masks=sv.pack(groups)
@@ -38,7 +40,7 @@ new=advance(state,ids,masks,1e-5,4)
 wn=np.asarray(render(new,ids,masks))
 R['integrated_mean_drift']=float(wn.mean()-w.mean())
 R['integrated_enstrophy_change']=float(np.mean(wn**2-w**2))
-cheap=Solver(.001,N=64,model=model,leaf='dec',lmin=2,lmax=2,tol=1e-8,leaf_policy='economical')
+cheap=Solver(.001,N=64,model=model,leaf='dec',lmin=2,lmax=2,tol=1e-8,leaf_policy='economical',base_p=a.base_p)
 cg,_=cheap.project_tree(np.full((64,64),.7))
 R['economical_leaves']=sum(len(g['ids']) for g in cg)
 R['economical_decoder_leaves']=sum(len(g['ids']) for g in cg if g['kind']=='dec')
@@ -51,5 +53,6 @@ assert abs(R['enstrophy_action_difference'])<1e-7,R
 assert R['render_numpy_difference']<1e-12,R
 assert abs(R['integrated_mean_drift'])<1e-8,R
 assert R['integrated_enstrophy_change']<0,R
-R['status']='passed';R['meta']=C.metadata()
-C.save(C.HERE/'out/smoke_mixed.json',R);print(R,flush=True)
+R['status']='passed';R['meta']=C.metadata();R['base_p']=a.base_p
+name='smoke_mixed.json' if not a.base_p else f'smoke_mixed_base{a.base_p}.json'
+C.save(C.HERE/'out'/name,R);print(R,flush=True)

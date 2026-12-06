@@ -31,7 +31,7 @@ def assemble(values,ids,level,N):
 class Solver:
     def __init__(self,nu,N=256,p=3,model=None,leaf='poly',tol=1e-4,lmin=2,lmax=5,
                  dt=None,check_dt=.025,fit_iters=8,damp=1e-10,dealias=True,
-                 predictor=.025,hysteresis=.6,adapt=True,sensor_mode='euler',leaf_policy='enrich'):
+                 predictor=.025,hysteresis=.6,adapt=True,sensor_mode='euler',leaf_policy='enrich',base_p=0):
         self.nu,self.N,self.p,self.tol,self.lmin,self.lmax=nu,N,p,tol,lmin,lmax
         self.leaf,self.model,self.fit_iters,self.damp=leaf,model,fit_iters,damp
         self.check_dt,self.predictor,self.hysteresis,self.adaptive=check_dt,predictor,hysteresis,adapt
@@ -41,16 +41,19 @@ class Solver:
         self.rhs_grid,self.velocity=spectral.operators(N,nu,dealias)
         self.q=model['q'] if model else p+1
         self.k=model['k'] if model else 0
-        self.NT=self.k+2
+        self.base_p=base_p
+        self.base_ids=np.array([i*self.q+j for i in range(base_p+1) for j in range(base_p+1)])
+        self.NT=self.k+len(self.base_ids)+1
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
-        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters) if model else (None,None)
+        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters,base_p) if model else (None,None)
+        self.decode=lambda z,c:M.decode(self.params,z,c).at[...,self.base_ids].set(0.)
         if model:
             def project_increment(th,c,dc,G):
                 q=self.q;k=self.k
-                val=M.decode(self.params,th[:k],c)
-                Jz=jax.jacfwd(lambda z:M.decode(self.params,z,c))(th[:k])
-                J=jnp.concatenate([Jz,jnp.eye(q*q)[:,:1],val[:,None]],axis=1)
-                GJ=jnp.einsum('ab,bcj,cd->adj',G,J.reshape(q,q,k+2),G).reshape(J.shape)
+                val=self.decode(th[:k],c)
+                Jz=jax.jacfwd(lambda z:self.decode(z,c))(th[:k])
+                J=jnp.concatenate([Jz,jnp.eye(q*q)[:,self.base_ids],val[:,None]],axis=1)
+                GJ=jnp.einsum('ab,bcj,cd->adj',G,J.reshape(q,q,self.NT),G).reshape(J.shape)
                 mass=J.T@GJ;load=GJ.T@dc
                 diag=jnp.diag(mass)
                 v=jnp.linalg.solve(mass+jnp.diag(damp*(diag+diag.mean())),load)
@@ -141,15 +144,26 @@ class Solver:
                         sensor_rf=(PS[cand].reshape(len(cand),-1)@np.linalg.pinv(Phi).T)@basis.T
                 render=np.einsum('xa,nab,yb->nxy',Br,rf.reshape(-1,self.q,self.q),Br,optimize=True)
                 # Keep the quadrature integral exactly, including finite-grid mean of high modes.
-                delta=P[cand].mean((1,2))-render.mean((1,2))
-                theta[:,self.k if self.leaf=='dec' else 0]+=delta
-                rf[:,0]+=delta
-                render+=delta[:,None,None]
+                if self.leaf=='dec' and self.base_p:
+                    Bl,Bli,_=self.table(l,self.base_p+1)
+                    delta=np.einsum('ax,nxy,by->nab',Bli,P[cand]-render,Bli,optimize=True)
+                    theta[:,self.k:-1]+=delta.reshape(len(cand),-1)
+                    rf[:,self.base_ids]+=delta.reshape(len(cand),-1)
+                    render+=np.einsum('xa,nab,yb->nxy',Bl,delta,Bl,optimize=True)
+                else:
+                    delta=P[cand].mean((1,2))-render.mean((1,2))
+                    theta[:,self.k if self.leaf=='dec' else 0]+=delta
+                    rf[:,0]+=delta
+                    render+=delta[:,None,None]
                 if sensor is None:
                     re=np.sqrt(np.mean((P[cand]-render)**2,axis=(1,2)))*4.**-l
                 else:
                     sr=np.einsum('xa,nab,yb->nxy',Br,sensor_rf.reshape(-1,self.q,self.q),Br,optimize=True)
-                    sr+= (PS[cand].mean((1,2))-sr.mean((1,2)))[:,None,None]
+                    if self.leaf=='dec' and self.base_p:
+                        ds=np.einsum('ax,nxy,by->nab',Bli,PS[cand]-sr,Bli,optimize=True)
+                        sr+=np.einsum('xa,nab,yb->nxy',Bl,ds,Bl,optimize=True)
+                    else:
+                        sr+= (PS[cand].mean((1,2))-sr.mean((1,2)))[:,None,None]
                     re=np.sqrt(np.mean((PS[cand]-sr)**2,axis=(1,2)))*4.**-l
                 accept=(re<=threshold[cand]) | ((l==self.lmax)&(re<error[cand]))
                 red[cand[accept]]=True
@@ -199,11 +213,11 @@ class Solver:
             if kind=='pod':
                 return (t@basis.T).reshape(-1,q,q),jnp.broadcast_to(basis,(len(t),)+basis.shape)
             def one(th):
-                z=th[:self.k]; val=M.decode(self.params,z,cf)
-                J=jax.jacfwd(lambda zz:M.decode(self.params,zz,cf))(z)
-                const=jnp.zeros(q*q).at[0].set(1.)
-                tangent=jnp.concatenate([J,const[:,None],val[:,None]],axis=1)
-                return (th[-1]*val).at[0].set(th[self.k]).reshape(q,q),tangent
+                z=th[:self.k]; val=self.decode(z,cf)
+                J=jax.jacfwd(lambda zz:self.decode(zz,cf))(z)
+                low=jnp.eye(q*q)[:,self.base_ids]
+                tangent=jnp.concatenate([J,low,val[:,None]],axis=1)
+                return (th[-1]*val).at[self.base_ids].set(th[self.k:-1]).reshape(q,q),tangent
             return jax.vmap(one)(t)
         def evaluate(state,ids,masks):
             grid=jnp.zeros((self.N,self.N));prepared=[]
@@ -287,4 +301,5 @@ class Solver:
                           mean_leaves=sum(r['leaves']*r['interval'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['decoder_leaves']*r['interval'] for r in hist)/t,
                           history=hist,fits=stats['fits'],fft_grid=self.N,auxiliary_grid_values=self.N**2,
-                          new_kernel_shapes=len(self.kernels),dt_bound=self.dt)
+                          new_kernel_shapes=len(self.kernels),dt_bound=self.dt,
+                          reduced_leaf_dimension=self.NT,decoder_polynomial_degree=self.base_p)

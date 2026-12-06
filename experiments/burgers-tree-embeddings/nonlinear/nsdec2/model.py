@@ -76,7 +76,7 @@ def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.):
     return loss
 
 
-def fitting_functions(params, k, iters=8):
+def fitting_functions(params, k, iters=8, base_p=0):
     """Conservative nonlinear L2 projection; previous latents can warm-start.
 
     Only nonconstant coefficients enter the fit. The mean is copied exactly.
@@ -84,11 +84,17 @@ def fitting_functions(params, k, iters=8):
     constraints. Every LM step accepts only a reduced residual.
     """
     p = jax.tree_util.tree_map(jnp.asarray,params)
+    q=int(np.sqrt(p['basis'].shape[0]))
+    base=jnp.asarray([i*q+j for i in range(base_p+1) for j in range(base_p+1)])
+    def high(z,c):return decode(p,z,c).at[...,base].set(0.)
     def f(t,c):
-        return t[-1]*decode(p,t[:k],c)
+        return t[-1]*high(t[:k],c)
     def fit1(coef,c,previous,use_previous):
         y,mean,scale = normalize(coef)
+        # Initialize with the original full-profile encoder. Polynomial low
+        # moments, when requested, are then independent physical coordinates.
         z = encode(p,y,c)
+        y=y.at[base].set(0.)
         guess = jnp.concatenate([z,jnp.ones(1)])
         prev = jnp.concatenate([previous[:k],(previous[-1]/scale)[None]])
         cost = lambda t: jnp.sum((f(t,c)-y)**2)
@@ -105,9 +111,9 @@ def fitting_functions(params, k, iters=8):
             ok = jnp.isfinite(val)&(val<err)
             return jnp.where(ok,trial,t),jnp.clip(jnp.where(ok,lam*.3,lam*5),1e-12,1e6),jnp.where(ok,val,err)
         t,_,err = jax.lax.fori_loop(0,iters,body,(guess,jnp.array(1e-3),cost(guess)))
-        theta = jnp.concatenate([t[:k],mean[None],(scale*t[-1])[None]])
+        theta = jnp.concatenate([t[:k],coef[base],(scale*t[-1])[None]])
         cc = f(t,c)*scale
-        return theta,cc.at[0].set(mean),err*scale**2
+        return theta,cc.at[base].set(coef[base]),err*scale**2
     fit = jax.jit(jax.vmap(fit1))
-    render = jax.jit(lambda th,c: (th[:,-1,None]*decode(p,th[:,:k],c)).at[:,0].set(th[:,k]))
+    render = jax.jit(lambda th,c: (th[:,-1,None]*high(th[:,:k],c)).at[:,base].set(th[:,k:k+len(base)]))
     return fit,render

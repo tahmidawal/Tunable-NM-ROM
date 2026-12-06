@@ -194,22 +194,6 @@ def rom(cfg,rep,save):
     save()
 
 
-def blocks(callables,reps,burn_count,seed,consume=None):
-    # Same warm calls, RNG ordering and stopwatch boundary as P.time_block2.
-    # Consume final outputs immediately instead of retaining hundreds of 3-D trajectories.
-    rng=np.random.default_rng(seed); names=list(callables)
-    for name in names:
-        for _ in range(burn_count): jax.block_until_ready(callables[name]())
-    samples={name:[] for name in names}; checked={}
-    for ri in range(reps):
-        for name in rng.permutation(names):
-            t=time.perf_counter(); v=callables[name](); jax.block_until_ready(v)
-            samples[name].append((time.perf_counter()-t)*1000)
-            if ri==reps-1 and consume is not None: checked[name]=consume(name,v)
-            del v
-    return samples,checked
-
-
 def timing(cfg,rep,save):
     n=cfg['mesh']; b=cfg['intervals']; par=params(cfg)
     calls,sources=model_calls(cfg,n,0,cfg['arms'],b); rep['input_sha256']=sources
@@ -243,9 +227,10 @@ def timing(cfg,rep,save):
                 return dict(errors=e.tolist(),gap=gap,passed=bool(gap<=tol),tolerance=tol)
             # Compile every callable before burn-in; compilation can leave the GPU idle.
             for fn in cl.values(): jax.block_until_ready(fn())
-            burn(); s0,_=blocks(sent,cfg.get('reps',9),2,1)
-            samples,checks=blocks(cl,cfg.get('reps',9),2,1000+c,check)
-            s1,_=blocks(sent,cfg.get('reps',9),1,5)
+            burn(); s0,_=P.time_block2(sent,cfg.get('reps',9),2,1)
+            samples,last=P.time_block2(cl,cfg.get('reps',9),2,1000+c)
+            s1,_=P.time_block2(sent,cfg.get('reps',9),1,5)
+            checks={name:check(name,v) for name,v in last.items()}
             gate={}
             for name in sent:
                 before,inside,end=[float(np.median(v[name])) for v in (s0,samples,s1)]
@@ -254,7 +239,7 @@ def timing(cfg,rep,save):
             tim['cases'][str(c)]=samples; tim['sentinels'][str(c)]=gate; tim['checks'][str(c)]=checks
             tim['gate_passed']=tim['gate_passed'] and all(v['passed'] for v in gate.values())
             save(); log(f'timing n={n} intervals={b} attempt={attempt+1} case={c} gate={tim["gate_passed"]}')
-            del cl,sent,initial,tr128,tr,th,u0; gc.collect()
+            del cl,sent,last,initial,tr128,tr,th,u0; gc.collect()
         tim['agreement_passed']=all(v['passed'] for cc in tim['checks'].values() for v in cc.values())
         if tim['gate_passed']: break
     rep['gate_passed']=tim['gate_passed']; rep['agreement_passed']=tim['agreement_passed']

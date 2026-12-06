@@ -57,7 +57,8 @@ def timing():
    candidates=sorted(union)
    expected_solver={k:{str(c):ladder[k]['errors'][str(n)][c][::ladder[k]['intervals']//b] for c in range(0,128,16)} for k in candidates}
    expected_rom={k:{str(c):models[0][k]['errors'][c][::models[0][k]['intervals']//b] for c in range(0,128,16)} for k in names}
-   cfg=BASE|dict(mode='timing',mesh=n,intervals=b,arms=names,candidates=candidates,
+   retained_bytes=8*3*(b+1)*(len(names)*n**3+sum(ladder[k]['mesh']**3 for k in candidates))
+   cfg=BASE|dict(mode='timing',mesh=n,intervals=b,arms=names,candidates=candidates,retained_trajectory_bytes=retained_bytes,
     preliminary_ms={k:order[k] for k in candidates},targets=targets,
     expected_solver_errors=expected_solver,expected_rom_errors=expected_rom,timing_cases=list(range(0,128,16)),reps=9)
    write(f'hoat-timing-n{n}-b{b}',cfg)

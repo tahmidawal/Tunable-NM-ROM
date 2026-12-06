@@ -16,7 +16,7 @@ def rangefmt(r):return 'unavailable' if not r else f'{r["min"]:.3f}–{r["max"]:
 
 def main():
  docs={p.parent.parent.name:read(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
- complete={k:v for k,v in docs.items() if v.get('complete')}
+ complete={k:v for k,v in docs.items() if v.get('complete') and not v['config'].get('smoke')}
  meta={k:dict(job_id=v.get('job_id'),gpu=v.get('gpu'),source_commit=v.get('source_commit'),mode=v['config']['mode'],complete=v.get('complete',False)) for k,v in docs.items()}
  source_hashes={str(p.relative_to(LANE)):digest(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]

@@ -697,3 +697,10 @@ their POD controls. Each point includes a full half-step trajectory and a
 separate tenfold tighter elliptic trajectory. This tests whether the present
 residual target oversolves the benchmark; it introduces no operator or model
 variant. Final settings must still pass these field checks independently.
+
+The final cost calibration also brackets larger FFT steps for the actual
+solver-trained compact decoder, including the aggressive thick-case range
+and the thinner-case intermediate range, with both controls. Zero-fit sweeps
+and one-fit anchor checks use the same fixed trained decoder. This is the last
+step-size/elliptic-tolerance calibration before selecting and freezing the full
+repeated comparison; no additional network or operator is introduced.

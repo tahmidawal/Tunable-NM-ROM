@@ -36,14 +36,16 @@ def main():
             lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {fmt(max(max(r['vorticity_errors']) for r in d['checks']))} | {fmt(max(max(r['velocity_errors']) for r in d['checks']))} |")
         lines+=['','Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.','']
     if trains:
-        lines+=['## Trained decoders','','| job | latent / leaf unknowns | completed steps | validation normalized RMS by level | precision |','|---|---:|---:|---|---|']
+        lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |','|---|---:|---|---:|---:|---|---|']
         for p,d in trains:
             last=d['log'][-1];k=d['config']['k']
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
-            lines.append(f"| {p['name']} | {k} / {k+2} | {last['step']} | {errs} | {d['precision']} |")
+            lines.append(f"| {p['name']} | {k} / {k+2} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {d['precision']} |")
         lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.','']
     for p,d in solves:
+        config=d['config']
         lines+=[f"## Evolution sweep: {p['name']}",'',f"GPU: {d['meta']['gpu']}. Source `{p['source_commit']}`; job {p['job']}. All rows retained below.",'',
+                f"Decoder `{config['model']}`; sensor `{config.get('sensor_mode','euler')}`; leaf policy `{config.get('leaf_policy','enrich')}`; predictor {config['predictor']}; adaptation interval {config['check_dt']}; time-step multiplier {config['dt_factor']}. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates.",'',
                 '| case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |',
                 '|---|---|---|---:|---:|---:|---|---|']
         for r in d['rows']:
@@ -69,6 +71,12 @@ def main():
     for p,d in reps:
         lines+=[f"## Representation only: {p['name']}",'','No evolution. Each reference snapshot is independently fitted; this is a representation diagnostic, not a solver result.','','| case | leaf | threshold | worst evolved-time velocity error | mean snapshot unknowns |','|---|---|---:|---:|---:|']
         for r in d['rows']:lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {100*r['worst_evolved']:.4g}% | {r['mean_unknowns']:.5g} |")
+        lines+=['']
+    usage=C.HERE/'out/gpu_usage.json'
+    if usage.exists():
+        u=json.loads(usage.read_text())
+        lines+=['## GPU allocation accounting','',f"Observed {u['observed_utc']}: {u['gpu_hours']:.5g} GPU-hours elapsed of the {u['budget_gpu_hours']:g} GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.",'','| job | id | state | elapsed hours |','|---|---:|---|---:|']
+        for r in u['jobs']:lines.append(f"| {r['name']} | {r['job']} | {r['state']} | {r['elapsed_seconds']/3600:.5g} |")
         lines+=['']
     lines+=['## Current verdict','','The incompressible formulation and the trained-leaf contribution are separate claims. A polynomial-only improvement over the released weakly compressible solver establishes only the former. A trained-leaf win requires active trained leaves, complete evolved trajectories on both cases, and the matched polynomial and POD controls. Full precision, grid and step checks and the final repeated sweep remain required before closing the study.','',
             '## Sources','','| file | job | source commit | SHA256 |','|---|---:|---|---|']

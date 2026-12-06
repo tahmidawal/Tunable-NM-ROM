@@ -18,16 +18,18 @@ Resolution gaps compare the generated training flows against twice the grid widt
 
 ## Trained decoders
 
-| job | latent / leaf unknowns | completed steps | validation normalized RMS by level | precision |
-|---|---:|---:|---|---|
-| ns2train16 | 16 / 18 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
-| ns2train8 | 8 / 10 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
+| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |
+|---|---:|---|---:|---:|---|---|
+| ns2train16 | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
+| ns2train8 | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.
 
 ## Evolution sweep: ns2poly1
 
 GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `815a97b9714f033c936f35edde928c50686f3494`; job 7917683. All rows retained below.
+
+Decoder `k8`; sensor `euler`; leaf policy `enrich`; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -45,6 +47,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `81
 ## Evolution sweep: ns2solve8
 
 GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `b0e793d3e50b14bbcb114674509a93624f2b522d`; job 7917737. All rows retained below.
+
+Decoder `k8`; sensor `euler`; leaf policy `enrich`; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -128,6 +132,20 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 | nsB_thin | dec | 0.001 | 0.07766% | 7853.5 |
 | nsB_thin | dec | 0.0003 | 0.02163% | 15258 |
 | nsB_thin | dec | 0.0001 | 0.008681% | 19910 |
+
+## GPU allocation accounting
+
+Observed 2026-12-06T02:26:40.000324+00:00: 0.76667 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.
+
+| job | id | state | elapsed hours |
+|---|---:|---|---:|
+| ns2data1 | 7917596 | COMPLETED | 0.24722 |
+| ns2train8 | 7917669 | COMPLETED | 0.013333 |
+| ns2poly1 | 7917683 | COMPLETED | 0.098611 |
+| ns2repr8 | 7917708 | COMPLETED | 0.017778 |
+| ns2solve8 | 7917737 | COMPLETED | 0.26833 |
+| ns2train16 | 7917810 | COMPLETED | 0.021389 |
+| ns2tan8 | 7917844 | RUNNING | 0.1 |
 
 ## Current verdict
 

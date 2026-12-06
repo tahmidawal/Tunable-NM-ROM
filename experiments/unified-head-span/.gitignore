@@ -1,3 +1,10 @@
 runs/*/code.tar.gz
 # dense bank saved by job C (~800 MB): tracked by SHA256 in BANK-MANIFEST.json, not committed
 runs/*/output/bank/
+# HOAT: only manifests are retained for shared dense references and large transient arrays.
+runs/hoat-*/output/*.npy
+runs/hoat-*/output/*.npz
+runs/hoat-*/code/
+runs/hoat-mirror-index.*
+report/__pycache__/
+cluster/__pycache__/

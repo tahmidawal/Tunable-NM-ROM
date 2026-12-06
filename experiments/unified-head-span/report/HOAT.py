@@ -1,0 +1,144 @@
+"""Generate the HOAT report and machine-readable aggregates; no hand-entered results."""
+from pathlib import Path
+import hashlib,json,math
+import numpy as np
+LANE=Path(__file__).resolve().parents[1]; RUNS=LANE/'runs'; OUT=LANE/'report'
+TABLE={'r64_head','r96_head','r128_head','r128_head_fast','r192_head','r192_head_fast'}
+
+def read(p):return json.loads(p.read_text())
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def rng(xs):
+ xs=[float(x) for x in xs if x is not None and math.isfinite(x)]
+ return dict(min=min(xs),max=max(xs),count=len(xs)) if xs else None
+
+def fmt(x,d=3):return '—' if x is None or not math.isfinite(x) else f'{x:.{d}f}'
+def rangefmt(r):return 'unavailable' if not r else f'{r["min"]:.3f}–{r["max"]:.3f}× ({r["count"]} rows)'
+
+def main():
+ docs={p.parent.parent.name:read(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
+ complete={k:v for k,v in docs.items() if v.get('complete')}
+ meta={k:dict(job_id=v.get('job_id'),gpu=v.get('gpu'),source_commit=v.get('source_commit'),mode=v['config']['mode'],complete=v.get('complete',False)) for k,v in docs.items()}
+ source_hashes={str(p.relative_to(LANE)):digest(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
+ original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
+ ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
+ models={(v['config']['model_seed'],v['config']['mesh']):v for v in complete.values() if v['config']['mode']=='rom'}
+ times={(v['config']['mesh'],v['config']['intervals']):v for v in complete.values() if v['config']['mode']=='timing'}
+ records=[]; controls=[]; failures=[]
+ for (seed,n),model in sorted(models.items()):
+  for arm,row in model['arms'].items():
+   pub=original[seed]['meshes'][str(n)]['arms'][arm]
+   controls.append(dict(seed=seed,mesh=n,arm=arm,published_worst=pub['stats']['evolved_worst'],current_worst=row['stats']['5']['worst'],
+       error_gap=row['published_error_gap_max'],passed=row['published_error_gap_max']<=1e-7,
+       published_speedup=pub['any_mesh_solve']['ratio'] if pub.get('any_mesh_solve') else None,
+       published_gate=original[seed]['meshes'][str(n)]['timing']['gate_passed']))
+   for b in (5,row['intervals']):
+    if (n,b) not in times:continue
+    tim=times[n,b]; cfg=tim['config']
+    for stat in ('worst','median'):
+     key=f'{seed}|{arm}|{stat}'; target=cfg['targets'][key]
+     candidates=target['shortlist']; pool=tim['pooled']
+     best=min(candidates,key=lambda k:pool['SOLVE|'+k]['median_ms']) if candidates else None
+     rms=pool[arm]['median_ms']; fms=pool['SOLVE|'+best]['median_ms'] if best else None
+     final=tim['attempts'][-1]
+     per_case=[float(np.median(cc['SOLVE|'+best]))/float(np.median(cc[arm])) for cc in final['cases'].values()] if best else []
+     records.append(dict(seed=seed,mesh=n,arm=arm,table_row=arm in TABLE,intervals=b,dt=.2/b,stat=stat,
+       error=target['target'],head_ms=rms,solver_ms=fms,speedup=fms/rms if best else None,matched=best,
+       eligible_count=target['eligible_count'],shortlist=candidates,gate_passed=tim['gate_passed'],agreement_passed=tim['agreement_passed'],
+       qualified=bool(best and tim['gate_passed'] and tim['agreement_passed']),per_case_speedups=per_case,timing_job=tim['job_id']))
+ for name,v in docs.items():
+  if not v.get('complete'):failures.append(f'{name}: incomplete driver output')
+  if v['config']['mode']=='timing' and v.get('complete'):
+   if not v['gate_passed']:failures.append(f'{name}: timing stability gate failed after all retained attempts')
+   if not v['agreement_passed']:failures.append(f'{name}: timed output agreement failed')
+ references=[v for v in complete.values() if v['config']['mode']=='references']
+ refgap=max((v['reproduction_gap_max'] for v in references),default=None)
+ oldrows={}
+ for f in ('fomF_0','fomF_64'):
+  for row in read(LANE/'hard/hoat-inputs'/f'{f}.json')['rows']:
+   key=f'{row["scheme"]}|{row["n"]}|{row["steps"]}'
+   oldrows.setdefault(key,{str(n):[] for n in (64,96,128)})
+   for n in (64,96,128):oldrows[key][str(n)]+=row['stats'][str(n)]['per_case_worst']
+ laddercontrols=[]
+ for key,row in ladder.items():
+  for n in (64,96,128):
+   old=np.asarray(oldrows[key][str(n)]); new=np.asarray(row['stats'][str(n)]['5']['per_case_worst'])
+   finite=np.isfinite(old)&np.isfinite(new); stable=finite&(old<=1)&(new<=1)
+   laddercontrols.append(dict(key=key,mesh=n,finite_mask_equal=bool(np.array_equal(np.isfinite(old),np.isfinite(new))),
+      stable_gap_max=float(np.max(np.abs(old[stable]-new[stable]))) if stable.any() else None,
+      stable_cases=int(stable.sum()),current_nonfinite=int((~np.isfinite(new)).sum())))
+ ranges={}
+ for scope in ('table','all_requested'):
+  for b in (5,10,20):
+   for stat in ('worst','median'):
+    rr=[r for r in records if (scope!='table' or r['table_row']) and r['intervals']==b and r['stat']==stat]
+    ranges[f'{scope}_b{b}_{stat}']=dict(qualified=rng(r['speedup'] for r in rr if r['qualified']),all_measured=rng(r['speedup'] for r in rr),unqualified_count=sum(not r['qualified'] for r in rr))
+ accounting=read(RUNS/'hoat-accounting.json') if (RUNS/'hoat-accounting.json').exists() else {}
+ for r in accounting.get('jobs',[]):
+  if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
+ completed=len(models)==9 and len(times)==9 and len(ladder)==450 and len(references)==1
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,
+    reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
+    published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
+    coverage=dict(models=len(models),timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),source_sha256=source_hashes)
+ (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
+ lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
+   f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',
+   '## Results','',
+   'Qualified ranges use only timing blocks passing the registered stability and output-agreement checks. Every-0.02 and every-0.01 rows are separate; these sample the trajectory and do not bound its continuous-time error.','',
+   '| Scope | Error statistic | Output times | Every 0.01 | Every 0.02 |','|---|---|---|---|---|']
+ for scope in ('table','all_requested'):
+  for stat in ('worst','median'):
+   vals=[rangefmt(ranges[f'{scope}_b{b}_{stat}']['qualified']) for b in (5,20,10)]
+   lines.append(f'| {scope} | {stat} | '+ ' | '.join(vals)+' |')
+ lines += ['', 'The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.','',
+   '## Per-setting results','',
+   'Speedups below include gate-failed measurements explicitly marked `unqualified`; those do not enter qualified ranges. Error columns are percentages. The dense grid is dictated by the frozen head step count.','',
+   '| Mesh | Seed | Head | Dense Δt | Output worst % | Dense worst % | Output worst-match × | Dense worst-match × | Output median-match × | Dense median-match × | Timing qualification |',
+   '|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|']
+ idx={(r['seed'],r['mesh'],r['arm'],r['intervals'],r['stat']):r for r in records}
+ for (seed,n),model in sorted(models.items()):
+  for arm,row in model['arms'].items():
+   b=row['intervals']; entries=[idx.get((seed,n,arm,bb,st)) for st in ('worst','median') for bb in (5,b)]
+   values=[fmt(e['speedup']) if e else 'pending' for e in entries]
+   qual='qualified' if all(e and e['qualified'] for e in entries) else 'unqualified/pending'
+   lines.append(f'| {n} | {seed} | {arm} | {.2/b:g} | {100*row["stats"]["5"]["worst"]:.4f} | {100*row["stats"][str(b)]["worst"]:.4f} | '+ ' | '.join(values)+f' | {qual} |')
+ lines += ['', 'The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.','', '## Reproduction controls','',
+   f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
+   f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check: {agg["published_errors_reproduced"]}.',
+   f'- Completed coverage: {len(models)} seed/mesh model panels, {len(ladder)} classical configurations, {len(times)} timing blocks.','',
+   '| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |','|---:|---:|---|---:|---:|---:|---|']
+ for c in controls:
+  r=idx.get((c['seed'],c['mesh'],c['arm'],5,'worst'));v=r['speedup'] if r else None;p=c['published_speedup']
+  lines.append(f'| {c["mesh"]} | {c["seed"]} | {c["arm"]} | {fmt(p)} | {fmt(v)} | {fmt(v/p if v is not None and p else None)} | {c["published_gate"]} |')
+ stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
+ lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {fmt(max(stablegaps) if stablegaps else None,12)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
+   '## Method and limits','',
+   'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
+   'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
+   'The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.','',
+   '## Failures and retained evidence','']
+ lines += ['- '+f for f in failures] or ['No recorded technical failure in the available run records.']
+ lines += ['', 'No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.','', '## GPU accounting','',
+   f'Allocated total: {accounting.get("allocated_gpu_seconds",0)} GPU-seconds ({accounting.get("allocated_gpu_seconds",0)/3600:.6f} GPU-hours); budget {accounting.get("budget_gpu_seconds",144000)} GPU-seconds.','',
+   '| Run | Job | GPU | State | Allocated GPU-seconds |','|---|---:|---|---|---:|']
+ for r in accounting.get('jobs',[]):
+  gpu=meta.get(r['run'],{}).get('gpu','not recorded')
+  lines.append(f'| {r["run"]} | {r["job_id"]} | {gpu} | {r["state"]} | {r["allocated_gpu_seconds"]} |')
+ lines += ['', '## Glossary','',
+   '- **Head / width / seed:** the trained nonlinear coefficient map, its POD bank size, and the independently redrawn training replicate. Fast means the separate development-frozen setting with fewer steps or tests.',
+   '- **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.',
+   '- **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.',
+   '- **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.',
+   '- **Worst / median error:** respectively the largest or median across cases of each case’s maximum error over the scored times. Percent columns multiply relative errors by one hundred.',
+   '- **Ladder / configuration / matched:** the candidate classical solvers; one choice of solver mesh, integrator and step count; the fastest shortlisted candidate at least as accurate by the named statistic.',
+   '- **CNAB2 / RK4:** the semi-implicit second-order and explicit fourth-order time integrators in the classical ladder.',
+   '- **Speedup / × / current-to-published:** classical median runtime divided by head median runtime, or the ratio of the new and published speedups. A speedup above one favours the head.',
+   '- **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.',
+   '- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.',
+   '- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.',
+   '- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.',
+   '- **GPU-seconds / source commit / SHA256:** scheduler elapsed seconds multiplied by allocated GPUs, the exact code revision, and a content checksum used to verify data integrity.','']
+ (OUT/'HOAT.md').write_text('\n'.join(lines))
+ print(json.dumps(dict(status=agg['status'],coverage=agg['coverage'],ranges=ranges,failures=failures),indent=2))
+
+if __name__=='__main__':main()

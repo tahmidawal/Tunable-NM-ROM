@@ -1,0 +1,74 @@
+# HOAT: held-out harder-family Navier–Stokes speed at dense times
+
+Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
+
+## Results
+
+Qualified ranges use only timing blocks passing the registered stability and output-agreement checks. Every-0.02 and every-0.01 rows are separate; these sample the trajectory and do not bound its continuous-time error.
+
+| Scope | Error statistic | Output times | Every 0.01 | Every 0.02 |
+|---|---|---|---|---|
+| table | worst | unavailable | unavailable | unavailable |
+| table | median | unavailable | unavailable | unavailable |
+| all_requested | worst | unavailable | unavailable | unavailable |
+| all_requested | median | unavailable | unavailable | unavailable |
+
+The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
+
+## Per-setting results
+
+Speedups below include gate-failed measurements explicitly marked `unqualified`; those do not enter qualified ranges. Error columns are percentages. The dense grid is dictated by the frozen head step count.
+
+| Mesh | Seed | Head | Dense Δt | Output worst % | Dense worst % | Output worst-match × | Dense worst-match × | Output median-match × | Dense median-match × | Timing qualification |
+|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
+
+The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.
+
+## Reproduction controls
+
+- Maximum dense-reference reproduction gap: — (required below $10^{-8}$).
+- Maximum head error-value discrepancy from the published output-time evaluations: —. Reproduction check: False.
+- Completed coverage: 0 seed/mesh model panels, 0 classical configurations, 0 timing blocks.
+
+| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
+|---:|---:|---|---:|---:|---:|---|
+
+Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is —. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
+
+## Method and limits
+
+Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.
+
+Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.
+
+The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.
+
+## Failures and retained evidence
+
+No recorded technical failure in the available run records.
+
+No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.
+
+## GPU accounting
+
+Allocated total: 0 GPU-seconds (0.000000 GPU-hours); budget 144000 GPU-seconds.
+
+| Run | Job | GPU | State | Allocated GPU-seconds |
+|---|---:|---|---|---:|
+| hoat-smoke | 7945935 | not recorded | PENDING | 0 |
+
+## Glossary
+
+- **Head / width / seed:** the trained nonlinear coefficient map, its POD bank size, and the independently redrawn training replicate. Fast means the separate development-frozen setting with fewer steps or tests.
+- **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.
+- **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.
+- **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.
+- **Worst / median error:** respectively the largest or median across cases of each case’s maximum error over the scored times. Percent columns multiply relative errors by one hundred.
+- **Ladder / configuration / matched:** the candidate classical solvers; one choice of solver mesh, integrator and step count; the fastest shortlisted candidate at least as accurate by the named statistic.
+- **CNAB2 / RK4:** the semi-implicit second-order and explicit fourth-order time integrators in the classical ladder.
+- **Speedup / × / current-to-published:** classical median runtime divided by head median runtime, or the ratio of the new and published speedups. A speedup above one favours the head.
+- **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.
+- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.
+- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.
+- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.
+- **GPU-seconds / source commit / SHA256:** scheduler elapsed seconds multiplied by allocated GPUs, the exact code revision, and a content checksum used to verify data integrity.

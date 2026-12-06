@@ -12,8 +12,8 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-LOCAL_BASE=e34631ed1024f2b34ad44daeb2c1efedd99cb0a7    # exp/2026-11-23-jcp-consolidated (fork point of the parent lanes)
-REMOTE_BASE=daf56aff82eff040e258d60a293ef213c98ec958   # origin/codeonly/exp/2026-11-23-jcp-consolidated (its mirror)
+LOCAL_BASE=8b4db817140234e6d67ca5389bc1010552f17cc2    # verified initial HOAT snapshot
+REMOTE_BASE=e48ca81e23b0f84aa1e383ff60f14f00a8084531    # matching initial code-only mirror
 MIRROR=codeonly/$(git rev-parse --abbrev-ref HEAD)
 MAX_BYTES=$((50 * 1024 * 1024))
 
@@ -21,7 +21,7 @@ git fetch -q origin "+refs/heads/$MIRROR:refs/remotes/origin/$MIRROR" 2>/dev/nul
 PARENT=$(git rev-parse -q --verify "refs/remotes/origin/$MIRROR" || echo "$REMOTE_BASE")
 
 export GIT_INDEX_FILE
-GIT_INDEX_FILE=$(mktemp)
+GIT_INDEX_FILE=$(mktemp "$PWD/experiments/unified-head-span/runs/hoat-mirror-index.XXXXXX")
 trap 'rm -f "$GIT_INDEX_FILE"' EXIT
 git read-tree "$REMOTE_BASE^{tree}"
 

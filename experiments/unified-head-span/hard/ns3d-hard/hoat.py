@@ -281,6 +281,15 @@ def main():
              precision='float64',matmul_precision='highest',backend=jax.default_backend())
     def save():
         rep['elapsed_seconds']=time.perf_counter()-t0; jdump(a.out/'summary.json',rep)
+    if cfg['mode'] not in ('references','smoke'):
+        manifest=Path(cfg['references'])/'manifest.json'
+        refmeta=json.loads(manifest.read_text())
+        assert refmeta['seed']==cfg['cohort_seed'] and refmeta['cases']==cfg['cases']
+        assert sha(Path(cfg['references'])/'params.npy')==refmeta['parameters_sha256']
+        assert np.array_equal(np.load(Path(cfg['references'])/'params.npy'),params(cfg))
+        rep['reference_manifest_sha256']=sha(manifest)
+        for c in range(cfg['cases']):
+            assert refpath(cfg,c).stat().st_size==refmeta['references'][str(c)]['bytes']
     save()
     dict(references=regenerate,ladder=ladder,rom=rom,timing=timing,smoke=smoke)[cfg['mode']](cfg,rep,save)
     rep['complete']=True; save(); log('HOAT done')

@@ -1,0 +1,67 @@
+"""CPU-only deterministic HOAT job configuration and timing-shortlist builder."""
+import argparse,json,math
+from pathlib import Path
+import numpy as np
+LANE=Path(__file__).resolve().parents[1]
+INPUT=LANE/'hard/hoat-inputs'
+NS='/cluster/tufts/paralab/tawal01/hard-hoat-20261206'
+MESHES=[32,40,48,56,64,72,80,88,96,100,104,108,112,120,128]
+BASE=dict(cohort_seed=2026111151,cases=128,references=NS+'/references')
+
+def write(name,cfg):
+ p=LANE/'configs'/f'{name}.json'; assert not p.exists(),p
+ p.write_text(json.dumps(cfg,indent=2)+'\n'); print(name)
+
+def initial():
+ write('hoat-references',BASE|dict(mode='references'))
+ for m in MESHES: write(f'hoat-ladder-m{m}',BASE|dict(mode='ladder',fom_meshes=[m]))
+ for n in (64,96,128):
+  fz=json.loads((LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json').read_text())['arms']
+  arms=[k for k,v in fz.items() if v['kind']=='head']
+  for seed in (0,1,2): write(f'hoat-rom-s{seed}-n{n}',BASE|dict(mode='rom',model_seed=seed,mesh=n,arms=arms))
+
+def summary(name):
+ p=LANE/'runs'/name/'output/summary.json'; j=json.loads(p.read_text()); assert j['complete'],p
+ return j
+
+def timing():
+ ladder={k:v for m in MESHES for k,v in summary(f'hoat-ladder-m{m}')['ladder'].items()}
+ assert len(ladder)==450
+ oldladder=json.loads((INPUT/'fomF_0.json').read_text())['rows']
+ oldtime={f'{r["scheme"]}|{r["n"]}|{r["steps"]}':r['seconds_median']*1000 for r in oldladder}
+ original=[json.loads((INPUT/(x+'.json')).read_text()) for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
+ for n in (64,96,128):
+  models=[summary(f'hoat-rom-s{s}-n{n}')['arms'] for s in (0,1,2)]
+  for b in (5,10,20):
+   names=[k for k,v in models[0].items() if b==5 or v['intervals']==b]
+   if not names:continue
+   order={k:oldtime[k] if b==5 else v['preliminary_median_ms'] for k,v in ladder.items() if v['intervals']%b==0}
+   targets={}; union=set()
+   for seed,model in enumerate(models):
+    for name in names:
+     arm=model[name]
+     for stat in ('worst','median'):
+      target=arm['stats'][str(b)][stat]
+      eligible=[k for k in order if ladder[k]['stats'][str(n)][str(b)]['nonfinite_cases']==0 and ladder[k]['stats'][str(n)][str(b)][stat]<=target]
+      eligible.sort(key=lambda k:order[k])
+      short=eligible[:4]+[k for k in eligible if ladder[k]['mesh']==n][:2]
+      pub=original[seed]['meshes'][str(n)]['arms'][name]
+      for field in ('dev_chosen_key','any_mesh_solve'):
+       v=pub.get(field)
+       if isinstance(v,dict):key=f'{v["scheme"]}|{v["n"]}|{v["steps"]}'
+       elif isinstance(v,list):key='|'.join(map(str,v))
+       else:continue
+       if key in eligible:short.append(key)
+      short=list(dict.fromkeys(short)); union.update(short)
+      targets[f'{seed}|{name}|{stat}']=dict(seed=seed,arm=name,stat=stat,target=target,eligible_count=len(eligible),shortlist=short)
+   candidates=sorted(union)
+   expected_solver={k:{str(c):ladder[k]['errors'][str(n)][c][::ladder[k]['intervals']//b] for c in range(0,128,16)} for k in candidates}
+   expected_rom={k:{str(c):models[0][k]['errors'][c][::models[0][k]['intervals']//b] for c in range(0,128,16)} for k in names}
+   cfg=BASE|dict(mode='timing',mesh=n,intervals=b,arms=names,candidates=candidates,
+    preliminary_ms={k:order[k] for k in candidates},targets=targets,
+    expected_solver_errors=expected_solver,expected_rom_errors=expected_rom,timing_cases=list(range(0,128,16)),reps=9)
+   write(f'hoat-timing-n{n}-b{b}',cfg)
+
+if __name__=='__main__':
+ ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['initial','timing']);a=ap.parse_args()
+ globals()[a.mode]()

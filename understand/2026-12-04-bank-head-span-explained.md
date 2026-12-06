@@ -273,8 +273,10 @@ that $Q$ does not depend on the query; viscosity then multiplies the $\Lambda PG
   exists only at the output times. A 21-frame bank makes the span far more accurate over the whole sampled trajectory
   (confirmed on held-out cases). Wider tests (2026-12-04) did not help. Comparator: the paper's frozen head, trained for
   the 6-frame bank; a head retrained on the 21-frame bank was not tested.
-- The paper's headline speedup on the harder family (3.3–11.7×) is measured at the output times; its re-measurement at
-  all times is `reports/2026-12-06-harder-ns-alltimes-speedup.md` (once written).
+- The paper's headline speedup on the harder family (3.3–11.7×, held-out, three seeds) is measured at the output times.
+  Re-measured on 32 development cases at $64^3$ (seed 0, 80-entry ladder, every call returning all 21 frames;
+  `reports/2026-12-06-harder-ns-alltimes-speedup.md`): the frozen heads are 5.9–9.6× faster than the matched solver at
+  the output times and 3.1–5.0× over all times; the 21-frame-bank span is 3.5–5.0× on either measure.
 - One trained bank and head per problem; development choices; discrete same-grid references (NS controlled study).
 
 ---

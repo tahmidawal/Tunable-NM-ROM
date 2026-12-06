@@ -1,0 +1,986 @@
+{
+  "meta": {
+    "job": "7937406",
+    "commit": "b8695588a1d6c8fef2dd0218f251129581004b6c",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2solvertrainb/output",
+    "tag": "solver2",
+    "ntrain": 16,
+    "nval": 4,
+    "N": 256,
+    "perframe": 128,
+    "q": 4,
+    "storage": "float64"
+  },
+  "seed": 20261204,
+  "times": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2
+  ],
+  "status": "complete",
+  "cases": [
+    {
+      "case": "nstrain0200",
+      "seed": [
+        20261204,
+        200
+      ],
+      "rho1": 67.28063322803577,
+      "rho2": 97.12568393547056,
+      "y1": 0.2662568873550788,
+      "y2": 0.7419592990736786,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.02266782046694252,
+          "phi": 3.5507045352018802
+        }
+      ],
+      "nu": 0.0006024432785716542,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 40.27938482910395,
+        "init_seconds": 0.02674150839447975,
+        "projection_seconds": 0.5737712550908327,
+        "steps": 1200,
+        "tree_changes": 46,
+        "mean_unknowns": 5013.000000000001,
+        "mean_leaves": 313.31250000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 24,
+        "dt_bound": 0.001026512286718042,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0201",
+      "seed": [
+        20261204,
+        201
+      ],
+      "rho1": 110.70567012754084,
+      "rho2": 109.11117106017429,
+      "y1": 0.25183252268654077,
+      "y2": 0.7397603823501429,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.08445521452679057,
+          "phi": 3.5262028213436687
+        }
+      ],
+      "nu": 0.0006130444876065382,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 54.72046921402216,
+        "init_seconds": 0.008294103667140007,
+        "projection_seconds": 0.5899938698858023,
+        "steps": 1200,
+        "tree_changes": 47,
+        "mean_unknowns": 6624.000000000002,
+        "mean_leaves": 414.0000000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 41,
+        "dt_bound": 0.0010087610932102728,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0203",
+      "seed": [
+        20261204,
+        203
+      ],
+      "rho1": 31.731635577523324,
+      "rho2": 111.43789761595978,
+      "y1": 0.22494025272787402,
+      "y2": 0.6829886355700082,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.08678537223371653,
+          "phi": 6.133544341209278
+        },
+        {
+          "k": 2,
+          "delta": 0.034534521061239824,
+          "phi": 2.625772823202788
+        }
+      ],
+      "nu": 0.00011099043435814401,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 58.352917263284326,
+        "init_seconds": 0.00832352600991726,
+        "projection_seconds": 0.6750293280929327,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 12620.000000000002,
+        "mean_leaves": 788.7500000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 41,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0204",
+      "seed": [
+        20261204,
+        204
+      ],
+      "rho1": 77.48714869038585,
+      "rho2": 44.31349369515789,
+      "y1": 0.2851539122594028,
+      "y2": 0.6841261291674837,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.027317009365226266,
+          "phi": 4.42292819533455
+        },
+        {
+          "k": 2,
+          "delta": 0.08464623369888409,
+          "phi": 2.8772803581576163
+        }
+      ],
+      "nu": 0.00013541250387437342,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 59.2313382383436,
+        "init_seconds": 0.008744915947318077,
+        "projection_seconds": 0.6634959802031517,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 12250.000000000002,
+        "mean_leaves": 765.6250000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 46,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0205",
+      "seed": [
+        20261204,
+        205
+      ],
+      "rho1": 100.8837963569915,
+      "rho2": 101.20561270193224,
+      "y1": 0.21700536303062037,
+      "y2": 0.8443096839580493,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.08494294417432086,
+          "phi": 5.949670048673907
+        }
+      ],
+      "nu": 6.725396447000148e-05,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 57.06124481186271,
+        "init_seconds": 0.00783076323568821,
+        "projection_seconds": 0.7487380374222994,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 25426.000000000004,
+        "mean_leaves": 1589.1250000000002,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 43,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0207",
+      "seed": [
+        20261204,
+        207
+      ],
+      "rho1": 61.73223479973855,
+      "rho2": 73.71094109876674,
+      "y1": 0.24817699503762058,
+      "y2": 0.6815643483317672,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.02326426393506045,
+          "phi": 4.114901252497081
+        }
+      ],
+      "nu": 0.0008373065405100881,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 31.73759581334889,
+        "init_seconds": 0.007159801200032234,
+        "projection_seconds": 0.5565446689724922,
+        "steps": 1632,
+        "tree_changes": 46,
+        "mean_unknowns": 4182.000000000002,
+        "mean_leaves": 261.3750000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 27,
+        "dt_bound": 0.000738577089255464,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0208",
+      "seed": [
+        20261204,
+        208
+      ],
+      "rho1": 71.54631741020707,
+      "rho2": 24.15124214808539,
+      "y1": 0.21986605710587467,
+      "y2": 0.7803890602707744,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.03838972697427039,
+          "phi": 0.4190626207326072
+        },
+        {
+          "k": 2,
+          "delta": 0.038010456838739264,
+          "phi": 6.07436031374989
+        }
+      ],
+      "nu": 0.0008416409980272188,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 20.949085369706154,
+        "init_seconds": 0.009840181097388268,
+        "projection_seconds": 0.5857186112552881,
+        "steps": 1680,
+        "tree_changes": 47,
+        "mean_unknowns": 3859.000000000001,
+        "mean_leaves": 241.18750000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 18,
+        "dt_bound": 0.0007347734116494447,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0210",
+      "seed": [
+        20261204,
+        210
+      ],
+      "rho1": 48.625816293359485,
+      "rho2": 76.43487349224463,
+      "y1": 0.306454940960049,
+      "y2": 0.8341167431895642,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.06175727552614159,
+          "phi": 3.968088073435178
+        }
+      ],
+      "nu": 0.00037552587838872556,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 44.27972499653697,
+        "init_seconds": 0.0069853924214839935,
+        "projection_seconds": 0.612760815769434,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 6863.000000000001,
+        "mean_leaves": 428.93750000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 37,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0211",
+      "seed": [
+        20261204,
+        211
+      ],
+      "rho1": 52.71908209751919,
+      "rho2": 99.92902393744615,
+      "y1": 0.16718048041278197,
+      "y2": 0.8134974145680233,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.05248674038805035,
+          "phi": 1.8541493848128472
+        }
+      ],
+      "nu": 0.0006019802362835786,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 40.95476330630481,
+        "init_seconds": 0.009040240198373795,
+        "projection_seconds": 0.618310671299696,
+        "steps": 1200,
+        "tree_changes": 45,
+        "mean_unknowns": 6192.000000000001,
+        "mean_leaves": 387.00000000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 36,
+        "dt_bound": 0.0010273018784177862,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0215",
+      "seed": [
+        20261204,
+        215
+      ],
+      "rho1": 20.694606384793733,
+      "rho2": 79.99365111129637,
+      "y1": 0.2497439057718102,
+      "y2": 0.8088205618198399,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.02470003766992509,
+          "phi": 2.9774047128725476
+        }
+      ],
+      "nu": 0.0005072188879802979,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 18.42049022950232,
+        "init_seconds": 0.007922213524580002,
+        "projection_seconds": 0.55670534260571,
+        "steps": 1152,
+        "tree_changes": 37,
+        "mean_unknowns": 4155.000000000001,
+        "mean_leaves": 259.68750000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 16,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0216",
+      "seed": [
+        20261204,
+        216
+      ],
+      "rho1": 71.55685880353563,
+      "rho2": 27.77912441497771,
+      "y1": 0.21636922712055284,
+      "y2": 0.7016175896329526,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.02005059500677142,
+          "phi": 5.171863993429325
+        },
+        {
+          "k": 3,
+          "delta": 0.020849563431038356,
+          "phi": 4.007883571476031
+        }
+      ],
+      "nu": 0.00013021953665456326,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 56.289659440517426,
+        "init_seconds": 0.008607730269432068,
+        "projection_seconds": 0.6632135938853025,
+        "steps": 1152,
+        "tree_changes": 46,
+        "mean_unknowns": 8436.000000000002,
+        "mean_leaves": 527.2500000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 46,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0219",
+      "seed": [
+        20261204,
+        219
+      ],
+      "rho1": 101.99134885810747,
+      "rho2": 51.114000863265034,
+      "y1": 0.28710103648119323,
+      "y2": 0.8304853617762555,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.06222303634689881,
+          "phi": 6.064148957624062
+        }
+      ],
+      "nu": 0.0003250855231623715,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 44.00667764805257,
+        "init_seconds": 0.00843745470046997,
+        "projection_seconds": 0.6236759256571531,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 7165.000000000001,
+        "mean_leaves": 447.81250000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 37,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0222",
+      "seed": [
+        20261204,
+        222
+      ],
+      "rho1": 99.25821900064894,
+      "rho2": 52.767389129480016,
+      "y1": 0.30511406822113846,
+      "y2": 0.6568103495116102,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.07019030743192374,
+          "phi": 2.5676384710232147
+        },
+        {
+          "k": 2,
+          "delta": 0.027412879071284264,
+          "phi": 1.4264311797176366
+        }
+      ],
+      "nu": 0.00016845205769439148,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 56.07901694625616,
+        "init_seconds": 0.008861031383275986,
+        "projection_seconds": 0.7675854712724686,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 12024.000000000002,
+        "mean_leaves": 751.5000000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 44,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0223",
+      "seed": [
+        20261204,
+        223
+      ],
+      "rho1": 97.0654893576253,
+      "rho2": 70.12414866496637,
+      "y1": 0.29790063833227165,
+      "y2": 0.7879033423319202,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.03480606444205944,
+          "phi": 4.279767381202615
+        }
+      ],
+      "nu": 8.772129420880381e-05,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 52.8058855291456,
+        "init_seconds": 0.008665887638926506,
+        "projection_seconds": 0.7105510011315346,
+        "steps": 1152,
+        "tree_changes": 44,
+        "mean_unknowns": 16950.0,
+        "mean_leaves": 1059.375,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 43,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0225",
+      "seed": [
+        20261204,
+        225
+      ],
+      "rho1": 35.25472757368887,
+      "rho2": 115.43032543405695,
+      "y1": 0.2841686834807924,
+      "y2": 0.7741414029471563,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.074189170870861,
+          "phi": 5.610574856916564
+        },
+        {
+          "k": 3,
+          "delta": 0.060088178598015886,
+          "phi": 6.143568981864902
+        }
+      ],
+      "nu": 0.0002020040037191392,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 52.38026492483914,
+        "init_seconds": 0.010172806680202484,
+        "projection_seconds": 0.6712027508765459,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 10317.000000000004,
+        "mean_leaves": 644.8125000000002,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 44,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain0227",
+      "seed": [
+        20261204,
+        227
+      ],
+      "rho1": 75.40318857039799,
+      "rho2": 57.143644821039274,
+      "y1": 0.19929008392821237,
+      "y2": 0.7423578582361191,
+      "modes": [
+        {
+          "k": 1,
+          "delta": 0.039951954475147614,
+          "phi": 1.300742144463459
+        }
+      ],
+      "nu": 5.829008406831767e-05,
+      "split": "train",
+      "solver_info": {
+        "wall_seconds": 50.37845799513161,
+        "init_seconds": 0.00791836716234684,
+        "projection_seconds": 0.6931501943618059,
+        "steps": 1152,
+        "tree_changes": 46,
+        "mean_unknowns": 15132.000000000004,
+        "mean_leaves": 945.7500000000002,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 42,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain1100",
+      "seed": [
+        20261204,
+        1100
+      ],
+      "rho1": 99.33299163116044,
+      "rho2": 20.13434071899415,
+      "y1": 0.263839151919093,
+      "y2": 0.7216561544064415,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.031959009512671575,
+          "phi": 1.2330124645396776
+        }
+      ],
+      "nu": 0.0001563531683551434,
+      "split": "val",
+      "solver_info": {
+        "wall_seconds": 40.769785238429904,
+        "init_seconds": 0.008459607139229774,
+        "projection_seconds": 0.5962493382394314,
+        "steps": 1152,
+        "tree_changes": 44,
+        "mean_unknowns": 6719.000000000001,
+        "mean_leaves": 419.93750000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 34,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain1101",
+      "seed": [
+        20261204,
+        1101
+      ],
+      "rho1": 102.91163195985757,
+      "rho2": 51.00767236445782,
+      "y1": 0.32964617617776604,
+      "y2": 0.8149723527915033,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.0497009146161538,
+          "phi": 1.5056260716241499
+        },
+        {
+          "k": 3,
+          "delta": 0.07470893648030714,
+          "phi": 3.528775904715232
+        }
+      ],
+      "nu": 0.0005494155412807447,
+      "split": "val",
+      "solver_info": {
+        "wall_seconds": 42.42305516265333,
+        "init_seconds": 0.008741741999983788,
+        "projection_seconds": 0.5991734992712736,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 6333.000000000001,
+        "mean_leaves": 395.81250000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 37,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain1102",
+      "seed": [
+        20261204,
+        1102
+      ],
+      "rho1": 57.853151726407724,
+      "rho2": 71.04428451167114,
+      "y1": 0.2989887311421693,
+      "y2": 0.7981480309404794,
+      "modes": [
+        {
+          "k": 3,
+          "delta": 0.02367189453392783,
+          "phi": 6.24426737387551
+        }
+      ],
+      "nu": 0.0009942759867994006,
+      "split": "val",
+      "solver_info": {
+        "wall_seconds": 26.6812525652349,
+        "init_seconds": 0.00829431414604187,
+        "projection_seconds": 0.6096230614930391,
+        "steps": 1968,
+        "tree_changes": 37,
+        "mean_unknowns": 3944.000000000001,
+        "mean_leaves": 246.50000000000006,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 24,
+        "dt_bound": 0.0006219756241878052,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    },
+    {
+      "case": "nstrain1104",
+      "seed": [
+        20261204,
+        1104
+      ],
+      "rho1": 71.47841828337587,
+      "rho2": 108.14120631506601,
+      "y1": 0.15074483493384186,
+      "y2": 0.803338718048813,
+      "modes": [
+        {
+          "k": 2,
+          "delta": 0.06855183659787653,
+          "phi": 4.564598825856672
+        },
+        {
+          "k": 3,
+          "delta": 0.05626103827238181,
+          "phi": 2.216050925908817
+        }
+      ],
+      "nu": 0.00027932632881189204,
+      "split": "val",
+      "solver_info": {
+        "wall_seconds": 50.62601521424949,
+        "init_seconds": 0.009787190705537796,
+        "projection_seconds": 0.6703745033591986,
+        "steps": 1152,
+        "tree_changes": 47,
+        "mean_unknowns": 9415.000000000002,
+        "mean_leaves": 588.4375000000001,
+        "mean_decoder_leaves": 0.0,
+        "fits": 0,
+        "exact_fit_reuses": 0,
+        "fft_grid": 256,
+        "auxiliary_grid_values": 65536,
+        "new_kernel_shapes": 42,
+        "dt_bound": 0.0010416666666666667,
+        "reduced_leaf_dimension": 2,
+        "decoder_polynomial_degree": 0,
+        "decoder_architecture": "standard"
+      }
+    }
+  ],
+  "checks": [],
+  "files": [
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/train_L2.npy",
+      "sha256": "1d3ff06e2248a53680f9c8d5303282dba22136f7592627bc67b4f234e20e7ffc",
+      "bytes": 426112
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_train_L2.npy",
+      "sha256": "0c7a0d63cb7e4953e0e18d49a048a4edf760961b70509d6c8018e56586718b31",
+      "bytes": 426112
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_train_L2.npy",
+      "sha256": "07ca94757a7bbc5c24c2789dafd1800b53c3ed72b5b22b9544e6e97de67cc32f",
+      "bytes": 80000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/train_L3.npy",
+      "sha256": "6f06c87c8b5e306d4108fe4cc501c03ad18ab220183f4bb62f0cb3db1507d19b",
+      "bytes": 1704064
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_train_L3.npy",
+      "sha256": "aaa683a09a097b95d24a95f02880d1876ce6874ee0d413db42388e5063cfc3f3",
+      "bytes": 1704064
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_train_L3.npy",
+      "sha256": "aa1ee1c5058378a8a95d56a319fbeb6b15bbe63d234351e88365638a6f16e0ca",
+      "bytes": 319616
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/train_L4.npy",
+      "sha256": "b018456222f3998fcf36373e8df22227c9d835cf91916edd18dbf49fb4468bb5",
+      "bytes": 3408000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_train_L4.npy",
+      "sha256": "c99d09e1cc098a0de56abff55c239568fa3d3dde1bd1451d4687d7e914793255",
+      "bytes": 3408000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_train_L4.npy",
+      "sha256": "08f7897cc249e7be96fdf023201f6c08fc9db2ca0a1b143d34a697e685889365",
+      "bytes": 639104
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/train_L5.npy",
+      "sha256": "c5dec7b500aaf893412d89977b8737d297dbe23aca98245f7ce2bb58e9dfe50a",
+      "bytes": 3408000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_train_L5.npy",
+      "sha256": "38c68dc5213b2d49ba5ff03c6790487612d11a8febc6f586bc00bdc3560dafb9",
+      "bytes": 3408000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_train_L5.npy",
+      "sha256": "08f7897cc249e7be96fdf023201f6c08fc9db2ca0a1b143d34a697e685889365",
+      "bytes": 639104
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/val_L2.npy",
+      "sha256": "e3cb48e26fc018f041dac89c4ac7440a0a7438e837892ae7e241a84cfc6359e8",
+      "bytes": 106624
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_val_L2.npy",
+      "sha256": "1a12da6b02a0ed8262ee70423e0c61a13a59bd2d853dfb9dfe9e0eba3e49c846",
+      "bytes": 106624
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_val_L2.npy",
+      "sha256": "802d63d725656d8e31ea875be730ec651427b9663f3bc9097cac8d28e8f305fb",
+      "bytes": 20096
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/val_L3.npy",
+      "sha256": "1415dadf8d89c65b127bf12949d219835391908aa027a6685b570513cc40768a",
+      "bytes": 426112
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_val_L3.npy",
+      "sha256": "a12ee97823e5491ecb53271e3fe96e1620ae4da977868540d50f81db0d625c7a",
+      "bytes": 426112
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_val_L3.npy",
+      "sha256": "f0b7745a0e0e3a5c2dd689ae2281ee166c373aaad2ba29af93d5c44fa19f5c82",
+      "bytes": 80000
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/val_L4.npy",
+      "sha256": "dfcba71a8042d82586ae8e8e4cdd1d33cddb91dab2450155103a7d14ba24a27b",
+      "bytes": 852096
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_val_L4.npy",
+      "sha256": "11308d3bf1a5af628a959e656a7e843e14d11708a60f5ccc5fa45b833df1f9e5",
+      "bytes": 852096
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_val_L4.npy",
+      "sha256": "b4ec71887ac0fbf2b33a103601bd835446a814c6faab9885b69de92d4f552555",
+      "bytes": 159872
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/val_L5.npy",
+      "sha256": "ea08148e6f919b22df626244a3ace814fcff00a0419b94a19b0349271d648f31",
+      "bytes": 852096
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/rate_val_L5.npy",
+      "sha256": "6b087dbdb0dcee01f291683e3fb08c42a4cd4b734d9f731623010114385d054f",
+      "bytes": 852096
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2/info_val_L5.npy",
+      "sha256": "b4ec71887ac0fbf2b33a103601bd835446a814c6faab9885b69de92d4f552555",
+      "bytes": 159872
+    }
+  ],
+  "source": "independent seeded polynomial FFT solver states and weak rates",
+  "seconds": 900.8951216284186,
+  "data_dir": "/cluster/tufts/paralab/tawal01/ptb-shared/ns2/data/solver2"
+}

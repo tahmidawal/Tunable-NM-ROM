@@ -44,8 +44,9 @@ def main():
             scale=np.linalg.norm(cc,axis=1)
             cc/=np.maximum(scale[:,None],1e-12)
             dr=np.zeros_like(cc)
-            if a.rate_weight:
-                rp=src/f'rate_{split}_L{l}.npy'
+            rp=src/f'rate_{split}_L{l}.npy'
+            assert not a.rate_weight or rp.exists(),rp
+            if rp.exists():
                 dr=np.load(rp).astype(np.float64)[:,:q,:q].reshape(cc.shape);dr[:,0]=0
                 dr-=cc*np.sum(cc*dr,axis=1,keepdims=True)
                 dr/=np.maximum(np.linalg.norm(dr,axis=1,keepdims=True),1e-12)
@@ -129,6 +130,27 @@ def main():
     target=dst/path.name
     assert not target.exists(),target
     target.write_bytes(path.read_bytes())
+    # Independent validation after the same latent fit used by the solver.
+    # Retain distributions, not only an encoder-average training metric.
+    fit,_=M.fitting_functions(params,a.k,15)
+    def tangent_error(t,c,d):
+        val=M.decode(params,t[:a.k],c)
+        J=jnp.concatenate([jax.jacfwd(lambda z:M.decode(params,z,c))(t[:a.k]),jnp.eye(D)[:,:1],val[:,None]],axis=1)
+        A=J.T@J;diag=jnp.diag(A)
+        v=jnp.linalg.solve(A+jnp.diag(1e-10*(diag+diag.mean())),J.T@d)
+        return jnp.sum((J@v-d)**2)
+    tangent_error=jax.jit(jax.vmap(tangent_error))
+    res['postfit_validation']={}
+    for l in C.LEVELS:
+        xx,cc,dd=vb[l];n=len(xx)
+        th,yy,err=fit(xx,cc,jnp.zeros((n,a.k+2)),jnp.zeros(n,dtype=bool))
+        re=np.asarray(tangent_error(th,cc,dd))
+        V=jnp.asarray(bases[l][:,:a.k+1])
+        pe=np.asarray(jnp.sum((xx-xx@V@V.T)**2,axis=1))
+        pr=np.asarray(jnp.sum((dd-dd@V@V.T)**2,axis=1))
+        res['postfit_validation'][str(l)]=dict(state_squared_errors=np.asarray(err).tolist(),rate_squared_errors=re.tolist(),
+                                              pod_state_squared_errors=pe.tolist(),pod_rate_squared_errors=pr.tolist(),
+                                              rate_available=bool((src/f'rate_val_L{l}.npy').exists()))
     res.update(status='complete',seconds=time.perf_counter()-t0,shared_model=str(target))
     C.save(out/'train.json',res)
 

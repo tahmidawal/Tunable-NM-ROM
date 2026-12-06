@@ -132,3 +132,19 @@ finite evolution and enstrophy change are recorded in
 full-trajectory accuracy claim. The rate-data job repeats the same independently
 seeded flows and spectral grid already resolution-qualified in `ns2data1`; the
 expensive doubled-grid comparison is not duplicated in that job.
+
+### Qualification prepared while sweeps run
+
+`verify.py` independently checks retained output hashes, source file hashes
+against their actual git history, GPU preflight, full precision, and each warm
+invocation's GPU contention samples. Its current result is retained in
+`out/verification.json`. The completed pilot rows pass. Auxiliary source
+qualification now includes a direct-grid control and the complete polynomial
+leaf-space limit (`job_gridcheck.py`), with time-step halving. This diagnostic
+will distinguish Fourier-grid error from leaf reduction and scoring error; the
+direct grid is explicitly excluded from reduced-method unknown-count claims.
+
+Rate-aware training now retains independent validation error distributions
+after the same latent fitting used online, and the equal-size POD projection
+errors on those samples. These are coefficient-space tangent diagnostics, not
+claims about the numerical interface rates of the evolving tree.

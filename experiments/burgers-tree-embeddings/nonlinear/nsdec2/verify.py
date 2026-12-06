@@ -1,0 +1,48 @@
+"""Verify retained source provenance, precision, GPU preflight and timing eligibility."""
+import hashlib
+import json
+import re
+import subprocess
+import common as C
+
+prefix='experiments/burgers-tree-embeddings/'
+roots=tuple(prefix+s for s in ('nonlinear/nsdec2/','nonlinear/nsdec/','release/adaptive-patch-tree/'))
+records=[]
+for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
+    p=json.loads(keep.read_text());root=C.LANE/'results'/p['name']
+    manifest=json.loads((C.LANE/'manifests'/f"retention-{p['name']}.json").read_text())
+    assert manifest['remote_removed'] and manifest['local_and_remote_verified']
+    for f in manifest['files']:assert C.sha(root/f['file'])==f['sha256'],(p['name'],f)
+    checked=0
+    for line in (root/'SOURCE.sha256').read_text().splitlines():
+        digest,path=line.split(maxsplit=1)
+        if path.startswith(roots) and path.endswith('.py'):
+            content=subprocess.check_output(['git','show',p['source_commit']+':'+path],cwd=C.LANE)
+            assert hashlib.sha256(content).hexdigest()==digest,(p['name'],path)
+            checked+=1
+    stdout=(root/'logs'/f"{p['job']}.out").read_text()
+    stderr=(root/'logs'/f"{p['job']}.err").read_text()
+    assert 'jax_backend=gpu' in stdout,p['name']
+    bad=re.findall(r'^.*(?:captured.*constant|large.*constant|out of memory|RESOURCE_EXHAUSTED|No space left on device|cuInit).*$',stdout+'\n'+stderr,flags=re.I|re.M)
+    assert not bad,(p['name'],bad)
+    stats=dict(name=p['name'],job=p['job'],source_commit=p['source_commit'],source_files_verified=checked,
+               output_checksums_verified=len(manifest['files']),gpu_preflight=True,
+               stderr_lines=[s for s in stderr.splitlines() if s],accepted_timing_rows=0,failed_or_ineligible_rows=[])
+    for r in p['files']:
+        if not r['file'].endswith('.json'):continue
+        d=json.loads((C.HERE/r['file']).read_text())
+        if 'meta' in d:
+            assert d['meta']['f64'] and d['meta']['matmul_precision']=='highest',(p['name'],d['meta'])
+        if 'rows' in d and 'solve.json' in r['file']:
+            assert d['status']=='complete',p['name']
+            for row in d['rows']:
+                assert row['case'] in ('nsA_thick','nsB_thin')
+                if row['status']!='ok':
+                    stats['failed_or_ineligible_rows'].append({k:v for k,v in row.items() if k!='repetitions'});continue
+                for rep in row['repetitions'][1:]:
+                    assert all(s['own_gpu'] and not s['foreign'] for s in rep['contention'])
+                    assert rep['seconds']>0 and rep['mean_unknowns']>0
+                stats['accepted_timing_rows']+=1
+    records.append(stats)
+C.save(C.HERE/'out/verification.json',dict(status='passed',jobs=records))
+print('verified',len(records),'retained jobs;',sum(r['accepted_timing_rows'] for r in records),'eligible timing rows')

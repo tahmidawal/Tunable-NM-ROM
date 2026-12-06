@@ -1,0 +1,85 @@
+{
+  "status": "passed",
+  "jobs": [
+    {
+      "name": "ns2data1",
+      "job": 7917596,
+      "source_commit": "80dfb40ce5a0b2b777b4b269c37b730a37c98559",
+      "source_files_verified": 90,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2poly1",
+      "job": 7917683,
+      "source_commit": "815a97b9714f033c936f35edde928c50686f3494",
+      "source_files_verified": 97,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 10,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2repr8",
+      "job": 7917708,
+      "source_commit": "29be868d7523e16006c6b6850ac61b5603c60eb4",
+      "source_files_verified": 99,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2solve8",
+      "job": 7917737,
+      "source_commit": "b0e793d3e50b14bbcb114674509a93624f2b522d",
+      "source_files_verified": 100,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 22,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2train16",
+      "job": 7917810,
+      "source_commit": "ad823a47c5b3a0a48ae1ad1cae35ce9f4024c701",
+      "source_files_verified": 101,
+      "output_checksums_verified": 7,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "E1205 21:13:26.856154  488082 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]",
+        "E1205 21:13:32.422479  488140 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]"
+      ],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2train8",
+      "job": 7917669,
+      "source_commit": "6c0846c050e16f50650d67e4d54b0690c8032190",
+      "source_files_verified": 96,
+      "output_checksums_verified": 7,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": []
+    },
+    {
+      "name": "ns2trainq8",
+      "job": 7917868,
+      "source_commit": "2fde9af4dc673cb0230748dc211b363ac4eae99f",
+      "source_files_verified": 102,
+      "output_checksums_verified": 7,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": []
+    }
+  ]
+}

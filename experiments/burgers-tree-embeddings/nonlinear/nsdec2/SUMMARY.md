@@ -136,7 +136,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T02:30:46.472066+00:00: 0.88028 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.
+Observed 2026-12-06T02:39:00.078044+00:00: 1.2656 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -146,9 +146,10 @@ Observed 2026-12-06T02:30:46.472066+00:00: 0.88028 GPU-hours elapsed of the 40 G
 | ns2repr8 | 7917708 | COMPLETED | 0.017778 |
 | ns2solve8 | 7917737 | COMPLETED | 0.26833 |
 | ns2train16 | 7917810 | COMPLETED | 0.021389 |
-| ns2tan8 | 7917844 | RUNNING | 0.16861 |
+| ns2tan8 | 7917844 | RUNNING | 0.30583 |
 | ns2trainq8 | 7917868 | COMPLETED | 0.018611 |
-| ns2rates1 | 7917874 | RUNNING | 0.026389 |
+| ns2rates1 | 7917874 | RUNNING | 0.16361 |
+| ns2econ8 | 7917891 | RUNNING | 0.11083 |
 
 ## Current verdict
 

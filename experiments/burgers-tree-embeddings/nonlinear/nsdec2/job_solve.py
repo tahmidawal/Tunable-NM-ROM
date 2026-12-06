@@ -159,6 +159,8 @@ def main():
 
 
 def finalize(row):
+    for r in row['repetitions']:
+        assert np.isfinite(r['errors']).all(),f"nonfinite scoring error: {r['errors']}"
     warm=row['repetitions'][1:]
     if not warm:row['status']='cold_only';return
     clean=all(bool(s['own_gpu']) and not s['foreign'] for r in warm for s in r['contention'])

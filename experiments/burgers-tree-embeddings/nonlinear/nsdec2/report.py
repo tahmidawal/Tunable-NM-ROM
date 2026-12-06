@@ -12,12 +12,12 @@ def fmt(x,digits=3):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--final',action='store_true');a=ap.parse_args()
-    sources=[];solves=[];reps=[];trains=[];data=[]
+    sources=[];solves=[];reps=[];trains=[];data=[];grids=[]
     for folder in sorted((C.HERE/'out').glob('ns2*')):
         keep=folder/'retained.json'
         if not keep.exists():continue
         provenance=json.loads(keep.read_text())
-        for fn,bucket in (('solve.json',solves),('repr.json',reps),('train.json',trains),('data.json',data)):
+        for fn,bucket in (('solve.json',solves),('repr.json',reps),('train.json',trains),('data.json',data),('gridcheck.json',grids)):
             path=folder/fn
             if path.exists():
                 sha=C.sha(path)
@@ -36,6 +36,10 @@ def main():
             gap=lambda key:max((max(r[key]) for r in d['checks']),default=None)
             lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {fmt(gap('vorticity_errors'))} | {fmt(gap('velocity_errors'))} |")
         lines+=['','Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.','']
+    for p,d in grids:
+        lines+=[f"## Grid and time-step qualification: {p['name']}",'','These direct-grid and complete polynomial-space solves are accuracy diagnostics, not reduced-method efficiency results. Direct-grid scoring uses Fourier interpolation; polynomial scoring uses the actual leaf reconstruction.','','| case | method | grid | time-step factor | worst error | largest grid difference from direct action |','|---|---|---:|---:|---:|---:|']
+        for r in d['rows']:lines.append(f"| {r['case']} | {r['method']} | {r['N']} | {r['dt_factor']:g} | {100*r['worst_evolved']:.5g}% | {fmt(r.get('max_grid_difference'))} |")
+        lines+=['']
     if trains:
         lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |','|---|---:|---|---:|---:|---|---|']
         for p,d in trains:
@@ -43,6 +47,17 @@ def main():
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
             lines.append(f"| {p['name']} | {k} / {k+2} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {d['precision']} |")
         lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.','']
+        for p,d in trains:
+            if 'postfit_validation' not in d:continue
+            lines+=[f"### Validation after latent fitting: {p['name']}",'','State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']
+            for l,r in d['postfit_validation'].items():
+                vals={k:np.sqrt(v) for k,v in r.items() if k.endswith('squared_errors')}
+                pair=lambda k:f"{100*np.median(vals[k]):.3g}% / {100*np.quantile(vals[k],.9):.3g}%"
+                count=lambda k,t:int(np.sum(vals[k]>t))
+                rate=pair('rate_squared_errors') if r['rate_available'] else '—'
+                prate=pair('pod_rate_squared_errors') if r['rate_available'] else '—'
+                lines.append(f"| {l} | {pair('state_squared_errors')} | {rate} | {pair('pod_state_squared_errors')} | {prate} | {count('state_squared_errors',.1)} / {count('rate_squared_errors',.5)} | {count('pod_state_squared_errors',.1)} / {count('pod_rate_squared_errors',.5)} |")
+            lines+=['']
     for p,d in solves:
         config=d['config']
         lines+=[f"## Evolution sweep: {p['name']}",'',f"GPU: {d['meta']['gpu']}. Source `{p['source_commit']}`; job {p['job']}. All rows retained below.",'',

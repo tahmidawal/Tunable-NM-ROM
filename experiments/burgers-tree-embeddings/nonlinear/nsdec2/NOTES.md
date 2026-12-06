@@ -246,3 +246,19 @@ GPU accounting now includes the exact elapsed durations of this folder's local
 hours. These local durations are accounting only; benchmark timing tables still
 use A100 jobs exclusively. All retained neural and POD weights are checked for
 float64 storage in `verify.py`.
+
+### Adaptive step qualification and storage scope
+
+Added `job_accuracy.py` to compare full output velocity fields across step
+sizes with adaptation active, alongside reference errors and tree signatures.
+This avoids treating a small change in one scalar error as evidence of field
+convergence. The new homogeneous evolution sweep is running as `ns2h9`.
+
+The initial `v1` state-only training samples were stored in float32, although
+training and evolution were double precision. Those pilot results are retained
+as exploratory history, not eligible final full-precision evidence. The
+regenerated `rates1` coefficients and rates, and the rate/homogeneous training
+suites, are float64 throughout. The data generator now defaults to float64.
+`METHOD.md` records the Fourier coupling, independent coordinate counts,
+training construction, and the distinction between leaf evolution and FFT
+scratch storage.

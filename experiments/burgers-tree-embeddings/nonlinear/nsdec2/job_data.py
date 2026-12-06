@@ -31,7 +31,7 @@ def main():
     ap.add_argument('--perframe', type=int, default=128)
     ap.add_argument('--check', type=int, default=4)
     ap.add_argument('--rates', action='store_true', help='store independently generated physical vorticity rates too')
-    ap.add_argument('--storage', choices=['float32','float64'], default='float32')
+    ap.add_argument('--storage', choices=['float32','float64'], default='float64')
     a = ap.parse_args()
     dst = C.SHARED / 'data' / a.tag
     assert not dst.exists(), f'Refuse to overwrite {dst}'

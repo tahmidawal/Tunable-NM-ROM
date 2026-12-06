@@ -12,12 +12,12 @@ def fmt(x,digits=3):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--final',action='store_true');a=ap.parse_args()
-    sources=[];solves=[];reps=[];trains=[];data=[];grids=[]
+    sources=[];solves=[];reps=[];trains=[];data=[];grids=[];accuracy=[]
     for folder in sorted((C.HERE/'out').glob('ns2*')):
         keep=folder/'retained.json'
         if not keep.exists():continue
         provenance=json.loads(keep.read_text())
-        files=[('solve.json',solves),('repr.json',reps),('data.json',data),('gridcheck.json',grids)]
+        files=[('solve.json',solves),('repr.json',reps),('data.json',data),('gridcheck.json',grids),('accuracy.json',accuracy)]
         files += [(v.name,trains) for v in sorted(folder.glob('train*.json'))]
         for fn,bucket in files:
             path=folder/fn
@@ -41,6 +41,19 @@ def main():
     for p,d in grids:
         lines+=[f"## Grid and time-step qualification: {p['name']}",'','These direct-grid and complete polynomial-space solves are accuracy diagnostics, not reduced-method efficiency results. Direct-grid scoring uses Fourier interpolation; polynomial scoring uses the actual leaf reconstruction.','','| case | method | grid | time-step factor | worst error | largest grid difference from direct action |','|---|---|---:|---:|---:|---:|']
         for r in d['rows']:lines.append(f"| {r['case']} | {r['method']} | {r['N']} | {r['dt_factor']:g} | {100*r['worst_evolved']:.5g}% | {fmt(r.get('max_grid_difference'))} |")
+        lines+=['']
+    for p,d in accuracy:
+        lines+=[f"## Adaptive time-step qualification: {p['name']}",'',
+                f"Decoder `{d['config']['model']}`. Actual output velocity fields are compared between complete trajectories. Adaptation remains active; changes in the tree are therefore included. This is an accuracy diagnostic, not a warm timing comparison.",'',
+                '| case | method | threshold | step factor | worst reference error | comparison step factor | worst velocity field gap | same output trees |',
+                '|---|---|---:|---:|---:|---:|---:|---|']
+        for r in d['rows']:
+            if r['status']!='ok':
+                lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['dt_factor']:g} | failed: {r['exception']} | — | — | — |")
+                continue
+            for g in r['field_gaps_to_other_steps'] or [None]:
+                tail='— | — | —' if g is None else f"{g['other_dt_factor']:g} | {100*g['worst_evolved_gap']:.5g}% | {g['same_output_trees']}"
+                lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['dt_factor']:g} | {100*r['worst_evolved']:.5g}% | {tail} |")
         lines+=['']
     if trains:
         lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |','|---|---:|---|---:|---:|---|---|']

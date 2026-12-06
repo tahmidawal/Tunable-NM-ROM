@@ -276,3 +276,19 @@ training run and every training-file hash to the generated dataset. The
 regenerated state's seeds, times, cases and coefficient-floor diagnostics match
 the originally resolution-qualified generator exactly. Warm repetitions in
 all retained pilots reused the cold pass's full set of compiled tree shapes.
+
+### Capacity check before choosing the final model
+
+The homogeneous map avoids the standard map's observed late thin-case
+nonfinite failure at a medium threshold, but its thin-case field changes under
+step refinement there. The independent POD control remains competitive or
+better at that error range. The exact results will be retained from `ns2hstep`,
+`ns2h9`, and `ns2rate8`; no coarse thin-case point is being treated as qualified
+final evidence.
+
+Before selecting the final model, test homogeneous maps with a larger latent
+space: a compact-output variant that still uses fewer coordinates per leaf
+than the polynomial, and a higher-output-order variant that may retain coarse
+thin layers. Both use the same float64 state/rate data and training loss. This
+is a measured capacity check; the polynomial formulation's gain alone is not
+being attributed to nonlinear learning.

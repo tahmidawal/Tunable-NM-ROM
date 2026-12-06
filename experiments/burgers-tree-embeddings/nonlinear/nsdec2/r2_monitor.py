@@ -1,8 +1,12 @@
 """Read-only progress for this session's final allocation; no data discovery."""
-import json,shlex,subprocess
+import argparse,json,shlex,subprocess
 from pathlib import Path
-job=7942828
-remote='/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2final2'
+ap=argparse.ArgumentParser();ap.add_argument('--name',default='ns2r2final2');args=ap.parse_args()
+assert args.name.startswith('ns2r2') and args.name.isalnum()
+lane=Path(__file__).resolve().parents[2]
+record=next(r for r in json.loads((lane/'cluster/ledger.json').read_text()) if r['name']==args.name)
+job=record['id'];remote=record['remote']
+assert remote.startswith('/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-') and remote.endswith('/'+args.name)
 program='''import json
 from pathlib import Path
 p=Path(REMOTE)
@@ -18,7 +22,7 @@ print(json.dumps(dict(rows=len(rows),ok=sum(r['status']=='ok' for r in rows),fai
 '''.replace('REMOTE',repr(remote)).replace('JOB',str(job))
 cmd='/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python -c '+shlex.quote(program)
 queue=subprocess.check_output(['ssh','tufts-login',f'squeue -j {job} -h -o "%i %T %M %R"'],text=True).strip()
-progress=json.loads(subprocess.check_output(['ssh','tufts-login',cmd],text=True));progress['queue']=queue
+progress=json.loads(subprocess.check_output(['ssh','tufts-login',cmd],text=True));progress.update(queue=queue,name=args.name)
 if not queue:
  progress['accounting']=subprocess.check_output(['ssh','tufts-login',f'sacct -j {job} -X -n -P --format=JobID,State,ElapsedRaw,ExitCode'],text=True).strip()
 print(json.dumps(progress))

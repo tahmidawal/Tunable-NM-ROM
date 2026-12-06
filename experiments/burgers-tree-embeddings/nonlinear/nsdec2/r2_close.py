@@ -1,5 +1,5 @@
 """Generate the closing selection and short report; no hand-entered run values."""
-import argparse,json,re,subprocess
+import argparse,ast,json,re,subprocess
 from pathlib import Path
 import common as C
 from r2_report import read_comparisons,caps,qualification,pod_identity
@@ -8,7 +8,7 @@ from r2_report import read_comparisons,caps,qualification,pod_identity
 def short(item):
     if item is None:return None
     r=item['row'];info=r['repetitions'][r['representative_repeat']]['info']
-    return dict(case=r['case'],backend=r['backend'],method=r['method'],setting=r['setting'],
+    return dict(case=r['case'],backend=r['backend'],method=r['method'],setting=r['setting'],job=item['job'],slurm=item['id'],
         model=item['config']['model'],base_p=item['config'].get('base_p',0),leaf_policy=item['config'].get('leaf_policy','economical'),file=item['file'],qualified=qualification(item,True),
         pod_control_identity=pod_identity(item) if r['method'] in ('dec','pod') else None,
         error=r['worst_evolved'],largest_warm_error=r['max_repeat_error'],unknowns=r['mean_unknowns'],seconds=r['warm_seconds_median'],
@@ -43,8 +43,61 @@ def dominates_controls(nn,group):
     return True
 
 
+def control_closure(name,allrows,verified,usage,main_commit):
+    """A separate paired panel; never pool its wall times with another job."""
+    rows=[i for i in allrows if i['job']==name];assert rows
+    v=next(v for v in verified['jobs'] if v['name']==name)
+    assert next(j for j in usage['jobs'] if j['name']==name)['state']=='COMPLETED'
+    assert all(i['measurement_status']=='complete' and i['config']['repeats']>=6 and i['config']['end']==1.2 and i['row']['case']=='nsB_thin' for i in rows)
+    commits={i['source_commit'] for i in rows};assert len(commits)==1;commit=next(iter(commits))
+    recipe_path=C.HERE/'out'/name/'recipe.json';recipe=json.loads(recipe_path.read_text())
+    path='experiments/burgers-tree-embeddings/nonlinear/nsdec2/'
+    committed=json.loads(subprocess.check_output(['git','show',commit+':'+path+'r2_pod_closure_recipe.json'],cwd=C.LANE,text=True))
+    assert recipe==committed
+    assert {Path(i['file']).name for i in rows}=={f"comparison_{s['label']}.json" for s in recipe}
+    for stage in recipe:
+        items=[i for i in rows if Path(i['file']).name==f"comparison_{stage['label']}.json"]
+        assert all(all(i['config'][key]==value for key,value in stage.items() if key!='label') for i in items)
+    # Report/comment changes are allowed; every executed numerical module must
+    # have the same syntax tree as in the full sweep.
+    modules=['common.py','model.py','solver.py','treesolver.py','treesolver_high.py','treeops.py','spectral.py','job_round2.py','job_r2final.py','job_solve.py','scorecache.py']
+    for module in modules:
+        bodies=[subprocess.check_output(['git','show',rev+':'+path+module],cwd=C.LANE,text=True) for rev in (main_commit,commit)]
+        assert ast.dump(ast.parse(bodies[0]))==ast.dump(ast.parse(bodies[1])),('numerical closure source differs',module)
+    uuids=set()
+    from scorecache import POLICY
+    for i in rows:
+        d=json.loads((C.HERE/i['file']).read_text());assert d['initial_field_evaluation_timed'] and d['score_cache_policy']==POLICY
+        r=i['row']
+        if 'warm_seconds' in r:
+            rep=r['repetitions'][r['representative_repeat']]
+            assert r['field_check_repeat']==r['representative_repeat'] and r['warm_seconds_median']==rep['seconds'] and r['worst_evolved']==rep['worst_evolved']
+        for rep in r['repetitions']:
+            if r['backend'].startswith('tree'):assert rep['info']['poisson_diagnostics_scope']=='all RK, setup, predictor solves'
+            for record in rep['contention']:
+                assert record['own_gpu'] and not record['foreign'];uuids.update(record['own_gpu'])
+    assert len(uuids)==1
+    native=[i for i in rows if i['row']['backend'].startswith('tree')]
+    nn=choose(native,{'dec'});poly=choose(native,{'poly','poly7','polyhp'})
+    pod=choose([i for i in native if i['row']['method']=='pod' and (nn is None or pod_identity(i)==pod_identity(nn))],{'pod'})
+    spec=choose([i for i in rows if i['row']['backend'].startswith('uniform')],{'spectral'})
+    release=next(i for i in rows if i['row']['backend']=='released');assert release['row']['status']=='ok'
+    selected=[dict(case='nsB_thin',form='spectral' if label=='uniform spectral' else 'released' if label=='released P3' else 'tree',label=label,value=short(item)) for label,item in [('trained',nn),('polynomial',poly),('POD',pod),('uniform spectral',spec),('released P3',release)]]
+    proof=dict(case='nsB_thin',form='tree',cap=caps()['nsB_thin'],trained=short(nn),controls=[],job=name)
+    for modes in ({'poly','poly7','polyhp'},{'pod'}):
+        pool=[i for i in native if i['row']['method'] in modes and qualification(i,True)=='qualified' and (modes!={'pod'} or nn is None or pod_identity(i)==pod_identity(nn))]
+        if not pool:proof['controls'].append(dict(methods=sorted(modes),available=False));continue
+        fastest=min(pool,key=lambda i:i['row']['warm_seconds_median']);fewest=min(pool,key=lambda i:i['row']['mean_unknowns'])
+        control=dict(methods=sorted(modes),available=True,fastest=short(fastest),fewest=short(fewest))
+        if nn is not None:control.update(time_ratio=nn['row']['warm_seconds_median']/fastest['row']['warm_seconds_median'],count_ratio=nn['row']['mean_unknowns']/fewest['row']['mean_unknowns'])
+        proof['controls'].append(control)
+    proof['learned_win']=nn is not None and dominates_controls(nn,native)
+    return dict(job=name,slurm=v['job'],source_commit=commit,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],recipe_sha256=C.sha(recipe_path),configurations=len(rows),selection=selected,comparison=proof,numerical_source_ast_identical=True,
+        scope='separate thin native control panel; all comparisons within this allocation; full original threshold sweeps are retained')
+
+
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('job');a=ap.parse_args();assert a.job.startswith('ns2r2')
+    ap=argparse.ArgumentParser();ap.add_argument('job');ap.add_argument('--closure');a=ap.parse_args();assert a.job.startswith('ns2r2')
     allrows,_=read_comparisons();rows=[i for i in allrows if i['job']==a.job];assert rows
     verified=json.loads((C.HERE/'out/verification.json').read_text());assert verified['status']=='passed'
     v=next(v for v in verified['jobs'] if v['name']==a.job)
@@ -136,28 +189,53 @@ def main():
         coarse_shared_winning_models=frontiers['shared_winning_models']['coarse'],frontiers_sha256=C.sha(frontier_path),
         learned_win_by_form={form:bool(models) for form,models in shared_winning_models.items()},
         selection_rule='fastest fully qualified row at each frozen error ceiling; matched POD has identical trained basis and coordinates, pooling encoder-only aliases; control counts also use the fewest-coordinate qualified row')
+    closure=control_closure(a.closure,allrows,verified,usage,result['source_commit']) if a.closure else None
+    if closure:
+        result['control_closure']=closure
+        result['selection_rule']+='; thin native control closure repeats a preselected trained point and fresh paired controls; never pool wall times across allocations'
+        group=[i for i in rows if i['row']['case']=='nsA_thick' and i['row']['backend'].startswith('tree')]
+        awin={i['config']['model'] for i in group if i['row']['method']=='dec' and dominates_controls(i,group)}
+        bwin={closure['comparison']['trained']['model']} if closure['comparison']['learned_win'] else set()
+        result['shared_winning_models']['tree']=sorted(awin & bwin)
+        result['learned_win_by_form']['tree']=bool(awin & bwin)
+        result['primary_learned_win']=any(result['learned_win_by_form'].values())
+    panels=[]
+    for case in caps():
+        for form in ('fft','tree'):
+            if closure and case=='nsB_thin' and form=='tree':
+                values={s['label']:s['value'] for s in closure['selection']}
+                proof=closure['comparison'];panel_job=closure['slurm']
+            else:
+                values={s['label']:s['value'] for s in selected if s['case']==case and s['form']==form}
+                values['uniform spectral']=next(s['value'] for s in selected if s['case']==case and s['form']=='spectral')
+                values['released P3']=next(s['value'] for s in selected if s['case']==case and s['form']=='released')
+                proof=next(p for p in comparison if p['case']==case and p['form']==form);panel_job=result['slurm']
+            assert all(q is None or q['slurm']==panel_job for q in values.values()),'cross-allocation panel value'
+            assert all(not c['available'] or (c['fastest']['slurm']==panel_job and c['fewest']['slurm']==panel_job) for c in proof['controls']),'cross-allocation control'
+            panels.append(dict(case=case,form=form,slurm=panel_job,values=values,comparison=proof))
+    result['comparative_panels']=panels
     C.save(C.HERE/'out/r2_final_selection.json',result)
-    lines=['# Trained vorticity leaves: final Round 2 verdict','',
-        'Final development results: one uncontended A100 allocation, one preparatory and five warm invocations per setting. Error, count and time are paired from the median-time invocation.','',
-        'Both formulations evolve vorticity. FFT coupling uses an auxiliary periodic grid; native coupling uses local DG fluxes and warm-started tree Poisson solves with a two-level preconditioner. Shared nonlinear decoders and equal-size POD controls are trained on independent flows.','',
-        '| Formulation / leaf | nsA: error % / unknowns / seconds | nsB: error % / unknowns / seconds |',
-        '|---|---:|---:|']
-    for form,label in [('released','P3'),('fft','trained'),('fft','polynomial'),('fft','POD'),('tree','trained'),('tree','polynomial'),('tree','POD'),('spectral','uniform spectral')]:
-        cells=[];degrees=[]
-        for case in caps():
-            q=next(s['value'] for s in selected if s['case']==case and s['form']==form and s['label']==label)
-            cells.append('unqualified' if q is None else f"{100*q['error']:.5g} / {q['unknowns']:.7g} / {q['seconds']:.5g}")
-            if label=='polynomial' and q is not None:degrees.append('P7' if q['method']=='poly7' else 'P3')
-        name=f"{form} / {label}"+(f" ({'/'.join(degrees)})" if degrees else '')
-        lines.append('| '+name+' | '+' | '.join(cells)+' |')
-    lines+=['', 'Frozen error ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). Rows select fastest qualified configurations; ratios use smallest control states and fastest control times. New-method rows pass half-step field checks; native rows pass tight Poisson checks; trained polynomial corrections pass resolved small-step references. Full sweeps, failures, repetitions, auxiliary storage and selected models appear in SUMMARY.md.','']
     winning_forms=[form for form,yes in result['learned_win_by_form'].items() if yes]
-    lines.append('**Learned-leaf verdict:** '+('both-case strict goal met for '+', '.join(winning_forms)+'.' if winning_forms else 'the strict goal is not met.'))
-    for p in comparison:
+    verdict='Strict learned-leaf goal met for '+', '.join(winning_forms)+'.' if winning_forms else 'The strict learned-leaf goal is not met.'
+    lines=['# Trained vorticity leaves: final Round 2 verdict','',verdict,'',
+        'Final periodic double-shear Navier–Stokes results. Every row shares one uncontended A100 allocation; each setting has one preparatory and five warm solves. Each error/count/time triple belongs to the median-time invocation.','',
+        'FFT and native versions evolve vorticity. Native uses local DG fluxes and warm-started, two-level-preconditioned tree Poisson solves. Released polynomial retains weak compressibility. Decoders and equal-size POD bases use independent training flows.','',
+        '| Case / coupling / allocation | Trained | Polynomial | POD | Uniform spectral | Released |',
+        '|---|---:|---:|---:|---:|---:|']
+    for panel in panels:
+        cells=[]
+        for label in ('trained','polynomial','POD','uniform spectral','released P3'):
+            q=panel['values'].get(label)
+            prefix=('P7: ' if q['method']=='poly7' else 'P3: ') if q is not None and label=='polynomial' else ''
+            cells.append('unqualified' if q is None else prefix+f"{100*q['error']:.5g} / {q['unknowns']:.7g} / {q['seconds']:.5g}")
+        lines.append('| '+f"{panel['case']} / {panel['form']} / {panel['slurm']}"+' | '+' | '.join(cells)+' |')
+    lines+=['','Cells: worst error % / mean evolved unknowns / warm seconds. Frozen ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). New-method rows pass half-step field checks; native rows pass tight Poisson checks; polynomial corrections pass resolved small-step references. Full sweeps, failures, repeats, auxiliary storage and models appear in SUMMARY.md.','']
+    if closure:lines.append('The separate thin native panel tightens POD Poisson precision and repeats its comparators; no wall-time comparisons cross allocations.')
+    lines.append('Ratios below use smallest qualified control states and fastest qualified control times within each panel:')
+    for panel in panels:
+        p=panel['comparison']
         if p['trained'] is None:
-            s=next(s for s in selected if s['case']==p['case'] and s['form']==p['form'] and s['label']=='trained');q=s['best_error_attempt']
-            value='no finite row' if q is None else f"best attempted error {100*q['error']:.5g}%; rejected: {q['qualified']}"
-            lines.append(f"{p['case']} {p['form']}: {value}.")
+            lines.append(f"{p['case']} {p['form']}: no qualified trained point.")
         else:
             parts=[]
             for c in p['controls']:
@@ -165,16 +243,20 @@ def main():
                 parts.append(f"{c['count_ratio']:.3g}× unknowns / {c['time_ratio']:.3g}× time versus {name}" if c['available'] else f"no qualified {name}")
             lines.append(f"{p['case']} {p['form']}: "+'; '.join(parts)+'.')
     coarse_wins=[form for form,models in result['coarse_shared_winning_models'].items() if models]
-    lines.append('Coarser released ceilings: '+('shared-decoder wins for '+', '.join(coarse_wins) if coarse_wins else 'no shared-decoder win')+'.')
-    lines+=['','**Tree versus spectral:**']
-    for case in caps():
-        frontier=next(e.get('tree_vs_spectral') for e in frontiers['entries'] if e['tier']=='fine' and e['case']==case and e['form']=='tree')
-        if frontier:
-            lines.append(f"{case}: fastest native costs {frontier['time_ratio']:.3g}× spectral time; smallest native uses {frontier['count_ratio']:.3g}× spectral unknowns.")
-        else:lines.append(f'{case}: no qualified equal-error comparison.')
+    lines.append('Original coarse-ceiling sweeps: '+('shared-decoder wins for '+', '.join(coarse_wins) if coarse_wins else 'no shared-decoder win')+'.')
+    lines+=['','Tree versus spectral, within native panels:']
+    for panel in panels:
+        if panel['form']!='tree':continue
+        native=[panel['values'].get(k) for k in ('trained','polynomial','POD')];native=[v for v in native if v is not None]
+        spec=panel['values']['uniform spectral']
+        if native and spec:
+            fast=min(native,key=lambda q:q['seconds']);few=min(native,key=lambda q:q['unknowns'])
+            lines.append(f"{panel['case']}: fastest native costs {fast['seconds']/spec['seconds']:.3g}× spectral time; smallest native uses {few['unknowns']/spec['unknowns']:.3g}× spectral unknowns.")
+        else:lines.append(f"{panel['case']}: incomplete equal-error qualification.")
     revisions=', '.join(f'`{c[:9]}`' for c in training_commits)
-    lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional / {result['total_gpu_hours']:.6g} total hours, including training/failures/local checks. Source `{result['source_commit'][:9]}`; training {revisions}; job {result['slurm']}. Sealed cases and nonperiodic generalization remain untested.",'',
-        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. Decoder means trained nonlinear map; POD means linear fitted basis. DG joins cells through face fluxes; Poisson recovers streamfunction; preconditioning accelerates its iterative solve. FFT transforms Fourier modes; spectral advances those modes directly. P3/P7 are cubic/seventh-degree polynomials. Error is maximum relative velocity error over output times. Unknowns are time-weighted evolving coordinates, excluding fixed weights and auxiliary work arrays. Warm time includes all online work; half-step checks halve the time increment.']
+    sources=' / '.join('`'+c[:9]+'`' for c in [result['source_commit']]+([closure['source_commit']] if closure else []))
+    lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional / {result['total_gpu_hours']:.6g} total hours, including training/failures/local checks. Sources {sources}; training {revisions}. Sealed cases and nonperiodic generalization remain untested.",'',
+        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. Decoder is a trained nonlinear map; POD is a linear fitted basis. DG joins cells through face fluxes; Poisson recovers streamfunction; preconditioning accelerates its iterative solve. FFT transforms Fourier modes; spectral evolves them directly. P3/P7 mean cubic/seventh-degree polynomials. Error is maximum relative output velocity error. Unknowns are time-weighted evolving coordinates, excluding weights and auxiliary work arrays. Warm time includes all online work.']
     report='\n'.join(lines)+'\n'
     words=sum(bool(re.search(r'\w',word)) for word in report.split())
     assert words<500,('report word limit excluding Markdown punctuation',words)

@@ -312,27 +312,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.05 | 0.4987565% | 4.884212e-06% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.05 | 0.8058279% | 1.463604e-05% | 0 |
-| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | 0 |
-| nsA_thick / dec / fft:0.002:2:0.05 | 0.4248858% | 1.882041e-05% | 0 |
-| nsA_thick / pod / fft:0.002:2:0.05 | 0.6072337% | 5.439179e-06% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.05 | 0.1475362% | 2.467054e-06% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.05 | 0.2713116% | 5.103472e-06% | 0 |
-| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | 0 |
-| nsA_thick / dec / fft:0.002:4:0.05 | 0.4248861% | 0.006860337% | 0 |
-| nsA_thick / pod / fft:0.002:4:0.05 | 0.6072338% | 9.053024e-05% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.05 | 4.611138% | 0.3916896% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.05 | 24.52588% | 0.3042833% | 0 |
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / dec / fft:0.002:2:0.05 | 4.993088% | 0.769132% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 25.3548% | 0.1810915% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.05 | 3.028973% | 0.1704604% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.05 | 3.963329% | 0.3742127% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | — |
+| nsA_thick / dec / fft:0.003:2:0.05 | 0.4987565% | 4.884212e-06% | — |
+| nsA_thick / pod / fft:0.003:2:0.05 | 0.8058279% | 1.463604e-05% | — |
+| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | — |
+| nsA_thick / dec / fft:0.002:2:0.05 | 0.4248858% | 1.882041e-05% | — |
+| nsA_thick / pod / fft:0.002:2:0.05 | 0.6072337% | 5.439179e-06% | — |
+| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | — |
+| nsA_thick / dec / fft:0.001:2:0.05 | 0.1475362% | 2.467054e-06% | — |
+| nsA_thick / pod / fft:0.001:2:0.05 | 0.2713116% | 5.103472e-06% | — |
+| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | — |
+| nsA_thick / dec / fft:0.002:4:0.05 | 0.4248861% | 0.006860337% | — |
+| nsA_thick / pod / fft:0.002:4:0.05 | 0.6072338% | 9.053024e-05% | — |
+| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | — |
+| nsB_thin / dec / fft:0.003:2:0.05 | 4.611138% | 0.3916896% | — |
+| nsB_thin / pod / fft:0.003:2:0.05 | 24.52588% | 0.3042833% | — |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / dec / fft:0.002:2:0.05 | 4.993088% | 0.769132% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 25.3548% | 0.1810915% | — |
+| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | — |
+| nsB_thin / dec / fft:0.001:2:0.05 | 3.028973% | 0.1704604% | — |
+| nsB_thin / pod / fft:0.001:2:0.05 | 3.963329% | 0.3742127% | — |
 
 ## ns2r2amort / r2a7physical
 
@@ -375,27 +375,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.05 | 0.4798582% | 4.093431e-06% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.05 | 0.8058279% | 1.463604e-05% | 0 |
-| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | 0 |
-| nsA_thick / dec / fft:0.002:2:0.05 | 0.4121571% | 1.600531e-05% | 0 |
-| nsA_thick / pod / fft:0.002:2:0.05 | 0.6072337% | 5.439179e-06% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.05 | 0.1410606% | 2.414914e-06% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.05 | 0.2713116% | 5.103472e-06% | 0 |
-| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | 0 |
-| nsA_thick / dec / fft:0.002:4:0.05 | 0.4121574% | 4.788984e-05% | 0 |
-| nsA_thick / pod / fft:0.002:4:0.05 | 0.6072338% | 9.053024e-05% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.05 | 4.763332% | 0.4817014% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.05 | 24.52588% | 0.3042833% | 0 |
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / dec / fft:0.002:2:0.05 | 5.177521% | 0.3615081% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 25.3548% | 0.1810915% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.05 | 3.27118% | 0.2515956% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.05 | 3.963329% | 0.3742127% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | — |
+| nsA_thick / dec / fft:0.003:2:0.05 | 0.4798582% | 4.093431e-06% | — |
+| nsA_thick / pod / fft:0.003:2:0.05 | 0.8058279% | 1.463604e-05% | — |
+| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | — |
+| nsA_thick / dec / fft:0.002:2:0.05 | 0.4121571% | 1.600531e-05% | — |
+| nsA_thick / pod / fft:0.002:2:0.05 | 0.6072337% | 5.439179e-06% | — |
+| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | — |
+| nsA_thick / dec / fft:0.001:2:0.05 | 0.1410606% | 2.414914e-06% | — |
+| nsA_thick / pod / fft:0.001:2:0.05 | 0.2713116% | 5.103472e-06% | — |
+| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | — |
+| nsA_thick / dec / fft:0.002:4:0.05 | 0.4121574% | 4.788984e-05% | — |
+| nsA_thick / pod / fft:0.002:4:0.05 | 0.6072338% | 9.053024e-05% | — |
+| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | — |
+| nsB_thin / dec / fft:0.003:2:0.05 | 4.763332% | 0.4817014% | — |
+| nsB_thin / pod / fft:0.003:2:0.05 | 24.52588% | 0.3042833% | — |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / dec / fft:0.002:2:0.05 | 5.177521% | 0.3615081% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 25.3548% | 0.1810915% | — |
+| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | — |
+| nsB_thin / dec / fft:0.001:2:0.05 | 3.27118% | 0.2515956% | — |
+| nsB_thin / pod / fft:0.001:2:0.05 | 3.963329% | 0.3742127% | — |
 
 ## ns2r2amort / r2a7solver64
 
@@ -438,27 +438,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.05 | 0.3699957% | 1.186553e-05% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.05 | 0.761589% | 9.83422e-06% | 0 |
-| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | 0 |
-| nsA_thick / dec / fft:0.002:2:0.05 | 0.3572124% | 3.279695e-06% | 0 |
-| nsA_thick / pod / fft:0.002:2:0.05 | 0.4709746% | 7.154331e-06% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.05 | 0.1607161% | 2.733538e-06% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.05 | 0.2192678% | 3.67286e-06% | 0 |
-| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | 0 |
-| nsA_thick / dec / fft:0.002:4:0.05 | 0.3572128% | 6.201389e-05% | 0 |
-| nsA_thick / pod / fft:0.002:4:0.05 | 0.4709748% | 0.0001281061% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.05 | 5.775276% | 0.4629255% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.05 | 7.106672% | 1.174039% | 0 |
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / dec / fft:0.002:2:0.05 | 5.514429% | 1.671824% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 5.225268% | 1.845072% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.05 | 4.505251% | 0.1863192% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.05 | 2.374225% | 0.1620888% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | — |
+| nsA_thick / dec / fft:0.003:2:0.05 | 0.3699957% | 1.186553e-05% | — |
+| nsA_thick / pod / fft:0.003:2:0.05 | 0.761589% | 9.83422e-06% | — |
+| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | — |
+| nsA_thick / dec / fft:0.002:2:0.05 | 0.3572124% | 3.279695e-06% | — |
+| nsA_thick / pod / fft:0.002:2:0.05 | 0.4709746% | 7.154331e-06% | — |
+| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | — |
+| nsA_thick / dec / fft:0.001:2:0.05 | 0.1607161% | 2.733538e-06% | — |
+| nsA_thick / pod / fft:0.001:2:0.05 | 0.2192678% | 3.67286e-06% | — |
+| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | — |
+| nsA_thick / dec / fft:0.002:4:0.05 | 0.3572128% | 6.201389e-05% | — |
+| nsA_thick / pod / fft:0.002:4:0.05 | 0.4709748% | 0.0001281061% | — |
+| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | — |
+| nsB_thin / dec / fft:0.003:2:0.05 | 5.775276% | 0.4629255% | — |
+| nsB_thin / pod / fft:0.003:2:0.05 | 7.106672% | 1.174039% | — |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / dec / fft:0.002:2:0.05 | 5.514429% | 1.671824% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 5.225268% | 1.845072% | — |
+| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | — |
+| nsB_thin / dec / fft:0.001:2:0.05 | 4.505251% | 0.1863192% | — |
+| nsB_thin / pod / fft:0.001:2:0.05 | 2.374225% | 0.1620888% | — |
 
 ## ns2r2amort / r2a7solver64
 
@@ -501,27 +501,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.05 | 0.3566679% | 4.934577e-06% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.05 | 0.761589% | 9.83422e-06% | 0 |
-| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | 0 |
-| nsA_thick / dec / fft:0.002:2:0.05 | 0.3247389% | 4.119324e-06% | 0 |
-| nsA_thick / pod / fft:0.002:2:0.05 | 0.4709746% | 7.154331e-06% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.05 | 0.1313869% | 2.401173e-06% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.05 | 0.2192678% | 3.67286e-06% | 0 |
-| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | 0 |
-| nsA_thick / dec / fft:0.002:4:0.05 | 0.3247391% | 5.467249e-05% | 0 |
-| nsA_thick / pod / fft:0.002:4:0.05 | 0.4709748% | 0.0001281061% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.05 | 3.844717% | 0.4483921% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.05 | 7.106672% | 1.174039% | 0 |
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / dec / fft:0.002:2:0.05 | 6.253558% | 0.8431222% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 5.225268% | 1.845072% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.05 | 5.264292% | 0.2050932% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.05 | 2.374225% | 0.1620888% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.05 | 0.3698775% | 3.154725e-06% | — |
+| nsA_thick / dec / fft:0.003:2:0.05 | 0.3566679% | 4.934577e-06% | — |
+| nsA_thick / pod / fft:0.003:2:0.05 | 0.761589% | 9.83422e-06% | — |
+| nsA_thick / poly / fft:0.002:2:0.05 | 0.3482503% | 5.846036e-06% | — |
+| nsA_thick / dec / fft:0.002:2:0.05 | 0.3247389% | 4.119324e-06% | — |
+| nsA_thick / pod / fft:0.002:2:0.05 | 0.4709746% | 7.154331e-06% | — |
+| nsA_thick / poly / fft:0.001:2:0.05 | 0.1929437% | 6.11593e-06% | — |
+| nsA_thick / dec / fft:0.001:2:0.05 | 0.1313869% | 2.401173e-06% | — |
+| nsA_thick / pod / fft:0.001:2:0.05 | 0.2192678% | 3.67286e-06% | — |
+| nsA_thick / poly / fft:0.002:4:0.05 | 0.3482504% | 9.894676e-05% | — |
+| nsA_thick / dec / fft:0.002:4:0.05 | 0.3247391% | 5.467249e-05% | — |
+| nsA_thick / pod / fft:0.002:4:0.05 | 0.4709748% | 0.0001281061% | — |
+| nsB_thin / poly / fft:0.003:2:0.05 | 2.41994% | 0.06713004% | — |
+| nsB_thin / dec / fft:0.003:2:0.05 | 3.844717% | 0.4483921% | — |
+| nsB_thin / pod / fft:0.003:2:0.05 | 7.106672% | 1.174039% | — |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / dec / fft:0.002:2:0.05 | 6.253558% | 0.8431222% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 5.225268% | 1.845072% | — |
+| nsB_thin / poly / fft:0.001:2:0.05 | 3.093014% | 0.03222938% | — |
+| nsB_thin / dec / fft:0.001:2:0.05 | 5.264292% | 0.2050932% | — |
+| nsB_thin / pod / fft:0.001:2:0.05 | 2.374225% | 0.1620888% | — |
 
 ## ns2r2classic / r2h7q4w32
 
@@ -578,20 +578,20 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | 0 |
-| nsA_thick / spectral / uniformgal:48:4:0 | 0.4187726% | 1.474352e+11% | 0 |
-| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | 0 |
-| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | 0 |
-| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | 0 |
-| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | 0 |
-| nsA_thick / released / released:0.01:1:0 | 0.9494838% | 0.04567232% | 0 |
-| nsA_thick / released / released:0.003:1:0 | 0.405998% | 0.009564677% | 0 |
-| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | 0 |
-| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | 0 |
-| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | 0 |
-| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | 0 |
-| nsB_thin / released / released:0.01:1:0 | 13.66569% | 1.010557% | 0 |
-| nsB_thin / released / released:0.003:1:0 | 2.32222% | 1.398926% | 0 |
+| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | — |
+| nsA_thick / spectral / uniformgal:48:4:0 | 0.4187726% | 1.474352e+11% | — |
+| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | — |
+| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | — |
+| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | — |
+| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | — |
+| nsA_thick / released / released:0.01:1:0 | 0.9494838% | 0.04567232% | — |
+| nsA_thick / released / released:0.003:1:0 | 0.405998% | 0.009564677% | — |
+| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | — |
+| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | — |
+| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | — |
+| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | — |
+| nsB_thin / released / released:0.01:1:0 | 13.66569% | 1.010557% | — |
+| nsB_thin / released / released:0.003:1:0 | 2.32222% | 1.398926% | — |
 
 ## ns2r2compact / r2dist32
 
@@ -634,27 +634,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.1 | 1.711435% | 7.330065e-06% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.1 | 1.514271% | 1.053256e-05% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | 0 |
-| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
-| nsA_thick / dec / fft:0.003:4:0.1 | 1.711435% | 7.642399e-05% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | 0 |
-| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
-| nsA_thick / dec / fft:0.001:8:0.2 | 1.517594% | 0.0101148% | 0 |
-| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.1 | 16.17331% | 5.034464% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.1 | 15.09659% | 5.409375% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | 0 |
-| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
-| nsB_thin / dec / fft:0.003:4:0.1 | 15.85961% | 8.910633% | 0 |
-| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | — |
+| nsA_thick / dec / fft:0.003:2:0.1 | 1.711435% | 7.330065e-06% | — |
+| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | — |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | — |
+| nsA_thick / dec / fft:0.001:2:0.1 | 1.514271% | 1.053256e-05% | — |
+| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | — |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | — |
+| nsA_thick / dec / fft:0.003:4:0.1 | 1.711435% | 7.642399e-05% | — |
+| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | — |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | — |
+| nsA_thick / dec / fft:0.001:8:0.2 | 1.517594% | 0.0101148% | — |
+| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | — |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | — |
+| nsB_thin / dec / fft:0.003:2:0.1 | 16.17331% | 5.034464% | — |
+| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | — |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | — |
+| nsB_thin / dec / fft:0.001:2:0.1 | 15.09659% | 5.409375% | — |
+| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | — |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | — |
+| nsB_thin / dec / fft:0.003:4:0.1 | 15.85961% | 8.910633% | — |
+| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | — |
 
 ## ns2r2compact / r2h5q4w32
 
@@ -697,27 +697,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.1 | 4.36537% | 8.100586e-05% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.1 | 3.023275% | 1.436741e-07% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.1 | 4.117284% | 0.0003205752% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.1 | 2.990361% | 1.519004e-07% | 0 |
-| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
-| nsA_thick / dec / fft:0.003:4:0.1 | 4.365378% | 0.004517795% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.1 | 3.023275% | 2.312947e-06% | 0 |
-| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
-| nsA_thick / dec / fft:0.001:8:0.2 | 4.125579% | 0.1655642% | 0 |
-| nsA_thick / pod / fft:0.001:8:0.2 | 2.988998% | 3.868195e-05% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.1 | 19.49456% | 7.738947% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.1 | 21.86909% | 4.221548e-05% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.1 | 16.67188% | 11.01236% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.1 | 9.297157% | 6.026988e-05% | 0 |
-| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
-| nsB_thin / dec / fft:0.003:4:0.1 | 20.127% | 10.61195% | 0 |
-| nsB_thin / pod / fft:0.003:4:0.1 | 21.86909% | 0.0006788228% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | — |
+| nsA_thick / dec / fft:0.003:2:0.1 | 4.36537% | 8.100586e-05% | — |
+| nsA_thick / pod / fft:0.003:2:0.1 | 3.023275% | 1.436741e-07% | — |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | — |
+| nsA_thick / dec / fft:0.001:2:0.1 | 4.117284% | 0.0003205752% | — |
+| nsA_thick / pod / fft:0.001:2:0.1 | 2.990361% | 1.519004e-07% | — |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | — |
+| nsA_thick / dec / fft:0.003:4:0.1 | 4.365378% | 0.004517795% | — |
+| nsA_thick / pod / fft:0.003:4:0.1 | 3.023275% | 2.312947e-06% | — |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | — |
+| nsA_thick / dec / fft:0.001:8:0.2 | 4.125579% | 0.1655642% | — |
+| nsA_thick / pod / fft:0.001:8:0.2 | 2.988998% | 3.868195e-05% | — |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | — |
+| nsB_thin / dec / fft:0.003:2:0.1 | 19.49456% | 7.738947% | — |
+| nsB_thin / pod / fft:0.003:2:0.1 | 21.86909% | 4.221548e-05% | — |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | — |
+| nsB_thin / dec / fft:0.001:2:0.1 | 16.67188% | 11.01236% | — |
+| nsB_thin / pod / fft:0.001:2:0.1 | 9.297157% | 6.026988e-05% | — |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | — |
+| nsB_thin / dec / fft:0.003:4:0.1 | 20.127% | 10.61195% | — |
+| nsB_thin / pod / fft:0.003:4:0.1 | 21.86909% | 0.0006788228% | — |
 
 ## ns2r2compact / r2h9q8w32
 
@@ -760,27 +760,27 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
-| nsA_thick / dec / fft:0.003:2:0.1 | 1.703312% | 1.723577e-05% | 0 |
-| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | 0 |
-| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
-| nsA_thick / dec / fft:0.001:2:0.1 | 2.148209% | 7.729032e-06% | 0 |
-| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | 0 |
-| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
-| nsA_thick / dec / fft:0.003:4:0.1 | 1.703314% | 0.0002367633% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | 0 |
-| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
-| nsA_thick / dec / fft:0.001:8:0.2 | 2.148455% | 0.001246023% | 0 |
-| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | 0 |
-| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
-| nsB_thin / dec / fft:0.003:2:0.1 | 16.27672% | 3.381738% | 0 |
-| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | 0 |
-| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
-| nsB_thin / dec / fft:0.001:2:0.1 | 19.68164% | 2.822498% | 0 |
-| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | 0 |
-| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
-| nsB_thin / dec / fft:0.003:4:0.1 | 16.50339% | 5.808828% | 0 |
-| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | 0 |
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | — |
+| nsA_thick / dec / fft:0.003:2:0.1 | 1.703312% | 1.723577e-05% | — |
+| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | — |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | — |
+| nsA_thick / dec / fft:0.001:2:0.1 | 2.148209% | 7.729032e-06% | — |
+| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | — |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | — |
+| nsA_thick / dec / fft:0.003:4:0.1 | 1.703314% | 0.0002367633% | — |
+| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | — |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | — |
+| nsA_thick / dec / fft:0.001:8:0.2 | 2.148455% | 0.001246023% | — |
+| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | — |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | — |
+| nsB_thin / dec / fft:0.003:2:0.1 | 16.27672% | 3.381738% | — |
+| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | — |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | — |
+| nsB_thin / dec / fft:0.001:2:0.1 | 19.68164% | 2.822498% | — |
+| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | — |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | — |
+| nsB_thin / dec / fft:0.003:4:0.1 | 16.50339% | 5.808828% | — |
+| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | — |
 
 ## ns2r2cost / r2h9q8fine128
 
@@ -862,8 +862,8 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:.003:8:0.05 | 0.3697296% | 0.0232796% | 0 |
-| nsA_thick / dec / fft:.002:8:0.05 | 0.3572201% | 0.0229416% | 0 |
+| nsA_thick / dec / fft:.003:8:0.05 | 0.3697296% | 0.0232796% | — |
+| nsA_thick / dec / fft:.002:8:0.05 | 0.3572201% | 0.0229416% | — |
 
 ## ns2r2cost / r2a7solver64
 
@@ -892,7 +892,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:.002:8:0.05 | 0.3247402% | 0.008535581% | 0 |
+| nsA_thick / dec / fft:.002:8:0.05 | 0.3247402% | 0.008535581% | — |
 
 ## ns2r2cost / r2a7solver64
 
@@ -1365,21 +1365,21 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.005:4:0.1 | 0.5212472% | 5.178938e-05% | 0 |
-| nsA_thick / dec / fft:0.005:4:0.1 | 0.6566073% | 0.0003125681% | 0 |
-| nsA_thick / pod / fft:0.005:4:0.1 | 0.9192% | 9.338617e-05% | 0 |
-| nsA_thick / poly / fft:0.003:4:0.1 | 0.3935912% | 3.82908e-05% | 0 |
-| nsA_thick / dec / fft:0.003:4:0.1 | 0.5444833% | 0.0002469973% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.1 | 0.8574297% | 7.94878e-05% | 0 |
-| nsA_thick / poly / fft:0.001:4:0.1 | 0.2405909% | 3.505134e-05% | 0 |
-| nsA_thick / dec / fft:0.001:4:0.1 | 0.1545172% | 4.597215e-05% | 0 |
-| nsA_thick / pod / fft:0.001:4:0.1 | 0.2397994% | 3.687571e-05% | 0 |
-| nsA_thick / poly / fft:0.003:8:0.1 | 0.3935909% | 9.642835% | 0 |
-| nsA_thick / dec / fft:0.003:8:0.1 | 0.5444916% | 0.01258349% | 0 |
-| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | 0 |
-| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | 0 |
-| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
-| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
+| nsA_thick / poly / fft:0.005:4:0.1 | 0.5212472% | 5.178938e-05% | — |
+| nsA_thick / dec / fft:0.005:4:0.1 | 0.6566073% | 0.0003125681% | — |
+| nsA_thick / pod / fft:0.005:4:0.1 | 0.9192% | 9.338617e-05% | — |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.3935912% | 3.82908e-05% | — |
+| nsA_thick / dec / fft:0.003:4:0.1 | 0.5444833% | 0.0002469973% | — |
+| nsA_thick / pod / fft:0.003:4:0.1 | 0.8574297% | 7.94878e-05% | — |
+| nsA_thick / poly / fft:0.001:4:0.1 | 0.2405909% | 3.505134e-05% | — |
+| nsA_thick / dec / fft:0.001:4:0.1 | 0.1545172% | 4.597215e-05% | — |
+| nsA_thick / pod / fft:0.001:4:0.1 | 0.2397994% | 3.687571e-05% | — |
+| nsA_thick / poly / fft:0.003:8:0.1 | 0.3935909% | 9.642835% | — |
+| nsA_thick / dec / fft:0.003:8:0.1 | 0.5444916% | 0.01258349% | — |
+| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | — |
+| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | — |
+| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | — |
+| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | — |
 
 ## ns2r2hp / r2h9q8fine128
 
@@ -1701,8 +1701,8 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.05 | 0.3688178% | 4.562173e-05% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | — |
+| nsA_thick / pod / fft:0.003:4:0.05 | 0.3688178% | 4.562173e-05% | — |
 
 ## ns2r2policy / r2a13fine
 
@@ -1719,7 +1719,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.4327395% | 5.747232e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.4327395% | 5.747232e-05% | — |
 
 ## ns2r2policy / r2a13fine
 
@@ -1736,7 +1736,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.2838518% | 5.312702e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.2838518% | 5.312702e-05% | — |
 
 ## ns2r2policy / r2a13fine
 
@@ -1749,8 +1749,8 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 2.372797% | 0.05625548% | 0 |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 2.372797% | 0.05625548% | — |
 
 ## ns2r2policy / r2a13fine
 
@@ -1767,7 +1767,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 5.958243% | 0.05065813% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 5.958243% | 0.05065813% | — |
 
 ## ns2r2policy / r2a13fine
 
@@ -1784,7 +1784,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 6.068497% | 1.64565% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 6.068497% | 1.64565% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1797,8 +1797,8 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.05 | 0.3684397% | 5.270873e-05% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | — |
+| nsA_thick / pod / fft:0.003:4:0.05 | 0.3684397% | 5.270873e-05% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1815,7 +1815,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.3753094% | 5.316642e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.3753094% | 5.316642e-05% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1832,7 +1832,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.3723185% | 8.286434e-05% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.3723185% | 8.286434e-05% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1845,8 +1845,8 @@ Source `47ed53530a1856d9eb929285a228dbf1fdf11cb6`; Slurm 7941132; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1863,7 +1863,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 2.990268% | 0.07012754% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 2.990268% | 0.07012754% | — |
 
 ## ns2r2policy / r2a9physical
 
@@ -1880,7 +1880,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 2.699764% | 0.1054829% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 2.699764% | 0.1054829% | — |
 
 ## ns2r2small / r2h13q8fine128
 
@@ -2094,8 +2094,8 @@ Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.05 | 0.3198455% | 0.0001950267% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | — |
+| nsA_thick / pod / fft:0.003:4:0.05 | 0.3198455% | 0.0001950267% | — |
 
 ## ns2r2strong / r2a13fine
 
@@ -2112,7 +2112,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.2599872% | 0.01147885% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.2599872% | 0.01147885% | — |
 
 ## ns2r2strong / r2a13fine
 
@@ -2129,7 +2129,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.2652597% | 0.000217593% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.2652597% | 0.000217593% | — |
 
 ## ns2r2strong / r2a13fine
 
@@ -2142,8 +2142,8 @@ Source `4d9ee85910c1231326bd0082141c1a2683ccde7c`; Slurm 7941023; NVIDIA A100 80
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 2.223821% | 0.08094432% | 0 |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 2.223821% | 0.08094432% | — |
 
 ## ns2r2strong / r2a13fine
 
@@ -2160,7 +2160,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 5.86461% | 0.9430097% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 5.86461% | 0.9430097% | — |
 
 ## ns2r2strong / r2a13fine
 
@@ -2177,7 +2177,7 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / dec / fft:0.002:2:0.05 | 6.08817% | 1.9023% | 0 |
+| nsB_thin / dec / fft:0.002:2:0.05 | 6.08817% | 1.9023% | — |
 
 ## ns2r2tree0 / r2h7q4w32
 
@@ -2524,64 +2524,64 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / spectral / uniform:32:1:0 | 4.040297% | 0.00324786% | 0 |
-| nsA_thick / spectral / uniform:32:2:0 | 4.040296% | 0.05012118% | 0 |
-| nsA_thick / spectral / uniform:48:1:0 | 0.3381223% | 0.0006979504% | 0 |
-| nsA_thick / spectral / uniform:48:2:0 | 0.3379127% | 0.009202603% | 0 |
-| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | 0 |
-| nsA_thick / spectral / uniform:64:2:0 | 0.05683897% | 0.001624091% | 0 |
-| nsA_thick / spectral / uniform:96:1:0 | 0.001699136% | 1.223798e-05% | 0 |
-| nsA_thick / spectral / uniform:96:2:0 | 0.001698728% | 0.0001972013% | 0 |
-| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | 0 |
-| nsA_thick / spectral / uniform:128:2:0 | 5.632988e-05% | 5.9851e-05% | 0 |
-| nsA_thick / spectral / uniform:160:1:0 | 6.251511e-06% | 1.60664e-06% | 0 |
-| nsA_thick / spectral / uniform:160:2:0 | 6.482779e-06% | 2.583633e-05% | 0 |
-| nsA_thick / spectral / uniform:192:1:0 | 5.115055e-06% | 7.789163e-07% | 0 |
-| nsA_thick / spectral / uniform:192:2:0 | 5.182403e-06% | 1.213776e-05% | 0 |
-| nsA_thick / spectral / uniform:256:1:0 | 3.703629e-06% | 2.480898e-07% | 0 |
-| nsA_thick / spectral / uniform:256:2:0 | 3.713161e-06% | 3.891491e-06% | 0 |
-| nsA_thick / spectral / uniformgal:32:1:0 | 3.961108% | 0.003734876% | 0 |
-| nsA_thick / spectral / uniformgal:32:2:0 | 3.960686% | 0.05742051% | 0 |
-| nsA_thick / spectral / uniformgal:48:1:0 | 0.4222746% | 0.0007496864% | 0 |
-| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | 0 |
-| nsA_thick / spectral / uniformgal:64:1:0 | 0.05681405% | 0.0001148402% | 0 |
-| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | 0 |
-| nsA_thick / spectral / uniformgal:96:1:0 | 0.002364195% | 1.229265e-05% | 0 |
-| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | 0 |
-| nsA_thick / spectral / uniformgal:128:1:0 | 5.582051e-05% | 3.891515e-06% | 0 |
-| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | 0 |
-| nsA_thick / spectral / uniformgal:160:1:0 | 1.167551e-06% | 1.60664e-06% | 0 |
-| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | 0 |
-| nsA_thick / spectral / uniformgal:192:1:0 | 5.316906e-07% | 7.789163e-07% | 0 |
-| nsA_thick / spectral / uniformgal:192:2:0 | 9.855789e-07% | 1.213776e-05% | 0 |
-| nsA_thick / spectral / uniformgal:256:1:0 | 5.2931e-07% | 2.480898e-07% | 0 |
-| nsA_thick / spectral / uniformgal:256:2:0 | 5.916194e-07% | 3.891491e-06% | 0 |
-| nsB_thin / spectral / uniform:32:1:0 | 79.22912% | 0.7858578% | 0 |
-| nsB_thin / spectral / uniform:32:2:0 | 79.2166% | 6.974771% | 0 |
-| nsB_thin / spectral / uniform:48:1:0 | 53.86812% | 0.2333892% | 0 |
-| nsB_thin / spectral / uniform:48:2:0 | 53.86209% | 1.424399% | 0 |
-| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
-| nsB_thin / spectral / uniform:64:2:0 | 24.87482% | 0.5807861% | 0 |
-| nsB_thin / spectral / uniform:96:1:0 | 15.27871% | 0.01384533% | 0 |
-| nsB_thin / spectral / uniform:96:2:0 | 15.27843% | 0.1245198% | 0 |
-| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
-| nsB_thin / spectral / uniform:128:2:0 | 2.6423% | 0.02793821% | 0 |
-| nsB_thin / spectral / uniform:160:1:0 | 0.2032548% | 0.0006567288% | 0 |
-| nsB_thin / spectral / uniform:192:1:0 | 0.04016069% | 0.0001318755% | 0 |
-| nsB_thin / spectral / uniform:256:1:0 | 0.004245512% | 1.081648e-05% | 0 |
-| nsB_thin / spectral / uniformgal:32:1:0 | 20.84305% | 0.09388458% | 0 |
-| nsB_thin / spectral / uniformgal:32:2:0 | 20.84305% | 1.098593% | 0 |
-| nsB_thin / spectral / uniformgal:48:1:0 | 13.38983% | 0.1414609% | 0 |
-| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | 0 |
-| nsB_thin / spectral / uniformgal:64:1:0 | 9.001957% | 0.07967848% | 0 |
-| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | 0 |
-| nsB_thin / spectral / uniformgal:96:1:0 | 3.769464% | 0.01601544% | 0 |
-| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | 0 |
-| nsB_thin / spectral / uniformgal:128:1:0 | 0.822706% | 0.003098732% | 0 |
-| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | 0 |
-| nsB_thin / spectral / uniformgal:160:1:0 | 0.1307734% | 0.0006568185% | 0 |
-| nsB_thin / spectral / uniformgal:192:1:0 | 0.04111528% | 0.0001456022% | 0 |
-| nsB_thin / spectral / uniformgal:256:1:0 | 0.004244701% | 1.081648e-05% | 0 |
+| nsA_thick / spectral / uniform:32:1:0 | 4.040297% | 0.00324786% | — |
+| nsA_thick / spectral / uniform:32:2:0 | 4.040296% | 0.05012118% | — |
+| nsA_thick / spectral / uniform:48:1:0 | 0.3381223% | 0.0006979504% | — |
+| nsA_thick / spectral / uniform:48:2:0 | 0.3379127% | 0.009202603% | — |
+| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | — |
+| nsA_thick / spectral / uniform:64:2:0 | 0.05683897% | 0.001624091% | — |
+| nsA_thick / spectral / uniform:96:1:0 | 0.001699136% | 1.223798e-05% | — |
+| nsA_thick / spectral / uniform:96:2:0 | 0.001698728% | 0.0001972013% | — |
+| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | — |
+| nsA_thick / spectral / uniform:128:2:0 | 5.632988e-05% | 5.9851e-05% | — |
+| nsA_thick / spectral / uniform:160:1:0 | 6.251511e-06% | 1.60664e-06% | — |
+| nsA_thick / spectral / uniform:160:2:0 | 6.482779e-06% | 2.583633e-05% | — |
+| nsA_thick / spectral / uniform:192:1:0 | 5.115055e-06% | 7.789163e-07% | — |
+| nsA_thick / spectral / uniform:192:2:0 | 5.182403e-06% | 1.213776e-05% | — |
+| nsA_thick / spectral / uniform:256:1:0 | 3.703629e-06% | 2.480898e-07% | — |
+| nsA_thick / spectral / uniform:256:2:0 | 3.713161e-06% | 3.891491e-06% | — |
+| nsA_thick / spectral / uniformgal:32:1:0 | 3.961108% | 0.003734876% | — |
+| nsA_thick / spectral / uniformgal:32:2:0 | 3.960686% | 0.05742051% | — |
+| nsA_thick / spectral / uniformgal:48:1:0 | 0.4222746% | 0.0007496864% | — |
+| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | — |
+| nsA_thick / spectral / uniformgal:64:1:0 | 0.05681405% | 0.0001148402% | — |
+| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | — |
+| nsA_thick / spectral / uniformgal:96:1:0 | 0.002364195% | 1.229265e-05% | — |
+| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | — |
+| nsA_thick / spectral / uniformgal:128:1:0 | 5.582051e-05% | 3.891515e-06% | — |
+| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | — |
+| nsA_thick / spectral / uniformgal:160:1:0 | 1.167551e-06% | 1.60664e-06% | — |
+| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | — |
+| nsA_thick / spectral / uniformgal:192:1:0 | 5.316906e-07% | 7.789163e-07% | — |
+| nsA_thick / spectral / uniformgal:192:2:0 | 9.855789e-07% | 1.213776e-05% | — |
+| nsA_thick / spectral / uniformgal:256:1:0 | 5.2931e-07% | 2.480898e-07% | — |
+| nsA_thick / spectral / uniformgal:256:2:0 | 5.916194e-07% | 3.891491e-06% | — |
+| nsB_thin / spectral / uniform:32:1:0 | 79.22912% | 0.7858578% | — |
+| nsB_thin / spectral / uniform:32:2:0 | 79.2166% | 6.974771% | — |
+| nsB_thin / spectral / uniform:48:1:0 | 53.86812% | 0.2333892% | — |
+| nsB_thin / spectral / uniform:48:2:0 | 53.86209% | 1.424399% | — |
+| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | — |
+| nsB_thin / spectral / uniform:64:2:0 | 24.87482% | 0.5807861% | — |
+| nsB_thin / spectral / uniform:96:1:0 | 15.27871% | 0.01384533% | — |
+| nsB_thin / spectral / uniform:96:2:0 | 15.27843% | 0.1245198% | — |
+| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | — |
+| nsB_thin / spectral / uniform:128:2:0 | 2.6423% | 0.02793821% | — |
+| nsB_thin / spectral / uniform:160:1:0 | 0.2032548% | 0.0006567288% | — |
+| nsB_thin / spectral / uniform:192:1:0 | 0.04016069% | 0.0001318755% | — |
+| nsB_thin / spectral / uniform:256:1:0 | 0.004245512% | 1.081648e-05% | — |
+| nsB_thin / spectral / uniformgal:32:1:0 | 20.84305% | 0.09388458% | — |
+| nsB_thin / spectral / uniformgal:32:2:0 | 20.84305% | 1.098593% | — |
+| nsB_thin / spectral / uniformgal:48:1:0 | 13.38983% | 0.1414609% | — |
+| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | — |
+| nsB_thin / spectral / uniformgal:64:1:0 | 9.001957% | 0.07967848% | — |
+| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | — |
+| nsB_thin / spectral / uniformgal:96:1:0 | 3.769464% | 0.01601544% | — |
+| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | — |
+| nsB_thin / spectral / uniformgal:128:1:0 | 0.822706% | 0.003098732% | — |
+| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | — |
+| nsB_thin / spectral / uniformgal:160:1:0 | 0.1307734% | 0.0006568185% | — |
+| nsB_thin / spectral / uniformgal:192:1:0 | 0.04111528% | 0.0001456022% | — |
+| nsB_thin / spectral / uniformgal:256:1:0 | 0.004244701% | 1.081648e-05% | — |
 
 ## ns2r2widefft / r2h13q8fine128
 
@@ -2606,9 +2606,9 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | 0 |
-| nsA_thick / dec / fft:0.003:4:0.05 | 0.2655811% | 0.0002202735% | 0 |
-| nsA_thick / pod / fft:0.003:4:0.05 | 0.3198455% | 0.0001950267% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.05 | 0.3698775% | 5.392897e-05% | — |
+| nsA_thick / dec / fft:0.003:4:0.05 | 0.2655811% | 0.0002202735% | — |
+| nsA_thick / pod / fft:0.003:4:0.05 | 0.3198455% | 0.0001950267% | — |
 
 ## ns2r2widefft / r2h13q8fine128
 
@@ -2633,13 +2633,13 @@ Diagnostics:
 
 | Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
 |---|---:|---:|---:|
-| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | 0 |
-| nsB_thin / dec / fft:0.002:2:0.05 | 6.22858% | 1.960846% | 0 |
-| nsB_thin / pod / fft:0.002:2:0.05 | 2.223821% | 0.08094432% | 0 |
+| nsB_thin / poly / fft:0.002:2:0.05 | 2.377242% | 0.05260842% | — |
+| nsB_thin / dec / fft:0.002:2:0.05 | 6.22858% | 1.960846% | — |
+| nsB_thin / pod / fft:0.002:2:0.05 | 2.223821% | 0.08094432% | — |
 
 ## GPU accounting
 
-Observed 2026-12-06T19:45:36.083742+00:00: 32.87319 total GPU-hours; 22.26276 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T22:35:13.335591+00:00: 35.70014 total GPU-hours; 25.0897 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -2665,7 +2665,7 @@ Observed 2026-12-06T19:45:36.083742+00:00: 32.87319 total GPU-hours; 22.26276 Ro
 | ns2r2widefft | 7940820 | COMPLETED | 0.2236111 |
 | ns2r2strong | 7941023 | COMPLETED | 0.3941667 |
 | ns2r2policy | 7941132 | COMPLETED | 0.4805556 |
-| ns2r2final2 | 7942828 | RUNNING | 3.370556 |
+| ns2r2final2 | 7942828 | RUNNING | 6.1975 |
 
 ## Source fingerprints
 

@@ -107,6 +107,21 @@ def main():
                 aux='—' if q['elliptic_unknowns'] is None else f"{q['elliptic_unknowns']:.7g}"
                 tolerance='' if q['poisson_tolerance'] is None else f" / Poisson target {q['poisson_tolerance']:g}"
                 lines.append(f"| {s['case']} / {s['form']} | {s['label']} / {q['model']} / {q['setting']}{tolerance} | {100*q['error']:.7g}% | {q['unknowns']:.7g} | {q['seconds']:.7g} s | {aux} | {q['qualified']} |")
+        if final.get('control_closure'):
+            closure=final['control_closure']
+            lines+=['','### Thin native POD precision closure','',
+                f"Separate paired allocation {closure['slurm']}, `{closure['gpu_uuid']}`, source `{closure['source_commit']}`. The complete main sweep above remains unchanged. Its POD threshold could meet the raw error ceiling while failing the field-sensitivity gate, so the predeclared closure tightens the main Poisson target at that threshold and repeats the trained, polynomial, spectral and released comparators. Every executed numerical module has an identical syntax tree to the main sweep. No timing is combined or compared across allocations. This panel repeats preselected points; it is not a new full threshold sweep.",'',
+                '| Leaf | Setting / Poisson target | Error | Mean unknowns | Warm median [all times] | Mean leaves / elliptic coefficients | Qualification |','|---|---|---:|---:|---|---:|---|']
+            for s in closure['selection']:
+                q=s['value']
+                if q is None:lines.append(f"| {s['label']} | — | — | — | — | — | no qualified row | ");continue
+                tol='n/a' if q['poisson_tolerance'] is None else f"{q['poisson_tolerance']:g}"
+                times=', '.join(f'{t:.7g}' for t in q['times']);aux='—' if q['elliptic_unknowns'] is None else f"{q['elliptic_unknowns']:.7g}"
+                lines.append(f"| {s['label']} | {q['setting']} / {tol} | {100*q['error']:.7g}% | {q['unknowns']:.7g} | {q['seconds']:.7g} [{times}] | {q['mean_leaves']:.7g} / {aux} | {q['qualified']} |")
+            lines+=['','| Against closure control | Count ratio to smallest | Time ratio to fastest |','|---|---:|---:|']
+            for c in closure['comparison']['controls']:
+                if c['available'] and 'time_ratio' in c:lines.append(f"| {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
+            lines+=['',f"The short REPORT.md uses this separately identified native thin-case panel; its other panels use the original complete allocation. All {closure['configurations']} closure settings, including any failures, remain in the raw tables below.",'']
         lines+=['','| Case / coupling | Against control | Coordinate ratio to smallest | Time ratio to fastest |','|---|---|---:|---:|']
         for p in final['comparisons']:
             for c in p['controls']:

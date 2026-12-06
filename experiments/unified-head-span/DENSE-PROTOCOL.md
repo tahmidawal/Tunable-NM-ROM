@@ -58,3 +58,33 @@ One job in mode `bank` with 2 development and 4 training cases, rank 96, one set
 The first smoke (job 7911187) failed when the dense POD of only 4 training cases had fewer modes than rank 96. The
 driver now uses the available width in the smoke and asserts the full width otherwise. No numbers are read from the
 smoke. Job A is submitted now (its code path ran completely in the smoke); job B after a second smoke (`d0b`).
+
+## Amendment 2 (2026-12-05, after jobs A and B, before any held-out run)
+
+Results so far (development, `reports/2026-12-05-harder-ns-dense-bank.md`): job A supports the hypothesis (best fit
+between output times 10.7x / 19.2x worse than at t = 0.04). Job B misses the registered bar at the output times
+(dense span at 40 steps: median 1.16 / 1.14, largest 1.37 / 1.32, time 1.74 / 1.25 against the frozen head), so by
+the original rule no held-out run follows for that bar.
+
+A measure introduced after job A (therefore not part of the original registration): the error over all 21 times at
+every 0.01. On development, the dense-bank span at 40 steps has paired median ratio 0.25 / 0.18 to the frozen head on
+that measure, and lower largest errors. Because this measure was chosen after seeing data, it is confirmed here on a
+held-out cohort before any claim is made.
+
+**Job C (held-out), mode `fresh`.** New seed 2026120501, 64 cases, checked against every known cohort of the family
+(seeds 2026111101, 2026111102, 2026111111, 2026111112, 2026111113 [parameters only], 2026111131, 2026111141,
+2026111151; 512 cases each). The dense bank is rebuilt from the training cohort exactly as in job B and must match
+job B's eigenvalues to 1e-8; it is saved for later use (tracked by SHA256, not committed). Frozen setting:
+dense-bank span at 40 steps x 3 sweeps, ranks 96 and 128; the frozen head; the old-bank rule span at 20 steps as a
+reference; best fits of both banks.
+
+Criteria, fixed now, per rank:
+- **primary (all times):** paired median ratio of span to head error, each the largest over the 20 times after t = 0,
+  <= 1.0; and largest-error ratio over the cohort <= 1.0;
+- **secondary (output times, the benchmark measure):** the same two ratios over the five evolved output times,
+  reported with the time ratio; no threshold.
+The claim "the 21-frame span is more accurate than the paper's head over the whole trajectory on this family" is made
+only if the primary criteria hold for both ranks. The comparator remains the paper's frozen head, trained on the
+6-frame bank; a head retrained on the 21-frame bank is not tested.
+
+Smoke `d0c` (2 cases, 4 training cases) checks the new code path; no reading.

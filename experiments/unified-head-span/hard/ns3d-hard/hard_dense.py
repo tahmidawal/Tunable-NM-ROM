@@ -101,18 +101,29 @@ def main():
                gpu=subprocess.check_output(['nvidia-smi', '--query-gpu=name,uuid', '--format=csv,noheader'], text=True).strip(), ranks={})
     save = lambda: (rep.__setitem__('elapsed', time.perf_counter() - t0), jdump(a.out / 'summary.json', rep))
     n, T, fam = cfg['mesh'], cfg['horizon'], H.FAMILIES[cfg['family']]
-    # ---- dense development references, with the reproduction control
-    arrs, pars = P.load_truth([cfg['cohort']])
-    ncase = cfg.get('cases') or len(pars)
-    pars = pars[:ncase]
-    assert np.array_equal(pars, P.cohort_params('dev', 64, fam)[:ncase])
-    truth, store = regenerate(pars, fam, cfg['truth_n'], cfg['truth_dt'], n, store_n=arrs[0].shape[-1])
-    gaps = [float(np.max(np.linalg.norm((store[c] - np.asarray(arrs[0][c])).reshape(6, -1), axis=1)) / np.linalg.norm(np.asarray(arrs[0][c][0])))
-            for c in range(ncase)]
-    del store
-    rep['reproduction_gap_max'] = max(gaps); rep['cases'] = ncase
-    log(f'reference reproduction: max relative gap {max(gaps):.2e}'); save()
-    assert max(gaps) < 1e-8, 'regenerated references do not reproduce the stored ones'
+    if cfg['mode'] == 'fresh':
+        # held-out cohort: a new seed, checked against every known cohort of this family
+        ncase = cfg['cases']
+        pars = H.parameters(cfg['seed'], ncase, fam)
+        known = np.concatenate([H.parameters(sd, ct, fam) for sd, ct in cfg['known_cohorts'] + [[P.SEEDS['test'], 512]]])   # parameters only; the sealed cohort's data are not read
+        hit = np.any(np.all(np.isclose(known[None], pars[:, None], rtol=0, atol=1e-12), axis=2))
+        assert not hit, 'a held-out case coincides with a known case'
+        truth, _ = regenerate(pars, fam, cfg['truth_n'], cfg['truth_dt'], n)
+        rep['cases'] = ncase; rep['seed'] = cfg['seed']; rep['reproduction_gap_max'] = 0.0; rep['fresh_checked_against'] = cfg['known_cohorts']
+        save()
+    else:
+        # ---- dense development references, with the reproduction control
+        arrs, pars = P.load_truth([cfg['cohort']])
+        ncase = cfg.get('cases') or len(pars)
+        pars = pars[:ncase]
+        assert np.array_equal(pars, P.cohort_params('dev', 64, fam)[:ncase])
+        truth, store = regenerate(pars, fam, cfg['truth_n'], cfg['truth_dt'], n, store_n=arrs[0].shape[-1])
+        gaps = [float(np.max(np.linalg.norm((store[c] - np.asarray(arrs[0][c])).reshape(6, -1), axis=1)) / np.linalg.norm(np.asarray(arrs[0][c][0])))
+                for c in range(ncase)]
+        del store
+        rep['reproduction_gap_max'] = max(gaps); rep['cases'] = ncase
+        log(f'reference reproduction: max relative gap {max(gaps):.2e}'); save()
+        assert max(gaps) < 1e-8, 'regenerated references do not reproduce the stored ones'
     nus = pars[:, -1]
     Gfull, ops = P.load_rom(cfg['bank'], n)
     bank = json.loads((Path(cfg['bank']) / 'output/bank.json').read_text())
@@ -120,25 +131,36 @@ def main():
     fz = json.loads((Path(cfg['frozen']) / f'frozen_{n}.json').read_text())['arms']
     arms = RK.RankArms(n, T, Gfull, ops); del ops
     new_bank = None
-    if cfg['mode'] == 'bank':
+    if cfg['mode'] in ('bank', 'fresh'):
         bpar = P.cohort_params('bank', 128, fam)[:cfg.get('bank_cases', 128)]
         stored_bpar = np.concatenate([np.load(Path(d) / 'output/params.npy') for d in cfg['bank_inputs']])
         assert np.array_equal(bpar, stored_bpar[:len(bpar)])
         trajs, _ = regenerate(bpar, fam, cfg['truth_n'], cfg['truth_dt'], n)
         # control: the 6-frame POD of the regenerated trajectories reproduces the stored bank
         R = cfg['bank_rank']
-        G6, ev6, _ = pod(trajs, R, cfg['gram_block'], list(range(0, FRAMES, 4)))
+        if cfg['mode'] == 'fresh':
+            G6, ev6 = np.asarray(Gfull[:, :R]), ev_old[:R]     # the bank control was done in job B
+        else:
+            G6, ev6, _ = pod(trajs, R, cfg['gram_block'], list(range(0, FRAMES, 4)))
         ctl = {}
         for r in cfg['ranks']:
             s = np.linalg.svd(np.asarray(Gfull[:, :r]).T @ G6[:, :r], compute_uv=False)
             ctl[str(r)] = dict(min_cosine=float(s.min()), median_cosine=float(np.median(s)))
         rep['bank_control'] = dict(subspace=ctl, eigen_ratio_max=float(np.max(np.abs(ev6[:R] / ev_old[:R] - 1)))) if len(bpar) == 128 else dict(subspace=ctl)
         del G6; gc.collect()
+        if cfg['mode'] == 'fresh':
+            rep['bank_control'] = 'done in job B (run d2-dense-bank); here the rebuilt bank is checked against job B by its eigenvalues'
         log(f"bank control: {rep['bank_control']}"); save()
         Gd, evd, orthd = pod(trajs, R, cfg['gram_block'], list(range(FRAMES)))
         del trajs; gc.collect()
         new_bank = (Gd, evd)
         rep['dense_bank'] = dict(snapshots=len(bpar) * FRAMES, orth=orthd, eigenvalues=evd.tolist())
+        if cfg.get('expect_dense_eigenvalues'):
+            ex = np.asarray(cfg['expect_dense_eigenvalues'])[:len(evd)]
+            rep['dense_bank']['eigen_match_job_b'] = float(np.max(np.abs(evd / ex - 1)))
+            assert rep['dense_bank']['eigen_match_job_b'] < 1e-8, 'rebuilt dense bank differs from job B'
+        if cfg.get('save_bank'):
+            (a.out / 'bank').mkdir(); np.save(a.out / 'bank' / f'G_dense_{n}.npy', Gd); np.save(a.out / 'bank' / 'eigenvalues.npy', evd)
         save()
     for r in cfg['ranks']:
         R_ = dict()
@@ -160,7 +182,7 @@ def main():
         log(f'r{r} head median by frame {np.round(100 * np.median(R_["head"], 0), 3)}'); save()
         off, info = rule_ops(G, n, sv_old, cfg['energy_rule'], cfg['trunc_tol'])
         R_['offline_old'] = {k_: v for k_, v in info.items() if k_ != 'operator_checks'}
-        for steps, iters in cfg['settings']:
+        for steps, iters in cfg.get('old_settings', cfg['settings']):
             R_[f'old_s{steps}_i{iters}'] = run_errors(rule_call(G, off, n, r, steps, iters, T, steps // (FRAMES - 1)), truth, nus).tolist()
             log(f'r{r} old-bank span s{steps} median by frame {np.round(100 * np.median(R_[f"old_s{steps}_i{iters}"], 0), 3)}'); save()
         del off; gc.collect()
@@ -174,12 +196,12 @@ def main():
             offd, infod = rule_ops(Gd, n, svd_, cfg['energy_rule'], cfg['trunc_tol'])
             R_['offline_dense'] = {k_: v for k_, v in infod.items() if k_ != 'operator_checks'}
             R_['operator_checks_dense'] = infod['operator_checks']
-            for steps, iters in cfg['settings']:
+            for steps, iters in cfg.get('dense_settings', cfg['settings']):
                 R_[f'dense_s{steps}_i{iters}'] = run_errors(rule_call(Gd, offd, n, rd, steps, iters, T, steps // (FRAMES - 1)), truth, nus).tolist()
                 log(f'r{r} dense-bank span s{steps} median by frame {np.round(100 * np.median(R_[f"dense_s{steps}_i{iters}"], 0), 3)}'); save()
             # timing: warm full calls with the standard six output frames, interleaved, against the frozen head
             calls = {'head_frozen': arms.head(tag, head['M'], head['steps'], head['iters'])}
-            for steps, iters in cfg['settings']:
+            for steps, iters in cfg.get('dense_settings', cfg['settings']):
                 calls[f'dense_s{steps}_i{iters}'] = rule_call(Gd, offd, n, rd, steps, iters, T, steps // 5)
             timing = {}
             for c in [c for c in cfg['timing_cases'] if c < ncase]:

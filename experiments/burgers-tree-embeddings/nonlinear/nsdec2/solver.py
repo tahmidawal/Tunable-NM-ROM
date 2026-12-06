@@ -31,11 +31,12 @@ def assemble(values,ids,level,N):
 class Solver:
     def __init__(self,nu,N=256,p=3,model=None,leaf='poly',tol=1e-4,lmin=2,lmax=5,
                  dt=None,check_dt=.025,fit_iters=8,damp=1e-10,dealias=True,
-                 predictor=.025,hysteresis=.6,adapt=True,sensor_mode='euler'):
+                 predictor=.025,hysteresis=.6,adapt=True,sensor_mode='euler',leaf_policy='enrich'):
         self.nu,self.N,self.p,self.tol,self.lmin,self.lmax=nu,N,p,tol,lmin,lmax
         self.leaf,self.model,self.fit_iters,self.damp=leaf,model,fit_iters,damp
         self.check_dt,self.predictor,self.hysteresis,self.adaptive=check_dt,predictor,hysteresis,adapt
         self.sensor_mode=sensor_mode
+        self.leaf_policy=leaf_policy
         self.dt=dt or min(.4/(1.5*N),.4/(nu*(2*np.pi*N/2)**2))
         self.rhs_grid,self.velocity=spectral.operators(N,nu,dealias)
         self.q=model['q'] if model else p+1
@@ -115,7 +116,8 @@ class Solver:
             good=error<=threshold
             red=np.zeros(len(ids),bool);theta=None;rf=None
             canred=self.leaf!='poly' and l in C.LEVELS and P.shape[1]>=2*self.q
-            cand=np.flatnonzero(~good)
+            economical=self.leaf_policy=='economical' and self.NT<(self.p+1)**2
+            cand=np.arange(len(ids)) if economical else np.flatnonzero(~good)
             if canred and len(cand):
                 Br,Bri,Gr=self.table(l,self.q)
                 target=np.einsum('ax,nxy,by->nab',Bri,P[cand],Bri,optimize=True).reshape(len(cand),-1)
@@ -154,7 +156,7 @@ class Solver:
                 if accept.any():
                     groups.append(dict(level=l,kind=self.leaf,ids=ids[cand[accept]].copy(),theta=theta[accept].copy()))
                     reduced+=int(accept.sum())
-            poly=good | ((l==self.lmax)&~red)
+            poly=(good&~red) | ((l==self.lmax)&~red)
             if poly.any():groups.append(dict(level=l,kind='poly',ids=ids[poly].copy(),theta=pc[poly].reshape(poly.sum(),-1)))
             split=~(poly|red)
             n=2**l; xx=ids[split]//n;yy=ids[split]%n

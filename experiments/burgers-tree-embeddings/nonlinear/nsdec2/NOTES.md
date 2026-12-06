@@ -112,3 +112,14 @@ receives the same state/rate covariance weighting. New rate data will use
 float64 storage; existing v1 training remains reproducible. A finite-difference
 check of the training loss gradient passes (`out/smoke_training.json`). This is
 an implemented experiment option, not yet a measured improvement.
+
+Code inspection found a separate selection restriction: the first policy tried
+trained/POD leaves only when a polynomial leaf at the same level failed. It
+therefore never collected the smaller coordinate count of a trained leaf when
+both representations passed. Added an explicit `economical` policy that tests
+both and chooses the reduced leaf when it passes and has fewer coordinates;
+the original `enrich` policy remains reproducible. The coverage/mean fixture
+checks that selecting it never duplicates a leaf. Also prepared coefficient
+truncation during training: a smaller output polynomial order permits honest
+overintegration on finer leaves at a smaller FFT grid, without changing the
+quadrature sufficiency rule.

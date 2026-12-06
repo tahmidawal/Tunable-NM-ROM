@@ -18,6 +18,7 @@ def main():
     ap.add_argument('--tag',default='k8')
     ap.add_argument('--k',type=int,default=8)
     ap.add_argument('--width',type=int,default=128)
+    ap.add_argument('--q',type=int,default=0,help='optional lower polynomial order by exact coefficient truncation')
     ap.add_argument('--steps',type=int,default=60000)
     ap.add_argument('--batch',type=int,default=512)
     ap.add_argument('--seed',type=int,default=2026120502)
@@ -33,6 +34,9 @@ def main():
         for split,dst in (('train',data),('val',val)):
             path=src/f'{split}_L{l}.npy'
             cc=np.load(path).astype(np.float64)
+            if a.q:
+                assert 2<=a.q<=cc.shape[-1]
+                cc=cc[:,:a.q,:a.q].copy()
             q=cc.shape[-1]; cc=cc.reshape(len(cc),-1)
             info=np.load(src/f'info_{split}_L{l}.npy')
             assert ((info[:,0]<1000) if split=='train' else (info[:,0]>=1000)).all()
@@ -42,7 +46,7 @@ def main():
             dr=np.zeros_like(cc)
             if a.rate_weight:
                 rp=src/f'rate_{split}_L{l}.npy'
-                dr=np.load(rp).astype(np.float64).reshape(cc.shape);dr[:,0]=0
+                dr=np.load(rp).astype(np.float64)[:,:q,:q].reshape(cc.shape);dr[:,0]=0
                 dr-=cc*np.sum(cc*dr,axis=1,keepdims=True)
                 dr/=np.maximum(np.linalg.norm(dr,axis=1,keepdims=True),1e-12)
                 provenance.append(dict(path=str(rp),sha256=C.sha(rp),count=len(dr),split=split,level=l,kind='rate'))

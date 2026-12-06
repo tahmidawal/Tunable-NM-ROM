@@ -81,6 +81,7 @@ def main():
     ap.add_argument('--dt-factor',type=float,default=1.)
     ap.add_argument('--predictor',type=float,default=.025)
     ap.add_argument('--sensor-mode',choices=['euler','tangent'],default='euler')
+    ap.add_argument('--leaf-policy',choices=['enrich','economical'],default='enrich')
     ap.add_argument('--fit-iters',type=int,default=8)
     ap.add_argument('--adapt',type=int,default=1)
     ap.add_argument('--repeats',type=int,default=3,help='includes one cold pass')
@@ -139,7 +140,8 @@ def main():
                     try:
                         sv=Solver(case['nu'],N=N,p=a.p,model=model if mode!='poly' else None,leaf=mode,tol=tol,
                                   lmin=a.lmin,lmax=min(a.lmax,int(np.log2(N))-2),check_dt=a.check_dt,
-                                  fit_iters=a.fit_iters,adapt=bool(a.adapt),predictor=a.predictor,sensor_mode=a.sensor_mode)
+                                  fit_iters=a.fit_iters,adapt=bool(a.adapt),predictor=a.predictor,sensor_mode=a.sensor_mode,
+                                  leaf_policy=a.leaf_policy)
                         sv.dt*=a.dt_factor
                         for rep in range(a.repeats):
                             burn()

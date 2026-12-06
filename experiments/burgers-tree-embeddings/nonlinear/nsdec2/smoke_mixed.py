@@ -38,6 +38,13 @@ new=advance(state,ids,masks,1e-5,4)
 wn=np.asarray(render(new,ids,masks))
 R['integrated_mean_drift']=float(wn.mean()-w.mean())
 R['integrated_enstrophy_change']=float(np.mean(wn**2-w**2))
+cheap=Solver(.001,N=64,model=model,leaf='dec',lmin=2,lmax=2,tol=1e-8,leaf_policy='economical')
+cg,_=cheap.project_tree(np.full((64,64),.7))
+R['economical_leaves']=sum(len(g['ids']) for g in cg)
+R['economical_decoder_leaves']=sum(len(g['ids']) for g in cg if g['kind']=='dec')
+R['economical_cover_difference']=float(np.max(np.abs(cheap.render_numpy(cg)-.7)))
+assert R['economical_leaves']==16 and R['economical_decoder_leaves']==16,R
+assert R['economical_cover_difference']<1e-10,R
 assert abs(R['mean_rate'])<1e-7,R
 assert R['enstrophy_rate']<0,R
 assert abs(R['enstrophy_action_difference'])<1e-7,R

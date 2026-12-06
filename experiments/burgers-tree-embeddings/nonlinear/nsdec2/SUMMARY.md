@@ -345,6 +345,68 @@ Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80
 | nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
 | nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
 
+## ns2r2steps / r2h13q8fine128
+
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree4p6 / poly | tree4p6:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.209690118863988e-07)) |
+| nsA_thick | tree4p6 / poly | tree4p6:0.003:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.723926187743365e-07)) |
+| nsA_thick | tree4p6 / poly | tree4p6:0.001:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.723924820447207e-07)) |
+| nsB_thin | tree4p6 / poly | tree4p6:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.325533766313475e-07)) |
+| nsB_thin | tree4p6 / poly | tree4p6:0.003:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.325946271109969e-07)) |
+| nsB_thin | tree4p6 / poly | tree4p6:0.001:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 6.468097928155114e-07)) |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+
+## ns2r2steps / r2h13q8fine128
+
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549920782599e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.970503500760405e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549896483228e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.959377635805936e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.878909073168003e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.335985859154515e-07)) |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+
+## ns2r2steps / r2h13q8fine128
+
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 4.3598936578069333e-07)) |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.970034273610844e-07)) |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.767379068924584e-07)) |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.1373321092185e-07)) |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:128:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.594003854248009e-07)) |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:128:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 6.571174217352849e-07)) |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.511467478914658e-07)) |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.970027400913232e-07)) |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 7.511467045953646e-07)) |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 6.093566389637287e-07)) |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.218166184027633e-07)) |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.331077487655713e-07)) |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.912974069114128e-07)) |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.334219865990671e-07)) |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:128:0.1 | — | — | — | — | — | failed: AssertionError((0.1, 9.924792083170597e-07)) |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:128:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.330000890978791e-07)) |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 9.011211940437938e-07)) |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:32:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 6.285127405508295e-07)) |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.993698785152706e-07)) |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:64:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 9.17170475497477e-07)) |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+
 ## ns2r2tree0 / r2h7q4w32
 
 Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 4; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
@@ -488,6 +550,9 @@ Observed 2026-12-06T10:04:30.553053+00:00: 15.40698 total GPU-hours; 4.796544 Ro
 | `out/ns2r2compact/comparison_r2h5q4w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `8bd2ec5b1a460e2f7962145dee15167b9527cb03c32d852515548dab2a554e90` |
 | `out/ns2r2compact/comparison_r2h9q8w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `96d8221aa1f816b0e06ed51a00f77152703a624fad545b2878cc7a2be62ab79d` |
 | `out/ns2r2fft7/comparison.json` | 7933188 | `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb` | `d835f0926848d0c69282cd6ac9285ad89b314efc17dc07a46c34f9f429e3a14a` |
+| `out/ns2r2steps/comparison_P3steps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `77723d42e5ac63ed5b16265b25b2ef71999dc9bd9bf1bb236df2d490e3756c70` |
+| `out/ns2r2steps/comparison_P7steps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `a0ad0f988d4ffc978242d9966c10192f47d42373cb38d1daf657a7ac200cdd18` |
+| `out/ns2r2steps/comparison_trainedsteps.json` | 7939320 | `680ea6027b20879792b33ea3a5c7da6fe6b5410b` | `9ebb3b8a9031ebc81ec70b821c62f35cb8c732fbd5819e7e964f32466b7aa4e9` |
 | `out/ns2r2tree0/comparison.json` | 7931965 | `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f` | `67303ed369409d18ba69bf233796a0b1d7c87fad427414f9c9dce127b0397c33` |
 | `out/ns2r2tree1/comparison.json` | 7933906 | `8aea74af29c3f5e975eef3cddcf9df454d1c5259` | `614cf79d8b95f73cc9c670d2cbf611ffb26c41e7e1c5996f6bfedbcf4db521e2` |
 | `out/ns2r2tree8/comparison.json` | 7934642 | `58286e1243795b3e7d5f98bc6f64e64e7182c6f2` | `71a6d1fc145dea9607afd44ddb475c93f99b296cb1a6d2f86bf3744fd25ab51a` |

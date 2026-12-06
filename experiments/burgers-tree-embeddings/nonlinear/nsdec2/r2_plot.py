@@ -19,6 +19,7 @@ def main():
     for row_index,(case,cap) in enumerate(caps().items()):
         group=[i for i in rows if i['row']['case']==case]
         bad=sum('warm_seconds' not in i['row'] for i in group);failed.append(f'{case}: {bad} settings without warm measurements')
+        outside=sum('max_repeat_error' in i['row'] and not 1e-4<=100*i['row']['max_repeat_error']<=100 for i in group)
         for col,metric in enumerate(('mean_unknowns','warm_seconds_median')):
             ax=axes[row_index,col]
             for i in group:
@@ -38,10 +39,11 @@ def main():
             ax.axvline(100*cap,color='#cc3377',ls='--',lw=1.2,label='frozen error ceiling')
             ax.set(xscale='log',yscale='log',xlabel='Worst output velocity error (%)',
                    ylabel='Mean evolved real coordinates' if col==0 else 'Warm solve seconds',
-                   title=f"{case}: {'state size' if col==0 else 'runtime'}")
+                   title=f"{case}: {'state size' if col==0 else 'runtime'}",xlim=(1e-4,100))
+            ax.text(.02,.98,f'{outside} finite points outside error view',transform=ax.transAxes,va='top',fontsize=8)
     fig.suptitle('Complete same-A100 sweep: Fourier coupling, native tree, and classical controls',fontsize=14)
     fig.legend(list(labels.values()),list(labels),loc='outside lower center',ncols=5,frameon=False)
-    fig.text(.01,.005,'Points: every finite setting; brighter: qualified field checks. Whiskers: all five warm times. '+ '; '.join(failed),fontsize=8)
+    fig.text(.01,.005,'Brighter: qualified field checks. Whiskers: all five warm times. Full values outside the displayed error range remain in SUMMARY.md.\n'+ '; '.join(failed),fontsize=8)
     path=C.HERE/'out/r2_tradeoffs.png';fig.savefig(path,bbox_inches='tight');plt.close(fig)
     C.save(C.HERE/'out/r2_plot_source.json',dict(job=a.job,files=sorted({i['file'] for i in rows}),
         source_sha256={f:C.sha(C.HERE/f) for f in sorted({i['file'] for i in rows})},

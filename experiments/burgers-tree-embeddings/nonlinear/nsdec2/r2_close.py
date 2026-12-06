@@ -48,6 +48,7 @@ def main():
     assert usage['round2_gpu_hours']<=b['additional_gpu_hours'] and usage['total_gpu_hours']<=b['effective_ceiling_gpu_hours']
     terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}
     assert all(j['state'].split()[0] in terminal for j in usage['jobs'])
+    assert {j['name'] for j in usage['jobs']}=={j['name'] for j in verified['jobs']},'an owned job has not been retained and verified'
     assert next(j for j in usage['jobs'] if j['name']==a.job)['state']=='COMPLETED'
     commits={i['source_commit'] for i in rows};assert len(commits)==1
     uuids=set()
@@ -58,7 +59,13 @@ def main():
             for s in rep['contention']:
                 assert s['own_gpu'] and not s['foreign'];uuids.update(s['own_gpu'])
     assert len(uuids)==1,uuids
-    selected=[];comparison=[];classical_frontier={}
+    selected=[];comparison=[];classical_frontier={};shared_winning_models={}
+    for form in ('fft','tree'):
+        by_case=[]
+        for case in caps():
+            group=[i for i in rows if i['row']['case']==case and (i['row']['backend']=='fft' if form=='fft' else i['row']['backend'].startswith('tree'))]
+            by_case.append({i['config']['model'] for i in group if i['row']['method']=='dec' and dominates_controls(i,group)})
+        shared_winning_models[form]=sorted(set.intersection(*by_case))
     for case,cap in caps().items():
         caseitems=[i for i in rows if i['row']['case']==case]
         release=[i for i in caseitems if i['row']['backend']=='released' and float(i['row']['setting'].split(':')[1])==.003]
@@ -67,6 +74,7 @@ def main():
         for form in ('fft','tree'):
             group=[i for i in caseitems if (i['row']['backend']=='fft' if form=='fft' else i['row']['backend'].startswith('tree'))]
             winners=[i for i in group if i['row']['method']=='dec' and dominates_controls(i,group)]
+            if shared_winning_models[form]:winners=[i for i in winners if i['config']['model']==shared_winning_models[form][0]]
             nn=min(winners,key=lambda i:i['row']['warm_seconds_median']) if winners else choose(group,{'dec'})
             poly=choose(group,{'poly','poly7'})
             pod=choose(group,{'pod'},None if nn is None else nn['config']['model'])
@@ -91,11 +99,12 @@ def main():
         classical_ok=[i for i in classical_group if qualification(i,True)=='qualified']
         classical_frontier[case]=dict(fastest=short(classical),fewest=short(min(classical_ok,key=lambda i:i['row']['mean_unknowns'])) if classical_ok else None)
         selected.append(dict(case=case,form='spectral',label='uniform spectral',value=short(classical)))
-    result=dict(job=a.job,slurm=v['job'],source_commit=next(iter(commits)),gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],caps=caps(),
+    training_commits=sorted({p['commit'] for p in v['comparison_training'].values()})
+    result=dict(job=a.job,slurm=v['job'],source_commit=next(iter(commits)),training_commits=training_commits,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],caps=caps(),
         final_all_configurations=len(rows),selection=selected,comparisons=comparison,classical_frontier=classical_frontier,
         total_gpu_hours=usage['total_gpu_hours'],round2_gpu_hours=usage['round2_gpu_hours'],
-        primary_learned_win=any(all(c['learned_win'] for c in comparison if c['form']==form) for form in ('fft','tree')),
-        learned_win_by_form={form:all(c['learned_win'] for c in comparison if c['form']==form) for form in ('fft','tree')},
+        primary_learned_win=any(shared_winning_models.values()),shared_winning_models=shared_winning_models,
+        learned_win_by_form={form:bool(models) for form,models in shared_winning_models.items()},
         selection_rule='fastest fully qualified row at each frozen error ceiling; matched POD shares the selected decoder model; control count comparisons also use the fewest-coordinate qualified row')
     C.save(C.HERE/'out/r2_final_selection.json',result)
     lines=['# Trained vorticity leaves: final Round 2 verdict','',
@@ -132,7 +141,8 @@ def main():
             uniform_few=classical_frontier[case]['fewest']
             lines.append(f"{case}: fastest native row costs {fast['seconds']/spectral['seconds']:.3g}× fastest spectral time; smallest native state uses {few['unknowns']/uniform_few['unknowns']:.3g}× smallest spectral state.")
         else:lines.append(f'{case}: incomplete equal-error qualification; no tree superiority claim.')
-    lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; allocation {result['slurm']}. Training revisions and hashes are in SUMMARY.md. Sealed cases and nonperiodic generalization remain untested.",'',
+    revisions=', '.join(f'`{c[:9]}`' for c in training_commits)
+    lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; training {revisions}; allocation {result['slurm']}. Sealed cases and nonperiodic generalization remain untested.",'',
         'Glossary: POD is a trained linear leaf. DG couples neighboring cells through fluxes. SIP is the symmetric Poisson discretization. Warm means compiled kernels are cached. Unknowns are time-weighted evolving coordinates; auxiliary storage is additional.']
     report='\n'.join(lines)+'\n'
     assert len(report.split())<500,('report word limit',len(report.split()))

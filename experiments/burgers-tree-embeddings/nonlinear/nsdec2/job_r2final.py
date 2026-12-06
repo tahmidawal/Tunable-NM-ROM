@@ -18,7 +18,10 @@ def main():
         cmd=[sys.executable,str(Path(__file__).with_name('job_round2.py')),'--out',str(out),'--repeats',str(a.repeats),'--half']
         for key,value in stage.items():
             if key=='label':continue
-            cmd+=['--'+key.replace('_','-'),str(value)]
+            flag='--'+key.replace('_','-')
+            if isinstance(value,bool):
+                if value:cmd.append(flag)
+            else:cmd+=[flag,str(value)]
         print('final_stage',label,cmd,flush=True)
         subprocess.run(cmd,check=True)
         (out/'comparison.json').rename(out/f'comparison_{label}.json')

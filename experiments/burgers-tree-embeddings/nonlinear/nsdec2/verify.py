@@ -104,8 +104,9 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                     if row['backend'].startswith('tree'):assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
                     assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
                 assert abs(float(np.median(times))-row['warm_seconds_median'])<1e-12
-                if 'step_check' in row:
-                    check=row['step_check'];assert all(v['own_gpu'] and not v['foreign'] for v in check['contention'])
+                for check_name in ('step_check','elliptic_check'):
+                    if check_name not in row:continue
+                    check=row[check_name];assert all(v['own_gpu'] and not v['foreign'] for v in check['contention'])
                     assert np.isfinite(check['errors']).all() and np.isfinite(check['gaps']).all()
                 stats['accepted_timing_rows']+=1
         if 'rows' in d and 'solve.json' in r['file']:

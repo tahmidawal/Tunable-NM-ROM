@@ -31,7 +31,7 @@ def main():
     ap.add_argument('--specs',default='tree:0.003:1:0.05;tree:0.001:1:0.05;fft:0.003:4:0.1;uniform:64:1:0;uniform:128:1:0')
     ap.add_argument('--grid',type=int,default=256);ap.add_argument('--lmax',type=int,default=5)
     ap.add_argument('--fit-iters',type=int,default=5);ap.add_argument('--end',type=float,default=1.2)
-    ap.add_argument('--predictor',type=float,default=.025);ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
+    ap.add_argument('--elliptic-check',action='store_true');ap.add_argument('--predictor',type=float,default=.025);ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     path=C.SHARED/'models'/f'model_{a.model}.pkl'
     with path.open('rb') as f:model=pickle.load(f)
@@ -46,7 +46,7 @@ def main():
             modes=['spectral'] if backend=='uniform' else a.modes.split(',')
             for mode in modes:
                 row=dict(case=case['case'],backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
-                def make(factor):
+                def make(factor,ptol=None):
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':
                         sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
@@ -59,7 +59,7 @@ def main():
                         cls=HighTreeSolver if backend.startswith('tree8') else TreeSolver
                         extra=dict(psi_q=6 if backend=='tree8p6' else 8 if backend=='tree8p8' else 4) if backend.startswith('tree8') else {}
                         sv=cls(case['nu'],model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
-                                      check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol,predictor=a.predictor,**extra)
+                                      check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol if ptol is None else ptol,predictor=a.predictor,**extra)
                         run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)
                         fields=sv.fields
                     else:raise ValueError(backend)
@@ -92,9 +92,16 @@ def main():
                         hu=[half_fields(st) for st in hs]
                         row['step_check']=dict(factor=factor/2,errors=[relative(u,r) for u,r in zip(hu,reference)],
                                                gaps=[relative(u,v) for u,v in zip(base,hu)],info=hi,contention=check.records)
-                except Exception as ex:row.update(status='failed',exception=repr(ex),traceback=traceback.format_exc());traceback.print_exc()
+                    if a.elliptic_check and backend.startswith('tree'):
+                        tight_run,tight_fields,_=make(factor,a.poisson_tol/10)
+                        burn()
+                        with Contention() as check:ts,ti=tight_run()
+                        tu=[tight_fields(st) for st in ts]
+                        row['elliptic_check']=dict(tolerance=a.poisson_tol/10,errors=[relative(u,r) for u,r in zip(tu,reference)],
+                                                   gaps=[relative(u,v) for u,v in zip(uv,tu)],info=ti,contention=check.records)
+                except Exception as ex:row.update(status='check_failed' if 'warm_seconds' in row else 'failed',exception=repr(ex),traceback=traceback.format_exc());traceback.print_exc()
                 result['rows'].append(row);C.save(out/'comparison.json',result)
-                print({k:v for k,v in row.items() if k not in ('repetitions','step_check','traceback')},flush=True)
+                print({k:v for k,v in row.items() if k not in ('repetitions','step_check','elliptic_check','traceback')},flush=True)
     result['status']='complete';C.save(out/'comparison.json',result)
 
 

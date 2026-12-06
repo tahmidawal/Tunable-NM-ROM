@@ -34,6 +34,12 @@ def qualification(item,require_repeats=False):
         ch=r['step_check']
         if max(ch['errors'][1:])>cap:reasons.append('half-step error above cap')
         if max(ch['gaps'][1:])>=.1*cap:reasons.append('half-step field gap above gate')
+    if r['backend'].startswith('tree') and require_repeats:
+        ch=r.get('elliptic_check')
+        if not ch:reasons.append('no tighter-Poisson field check')
+        else:
+            if max(ch['errors'][1:])>cap:reasons.append('tighter-Poisson error above cap')
+            if max(ch['gaps'][1:])>=.1*cap:reasons.append('tighter-Poisson field gap above gate')
     return '; '.join(reasons) if reasons else 'qualified'
 
 
@@ -61,7 +67,7 @@ def main():
                   '|---|---|---|---:|---:|---|---:|---:|---|']
         for item in group:
             r=item['row'];tag=f"{r['backend']} / {r['method']}"
-            if r['status']!='ok':
+            if 'warm_seconds' not in r:
                 lines.append(f"| {r['case']} | {tag} | {r['setting']} | — | — | — | — | — | {r['status']}: {r.get('exception','')} |")
                 continue
             rep=r['repetitions'][r['representative_repeat']];info=rep['info'];nt=info.get('reduced_leaf_dimension')
@@ -80,6 +86,8 @@ def main():
             ch=r.get('step_check');err='—' if not ch else f"{100*max(ch['errors'][1:]):.7g}%";gap='—' if not ch else f"{100*max(ch['gaps'][1:]):.7g}%"
             res=max((p['info'].get('max_poisson_residual',0) for p in r['repetitions']),default=0)
             lines.append(f"| {r['case']} / {r['method']} / {r['setting']} | {err} | {gap} | {res:.6g} |")
+            if 'elliptic_check' in r:
+                e=r['elliptic_check'];lines.append(f"| {r['case']} / {r['method']} / {r['setting']} (tolerance {e['tolerance']:g}) | {100*max(e['errors'][1:]):.7g}% | {100*max(e['gaps'][1:]):.7g}% | {e['info']['max_poisson_residual']:.6g} |")
         lines+=['']
     usage=C.HERE/'out/gpu_usage.json'
     if usage.exists():

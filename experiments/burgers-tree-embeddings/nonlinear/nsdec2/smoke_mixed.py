@@ -2,7 +2,7 @@
 import numpy as np
 import common as C
 import model as M
-from solver import Solver
+from solver import Solver,blocks
 import jax
 import jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
@@ -26,6 +26,14 @@ R=dict(mean_rate=float(rate.mean()),grid_mean_rate=float(rgrid.mean()),
        enstrophy_rate=float(np.mean(w*rate)),grid_enstrophy_rate=float(np.mean(w*rgrid)),
        enstrophy_action_difference=float(np.mean(w*(rate-rgrid))),
        render_numpy_difference=float(np.max(np.abs(sv.render_numpy(groups)-w))))
+Bi=sv.table(2,q)[1]
+dc=np.einsum('ax,nxy,by->nab',Bi,blocks(rgrid,2)[groups[1]['ids']],Bi).reshape(4,-1)
+projected=sv.increment_batch(t,dc,2)
+thrate=np.asarray(rr[1])[:4]
+cf=jnp.full(4,float(C.condition(2,sv.nu)))
+fd=(np.asarray(sv.redrender(jnp.asarray(t+eps*thrate),cf))-np.asarray(sv.redrender(jnp.asarray(t-eps*thrate),cf)))/(2*eps)
+R['sensor_vs_solver_tangent_difference']=float(np.max(np.abs(projected-fd)))
+assert R['sensor_vs_solver_tangent_difference']<1e-7,R
 new=advance(state,ids,masks,1e-5,4)
 wn=np.asarray(render(new,ids,masks))
 R['integrated_mean_drift']=float(wn.mean()-w.mean())

@@ -85,3 +85,20 @@ The paired incompressible polynomial pilot is complete and retained under `out/n
 - N=256, threshold=0.0001: 2.15463% error, 13048 mean unknowns, 1.53628 warm seconds.
 The fine tree limit is restrictive here. At the smaller FFT grid a finest polynomial leaf has as many polynomial coefficients as quadrature samples; grid changes also change this effective space. Do not interpret the smaller-grid result as a converged quadrature result. The next learned/control pilot raises the maximum tree level and sweeps coarser refinement thresholds relevant to equal-error comparisons.
 A training submission was refused by the lane cleanliness guard while the newly collected owned retention manifest was uncommitted. No job was created or GPU time charged; the manifest was committed before retrying.
+
+### Scalar decoder evolution and refinement sensor
+
+The representation sweep `ns2repr8` supports a coarse-threshold scalar decoder
+advantage, but the first evolution sweep `ns2solve8` loses most of it during
+refinement. The run remains in progress; its complete tables will be generated
+from the retained JSON. No learning-specific gain is inferred from the much
+larger improvement caused by changing the PDE formulation.
+
+Added an optional tangent predictor sensor: fit the current state and project
+the increment onto that state's decoder tangent, instead of fitting a finite
+Euler-extrapolated field. A finite extrapolation can penalize manifold curvature
+even for a tangent rate; this is a hypothesis to test, not an established cause.
+The existing Euler sensor remains available and is the default. The mixed-tree
+fixture now compares this projection with the actual solver rate's directional
+derivative (`out/smoke_mixed.json`); it passes. The wider latent decoder training
+`ns2train16` is complete, checksummed, retained, and its job staging removed.

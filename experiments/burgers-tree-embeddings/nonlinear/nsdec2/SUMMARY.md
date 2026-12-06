@@ -20,6 +20,7 @@ Resolution gaps compare the generated training flows against twice the grid widt
 
 | job | latent / leaf unknowns | completed steps | validation normalized RMS by level | precision |
 |---|---:|---:|---|---|
+| ns2train16 | 16 / 18 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
 | ns2train8 | 8 / 10 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.
@@ -89,6 +90,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2poly1/solve.json` | 7917683 | `815a97b9714f033c936f35edde928c50686f3494` | `06761fce1f141da947ec83627600bfecd1757dd3c24ef12d94bc63526cfc2d6d` |
 | `out/ns2repr8/repr.json` | 7917708 | `29be868d7523e16006c6b6850ac61b5603c60eb4` | `1836bdc4def066318912f72681fd13b4699be9f6a3c3bd0623c9d247714b193b` |
+| `out/ns2train16/train.json` | 7917810 | `ad823a47c5b3a0a48ae1ad1cae35ce9f4024c701` | `9ae93ae9c4de34ccfc54a5327cc60f0cd7a481e4220242274ec934c83aace74c` |
 | `out/ns2train8/train.json` | 7917669 | `6c0846c050e16f50650d67e4d54b0690c8032190` | `e5e75968c61c6e3642640860eafc82a9a545b314da012f2a70d13e5c519bf6e9` |
 
 ## Glossary

@@ -31,10 +31,11 @@ def assemble(values,ids,level,N):
 class Solver:
     def __init__(self,nu,N=256,p=3,model=None,leaf='poly',tol=1e-4,lmin=2,lmax=5,
                  dt=None,check_dt=.025,fit_iters=8,damp=1e-10,dealias=True,
-                 predictor=.025,hysteresis=.6,adapt=True):
+                 predictor=.025,hysteresis=.6,adapt=True,sensor_mode='euler'):
         self.nu,self.N,self.p,self.tol,self.lmin,self.lmax=nu,N,p,tol,lmin,lmax
         self.leaf,self.model,self.fit_iters,self.damp=leaf,model,fit_iters,damp
         self.check_dt,self.predictor,self.hysteresis,self.adaptive=check_dt,predictor,hysteresis,adapt
+        self.sensor_mode=sensor_mode
         self.dt=dt or min(.4/(1.5*N),.4/(nu*(2*np.pi*N/2)**2))
         self.rhs_grid,self.velocity=spectral.operators(N,nu,dealias)
         self.q=model['q'] if model else p+1
@@ -42,6 +43,18 @@ class Solver:
         self.NT=self.k+2
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
         self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters) if model else (None,None)
+        if model:
+            def project_increment(th,c,dc,G):
+                q=self.q;k=self.k
+                val=M.decode(self.params,th[:k],c)
+                Jz=jax.jacfwd(lambda z:M.decode(self.params,z,c))(th[:k])
+                J=jnp.concatenate([Jz,jnp.eye(q*q)[:,:1],val[:,None]],axis=1)
+                GJ=jnp.einsum('ab,bcj,cd->adj',G,J.reshape(q,q,k+2),G).reshape(J.shape)
+                mass=J.T@GJ;load=GJ.T@dc
+                diag=jnp.diag(mass)
+                v=jnp.linalg.solve(mass+jnp.diag(damp*(diag+diag.mean())),load)
+                return J@v
+            self._project_increment=jax.jit(jax.vmap(project_increment,in_axes=(0,0,0,None)))
         self.kernels={};self.tables={}
 
     def table(self,l,q):
@@ -66,6 +79,15 @@ class Solver:
                            jnp.asarray(pr),jnp.asarray(use))
             out.append(np.asarray(t)[:take]);cc.append(np.asarray(y)[:take])
         return np.concatenate(out),np.concatenate(cc)
+
+    def increment_batch(self,theta,delta,level):
+        G=jnp.asarray(self.table(level,self.q)[2]);out=[]
+        for start in range(0,len(theta),64):
+            t=theta[start:start+64];d=delta[start:start+64];take=len(t)
+            t=np.pad(t,((0,64-take),(0,0)));t[take:,-1]=1.
+            d=np.pad(d,((0,64-take),(0,0)))
+            out.append(np.asarray(self._project_increment(jnp.asarray(t),jnp.full(64,float(C.condition(level,self.nu))),jnp.asarray(d),G))[:take])
+        return np.concatenate(out)
 
     def project_tree(self,field,previous=None,sensor=None):
         """Greedy top-down tree from the solver state, optionally a rate predictor.
@@ -102,7 +124,10 @@ class Solver:
                     warm=np.array([prev_th.get((l,int(ids[i])),np.full(self.NT,np.nan)) for i in cand])
                     theta,rf=self.fit_batch(target,l,warm);fits+=len(cand)
                     if sensor is not None:
-                        _,sensor_rf=self.fit_batch(sensor_target,l,theta);fits+=len(cand)
+                        if self.sensor_mode=='tangent':
+                            sensor_rf=rf+self.increment_batch(theta,sensor_target-target,l)
+                        else:
+                            _,sensor_rf=self.fit_batch(sensor_target,l,theta);fits+=len(cand)
                 else:
                     V=self.model['pod'][l][:,:self.NT-1]
                     E=np.zeros((self.q**2,1));E[0]=1

@@ -740,3 +740,10 @@ The closing summary now also generates a compact per-allocation attempt overview
 One resolution closure is added before freezing: the existing cubic-output decoder has only been tested with a level-five native cap, where the thin-case polynomial control was also underresolved. The degree-seven native measurement now exposes a costly finest-leaf explicit bound. The unchanged cubic-output TreeSolver, existing amortized solver-trained model and matched POD will therefore be measured at level six, with both controls, the same Poisson implementation and independent tight-field checks. This is a resolution/cost closure using existing code and weights, not another network or operator. The small committed pilot uses two thresholds around each fine target; final selected methods still receive a full repeated threshold sweep. No learned-leaf conclusion is inferred before measuring it.
 
 The cubic level-six closure includes zero/one online fitting-iteration anchors at the finer of its two thresholds. These reuse the already trained amortized encoder, not a new decoder. Polynomial and POD controls from its five-iteration stages share the identical operator, model dimension, allocation and numerical tolerances; their fitting iteration argument is unused. This records the native refitting cost lever before selecting the final method.
+
+The amortized-encoder allocation completed and its full outputs were checksummed, verified and retained; staging was removed. The trained decoder and POD were fixed while only the inverse encoder was trained. It retained 96 setting rows. Generated fine-ceiling half-step-qualified trained counts:
+r2a7physical, nsA_thick: 2 / 8.
+r2a7physical, nsB_thin: 0 / 8.
+r2a7solver64, nsA_thick: 8 / 8.
+r2a7solver64, nsB_thin: 0 / 8.
+These remain two-repetition exploratory measurements; the larger-step follow-up and final repeated comparison determine the performance verdict.

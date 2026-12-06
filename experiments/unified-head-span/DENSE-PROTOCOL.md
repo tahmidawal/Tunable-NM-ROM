@@ -52,3 +52,9 @@ times are reported but not part of the bar.
 ## Smoke
 
 One job in mode `bank` with 2 development and 4 training cases, rank 96, one setting: code path only, no reading.
+
+## Amendment 1 (2026-12-05, after the first smoke, before any real run)
+
+The first smoke (job 7911187) failed when the dense POD of only 4 training cases had fewer modes than rank 96. The
+driver now uses the available width in the smoke and asserts the full width otherwise. No numbers are read from the
+smoke. Job A is submitted now (its code path ran completely in the smoke); job B after a second smoke (`d0b`).

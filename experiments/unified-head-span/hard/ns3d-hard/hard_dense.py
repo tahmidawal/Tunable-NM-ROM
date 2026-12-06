@@ -165,19 +165,22 @@ def main():
             log(f'r{r} old-bank span s{steps} median by frame {np.round(100 * np.median(R_[f"old_s{steps}_i{iters}"], 0), 3)}'); save()
         del off; gc.collect()
         if new_bank is not None:
-            Gd = np.ascontiguousarray(new_bank[0][:, :r]); svd_ = np.sqrt(np.maximum(new_bank[1][:r], 0)); svd_ /= svd_[0]
+            rd = min(r, new_bank[0].shape[1])            # the smoke's few training cases give a narrower POD
+            assert rd == r or cfg.get('bank_cases', 128) < 128, 'dense POD narrower than the requested rank'
+            Gd = np.ascontiguousarray(new_bank[0][:, :rd]); svd_ = np.sqrt(np.maximum(new_bank[1][:rd], 0)); svd_ /= svd_[0]
+            R_['dense_rank'] = rd
             R_['floor_dense'] = floor_errors(Gd, truth, n).tolist()
             log(f'r{r} dense-bank floor median by frame {np.round(100 * np.median(R_["floor_dense"], 0), 3)}'); save()
             offd, infod = rule_ops(Gd, n, svd_, cfg['energy_rule'], cfg['trunc_tol'])
             R_['offline_dense'] = {k_: v for k_, v in infod.items() if k_ != 'operator_checks'}
             R_['operator_checks_dense'] = infod['operator_checks']
             for steps, iters in cfg['settings']:
-                R_[f'dense_s{steps}_i{iters}'] = run_errors(rule_call(Gd, offd, n, r, steps, iters, T, steps // (FRAMES - 1)), truth, nus).tolist()
+                R_[f'dense_s{steps}_i{iters}'] = run_errors(rule_call(Gd, offd, n, rd, steps, iters, T, steps // (FRAMES - 1)), truth, nus).tolist()
                 log(f'r{r} dense-bank span s{steps} median by frame {np.round(100 * np.median(R_[f"dense_s{steps}_i{iters}"], 0), 3)}'); save()
             # timing: warm full calls with the standard six output frames, interleaved, against the frozen head
             calls = {'head_frozen': arms.head(tag, head['M'], head['steps'], head['iters'])}
             for steps, iters in cfg['settings']:
-                calls[f'dense_s{steps}_i{iters}'] = rule_call(Gd, offd, n, r, steps, iters, T, steps // 5)
+                calls[f'dense_s{steps}_i{iters}'] = rule_call(Gd, offd, n, rd, steps, iters, T, steps // 5)
             timing = {}
             for c in [c for c in cfg['timing_cases'] if c < ncase]:
                 u0, nu = jnp.asarray(truth[c][0]), float(nus[c])

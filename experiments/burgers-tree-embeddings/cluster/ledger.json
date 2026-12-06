@@ -5126,7 +5126,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-06T09:43:46.136398+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 317,
+    "elapsed_seconds": 706,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5141,6 +5141,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T09:50:20.552046+00:00"
+    "submitted_utc": "2026-12-06T09:50:20.552046+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 314,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "ns2r2classic",
+    "id": 7939239,
+    "reserved_minutes": 60,
+    "commit": "afd220abeed629338fc01526f656030425bfb5af",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic",
+    "driver": "nonlinear/nsdec2/job_round2.py",
+    "args": "--model r2h7q4w32 --modes poly --repeats 2 --half --specs uniformgal:48:2:0;uniformgal:48:4:0;uniformgal:64:2:0;uniformgal:64:4:0;uniformgal:96:2:0;uniformgal:96:4:0;uniformgal:128:2:0;uniformgal:128:4:0;uniformgal:160:2:0;uniformgal:160:4:0;released:0.01:1:0;released:0.003:1:0",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T09:56:45.771860+00:00"
   }
 ]

@@ -1,5 +1,6 @@
 """Generate Round 2 tables and eligibility from retained measurement JSONs."""
 import argparse,json
+import numpy as np
 from pathlib import Path
 import common as C
 
@@ -52,6 +53,25 @@ def main():
            '| Case | Fixed fine error ceiling | Field step-gap gate |','|---|---:|---:|']
     for case,cap in caps().items():lines.append(f'| {case} | {100*cap:.7g}% | {100*.1*cap:.7g}% |')
     lines+=['','These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.','']
+    if a.final_job:
+        final=json.loads((C.HERE/'out/r2_final_selection.json').read_text());assert final['job']==a.final_job
+        lines+=['## Final verdict and equal-error selections','',
+                f"Same allocation {final['slurm']}, `{final['gpu_uuid']}`, source `{final['source_commit']}`. "+('A trained-leaf win is established for '+', '.join(k for k,v in final['learned_win_by_form'].items() if v)+'.' if final['primary_learned_win'] else 'The strict trained-leaf goal is not met.'),'',
+                'Selections minimize qualified warm time at each ceiling. The POD selection shares the selected decoder model. A learned-win claim additionally requires fewer coordinates than the smallest qualified polynomial and matched POD controls, and less time than their fastest qualified rows. No interpolation or favorable pairing of separate invocations is used.','',
+                '| Case / formulation | Leaf / model / setting | Worst error | Mean evolved unknowns | Warm median | Additional elliptic coefficients | Qualification |','|---|---|---:|---:|---:|---:|---|']
+        for s in final['selection']:
+            q=s['value']
+            if q is None:
+                q=s.get('best_error_attempt');detail='no measured row' if q is None else f"best-error attempt {100*q['error']:.7g}%; {q['qualified']}"
+                lines.append(f"| {s['case']} / {s['form']} | {s['label']} | — | — | — | — | no qualified row: {detail} |")
+            else:
+                aux='—' if q['elliptic_unknowns'] is None else f"{q['elliptic_unknowns']:.7g}"
+                lines.append(f"| {s['case']} / {s['form']} | {s['label']} / {q['model']} / {q['setting']} | {100*q['error']:.7g}% | {q['unknowns']:.7g} | {q['seconds']:.7g} s | {aux} | {q['qualified']} |")
+        lines+=['','| Case / coupling | Against control | Coordinate ratio to smallest | Time ratio to fastest |','|---|---|---:|---:|']
+        for p in final['comparisons']:
+            for c in p['controls']:
+                if 'time_ratio' in c:lines.append(f"| {p['case']} / {p['form']} | {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
+        lines+=['','![Full measured error–cost tradeoffs](out/r2_tradeoffs.png)','','All panels retain every finite final setting and all five warm times. Failed settings remain in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
     new_data=sorted((C.HERE/'out').glob('ns2r2*/data.json'))
     if new_data:
         lines+=['## Training data lineage','','| Job / tag | Source | Generation grid | Training / validation flows |','|---|---|---:|---:|']
@@ -66,6 +86,26 @@ def main():
     for path in sorted((C.HERE/'out').glob('ns2r2*/distill.json')):
         d=json.loads(path.read_text());lines.append(f"| {path.parent.name} / {d['config']['tag']} | inherited from teacher | inherited order / {d['config']['width']} | {d['log'][-1]['step']} | value+tangent training loss {d['log'][-1]['loss']:.6g}; not a benchmark error |")
     lines+=['','All new models use independently generated float64 training flows. These normalized coefficient errors are representation diagnostics, not evolved velocity errors. Distillation targets the trained teacher and its latent derivative on training leaves; neither development solution enters its loss.','']
+    lines+=['## Fitted validation versus equal-size POD','','| Candidate / level | Trained state median / p90 | POD state median / p90 | Trained rate median / p90 | POD rate median / p90 |','|---|---:|---:|---:|---:|']
+    for path in sorted((C.HERE/'out').glob('ns2r2*/train_*.json')):
+        d=json.loads(path.read_text())
+        for level,value in d.get('postfit_validation',{}).items():
+            cells=[]
+            for key in ('state_squared_errors','pod_state_squared_errors','rate_squared_errors','pod_rate_squared_errors'):
+                if key not in value:cells.append('—');continue
+                median,p90=np.quantile(np.sqrt(value[key]),[.5,.9])*100
+                cells.append(f'{median:.6g}% / {p90:.6g}%')
+            lines.append(f"| {d['config']['tag']} / L{level} | "+' | '.join(cells)+' |')
+    lines+=['','These diagnostics use the stored independent validation sample lists. Later trainers spread their deterministic validation subsample across the pool; earlier trainers took its leading block, so changes between those sampling schemes are not a paired training improvement.','']
+    encoders=sorted((C.HERE/'out').glob('ns2r2*/encoder*.json'))
+    if encoders:
+        lines+=['## Amortized fitting','','| Candidate | Old / trained encoder / fitted RMS | Old / trained encoder / fitted median |','|---|---|---|']
+        for path in encoders:
+            d=json.loads(path.read_text());last=d['log'][-1]
+            rms=' / '.join(f"{100*np.sqrt(last[key]):.6g}%" for key in ('val_old_state_mse','val_new_state_mse','val_fitted_state_mse'))
+            med=' / '.join(f"{100*np.sqrt(np.median(d['validation'][key])):.6g}%" for key in ('old_squared_errors','new_squared_errors','fitted_squared_errors'))
+            lines.append(f"| {d['config']['tag']} | {rms} | {med} |")
+        lines+=['','Only the encoder changes in this arm; the decoder, POD, coordinate dimension and data remain fixed. The fitted column is the optimized teacher fit, not an achieved zero-iteration online error.','']
     for source in sources:
         group=[r for r in rows if r['file']==source['file']];cfg=group[0]['config'];meta=group[0]['meta']
         lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, max tree level {cfg['lmax']}; FFT quadrature width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array). "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',

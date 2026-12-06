@@ -271,8 +271,9 @@ def main():
             r=item['row']
             if 'warm_seconds' not in r:continue
             ch=r.get('step_check');err='—' if not ch else f"{100*max(ch['errors'][1:]):.7g}%";gap='—' if not ch else f"{100*max(ch['gaps'][1:]):.7g}%"
-            res=max((p['info'].get('max_poisson_residual',0) for p in r['repetitions']),default=0)
-            lines.append(f"| {r['case']} / {r['method']} / {r['setting']} | {err} | {gap} | {res:.6g} |")
+            residuals=[p['info']['max_poisson_residual'] for p in r['repetitions'] if 'max_poisson_residual' in p['info']]
+            residual='—' if not residuals else f'{max(residuals):.6g}'
+            lines.append(f"| {r['case']} / {r['method']} / {r['setting']} | {err} | {gap} | {residual} |")
             if 'elliptic_check' in r:
                 e=r['elliptic_check'];lines.append(f"| {r['case']} / {r['method']} / {r['setting']} (tolerance {e['tolerance']:g}) | {100*max(e['errors'][1:]):.7g}% | {100*max(e['gaps'][1:]):.7g}% | {e['info']['max_poisson_residual']:.6g} |")
             if 'quarter_check' in r:

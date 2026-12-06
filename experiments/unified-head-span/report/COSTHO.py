@@ -1,0 +1,157 @@
+"""Generate COSTHO from raw invocations and scheduler records; no typed results."""
+from pathlib import Path
+from collections import Counter
+import hashlib,json
+import numpy as np
+L=Path(__file__).resolve().parents[1]; O=Path(__file__).resolve().parent
+
+def read(p,default=None):return json.loads(p.read_text()) if p.exists() else default
+
+def sha(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for b in iter(lambda:f.read(1<<20),b''):h.update(b)
+ return h.hexdigest()
+
+def observed(rows,ids):
+ per={}
+ for ci in ids:
+  rr=[r for r in rows if r['case_id']==ci and r.get('evolved_max_error') is not None]
+  if not rr:continue
+  tt=[r['elapsed_ms'] for r in rr];q1,q3=np.quantile(tt,[.25,.75])
+  per[str(ci)]={'median_ms':float(np.median(tt)),'repetitions_ms':tt,
+   'error':max(r['evolved_max_error'] for r in rr),'initial_error':max(r['initial_error'] for r in rr),
+   'outliers':int(sum(t<q1-1.5*(q3-q1) or t>q3+1.5*(q3-q1) for t in tt))}
+ return {'cases':per,'case_count':len(per),'median_ms':float(np.median([x['median_ms'] for x in per.values()])) if per else None,
+  'median_error':float(np.median([x['error'] for x in per.values()])) if per else None,
+  'worst_error':max((x['error'] for x in per.values()),default=None),
+  'worst_initial_error':max((x['initial_error'] for x in per.values()),default=None),
+  'outliers':sum(x['outliers'] for x in per.values()),'invocations':len(rows),
+  'failures':sum(r['status']!='ok' for r in rows),'complete':len(per)==len(ids) and all(r['status']=='ok' for r in rows)}
+
+def load(p):
+ prov=read(p/'output/provenance.json',{});cfg=prov.get('config',read(L/'configs'/f'{p.name}.json',{}))
+ res=read(p/'output/paired/result.json',{});raw=p/'output/paired/invocations.jsonl'
+ rr=[json.loads(x) for x in raw.read_text().splitlines()] if raw.exists() else []
+ obs={}
+ for n in sorted(set(r['subject'] for r in rr)):
+  block='confirmation' if any(r['subject']==n and r['block']=='confirmation' for r in rr) else 'selection'
+  obs[n]={'block':block,**observed([r for r in rr if r['subject']==n and r['block']==block],cfg['case_ids'])}
+ qual=read(p/'output/numerical_qualification.json',{});comparisons={}
+ for n,groups in res.get('comparisons',{}).items():
+  comparisons[n]={}
+  for g,e in groups.items():
+   e=dict(e);c=e.get('comparator')
+   if c and obs[c]['median_ms'] and obs[n]['median_ms']:
+    ratios=[obs[c]['cases'][ci]['median_ms']/v['median_ms'] for ci,v in obs[n]['cases'].items() if ci in obs[c]['cases']]
+    e.update(observed_ratio=obs[c]['median_ms']/obs[n]['median_ms'],paired_ratio_median=float(np.median(ratios)),
+     paired_ratio_min=min(ratios),paired_ratio_max=max(ratios),target_faster_cases=sum(x>1 for x in ratios),paired_cases=len(ratios),
+     numerical_pass=all(v['passed'] for arm in [n,c] for v in qual.get(arm,{}).values()) and obs[n]['complete'] and obs[c]['complete'])
+    e['qualified']=bool(e['qualified'] and e['numerical_pass'])
+   comparisons[n][g]=e
+ log=(p/'job.log').read_text(errors='replace') if (p/'job.log').exists() else ''
+ issues=[x for x in log.splitlines() if any(t in x.lower() for t in ['captured constant','large constant','out of memory','out-of-memory','no space left','traceback'])]
+ accounting=[]
+ if (p/'sacct.txt').exists():
+  lines=(p/'sacct.txt').read_text().splitlines()
+  for line in lines[1:]:
+   c=line.split('|')
+   if not c[0] or '.' in c[0]:continue
+   a=dict(zip(lines[0].split('|'),c));tres=dict(x.split('=',1) for x in a['AllocTRES'].split(',') if '=' in x)
+   a['allocated_gpu_seconds']=int(a['ElapsedRaw'])*int(tres.get('gres/gpu',0));accounting.append(a)
+ return dict(name=p.name,config=cfg,provenance=prov,result=res,observed=obs,comparisons=comparisons,qualification=qual,
+  completed=read(p/'output/completion.json',{}).get('completed',False),accounting=accounting,
+  gpu_preflight='jax_backend=gpu' in log,run_exit='RUN_EXIT=0' in log,log_issues=issues,
+  parity=read(p/'output/implementation_parity.json',[]),cold=read(p/'output/cold_deployment.json',[]),
+  failures=dict(Counter(r.get('reason','') for r in rr if r['status']!='ok')),raw_sha256=sha(raw) if raw.exists() else None)
+
+def main():
+ runs={p.name:load(p) for p in sorted((L/'runs').glob('costho-*')) if p.is_dir()};h=runs.get('costho-heldout',{});ctrl=runs.get('costho-control',{})
+ controls=[]
+ for label,path in [('p04',L/'cost/historical/p04-result.json'),('c6',L/'runs/c6-cost-dev16/output/paired/result.json')]:
+  hist=read(path,{}) .get('confirmation',{})
+  for n,v in ctrl.get('observed',{}).items():
+   if n not in hist:continue
+   old=hist[n]['cases'];ids=list(v['cases'])
+   if not ids or not all(ci in old for ci in ids):continue
+   oldms=float(np.median([old[ci]['median_ms'] for ci in ids]));ratio=v['median_ms']/oldms
+   diff=max(abs(v['cases'][ci]['error']-old[ci]['evolved_max_error']) for ci in ids)
+   controls.append(dict(historical=label,subject=n,cases=len(ids),block=v['block'],current_ms=v['median_ms'],historical_ms=oldms,
+    time_ratio=ratio,max_absolute_error_difference=diff,timing_pass=1/1.25<=ratio<=1.25,error_pass=diff<=1e-6))
+ init=[];failed=[]
+ for n,bycase in h.get('qualification',{}).items():
+  for ci,q in bycase.items():
+   if not q['passed']:failed.append(dict(subject=n,case=int(ci),checks=q))
+   if 'initializer' in q:init.append(dict(subject=n,case=int(ci),**q['initializer']))
+ audits=dict(pairs=len(init),passed=sum(r['passed'] for r in init),
+  primary_stationarity_pass=sum(r['primary']['direct_gradient']<=r['primary']['gtol'] and r['primary']['anchored_gradient']<=r['primary']['gtol'] for r in init),
+  secondary_stationarity_pass=sum(r['secondary']['direct_gradient']<=r['secondary']['gtol'] and r['secondary']['anchored_gradient']<=r['secondary']['gtol'] for r in init),
+  max_tolerance_gap=max((r['tolerance_pair_field_gap'] for r in init),default=None),
+  max_original_compiled_gap=max((r['original_compiled_initial_field_gap'] for r in init),default=None),
+  max_original_host_gap=max((r[t]['old_new_initial_field_gap'] for r in init for t in ['primary','secondary']),default=None))
+ total=sum(a['allocated_gpu_seconds'] for r in runs.values() for a in r['accounting'])
+ agg=dict(status='final' if h.get('completed') and all(r['accounting'] for r in runs.values()) else 'provisional; incomplete',
+  allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,initializer_checks=audits,numerical_failures=failed)
+ (O/'COSTHO-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
+ manifests={str(p.relative_to(L)):read(p) for p in (L/'runs').glob('costho-*/output/deployed_assets/**/MANIFEST.json')}
+ (O/'COSTHO-array-manifest.json').write_text(json.dumps(manifests,indent=2)+'\n')
+ def f(x):return '—' if x is None else f'{x:.6g}'
+ def pct(x):return f(None if x is None else 100*x)
+ lines=['# COSTHO: complete-query cost on held-out Navier–Stokes cases','',f"Status: {agg['status']}. This report measures the frozen corrected fit inside the paper’s complete host-to-host query.",'',
+ '## Scope','',
+ 'Warm times include input transfer, frame, projection or fit, evolution, six reconstructed fields, output transfer and diagnostics. The corrected fit API, including its original-fit controls and arithmetic audits, runs anew inside every timed head query. Assembly and compilation are offline. Errors use the same-mesh discrete reference and exclude the initial output from the main metric. All current speed ratios compare methods within one allocation. Historical times are used only for reproduction diagnostics.','',
+ 'The [protocol](../COSTHO-PROTOCOL.md) fixes cohorts, settings and matching before evaluation. Matching uses median and largest error on this published held-out cohort, then fresh timing repetitions; it does not assert transfer of a development-selected comparator.','',
+ '## Runs and integrity','',
+ '| Run | Job | GPU | State | Allocated GPU-seconds | GPU preflight | Normal exit |','|---|---|---|---|---:|---|---|']
+ for r in runs.values():
+  for a in r['accounting']:lines.append(f"| {r['name']} | {a['JobIDRaw']} | {r['provenance'].get('gpu','unknown').split(',')[0]} | {a['State']} | {a['allocated_gpu_seconds']} | {r['gpu_preflight']} | {r['run_exit']} |")
+ lines+=['',f"Total allocated GPU time: {total} seconds ({f(total/3600)} hours).",'',
+ '## Held-out targets','',
+ '| Target | Median ms | Median error (%) | Largest error (%) | Largest initial error (%) | Failed timed calls | Outliers | Complete numerical pass |',
+ '|---|---:|---:|---:|---:|---:|---:|---|']
+ for t in h.get('config',{}).get('targets',[]):
+  n=t['name'];d=h.get('observed',{}).get(n)
+  if d:lines.append(f"| {n} | {f(d['median_ms'])} | {pct(d['median_error'])} | {pct(d['worst_error'])} | {pct(d['worst_initial_error'])} | {d['failures']} | {d['outliers']} | {d['complete']} |")
+ lines+=['','Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.','',
+ '## Matched comparators','',
+ '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Target faster cases | Numerical pass | Drift pass | Qualified |',
+ '|---|---|---|---:|---|---:|---:|---|---|---|']
+ for n,groups in h.get('comparisons',{}).items():
+  for g,e in groups.items():
+   c=e.get('comparator');d=h.get('observed',{}).get(c,{})
+   lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+ lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
+ '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at the primary tolerance and {audits['secondary_stationarity_pass']} pairs at the secondary tolerance.",'',
+ f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
+ '## Original-fit development controls','',
+ '| Historical run | Subject | Cases | Current block | Current ms | Historical subset ms | Time ratio | Max error difference | Time pass | Error pass |',
+ '|---|---|---:|---|---:|---:|---:|---:|---|---|']
+ for c in controls:lines.append(f"| {c['historical']} | {c['subject']} | {c['cases']} | {c['block']} | {f(c['current_ms'])} | {f(c['historical_ms'])} | {f(c['time_ratio'])} | {f(c['max_absolute_error_difference'])} | {c['timing_pass']} | {c['error_pass']} |")
+ parity=ctrl.get('parity',[])
+ lines+=['',f"Stored-state field parity: {sum(x['passed'] for x in parity)}/{len(parity)} control records passed.",'',
+ '## Failures, retractions and limits','',f"Held-out pre-timing method/case numerical failures: {len(failed)}. Detailed failed checks and raw invocations are retained."]
+ for r in runs.values():
+  if not r['completed'] or r['log_issues']:lines.append(f"- {r['name']}: completion={r['completed']}; log issues={r['log_issues']}.")
+ lines+=['','Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.','',
+ '## All candidate observations','',
+ '| Subject | Block | Cases | Median ms | Median error (%) | Largest error (%) | Failed calls | Outliers |',
+ '|---|---|---:|---:|---:|---:|---:|---:|']
+ for n,d in h.get('observed',{}).items():lines.append(f"| {n} | {d['block']} | {d['case_count']} | {f(d['median_ms'])} | {pct(d['median_error'])} | {pct(d['worst_error'])} | {d['failures']} | {d['outliers']} |")
+ lines+=['','## Glossary','',
+ '- **Complete query / ms:** milliseconds from the host input through all returned fields and solver diagnostics.',
+ '- **Head / learned head:** a trained nonlinear map from a small code to bank coefficients; the starting code is fitted for each call.',
+ '- **POD:** a basis derived from training snapshots. Its head has the same architecture with separately trained weights.',
+ '- **Span / rank / bank:** linear combinations of the indicated number of stored basis functions. `span_rule_c` chooses smooth tests using the bank-energy rule and compresses the residual offline.',
+ '- **M / time step / weak residual:** scalar smooth-test count; time between evolution steps; and equation error projected onto smooth tests.',
+ '- **Classical / mesh / CNAB2 / RK4:** full-order spectral solver; points in each spatial direction; second-order Crank–Nicolson/Adams–Bashforth; fourth-order Runge–Kutta.',
+ '- **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.',
+ '- **Median / largest / initial error:** middle or largest casewise maximum error at evolved output times, or error at the starting output; percentages are normalized by the original initial-field norm.',
+ '- **Selection / confirmation / sentinel / block:** repetitions used to choose comparators; fresh reported repetitions; before/after timing checks; and a group of repetitions.',
+ '- **Matched / eligible / same mesh / any mesh:** median and largest errors no worse than the target with successful cases; the output grid only, or any candidate grid with timed transforms.',
+ '- **Stationarity / tolerance / anchored arithmetic:** normalized gradient at the returned fit; its bound; and equivalent arithmetic designed to reduce cancellation.',
+ '- **Numerical pass / drift pass / qualified:** solver, equality and reference checks; timing stability checks; and their conjunction with matching.',
+ '- **Outliers / failed calls:** repetitions beyond casewise Tukey fences, all retained; invocations that fail explicit output or numerical checks.',
+ '- **GPU-seconds / cold / warm:** allocated GPU count times elapsed scheduler seconds; first activation and compilation; and repeated compiled execution.',
+ '- **SHA256 / manifest:** a content checksum and the list of checksums for retained or regenerable files.','']
+ (O/'COSTHO.md').write_text('\n'.join(lines));print(json.dumps(dict(status=agg['status'],allocated_gpu_seconds=total,runs=list(runs),initializer_checks=audits)))
+if __name__=='__main__':main()

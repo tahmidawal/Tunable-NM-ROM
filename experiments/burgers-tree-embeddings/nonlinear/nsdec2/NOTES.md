@@ -688,3 +688,12 @@ Burgers policy option applied to the corrected native cost model, not another
 network family or operator. Its pilot includes the original coarse released
 tier as well as fine thresholds; final reporting will keep the frozen fine
 ceilings primary and separately analyze both original released tiers.
+
+Poisson tolerance is the remaining cost parameter to qualify, using the
+predeclared velocity-field gate rather than a truth-manufacturing residual.
+The prepared tolerance pilot applies the same residual range to natural cubic,
+matched higher-quadrature cubic, full degree-seven, both trained capacities and
+their POD controls. Each point includes a full half-step trajectory and a
+separate tenfold tighter elliptic trajectory. This tests whether the present
+residual target oversolves the benchmark; it introduces no operator or model
+variant. Final settings must still pass these field checks independently.

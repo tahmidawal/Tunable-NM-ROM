@@ -15,7 +15,7 @@ Only the two development cases are scored. Training and validation flows are ind
 | ns2data1 | 1024 | 96 / 8 | float32 | 2.79e-06 | 7.17e-08 |
 | ns2rates1 | 1024 | 96 / 8 | float64 | — | — |
 
-Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.
+Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error. Early `v1` samples used float32 storage and are exploratory only. The `rates1` samples and all final training computations are float64; exact equality of seeded cases, samples and coefficient-floor diagnostics is checked before reusing the earlier resolution qualification.
 
 ## Grid and time-step qualification: ns2grid1
 
@@ -166,6 +166,8 @@ GPU: NVIDIA A100 80GB PCIe, GPU-ca580b13-16ed-49fb-7c56-377442a648d0. Source `75
 
 Decoder `k8q8`; sensor `tangent`; leaf policy `economical`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
 
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
 | nsA_thick | released | 3:0.01:7 | 0.9527% | 8216.3 | — | 6.745 | ok |
@@ -214,32 +216,34 @@ Failure `nsB_thin` / `256 / 0.003`: `AssertionError('nonfinite at 0.575000000000
 
 ![Same-job complete sweep](out/figures/ns2econ8.png)
 
-Equal-error comparison: fewest measured unknowns among rows meeting each target. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
 
 | case | target | method | error | mean unknowns | median warm seconds |
 |---|---:|---|---:|---:|---:|
-| nsA_thick | 1% | released | 0.9527% | 8216.3 | 6.745 |
-| nsA_thick | 1% | poly | 0.9546% | 2188 | 1.48 |
-| nsA_thick | 1% | dec | 0.4821% | 1962.8 | 3.425 |
-| nsA_thick | 1% | pod | 0.7938% | 1474.5 | 2.466 |
-| nsA_thick | 0.5% | released | 0.4057% | 16473 | 15.6 |
-| nsA_thick | 0.5% | poly | 0.3584% | 2792 | 1.547 |
-| nsA_thick | 0.5% | dec | 0.4821% | 1962.8 | 3.425 |
-| nsA_thick | 0.5% | pod | 0.3062% | 2085 | 2.511 |
-| nsB_thin | 2.5% | released | 2.475% | 35148 | 43.92 |
-| nsB_thin | 2.5% | poly | 2.255% | 9452 | 1.719 |
-| nsB_thin | 2.5% | dec | 2.21% | 14201 | 3.558 |
-| nsB_thin | 2.5% | pod | 2.253% | 9031 | 2.493 |
-| nsB_thin | 1% | released | target not reached | — | — |
-| nsB_thin | 1% | poly | 0.1641% | 18492 | 1.754 |
-| nsB_thin | 1% | dec | 0.1758% | 18056 | 3.609 |
-| nsB_thin | 1% | pod | 0.1519% | 17986 | 2.602 |
+| nsA_thick | 0.952675% | released | 0.9527% | 8216.3 | 6.745 |
+| nsA_thick | 0.952675% | poly | 0.3584% | 2792 | 1.547 |
+| nsA_thick | 0.952675% | dec | 0.4821% | 1962.8 | 3.425 |
+| nsA_thick | 0.952675% | pod | 0.7938% | 1474.5 | 2.466 |
+| nsA_thick | 0.405722% | released | 0.4057% | 16473 | 15.6 |
+| nsA_thick | 0.405722% | poly | 0.3584% | 2792 | 1.547 |
+| nsA_thick | 0.405722% | dec | 0.2266% | 4097.5 | 3.585 |
+| nsA_thick | 0.405722% | pod | 0.3062% | 2085 | 2.511 |
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.43 |
+| nsB_thin | 13.5823% | poly | 2.255% | 9452 | 1.719 |
+| nsB_thin | 13.5823% | dec | 2.21% | 14201 | 3.558 |
+| nsB_thin | 13.5823% | pod | 2.253% | 9031 | 2.493 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 43.92 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.719 |
+| nsB_thin | 2.47492% | dec | 2.21% | 14201 | 3.558 |
+| nsB_thin | 2.47492% | pod | 2.253% | 9031 | 2.493 |
 
 ## Evolution sweep: ns2poly1
 
 GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `815a97b9714f033c936f35edde928c50686f3494`; job 7917683. All rows retained below.
 
 Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -259,6 +263,8 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `b0e793d3e50b14bbcb114674509a93624f2b522d`; job 7917737. All rows retained below.
 
 Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -285,32 +291,34 @@ Decoder `k8`; sensor `euler`; leaf policy `enrich`; decoder polynomial correctio
 | nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.752 | ok |
 | nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.814 | ok |
 
-Equal-error comparison: fewest measured unknowns among rows meeting each target. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
 
 | case | target | method | error | mean unknowns | median warm seconds |
 |---|---:|---|---:|---:|---:|
-| nsA_thick | 1% | released | 0.9527% | 8216.3 | 6.871 |
-| nsA_thick | 1% | poly | 0.9546% | 2188 | 1.456 |
-| nsA_thick | 1% | dec | 0.3364% | 2775.4 | 2.297 |
-| nsA_thick | 1% | pod | 0.9546% | 2188 | 1.714 |
-| nsA_thick | 0.5% | released | 0.4057% | 16473 | 15.96 |
-| nsA_thick | 0.5% | poly | 0.3584% | 2792 | 1.501 |
-| nsA_thick | 0.5% | dec | 0.3364% | 2775.4 | 2.297 |
-| nsA_thick | 0.5% | pod | 0.3584% | 2792 | 1.842 |
-| nsB_thin | 2.5% | released | 2.475% | 35148 | 43.39 |
-| nsB_thin | 2.5% | poly | 2.255% | 9452 | 1.752 |
-| nsB_thin | 2.5% | dec | 2.255% | 9452 | 2.328 |
-| nsB_thin | 2.5% | pod | 2.255% | 9452 | 2.086 |
-| nsB_thin | 1% | released | target not reached | — | — |
-| nsB_thin | 1% | poly | target not reached | — | — |
-| nsB_thin | 1% | dec | target not reached | — | — |
-| nsB_thin | 1% | pod | target not reached | — | — |
+| nsA_thick | 0.952675% | released | 0.9527% | 8216.3 | 6.871 |
+| nsA_thick | 0.952675% | poly | 0.3584% | 2792 | 1.501 |
+| nsA_thick | 0.952675% | dec | 0.3364% | 2775.4 | 2.297 |
+| nsA_thick | 0.952675% | pod | 0.3584% | 2792 | 1.842 |
+| nsA_thick | 0.405722% | released | 0.4057% | 16473 | 15.96 |
+| nsA_thick | 0.405722% | poly | 0.3584% | 2792 | 1.501 |
+| nsA_thick | 0.405722% | dec | 0.3364% | 2775.4 | 2.297 |
+| nsA_thick | 0.405722% | pod | 0.3584% | 2792 | 1.842 |
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.26 |
+| nsB_thin | 13.5823% | poly | 2.255% | 9452 | 1.752 |
+| nsB_thin | 13.5823% | dec | 2.255% | 9452 | 2.328 |
+| nsB_thin | 13.5823% | pod | 2.255% | 9452 | 2.086 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 43.39 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.752 |
+| nsB_thin | 2.47492% | dec | 2.255% | 9452 | 2.328 |
+| nsB_thin | 2.47492% | pod | 2.255% | 9452 | 2.086 |
 
 ## Evolution sweep: ns2tan8
 
 GPU: NVIDIA A100 80GB PCIe, GPU-6481e68e-7435-8539-633a-66f852b4a8e9. Source `ce7d46a8449bd5c2b11cc85298ec907f93c64472`; job 7917844. All rows retained below.
 
 Decoder `k8`; sensor `tangent`; leaf policy `enrich`; decoder polynomial correction degree 0; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
 
 | case | method | grid / threshold or released setting | worst error | mean unknowns | mean decoder leaves | warm seconds (all repeats) | status |
 |---|---|---|---:|---:|---:|---|---|
@@ -349,26 +357,18 @@ Decoder `k8`; sensor `tangent`; leaf policy `enrich`; decoder polynomial correct
 
 ![Same-job complete sweep](out/figures/ns2tan8.png)
 
-Equal-error comparison: fewest measured unknowns among rows meeting each target. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
 
 | case | target | method | error | mean unknowns | median warm seconds |
 |---|---:|---|---:|---:|---:|
-| nsA_thick | 1% | released | 0.4057% | 16473 | 15.23 |
-| nsA_thick | 1% | poly | 0.9941% | 2296 | 5.915 |
-| nsA_thick | 1% | dec | 0.3937% | 3056.8 | 7.854 |
-| nsA_thick | 1% | pod | 0.9941% | 2296 | 6.733 |
-| nsA_thick | 0.5% | released | 0.4057% | 16473 | 15.23 |
-| nsA_thick | 0.5% | poly | 0.3932% | 3112 | 6.12 |
-| nsA_thick | 0.5% | dec | 0.3937% | 3056.8 | 7.854 |
-| nsA_thick | 0.5% | pod | 0.3933% | 3119.5 | 6.965 |
-| nsB_thin | 2.5% | released | 2.475% | 35148 | 44.38 |
-| nsB_thin | 2.5% | poly | 0.2062% | 21664 | 4.697 |
-| nsB_thin | 2.5% | dec | 0.2033% | 21609 | 6.206 |
-| nsB_thin | 2.5% | pod | 0.2062% | 21664 | 5.714 |
-| nsB_thin | 1% | released | target not reached | — | — |
-| nsB_thin | 1% | poly | 0.2062% | 21664 | 4.697 |
-| nsB_thin | 1% | dec | 0.2033% | 21609 | 6.206 |
-| nsB_thin | 1% | pod | 0.2062% | 21664 | 5.714 |
+| nsA_thick | 0.405722% | released | 0.4057% | 16473 | 15.23 |
+| nsA_thick | 0.405722% | poly | 0.3932% | 3112 | 6.12 |
+| nsA_thick | 0.405722% | dec | 0.3937% | 3056.8 | 7.854 |
+| nsA_thick | 0.405722% | pod | 0.3933% | 3119.5 | 6.965 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 44.38 |
+| nsB_thin | 2.47492% | poly | 0.2062% | 21664 | 4.697 |
+| nsB_thin | 2.47492% | dec | 0.2033% | 21609 | 6.206 |
+| nsB_thin | 2.47492% | pod | 0.2062% | 21664 | 5.714 |
 
 ## Representation only: ns2repr8
 
@@ -409,7 +409,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T03:30:45.129475+00:00: 2.4592 A100 allocation hours plus 0.060931 GB10 smoke-test scope hours = 2.5201 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T03:43:11.796815+00:00: 2.8564 A100 allocation hours plus 0.060931 GB10 smoke-test scope hours = 2.9173 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -425,8 +425,10 @@ Observed 2026-12-06T03:30:45.129475+00:00: 2.4592 A100 allocation hours plus 0.0
 | ns2econ8 | 7917891 | COMPLETED | 0.54917 |
 | ns2rtrain | 7918063 | COMPLETED | 0.12778 |
 | ns2grid1 | 7918155 | COMPLETED | 0.018611 |
-| ns2rate8 | 7918318 | RUNNING | 0.23944 |
+| ns2rate8 | 7918318 | RUNNING | 0.44694 |
 | ns2htrain | 7918341 | COMPLETED | 0.060833 |
+| ns2h9 | 7918443 | RUNNING | 0.12417 |
+| ns2hstep | 7918454 | RUNNING | 0.065556 |
 
 ## Current verdict
 

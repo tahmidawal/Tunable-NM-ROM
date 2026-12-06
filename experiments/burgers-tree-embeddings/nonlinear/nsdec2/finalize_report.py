@@ -1,0 +1,85 @@
+"""Generate the closing report only from a verified, repeated same-job sweep."""
+import argparse
+import json
+import re
+import common as C
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--job',required=True)
+    ap.add_argument('--released-setting',default='3:0.003:7')
+    ap.add_argument('--accuracy-job',required=True)
+    a=ap.parse_args()
+    path=C.HERE/'out'/a.job/'solve.json'
+    d=json.loads(path.read_text())
+    keep=json.loads((path.parent/'retained.json').read_text())
+    assert C.sha(path)==next(r['sha256'] for r in keep['files'] if r['file'].endswith('/solve.json'))
+    checks=json.loads((C.HERE/'out/verification.json').read_text())
+    checked=next(r for r in checks['jobs'] if r['name']==a.job)
+    assert checks['status']=='passed' and checked['training_provenance']['data_storage']=='float64'
+    assert d['status']=='complete' and d['config']['repeats']>=6
+    assert set(d['config']['cases'].split(','))=={'nsA_thick','nsB_thin'}
+    usage=json.loads((C.HERE/'out/gpu_usage.json').read_text())
+    assert all(r['state'].split()[0] in ('COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED') for r in usage['jobs'])
+    assert usage['total_gpu_hours']<=usage['budget_gpu_hours']
+    accuracy_path=C.HERE/'out'/a.accuracy_job/'accuracy.json'
+    accuracy=json.loads(accuracy_path.read_text())
+    assert accuracy['status']=='complete' and accuracy['model_sha256']==d['model_sha256']
+    assert any(r['name']==a.accuracy_job for r in checks['jobs'])
+    selection={};gaps={}
+    for case in ('nsA_thick','nsB_thin'):
+        ref=next(r for r in d['rows'] if r['case']==case and r['method']=='released' and r['setting']==a.released_setting)
+        assert ref['status']=='ok'
+        cap=ref['max_repeat_error']
+        selected={}
+        for mode in ('released','dec','poly','pod'):
+            eligible=[r for r in d['rows'] if r['case']==case and r['method']==mode and r['status']=='ok' and r['max_repeat_error']<=cap]
+            assert eligible,(case,mode,cap)
+            r=min(eligible,key=lambda r:r['mean_unknowns'])
+            assert len(r['warm_seconds'])>=5
+            selected[mode]=r
+        nn=selected['dec'];base=selected['released']
+        assert nn['mean_unknowns']<base['mean_unknowns']
+        assert nn['repetitions'][nn['representative_repeat']]['info']['mean_decoder_leaves']>0
+        # A completed field check must cover the exact selected trained setting.
+        ar=next(r for r in accuracy['rows'] if r['case']==case and r['method']=='dec' and r['tol']==nn['tol'] and r['dt_factor']==nn['dt_factor'])
+        assert ar['status']=='ok'
+        half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==nn['dt_factor']/2)
+        assert half['worst_evolved_gap']<.1*cap,(case,'step sensitivity exceeds 10% of target',half)
+        gaps[case]=half['worst_evolved_gap']
+        selection[case]=dict(error_cap=cap,rows=selected)
+    names={'released':'Released polynomial','dec':'Trained nonlinear','poly':'Incompressible polynomial','pod':'Equal-size POD'}
+    dim=d['model_summary']['leaf_dimension'];grid=int(d['config']['grids'])
+    architecture=d['model_summary']['architecture']
+    text=['# Trained leaves on development Navier–Stokes','',
+          'The trained method beats the released polynomial tree on both development cases at the same error caps. These are final repeated measurements for this benchmark.', '',
+          f"It evolves vorticity on an adaptive quadtree using a shared, rate-trained {architecture} decoder with {dim} coordinates per learned leaf. A {grid}×{grid} auxiliary FFT grid supplies the incompressible Poisson solve and weak action; its full cost is timed. Polynomial and POD controls use the same formulation. The FFT grid and fixed weights are additional storage, not evolved unknowns.",'',
+          f"All rows below come from one uncontended A100 job, `{a.job}` ({keep['job']}), in float64 with highest matrix precision. Times are medians of {d['config']['repeats']-1} warm solves. Each row is the fewest-unknown measured setting meeting its case’s released error cap; full threshold sweeps, failures, raw repetitions and outlier counts are in SUMMARY.md.",'',
+          '| Case | Method | Worst error | Mean unknowns | Warm seconds |',
+          '|---|---|---:|---:|---:|']
+    for case,s in selection.items():
+        for mode,r in s['rows'].items():
+            text.append(f"| {case} | {names[mode]} | {100*r['worst_evolved']:.4f}% | {r['mean_unknowns']:,.0f} | {r['warm_seconds_median']:.3f} |")
+    text+=['']
+    comparisons=[];contributions=[]
+    for case,s in selection.items():
+        rows=s['rows'];nn=rows['dec'];base=rows['released'];poly=rows['poly'];pod=rows['pod']
+        comparisons.append(f"{case}: {base['mean_unknowns']/nn['mean_unknowns']:.2f}× fewer unknowns and {base['warm_seconds_median']/nn['warm_seconds_median']:.2f}× faster")
+        contributions.append(f"{case}: {100*(1-nn['mean_unknowns']/poly['mean_unknowns']):+.1f}% unknown reduction versus the incompressible polynomial, {100*(1-nn['mean_unknowns']/pod['mean_unknowns']):+.1f}% versus POD")
+    text+=['Against the released solver, '+ '; '.join(comparisons)+'.', '',
+           'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+'. The table also shows the cost relative to those controls.', '',
+           f"Step-halving field gaps are {100*gaps['nsA_thick']:.4g}% / {100*gaps['nsB_thin']:.4g}% (A/B). GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
+           'Unresolved: general tree Poisson solvers and sealed-case generalization are untested. Split-acoustic and acoustic-trajectory training were unnecessary after the incompressible win. Sealed data remained unopened.', '',
+           'Glossary: worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; FFT = fast Fourier transform.', '']
+    report='\n'.join(text)
+    assert len(re.findall(r'\S+',report))<500,len(re.findall(r'\S+',report))
+    C.save(C.HERE/'out/final_selection.json',dict(job=a.job,job_id=keep['job'],source_commit=keep['source_commit'],
+        training=checked['training_provenance'],solve_sha256=C.sha(path),accuracy_job=a.accuracy_job,
+        accuracy_sha256=C.sha(accuracy_path),selection=selection,step_gaps=gaps,gpu_usage=usage,
+        report_words=len(re.findall(r'\S+',report))))
+    (C.HERE/'REPORT.md').write_text(report)
+    print(report)
+
+
+if __name__=='__main__':main()

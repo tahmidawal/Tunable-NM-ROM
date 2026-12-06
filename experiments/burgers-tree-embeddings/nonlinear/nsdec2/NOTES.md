@@ -262,3 +262,17 @@ suites, are float64 throughout. The data generator now defaults to float64.
 `METHOD.md` records the Fourier coupling, independent coordinate counts,
 training construction, and the distinction between leaf evolution and FFT
 scratch storage.
+
+The comparison generator now uses each released row's exact observed error as
+its cap, rather than a nearby round percentage. It reports the fewest-unknown
+eligible measured setting and requires every warm repetition to meet that cap.
+The closing-report generator additionally requires a completed, uncontended
+five-warm-repeat sweep, full-precision training-data provenance, active learned
+leaves in both selected trajectories, all owned jobs accounted and terminal,
+and a field-level step-halving check at each selected trained setting.
+
+Source verification now connects every solve's model hash to its retained
+training run and every training-file hash to the generated dataset. The
+regenerated state's seeds, times, cases and coefficient-floor diagnostics match
+the originally resolution-qualified generator exactly. Warm repetitions in
+all retained pilots reused the cold pass's full set of compiled tree shapes.

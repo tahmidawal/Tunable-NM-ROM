@@ -9,6 +9,22 @@ import common as C
 
 prefix='experiments/burgers-tree-embeddings/'
 roots=tuple(prefix+s for s in ('nonlinear/nsdec2/','nonlinear/nsdec/','release/adaptive-patch-tree/'))
+datasets={};trained={}
+for path in (C.HERE/'out').glob('ns2*/data.json'):
+    d=json.loads(path.read_text())
+    datasets[d['config']['tag']]=d
+for path in (C.HERE/'out').glob('ns2*/train*.json'):
+    d=json.loads(path.read_text())
+    if d.get('status')!='complete' or 'model_sha256' not in d:continue
+    data=datasets[d['config']['data']]
+    files={f['path']:f['sha256'] for f in data['files']}
+    assert all(files[f['path']]==f['sha256'] for f in d['provenance']),path
+    trained[d['model_sha256']]=dict(file=str(path.relative_to(C.HERE)),commit=d['meta']['commit'],
+                                  data_tag=d['config']['data'],data_storage=data['config'].get('storage','float32'))
+# The regenerated rate dataset uses identical state trajectories and sampling.
+# Its resolution qualification is inherited only after this exact check.
+if 'rates1' in datasets and 'v1' in datasets:
+    for key in ('seed','times','cases'):assert datasets['rates1'][key]==datasets['v1'][key],key
 records=[]
 for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
     p=json.loads(keep.read_text());root=C.LANE/'results'/p['name']
@@ -50,8 +66,14 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
             assert d['meta']['f64'] and d['meta']['matmul_precision']=='highest',(p['name'],d['meta'])
             assert d['meta']['commit']==p['source_commit'] and str(d['meta']['job'])==str(p['job']),p['name']
             assert 'A100' in d['meta']['gpu'] and d['meta']['device'].startswith('cuda:'),p['name']
+        if r['file'].endswith(('solve.json','accuracy.json')) and 'model_sha256' in d:
+            assert d['model_sha256'] in trained,(p['name'],d['model_sha256'])
+            stats['training_provenance']=trained[d['model_sha256']]
         if 'rows' in d and 'solve.json' in r['file']:
             assert d['status']=='complete',p['name']
+            cfg=d['config']
+            expected=len(cfg['cases'].split(','))*(len([x for x in cfg['released'].split(';') if x])+len(cfg['grids'].split(','))*len(cfg['modes'].split(','))*len(cfg['tols'].split(',')))
+            assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
             for row in d['rows']:
                 assert row['case'] in ('nsA_thick','nsB_thin')
                 if row['status']!='ok':

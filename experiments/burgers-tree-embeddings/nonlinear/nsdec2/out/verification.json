@@ -90,7 +90,13 @@
           "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2econ8/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_solve.py\", line 148, in main\n    with Contention() as check:saved,info=sv.run(initial,outputs)\n                                          ~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2econ8/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 271, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.5750000000000002\n"
         }
       ],
-      "models": []
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2trainq8/train.json",
+        "commit": "2fde9af4dc673cb0230748dc211b363ac4eae99f",
+        "data_tag": "v1",
+        "data_storage": "float32"
+      }
     },
     {
       "name": "ns2grid1",
@@ -251,7 +257,13 @@
       "stderr_lines": [],
       "accepted_timing_rows": 22,
       "failed_or_ineligible_rows": [],
-      "models": []
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2train8/train.json",
+        "commit": "6c0846c050e16f50650d67e4d54b0690c8032190",
+        "data_tag": "v1",
+        "data_storage": "float32"
+      }
     },
     {
       "name": "ns2tan8",
@@ -266,7 +278,13 @@
       ],
       "accepted_timing_rows": 32,
       "failed_or_ineligible_rows": [],
-      "models": []
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2train8/train.json",
+        "commit": "6c0846c050e16f50650d67e4d54b0690c8032190",
+        "data_tag": "v1",
+        "data_storage": "float32"
+      }
     },
     {
       "name": "ns2train16",

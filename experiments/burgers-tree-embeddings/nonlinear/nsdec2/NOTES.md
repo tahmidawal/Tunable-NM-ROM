@@ -588,3 +588,13 @@ sweep. Native maximum level is raised before judging the thin-case floor.
 The amortized-fitting allocation is ns2r2amort (7939132); its encoder training
 uses independent training-leaf optimized latents, with all development solves
 reserved for measured comparisons. Neither allocation establishes a win yet.
+
+The final comparison harness now includes the unchanged released acoustic
+method in the same allocation, rather than carrying its wall time across
+hardware. The compact Fourier control receives static padding/slices instead
+of generic complex scatters; this is an implementation optimization of the
+same tested Galerkin action. The operator fixture still agrees with the
+released action on identical mode support. A short cluster calibration will
+check its cost and stable-step choices before the final recipe is frozen.
+Closing scripts select only fully field-qualified rows and retain both the
+fastest and the smallest qualified controls when computing shortfalls.

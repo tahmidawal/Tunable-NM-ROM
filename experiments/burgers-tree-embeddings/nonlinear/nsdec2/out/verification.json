@@ -438,6 +438,232 @@
       "models": []
     },
     {
+      "name": "ns2r2compact",
+      "job": 7934360,
+      "source_commit": "8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5",
+      "source_files_verified": 122,
+      "output_checksums_verified": 8,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 68, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 55, in <lambda>",
+        "    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2compact/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 332, in run",
+        "    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'",
+        "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: nonfinite at 0.0"
+      ],
+      "accepted_timing_rows": 63,
+      "failed_or_ineligible_rows": [
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "poly",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "dec",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "pod",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "poly",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "dec",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "pod",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "poly",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "dec",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "fft",
+          "method": "pod",
+          "setting": "fft:0.001:8:0.2",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError('nonfinite at 0.0')"
+        }
+      ],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2train/train_r2h9q8w32.json",
+        "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison_r2dist32.json": {
+          "file": "out/ns2r2dist/distill.json",
+          "commit": "0d162192e1c57d5732f89e73ac012f5eb9627c02",
+          "data_tag": "rates1",
+          "data_storage": "float64",
+          "teacher": {
+            "file": "out/ns2htrain/train_h9q8r25w128.json",
+            "commit": "8d81748d25a15fa6af46a5021d5f8ad90d56f76c",
+            "data_tag": "rates1",
+            "data_storage": "float64"
+          }
+        },
+        "comparison_r2h5q4w32.json": {
+          "file": "out/ns2r2train/train_r2h5q4w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        },
+        "comparison_r2h9q8w32.json": {
+          "file": "out/ns2r2train/train_r2h9q8w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
+      }
+    },
+    {
       "name": "ns2r2dist",
       "job": 7933393,
       "source_commit": "0d162192e1c57d5732f89e73ac012f5eb9627c02",
@@ -736,7 +962,98 @@
         "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
         "data_tag": "rates1",
         "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2train/train_r2h7q4w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
       }
+    },
+    {
+      "name": "ns2r2fine6",
+      "job": 7939125,
+      "source_commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+      "source_files_verified": 136,
+      "output_checksums_verified": 10,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2r2fine6/model_r2h13q8fine128.pkl",
+          "sha256": "4b073f684a3f9d5b12561a5cf224f7863e79281c71d7526d22445c5502dca5d5",
+          "all_weights_float64": true,
+          "neural_parameters": 54157,
+          "bytes": 630963,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2r2fine6/model_r2h9q8fine128.pkl",
+          "sha256": "0cc4eb974fbe07c7d06056f8d18e31da7e197c4c9cfa50fbc4143ba90d82f25f",
+          "all_weights_float64": true,
+          "neural_parameters": 52873,
+          "bytes": 620691,
+          "architecture": "homogeneous"
+        }
+      ]
+    },
+    {
+      "name": "ns2r2solvertrain",
+      "job": 7936885,
+      "source_commit": "9589661068a1eab33916e0f9f1ce401c5e3e4ac4",
+      "source_files_verified": 128,
+      "output_checksums_verified": 4,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "usage: job_solvertrain.py [-h] --out OUT [--k K] [--steps STEPS]",
+        "                          [--batch BATCH] [--H H] [--H1 H1] [--HT HT]",
+        "                          [--tag TAG] [--lr LR] [--max-minutes MAX_MINUTES]",
+        "job_solvertrain.py: error: unrecognized arguments: --ntrain 16 --nval 4"
+      ],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": []
+    },
+    {
+      "name": "ns2r2solvertrainb",
+      "job": 7937406,
+      "source_commit": "b8695588a1d6c8fef2dd0218f251129581004b6c",
+      "source_files_verified": 131,
+      "output_checksums_verified": 12,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2r2solvertrainb/model_s2h7q4r1w32.pkl",
+          "sha256": "268ebcbe6ef0d50fc4cdf2078338d1906f93e7ab84d25eedf958baa1f11d5a26",
+          "all_weights_float64": true,
+          "neural_parameters": 3847,
+          "bytes": 42013,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2r2solvertrainb/model_s2h7q4r25w32.pkl",
+          "sha256": "b111bc21b1394036d6723ffa14b28f53bc026da75137d3f3ab2b393c44b3d052",
+          "all_weights_float64": true,
+          "neural_parameters": 3847,
+          "bytes": 42013,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2r2solvertrainb/model_s2h7q4r25w64.pkl",
+          "sha256": "a61d4a61fe7046564b9eabb94291305774d955e29acda5ddda5ae30ecae0fb04",
+          "all_weights_float64": true,
+          "neural_parameters": 11655,
+          "bytes": 104486,
+          "architecture": "homogeneous"
+        }
+      ]
     },
     {
       "name": "ns2r2train",
@@ -791,6 +1108,66 @@
         "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
         "data_tag": "rates1",
         "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2train/train_r2h7q4w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
+      }
+    },
+    {
+      "name": "ns2r2tree1",
+      "job": 7933906,
+      "source_commit": "8aea74af29c3f5e975eef3cddcf9df454d1c5259",
+      "source_files_verified": 121,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 18,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2train/train_r2h7q4w32.json",
+        "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2train/train_r2h7q4w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
+      }
+    },
+    {
+      "name": "ns2r2tree8",
+      "job": 7934642,
+      "source_commit": "58286e1243795b3e7d5f98bc6f64e64e7182c6f2",
+      "source_files_verified": 125,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 18,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2train/train_r2h9q8w32.json",
+        "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2train/train_r2h9q8w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
       }
     },
     {

@@ -105,7 +105,7 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
             assert d['status']=='complete' and d['model_sha256'] in trained,p['name']
             stats['training_provenance']=trained[d['model_sha256']]
             stats.setdefault('comparison_training',{})[Path(r['file']).name]=trained[d['model_sha256']]
-            cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.split(':')[0].startswith('uniform') else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))
+            cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.split(':')[0].startswith('uniform') or sp.split(':')[0]=='released' else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))
             assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
             for row in d['rows']:
                 assert row['case'] in ('nsA_thick','nsB_thin')
@@ -122,7 +122,11 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                         h=rep['info']['history'];mean=sum(v['interval']*v['unknowns'] for v in h)/sum(v['interval'] for v in h)
                         assert abs(mean-rep['mean_unknowns'])<1e-8
                     if row['backend'].startswith('tree'):assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
-                    assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
+                    if 'new_kernel_shapes' in rep['info']:assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
+                    if 'unknown_history' in rep['info']:
+                        h=np.asarray(rep['info']['unknown_history'])
+                        mean=np.sum(np.diff(np.r_[0.,h[:,0]])*h[:,1])/cfg['end']
+                        assert abs(mean-rep['mean_unknowns'])<1e-8
                 assert abs(float(np.median(times))-row['warm_seconds_median'])<1e-12
                 for check_name in ('step_check','elliptic_check'):
                     if check_name not in row:continue

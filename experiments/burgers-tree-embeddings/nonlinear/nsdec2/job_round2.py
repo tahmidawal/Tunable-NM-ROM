@@ -9,8 +9,32 @@ from solver import Solver
 from treesolver import TreeSolver
 from treesolver_high import HighTreeSolver
 from job_solve import references,relative,burn,Contention
+from atree import solver as RELEASE,dg
+from scipy.ndimage import map_coordinates
 from bench import ns_cases as NS,ns_spectral as NR
 import spectral
+
+
+def released(case,tolerance,factor,outputs,pressure):
+    """Unchanged released acoustic method, timed in this allocation too."""
+    sound=20.;history=[]
+    def monitor(t,lev,idx,coef,mesh):history.append((t,len(lev)*48))
+    sv=RELEASE.weakly_compressible(2,3,case['nu'],sound,lmin=3,lmax=7,tol=tolerance,
+        buffer=1,regrid_every=16,scale=[1.,1.,1.],monitor=monitor,cfl=.7*factor)
+    def initial(points):
+        u,v=NS.velocity(points[:,0],points[:,1],case)
+        r=1+map_coordinates(pressure,points.T*pressure.shape[0],order=3,mode='grid-wrap')/sound**2
+        return np.stack([r,r*u,r*v])
+    def run():
+        history.clear();saved,info=sv.run(initial,outputs)
+        h=np.asarray(history);mean=float(np.sum(np.diff(np.r_[0.,h[:,0]])*h[:,1])/outputs[-1])
+        info.update(mean_unknowns=mean,mean_decoder_leaves=0.,mean_leaves=mean/48,
+                    released_chunk_mean_unknowns=info['mean_unknowns'],unknown_history=list(history))
+        return [saved[t] for t in [0.]+outputs],info
+    def fields(state):
+        lev,idx,coef=state;rho=dg.to_grid(sv.ref,2,lev,idx,coef,1024,0)
+        return tuple(dg.to_grid(sv.ref,2,lev,idx,coef,1024,c)/rho for c in (1,2))
+    return run,fields
 
 
 def uniform(case,N,factor,outputs):
@@ -31,14 +55,16 @@ def uniform_galerkin(case,N,factor,outputs):
     inverse=jnp.where(kk>0,1/jnp.maximum(kk,1.),0.)
     n=int(np.ceil(.3/(factor*.5/(N*1.2))));dt=.3/n;E=jnp.exp(-case['nu']*kk*dt/2);E2=E*E
     def expand(a):
-        wh=jnp.zeros((N,N//2+1),dtype=jnp.complex128)
-        return wh.at[ix,:K+1].set(a)
+        # Static padding/slicing avoids a generic complex scatter at every FFT.
+        rows=jnp.concatenate((a[:K+1],jnp.zeros((N-M,K+1),dtype=a.dtype),a[K+1:]),axis=0)
+        return jnp.pad(rows,((0,0),(0,N//2-K)))
+    def compact(wh):return jnp.concatenate((wh[:K+1,:K+1],wh[-K:,:K+1]),axis=0)
     def nl(a):
         ir=lambda a:jnp.fft.irfft2(expand(a),(N,N))
         u,v=ir(1j*ky*inverse*a),ir(-1j*kx*inverse*a)
         wx,wy=ir(1j*kx*a),ir(1j*ky*a)
         wh=-jnp.fft.rfft2(u*wx+v*wy)
-        return wh[ix,:K+1]
+        return compact(wh)
     @jax.jit
     def advance(a):
         def step(_,w):
@@ -73,16 +99,18 @@ def main():
     with path.open('rb') as f:model=pickle.load(f)
     result=dict(meta=C.metadata(),config=vars(a),model_sha256=C.sha(path),status='running',rows=[])
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12];assert outputs and outputs[-1]==a.end
+    result.update(output_times=[0.]+outputs,initial_field_evaluation_timed=True)
     _,vel=spectral.operators(1024,0,False)
     for case in NS.CASES:
         if case['case'] not in a.cases.split(','):continue
-        reference,_,refhash=references(case);reference=reference[:len(outputs)+1]
+        reference,pressure,refhash=references(case);reference=reference[:len(outputs)+1]
         for spec in a.specs.split(';'):
             backend,value,factor,interval=spec.split(':');value=float(value);factor=float(factor);interval=float(interval)
-            modes=['spectral'] if backend.startswith('uniform') else a.modes.split(',')
+            modes=['spectral'] if backend.startswith('uniform') else ['released'] if backend=='released' else a.modes.split(',')
             for mode in modes:
                 row=dict(case=case['case'],backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
                 def make(factor,ptol=None):
+                    if backend=='released':return (*released(case,value,factor,outputs,pressure),None)
                     if backend=='uniformgal':return (*uniform_galerkin(case,int(value),factor,outputs),None)
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':

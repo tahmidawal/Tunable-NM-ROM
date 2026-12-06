@@ -118,8 +118,8 @@ leaf's tangent; no pointwise residual is minimized. The SIP streamfunction
 is discontinuous, so global normal-velocity continuity is an approximation
 that improves with refinement, rather than an exact discrete claim.
 
-The compact native arm uses cubic output and streamfunction spaces. The
-higher-order arm uses trained order-eight output, cubic polynomial fallback,
+The compact native arm uses cubic output and optional richer streamfunctions.
+The higher-order arm uses trained order-eight output, cubic polynomial fallback,
 and streamfunction orders four, six or eight. Its reduced leaf can replace
 several cubic leaves. All arms have equally sized POD controls learned from
 the same independent data. At output order $q$, $2q$ Gauss points per axis give
@@ -127,6 +127,14 @@ four times as many quadrature points as test modes. Polynomial and reduced
 leaves in an arm share its quadrature, Poisson space, fluxes and time-step
 checks. Elliptic coefficients are reported as auxiliary unknowns alongside
 the evolved coordinate count; they are not independently time-integrated.
+
+The stronger classical comparison also measures a natural cubic vorticity
+action with the same richer streamfunction space, and a full degree-seven
+polynomial action. The former uses eight Gauss points per axis; the latter
+and the order-eight trained/POD arms use sixteen. Each control receives its
+own measured stable time-step multipliers. Earlier pilots embedding cubic
+vorticity in the higher-order lifting action remain labeled as provisional;
+they cannot establish a learned-leaf advantage over the natural cubic action.
 
 Regridding uses the current local field and a short local DG rate predictor.
 Restriction/prolongation of polynomial moments across the dyadic hierarchy
@@ -150,6 +158,14 @@ with two-thirds dealiasing, an exact viscous integrating factor and RK4. Its
 initial evaluation, transforms, integration and retained outputs are timed.
 Resolution and time-step factors are swept, and velocity errors use the same
 reference, scoring grid and output times as both tree versions.
+The original nodal-initialization baseline is retained, and a stronger compact
+Fourier Galerkin version is added. For FFT width $N$, it stores only modes
+$-K,\ldots,K$, with $K=\lfloor(N-1)/3\rfloor$ and real dimension $(2K+1)^2$.
+Products use zero-padded FFT scratch with $N^2$ values. Its analytic initial
+field is evaluated on width $\max(1024,4N)$ and Fourier-projected inside the
+timer, avoiding coarse-grid initial aliasing. The active Fourier dimension
+and scratch grid width are both reported. No interpolation of error or cost
+between measured settings is used for the equal-error comparison.
 
 ```mermaid
 flowchart TD

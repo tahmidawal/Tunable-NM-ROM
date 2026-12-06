@@ -41,7 +41,7 @@ def stats(e):
 
 def frame_indices(b):
     assert 20 % b == 0
-    return list(range(0,21,20//b))
+    return np.arange(0,21,20//b,dtype=np.int32)
 
 
 def refpath(cfg, c):

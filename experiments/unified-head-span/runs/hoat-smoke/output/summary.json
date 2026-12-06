@@ -1,0 +1,44 @@
+{
+ "schema": "HOAT-v1",
+ "config": {
+  "mode": "smoke",
+  "smoke": true,
+  "cohort_seed": 2026111112,
+  "cases": 1,
+  "references": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references",
+  "fom_meshes": [
+   64
+  ],
+  "cn_steps": [
+   80
+  ],
+  "rk_steps": [
+   20
+  ],
+  "eval_meshes": [
+   64
+  ],
+  "mesh": 64,
+  "model_seed": 0,
+  "arms": [
+   "r96_head",
+   "r192_head"
+  ]
+ },
+ "source_commit": "8b4db817140234e6d67ca5389bc1010552f17cc2",
+ "job_id": "7945935",
+ "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
+ "precision": "float64",
+ "matmul_precision": "highest",
+ "backend": "gpu",
+ "elapsed_seconds": 29.390320882201195,
+ "references": {
+  "0": {
+   "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references/case_000.npy",
+   "sha256": "4851bb4ce833bf77ff5a2f293a6c92ad27e97321ba302fbbe9568f5936d0d991",
+   "bytes": 1056964736,
+   "reproduction_gap": 0.0
+  }
+ },
+ "parameter_sha256": "ebe85cfe7bfaee1cc7d0da2d7994b03ab997bac58ee9af1b125d966862ae43f5"
+}

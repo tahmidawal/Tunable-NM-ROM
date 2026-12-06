@@ -68,28 +68,45 @@
   "reproduction_gap_max": null,
   "published_error_gap_max": null,
   "published_errors_reproduced": false,
-  "failures": [],
+  "failures": [
+    "hoat-smoke: incomplete driver output",
+    "hoat-smoke: scheduler FAILED"
+  ],
   "accounting": {
     "budget_gpu_seconds": 144000,
-    "allocated_gpu_seconds": 0,
-    "reserved_gpu_seconds": 1200,
+    "allocated_gpu_seconds": 39,
+    "reserved_gpu_seconds": 39,
     "jobs": [
       {
         "job_id": "7945935",
         "run": "hoat-smoke",
-        "state": "PENDING",
-        "elapsed_seconds": 0,
-        "gpus": 0,
-        "allocated_gpu_seconds": 0,
-        "reserved_gpu_seconds": 1200,
-        "resources": {},
-        "node": "None assigned",
-        "start": "Unknown",
-        "end": "Unknown"
+        "state": "FAILED",
+        "elapsed_seconds": 39,
+        "gpus": 1,
+        "allocated_gpu_seconds": 39,
+        "reserved_gpu_seconds": 39,
+        "resources": {
+          "billing": "8",
+          "cpu": "8",
+          "gres/gpu": "1",
+          "mem": "96G",
+          "node": "1"
+        },
+        "node": "pax050",
+        "start": "2026-12-06T18:34:03",
+        "end": "2026-12-06T18:34:42"
       }
     ]
   },
-  "jobs": {},
+  "jobs": {
+    "hoat-smoke": {
+      "job_id": "7945935",
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
+      "source_commit": "8b4db817140234e6d67ca5389bc1010552f17cc2",
+      "mode": "smoke",
+      "complete": false
+    }
+  },
   "model_outliers": [],
   "coverage": {
     "models": 0,
@@ -97,5 +114,7 @@
     "ladder_configurations": 0,
     "references": 0
   },
-  "source_sha256": {}
+  "source_sha256": {
+    "runs/hoat-smoke/output/summary.json": "4d805816ce17898b326c1582e2db3c2bd23255e0181e8aae605b1404a9a18882"
+  }
 }

@@ -45,17 +45,18 @@ The published block additionally contained span controls and end-to-end transfer
 
 ## Failures and retained evidence
 
-No recorded technical failure in the available run records.
+- hoat-smoke: incomplete driver output
+- hoat-smoke: scheduler FAILED
 
 No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.
 
 ## GPU accounting
 
-Allocated total: 0 GPU-seconds (0.000000 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 39 GPU-seconds (0.010833 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
-| hoat-smoke | 7945935 | not recorded | PENDING | 0 |
+| hoat-smoke | 7945935 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | FAILED | 39 |
 
 ## Glossary
 

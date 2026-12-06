@@ -198,11 +198,13 @@ class TreeSolver:
     def run(self,initial,outputs):
         started=time.perf_counter();projection=0.;fit_count=0;changes=0;iters=0;worstres=0.;steps=0
         t0=time.perf_counter();lev,idx,kind,th,nfit=self.adapt(initial);projection+=time.perf_counter()-t0;fit_count+=nfit
-        saved=[];hist=[];t=0.;psi_old=None
+        saved=[];hist=[];t=0.;psi_old=None;last_geometry=[None,None];setup_seconds=[0.]
         def save(lev,idx,kind,th,psi):
             saved.append(dict(lev=lev.copy(),idx=idx.copy(),kind=kind.copy(),theta=th.copy(),psi=psi[:len(lev)].reshape(-1,4,4).copy()))
         def setup(lev,idx,kind,th,guess):
-            mesh,g=geometry(self.ref,lev,idx)
+            setup_start=time.perf_counter();signature=(lev.tobytes(),idx.tobytes())
+            if signature!=last_geometry[0]:last_geometry[:]=[signature,geometry(self.ref,lev,idx)]
+            mesh,g=last_geometry[1]
             theta=np.zeros((mesh.Lp,16));theta[:mesh.L]=th
             conditions=np.zeros(mesh.Lp);conditions[:mesh.L]=C.condition(lev,self.nu)
             pods=np.zeros((mesh.Lp,16,max(self.NT,1)))
@@ -212,6 +214,7 @@ class TreeSolver:
             psi=jnp.zeros((mesh.Lp,16)) if guess is None else jnp.asarray(np.pad(guess,((0,mesh.Lp-len(guess)),(0,0))))
             coeff=np.zeros((mesh.Lp,16));coeff[:mesh.L]=self.coefficients(lev,kind,th).reshape(-1,16)
             psi,it,res=self.poisson(jnp.asarray(coeff),psi,g)
+            setup_seconds[0]+=time.perf_counter()-setup_start
             return mesh,g,jnp.asarray(theta),psi,ix,mask,jnp.asarray(conditions),jnp.asarray(pods),int(it),float(res)
         for output in [0.]+list(outputs):
             while t<output-1e-12:
@@ -245,7 +248,7 @@ class TreeSolver:
             iters+=it;worstres=max(worstres,res);psi_old=np.asarray(psi)[:mesh.L]
             save(lev,idx,kind,th,np.asarray(psi))
         wall=time.perf_counter()-started
-        return saved,dict(wall_seconds=wall,projection_seconds=projection,mean_unknowns=sum(r['interval']*r['unknowns'] for r in hist)/t,
+        return saved,dict(wall_seconds=wall,projection_seconds=projection,setup_seconds=setup_seconds[0],mean_unknowns=sum(r['interval']*r['unknowns'] for r in hist)/t,
                           mean_leaves=sum(r['interval']*r['leaves'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['interval']*r['decoder_leaves'] for r in hist)/t,
                           history=hist,steps=steps,cg_iterations=iters,max_poisson_residual=worstres,fits=fit_count,

@@ -6,7 +6,7 @@ those lines from the tool's cleanliness check: untracked cluster/<name>.sbatch (
 job is collected) whose <name> is a job already in the ledger and does not start with this folder's prefix `ns2`. Nothing else is relaxed; the archive is still the lane at git HEAD.
 After a submission this folder's own script and the ledger are committed at once, so that this session does not block others.
 
-usage: python nonlinear/nsdec2/submit.py <the arguments of cluster/run.py>
+usage: /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/submit.py <the arguments of cluster/run.py>
 """
 import sys, os, re, json, fcntl, importlib.util, subprocess
 LANE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -18,8 +18,12 @@ assert C.sha(src)==next(r['sha256'] for r in keep['files'] if r['file']==str(src
 assert d['status']=='complete'
 names={'released':'Released compressible polynomial','poly':'Incompressible polynomial','dec':'Trained nonlinear','pod':'Equal-size POD'}
 colors={'released':'#292d34','poly':'#2374ab','dec':'#d36135','pod':'#43865c'}
-fig,axes=plt.subplots(2,2,figsize=(12,8),layout='constrained')
-for i,case in enumerate(('nsA_thick','nsB_thin')):
+selection_path=C.HERE/'out/final_selection.json'
+selected=json.loads(selection_path.read_text()) if selection_path.exists() else {}
+if selected.get('job')!=a.job:selected={}
+cases=[case for case in ('nsA_thick','nsB_thin') if any(r['case']==case for r in d['rows'])]
+fig,axes=plt.subplots(len(cases),2,figsize=(12,4*len(cases)),layout='constrained',squeeze=False)
+for i,case in enumerate(cases):
     for mode in names:
         modes=[r for r in d['rows'] if r['case']==case and r['method']==mode]
         for N in sorted({r.get('N',0) for r in modes}):
@@ -34,6 +38,13 @@ for i,case in enumerate(('nsA_thick','nsB_thin')):
             y=np.array([r['warm_seconds_median'] if r['status']=='ok' else np.nan for r in rows])
             lo=np.array([min(r['warm_seconds']) if r['status']=='ok' else np.nan for r in rows]);hi=np.array([max(r['warm_seconds']) if r['status']=='ok' else np.nan for r in rows])
             axes[i,1].errorbar(x,y,yerr=[y-lo,hi-y],capsize=2,**style)
+    fine=[r for r in d['rows'] if r['case']==case and r['method']=='released' and r.get('setting')=='3:0.003:7' and r['status']=='ok']
+    if fine:
+        for ax in axes[i]:ax.axvline(100*fine[0].get('max_repeat_error',fine[0]['worst_evolved']),color='#777777',linestyle=':',linewidth=1,label='Released fine error ceiling')
+    if selected:
+        for mode,r in selected['selection'][case]['rows'].items():
+            for j,key in enumerate(('mean_unknowns','warm_seconds_median')):
+                axes[i,j].scatter(100*r['worst_evolved'],r[key],marker='*',s=100,color=colors[mode],edgecolor='black',linewidth=.5,zorder=5)
     failures=[f"{m}: {sum(r['status']!='ok' for r in d['rows'] if r['case']==case and r['method']==m)}" for m in names if any(r['status']!='ok' for r in d['rows'] if r['case']==case and r['method']==m)]
     for j in range(2):
         ax=axes[i,j];ax.set_xscale('log');ax.set_yscale('log')
@@ -43,7 +54,9 @@ for i,case in enumerate(('nsA_thick','nsB_thin')):
         if failures:ax.text(.02,.02,'Failed/ineligible settings — '+', '.join(failures),transform=ax.transAxes,fontsize=8)
 for ax in axes[:,0]:
     if ax.get_legend_handles_labels()[0]:ax.legend(fontsize=8)
-fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\nLines follow refinement thresholds; whiskers show every warm repetition; failures remain in SUMMARY.md",fontsize=11)
+phase='Exploratory pilot' if d['config']['repeats']<6 else 'Repeated comparison'
+extra='; stars mark qualified selections' if selected else ''
+fig.suptitle(f"{a.job} · Slurm {keep['job']} · all methods on the same A100\n{phase}: {d['config']['repeats']-1} warm repetition(s) per setting{extra}\nLines follow thresholds; whiskers retain all warm times; failures remain in SUMMARY.md",fontsize=10)
 dst=C.HERE/'out/figures';dst.mkdir(parents=True,exist_ok=True)
 fig.savefig(dst/f'{a.job}.png',dpi=180)
 print(dst/f'{a.job}.png')

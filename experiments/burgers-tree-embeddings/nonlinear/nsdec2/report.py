@@ -37,9 +37,9 @@ def main():
         assert final_path.exists(),'Generate the verified closing report first.'
         final=json.loads(final_path.read_text())
         lines+=['## Selected comparison','',f"Final repeated job: `{final['job']}`. See [REPORT.md](REPORT.md) for the compact equal-error table and verdict, and [METHOD.md](METHOD.md) for the formulation. All exploratory configurations and failures are retained below; they are not substituted for the final same-job comparison.",'']
-        lines+=['Final qualification requires the halved-step trajectory to remain within the same error cap and the output velocity field change to stay below one tenth of that cap. Candidates are checked in increasing unknown count; no unchecked cheaper candidate is skipped. Sweep status `ok` means a finite, uncontended measurement, not automatic numerical qualification.','','| case | method | threshold | mean unknowns | half-step error | field gap | decision |','|---|---|---:|---:|---:|---:|---|']
+        lines+=['Final qualification requires the halved-step trajectory to remain within the same error cap and the output velocity field change to stay below one tenth of that cap. Candidates are checked in increasing unknown count; no unchecked cheaper candidate is skipped. Sweep status `ok` means a finite, uncontended measurement, not automatic numerical qualification.','','| case | method | threshold | mean unknowns | half-step error | field gap | check job | decision |','|---|---|---:|---:|---:|---:|---|---|']
         for r in final['qualification']:
-            lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['mean_unknowns']:.6g} | {100*r['halved_step_error']:.6g}% | {100*r['field_gap']:.6g}% | {r['decision']} |")
+            lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['mean_unknowns']:.6g} | {100*r['halved_step_error']:.6g}% | {100*r['field_gap']:.6g}% | {r['accuracy_job']} | {r['decision']} |")
         lines+=['']
     if data:
         lines+=['## Training-flow qualification','','| job | spectral grid | training / validation flows | coefficient storage | largest vorticity resolution gap | largest velocity resolution gap |','|---|---:|---:|---|---:|---:|']

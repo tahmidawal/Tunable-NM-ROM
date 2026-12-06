@@ -429,3 +429,11 @@ field checks. This is a finite bracket check of the chosen model, not another
 architecture search. The current repeated sweep continues. If the bracket
 finds a qualified improvement, it must be remeasured with both cases and all
 controls in a single repeated job; no cross-job time comparison will be used.
+
+All three original-step bracket trajectories miss the released fine cap.
+The bracket therefore does not supply a better qualifying row, and no
+additional repeated timing job is needed on that basis. Its already running
+field checks will finish and be retained. `ns2final` remains the selected
+repeated comparison. The report generator can combine verified field-check
+sources while keeping every reported performance row in that one timing job;
+it records the check source per selected or excluded candidate.

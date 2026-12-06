@@ -9,7 +9,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--job',required=True)
     ap.add_argument('--released-setting',default='3:0.003:7')
-    ap.add_argument('--accuracy-job',required=True)
+    ap.add_argument('--accuracy-job',required=True,help='comma-separated verified field-check jobs; timing still comes only from --job')
     a=ap.parse_args()
     path=C.HERE/'out'/a.job/'solve.json'
     d=json.loads(path.read_text())
@@ -24,13 +24,20 @@ def main():
     usage=json.loads((C.HERE/'out/gpu_usage.json').read_text())
     assert all(r['state'].split()[0] in ('COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED') for r in usage['jobs'])
     assert usage['total_gpu_hours']<=usage['budget_gpu_hours']
-    accuracy_path=C.HERE/'out'/a.accuracy_job/'accuracy.json'
-    accuracy=json.loads(accuracy_path.read_text())
-    assert accuracy['status']=='complete' and accuracy['model_sha256']==d['model_sha256']
-    assert accuracy['config']['grid']==int(d['config']['grids'])
-    for key in ('base_p','fit_iters','check_dt','predictor','sensor_mode','leaf_policy'):
-        assert accuracy['config'][key]==d['config'][key],key
-    assert any(r['name']==a.accuracy_job for r in checks['jobs'])
+    assert d['config']['p']==3 and d['config']['lmin']==2 and d['config']['end']==1.2
+    accuracies=[];accuracy_sources=[]
+    accuracy_jobs=a.accuracy_job.split(',')
+    assert len(set(accuracy_jobs))==len(accuracy_jobs)
+    for name in accuracy_jobs:
+        accuracy_path=C.HERE/'out'/name/'accuracy.json'
+        accuracy=json.loads(accuracy_path.read_text())
+        assert accuracy['status']=='complete' and accuracy['model_sha256']==d['model_sha256']
+        assert accuracy['config']['grid']==int(d['config']['grids'])
+        for key in ('base_p','fit_iters','check_dt','predictor','sensor_mode','leaf_policy'):
+            assert accuracy['config'][key]==d['config'][key],key
+        record=next(r for r in checks['jobs'] if r['name']==name)
+        accuracies.append((name,accuracy))
+        accuracy_sources.append(dict(job=name,sha256=C.sha(accuracy_path),source_commit=record['source_commit']))
     selection={};gaps={};qualification=[]
     for case in ('nsA_thick','nsB_thin'):
         ref=next(r for r in d['rows'] if r['case']==case and r['method']=='released' and r['setting']==a.released_setting)
@@ -44,10 +51,10 @@ def main():
                 assert len(chosen['warm_seconds'])>=5
                 if mode=='released':
                     selected[mode]=chosen;break
-                assert accuracy['config']['lmax']==chosen['lmax']
-                matches=[r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']]
+                matches=[(name,ac,r) for name,ac in accuracies for r in ac['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']]
                 assert len(matches)==1,('check every lower-unknown eligible candidate before selection',case,mode,chosen['tol'])
-                ar=matches[0]
+                accuracy_name,accuracy,ar=matches[0]
+                assert accuracy['config']['lmax']==chosen['lmax']
                 assert ar['status']=='ok'
                 assert all(s['own_gpu'] and not s['foreign'] for s in ar['contention'])
                 half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==chosen['dt_factor']/2)
@@ -57,7 +64,7 @@ def main():
                 reasons=[]
                 if half['worst_evolved_gap']>=.1*cap:reasons.append('step field gap exceeds 10% of cap')
                 if half_row['worst_evolved']>cap:reasons.append('halved-step error exceeds cap')
-                qualification.append(dict(case=case,method=mode,tol=chosen['tol'],dt_factor=chosen['dt_factor'],
+                qualification.append(dict(case=case,method=mode,tol=chosen['tol'],dt_factor=chosen['dt_factor'],accuracy_job=accuracy_name,
                     error_cap=cap,measured_error=chosen['max_repeat_error'],mean_unknowns=chosen['mean_unknowns'],
                     halved_step_error=half_row['worst_evolved'],field_gap=half['worst_evolved_gap'],
                     decision='rejected: '+ '; '.join(reasons) if reasons else 'selected'))
@@ -99,8 +106,8 @@ def main():
     report='\n'.join(text)
     assert len(re.findall(r'\S+',report))<500,len(re.findall(r'\S+',report))
     C.save(C.HERE/'out/final_selection.json',dict(job=a.job,job_id=keep['job'],source_commit=keep['source_commit'],
-        training=checked['training_provenance'],solve_sha256=C.sha(path),accuracy_job=a.accuracy_job,
-        accuracy_sha256=C.sha(accuracy_path),selection=selection,qualification=qualification,step_gaps=gaps,gpu_usage=usage,
+        training=checked['training_provenance'],solve_sha256=C.sha(path),accuracy_sources=accuracy_sources,
+        selection=selection,qualification=qualification,step_gaps=gaps,gpu_usage=usage,
         report_words=len(re.findall(r'\S+',report))))
     (C.HERE/'REPORT.md').write_text(report)
     print(report)

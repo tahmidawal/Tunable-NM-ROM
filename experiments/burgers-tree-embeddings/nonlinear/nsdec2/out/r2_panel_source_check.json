@@ -1,18 +1,29 @@
 {
   "main_source": "faf2fd899",
   "closure_source": "d0c16ee8d",
-  "identical_numerical_syntax_trees": {
-    "common.py": true,
-    "model.py": true,
-    "solver.py": true,
-    "treesolver.py": true,
-    "treesolver_high.py": true,
-    "treeops.py": true,
-    "spectral.py": true,
-    "job_round2.py": true,
-    "job_r2final.py": true,
-    "job_solve.py": true,
-    "scorecache.py": true
+  "identical_operator_syntax_trees": {
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/common.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/model.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/treeops.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/spectral.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_r2final.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_solve.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec2/scorecache.py": true,
+    "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/atree/tree.py": true,
+    "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/atree/dg.py": true,
+    "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/atree/solver.py": true,
+    "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/bench/ns_cases.py": true,
+    "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/bench/ns_spectral.py": true,
+    "experiments/burgers-tree-embeddings/nonlinear/nsdec/nscommon.py": true
+  },
+  "import_change": {
+    "file": "experiments/burgers-tree-embeddings/release/adaptive-patch-tree/atree/__init__.py",
+    "change": "exact idempotent x64 guard",
+    "required_condition": "both allocations already enable and assert float64/highest precision"
   },
   "scope": "CPU-only source/protocol check; no numerical timings"
 }

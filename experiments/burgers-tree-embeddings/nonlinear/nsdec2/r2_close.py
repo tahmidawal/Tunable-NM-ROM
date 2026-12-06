@@ -61,9 +61,21 @@ def control_closure(name,allrows,verified,usage,main_commit):
     # Report/comment changes are allowed; every executed numerical module must
     # have the same syntax tree as in the full sweep.
     modules=['common.py','model.py','solver.py','treesolver.py','treesolver_high.py','treeops.py','spectral.py','job_round2.py','job_r2final.py','job_solve.py','scorecache.py']
-    for module in modules:
-        bodies=[subprocess.check_output(['git','show',rev+':'+path+module],cwd=C.LANE,text=True) for rev in (main_commit,commit)]
-        assert ast.dump(ast.parse(bodies[0]))==ast.dump(ast.parse(bodies[1])),('numerical closure source differs',module)
+    paths=[path+module for module in modules]
+    dependencies=[p for p in (C.LANE/'release/adaptive-patch-tree/atree').glob('*.py') if p.name!='__init__.py']+[C.LANE/'release/adaptive-patch-tree/bench/ns_cases.py',C.LANE/'release/adaptive-patch-tree/bench/ns_spectral.py',C.LANE/'nonlinear/nsdec/nscommon.py']
+    paths+=['experiments/burgers-tree-embeddings/'+str(p.relative_to(C.LANE)) for p in dependencies]
+    for source_path in paths:
+        bodies=[subprocess.check_output(['git','show',rev+':'+source_path],cwd=C.LANE,text=True) for rev in (main_commit,commit)]
+        assert ast.dump(ast.parse(bodies[0]))==ast.dump(ast.parse(bodies[1])),('numerical closure source differs',source_path)
+    # A separate repository change added an import-time x64 guard. Both jobs
+    # already enable x64 in their batch environment and assert it in metadata.
+    init_path='experiments/burgers-tree-embeddings/release/adaptive-patch-tree/atree/__init__.py'
+    init=[ast.parse(subprocess.check_output(['git','show',rev+':'+init_path],cwd=C.LANE,text=True)) for rev in (main_commit,commit)]
+    for module in init:
+        if module.body and isinstance(module.body[0],ast.Expr) and isinstance(module.body[0].value,ast.Constant) and isinstance(module.body[0].value.value,str):module.body=module.body[1:]
+    expected=ast.parse("import os as _os\nimport jax as _jax\nif _os.environ.get('ATREE_ALLOW_FLOAT32') != '1':\n    _jax.config.update('jax_enable_x64', True)\n")
+    assert not init[0].body and ast.dump(init[1])==ast.dump(expected),'unexpected package-import change'
+    assert all(i['meta']['f64'] and i['meta']['matmul_precision']=='highest' for i in rows)
     uuids=set()
     from scorecache import POLICY
     for i in rows:
@@ -92,7 +104,7 @@ def control_closure(name,allrows,verified,usage,main_commit):
         if nn is not None:control.update(time_ratio=nn['row']['warm_seconds_median']/fastest['row']['warm_seconds_median'],count_ratio=nn['row']['mean_unknowns']/fewest['row']['mean_unknowns'])
         proof['controls'].append(control)
     proof['learned_win']=nn is not None and dominates_controls(nn,native)
-    return dict(job=name,slurm=v['job'],source_commit=commit,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],recipe_sha256=C.sha(recipe_path),configurations=len(rows),selection=selected,comparison=proof,numerical_source_ast_identical=True,
+    return dict(job=name,slurm=v['job'],source_commit=commit,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],recipe_sha256=C.sha(recipe_path),configurations=len(rows),selection=selected,comparison=proof,operator_source_ast_identical=True,precision_import_change='idempotent x64 import guard; both allocations already enabled and asserted float64',
         scope='separate thin native control panel; all comparisons within this allocation; full original threshold sweeps are retained')
 
 

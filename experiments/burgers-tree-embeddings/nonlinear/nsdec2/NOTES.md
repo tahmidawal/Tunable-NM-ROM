@@ -364,3 +364,8 @@ allowing checks at the exact selected nonlinear, polynomial, and POD rows.
 The closing generator requires all three to pass the same predeclared
 step-halving field-gap gate, checks their full solver configuration against
 the timing job, and refuses contended or incomplete evidence.
+
+The final selected row must also meet the same reference-error ceiling after
+step halving. A small field gap alone is not enough for a point lying right on
+the ceiling; the stricter requirement guards against temporal cancellation.
+This numerical qualification is set before the repeated final sweep.

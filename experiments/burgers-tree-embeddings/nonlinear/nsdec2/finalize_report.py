@@ -56,6 +56,8 @@ def main():
             assert all(s['own_gpu'] and not s['foreign'] for s in ar['contention'])
             half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==chosen['dt_factor']/2)
             assert half['worst_evolved_gap']<.1*cap,(case,mode,'step sensitivity exceeds 10% of target',half)
+            half_row=next(r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']/2)
+            assert half_row['status']=='ok' and half_row['worst_evolved']<=cap,(case,mode,'halved-step trajectory misses target')
             gaps[case][mode]=half['worst_evolved_gap']
         selection[case]=dict(error_cap=cap,rows=selected)
     names={'released':'Released polynomial','dec':'Trained nonlinear','poly':'Incompressible polynomial','pod':'Equal-size POD'}

@@ -4837,7 +4837,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-06T05:01:39.586109+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 88,
+    "elapsed_seconds": 242,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -4852,6 +4852,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T05:04:00.358379+00:00"
+    "submitted_utc": "2026-12-06T05:04:00.358379+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 122,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "ns2base5",
+    "id": 7919532,
+    "reserved_minutes": 120,
+    "commit": "258a263acb34129714876b1ede8e84ab1522b110",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2base5",
+    "driver": "nonlinear/nsdec2/job_solve.py",
+    "args": "--cases nsB_thin --model h5b1q8r25w128 --base-p 1 --grids 256 --lmax 6 --leaf-policy economical --sensor-mode euler --dt-factor 1 --tols 0.01,0.005,0.003,0.002,0.001,0.0003 --repeats 2 --released 3:0.01:7;3:0.003:7",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T05:06:36.563181+00:00"
   }
 ]

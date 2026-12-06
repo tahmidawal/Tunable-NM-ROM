@@ -20,7 +20,8 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--out',required=True)
     ap.add_argument('--model',required=True)
-    ap.add_argument('--settings',default='nsA_thick:0.003;nsB_thin:0.001')
+    ap.add_argument('--settings',default='nsA_thick:0.003;nsB_thin:0.001',
+                    help='case:threshold entries; optional :mode restricts an entry to one method')
     ap.add_argument('--modes',default='dec,pod,poly')
     ap.add_argument('--factors',default='1,0.5,0.25')
     ap.add_argument('--grid',type=int,default=256)
@@ -38,14 +39,17 @@ def main():
     factors=list(map(float,a.factors.split(',')))
     assert all(x>0 for x in factors) and len(set(factors))==len(factors)
     for item in a.settings.split(';'):
-        name,tol=item.split(':');tol=float(tol)
+        parts=item.split(':');assert len(parts) in (2,3),item
+        name,tol=parts[:2];tol=float(tol)
+        modes=parts[2:] if len(parts)==3 else a.modes.split(',')
+        assert all(mode in ('dec','pod','poly') for mode in modes),item
         assert name in ('nsA_thick','nsB_thin')
         case=next(c for c in NS.CASES if c['case']==name)
         ref,_,refhash=references(case)
         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
         initial=NS.vorticity(X,Y,case)
         _,velocity=spectral.operators(1024,case['nu'],False)
-        for mode in a.modes.split(','):
+        for mode in modes:
             fields=[];rows=[]
             for factor in factors:
                 row=dict(case=name,method=mode,tol=tol,dt_factor=factor,reference_sha256=refhash)

@@ -27,6 +27,9 @@ def main():
     accuracy_path=C.HERE/'out'/a.accuracy_job/'accuracy.json'
     accuracy=json.loads(accuracy_path.read_text())
     assert accuracy['status']=='complete' and accuracy['model_sha256']==d['model_sha256']
+    assert accuracy['config']['grid']==int(d['config']['grids'])
+    for key in ('base_p','fit_iters','check_dt','predictor','sensor_mode','leaf_policy'):
+        assert accuracy['config'][key]==d['config'][key],key
     assert any(r['name']==a.accuracy_job for r in checks['jobs'])
     selection={};gaps={}
     for case in ('nsA_thick','nsB_thin'):
@@ -43,12 +46,17 @@ def main():
         nn=selected['dec'];base=selected['released']
         assert nn['mean_unknowns']<base['mean_unknowns']
         assert nn['repetitions'][nn['representative_repeat']]['info']['mean_decoder_leaves']>0
-        # A completed field check must cover the exact selected trained setting.
-        ar=next(r for r in accuracy['rows'] if r['case']==case and r['method']=='dec' and r['tol']==nn['tol'] and r['dt_factor']==nn['dt_factor'])
-        assert ar['status']=='ok'
-        half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==nn['dt_factor']/2)
-        assert half['worst_evolved_gap']<.1*cap,(case,'step sensitivity exceeds 10% of target',half)
-        gaps[case]=half['worst_evolved_gap']
+        # Complete field checks cover each exact selected formulation/control setting.
+        gaps[case]={}
+        for mode in ('dec','poly','pod'):
+            chosen=selected[mode]
+            assert accuracy['config']['lmax']==chosen['lmax']
+            ar=next(r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor'])
+            assert ar['status']=='ok'
+            assert all(s['own_gpu'] and not s['foreign'] for s in ar['contention'])
+            half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==chosen['dt_factor']/2)
+            assert half['worst_evolved_gap']<.1*cap,(case,mode,'step sensitivity exceeds 10% of target',half)
+            gaps[case][mode]=half['worst_evolved_gap']
         selection[case]=dict(error_cap=cap,rows=selected)
     names={'released':'Released polynomial','dec':'Trained nonlinear','poly':'Incompressible polynomial','pod':'Equal-size POD'}
     dim=d['model_summary']['leaf_dimension'];grid=int(d['config']['grids'])
@@ -75,7 +83,7 @@ def main():
         shares.append(100*dim*nn_leaves/nn['mean_unknowns'])
     text+=['Against the released solver, '+ '; '.join(comparisons)+'.', '',
            'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+f". Trained leaves carry {shares[0]:.1f}% / {shares[1]:.1f}% of evolved coordinates (A/B).", '',
-           f"Step-halving field gaps are {100*gaps['nsA_thick']:.4g}% / {100*gaps['nsB_thin']:.4g}% (A/B). GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
+           f"Nonlinear step-halving field gaps are {100*gaps['nsA_thick']['dec']:.4g}% / {100*gaps['nsB_thin']['dec']:.4g}% (A/B); both controls are also checked. GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
            'Unresolved: general tree Poisson solvers and sealed-case generalization are untested. Split-acoustic and acoustic-trajectory training were unnecessary after the incompressible win. Sealed data remained unopened.', '',
            'Glossary: worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; FFT = fast Fourier transform.', '']
     report='\n'.join(text)

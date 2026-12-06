@@ -353,3 +353,14 @@ timer. Earlier pilot timings already included initial tree fitting but built
 that field just before the timer; they are explicitly labelled in SUMMARY.md.
 The final repeated comparison will include both costs. Effective maximum tree
 levels are now reported separately from requested levels at each FFT grid.
+
+## 2026-12-06 — selecting and qualifying the repeated comparison
+
+Submitted `ns2base9`, `ns2base2`, and `ns2base5` as separate A100 jobs through
+the lane tool, with each script and ledger update immediately committed. These
+complete the targeted trained-complement comparison before model selection.
+The final field-check driver can now restrict each threshold to one method,
+allowing checks at the exact selected nonlinear, polynomial, and POD rows.
+The closing generator requires all three to pass the same predeclared
+step-halving field-gap gate, checks their full solver configuration against
+the timing job, and refuses contended or incomplete evidence.

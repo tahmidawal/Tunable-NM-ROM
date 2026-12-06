@@ -118,7 +118,6 @@ def measure_one(subject: Subject, case: Case, *, cold=False):
             return {"subject": subject.name, "case_id": case.case_id, "status": "failed",
                     "elapsed_ms": elapsed, "reason": "adapter reported numerical solver failure",
                     "solver_diagnostics": diagnostics, **metrics}
-        metrics = output_metrics(output, case)
         return {"subject": subject.name, "case_id": case.case_id, "status": "ok",
                 "elapsed_ms": elapsed, "solver_diagnostics": diagnostics, **metrics}
     except Exception as exc:

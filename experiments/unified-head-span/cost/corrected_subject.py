@@ -9,6 +9,7 @@ import fit_api as A
 from paired_measurement import Subject, QueryResult
 
 AUDIT = {}
+REFINED = {}
 
 
 def compact(record):
@@ -29,7 +30,12 @@ def compact(record):
 
 def native_subject(name, family, kind, rank, cfg, asset_path, override=None):
     if kind != 'head' or cfg['initial_fit'] == 'original':
-        return R.native_subject(name, family, kind, rank, cfg, asset_path, override)
+        result = R.native_subject(name, family, kind, rank, cfg, asset_path, override)
+        if cfg.get('solver_refinement') and kind != 'head':
+            refined = R.native_subject(name+'_refined',family,kind,rank,cfg,asset_path,
+                {**(override or {}),'gtol':cfg['solver_refinement']['gtol'],'fit_gtol':cfg['solver_refinement']['fit_gtol']})
+            REFINED[name] = refined.query
+        return result
     settings = dict(cfg['rom']); settings.update(override or {})
     steps = round(cfg['horizon']/settings['dt'])
     query = QA.make_query(n=cfg['n'], rank=rank, latent=8, dt=settings['dt'],
@@ -38,9 +44,10 @@ def native_subject(name, family, kind, rank, cfg, asset_path, override=None):
     old = R.native_subject(name, family, kind, rank, cfg, asset_path, override)
     state = {}
 
-    def use(u0, viscosity, active):
+    def use(u0, viscosity, active, gtol=None, fit_gtol=None):
         value = query(R.jnp.asarray(u0), R.jnp.asarray(viscosity), *active,
-                      R.jnp.asarray(settings['gtol']), R.jnp.asarray(settings['fit_gtol']))
+                      R.jnp.asarray(settings['gtol'] if gtol is None else gtol),
+                      R.jnp.asarray(settings['fit_gtol'] if fit_gtol is None else fit_gtol))
         record, stats = value['initializer'], value['step_info']
         state['last_record'] = record
         diagnostic = {'initializer': compact(record),
@@ -67,6 +74,8 @@ def native_subject(name, family, kind, rank, cfg, asset_path, override=None):
         R.write_json(path.with_suffix('.json'), result)
         return result
 
+    if cfg.get('solver_refinement'):
+        REFINED[name] = lambda u,nu:use(u,nu,assets,cfg['solver_refinement']['gtol'],cfg['solver_refinement']['fit_gtol'])
     AUDIT[name] = qualify
     return Subject(name, family, cfg['n'], lambda u,nu:use(u,nu,assets),
                    {**old.metadata, 'initialization':'frozen ns/fit_api.py, recomputed every call, all audits included',

@@ -340,8 +340,14 @@ def main():
                 refinement = next(x['dt_refinement_max'] for x in reference if x['case']==case.case_id)
                 checks['reference'] = dict(difference=refinement,bound=min(cfg['reference_absolute_gate'],cfg['reference_fraction_of_target_error']*physical_error),
                                           passed=bool(np.isfinite(physical_error) and refinement<=min(cfg['reference_absolute_gate'],cfg['reference_fraction_of_target_error']*physical_error)))
+                if subject.name in CS.REFINED:
+                    fine = CS.REFINED[subject.name](case.initial,case.viscosity)
+                    gap = float(np.max(np.linalg.norm((value.fields-fine.fields).reshape(6,-1),axis=1))/np.linalg.norm(case.initial))
+                    bound = min(cfg['solver_refinement']['absolute_gate'],cfg['solver_refinement']['fraction_of_error']*physical_error)
+                    checks['solver_refinement'] = dict(difference=gap,bound=bound,primary_valid=value.numerical_valid,
+                        tighter_valid=fine.numerical_valid,tighter_diagnostics=fine.diagnostics,passed=bool(fine.numerical_valid and gap<=bound))
                 checks['solver'] = bool(value.numerical_valid)
-                checks['passed'] = checks['solver'] and checks['reference']['passed'] and checks.get('initializer',{'passed':True})['passed']
+                checks['passed'] = checks['solver'] and checks['reference']['passed'] and checks.get('initializer',{'passed':True})['passed'] and checks.get('solver_refinement',{'passed':True})['passed']
                 qualification.setdefault(subject.name,{})[str(case.case_id)] = checks
                 write_json(args.out/'numerical_qualification.json',qualification)
                 if subject.name in target_names and subject.name not in cfg["approved_reference_states"]:

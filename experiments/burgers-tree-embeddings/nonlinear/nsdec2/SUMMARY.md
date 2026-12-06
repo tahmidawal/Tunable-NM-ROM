@@ -183,6 +183,26 @@ ns2r2tune (7939190), source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`: Stop sup
 
 Solver-trajectory data are discrete-solver targets, not new truth/reference solutions. Derived fine leaves inherit the recorded parent state resolution and are exact restrictions of its stored polynomial; no additional rate-resolution claim is made.
 
+## Where reduced leaves can be selected
+
+The FFT fitting guard requires at least twice the output order in grid samples across each leaf. At grid width 256, the table below gives the actual eligible levels through maximum level 6. Both nonlinear and POD leaves also require a stored level-specific training basis. Native quadrature removes the FFT sampling guard, while the stored-basis guard still applies. These are policy eligibility limits, not accuracy guarantees. They explain why additional fine-grid training alone cannot raise the original FFT decoder share: the finest polynomial cells are structurally ineligible there. The higher-order fine-trained native pilots do test those levels.
+
+| Model | Output order | Stored trained/POD levels | Eligible FFT levels | Eligible native levels |
+|---|---:|---|---|---|
+| h9q8r25w128 | 8 | 2, 3, 4, 5 | 2, 3, 4 | 2, 3, 4, 5 |
+| r2a13fine | 8 | 2, 3, 4, 5, 6 | 2, 3, 4 | 2, 3, 4, 5, 6 |
+| r2a7physical | 4 | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 |
+| r2a7solver64 | 4 | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 |
+| r2a9physical | 8 | 2, 3, 4, 5 | 2, 3, 4 | 2, 3, 4, 5 |
+| r2dist32 | 8 | 2, 3, 4, 5 | 2, 3, 4 | 2, 3, 4, 5 |
+| r2h13q8fine128 | 8 | 2, 3, 4, 5, 6 | 2, 3, 4 | 2, 3, 4, 5, 6 |
+| r2h5q4w32 | 4 | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 |
+| r2h7q4w32 | 4 | 2, 3, 4, 5 | 2, 3, 4, 5 | 2, 3, 4, 5 |
+| r2h9q8fine128 | 8 | 2, 3, 4, 5, 6 | 2, 3, 4 | 2, 3, 4, 5, 6 |
+| r2h9q8w32 | 8 | 2, 3, 4, 5 | 2, 3, 4 | 2, 3, 4, 5 |
+
+The compact native cubic family constructs its mesh from the cubic indicator, then compresses passing cells; it does not gain refinement avoidance from a richer output space. Its latent-coordinate savings therefore need not reduce the number of elliptic cells. The higher-output-order native enrichment pilots can avoid cubic refinement, and are measured separately with matched POD and full degree-seven polynomial controls. Selected mean leaf counts, elliptic work vectors and CG counts quantify this cost distinction above.
+
 ## Independent training and distillation
 
 | Run / candidate | Latent / total learned coordinates | Output order / decoder width | Updates | Final validation state RMS by level |
@@ -2619,7 +2639,7 @@ Diagnostics:
 
 ## GPU accounting
 
-Observed 2026-12-06T16:20:03.636633+00:00: 29.50264 total GPU-hours; 18.8922 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T17:11:21.218680+00:00: 30.30236 total GPU-hours; 19.69193 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -2645,6 +2665,7 @@ Observed 2026-12-06T16:20:03.636633+00:00: 29.50264 total GPU-hours; 18.8922 Rou
 | ns2r2widefft | 7940820 | COMPLETED | 0.2236111 |
 | ns2r2strong | 7941023 | COMPLETED | 0.3941667 |
 | ns2r2policy | 7941132 | COMPLETED | 0.4805556 |
+| ns2r2final2 | 7942828 | RUNNING | 0.7997222 |
 
 ## Source fingerprints
 

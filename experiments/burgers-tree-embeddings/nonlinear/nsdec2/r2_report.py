@@ -193,6 +193,16 @@ def main():
         for path in new_data:
             d=json.loads(path.read_text());cfg=d['config'];lines.append(f"| {path.parent.name} / {cfg['tag']} | {d.get('source','independent physical flows')} | {cfg['N']} | {cfg['ntrain']} / {cfg['nval']} |")
         lines+=['','Solver-trajectory data are discrete-solver targets, not new truth/reference solutions. Derived fine leaves inherit the recorded parent state resolution and are exact restrictions of its stored polynomial; no additional rate-resolution claim is made.','']
+    plan=json.loads((C.HERE/'r2_final_recipe.json').read_text());grid=plan[0]['grid'];lmax=plan[0]['lmax']
+    lines+=['## Where reduced leaves can be selected','',
+        f'The FFT fitting guard requires at least twice the output order in grid samples across each leaf. At grid width {grid}, the table below gives the actual eligible levels through maximum level {lmax}. Both nonlinear and POD leaves also require a stored level-specific training basis. Native quadrature removes the FFT sampling guard, while the stored-basis guard still applies. These are policy eligibility limits, not accuracy guarantees. They explain why additional fine-grid training alone cannot raise the original FFT decoder share: the finest polynomial cells are structurally ineligible there. The higher-order fine-trained native pilots do test those levels.','',
+        '| Model | Output order | Stored trained/POD levels | Eligible FFT levels | Eligible native levels |','|---|---:|---|---|---|']
+    for tag in sorted({i['config']['model'] for i in rows}):
+        path=next((C.HERE/'out').glob(f'ns2*/model_{tag}.pkl'));model=pickle.loads(path.read_bytes());q=int(model['q']);levels=sorted(int(l) for l in model['pod'])
+        native=[l for l in levels if 2<=l<=lmax];fft=[l for l in native if grid//2**l>=2*q]
+        fmt=lambda levels:', '.join(map(str,levels)) or 'none'
+        lines.append(f'| {tag} | {q} | {fmt(levels)} | {fmt(fft)} | {fmt(native)} |')
+    lines+=['','The compact native cubic family constructs its mesh from the cubic indicator, then compresses passing cells; it does not gain refinement avoidance from a richer output space. Its latent-coordinate savings therefore need not reduce the number of elliptic cells. The higher-output-order native enrichment pilots can avoid cubic refinement, and are measured separately with matched POD and full degree-seven polynomial controls. Selected mean leaf counts, elliptic work vectors and CG counts quantify this cost distinction above.','']
     lines+=['## Independent training and distillation','','| Run / candidate | Latent / total learned coordinates | Output order / decoder width | Updates | Final validation state RMS by level |','|---|---:|---|---:|---|']
     for path in sorted((C.HERE/'out').glob('ns2r2*/train_*.json')):
         d=json.loads(path.read_text());cfg=d['config'];last=d['log'][-1]
@@ -235,7 +245,6 @@ def main():
             rep=r['repetitions'][r['representative_repeat']];info=rep['info'];nt=info.get('reduced_leaf_dimension')
             if nt is None:
                 model_file=next((C.HERE/'out').glob(f"ns2*/model_{cfg['model']}.pkl"))
-                import pickle
                 model=pickle.loads(model_file.read_bytes());nt=model['k']+1
             share=100*nt*info['mean_decoder_leaves']/r['mean_unknowns']
             aux=info.get('streamfunction_order',4)**2*info['mean_leaves'] if r['backend'].startswith('tree') else None

@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T16:20:03.636633+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435,7930905,7931965,7933188,7933393,7933906,7934360,7934642,7936885,7937406,7939125,7939132,7939190,7939239,7939320,7939385,7939786,7939945,7940393,7940547,7940820,7941023,7941132 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T17:11:21.218680+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435,7930905,7931965,7933188,7933393,7933906,7934360,7934642,7936885,7937406,7939125,7939132,7939190,7939239,7939320,7939385,7939786,7939945,7940393,7940547,7940820,7941023,7941132,7942828 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -491,10 +491,20 @@
       "start": "2026-12-06T09:38:56",
       "end": "2026-12-06T10:07:46",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2final2",
+      "job": 7942828,
+      "reserved_minutes": 600,
+      "state": "RUNNING",
+      "elapsed_seconds": 2879,
+      "start": "2026-12-06T11:23:21",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 105521,
-  "gpu_hours": 29.31138888888889,
+  "total_elapsed_seconds": 108400,
+  "gpu_hours": 30.11111111111111,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -982,7 +992,7 @@
   ],
   "local_elapsed_seconds": 688.500446,
   "local_gpu_hours": 0.1912501238888889,
-  "total_gpu_hours": 29.50263901277778,
+  "total_gpu_hours": 30.302361235000003,
   "budget_gpu_hours": 70,
   "round2_budget": {
     "initial_gpu_hours": 10.610436063055555,
@@ -991,5 +1001,5 @@
     "effective_ceiling_gpu_hours": 40.61043606305556
   },
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation",
-  "round2_gpu_hours": 18.892202949722225
+  "round2_gpu_hours": 19.691925171944447
 }

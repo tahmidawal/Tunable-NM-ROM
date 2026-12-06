@@ -42,9 +42,9 @@ def geometry(ref,lev,idx,penalty=4.):
             mins.append(m);plus.append(p)
     E=dg.bucket(len(edges),2*Lp);edge=np.zeros((E,D,D));edge[:len(edges)]=edges
     mi=np.full(E,Lp-1,np.int32);pi=mi.copy();mi[:len(edges)]=mins;pi[:len(edges)]=plus
-    # Geometric coarse space: all tensor-cubic coefficients on level two.
+    # Geometric coarse space: all tensor-(P-1) coefficients on level two.
     # Prolongation is block-sparse (one ancestor per fine leaf), so applying
-    # the two-level preconditioner remains local plus a fixed 256x256 solve.
+    # the preconditioner is local plus a fixed (16*P**2)-dimensional solve.
     coarse=np.zeros((Lp,D,D));coarse_ids=np.zeros(Lp,np.int32)
     assert lev.min()>=2
     for row,(l,ii) in enumerate(zip(lev,idx)):

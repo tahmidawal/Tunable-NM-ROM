@@ -438,6 +438,174 @@
       "models": []
     },
     {
+      "name": "ns2r2classic",
+      "job": 7939239,
+      "source_commit": "afd220abeed629338fc01526f656030425bfb5af",
+      "source_files_verified": 138,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2classic/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main",
+        "    assert np.isfinite(errors).all()",
+        "           ~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "AssertionError"
+      ],
+      "accepted_timing_rows": 14,
+      "failed_or_ineligible_rows": [
+        {
+          "case": "nsA_thick",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:64:4:0",
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsA_thick",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:96:4:0",
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsA_thick",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:128:4:0",
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsA_thick",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:160:4:0",
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:48:4:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:64:4:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:96:4:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:128:4:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:160:2:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        },
+        {
+          "case": "nsB_thin",
+          "backend": "uniformgal",
+          "method": "spectral",
+          "setting": "uniformgal:160:4:0",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError()"
+        }
+      ],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2train/train_r2h7q4w32.json",
+        "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2train/train_r2h7q4w32.json",
+          "commit": "8b61c899d9d40b5dc7cb444b9bbd079511c86dd2",
+          "data_tag": "rates1",
+          "data_storage": "float64"
+        }
+      }
+    },
+    {
       "name": "ns2r2compact",
       "job": 7934360,
       "source_commit": "8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5",

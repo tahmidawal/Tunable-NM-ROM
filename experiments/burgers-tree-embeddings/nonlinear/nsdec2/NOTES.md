@@ -598,3 +598,12 @@ released action on identical mode support. A short cluster calibration will
 check its cost and stable-step choices before the final recipe is frozen.
 Closing scripts select only fully field-qualified rows and retain both the
 fastest and the smallest qualified controls when computing shortfalls.
+
+The compact-spectral and released-wrapper calibration ns2r2classic is complete,
+checksummed and staged outputs removed. Its static-pad operator has unchanged
+mode dynamics. Unstable larger steps (including finite but enormous errors)
+are preserved; none qualify. The released thin-case half-step comparison also
+changes its physical regrid cadence because its original policy adapts every
+fixed number of steps. It remains the unchanged released formulation reference,
+not a field-convergence-certified new-method row. Final learned/control rows
+must pass the predeclared field gates at fixed physical adaptation intervals.

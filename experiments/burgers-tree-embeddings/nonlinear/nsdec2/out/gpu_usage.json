@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T09:48:34.941232+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435,7930905,7931965,7933188,7933393,7933906,7934360,7934642,7936885,7937406,7939125,7939132 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T10:04:30.553053+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785,7919816,7919940,7920435,7930905,7931965,7933188,7933393,7933906,7934360,7934642,7936885,7937406,7939125,7939132,7939190,7939239 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -336,10 +336,10 @@
       "name": "ns2r2tree8",
       "job": 7934642,
       "reserved_minutes": 240,
-      "state": "RUNNING",
-      "elapsed_seconds": 5451,
+      "state": "COMPLETED",
+      "elapsed_seconds": 5484,
       "start": "2026-12-06T03:17:43",
-      "end": "Unknown",
+      "end": "2026-12-06T04:49:07",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
     {
@@ -377,14 +377,34 @@
       "job": 7939132,
       "reserved_minutes": 240,
       "state": "RUNNING",
-      "elapsed_seconds": 243,
+      "elapsed_seconds": 1199,
       "start": "2026-12-06T04:44:31",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2tune",
+      "job": 7939190,
+      "reserved_minutes": 600,
+      "state": "RUNNING",
+      "elapsed_seconds": 807,
+      "start": "2026-12-06T04:51:03",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2r2classic",
+      "job": 7939239,
+      "reserved_minutes": 60,
+      "state": "RUNNING",
+      "elapsed_seconds": 446,
+      "start": "2026-12-06T04:57:04",
       "end": "Unknown",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 52756,
-  "gpu_hours": 14.654444444444444,
+  "total_elapsed_seconds": 54998,
+  "gpu_hours": 15.277222222222223,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -728,11 +748,18 @@
       "start_realtime_us": 1796549161038597,
       "end_realtime_us": 1796549170950410,
       "elapsed_seconds": 9.911813
+    },
+    {
+      "scope": "run-re349fb277c1642468b85a1dd31a9eb5a.scope",
+      "command": "Started run-re349fb277c1642468b85a1dd31a9eb5a.scope - /home/tahmid/Dev/.venv/bin/python nonlinear/nsdec2/r2_spectral_check.py.",
+      "start_realtime_us": 1796550838768549,
+      "end_realtime_us": 1796550841363042,
+      "elapsed_seconds": 2.594493
     }
   ],
-  "local_elapsed_seconds": 464.53436,
-  "local_gpu_hours": 0.12903732222222222,
-  "total_gpu_hours": 14.783481766666666,
+  "local_elapsed_seconds": 467.128853,
+  "local_gpu_hours": 0.12975801472222223,
+  "total_gpu_hours": 15.406980236944445,
   "budget_gpu_hours": 70,
   "round2_budget": {
     "initial_gpu_hours": 10.610436063055555,
@@ -741,5 +768,5 @@
     "effective_ceiling_gpu_hours": 40.61043606305556
   },
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation",
-  "round2_gpu_hours": 4.173045703611111
+  "round2_gpu_hours": 4.79654417388889
 }

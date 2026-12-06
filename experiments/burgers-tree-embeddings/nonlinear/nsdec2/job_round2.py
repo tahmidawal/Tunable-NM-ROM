@@ -108,7 +108,7 @@ def main():
             backend,value,factor,interval=spec.split(':');value=float(value);factor=float(factor);interval=float(interval)
             modes=['spectral'] if backend.startswith('uniform') else ['released'] if backend=='released' else a.modes.split(',')
             for mode in modes:
-                row=dict(case=case['case'],backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
+                row=dict(case=case['case'],case_parameters=case,backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
                 def make(factor,ptol=None):
                     if backend=='released':return (*released(case,value,factor,outputs,pressure),None)
                     if backend=='uniformgal':return (*uniform_galerkin(case,int(value),factor,outputs),None)

@@ -41,4 +41,4 @@ result=dict(observed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(
 result['round2_gpu_hours']=result['total_gpu_hours']-result['round2_budget']['initial_gpu_hours']
 assert result['round2_gpu_hours']<=30
 C.save(C.HERE/'out/gpu_usage.json',result)
-print(json.dumps(result,indent=2))
+print(json.dumps({k:result[k] for k in ('observed_utc','gpu_hours','local_gpu_hours','total_gpu_hours','round2_gpu_hours','round2_budget')},indent=2))

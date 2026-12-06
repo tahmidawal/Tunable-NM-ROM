@@ -79,6 +79,54 @@ All new models use independently generated float64 training flows. These normali
 
 These diagnostics use the stored independent validation sample lists. Later trainers spread their deterministic validation subsample across the pool; earlier trainers took its leading block, so changes between those sampling schemes are not a paired training improvement.
 
+## ns2r2classic / r2h7q4w32
+
+Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | uniformgal / spectral | uniformgal:48:2:0 | 0.4187726% | 961 | 0.06045125 [0.0604513]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | uniformgal / spectral | uniformgal:48:4:0 | 1.474341e+11% | 961 | 0.05414244 [0.0541424]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | uniformgal / spectral | uniformgal:64:2:0 | 0.05666939% | 1849 | 0.0766361 [0.0766361]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:64:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsA_thick | uniformgal / spectral | uniformgal:96:2:0 | 0.002358607% | 3969 | 0.09224908 [0.0922491]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:96:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsA_thick | uniformgal / spectral | uniformgal:128:2:0 | 6.675501e-05% | 7225 | 0.1074354 [0.107435]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:128:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsA_thick | uniformgal / spectral | uniformgal:160:2:0 | 2.755003e-05% | 11449 | 0.1386697 [0.13867]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:160:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsA_thick | released / released | released:0.01:1:0 | 0.9526753% | 8216.253 | 7.110517 [7.11052]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | released / released | released:0.003:1:0 | 0.4057215% | 16472.63 | 15.8084 [15.8084]; 0 | 0% | — | half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:48:2:0 | 13.23374% | 961 | 0.06548366 [0.0654837]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniformgal / spectral | uniformgal:48:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:64:2:0 | 8.876278% | 1849 | 0.06705078 [0.0670508]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniformgal / spectral | uniformgal:64:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:96:2:0 | 3.726402% | 3969 | 0.1001638 [0.100164]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:96:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:128:2:0 | 0.8155541% | 7225 | 0.1119405 [0.11194]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:128:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:160:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:160:4:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | released / released | released:0.01:1:0 | 13.5823% | 19495.17 | 17.36447 [17.3645]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | released / released | released:0.003:1:0 | 2.474916% | 35147.7 | 43.48063 [43.4806]; 0 | 0% | — | half-step field gap above gate |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | 0 |
+| nsA_thick / spectral / uniformgal:48:4:0 | 0.4187726% | 1.474352e+11% | 0 |
+| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | 0 |
+| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | 0 |
+| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | 0 |
+| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | 0 |
+| nsA_thick / released / released:0.01:1:0 | 0.9494838% | 0.04567232% | 0 |
+| nsA_thick / released / released:0.003:1:0 | 0.405998% | 0.009564677% | 0 |
+| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | 0 |
+| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | 0 |
+| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | 0 |
+| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | 0 |
+| nsB_thin / released / released:0.01:1:0 | 13.66569% | 1.010557% | 0 |
+| nsB_thin / released / released:0.003:1:0 | 2.32222% | 1.398926% | 0 |
+
 ## ns2r2compact / r2dist32
 
 Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
@@ -413,7 +461,7 @@ Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80
 
 ## GPU accounting
 
-Observed 2026-12-06T09:48:34.941232+00:00: 14.78348 total GPU-hours; 4.173046 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T10:04:30.553053+00:00: 15.40698 total GPU-hours; 4.796544 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -423,16 +471,19 @@ Observed 2026-12-06T09:48:34.941232+00:00: 14.78348 total GPU-hours; 4.173046 Ro
 | ns2r2dist | 7933393 | COMPLETED | 0.01944444 |
 | ns2r2tree1 | 7933906 | COMPLETED | 1.237778 |
 | ns2r2compact | 7934360 | COMPLETED | 0.4972222 |
-| ns2r2tree8 | 7934642 | RUNNING | 1.514167 |
+| ns2r2tree8 | 7934642 | COMPLETED | 1.523333 |
 | ns2r2solvertrain | 7936885 | FAILED | 0.005833333 |
 | ns2r2solvertrainb | 7937406 | COMPLETED | 0.3275 |
 | ns2r2fine6 | 7939125 | COMPLETED | 0.06111111 |
-| ns2r2amort | 7939132 | RUNNING | 0.0675 |
+| ns2r2amort | 7939132 | RUNNING | 0.3330556 |
+| ns2r2tune | 7939190 | RUNNING | 0.2241667 |
+| ns2r2classic | 7939239 | RUNNING | 0.1238889 |
 
 ## Source fingerprints
 
 | File | Job | Commit | SHA256 |
 |---|---:|---|---|
+| `out/ns2r2classic/comparison.json` | 7939239 | `afd220abeed629338fc01526f656030425bfb5af` | `d03110620ba41cbc901c1ebdbb7dd1e2d2c113455eb5e0f6a322e2286a0280b9` |
 | `out/ns2r2compact/comparison_r2dist32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `3e9f4d83d17bc0997164eb1b85fb83173d8b145065035d488ebc7e067467c160` |
 | `out/ns2r2compact/comparison_r2h5q4w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `8bd2ec5b1a460e2f7962145dee15167b9527cb03c32d852515548dab2a554e90` |
 | `out/ns2r2compact/comparison_r2h9q8w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `96d8221aa1f816b0e06ed51a00f77152703a624fad545b2878cc7a2be62ab79d` |

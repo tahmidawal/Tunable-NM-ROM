@@ -58,12 +58,12 @@ def main():
             for s in rep['contention']:
                 assert s['own_gpu'] and not s['foreign'];uuids.update(s['own_gpu'])
     assert len(uuids)==1,uuids
-    selected=[];comparison=[]
+    selected=[];comparison=[];classical_frontier={}
     for case,cap in caps().items():
         caseitems=[i for i in rows if i['row']['case']==case]
         release=[i for i in caseitems if i['row']['backend']=='released' and float(i['row']['setting'].split(':')[1])==.003]
         assert len(release)==1 and release[0]['row']['status']=='ok'
-        selected.append(dict(case=case,form='released',label='released P3',value=short(release[0])))
+        selected.append(dict(case=case,form='released',label='P3',value=short(release[0])))
         for form in ('fft','tree'):
             group=[i for i in caseitems if (i['row']['backend']=='fft' if form=='fft' else i['row']['backend'].startswith('tree'))]
             winners=[i for i in group if i['row']['method']=='dec' and dominates_controls(i,group)]
@@ -86,10 +86,13 @@ def main():
                 proof['controls'].append(control)
             proof['learned_win']=nn is not None and all(c.get('available') and c['time_ratio']<1 and c['count_ratio']<1 for c in proof['controls'])
             comparison.append(proof)
-        classical=choose([i for i in caseitems if i['row']['backend'].startswith('uniform')],{'spectral'})
+        classical_group=[i for i in caseitems if i['row']['backend'].startswith('uniform')]
+        classical=choose(classical_group,{'spectral'})
+        classical_ok=[i for i in classical_group if qualification(i,True)=='qualified']
+        classical_frontier[case]=dict(fastest=short(classical),fewest=short(min(classical_ok,key=lambda i:i['row']['mean_unknowns'])) if classical_ok else None)
         selected.append(dict(case=case,form='spectral',label='uniform spectral',value=short(classical)))
     result=dict(job=a.job,slurm=v['job'],source_commit=next(iter(commits)),gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],caps=caps(),
-        final_all_configurations=len(rows),selection=selected,comparisons=comparison,
+        final_all_configurations=len(rows),selection=selected,comparisons=comparison,classical_frontier=classical_frontier,
         total_gpu_hours=usage['total_gpu_hours'],round2_gpu_hours=usage['round2_gpu_hours'],
         primary_learned_win=any(all(c['learned_win'] for c in comparison if c['form']==form) for form in ('fft','tree')),
         learned_win_by_form={form:all(c['learned_win'] for c in comparison if c['form']==form) for form in ('fft','tree')},
@@ -101,7 +104,9 @@ def main():
         '| Case | Formulation / leaf | Worst error % | Mean evolved unknowns | Warm median s |',
         '|---|---|---:|---:|---:|']
     for s in selected:
-        q=s['value'];name=f"{s['form']} / {s['label']}"
+        q=s['value'];leaf=s['label']
+        if q is not None and leaf=='polynomial':leaf='P7' if q['method']=='poly7' else 'P3'
+        name=f"{s['form']} / {leaf}"
         if q is None:lines.append(f"| {s['case']} | {name} | no qualified row | — | — |")
         else:lines.append(f"| {s['case']} | {name} | {100*q['error']:.5g} | {q['unknowns']:.7g} | {q['seconds']:.6g} |")
     lines+=['', 'The error ceilings are '+', '.join(f"{c}: {100*e:.6g}%" for c,e in caps().items())+'. New-method rows also pass independent half-step field checks; native rows pass a tenfold tighter Poisson solve. Polynomial selection includes natural cubic and degree-seven controls. Counts exclude fixed weights, elliptic work vectors and FFT scratch; their sizes and every threshold/repetition/failure are in SUMMARY.md.','']
@@ -124,7 +129,8 @@ def main():
         spectral=next(s['value'] for s in selected if s['case']==case and s['form']=='spectral')
         if native and spectral:
             fast=min(native,key=lambda x:x['seconds']);few=min(native,key=lambda x:x['unknowns'])
-            lines.append(f"{case}: fastest qualified native row costs {fast['seconds']/spectral['seconds']:.3g}× spectral time; smallest native state uses {few['unknowns']/spectral['unknowns']:.3g}× its active state.")
+            uniform_few=classical_frontier[case]['fewest']
+            lines.append(f"{case}: fastest native row costs {fast['seconds']/spectral['seconds']:.3g}× fastest spectral time; smallest native state uses {few['unknowns']/uniform_few['unknowns']:.3g}× smallest spectral state.")
         else:lines.append(f'{case}: incomplete equal-error qualification; no tree superiority claim.')
     lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; allocation {result['slurm']}. Training revisions and hashes are in SUMMARY.md. Sealed cases and nonperiodic generalization remain untested.",'',
         'Glossary: POD is a trained linear leaf. DG couples neighboring cells through fluxes. SIP is the symmetric Poisson discretization. Warm means compiled kernels are cached. Unknowns are time-weighted evolving coordinates; auxiliary storage is additional.']

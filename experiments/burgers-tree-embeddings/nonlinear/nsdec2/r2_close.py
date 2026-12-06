@@ -56,6 +56,8 @@ def main():
         d=json.loads((C.HERE/i['file']).read_text())
         assert d['initial_field_evaluation_timed']
         for rep in i['row']['repetitions']:
+            if i['row']['backend'].startswith('tree'):
+                assert rep['info']['poisson_diagnostics_scope']=='all RK, setup, predictor solves'
             for s in rep['contention']:
                 assert s['own_gpu'] and not s['foreign'];uuids.update(s['own_gpu'])
     assert len(uuids)==1,uuids

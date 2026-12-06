@@ -609,3 +609,11 @@ not a field-convergence-certified new-method row. Final learned/control rows
 must pass the predeclared field gates at fixed physical adaptation intervals.
 
 The aggressive native stable-step bracket ns2r2steps is retained: 32 settings, all failed before qualifying warm data. No polynomial, trained or POD arm gains a certified large-step advantage there. The final calibration narrows to smaller steps for the strongest continued decoder and its matched POD; the existing natural/full-polynomial pilot supplies their control bracket. This is step calibration of the frozen architectures, not an additional model family.
+
+Diagnostic correction before final measurement: native pilots accumulated the
+RK-stage and setup Poisson residuals/iterations, but omitted the extra solve
+used to construct the adaptation predictor from those counters. Its wall time
+was already charged. New sources accumulate and gate that solve as well and
+explicitly tag the scope as all RK, setup and predictor solves. Final native
+qualification requires that tag and the independent tighter-tolerance field
+check; earlier maximum-residual and iteration statistics have narrower scope.

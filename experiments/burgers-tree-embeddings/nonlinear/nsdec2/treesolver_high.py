@@ -261,6 +261,8 @@ class HighTreeSolver:
                     # A local DG rate predictor; no uniform sampling or FFT.
                     raw=np.zeros((mesh.Lp,8,8));raw[:mesh.L]=coef
                     psi,it,res=self.poisson(jnp.asarray(raw.reshape(-1,64)[:,self.psi_ids]),jnp.asarray(np.pad(psi_old,((0,mesh.Lp-len(lev)),(0,0)))),g)
+                    iters+=int(it);worstres=max(worstres,float(res))
+                    assert worstres<max(20*self.poisson_tol,1e-7),(t,worstres)
                     padded=jnp.zeros((mesh.Lp,64)).at[:,self.psi_ids].set(psi)
                     dr=np.asarray(self.action(jnp.asarray(raw),padded.reshape(-1,8,8),mesh.invh,mesh.geo))[:mesh.L]
                     oldlev,oldidx=lev.copy(),idx.copy();oldkind=kind.copy()
@@ -281,7 +283,7 @@ class HighTreeSolver:
                           mean_leaves=sum(r['interval']*r['leaves'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['interval']*r['decoder_leaves'] for r in hist)/t,
                           history=hist,steps=steps,cg_iterations=iters,max_poisson_residual=worstres,fits=fit_count,
-                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=8,polynomial_order=self.poly_q,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle')
+                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=8,polynomial_order=self.poly_q,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle',poisson_diagnostics_scope='all RK, setup, predictor solves')
 
     def fields(self,st,N=1024):
         # Analytic differentiation of the tree streamfunction for the scorer.

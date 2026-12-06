@@ -43,7 +43,56 @@ W('  - `e_t = |r - P r|^2 / |r|^2`: the part of the true time rate `r = -u (u_x 
 W('  - `loss = e_v + wg e_g + wl e_l + wt e_t`, averaged over leaves with the old weights `clip(s / s_max, .05, 1)` and over the four levels.')
 W('- **Evaluation** is on the held-out development cases only, with the existing solvers and settings unchanged (`nonlinear/msolve.py`, `nonlinear/adaptive/`), the existing decoder evaluated by the same scripts in the same or a sibling cluster job.\n')
 
+# ------------------------------------------------------------------------------------------------ headline table
+def ad_runs(tag):
+    out = {}
+    for f in sorted(glob.glob(f'{CL}/*/{tag}_*.json')):
+        d = os.path.dirname(f); out[os.path.basename(f)[len(tag)+1:-5]] = (J(f), [r for p_ in glob.glob(f'{d}/polytree_{tag}_*/result.json') for r in J(p_).get('rows', []) if r.get('status') == 'ok'])
+    return out
+
+
+def headline():
+    front = lambda poly: [r for r in sorted(poly, key=lambda r: r['worst_evolved']) if not any(q['worst_evolved'] <= r['worst_evolved'] and q['wall_seconds'] < r['wall_seconds'] for q in poly if q is not r)]
+    def pt(poly, e):
+        f = front(poly); es = np.asarray([r['worst_evolved'] for r in f]); ts = np.asarray([r['wall_seconds'] for r in f]); return None if not len(f) or e < es[0] or e > es[-1] else float(np.exp(np.interp(np.log(e), np.log(es), np.log(ts))))
+    R1, R2 = ad_runs('nu1e-3'), ad_runs('nu2.5e-4'); red1 = list(dict.fromkeys(r['config'] for r in R1['old'][0])) if 'old' in R1 else []; red2 = list(dict.fromkeys(r['config'] for r in R2['old'][0])) if 'old' in R2 else []
+    W('## All decoders in one table (held-out development cases; pulse / ridge / two pulses)\n')
+    W('Rows 1-5: fitted leaves at level 3, mean over the five outputs (tables (b), (c)). Rows 6-7: fixed level-3 tree, worst error (table (d)). Rows 8-11: adaptive tree at the unchanged step-C base setting, A100, error and time ratio polynomial / decoder at equal error (table (e)). Rows 12-13: of the one-at-a-time threshold settings run for every decoder (9 at viscosity 0.001, 6 at 0.00025; three front cases each), how many ended above 2% error or blew up. `dvt0` is the value-loss control: the spread between it and the existing decoder is retraining noise.\n')
+    ms = [m for m in MODELS if ev(m, 'deriv')]; W('| | '+' | '.join(('existing' if m == 'old' else f'`{m}`') for m in ms)+' |'); W('|---|'+'---|'*len(ms)); D = {m: ev(m, 'deriv') for m in ms}; F = {m: ev(m, 'fixed') for m in ms}
+    tri = lambda f: ' / '.join(f(c) for c in CASES)
+    for nm, k in (('value error', 'value_error'), ('gradient error', 'gradient_error'), ('Laplacian error', 'laplacian_error'), ('true rate outside the tangent space', 'exact_dudt_outside_tangent'), ('solver rate error (with faces)', 'rate_error_with_faces')):
+        W(f'| {nm} | '+' | '.join(tri(lambda c: f"{100*mean([x[k] for x in D[m] if x['case'] == c and x['level'] == 3]):.1f}") for m in ms)+' |')
+    for nm, mx in (('fixed tree, level 3, mixed leaves: error %', 1), ('fixed tree, level 3, all decoder: error %', 0)):
+        W(f'| {nm} | '+' | '.join(tri(lambda c: next((f"{100*x['worst_evolved']:.2f}" if 'worst_evolved' in x else 'blew up') for x in F[m] if x['case'] == c and x['level'] == 3 and x['mixed'] == mx)) for m in ms)+' |')
+    for R, red, nu in ((R1, red1, '0.001'), (R2, red2, '0.00025')):
+        def cell(m, c, what):
+            if m not in R: return '-'
+            r = [x for x in R[m][0] if x['case'] == c and x['config'] == red[0]]
+            if not r: return '-'
+            if 'worst_evolved' not in r[0]: return 'blew up'
+            if what == 'e': return f"{100*r[0]['worst_evolved']:.2f}"
+            tp = pt([p_ for p_ in R[m][1] if p_['case'] == c], r[0]['worst_evolved']); return f"{tp/r[0]['warm_seconds']:.2f}" if tp else 'outside'
+        W(f'| adaptive tree, viscosity {nu}, base: error % | '+' | '.join(tri(lambda c: cell(m, c, 'e')) for m in ms)+' |'); W(f'| adaptive tree, viscosity {nu}, base: time ratio | '+' | '.join(tri(lambda c: cell(m, c, 't')) for m in ms)+' |')
+    for R, red, nu in ((R1, red1, '0.001'), (R2, red2, '0.00025')):
+        def bad(m):
+            if m not in R: return '-'
+            rr = [x for x in R[m][0] if x['config'] in red and x['case'] in CASES]; return f"{sum(('worst_evolved' not in x) or x['worst_evolved'] > .02 for x in rr)} of {len(rr)}"
+        W(f'| viscosity {nu}: one-at-a-time runs above 2% or blown up | '+' | '.join(bad(m) for m in ms)+' |')
+    trs = [(m, R) for R in (R1, R2) for m in ('old', 'dvtB') if m+'tr' in R]
+    if trs:
+        W(''); W('With the latent trust region (same counts, same settings):\n'); W('| decoder | viscosity 0.001: runs above 2% or blown up, without -> with | viscosity 0.00025: without -> with |'); W('|---|---|---|')
+        for m in ('old', 'dvtB'):
+            cells = []
+            for R, red in ((R1, red1), (R2, red2)):
+                cnt = lambda k_: (lambda rr: f"{sum(('worst_evolved' not in x) or x['worst_evolved'] > .02 for x in rr)} of {len(rr)}")([x for x in R[k_][0] if x['config'] in red and x['case'] in CASES]) if k_ in R else '-'
+                cells.append(f"{cnt(m)} -> {cnt(m+'tr')}")
+            W(f"| {label(m)} | "+' | '.join(cells)+' |')
+    W('')
+
+
 # ------------------------------------------------------------------------------------------------ training
+if NOTES.get('verdict'): W('## Verdict and recommendation\n'); L.extend(NOTES['verdict']); W('')
+if ev('old', 'deriv'): headline()
 if TRAIN:
     W('## Decoders trained\n'); W('Monitoring on leaves of the 25 held-aside training cases (512 per level, encoder guess, no fit). Root of the mean per-leaf term, levels 3 / 4 / 5 / 6.\n')
     W('| decoder | wg | wl | wt | first / hidden width | steps | minutes | GPU | value | gradient | Laplacian | rate outside tangent |'); W('|---|---|---|---|---|---|---|---|---|---|---|---|')

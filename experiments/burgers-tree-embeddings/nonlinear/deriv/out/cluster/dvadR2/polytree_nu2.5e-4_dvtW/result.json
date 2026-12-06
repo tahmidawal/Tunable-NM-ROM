@@ -1,0 +1,2523 @@
+{
+ "meta": {
+  "job": "7868188",
+  "commit": "b895ed86b018fe824b3412629bbab388a20fa988",
+  "backend": "gpu",
+  "devices": [
+   "cuda:0"
+  ],
+  "jax": "0.10.2",
+  "x64": true
+ },
+ "status": "complete",
+ "version": "v1",
+ "dim": 2,
+ "nu": 0.00025,
+ "method": "atree: orthonormal polynomial patches on quadtree/octree leaves, face fluxes, RK4, sensor-driven refinement",
+ "scoring": "uniform 1024^2 cell-centre grid, relative L2 against the benchmark reference",
+ "rows": [
+  {
+   "key": "devA_smooth_p3_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 16,
+     "unknowns": 256,
+     "levels": {
+      "2": 16
+     }
+    },
+    "0.05": {
+     "leaves": 16,
+     "unknowns": 256,
+     "levels": {
+      "2": 16
+     }
+    },
+    "0.1": {
+     "leaves": 49,
+     "unknowns": 784,
+     "levels": {
+      "2": 5,
+      "3": 44
+     }
+    },
+    "0.15": {
+     "leaves": 37,
+     "unknowns": 592,
+     "levels": {
+      "2": 9,
+      "3": 28
+     }
+    },
+    "0.2": {
+     "leaves": 73,
+     "unknowns": 1168,
+     "levels": {
+      "2": 8,
+      "3": 21,
+      "4": 44
+     }
+    },
+    "0.25": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "2": 8,
+      "3": 24,
+      "4": 32
+     }
+    }
+   },
+   "wall_seconds": 0.05069234827533364,
+   "init_seconds": 0.0006665950641036034,
+   "regrid_seconds": 0.022400118876248598,
+   "steps": 37,
+   "tree_changes": 4,
+   "new_shapes": 0,
+   "mean_leaves": 38.2,
+   "max_leaves": 73,
+   "mean_unknowns": 611.2,
+   "max_unknowns": 1168,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.0033333333333333327,
+   "dt_max": 0.0125,
+   "cold_wall_seconds": 7.523688669782132,
+   "repeats": 2,
+   "errors": [
+    0.0009617443126249474,
+    0.0017520236483616254,
+    0.0032422873778227062,
+    0.0030080681445055026,
+    0.003464475450178068,
+    0.004871346847476981
+   ],
+   "worst_evolved": 0.004871346847476981,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.0048713468490424496,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p3_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 3,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.05": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.1": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.15": {
+     "leaves": 58,
+     "unknowns": 928,
+     "levels": {
+      "2": 2,
+      "3": 56
+     }
+    },
+    "0.2": {
+     "leaves": 109,
+     "unknowns": 1744,
+     "levels": {
+      "2": 2,
+      "3": 39,
+      "4": 68
+     }
+    },
+    "0.25": {
+     "leaves": 97,
+     "unknowns": 1552,
+     "levels": {
+      "2": 2,
+      "3": 43,
+      "4": 52
+     }
+    }
+   },
+   "wall_seconds": 0.053844785783439875,
+   "init_seconds": 0.0027429629117250443,
+   "regrid_seconds": 0.01945151574909687,
+   "steps": 43,
+   "tree_changes": 3,
+   "new_shapes": 0,
+   "mean_leaves": 71.8,
+   "max_leaves": 109,
+   "mean_unknowns": 1148.8,
+   "max_unknowns": 1744,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.0033333333333333327,
+   "dt_max": 0.007142857142857145,
+   "cold_wall_seconds": 8.565193952061236,
+   "repeats": 2,
+   "errors": [
+    6.118097083235481e-05,
+    0.00011333080733191587,
+    0.00023727984372986908,
+    0.0005499300521971975,
+    0.0018758513742629182,
+    0.003938258959502903
+   ],
+   "worst_evolved": 0.003938258959502903,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.003938258961068372,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p3_tol0.003_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 3,
+   "tol": 0.003,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.05": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.1": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.15": {
+     "leaves": 124,
+     "unknowns": 1984,
+     "levels": {
+      "3": 44,
+      "4": 80
+     }
+    },
+    "0.2": {
+     "leaves": 100,
+     "unknowns": 1600,
+     "levels": {
+      "3": 52,
+      "4": 48
+     }
+    },
+    "0.25": {
+     "leaves": 181,
+     "unknowns": 2896,
+     "levels": {
+      "2": 1,
+      "3": 43,
+      "4": 45,
+      "5": 92
+     }
+    }
+   },
+   "wall_seconds": 0.057295218110084534,
+   "init_seconds": 0.00265680905431509,
+   "regrid_seconds": 0.019430382642894983,
+   "steps": 51,
+   "tree_changes": 3,
+   "new_shapes": 0,
+   "mean_leaves": 83.2,
+   "max_leaves": 124,
+   "mean_unknowns": 1331.2,
+   "max_unknowns": 1984,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.0033333333333333327,
+   "dt_max": 0.0071428571428571435,
+   "cold_wall_seconds": 8.979295468889177,
+   "repeats": 2,
+   "errors": [
+    6.118097083235481e-05,
+    0.00011333080733191587,
+    0.00023727984372986908,
+    0.0005141697805730677,
+    0.0004984034558252813,
+    0.0011195078879865004
+   ],
+   "worst_evolved": 0.0011195078879865004,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.0011195078895519688,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p3_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 3,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 64,
+     "unknowns": 1024,
+     "levels": {
+      "3": 64
+     }
+    },
+    "0.05": {
+     "leaves": 139,
+     "unknowns": 2224,
+     "levels": {
+      "3": 39,
+      "4": 100
+     }
+    },
+    "0.1": {
+     "leaves": 97,
+     "unknowns": 1552,
+     "levels": {
+      "3": 53,
+      "4": 44
+     }
+    },
+    "0.15": {
+     "leaves": 115,
+     "unknowns": 1840,
+     "levels": {
+      "3": 47,
+      "4": 68
+     }
+    },
+    "0.2": {
+     "leaves": 157,
+     "unknowns": 2512,
+     "levels": {
+      "3": 44,
+      "4": 69,
+      "5": 44
+     }
+    },
+    "0.25": {
+     "leaves": 169,
+     "unknowns": 2704,
+     "levels": {
+      "3": 44,
+      "4": 65,
+      "5": 60
+     }
+    }
+   },
+   "wall_seconds": 0.09947637189179659,
+   "init_seconds": 0.002558042760938406,
+   "regrid_seconds": 0.03806020086631179,
+   "steps": 85,
+   "tree_changes": 6,
+   "new_shapes": 0,
+   "mean_leaves": 135.57142857142858,
+   "max_leaves": 208,
+   "mean_unknowns": 2169.1428571428573,
+   "max_unknowns": 3328,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.00042094196796829686,
+   "dt_max": 0.0071428571428571435,
+   "cold_wall_seconds": 13.744763034861535,
+   "repeats": 2,
+   "errors": [
+    6.118097083235481e-05,
+    0.00011333080733197113,
+    0.0001303952339428599,
+    0.0001689395631401118,
+    0.0003541128674756761,
+    0.00032169840464222634
+   ],
+   "worst_evolved": 0.0003541128674756761,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.00035411286904114456,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p2_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 2,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 148,
+     "unknowns": 1332,
+     "levels": {
+      "3": 36,
+      "4": 112
+     }
+    },
+    "0.05": {
+     "leaves": 142,
+     "unknowns": 1278,
+     "levels": {
+      "3": 38,
+      "4": 104
+     }
+    },
+    "0.1": {
+     "leaves": 142,
+     "unknowns": 1278,
+     "levels": {
+      "3": 38,
+      "4": 104
+     }
+    },
+    "0.15": {
+     "leaves": 139,
+     "unknowns": 1251,
+     "levels": {
+      "3": 39,
+      "4": 100
+     }
+    },
+    "0.2": {
+     "leaves": 133,
+     "unknowns": 1197,
+     "levels": {
+      "3": 41,
+      "4": 92
+     }
+    },
+    "0.25": {
+     "leaves": 196,
+     "unknowns": 1764,
+     "levels": {
+      "3": 38,
+      "4": 86,
+      "5": 72
+     }
+    }
+   },
+   "wall_seconds": 0.0648881969973445,
+   "init_seconds": 0.005974744912236929,
+   "regrid_seconds": 0.029529027175158262,
+   "steps": 40,
+   "tree_changes": 5,
+   "new_shapes": 0,
+   "mean_leaves": 140.8,
+   "max_leaves": 148,
+   "mean_unknowns": 1267.2,
+   "max_unknowns": 1332,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.006249999999999999,
+   "dt_max": 0.006250000000000002,
+   "cold_wall_seconds": 8.066767490003258,
+   "repeats": 2,
+   "errors": [
+    0.0009664723349537024,
+    0.0013449682634274515,
+    0.0020856123013877586,
+    0.00227617798475183,
+    0.00249341807288198,
+    0.004097217245083819
+   ],
+   "worst_evolved": 0.004097217245083819,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.004097217246649287,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p2_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 2,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 232,
+     "unknowns": 2088,
+     "levels": {
+      "3": 8,
+      "4": 224
+     }
+    },
+    "0.05": {
+     "leaves": 226,
+     "unknowns": 2034,
+     "levels": {
+      "3": 10,
+      "4": 216
+     }
+    },
+    "0.1": {
+     "leaves": 217,
+     "unknowns": 1953,
+     "levels": {
+      "3": 13,
+      "4": 204
+     }
+    },
+    "0.15": {
+     "leaves": 223,
+     "unknowns": 2007,
+     "levels": {
+      "3": 11,
+      "4": 212
+     }
+    },
+    "0.2": {
+     "leaves": 253,
+     "unknowns": 2277,
+     "levels": {
+      "3": 20,
+      "4": 157,
+      "5": 76
+     }
+    },
+    "0.25": {
+     "leaves": 247,
+     "unknowns": 2223,
+     "levels": {
+      "3": 25,
+      "4": 134,
+      "5": 88
+     }
+    }
+   },
+   "wall_seconds": 0.0785585162229836,
+   "init_seconds": 0.006133443210273981,
+   "regrid_seconds": 0.036595677491277456,
+   "steps": 49,
+   "tree_changes": 6,
+   "new_shapes": 0,
+   "mean_leaves": 244.0,
+   "max_leaves": 313,
+   "mean_unknowns": 2196.0,
+   "max_unknowns": 2817,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.001222994568813307,
+   "dt_max": 0.006250000000000002,
+   "cold_wall_seconds": 7.868710163980722,
+   "repeats": 2,
+   "errors": [
+    0.0002664133184838833,
+    0.000397936413293085,
+    0.0005085316367599508,
+    0.0006643376681170519,
+    0.0012040869556070915,
+    0.0012727669637246596
+   ],
+   "worst_evolved": 0.0012727669637246596,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.001272766965290128,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p2_tol0.003_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 2,
+   "tol": 0.003,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 244,
+     "unknowns": 2196,
+     "levels": {
+      "3": 4,
+      "4": 240
+     }
+    },
+    "0.05": {
+     "leaves": 241,
+     "unknowns": 2169,
+     "levels": {
+      "3": 5,
+      "4": 236
+     }
+    },
+    "0.1": {
+     "leaves": 241,
+     "unknowns": 2169,
+     "levels": {
+      "3": 5,
+      "4": 236
+     }
+    },
+    "0.15": {
+     "leaves": 298,
+     "unknowns": 2682,
+     "levels": {
+      "3": 7,
+      "4": 207,
+      "5": 84
+     }
+    },
+    "0.2": {
+     "leaves": 322,
+     "unknowns": 2898,
+     "levels": {
+      "3": 7,
+      "4": 199,
+      "5": 116
+     }
+    },
+    "0.25": {
+     "leaves": 334,
+     "unknowns": 3006,
+     "levels": {
+      "3": 10,
+      "4": 180,
+      "5": 144
+     }
+    }
+   },
+   "wall_seconds": 0.0869169537909329,
+   "init_seconds": 0.005938335787504911,
+   "regrid_seconds": 0.03944295970723033,
+   "steps": 58,
+   "tree_changes": 6,
+   "new_shapes": 0,
+   "mean_leaves": 294.57142857142856,
+   "max_leaves": 382,
+   "mean_unknowns": 2651.142857142857,
+   "max_unknowns": 3438,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.001249521540447912,
+   "dt_max": 0.00625,
+   "cold_wall_seconds": 9.013363051228225,
+   "repeats": 2,
+   "errors": [
+    0.00015624591692793422,
+    0.000270693376650093,
+    0.0003481968490600157,
+    0.0005606754674408919,
+    0.0008127748902573802,
+    0.0010359805620590496
+   ],
+   "worst_evolved": 0.0010359805620590496,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.001035980563624518,
+   "meets_1pct": true
+  },
+  {
+   "key": "devA_smooth_p2_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devA_smooth",
+   "degree": 2,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 652,
+     "unknowns": 5868,
+     "levels": {
+      "4": 124,
+      "5": 528
+     }
+    },
+    "0.05": {
+     "leaves": 589,
+     "unknowns": 5301,
+     "levels": {
+      "4": 145,
+      "5": 444
+     }
+    },
+    "0.1": {
+     "leaves": 613,
+     "unknowns": 5517,
+     "levels": {
+      "4": 137,
+      "5": 476
+     }
+    },
+    "0.15": {
+     "leaves": 580,
+     "unknowns": 5220,
+     "levels": {
+      "4": 148,
+      "5": 432
+     }
+    },
+    "0.2": {
+     "leaves": 559,
+     "unknowns": 5031,
+     "levels": {
+      "4": 155,
+      "5": 404
+     }
+    },
+    "0.25": {
+     "leaves": 670,
+     "unknowns": 6030,
+     "levels": {
+      "3": 1,
+      "4": 157,
+      "5": 336,
+      "6": 176
+     }
+    }
+   },
+   "wall_seconds": 0.13597726775333285,
+   "init_seconds": 0.009981389157474041,
+   "regrid_seconds": 0.06482116505503654,
+   "steps": 85,
+   "tree_changes": 9,
+   "new_shapes": 0,
+   "mean_leaves": 613.0,
+   "max_leaves": 754,
+   "mean_unknowns": 5517.0,
+   "max_unknowns": 6786,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.0012651561543051137,
+   "dt_max": 0.0030459277403559297,
+   "cold_wall_seconds": 8.512118470855057,
+   "repeats": 2,
+   "errors": [
+    0.00010488888400325291,
+    0.0001745624825758721,
+    0.00026074975957166393,
+    0.0002612892748917408,
+    0.0002701157874553125,
+    0.0005775900235984986
+   ],
+   "worst_evolved": 0.0005775900235984986,
+   "allowance": 1.5654684838104026e-12,
+   "worst_plus_allowance": 0.000577590025163967,
+   "meets_1pct": true
+  },
+  {
+   "key": "devB_pulse_p3_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 61,
+     "unknowns": 976,
+     "levels": {
+      "2": 7,
+      "3": 30,
+      "4": 24
+     }
+    },
+    "0.05": {
+     "leaves": 97,
+     "unknowns": 1552,
+     "levels": {
+      "2": 7,
+      "3": 27,
+      "4": 27,
+      "5": 36
+     }
+    },
+    "0.1": {
+     "leaves": 106,
+     "unknowns": 1696,
+     "levels": {
+      "2": 7,
+      "3": 27,
+      "4": 28,
+      "5": 28,
+      "6": 16
+     }
+    },
+    "0.15": {
+     "leaves": 109,
+     "unknowns": 1744,
+     "levels": {
+      "2": 7,
+      "3": 27,
+      "4": 28,
+      "5": 27,
+      "6": 20
+     }
+    },
+    "0.2": {
+     "leaves": 127,
+     "unknowns": 2032,
+     "levels": {
+      "2": 8,
+      "3": 24,
+      "4": 24,
+      "5": 22,
+      "6": 37,
+      "7": 12
+     }
+    },
+    "0.25": {
+     "leaves": 103,
+     "unknowns": 1648,
+     "levels": {
+      "2": 8,
+      "3": 24,
+      "4": 24,
+      "5": 27,
+      "6": 20
+     }
+    }
+   },
+   "wall_seconds": 0.34115287428721786,
+   "init_seconds": 0.005354584194719791,
+   "regrid_seconds": 0.11435110215097666,
+   "steps": 407,
+   "tree_changes": 17,
+   "new_shapes": 0,
+   "mean_leaves": 117.66666666666667,
+   "max_leaves": 160,
+   "mean_unknowns": 1882.6666666666667,
+   "max_unknowns": 2560,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.00022845031657501292,
+   "dt_max": 0.003125,
+   "cold_wall_seconds": 13.60613757185638,
+   "repeats": 2,
+   "errors": [
+    0.0022144556994437305,
+    0.014525938556293999,
+    0.03271978223781354,
+    0.025623062719494993,
+    0.014408513910142971,
+    0.019070938937182456
+   ],
+   "worst_evolved": 0.03271978223781354,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.03284250806036452,
+   "meets_1pct": false
+  },
+  {
+   "key": "devB_pulse_p3_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 3,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 67,
+     "unknowns": 1072,
+     "levels": {
+      "2": 7,
+      "3": 28,
+      "4": 32
+     }
+    },
+    "0.05": {
+     "leaves": 109,
+     "unknowns": 1744,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 43,
+      "5": 36
+     }
+    },
+    "0.1": {
+     "leaves": 181,
+     "unknowns": 2896,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 38,
+      "5": 44,
+      "6": 41,
+      "7": 28
+     }
+    },
+    "0.15": {
+     "leaves": 148,
+     "unknowns": 2368,
+     "levels": {
+      "2": 7,
+      "3": 27,
+      "4": 25,
+      "5": 36,
+      "6": 25,
+      "7": 28
+     }
+    },
+    "0.2": {
+     "leaves": 157,
+     "unknowns": 2512,
+     "levels": {
+      "2": 7,
+      "3": 27,
+      "4": 28,
+      "5": 20,
+      "6": 39,
+      "7": 36
+     }
+    },
+    "0.25": {
+     "leaves": 229,
+     "unknowns": 3664,
+     "levels": {
+      "2": 2,
+      "3": 42,
+      "4": 42,
+      "5": 38,
+      "6": 61,
+      "7": 44
+     }
+    }
+   },
+   "wall_seconds": 0.6475674919784069,
+   "init_seconds": 0.005285300780087709,
+   "regrid_seconds": 0.23250181833282113,
+   "steps": 755,
+   "tree_changes": 35,
+   "new_shapes": 0,
+   "mean_leaves": 172.0,
+   "max_leaves": 253,
+   "mean_unknowns": 2752.0,
+   "max_unknowns": 4048,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.0001776608906455257,
+   "dt_max": 0.003125,
+   "cold_wall_seconds": 19.34425719967112,
+   "repeats": 2,
+   "errors": [
+    0.002013814408311027,
+    0.014459447205378728,
+    0.012310676303616794,
+    0.009651205815689928,
+    0.009686404729064948,
+    0.006788923064070337
+   ],
+   "worst_evolved": 0.014459447205378728,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.014582173027929708,
+   "meets_1pct": false
+  },
+  {
+   "key": "devB_pulse_p3_tol0.003_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 3,
+   "tol": 0.003,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 91,
+     "unknowns": 1456,
+     "levels": {
+      "2": 7,
+      "3": 28,
+      "4": 24,
+      "5": 32
+     }
+    },
+    "0.05": {
+     "leaves": 136,
+     "unknowns": 2176,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 43,
+      "5": 27,
+      "6": 36
+     }
+    },
+    "0.1": {
+     "leaves": 199,
+     "unknowns": 3184,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 38,
+      "5": 42,
+      "6": 45,
+      "7": 44
+     }
+    },
+    "0.15": {
+     "leaves": 256,
+     "unknowns": 4096,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 37,
+      "5": 42,
+      "6": 56,
+      "7": 55,
+      "8": 36
+     }
+    },
+    "0.2": {
+     "leaves": 217,
+     "unknowns": 3472,
+     "levels": {
+      "2": 7,
+      "3": 23,
+      "4": 40,
+      "5": 34,
+      "6": 41,
+      "7": 56,
+      "8": 16
+     }
+    },
+    "0.25": {
+     "leaves": 259,
+     "unknowns": 4144,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 60,
+      "5": 46,
+      "6": 59,
+      "7": 52
+     }
+    }
+   },
+   "wall_seconds": 1.5065461727790534,
+   "init_seconds": 0.007293551694601774,
+   "regrid_seconds": 0.5124305454082787,
+   "steps": 1815,
+   "tree_changes": 71,
+   "new_shapes": 0,
+   "mean_leaves": 229.85344827586206,
+   "max_leaves": 361,
+   "mean_unknowns": 3677.655172413793,
+   "max_unknowns": 5776,
+   "unknowns_per_leaf": 16,
+   "dt_min": 7.245960681867558e-05,
+   "dt_max": 0.0014563263764737603,
+   "cold_wall_seconds": 23.56676187971607,
+   "repeats": 2,
+   "errors": [
+    0.0005498802155385882,
+    0.0029416004596490076,
+    0.006885763706582224,
+    0.004418783207341788,
+    0.004324389365276355,
+    0.005090415815999312
+   ],
+   "worst_evolved": 0.006885763706582224,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.007008489529133203,
+   "meets_1pct": true
+  },
+  {
+   "key": "devB_pulse_p3_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 3,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 154,
+     "unknowns": 2464,
+     "levels": {
+      "3": 51,
+      "4": 35,
+      "5": 68
+     }
+    },
+    "0.05": {
+     "leaves": 166,
+     "unknowns": 2656,
+     "levels": {
+      "3": 51,
+      "4": 39,
+      "5": 44,
+      "6": 32
+     }
+    },
+    "0.1": {
+     "leaves": 340,
+     "unknowns": 5440,
+     "levels": {
+      "3": 51,
+      "4": 36,
+      "5": 48,
+      "6": 42,
+      "7": 63,
+      "8": 100
+     }
+    },
+    "0.15": {
+     "leaves": 355,
+     "unknowns": 5680,
+     "levels": {
+      "3": 51,
+      "4": 37,
+      "5": 39,
+      "6": 59,
+      "7": 77,
+      "8": 92
+     }
+    },
+    "0.2": {
+     "leaves": 328,
+     "unknowns": 5248,
+     "levels": {
+      "3": 51,
+      "4": 39,
+      "5": 35,
+      "6": 46,
+      "7": 65,
+      "8": 92
+     }
+    },
+    "0.25": {
+     "leaves": 367,
+     "unknowns": 5872,
+     "levels": {
+      "3": 44,
+      "4": 61,
+      "5": 51,
+      "6": 78,
+      "7": 73,
+      "8": 60
+     }
+    }
+   },
+   "wall_seconds": 2.1377813653089106,
+   "init_seconds": 0.008091186173260212,
+   "regrid_seconds": 0.809829365927726,
+   "steps": 2331,
+   "tree_changes": 118,
+   "new_shapes": 0,
+   "mean_leaves": 322.6689189189189,
+   "max_leaves": 469,
+   "mean_unknowns": 5162.7027027027025,
+   "max_unknowns": 7504,
+   "unknowns_per_leaf": 16,
+   "dt_min": 6.931665243938012e-05,
+   "dt_max": 0.0014563268358993163,
+   "cold_wall_seconds": 19.477538433857262,
+   "repeats": 2,
+   "errors": [
+    0.00015659745513878863,
+    0.0014175928261986445,
+    0.0026022652890257823,
+    0.0016221271286396273,
+    0.0014378122802289207,
+    0.0013655640608195075
+   ],
+   "worst_evolved": 0.0026022652890257823,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.0027249911115767617,
+   "meets_1pct": true
+  },
+  {
+   "key": "devB_pulse_p2_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 2,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 127,
+     "unknowns": 1143,
+     "levels": {
+      "2": 3,
+      "3": 40,
+      "4": 36,
+      "5": 48
+     }
+    },
+    "0.05": {
+     "leaves": 121,
+     "unknowns": 1089,
+     "levels": {
+      "2": 3,
+      "3": 40,
+      "4": 38,
+      "5": 40
+     }
+    },
+    "0.1": {
+     "leaves": 157,
+     "unknowns": 1413,
+     "levels": {
+      "2": 3,
+      "3": 39,
+      "4": 39,
+      "5": 44,
+      "6": 32
+     }
+    },
+    "0.15": {
+     "leaves": 178,
+     "unknowns": 1602,
+     "levels": {
+      "2": 3,
+      "3": 39,
+      "4": 39,
+      "5": 42,
+      "6": 35,
+      "7": 20
+     }
+    },
+    "0.2": {
+     "leaves": 187,
+     "unknowns": 1683,
+     "levels": {
+      "2": 3,
+      "3": 39,
+      "4": 40,
+      "5": 34,
+      "6": 51,
+      "7": 20
+     }
+    },
+    "0.25": {
+     "leaves": 259,
+     "unknowns": 2331,
+     "levels": {
+      "2": 1,
+      "3": 43,
+      "4": 52,
+      "5": 46,
+      "6": 57,
+      "7": 60
+     }
+    }
+   },
+   "wall_seconds": 0.27453070413321257,
+   "init_seconds": 0.007973370142281055,
+   "regrid_seconds": 0.1126267435029149,
+   "steps": 286,
+   "tree_changes": 18,
+   "new_shapes": 0,
+   "mean_leaves": 187.42857142857142,
+   "max_leaves": 295,
+   "mean_unknowns": 1686.8571428571427,
+   "max_unknowns": 2655,
+   "unknowns_per_leaf": 9,
+   "dt_min": 4.9078089426446425e-05,
+   "dt_max": 0.0028691776037117404,
+   "cold_wall_seconds": 12.00888404296711,
+   "repeats": 2,
+   "errors": [
+    0.0023233510495231386,
+    0.008615252711194227,
+    0.04433845164842445,
+    0.03647937511642758,
+    0.024036899248357273,
+    0.021441569680010687
+   ],
+   "worst_evolved": 0.04433845164842445,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.04446117747097542,
+   "meets_1pct": false
+  },
+  {
+   "key": "devB_pulse_p2_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 2,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 175,
+     "unknowns": 1575,
+     "levels": {
+      "3": 49,
+      "4": 43,
+      "5": 63,
+      "6": 20
+     }
+    },
+    "0.05": {
+     "leaves": 172,
+     "unknowns": 1548,
+     "levels": {
+      "3": 49,
+      "4": 45,
+      "5": 54,
+      "6": 24
+     }
+    },
+    "0.1": {
+     "leaves": 247,
+     "unknowns": 2223,
+     "levels": {
+      "3": 49,
+      "4": 41,
+      "5": 60,
+      "6": 53,
+      "7": 44
+     }
+    },
+    "0.15": {
+     "leaves": 217,
+     "unknowns": 1953,
+     "levels": {
+      "3": 51,
+      "4": 35,
+      "5": 56,
+      "6": 39,
+      "7": 36
+     }
+    },
+    "0.2": {
+     "leaves": 304,
+     "unknowns": 2736,
+     "levels": {
+      "3": 45,
+      "4": 56,
+      "5": 60,
+      "6": 59,
+      "7": 84
+     }
+    },
+    "0.25": {
+     "leaves": 304,
+     "unknowns": 2736,
+     "levels": {
+      "3": 44,
+      "4": 61,
+      "5": 55,
+      "6": 64,
+      "7": 80
+     }
+    }
+   },
+   "wall_seconds": 0.4064691229723394,
+   "init_seconds": 0.00950615294277668,
+   "regrid_seconds": 0.16931447992101312,
+   "steps": 428,
+   "tree_changes": 26,
+   "new_shapes": 0,
+   "mean_leaves": 240.27586206896552,
+   "max_leaves": 304,
+   "mean_unknowns": 2162.4827586206898,
+   "max_unknowns": 2736,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.00018839120284763012,
+   "dt_max": 0.0012667568936997405,
+   "cold_wall_seconds": 9.130138588137925,
+   "repeats": 2,
+   "errors": [
+    0.0015087211890574019,
+    0.0027963979532882256,
+    0.011031709923722672,
+    0.01283565877239158,
+    0.014368358131905847,
+    0.016974570419594704
+   ],
+   "worst_evolved": 0.016974570419594704,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.017097296242145683,
+   "meets_1pct": false
+  },
+  {
+   "key": "devB_pulse_p2_tol0.003_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 2,
+   "tol": 0.003,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 196,
+     "unknowns": 1764,
+     "levels": {
+      "3": 48,
+      "4": 45,
+      "5": 67,
+      "6": 36
+     }
+    },
+    "0.05": {
+     "leaves": 214,
+     "unknowns": 1926,
+     "levels": {
+      "3": 48,
+      "4": 44,
+      "5": 66,
+      "6": 56
+     }
+    },
+    "0.1": {
+     "leaves": 361,
+     "unknowns": 3249,
+     "levels": {
+      "3": 49,
+      "4": 37,
+      "5": 74,
+      "6": 50,
+      "7": 67,
+      "8": 84
+     }
+    },
+    "0.15": {
+     "leaves": 364,
+     "unknowns": 3276,
+     "levels": {
+      "3": 49,
+      "4": 38,
+      "5": 64,
+      "6": 74,
+      "7": 71,
+      "8": 68
+     }
+    },
+    "0.2": {
+     "leaves": 454,
+     "unknowns": 4086,
+     "levels": {
+      "3": 43,
+      "4": 59,
+      "5": 75,
+      "6": 71,
+      "7": 86,
+      "8": 120
+     }
+    },
+    "0.25": {
+     "leaves": 382,
+     "unknowns": 3438,
+     "levels": {
+      "3": 42,
+      "4": 62,
+      "5": 81,
+      "6": 72,
+      "7": 65,
+      "8": 60
+     }
+    }
+   },
+   "wall_seconds": 0.8667664960958064,
+   "init_seconds": 0.009885346051305532,
+   "regrid_seconds": 0.36097745643928647,
+   "steps": 905,
+   "tree_changes": 55,
+   "new_shapes": 0,
+   "mean_leaves": 353.93220338983053,
+   "max_leaves": 466,
+   "mean_unknowns": 3185.389830508475,
+   "max_unknowns": 4194,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.00011719892198359949,
+   "dt_max": 0.001267549306268825,
+   "cold_wall_seconds": 15.980815227143466,
+   "repeats": 2,
+   "errors": [
+    0.0010668477409117637,
+    0.003534744527125292,
+    0.006723244863490347,
+    0.004871702440255979,
+    0.005623878024423214,
+    0.004185272336362718
+   ],
+   "worst_evolved": 0.006723244863490347,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.006845970686041326,
+   "meets_1pct": true
+  },
+  {
+   "key": "devB_pulse_p2_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devB_pulse",
+   "degree": 2,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 406,
+     "unknowns": 3654,
+     "levels": {
+      "3": 15,
+      "4": 174,
+      "5": 45,
+      "6": 172
+     }
+    },
+    "0.05": {
+     "leaves": 430,
+     "unknowns": 3870,
+     "levels": {
+      "3": 15,
+      "4": 170,
+      "5": 69,
+      "6": 128,
+      "7": 48
+     }
+    },
+    "0.1": {
+     "leaves": 574,
+     "unknowns": 5166,
+     "levels": {
+      "3": 15,
+      "4": 167,
+      "5": 84,
+      "6": 107,
+      "7": 60,
+      "8": 81,
+      "9": 60
+     }
+    },
+    "0.15": {
+     "leaves": 727,
+     "unknowns": 6543,
+     "levels": {
+      "3": 15,
+      "4": 167,
+      "5": 82,
+      "6": 99,
+      "7": 109,
+      "8": 123,
+      "9": 132
+     }
+    },
+    "0.2": {
+     "leaves": 703,
+     "unknowns": 6327,
+     "levels": {
+      "3": 15,
+      "4": 167,
+      "5": 89,
+      "6": 73,
+      "7": 98,
+      "8": 137,
+      "9": 124
+     }
+    },
+    "0.25": {
+     "leaves": 787,
+     "unknowns": 7083,
+     "levels": {
+      "3": 16,
+      "4": 159,
+      "5": 99,
+      "6": 88,
+      "7": 126,
+      "8": 167,
+      "9": 132
+     }
+    }
+   },
+   "wall_seconds": 2.782867544796318,
+   "init_seconds": 0.011448112782090902,
+   "regrid_seconds": 1.207485057413578,
+   "steps": 2691,
+   "tree_changes": 165,
+   "new_shapes": 0,
+   "mean_leaves": 687.859649122807,
+   "max_leaves": 835,
+   "mean_unknowns": 6190.736842105263,
+   "max_unknowns": 7515,
+   "unknowns_per_leaf": 9,
+   "dt_min": 5.593392802870356e-05,
+   "dt_max": 0.0012595592916596957,
+   "cold_wall_seconds": 24.33090431196615,
+   "repeats": 2,
+   "errors": [
+    0.0003781196236324913,
+    0.0007364459795541399,
+    0.0013514008032897715,
+    0.0013727619305200737,
+    0.001444347619845627,
+    0.001297043358543104
+   ],
+   "worst_evolved": 0.001444347619845627,
+   "allowance": 0.0001227258225509792,
+   "worst_plus_allowance": 0.001567073442396606,
+   "meets_1pct": true
+  },
+  {
+   "key": "devC_ridge_p3_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 3,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 91,
+     "unknowns": 1456,
+     "levels": {
+      "2": 4,
+      "3": 35,
+      "4": 52
+     }
+    },
+    "0.05": {
+     "leaves": 295,
+     "unknowns": 4720,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 53,
+      "5": 56,
+      "6": 144
+     }
+    },
+    "0.1": {
+     "leaves": 295,
+     "unknowns": 4720,
+     "levels": {
+      "2": 2,
+      "3": 38,
+      "4": 46,
+      "5": 78,
+      "6": 95,
+      "7": 36
+     }
+    },
+    "0.15": {
+     "leaves": 253,
+     "unknowns": 4048,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 53,
+      "5": 72,
+      "6": 78,
+      "7": 8
+     }
+    },
+    "0.2": {
+     "leaves": 289,
+     "unknowns": 4624,
+     "levels": {
+      "2": 1,
+      "3": 37,
+      "4": 64,
+      "5": 87,
+      "6": 100
+     }
+    },
+    "0.25": {
+     "leaves": 265,
+     "unknowns": 4240,
+     "levels": {
+      "2": 1,
+      "3": 37,
+      "4": 66,
+      "5": 85,
+      "6": 76
+     }
+    }
+   },
+   "wall_seconds": 0.6562804719433188,
+   "init_seconds": 0.005605984013527632,
+   "regrid_seconds": 0.2606176305562258,
+   "steps": 691,
+   "tree_changes": 41,
+   "new_shapes": 0,
+   "mean_leaves": 294.4130434782609,
+   "max_leaves": 385,
+   "mean_unknowns": 4710.608695652174,
+   "max_unknowns": 6160,
+   "unknowns_per_leaf": 16,
+   "dt_min": 0.00015318957578399115,
+   "dt_max": 0.0024383325130874294,
+   "cold_wall_seconds": 10.719012922141701,
+   "repeats": 2,
+   "errors": [
+    0.005177175207781686,
+    0.08766686945051474,
+    0.06277967595116568,
+    0.0476121679757063,
+    0.0380989788080613,
+    0.03236043557447479
+   ],
+   "worst_evolved": 0.08766686945051474,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.08853740884722076,
+   "meets_1pct": false
+  },
+  {
+   "key": "devC_ridge_p3_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 3,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 136,
+     "unknowns": 2176,
+     "levels": {
+      "2": 3,
+      "3": 36,
+      "4": 53,
+      "5": 44
+     }
+    },
+    "0.05": {
+     "leaves": 454,
+     "unknowns": 7264,
+     "levels": {
+      "2": 1,
+      "3": 39,
+      "4": 61,
+      "5": 60,
+      "6": 91,
+      "7": 130,
+      "8": 72
+     }
+    },
+    "0.1": {
+     "leaves": 427,
+     "unknowns": 6832,
+     "levels": {
+      "2": 2,
+      "3": 36,
+      "4": 50,
+      "5": 80,
+      "6": 127,
+      "7": 132
+     }
+    },
+    "0.15": {
+     "leaves": 409,
+     "unknowns": 6544,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 47,
+      "5": 78,
+      "6": 122,
+      "7": 120
+     }
+    },
+    "0.2": {
+     "leaves": 493,
+     "unknowns": 7888,
+     "levels": {
+      "2": 1,
+      "3": 33,
+      "4": 72,
+      "5": 96,
+      "6": 159,
+      "7": 132
+     }
+    },
+    "0.25": {
+     "leaves": 499,
+     "unknowns": 7984,
+     "levels": {
+      "2": 1,
+      "3": 35,
+      "4": 66,
+      "5": 92,
+      "6": 133,
+      "7": 172
+     }
+    }
+   },
+   "wall_seconds": 1.267786543816328,
+   "init_seconds": 0.008369015995413065,
+   "regrid_seconds": 0.5331303877756,
+   "steps": 1200,
+   "tree_changes": 75,
+   "new_shapes": 0,
+   "mean_leaves": 441.2307692307692,
+   "max_leaves": 601,
+   "mean_unknowns": 7059.692307692308,
+   "max_unknowns": 9616,
+   "unknowns_per_leaf": 16,
+   "dt_min": 5.555515788282466e-05,
+   "dt_max": 0.0011213392482720013,
+   "cold_wall_seconds": 19.424307310953736,
+   "repeats": 2,
+   "errors": [
+    0.0018138977241026017,
+    0.0359577927745852,
+    0.02269902513620713,
+    0.016014910678922394,
+    0.015250919290573876,
+    0.0122954006020103
+   ],
+   "worst_evolved": 0.0359577927745852,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.036828332171291216,
+   "meets_1pct": false
+  },
+  {
+   "key": "devC_ridge_p3_tol0.003_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 236 (total of 6 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devC_ridge_p3_tol0.001_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 238 (total of 6 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devC_ridge_p2_tol0.01_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 2,
+   "tol": 0.01,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 190,
+     "unknowns": 1710,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 52,
+      "5": 96
+     }
+    },
+    "0.05": {
+     "leaves": 340,
+     "unknowns": 3060,
+     "levels": {
+      "2": 1,
+      "3": 39,
+      "4": 61,
+      "5": 62,
+      "6": 101,
+      "7": 76
+     }
+    },
+    "0.1": {
+     "leaves": 385,
+     "unknowns": 3465,
+     "levels": {
+      "2": 2,
+      "3": 38,
+      "4": 44,
+      "5": 76,
+      "6": 117,
+      "7": 108
+     }
+    },
+    "0.15": {
+     "leaves": 373,
+     "unknowns": 3357,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 47,
+      "5": 80,
+      "6": 124,
+      "7": 80
+     }
+    },
+    "0.2": {
+     "leaves": 373,
+     "unknowns": 3357,
+     "levels": {
+      "2": 1,
+      "3": 41,
+      "4": 48,
+      "5": 78,
+      "6": 113,
+      "7": 92
+     }
+    },
+    "0.25": {
+     "leaves": 475,
+     "unknowns": 4275,
+     "levels": {
+      "2": 1,
+      "3": 33,
+      "4": 74,
+      "5": 88,
+      "6": 163,
+      "7": 116
+     }
+    }
+   },
+   "wall_seconds": 0.4797281981445849,
+   "init_seconds": 0.008679237216711044,
+   "regrid_seconds": 0.21220989292487502,
+   "steps": 469,
+   "tree_changes": 31,
+   "new_shapes": 0,
+   "mean_leaves": 407.40625,
+   "max_leaves": 523,
+   "mean_unknowns": 3666.65625,
+   "max_unknowns": 4707,
+   "unknowns_per_leaf": 9,
+   "dt_min": 7.529601853807633e-05,
+   "dt_max": 0.002145899626594886,
+   "cold_wall_seconds": 12.355553029105067,
+   "repeats": 2,
+   "errors": [
+    0.004448116668421405,
+    0.0536997933967848,
+    0.04266424607988846,
+    0.033044306392312726,
+    0.03001109110762126,
+    0.02474091609236156
+   ],
+   "worst_evolved": 0.0536997933967848,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.05457033279349082,
+   "meets_1pct": false
+  },
+  {
+   "key": "devC_ridge_p2_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 2,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 289,
+     "unknowns": 2601,
+     "levels": {
+      "2": 1,
+      "3": 37,
+      "4": 62,
+      "5": 97,
+      "6": 92
+     }
+    },
+    "0.05": {
+     "leaves": 592,
+     "unknowns": 5328,
+     "levels": {
+      "2": 1,
+      "3": 37,
+      "4": 55,
+      "5": 108,
+      "6": 114,
+      "7": 153,
+      "8": 124
+     }
+    },
+    "0.1": {
+     "leaves": 661,
+     "unknowns": 5949,
+     "levels": {
+      "2": 2,
+      "3": 34,
+      "4": 56,
+      "5": 76,
+      "6": 144,
+      "7": 225,
+      "8": 124
+     }
+    },
+    "0.15": {
+     "leaves": 634,
+     "unknowns": 5706,
+     "levels": {
+      "2": 1,
+      "3": 39,
+      "4": 53,
+      "5": 74,
+      "6": 136,
+      "7": 231,
+      "8": 100
+     }
+    },
+    "0.2": {
+     "leaves": 583,
+     "unknowns": 5247,
+     "levels": {
+      "2": 1,
+      "3": 33,
+      "4": 70,
+      "5": 102,
+      "6": 152,
+      "7": 181,
+      "8": 44
+     }
+    },
+    "0.25": {
+     "leaves": 637,
+     "unknowns": 5733,
+     "levels": {
+      "2": 1,
+      "3": 31,
+      "4": 75,
+      "5": 107,
+      "6": 168,
+      "7": 235,
+      "8": 20
+     }
+    }
+   },
+   "wall_seconds": 1.2658133944496512,
+   "init_seconds": 0.010861263144761324,
+   "regrid_seconds": 0.5592157356441021,
+   "steps": 1221,
+   "tree_changes": 78,
+   "new_shapes": 0,
+   "mean_leaves": 644.6538461538462,
+   "max_leaves": 805,
+   "mean_unknowns": 5801.884615384615,
+   "max_unknowns": 7245,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.00014106485858327716,
+   "dt_max": 0.0009759231561779359,
+   "cold_wall_seconds": 14.572203854098916,
+   "repeats": 2,
+   "errors": [
+    0.002266611964699478,
+    0.01776064485135497,
+    0.01894984205636119,
+    0.017515110780689777,
+    0.016633352535589663,
+    0.01545636662923818
+   ],
+   "worst_evolved": 0.01894984205636119,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.019820381453067207,
+   "meets_1pct": false
+  },
+  {
+   "key": "devC_ridge_p2_tol0.003_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 2,
+   "tol": 0.003,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 439,
+     "unknowns": 3951,
+     "levels": {
+      "3": 35,
+      "4": 75,
+      "5": 109,
+      "6": 220
+     }
+    },
+    "0.05": {
+     "leaves": 811,
+     "unknowns": 7299,
+     "levels": {
+      "3": 35,
+      "4": 71,
+      "5": 134,
+      "6": 122,
+      "7": 181,
+      "8": 268
+     }
+    },
+    "0.1": {
+     "leaves": 877,
+     "unknowns": 7893,
+     "levels": {
+      "3": 35,
+      "4": 69,
+      "5": 132,
+      "6": 150,
+      "7": 231,
+      "8": 260
+     }
+    },
+    "0.15": {
+     "leaves": 997,
+     "unknowns": 8973,
+     "levels": {
+      "3": 32,
+      "4": 78,
+      "5": 138,
+      "6": 160,
+      "7": 273,
+      "8": 316
+     }
+    },
+    "0.2": {
+     "leaves": 958,
+     "unknowns": 8622,
+     "levels": {
+      "3": 35,
+      "4": 74,
+      "5": 104,
+      "6": 168,
+      "7": 277,
+      "8": 300
+     }
+    },
+    "0.25": {
+     "leaves": 958,
+     "unknowns": 8622,
+     "levels": {
+      "3": 35,
+      "4": 75,
+      "5": 99,
+      "6": 170,
+      "7": 287,
+      "8": 292
+     }
+    }
+   },
+   "wall_seconds": 1.3816328151151538,
+   "init_seconds": 0.011258719023317099,
+   "regrid_seconds": 0.6189946094527841,
+   "steps": 1221,
+   "tree_changes": 79,
+   "new_shapes": 0,
+   "mean_leaves": 953.2151898734177,
+   "max_leaves": 1138,
+   "mean_unknowns": 8578.93670886076,
+   "max_unknowns": 10242,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.00011605780096942547,
+   "dt_max": 0.000979946616036772,
+   "cold_wall_seconds": 21.46271817572415,
+   "repeats": 2,
+   "errors": [
+    0.001240195533737603,
+    0.012489291157981502,
+    0.00977370491640666,
+    0.007633143422360003,
+    0.006895896123052385,
+    0.005669650554926863
+   ],
+   "worst_evolved": 0.012489291157981502,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.013359830554687518,
+   "meets_1pct": false
+  },
+  {
+   "key": "devC_ridge_p2_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devC_ridge",
+   "degree": 2,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 736,
+     "unknowns": 6624,
+     "levels": {
+      "3": 14,
+      "4": 147,
+      "5": 119,
+      "6": 344,
+      "7": 112
+     }
+    },
+    "0.05": {
+     "leaves": 1546,
+     "unknowns": 13914,
+     "levels": {
+      "3": 14,
+      "4": 142,
+      "5": 162,
+      "6": 195,
+      "7": 222,
+      "8": 359,
+      "9": 452
+     }
+    },
+    "0.1": {
+     "leaves": 1810,
+     "unknowns": 16290,
+     "levels": {
+      "3": 14,
+      "4": 137,
+      "5": 181,
+      "6": 173,
+      "7": 296,
+      "8": 453,
+      "9": 556
+     }
+    },
+    "0.15": {
+     "leaves": 1891,
+     "unknowns": 17019,
+     "levels": {
+      "3": 16,
+      "4": 128,
+      "5": 182,
+      "6": 184,
+      "7": 288,
+      "8": 489,
+      "9": 604
+     }
+    },
+    "0.2": {
+     "leaves": 1933,
+     "unknowns": 17397,
+     "levels": {
+      "3": 16,
+      "4": 124,
+      "5": 189,
+      "6": 209,
+      "7": 330,
+      "8": 509,
+      "9": 556
+     }
+    },
+    "0.25": {
+     "leaves": 1900,
+     "unknowns": 17100,
+     "levels": {
+      "3": 12,
+      "4": 140,
+      "5": 193,
+      "6": 193,
+      "7": 321,
+      "8": 565,
+      "9": 476
+     }
+    }
+   },
+   "wall_seconds": 4.940058855805546,
+   "init_seconds": 0.016358810011297464,
+   "regrid_seconds": 2.179278495721519,
+   "steps": 3673,
+   "tree_changes": 231,
+   "new_shapes": 0,
+   "mean_leaves": 1855.3636363636363,
+   "max_leaves": 2173,
+   "mean_unknowns": 16698.272727272728,
+   "max_unknowns": 19557,
+   "unknowns_per_leaf": 9,
+   "dt_min": 5.366741384190549e-05,
+   "dt_max": 0.0004176445568967978,
+   "cold_wall_seconds": 41.349417879246175,
+   "repeats": 2,
+   "errors": [
+    0.0005239653847178642,
+    0.0029176919635306845,
+    0.00243717527839708,
+    0.0020844299332087018,
+    0.0019670628831280454,
+    0.0017066652844441002
+   ],
+   "worst_evolved": 0.0029176919635306845,
+   "allowance": 0.0008705393967060157,
+   "worst_plus_allowance": 0.0037882313602367003,
+   "meets_1pct": true
+  },
+  {
+   "key": "devD_two_pulses_p3_tol0.01_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 243 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p3_tol0.005_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 243 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p3_tol0.003_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 236 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p3_tol0.001_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 236 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p2_tol0.01_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 225 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p2_tol0.005_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devD_two_pulses",
+   "degree": 2,
+   "tol": 0.005,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 226,
+     "unknowns": 2034,
+     "levels": {
+      "3": 41,
+      "4": 61,
+      "5": 124
+     }
+    },
+    "0.05": {
+     "leaves": 256,
+     "unknowns": 2304,
+     "levels": {
+      "3": 38,
+      "4": 73,
+      "5": 117,
+      "6": 28
+     }
+    },
+    "0.1": {
+     "leaves": 379,
+     "unknowns": 3411,
+     "levels": {
+      "2": 2,
+      "3": 29,
+      "4": 76,
+      "5": 105,
+      "6": 67,
+      "7": 100
+     }
+    },
+    "0.15": {
+     "leaves": 439,
+     "unknowns": 3951,
+     "levels": {
+      "2": 2,
+      "3": 31,
+      "4": 67,
+      "5": 103,
+      "6": 87,
+      "7": 105,
+      "8": 44
+     }
+    },
+    "0.2": {
+     "leaves": 568,
+     "unknowns": 5112,
+     "levels": {
+      "3": 37,
+      "4": 72,
+      "5": 99,
+      "6": 140,
+      "7": 140,
+      "8": 80
+     }
+    },
+    "0.25": {
+     "leaves": 610,
+     "unknowns": 5490,
+     "levels": {
+      "3": 31,
+      "4": 92,
+      "5": 115,
+      "6": 129,
+      "7": 191,
+      "8": 52
+     }
+    }
+   },
+   "wall_seconds": 0.9180225930176675,
+   "init_seconds": 0.008839447982609272,
+   "regrid_seconds": 0.4028037334792316,
+   "steps": 922,
+   "tree_changes": 59,
+   "new_shapes": 0,
+   "mean_leaves": 458.55,
+   "max_leaves": 685,
+   "mean_unknowns": 4126.95,
+   "max_unknowns": 6165,
+   "unknowns_per_leaf": 9,
+   "dt_min": 0.00015788296593632624,
+   "dt_max": 0.0025090150701984316,
+   "cold_wall_seconds": 16.80544492509216,
+   "repeats": 2,
+   "errors": [
+    0.001416010944562194,
+    0.003425437129491464,
+    0.01232426261799719,
+    0.00990238187399626,
+    0.010827783138819071,
+    0.01176358408653614
+   ],
+   "worst_evolved": 0.01232426261799719,
+   "allowance": 0.00018673401025405672,
+   "worst_plus_allowance": 0.012510996628251248,
+   "meets_1pct": false
+  },
+  {
+   "key": "devD_two_pulses_p2_tol0.003_L9_adapt_b1_r16",
+   "status": "failed",
+   "error": "JaxRuntimeError(\"RESOURCE_EXHAUSTED: Underlying backend ran out of memory trying to instantiate command buffer with 217 (total of 5 alive graphs in the process). You can try to (a) Give more memory to the driver by reducing XLA_CLIENT_MEM_FRACTION (b) Disable command buffers with 'XLA_FLAGS=--xla_gp"
+  },
+  {
+   "key": "devD_two_pulses_p2_tol0.001_L9_adapt_b1_r16",
+   "status": "ok",
+   "case": "devD_two_pulses",
+   "degree": 2,
+   "tol": 0.001,
+   "lmax": 9,
+   "adapt": true,
+   "buffer": 1,
+   "regrid_every": 16,
+   "trees": {
+    "0": {
+     "leaves": 580,
+     "unknowns": 5220,
+     "levels": {
+      "3": 18,
+      "4": 124,
+      "5": 174,
+      "6": 264
+     }
+    },
+    "0.05": {
+     "leaves": 658,
+     "unknowns": 5922,
+     "levels": {
+      "3": 18,
+      "4": 124,
+      "5": 175,
+      "6": 233,
+      "7": 108
+     }
+    },
+    "0.1": {
+     "leaves": 883,
+     "unknowns": 7947,
+     "levels": {
+      "3": 18,
+      "4": 124,
+      "5": 189,
+      "6": 159,
+      "7": 142,
+      "8": 119,
+      "9": 132
+     }
+    },
+    "0.15": {
+     "leaves": 1045,
+     "unknowns": 9405,
+     "levels": {
+      "3": 18,
+      "4": 120,
+      "5": 201,
+      "6": 154,
+      "7": 197,
+      "8": 239,
+      "9": 116
+     }
+    },
+    "0.2": {
+     "leaves": 1453,
+     "unknowns": 13077,
+     "levels": {
+      "3": 18,
+      "4": 118,
+      "5": 194,
+      "6": 195,
+      "7": 228,
+      "8": 364,
+      "9": 336
+     }
+    },
+    "0.25": {
+     "leaves": 1435,
+     "unknowns": 12915,
+     "levels": {
+      "3": 16,
+      "4": 126,
+      "5": 194,
+      "6": 187,
+      "7": 256,
+      "8": 400,
+      "9": 256
+     }
+    }
+   },
+   "wall_seconds": 3.5022236313670874,
+   "init_seconds": 0.013176942244172096,
+   "regrid_seconds": 1.555094966199249,
+   "steps": 2976,
+   "tree_changes": 187,
+   "new_shapes": 0,
+   "mean_leaves": 1141.526595744681,
+   "max_leaves": 1585,
+   "mean_unknowns": 10273.739361702128,
+   "max_unknowns": 14265,
+   "unknowns_per_leaf": 9,
+   "dt_min": 5.3083336771873185e-05,
+   "dt_max": 0.001124632877989523,
+   "cold_wall_seconds": 31.773035330232233,
+   "repeats": 2,
+   "errors": [
+    0.0003888240201971008,
+    0.0008667294898161268,
+    0.0013639899732154474,
+    0.001749374218419584,
+    0.0016339528204989528,
+    0.0014891017018261285
+   ],
+   "worst_evolved": 0.001749374218419584,
+   "allowance": 0.00018673401025405672,
+   "worst_plus_allowance": 0.0019361082286736408,
+   "meets_1pct": true
+  }
+ ],
+ "elapsed_seconds": 593.7230770252645
+}

@@ -1,0 +1,6204 @@
+{
+ "meta": {
+  "tag": "ada_round2_decoder",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "job": "7868627",
+  "commit": "9e0fda1367e4b338e7b9ae6b1f09e4f9612e0f6e",
+  "kind": "decoder",
+  "model": "model_k16.pkl",
+  "grid": 256,
+  "status": "complete"
+ },
+ "rows": [
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3A_smooth",
+   "setting": "degree 3, tol 0.03, deepest 6",
+   "degree": 3,
+   "tol": 0.03,
+   "errors": [
+    0.0011725009609036487,
+    0.002144815472569956,
+    0.0038393953997131938,
+    0.006849539536288035,
+    0.013769302084146952,
+    0.010973958622091847
+   ],
+   "worst": 0.013769302084146952,
+   "unknowns": 6425.6,
+   "max_unknowns": 15744,
+   "leaves": 100.4,
+   "smallest_leaf": 0.125,
+   "steps": 41,
+   "warm_seconds": 0.09092257684096694,
+   "cold_seconds": 11.570957199204713,
+   "ok": true,
+   "peak_bytes": 389676288,
+   "bytes": 264192
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3A_smooth",
+   "setting": "degree 3, tol 0.01, deepest 6",
+   "degree": 3,
+   "tol": 0.01,
+   "errors": [
+    0.0003294946059937958,
+    0.000677543147357462,
+    0.0009727893253432455,
+    0.0013154036457360475,
+    0.002613627707224802,
+    0.009453456831505364
+   ],
+   "worst": 0.009453456831505364,
+   "unknowns": 12966.4,
+   "max_unknowns": 18432,
+   "leaves": 202.6,
+   "smallest_leaf": 0.0625,
+   "steps": 75,
+   "warm_seconds": 0.17641655635088682,
+   "cold_seconds": 15.730823975987732,
+   "ok": true,
+   "peak_bytes": 389676288,
+   "bytes": 264192
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3A_smooth",
+   "setting": "degree 3, tol 0.005, deepest 6",
+   "degree": 3,
+   "tol": 0.005,
+   "errors": [
+    9.589574569682597e-05,
+    0.0003380842945019342,
+    0.0005341366988771835,
+    0.0008141093751685677,
+    0.0019743434306639224,
+    0.001309697436916832
+   ],
+   "worst": 0.0019743434306639224,
+   "unknowns": 39808.0,
+   "max_unknowns": 72192,
+   "leaves": 622.0,
+   "smallest_leaf": 0.0625,
+   "steps": 100,
+   "warm_seconds": 0.3245301987044513,
+   "cold_seconds": 25.938596602063626,
+   "ok": true,
+   "peak_bytes": 389676288,
+   "bytes": 264704
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3A_smooth",
+   "setting": "degree 2, tol 0.03, deepest 7",
+   "degree": 2,
+   "tol": 0.03,
+   "errors": [
+    0.0016306011665216953,
+    0.002458551121341948,
+    0.0033327875533273885,
+    0.004685494591877529,
+    0.008166247760412883,
+    0.006252676722140327
+   ],
+   "worst": 0.008166247760412883,
+   "unknowns": 14170.500000000002,
+   "max_unknowns": 20817,
+   "leaves": 524.8333333333334,
+   "smallest_leaf": 0.0625,
+   "steps": 46,
+   "warm_seconds": 0.15466349199414253,
+   "cold_seconds": 24.906723105348647,
+   "ok": true,
+   "peak_bytes": 389676288,
+   "bytes": 263680
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3A_smooth",
+   "setting": "degree 2, tol 0.01, deepest 7",
+   "degree": 2,
+   "tol": 0.01,
+   "errors": [
+    0.0011878099186791336,
+    0.0015481030768303605,
+    0.0019732038268032164,
+    0.0023270243971887992,
+    0.0031143296219576146,
+    0.004145291134951686
+   ],
+   "worst": 0.004145291134951686,
+   "unknowns": 34557.3,
+   "max_unknowns": 60507,
+   "leaves": 1279.9,
+   "smallest_leaf": 0.03125,
+   "steps": 92,
+   "warm_seconds": 0.344332009088248,
+   "cold_seconds": 24.311831701081246,
+   "ok": true,
+   "peak_bytes": 389676288,
+   "bytes": 263680
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.003244044213976288,
+    0.0037188843486708556,
+    0.00495774168373033,
+    0.006211445542313228,
+    0.006839387836880237,
+    0.009174403381642295
+   ],
+   "worst": 0.009174403381642295,
+   "unknowns": 2812.074074074074,
+   "max_unknowns": 3118,
+   "leaves": 68.58024691358025,
+   "reduced_leaves": 34.28395061728395,
+   "smallest_leaf": 0.125,
+   "steps": 81,
+   "warm_seconds": 2.577617694158107,
+   "cold_seconds": 104.32503815880045,
+   "ok": true,
+   "integrals": [
+    0.10000000000000002,
+    0.09999010810688569,
+    0.09996638401700818,
+    0.0999324746590506,
+    0.09988977694029479,
+    0.09984064515004269
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.577617694158107,
+    "init_seconds": 0.2208643709309399,
+    "loop_seconds": 1.649951258674264,
+    "fit_seconds": 0.09196562599390745,
+    "regrid_seconds": 0.019938277080655098,
+    "steps": 81,
+    "dt_min": 0.0010009826893032647,
+    "dt_max": 0.0056372473962026754,
+    "mean_unknowns": 2812.074074074074,
+    "max_unknowns": 3118,
+    "mean_leaves": 68.58024691358025,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 34.28395061728395,
+    "max_reduced_leaves": 47,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 31.08641975308642,
+      "3": 3.2098765432098766
+     },
+     "dec": {
+      "2": 32.25925925925926,
+      "3": 2.0246913580246915
+     }
+    },
+    "to_reduced": 58,
+    "to_polynomial": 49,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 94,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523087827165,
+    0.0007263568204544863,
+    0.0010548436571405809,
+    0.0015885827483738703,
+    0.002603728291611918
+   ],
+   "worst": 0.002603728291611918,
+   "unknowns": 20023.850746268658,
+   "max_unknowns": 25024,
+   "leaves": 318.6119402985075,
+   "reduced_leaves": 7.985074626865671,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.0705410637892783,
+   "cold_seconds": 128.41653832001612,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.09998840068065881,
+    0.09996149169289525,
+    0.0999236448600413,
+    0.09987710783269117,
+    0.09982220194661662
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.0705410637892783,
+    "init_seconds": 0.23180735064670444,
+    "loop_seconds": 1.2265104670077562,
+    "fit_seconds": 0.05737451184540987,
+    "regrid_seconds": 0.029661379754543304,
+    "steps": 134,
+    "dt_min": 0.0010537690123092192,
+    "dt_max": 0.0019289234162380706,
+    "mean_unknowns": 20023.850746268658,
+    "max_unknowns": 25024,
+    "mean_leaves": 318.6119402985075,
+    "max_leaves": 414,
+    "mean_reduced_leaves": 7.985074626865671,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 27.62686567164179,
+      "3": 283.0
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 7.985074626865671
+     }
+    },
+    "to_reduced": 50,
+    "to_polynomial": 17,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 50,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=4,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523087827165,
+    0.0007263568204544863,
+    0.0010548436571405809,
+    0.0015885827483738703,
+    0.002603728291611918
+   ],
+   "worst": 0.002603728291611918,
+   "unknowns": 20023.850746268658,
+   "max_unknowns": 25024,
+   "leaves": 318.6119402985075,
+   "reduced_leaves": 7.985074626865671,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.0101851681247354,
+   "cold_seconds": 2.012703982181847,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.09998840068065881,
+    0.09996149169289525,
+    0.0999236448600413,
+    0.09987710783269117,
+    0.09982220194661662
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.0101851681247354,
+    "init_seconds": 0.2285599522292614,
+    "loop_seconds": 1.1776914824731648,
+    "fit_seconds": 0.053791881538927555,
+    "regrid_seconds": 0.029166018590331078,
+    "steps": 134,
+    "dt_min": 0.0010537690123092192,
+    "dt_max": 0.0019289234162380706,
+    "mean_unknowns": 20023.850746268658,
+    "max_unknowns": 25024,
+    "mean_leaves": 318.6119402985075,
+    "max_leaves": 414,
+    "mean_reduced_leaves": 7.985074626865671,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 27.62686567164179,
+      "3": 283.0
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 7.985074626865671
+     }
+    },
+    "to_reduced": 50,
+    "to_polynomial": 17,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 50,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523087827165,
+    0.0007263568204544863,
+    0.00110167743060879,
+    0.002156571042536759,
+    0.004372087188845182
+   ],
+   "worst": 0.004372087188845182,
+   "unknowns": 17923.074626865673,
+   "max_unknowns": 18432,
+   "leaves": 286.9029850746269,
+   "reduced_leaves": 9.537313432835822,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.583814660087228,
+   "cold_seconds": 35.41749911895022,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.09998840068065881,
+    0.09996149169289525,
+    0.09992433103316872,
+    0.09987926176676393,
+    0.09982753625019604
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.583814660087228,
+    "init_seconds": 0.4483193689957261,
+    "loop_seconds": 1.2656512293033302,
+    "fit_seconds": 0.08810019306838512,
+    "regrid_seconds": 0.025495031848549843,
+    "steps": 134,
+    "dt_min": 0.0010537690123348792,
+    "dt_max": 0.0019289566586189128,
+    "mean_unknowns": 17923.074626865673,
+    "max_unknowns": 18432,
+    "mean_leaves": 286.9029850746269,
+    "max_leaves": 288,
+    "mean_reduced_leaves": 9.537313432835822,
+    "max_reduced_leaves": 44,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 29.850746268656717,
+      "3": 247.51492537313433
+     },
+     "dec": {
+      "2": 2.3059701492537314,
+      "3": 7.231343283582089
+     }
+    },
+    "to_reduced": 70,
+    "to_polynomial": 24,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 2,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 104,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.0028494073352668433,
+    0.0030178534733517875,
+    0.004104408645900288,
+    0.005231227884525426,
+    0.0059141138001609,
+    0.00848357136035719
+   ],
+   "worst": 0.00848357136035719,
+   "unknowns": 4287.507462686567,
+   "max_unknowns": 5128,
+   "leaves": 101.8731343283582,
+   "reduced_leaves": 48.52985074626866,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 6.349829837214202,
+   "cold_seconds": 51.08091285824776,
+   "ok": true,
+   "integrals": [
+    0.10000000000000187,
+    0.09999065685023398,
+    0.0999687398172823,
+    0.09993724922316434,
+    0.09989701251001998,
+    0.09984956368547185
+   ],
+   "info": {
+    "ok": true,
+    "wall": 6.349829837214202,
+    "init_seconds": 0.4998866142705083,
+    "loop_seconds": 3.5511787552386522,
+    "fit_seconds": 0.21703576622530818,
+    "regrid_seconds": 0.022498647682368755,
+    "steps": 134,
+    "dt_min": 0.0010309199348842446,
+    "dt_max": 0.001932570675006811,
+    "mean_unknowns": 4287.507462686567,
+    "max_unknowns": 5128,
+    "mean_leaves": 101.8731343283582,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 48.52985074626866,
+    "max_reduced_leaves": 58,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 13.73134328358209,
+      "3": 39.61194029850746
+     },
+     "dec": {
+      "2": 44.85820895522388,
+      "3": 3.671641791044776
+     }
+    },
+    "to_reduced": 205,
+    "to_polynomial": 203,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 265,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.0010880277799438873,
+    0.001077156613160991,
+    0.0014699077333906708,
+    0.0017337816509785452,
+    0.0023900271881745865,
+    0.004285395452968641
+   ],
+   "worst": 0.004285395452968641,
+   "unknowns": 18943.925373134327,
+   "max_unknowns": 21120,
+   "leaves": 330.0,
+   "reduced_leaves": 47.30597014925373,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 7.978563528042287,
+   "cold_seconds": 46.78358451323584,
+   "ok": true,
+   "integrals": [
+    0.10000000000000106,
+    0.09998842748038694,
+    0.09996217923609235,
+    0.09992588522746121,
+    0.09988128990945572,
+    0.099829708164927
+   ],
+   "info": {
+    "ok": true,
+    "wall": 7.978563528042287,
+    "init_seconds": 0.6504218098707497,
+    "loop_seconds": 3.706850755494088,
+    "fit_seconds": 0.24878995353356004,
+    "regrid_seconds": 0.028498327359557152,
+    "steps": 134,
+    "dt_min": 0.0010536680239975615,
+    "dt_max": 0.0019296904426917365,
+    "mean_unknowns": 18943.925373134327,
+    "max_unknowns": 21120,
+    "mean_leaves": 330.0,
+    "max_leaves": 330,
+    "mean_reduced_leaves": 47.30597014925373,
+    "max_reduced_leaves": 88,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 10.776119402985074,
+      "3": 271.9179104477612
+     },
+     "dec": {
+      "2": 15.223880597014926,
+      "3": 32.082089552238806
+     }
+    },
+    "to_reduced": 333,
+    "to_polynomial": 289,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 389,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    9.589574569682234e-05,
+    0.00044454532688320423,
+    0.0007177445905423625,
+    0.0010854151252937011,
+    0.0016543812501845744,
+    0.0026657290713543993
+   ],
+   "worst": 0.0026657290713543993,
+   "unknowns": 28358.79104477612,
+   "max_unknowns": 29218,
+   "leaves": 467.3880597014925,
+   "reduced_leaves": 33.78358208955224,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 6.154318064916879,
+   "cold_seconds": 64.5792704639025,
+   "ok": true,
+   "integrals": [
+    0.10000000000000017,
+    0.09998686626643602,
+    0.09995777200128403,
+    0.09991870472690859,
+    0.09987139950944796,
+    0.09981674713886593
+   ],
+   "info": {
+    "ok": true,
+    "wall": 6.154318064916879,
+    "init_seconds": 0.3567454721778631,
+    "loop_seconds": 2.961595840752125,
+    "fit_seconds": 0.19877973711118102,
+    "regrid_seconds": 0.03530148742720485,
+    "steps": 134,
+    "dt_min": 0.0010536691864258957,
+    "dt_max": 0.0019296560787983032,
+    "mean_unknowns": 28358.79104477612,
+    "max_unknowns": 29218,
+    "mean_leaves": 467.3880597014925,
+    "max_leaves": 484,
+    "mean_reduced_leaves": 33.78358208955224,
+    "max_reduced_leaves": 75,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 6.373134328358209,
+      "3": 427.2313432835821
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 33.78358208955224
+     }
+    },
+    "to_reduced": 257,
+    "to_polynomial": 203,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 3,
+    "fits": 257,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.002561661373367877,
+    0.002829994751020722,
+    0.0038791921395035928,
+    0.005078046459879649,
+    0.005859427818660393,
+    0.008523832200992131
+   ],
+   "worst": 0.008523832200992131,
+   "unknowns": 5275.458333333333,
+   "max_unknowns": 5588,
+   "leaves": 102.15972222222223,
+   "reduced_leaves": 27.45138888888889,
+   "smallest_leaf": 0.125,
+   "steps": 144,
+   "warm_seconds": 3.7294531390070915,
+   "cold_seconds": 11.537641541101038,
+   "ok": true,
+   "integrals": [
+    0.10000000000000187,
+    0.09999012187811804,
+    0.09996670818147194,
+    0.09993356817578898,
+    0.09989229647682554,
+    0.09984429688706568
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.7294531390070915,
+    "init_seconds": 0.32696126587688923,
+    "loop_seconds": 2.444177255500108,
+    "fit_seconds": 0.1256457595154643,
+    "regrid_seconds": 0.030759412795305252,
+    "steps": 144,
+    "dt_min": 0.0010309745808196047,
+    "dt_max": 0.0019194510400582167,
+    "mean_unknowns": 5275.458333333333,
+    "max_unknowns": 5588,
+    "mean_leaves": 102.15972222222223,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 27.45138888888889,
+    "max_reduced_leaves": 40,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 32.138888888888886,
+      "3": 42.56944444444444
+     },
+     "dec": {
+      "2": 26.40972222222222,
+      "3": 1.0416666666666667
+     }
+    },
+    "to_reduced": 75,
+    "to_polynomial": 64,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 112,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523087827165,
+    0.0007263568204544863,
+    0.0010717413786348392,
+    0.0015612227203650859,
+    0.0026148324283464934
+   ],
+   "worst": 0.0026148324283464934,
+   "unknowns": 20141.659863945577,
+   "max_unknowns": 25116,
+   "leaves": 320.95238095238096,
+   "reduced_leaves": 8.680272108843537,
+   "smallest_leaf": 0.125,
+   "steps": 147,
+   "warm_seconds": 2.212636454962194,
+   "cold_seconds": 2.291610567830503,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.09998840068065881,
+    0.09996149169289525,
+    0.09992372281696961,
+    0.09987711254865969,
+    0.09982223860997232
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.212636454962194,
+    "init_seconds": 0.23977829795330763,
+    "loop_seconds": 1.3159252195619047,
+    "fit_seconds": 0.07841647928580642,
+    "regrid_seconds": 0.031962133012712,
+    "steps": 147,
+    "dt_min": 0.0010967904174603513,
+    "dt_max": 0.0019155377861890719,
+    "mean_unknowns": 20141.659863945577,
+    "max_unknowns": 25116,
+    "mean_leaves": 320.95238095238096,
+    "max_leaves": 414,
+    "mean_reduced_leaves": 8.680272108843537,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 27.292517006802722,
+      "3": 284.9795918367347
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.680272108843537
+     }
+    },
+    "to_reduced": 52,
+    "to_polynomial": 18,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 5,
+    "fits": 52,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 16070912
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=8,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523146825965,
+    0.0007263568301511012,
+    0.0010548571222257354,
+    0.0015887431303227707,
+    0.0026045265687718207
+   ],
+   "worst": 0.0026045265687718207,
+   "unknowns": 20022.13432835821,
+   "max_unknowns": 25024,
+   "leaves": 318.6119402985075,
+   "reduced_leaves": 8.022388059701493,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 1.3513632412068546,
+   "cold_seconds": 130.0219318009913,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.09998840068082902,
+    0.09996149169346956,
+    0.09992364308668789,
+    0.09987710463076066,
+    0.09982219689866023
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.3513632412068546,
+    "init_seconds": 0.0842606402002275,
+    "loop_seconds": 0.6764022558927536,
+    "fit_seconds": 0.05914171691983938,
+    "regrid_seconds": 0.02916029142215848,
+    "steps": 134,
+    "dt_min": 0.001053769012295494,
+    "dt_max": 0.0019292282659212924,
+    "mean_unknowns": 20022.13432835821,
+    "max_unknowns": 25024,
+    "mean_leaves": 318.6119402985075,
+    "max_leaves": 414,
+    "mean_reduced_leaves": 8.022388059701493,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 27.62686567164179,
+      "3": 282.96268656716416
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.022388059701493
+     }
+    },
+    "to_reduced": 50,
+    "to_polynomial": 17,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 4,
+    "fits": 50,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 23490304
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.002561663327109278,
+    0.0028301207667965496,
+    0.00387835466867711,
+    0.005079237078739936,
+    0.005852175211801103,
+    0.008532059545808374
+   ],
+   "worst": 0.008532059545808374,
+   "unknowns": 5256.253731343284,
+   "max_unknowns": 5588,
+   "leaves": 101.8731343283582,
+   "reduced_leaves": 27.470149253731343,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.1477670669555664,
+   "cold_seconds": 30.22144646383822,
+   "ok": true,
+   "integrals": [
+    0.10000000000000188,
+    0.09999012995491564,
+    0.09996685415947898,
+    0.09993359805676574,
+    0.09989195501358068,
+    0.09984382240703889
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.1477670669555664,
+    "init_seconds": 0.2386047076433897,
+    "loop_seconds": 0.9971321714110672,
+    "fit_seconds": 0.11949769081547856,
+    "regrid_seconds": 0.022437950130552053,
+    "steps": 134,
+    "dt_min": 0.0010132903811043842,
+    "dt_max": 0.0019329425290765924,
+    "mean_unknowns": 5256.253731343284,
+    "max_unknowns": 5588,
+    "mean_leaves": 101.8731343283582,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 27.470149253731343,
+    "max_reduced_leaves": 38,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 32.16417910447761,
+      "3": 42.23880597014925
+     },
+     "dec": {
+      "2": 26.425373134328357,
+      "3": 1.044776119402985
+     }
+    },
+    "to_reduced": 71,
+    "to_polynomial": 62,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 1,
+    "fits": 107,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 31728896
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=2,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.003244044924456533,
+    0.0037217352747037154,
+    0.004956897924370671,
+    0.006320050256960929,
+    0.00793460873922016,
+    0.009971531756068972
+   ],
+   "worst": 0.009971531756068972,
+   "unknowns": 2653.0,
+   "max_unknowns": 2946,
+   "leaves": 64.0,
+   "reduced_leaves": 31.369565217391305,
+   "smallest_leaf": 0.25,
+   "steps": 46,
+   "warm_seconds": 1.0210168091580272,
+   "cold_seconds": 14.869310593698174,
+   "ok": true,
+   "integrals": [
+    0.10000000000000005,
+    0.09999023759039305,
+    0.09996657965326174,
+    0.09993251778326234,
+    0.09988889898263201,
+    0.09983906517617112
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.0210168091580272,
+    "init_seconds": 0.19502272782847285,
+    "loop_seconds": 0.36696774885058403,
+    "fit_seconds": 0.04139404743909836,
+    "regrid_seconds": 0.00010400405153632164,
+    "steps": 46,
+    "dt_min": 0.004466194753228624,
+    "dt_max": 0.0057257076923832905,
+    "mean_unknowns": 2653.0,
+    "max_unknowns": 2946,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 31.369565217391305,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 32.630434782608695
+     },
+     "dec": {
+      "2": 31.369565217391305
+     }
+    },
+    "to_reduced": 39,
+    "to_polynomial": 23,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 71,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 31728896
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02,check=10,fit_pts=8,fit_iters=6",
+   "errors": [
+    0.003152348437031537,
+    0.0036144799782970695,
+    0.004907698620917465,
+    0.006171670055186219,
+    0.006807901472539642,
+    0.009157067824725399
+   ],
+   "worst": 0.009157067824725399,
+   "unknowns": 3253.313432835821,
+   "max_unknowns": 3612,
+   "leaves": 73.76865671641791,
+   "reduced_leaves": 31.91044776119403,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 1.589556337799877,
+   "cold_seconds": 9.245127358939499,
+   "ok": true,
+   "integrals": [
+    0.10000000000000042,
+    0.09999156282853269,
+    0.09996901376617956,
+    0.09993559024956232,
+    0.09989310051850563,
+    0.09984367827912807
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.589556337799877,
+    "init_seconds": 0.10867285495623946,
+    "loop_seconds": 0.9687257842160761,
+    "fit_seconds": 0.06379514466971159,
+    "regrid_seconds": 0.017425437923520803,
+    "steps": 134,
+    "dt_min": 0.0016516280171304995,
+    "dt_max": 0.0019301528721006034,
+    "mean_unknowns": 3253.313432835821,
+    "max_unknowns": 3612,
+    "mean_leaves": 73.76865671641791,
+    "max_leaves": 78,
+    "mean_reduced_leaves": 31.91044776119403,
+    "max_reduced_leaves": 42,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 31.917910447761194,
+      "3": 9.940298507462687
+     },
+     "dec": {
+      "2": 30.686567164179106,
+      "3": 1.2238805970149254
+     }
+    },
+    "to_reduced": 43,
+    "to_polynomial": 35,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 1,
+    "fits": 79,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 31458048
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=10,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.002777957792900801,
+    0.003004601910303234,
+    0.00400249437688457,
+    0.005173544911435948,
+    0.006027662133003887,
+    0.008673893954477294
+   ],
+   "worst": 0.008673893954477294,
+   "unknowns": 5252.477611940299,
+   "max_unknowns": 5588,
+   "leaves": 101.8731343283582,
+   "reduced_leaves": 27.55223880597015,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.6774894618429244,
+   "cold_seconds": 65.90750420698896,
+   "ok": true,
+   "integrals": [
+    0.10000295819744749,
+    0.09999288115327701,
+    0.09996928935632662,
+    0.09993601108761149,
+    0.09990998108793785,
+    0.09983923444932391
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.6774894618429244,
+    "init_seconds": 0.27328289300203323,
+    "loop_seconds": 1.544780331198126,
+    "fit_seconds": 0.10183105152100325,
+    "regrid_seconds": 0.02376844547688961,
+    "steps": 134,
+    "dt_min": 0.0010214962695684615,
+    "dt_max": 0.001932664793256731,
+    "mean_unknowns": 5252.477611940299,
+    "max_unknowns": 5588,
+    "mean_leaves": 101.8731343283582,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 27.55223880597015,
+    "max_reduced_leaves": 39,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 32.082089552238806,
+      "3": 42.23880597014925
+     },
+     "dec": {
+      "2": 26.507462686567163,
+      "3": 1.044776119402985
+     }
+    },
+    "to_reduced": 71,
+    "to_polynomial": 62,
+    "reduced_splits": 1,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 1,
+    "fits": 107,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 46992896
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3A_smooth",
+   "setting": "nq=10,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00032949460599379404,
+    0.0005085523073914031,
+    0.0007263568200337914,
+    0.0010834356772059085,
+    0.001667825426448063,
+    0.0026817470462517238
+   ],
+   "worst": 0.0026817470462517238,
+   "unknowns": 20022.13432835821,
+   "max_unknowns": 25024,
+   "leaves": 318.6119402985075,
+   "reduced_leaves": 8.022388059701493,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.021330955903977,
+   "cold_seconds": 93.7005336494185,
+   "ok": true,
+   "integrals": [
+    0.10000000000000134,
+    0.0999884006803935,
+    0.09996149169215822,
+    0.09992669465432477,
+    0.09988533589691954,
+    0.0998309166135851
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.021330955903977,
+    "init_seconds": 0.15143478009849787,
+    "loop_seconds": 0.9535227799788117,
+    "fit_seconds": 0.06277468614280224,
+    "regrid_seconds": 0.03050600178539753,
+    "steps": 134,
+    "dt_min": 0.0010537690122702087,
+    "dt_max": 0.0019289884448562811,
+    "mean_unknowns": 20022.13432835821,
+    "max_unknowns": 25024,
+    "mean_leaves": 318.6119402985075,
+    "max_leaves": 414,
+    "mean_reduced_leaves": 8.022388059701493,
+    "max_reduced_leaves": 34,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 27.62686567164179,
+      "3": 282.96268656716416
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.022388059701493
+     }
+    },
+    "to_reduced": 51,
+    "to_polynomial": 17,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 4,
+    "fits": 51,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 46992896
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3B_pulse",
+   "setting": "degree 3, tol 0.03, deepest 6",
+   "degree": 3,
+   "tol": 0.03,
+   "errors": [
+    0.001776795597161515,
+    0.002870234653209092,
+    0.00483478646458134,
+    0.005472226543050525,
+    0.0046760064481235,
+    0.00629620869032283
+   ],
+   "worst": 0.00629620869032283,
+   "unknowns": 16544.0,
+   "max_unknowns": 19776,
+   "leaves": 258.5,
+   "smallest_leaf": 0.0625,
+   "steps": 172,
+   "warm_seconds": 0.35063959984108806,
+   "cold_seconds": 9.398869699798524,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 46997760
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3B_pulse",
+   "setting": "degree 3, tol 0.01, deepest 6",
+   "degree": 3,
+   "tol": 0.01,
+   "errors": [
+    0.0015810598612321831,
+    0.0019246351174443488,
+    0.0025091084632649697,
+    0.004333488080225668,
+    0.003958695885252839,
+    0.002787472233385533
+   ],
+   "worst": 0.004333488080225668,
+   "unknowns": 22513.777777777777,
+   "max_unknowns": 40384,
+   "leaves": 351.77777777777777,
+   "smallest_leaf": 0.03125,
+   "steps": 394,
+   "warm_seconds": 0.8681525881402194,
+   "cold_seconds": 20.620788438245654,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 46996992
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3B_pulse",
+   "setting": "degree 3, tol 0.005, deepest 6",
+   "degree": 3,
+   "tol": 0.005,
+   "errors": [
+    0.0014068301923763704,
+    0.0011763854306893209,
+    0.002270378935062464,
+    0.0025517853314107595,
+    0.0022026796320069463,
+    0.0022948734397457695
+   ],
+   "worst": 0.0025517853314107595,
+   "unknowns": 30758.4,
+   "max_unknowns": 63680,
+   "leaves": 480.6,
+   "smallest_leaf": 0.03125,
+   "steps": 517,
+   "warm_seconds": 1.2137783160433173,
+   "cold_seconds": 24.260585475713015,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 46997760
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3B_pulse",
+   "setting": "degree 2, tol 0.03, deepest 7",
+   "degree": 2,
+   "tol": 0.03,
+   "errors": [
+    0.007917087151072356,
+    0.013322441224415891,
+    0.00889263881671841,
+    0.008867475070362013,
+    0.01133958335020063,
+    0.012335478593089923
+   ],
+   "worst": 0.013322441224415891,
+   "unknowns": 10976.400000000001,
+   "max_unknowns": 16470,
+   "leaves": 406.53333333333336,
+   "smallest_leaf": 0.03125,
+   "steps": 204,
+   "warm_seconds": 0.4389398558996618,
+   "cold_seconds": 20.414941747207195,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 46996480
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3B_pulse",
+   "setting": "degree 2, tol 0.01, deepest 7",
+   "degree": 2,
+   "tol": 0.01,
+   "errors": [
+    0.003266680719734623,
+    0.004082074133928252,
+    0.004383750507218898,
+    0.0040207979015814245,
+    0.004108413499006351,
+    0.004600815641351722
+   ],
+   "worst": 0.004600815641351722,
+   "unknowns": 21330.0,
+   "max_unknowns": 26676,
+   "leaves": 790.0,
+   "smallest_leaf": 0.015625,
+   "steps": 297,
+   "warm_seconds": 0.7815944580361247,
+   "cold_seconds": 11.226582755334675,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 46996736
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.009095948850174939,
+    0.007410423679455698,
+    0.006372762053652892,
+    0.0062010344229998645,
+    0.006167014868918775,
+    0.006809234372550824
+   ],
+   "worst": 0.007410423679455698,
+   "unknowns": 3912.8529411764707,
+   "max_unknowns": 4084,
+   "leaves": 71.0,
+   "reduced_leaves": 13.720588235294118,
+   "smallest_leaf": 0.125,
+   "steps": 68,
+   "warm_seconds": 1.2045636950060725,
+   "cold_seconds": 23.123735847882926,
+   "ok": true,
+   "integrals": [
+    0.019574782260350223,
+    0.019573238393591066,
+    0.01956903304085932,
+    0.019562796421802368,
+    0.01955491775977676,
+    0.019545659007283195
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.2045636950060725,
+    "init_seconds": 0.2997172400355339,
+    "loop_seconds": 0.7290589669719338,
+    "fit_seconds": 0.03319695172831416,
+    "regrid_seconds": 0.000113719142973423,
+    "steps": 68,
+    "dt_min": 0.0011609146103218337,
+    "dt_max": 0.00601024049927698,
+    "mean_unknowns": 3912.8529411764707,
+    "max_unknowns": 4084,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 13.720588235294118,
+    "max_reduced_leaves": 18,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 56.911764705882355,
+      "3": 0.36764705882352944
+     },
+     "dec": {
+      "2": 6.088235294117647,
+      "3": 7.632352941176471
+     }
+    },
+    "to_reduced": 12,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 31,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008431593680436396,
+    0.006880749374498391,
+    0.005624190479565607,
+    0.004880929095219059,
+    0.004756263726880776,
+    0.00417137902132976
+   ],
+   "worst": 0.006880749374498391,
+   "unknowns": 15810.632478632479,
+   "max_unknowns": 15870,
+   "leaves": 253.0,
+   "reduced_leaves": 8.290598290598291,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 1.4071205672807992,
+   "cold_seconds": 9.16829329682514,
+   "ok": true,
+   "integrals": [
+    0.01957477739771696,
+    0.01957289952354682,
+    0.019568252305588084,
+    0.019561688724496224,
+    0.019553590533625303,
+    0.01954419396066273
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.4071205672807992,
+    "init_seconds": 0.3833429692313075,
+    "loop_seconds": 0.875614664517343,
+    "fit_seconds": 0.027908363845199347,
+    "regrid_seconds": 0.020515809766948223,
+    "steps": 117,
+    "dt_min": 0.0015778817277162145,
+    "dt_max": 0.0023295448190418433,
+    "mean_unknowns": 15810.632478632479,
+    "max_unknowns": 15870,
+    "mean_leaves": 253.0,
+    "max_leaves": 253,
+    "mean_reduced_leaves": 8.290598290598291,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.0,
+      "3": 207.7094017094017
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.290598290598291
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 15,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=4,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008431593680436396,
+    0.006880749374498391,
+    0.005624190479565607,
+    0.004880929095219059,
+    0.004756263726880776,
+    0.00417137902132976
+   ],
+   "worst": 0.006880749374498391,
+   "unknowns": 15810.632478632479,
+   "max_unknowns": 15870,
+   "leaves": 253.0,
+   "reduced_leaves": 8.290598290598291,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 1.43095677299425,
+   "cold_seconds": 1.4161943746730685,
+   "ok": true,
+   "integrals": [
+    0.01957477739771696,
+    0.01957289952354682,
+    0.019568252305588084,
+    0.019561688724496224,
+    0.019553590533625303,
+    0.01954419396066273
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.43095677299425,
+    "init_seconds": 0.3874202538281679,
+    "loop_seconds": 0.8899639951996505,
+    "fit_seconds": 0.029478803742676973,
+    "regrid_seconds": 0.021257029846310616,
+    "steps": 117,
+    "dt_min": 0.0015778817277162145,
+    "dt_max": 0.0023295448190418433,
+    "mean_unknowns": 15810.632478632479,
+    "max_unknowns": 15870,
+    "mean_leaves": 253.0,
+    "max_leaves": 253,
+    "mean_reduced_leaves": 8.290598290598291,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.0,
+      "3": 207.7094017094017
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.290598290598291
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 15,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008444868938172017,
+    0.006899566777990551,
+    0.005658292406332658,
+    0.004933927494301962,
+    0.00482624075503287,
+    0.005738057904587992
+   ],
+   "worst": 0.006899566777990551,
+   "unknowns": 8608.17094017094,
+   "max_unknowns": 8702,
+   "leaves": 140.46153846153845,
+   "reduced_leaves": 8.290598290598291,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 1.384578179102391,
+   "cold_seconds": 18.536700623109937,
+   "ok": true,
+   "integrals": [
+    0.01957477757320276,
+    0.01957323974701313,
+    0.019569072360699064,
+    0.01956294193890469,
+    0.019555230222145087,
+    0.01954619045606392
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.384578179102391,
+    "init_seconds": 0.34285966120660305,
+    "loop_seconds": 0.8431453718803823,
+    "fit_seconds": 0.03932152455672622,
+    "regrid_seconds": 0.019816880114376545,
+    "steps": 117,
+    "dt_min": 0.0015778757460898445,
+    "dt_max": 0.002329546245857117,
+    "mean_unknowns": 8608.17094017094,
+    "max_unknowns": 8702,
+    "mean_leaves": 140.46153846153845,
+    "max_leaves": 141,
+    "mean_reduced_leaves": 8.290598290598291,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 53.0,
+      "3": 79.17094017094017
+     },
+     "dec": {
+      "2": 0.07692307692307693,
+      "3": 8.213675213675213
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 2,
+    "merge_fits_tried": 4,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 2,
+    "fits": 30,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00904161488887118,
+    0.0067615034337089805,
+    0.006205491248931444,
+    0.0060469192094162,
+    0.006292104682990489,
+    0.006834647566744957
+   ],
+   "worst": 0.006834647566744957,
+   "unknowns": 2999.6065573770493,
+   "max_unknowns": 4038,
+   "leaves": 71.0,
+   "reduced_leaves": 33.57377049180328,
+   "smallest_leaf": 0.125,
+   "steps": 61,
+   "warm_seconds": 2.518269492778927,
+   "cold_seconds": 4.012596379034221,
+   "ok": true,
+   "integrals": [
+    0.01957478226035022,
+    0.019573296925587867,
+    0.019569108897166832,
+    0.019563202316335696,
+    0.019555361498566654,
+    0.019546044331307046
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.518269492778927,
+    "init_seconds": 0.4014011649414897,
+    "loop_seconds": 1.223814525641501,
+    "fit_seconds": 0.05716753890737891,
+    "regrid_seconds": 0.00012327590957283974,
+    "steps": 61,
+    "dt_min": 0.0011848353196790562,
+    "dt_max": 0.006008995806506919,
+    "mean_unknowns": 2999.6065573770493,
+    "max_unknowns": 4038,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 33.57377049180328,
+    "max_reduced_leaves": 39,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.26229508196721,
+      "3": 0.16393442622950818
+     },
+     "dec": {
+      "2": 25.737704918032787,
+      "3": 7.836065573770492
+     }
+    },
+    "to_reduced": 80,
+    "to_polynomial": 81,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 121,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008360353621926405,
+    0.005902610884076531,
+    0.005357036879012234,
+    0.004859583955759009,
+    0.004543425308744564,
+    0.004347091953359423
+   ],
+   "worst": 0.005902610884076531,
+   "unknowns": 7513.470085470086,
+   "max_unknowns": 8656,
+   "leaves": 141.0,
+   "reduced_leaves": 32.837606837606835,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 4.590296759270132,
+   "cold_seconds": 24.438495731446892,
+   "ok": true,
+   "integrals": [
+    0.019574777573202758,
+    0.019573389551498073,
+    0.019569652639757892,
+    0.019564040007718324,
+    0.01955680310406567,
+    0.019548125653002596
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.590296759270132,
+    "init_seconds": 0.4505581334233284,
+    "loop_seconds": 2.3239453295245767,
+    "fit_seconds": 0.17885617166757584,
+    "regrid_seconds": 0.0002641957253217697,
+    "steps": 117,
+    "dt_min": 0.0015853403359754048,
+    "dt_max": 0.0023290735849986026,
+    "mean_unknowns": 7513.470085470086,
+    "max_unknowns": 8656,
+    "mean_leaves": 141.0,
+    "max_leaves": 141,
+    "mean_reduced_leaves": 32.837606837606835,
+    "max_reduced_leaves": 46,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 36.48717948717949,
+      "3": 71.67521367521367
+     },
+     "dec": {
+      "2": 16.512820512820515,
+      "3": 16.324786324786324
+     }
+    },
+    "to_reduced": 161,
+    "to_polynomial": 156,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 205,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00817832929794709,
+    0.005636568337079559,
+    0.005034159776096951,
+    0.0044478001249843935,
+    0.004015778881208791,
+    0.003680940685330078
+   ],
+   "worst": 0.005636568337079559,
+   "unknowns": 20817.05982905983,
+   "max_unknowns": 21200,
+   "leaves": 337.0,
+   "reduced_leaves": 16.324786324786324,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 2.6794086610898376,
+   "cold_seconds": 4.198948059231043,
+   "ok": true,
+   "integrals": [
+    0.019574777397716805,
+    0.01957259216398741,
+    0.019567440908628005,
+    0.019560410591350753,
+    0.019551879269252243,
+    0.019542058755513576
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.6794086610898376,
+    "init_seconds": 0.5439920071512461,
+    "loop_seconds": 1.4009030046872795,
+    "fit_seconds": 0.10736763570457697,
+    "regrid_seconds": 0.02470990503206849,
+    "steps": 117,
+    "dt_min": 0.0015853494097594067,
+    "dt_max": 0.0023290707475372434,
+    "mean_unknowns": 20817.05982905983,
+    "max_unknowns": 21200,
+    "mean_leaves": 337.0,
+    "max_leaves": 337,
+    "mean_reduced_leaves": 16.324786324786324,
+    "max_reduced_leaves": 25,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 25.0,
+      "3": 295.6752136752137
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 16.324786324786324
+     }
+    },
+    "to_reduced": 56,
+    "to_polynomial": 51,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 67,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.009095948850174939,
+    0.0070948730706892294,
+    0.006288852060310387,
+    0.006139265639856225,
+    0.006159483289590856,
+    0.006816913783027965
+   ],
+   "worst": 0.0070948730706892294,
+   "unknowns": 3908.862385321101,
+   "max_unknowns": 4084,
+   "leaves": 71.0,
+   "reduced_leaves": 13.807339449541285,
+   "smallest_leaf": 0.125,
+   "steps": 109,
+   "warm_seconds": 1.720413755159825,
+   "cold_seconds": 1.7870443649590015,
+   "ok": true,
+   "integrals": [
+    0.019574782260350223,
+    0.019573241046924043,
+    0.0195690339933639,
+    0.019562796952909495,
+    0.019554918143567326,
+    0.019545659776346133
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.720413755159825,
+    "init_seconds": 0.2941479468718171,
+    "loop_seconds": 1.1737671461887658,
+    "fit_seconds": 0.05940972035750747,
+    "regrid_seconds": 0.00019644806161522865,
+    "steps": 109,
+    "dt_min": 0.0015140928010659329,
+    "dt_max": 0.003134649247719493,
+    "mean_unknowns": 3908.862385321101,
+    "max_unknowns": 4084,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 13.807339449541285,
+    "max_reduced_leaves": 18,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 56.89908256880734,
+      "3": 0.29357798165137616
+     },
+     "dec": {
+      "2": 6.10091743119266,
+      "3": 7.706422018348624
+     }
+    },
+    "to_reduced": 16,
+    "to_polynomial": 15,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 35,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.008431593680436396,
+    0.0065432239914829,
+    0.005529291761630907,
+    0.004842826626031588,
+    0.004736114460083382,
+    0.004167888020889007
+   ],
+   "worst": 0.0065432239914829,
+   "unknowns": 15810.966666666667,
+   "max_unknowns": 15870,
+   "leaves": 253.0,
+   "reduced_leaves": 8.283333333333333,
+   "smallest_leaf": 0.125,
+   "steps": 120,
+   "warm_seconds": 1.4278456242755055,
+   "cold_seconds": 1.4629793032072484,
+   "ok": true,
+   "integrals": [
+    0.01957477739771696,
+    0.019572903458523597,
+    0.019568254643264664,
+    0.01956169117415493,
+    0.01955359298087573,
+    0.019544196457276126
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.4278456242755055,
+    "init_seconds": 0.3886402091011405,
+    "loop_seconds": 0.8914343039505184,
+    "fit_seconds": 0.026990482583642006,
+    "regrid_seconds": 0.02025761129334569,
+    "steps": 120,
+    "dt_min": 0.0015151222739400241,
+    "dt_max": 0.002329463339684621,
+    "mean_unknowns": 15810.966666666667,
+    "max_unknowns": 15870,
+    "mean_leaves": 253.0,
+    "max_leaves": 253,
+    "mean_reduced_leaves": 8.283333333333333,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.0,
+      "3": 207.71666666666667
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.283333333333333
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 15,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51092224
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=8,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008431599636204722,
+    0.00687240695377212,
+    0.0056457891518929704,
+    0.004850781319897381,
+    0.004762545016505481,
+    0.004153414107731895
+   ],
+   "worst": 0.00687240695377212,
+   "unknowns": 15809.452991452992,
+   "max_unknowns": 15870,
+   "leaves": 253.0,
+   "reduced_leaves": 8.316239316239317,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 0.8268052767962217,
+   "cold_seconds": 19.20606766594574,
+   "ok": true,
+   "integrals": [
+    0.01957477739771696,
+    0.01957293926718661,
+    0.01956810318240639,
+    0.0195616782793209,
+    0.019553429012581138,
+    0.019544135844641625
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.8268052767962217,
+    "init_seconds": 0.18916511116549373,
+    "loop_seconds": 0.494562697596848,
+    "fit_seconds": 0.028574638068675995,
+    "regrid_seconds": 0.019028390757739544,
+    "steps": 117,
+    "dt_min": 0.001585991672191478,
+    "dt_max": 0.0023362382968741746,
+    "mean_unknowns": 15809.452991452992,
+    "max_unknowns": 15870,
+    "mean_leaves": 253.0,
+    "max_leaves": 253,
+    "mean_reduced_leaves": 8.316239316239317,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.0,
+      "3": 207.68376068376068
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.316239316239317
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 15,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 47157760
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.009095954523709494,
+    0.007403814346840289,
+    0.006392870873506716,
+    0.006183873566664873,
+    0.006202119463646039,
+    0.00680866009250066
+   ],
+   "worst": 0.007403814346840289,
+   "unknowns": 3912.8529411764707,
+   "max_unknowns": 4084,
+   "leaves": 71.0,
+   "reduced_leaves": 13.720588235294118,
+   "smallest_leaf": 0.125,
+   "steps": 68,
+   "warm_seconds": 0.7293886127881706,
+   "cold_seconds": 25.986066315788776,
+   "ok": true,
+   "integrals": [
+    0.019574782260350226,
+    0.019573286430104735,
+    0.019568900707619442,
+    0.019562807439905128,
+    0.01955480859156261,
+    0.01954562151625225
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.7293886127881706,
+    "init_seconds": 0.21340700099244714,
+    "loop_seconds": 0.348137398250401,
+    "fit_seconds": 0.03214034857228398,
+    "regrid_seconds": 9.441794827580452e-05,
+    "steps": 68,
+    "dt_min": 0.0005738033022036071,
+    "dt_max": 0.0061097924659507825,
+    "mean_unknowns": 3912.8529411764707,
+    "max_unknowns": 4084,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 13.720588235294118,
+    "max_reduced_leaves": 18,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 56.911764705882355,
+      "3": 0.36764705882352944
+     },
+     "dec": {
+      "2": 6.088235294117647,
+      "3": 7.632352941176471
+     }
+    },
+    "to_reduced": 12,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 31,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 55874304
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=2,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.01721769660201369,
+    0.010050743729758718,
+    0.009863164300292339,
+    0.00999935523920174,
+    0.009675612322190904,
+    0.009781343749929136
+   ],
+   "worst": 0.010050743729758718,
+   "unknowns": 3721.9473684210525,
+   "max_unknowns": 3912,
+   "leaves": 64.0,
+   "reduced_leaves": 8.131578947368421,
+   "smallest_leaf": 0.25,
+   "steps": 38,
+   "warm_seconds": 0.36689706379547715,
+   "cold_seconds": 15.952730764634907,
+   "ok": true,
+   "integrals": [
+    0.019574293242974036,
+    0.019575057391770168,
+    0.019569782272343114,
+    0.01956485940887756,
+    0.019555977834428077,
+    0.01954661307403882
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.36689706379547715,
+    "init_seconds": 0.10162654519081116,
+    "loop_seconds": 0.1636298531666398,
+    "fit_seconds": 0.014872508123517036,
+    "regrid_seconds": 5.367165431380272e-05,
+    "steps": 38,
+    "dt_min": 0.0052381148187493065,
+    "dt_max": 0.007587457057277838,
+    "mean_unknowns": 3721.9473684210525,
+    "max_unknowns": 3912,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 8.131578947368421,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 55.86842105263158
+     },
+     "dec": {
+      "2": 8.131578947368421
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 8,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 19,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 55874304
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02,check=10,fit_pts=8,fit_iters=6",
+   "errors": [
+    0.009358622834252418,
+    0.00943069594541543,
+    0.006962784161291263,
+    0.006382928448545653,
+    0.006277726422622978,
+    0.006804926366817692
+   ],
+   "worst": 0.00943069594541543,
+   "unknowns": 3902.705882352941,
+   "max_unknowns": 4084,
+   "leaves": 71.0,
+   "reduced_leaves": 13.941176470588236,
+   "smallest_leaf": 0.125,
+   "steps": 68,
+   "warm_seconds": 0.5674287648871541,
+   "cold_seconds": 15.862415177281946,
+   "ok": true,
+   "integrals": [
+    0.019574782260350223,
+    0.019573368403824648,
+    0.019569062885288,
+    0.019563006515495043,
+    0.01955504310017499,
+    0.01954588037805174
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.5674287648871541,
+    "init_seconds": 0.10226056072860956,
+    "loop_seconds": 0.33369916351512074,
+    "fit_seconds": 0.02774876542389393,
+    "regrid_seconds": 6.802473217248917e-05,
+    "steps": 68,
+    "dt_min": 0.0017869269396375814,
+    "dt_max": 0.005555555555555554,
+    "mean_unknowns": 3902.705882352941,
+    "max_unknowns": 4084,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 13.941176470588236,
+    "max_reduced_leaves": 18,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 56.69117647058823,
+      "3": 0.36764705882352944
+     },
+     "dec": {
+      "2": 6.3088235294117645,
+      "3": 7.632352941176471
+     }
+    },
+    "to_reduced": 9,
+    "to_polynomial": 9,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 28,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 56106240
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=10,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.009167613697427494,
+    0.007426857072011909,
+    0.00643282194077652,
+    0.006263537097654894,
+    0.006179804805922318,
+    0.0068107493328664935
+   ],
+   "worst": 0.007426857072011909,
+   "unknowns": 3912.8529411764707,
+   "max_unknowns": 4084,
+   "leaves": 71.0,
+   "reduced_leaves": 13.720588235294118,
+   "smallest_leaf": 0.125,
+   "steps": 68,
+   "warm_seconds": 0.9447377678006887,
+   "cold_seconds": 23.790306346025318,
+   "ok": true,
+   "integrals": [
+    0.019570103595305276,
+    0.019568587049906987,
+    0.019564360473364174,
+    0.019558120433871947,
+    0.019550296292550267,
+    0.019541048721109785
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.9447377678006887,
+    "init_seconds": 0.2501180758699775,
+    "loop_seconds": 0.5226894053630531,
+    "fit_seconds": 0.032824375201016665,
+    "regrid_seconds": 9.905779734253883e-05,
+    "steps": 68,
+    "dt_min": 0.000928898522573246,
+    "dt_max": 0.006049113999417543,
+    "mean_unknowns": 3912.8529411764707,
+    "max_unknowns": 4084,
+    "mean_leaves": 71.0,
+    "max_leaves": 71,
+    "mean_reduced_leaves": 13.720588235294118,
+    "max_reduced_leaves": 18,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 56.911764705882355,
+      "3": 0.36764705882352944
+     },
+     "dec": {
+      "2": 6.088235294117647,
+      "3": 7.632352941176471
+     }
+    },
+    "to_reduced": 12,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 0,
+    "fits": 31,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3B_pulse",
+   "setting": "nq=10,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008504390638824603,
+    0.006896485777737554,
+    0.005682947569560967,
+    0.004928517237812495,
+    0.004731515917264815,
+    0.004139906661445539
+   ],
+   "worst": 0.006896485777737554,
+   "unknowns": 15810.632478632479,
+   "max_unknowns": 15870,
+   "leaves": 253.0,
+   "reduced_leaves": 8.290598290598291,
+   "smallest_leaf": 0.125,
+   "steps": 117,
+   "warm_seconds": 1.0896503110416234,
+   "cold_seconds": 15.10016900813207,
+   "ok": true,
+   "integrals": [
+    0.019572651057589905,
+    0.019570781503611585,
+    0.019566097016537307,
+    0.019559515007912334,
+    0.019551464631520188,
+    0.019542047601914327
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.0896503110416234,
+    "init_seconds": 0.2741296668536961,
+    "loop_seconds": 0.6699514854699373,
+    "fit_seconds": 0.027770452667027712,
+    "regrid_seconds": 0.019188346341252327,
+    "steps": 117,
+    "dt_min": 0.0015806258891752818,
+    "dt_max": 0.0023309992542123507,
+    "mean_unknowns": 15810.632478632479,
+    "max_unknowns": 15870,
+    "mean_leaves": 253.0,
+    "max_leaves": 253,
+    "mean_reduced_leaves": 8.290598290598291,
+    "max_reduced_leaves": 11,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.0,
+      "3": 207.7094017094017
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 8.290598290598291
+     }
+    },
+    "to_reduced": 8,
+    "to_polynomial": 4,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 0,
+    "fits": 15,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3C_sheet",
+   "setting": "degree 3, tol 0.03, deepest 6",
+   "degree": 3,
+   "tol": 0.03,
+   "errors": [
+    0.009818000623082098,
+    0.02317040889661752,
+    0.02501088072134744,
+    0.017884785345676075,
+    0.01704452676021042,
+    0.01909307486788394
+   ],
+   "worst": 0.02501088072134744,
+   "unknowns": 39790.7027027027,
+   "max_unknowns": 66816,
+   "leaves": 621.7297297297297,
+   "smallest_leaf": 0.03125,
+   "steps": 550,
+   "warm_seconds": 1.5518266358412802,
+   "cold_seconds": 27.470833064056933,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60176384
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3C_sheet",
+   "setting": "degree 3, tol 0.01, deepest 6",
+   "degree": 3,
+   "tol": 0.01,
+   "errors": [
+    0.003851698912867303,
+    0.00823096237887071,
+    0.008133023330191676,
+    0.00835307767479417,
+    0.006014254090558364,
+    0.004731595863770917
+   ],
+   "worst": 0.00835307767479417,
+   "unknowns": 79568.0,
+   "max_unknowns": 124608,
+   "leaves": 1243.25,
+   "smallest_leaf": 0.03125,
+   "steps": 861,
+   "warm_seconds": 3.4613404581323266,
+   "cold_seconds": 43.09891603188589,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60176384
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3C_sheet",
+   "setting": "degree 3, tol 0.005, deepest 6",
+   "degree": 3,
+   "tol": 0.005,
+   "errors": [
+    0.0020253144411510053,
+    0.004576990453610563,
+    0.004358252558117789,
+    0.004490086698978119,
+    0.0037918943827340307,
+    0.0026173793341391725
+   ],
+   "worst": 0.004576990453610563,
+   "unknowns": 133610.11965811966,
+   "max_unknowns": 192704,
+   "leaves": 2087.6581196581196,
+   "smallest_leaf": 0.015625,
+   "steps": 1830,
+   "warm_seconds": 13.268055479973555,
+   "cold_seconds": 50.358129361178726,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60176896
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3C_sheet",
+   "setting": "degree 2, tol 0.03, deepest 7",
+   "degree": 2,
+   "tol": 0.03,
+   "errors": [
+    0.016999811777927483,
+    0.053421921076304925,
+    0.031085191795882084,
+    0.028587086303159863,
+    0.027300143315410252,
+    0.020940974093756184
+   ],
+   "worst": 0.053421921076304925,
+   "unknowns": 32398.499999999996,
+   "max_unknowns": 39150,
+   "leaves": 1199.9444444444443,
+   "smallest_leaf": 0.03125,
+   "steps": 258,
+   "warm_seconds": 0.8277258109301329,
+   "cold_seconds": 24.618506794795394,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60175872
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3C_sheet",
+   "setting": "degree 2, tol 0.01, deepest 7",
+   "degree": 2,
+   "tol": 0.01,
+   "errors": [
+    0.005872732764628406,
+    0.012840602914573415,
+    0.0139655080860962,
+    0.010114686805575358,
+    0.007178052132979728,
+    0.006264417984112238
+   ],
+   "worst": 0.0139655080860962,
+   "unknowns": 84837.85714285714,
+   "max_unknowns": 124578,
+   "leaves": 3142.1428571428573,
+   "smallest_leaf": 0.015625,
+   "steps": 743,
+   "warm_seconds": 4.057998114731163,
+   "cold_seconds": 35.73954992601648,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60175872
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.015101873372348052,
+    0.012606194850717619,
+    0.023190667310785885,
+    0.016428959931991654,
+    0.01522111505496332,
+    0.016271888330475017
+   ],
+   "worst": 0.023190667310785885,
+   "unknowns": 4550.715328467153,
+   "max_unknowns": 5116,
+   "leaves": 105.08029197080292,
+   "reduced_leaves": 47.27007299270073,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 4.494215226732194,
+   "cold_seconds": 12.866267940960824,
+   "ok": true,
+   "integrals": [
+    0.0286270826362703,
+    0.02862828456472951,
+    0.028620639166897752,
+    0.028613871782079664,
+    0.028602716717652577,
+    0.02859110829748424
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.494215226732194,
+    "init_seconds": 0.4282135791145265,
+    "loop_seconds": 3.4992323662154377,
+    "fit_seconds": 0.09188788989558816,
+    "regrid_seconds": 0.05576552730053663,
+    "steps": 137,
+    "dt_min": 0.0014568905036068946,
+    "dt_max": 0.0020139965505030165,
+    "mean_unknowns": 4550.715328467153,
+    "max_unknowns": 5116,
+    "mean_leaves": 105.08029197080292,
+    "max_leaves": 113,
+    "mean_reduced_leaves": 47.27007299270073,
+    "max_reduced_leaves": 53,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.175182481751825,
+      "3": 14.635036496350365
+     },
+     "dec": {
+      "2": 14.956204379562044,
+      "3": 32.31386861313869
+     }
+    },
+    "to_reduced": 31,
+    "to_polynomial": 33,
+    "reduced_splits": 3,
+    "reduced_merges": 0,
+    "merge_fits_tried": 11,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 2,
+    "fits": 98,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011433579014439664,
+    0.009654116404444486,
+    0.009437356457127278,
+    0.009932262805637797,
+    0.009318364137861869,
+    0.010613872031668189
+   ],
+   "worst": 0.010613872031668189,
+   "unknowns": 20510.51094890511,
+   "max_unknowns": 22668,
+   "leaves": 361.57664233576645,
+   "reduced_leaves": 57.18248175182482,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 5.48682313086465,
+   "cold_seconds": 14.197458604816347,
+   "ok": true,
+   "integrals": [
+    0.02859056467672106,
+    0.028588926724808363,
+    0.028582115293792558,
+    0.028574840643700215,
+    0.028564863327890294,
+    0.028554584576187796
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.48682313086465,
+    "init_seconds": 0.7781894048675895,
+    "loop_seconds": 4.069314686115831,
+    "fit_seconds": 0.08265270572155714,
+    "regrid_seconds": 0.033502847887575626,
+    "steps": 137,
+    "dt_min": 0.0014888250248969864,
+    "dt_max": 0.0020177177584643933,
+    "mean_unknowns": 20510.51094890511,
+    "max_unknowns": 22668,
+    "mean_leaves": 361.57664233576645,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 57.18248175182482,
+    "max_reduced_leaves": 62,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 21.48905109489051,
+      "3": 282.9051094890511
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 57.18248175182482
+     }
+    },
+    "to_reduced": 46,
+    "to_polynomial": 44,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 7,
+    "fits": 100,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=4,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011433579014439664,
+    0.009654116404444486,
+    0.009437356457127278,
+    0.009932262805637797,
+    0.009318364137861869,
+    0.010613872031668189
+   ],
+   "worst": 0.010613872031668189,
+   "unknowns": 20510.51094890511,
+   "max_unknowns": 22668,
+   "leaves": 361.57664233576645,
+   "reduced_leaves": 57.18248175182482,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 5.437536941841245,
+   "cold_seconds": 5.48942890111357,
+   "ok": true,
+   "integrals": [
+    0.02859056467672106,
+    0.028588926724808363,
+    0.028582115293792558,
+    0.028574840643700215,
+    0.028564863327890294,
+    0.028554584576187796
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.437536941841245,
+    "init_seconds": 0.7632709899917245,
+    "loop_seconds": 4.065174617338926,
+    "fit_seconds": 0.08102401392534375,
+    "regrid_seconds": 0.033550125546753407,
+    "steps": 137,
+    "dt_min": 0.0014888250248969864,
+    "dt_max": 0.0020177177584643933,
+    "mean_unknowns": 20510.51094890511,
+    "max_unknowns": 22668,
+    "mean_leaves": 361.57664233576645,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 57.18248175182482,
+    "max_reduced_leaves": 62,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 21.48905109489051,
+      "3": 282.9051094890511
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 57.18248175182482
+     }
+    },
+    "to_reduced": 46,
+    "to_polynomial": 44,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 7,
+    "fits": 100,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011526143480427423,
+    0.011816792890306382,
+    0.02301197380922197,
+    0.01621964478222461,
+    0.015033110988946306,
+    0.016117760059730746
+   ],
+   "worst": 0.02301197380922197,
+   "unknowns": 5992.116788321168,
+   "max_unknowns": 8332,
+   "leaves": 128.02189781021897,
+   "reduced_leaves": 47.85401459854015,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 4.80679447716102,
+   "cold_seconds": 15.794364702887833,
+   "ok": true,
+   "integrals": [
+    0.028590428870124862,
+    0.028589994503181154,
+    0.028584287248754527,
+    0.028579012648802082,
+    0.028569144429188627,
+    0.028558655333667405
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.80679447716102,
+    "init_seconds": 0.6469350610859692,
+    "loop_seconds": 3.420200224034488,
+    "fit_seconds": 0.11086741322651505,
+    "regrid_seconds": 0.08384573925286531,
+    "steps": 137,
+    "dt_min": 0.0014566724206775683,
+    "dt_max": 0.0020139941164990386,
+    "mean_unknowns": 5992.116788321168,
+    "max_unknowns": 8332,
+    "mean_leaves": 128.02189781021897,
+    "max_leaves": 169,
+    "mean_reduced_leaves": 47.85401459854015,
+    "max_reduced_leaves": 54,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.22627737226277,
+      "3": 36.941605839416056
+     },
+     "dec": {
+      "2": 11.627737226277372,
+      "3": 36.22627737226277
+     }
+    },
+    "to_reduced": 31,
+    "to_polynomial": 35,
+    "reduced_splits": 3,
+    "reduced_merges": 9,
+    "merge_fits_tried": 23,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 7,
+    "fits": 133,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011512517135576689,
+    0.010225832993231975,
+    0.013470002232850761,
+    0.012713588352539872,
+    0.011940716513468546,
+    0.013075906542231114
+   ],
+   "worst": 0.013470002232850761,
+   "unknowns": 6622.014598540146,
+   "max_unknowns": 7458,
+   "leaves": 162.1021897810219,
+   "reduced_leaves": 81.57664233576642,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 8.95572882797569,
+   "cold_seconds": 16.846235833130777,
+   "ok": true,
+   "integrals": [
+    0.028592227372574823,
+    0.02859151056331233,
+    0.028586361698616492,
+    0.02857987417913952,
+    0.028569032895617213,
+    0.028558557803980082
+   ],
+   "info": {
+    "ok": true,
+    "wall": 8.95572882797569,
+    "init_seconds": 0.8925772760994732,
+    "loop_seconds": 5.682246343698353,
+    "fit_seconds": 0.2693799985572696,
+    "regrid_seconds": 0.04678425518795848,
+    "steps": 137,
+    "dt_min": 0.0014897679880985538,
+    "dt_max": 0.0020110728216072957,
+    "mean_unknowns": 6622.014598540146,
+    "max_unknowns": 7458,
+    "mean_leaves": 162.1021897810219,
+    "max_leaves": 169,
+    "mean_reduced_leaves": 81.57664233576642,
+    "max_reduced_leaves": 94,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 37.043795620437955,
+      "3": 43.481751824817515
+     },
+     "dec": {
+      "2": 12.941605839416058,
+      "3": 68.63503649635037
+     }
+    },
+    "to_reduced": 200,
+    "to_polynomial": 214,
+    "reduced_splits": 3,
+    "reduced_merges": 0,
+    "merge_fits_tried": 7,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 322,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011228888437193586,
+    0.010153706540747105,
+    0.013426634672034489,
+    0.012667899384744602,
+    0.011893345828193508,
+    0.01303355341579833
+   ],
+   "worst": 0.013426634672034489,
+   "unknowns": 7152.6423357664235,
+   "max_unknowns": 7952,
+   "leaves": 169.86861313868613,
+   "reduced_leaves": 80.84671532846716,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 8.974123627878726,
+   "cold_seconds": 9.389223705977201,
+   "ok": true,
+   "integrals": [
+    0.02859026834113259,
+    0.028589608940128724,
+    0.028584612045800747,
+    0.028578263225876643,
+    0.0285675419777068,
+    0.028557177304729994
+   ],
+   "info": {
+    "ok": true,
+    "wall": 8.974123627878726,
+    "init_seconds": 0.9092063987627625,
+    "loop_seconds": 5.671756183728576,
+    "fit_seconds": 0.2589685604907572,
+    "regrid_seconds": 0.06624723179265857,
+    "steps": 137,
+    "dt_min": 0.001489768198459654,
+    "dt_max": 0.002011072506450525,
+    "mean_unknowns": 7152.6423357664235,
+    "max_unknowns": 7952,
+    "mean_leaves": 169.86861313868613,
+    "max_leaves": 176,
+    "mean_reduced_leaves": 80.84671532846716,
+    "max_reduced_leaves": 94,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 36.832116788321166,
+      "3": 52.18978102189781
+     },
+     "dec": {
+      "2": 12.043795620437956,
+      "3": 68.8029197080292
+     }
+    },
+    "to_reduced": 194,
+    "to_polynomial": 210,
+    "reduced_splits": 3,
+    "reduced_merges": 3,
+    "merge_fits_tried": 9,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 2,
+    "fits": 322,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011149171108242093,
+    0.009251625395310395,
+    0.008937884021449915,
+    0.009579228790890456,
+    0.009129270303092582,
+    0.01049341555689924
+   ],
+   "worst": 0.01049341555689924,
+   "unknowns": 23599.182481751825,
+   "max_unknowns": 24540,
+   "leaves": 428.0,
+   "reduced_leaves": 82.45255474452554,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 9.000236731953919,
+   "cold_seconds": 10.733794774860144,
+   "ok": true,
+   "integrals": [
+    0.02859056467672101,
+    0.028588992840926395,
+    0.028582082986220676,
+    0.02857468210108608,
+    0.02856445328908449,
+    0.028553709240819243
+   ],
+   "info": {
+    "ok": true,
+    "wall": 9.000236731953919,
+    "init_seconds": 0.9799607810564339,
+    "loop_seconds": 5.763000632170588,
+    "fit_seconds": 0.19323307974264026,
+    "regrid_seconds": 0.028627419378608465,
+    "steps": 137,
+    "dt_min": 0.0014888715155706618,
+    "dt_max": 0.002018135836238105,
+    "mean_unknowns": 23599.182481751825,
+    "max_unknowns": 24540,
+    "mean_leaves": 428.0,
+    "max_leaves": 428,
+    "mean_reduced_leaves": 82.45255474452554,
+    "max_reduced_leaves": 91,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 12.0,
+      "3": 333.54744525547443
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 82.45255474452554
+     }
+    },
+    "to_reduced": 206,
+    "to_polynomial": 198,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 280,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.011699593132954284,
+    0.012273963012110431,
+    0.01711966664674594,
+    0.014635844495182227,
+    0.013733164568527554,
+    0.015057739473650428
+   ],
+   "worst": 0.01711966664674594,
+   "unknowns": 4838.2808988764045,
+   "max_unknowns": 6896,
+   "leaves": 110.83707865168539,
+   "reduced_leaves": 49.02808988764045,
+   "smallest_leaf": 0.125,
+   "steps": 178,
+   "warm_seconds": 6.077963873744011,
+   "cold_seconds": 6.171289722900838,
+   "ok": true,
+   "integrals": [
+    0.028592227372574823,
+    0.028591604912293976,
+    0.028586519687260104,
+    0.0285810109844661,
+    0.02857078431347971,
+    0.02855995055768804
+   ],
+   "info": {
+    "ok": true,
+    "wall": 6.077963873744011,
+    "init_seconds": 0.6201543589122593,
+    "loop_seconds": 4.73248424148187,
+    "fit_seconds": 0.12715352838858962,
+    "regrid_seconds": 0.062031278386712074,
+    "steps": 178,
+    "dt_min": 0.0005193273861447134,
+    "dt_max": 0.0018595622907237573,
+    "mean_unknowns": 4838.2808988764045,
+    "max_unknowns": 6896,
+    "mean_leaves": 110.83707865168539,
+    "max_leaves": 148,
+    "mean_reduced_leaves": 49.02808988764045,
+    "max_reduced_leaves": 56,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.651685393258425,
+      "3": 18.15730337078652
+     },
+     "dec": {
+      "2": 13.657303370786517,
+      "3": 35.37078651685393
+     }
+    },
+    "to_reduced": 34,
+    "to_polynomial": 35,
+    "reduced_splits": 3,
+    "reduced_merges": 8,
+    "merge_fits_tried": 22,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 5,
+    "fits": 134,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.011433579014439664,
+    0.009630256811301663,
+    0.009417902539751485,
+    0.009925145373834994,
+    0.00931625646786053,
+    0.010615647208775576
+   ],
+   "worst": 0.010615647208775576,
+   "unknowns": 20694.955056179777,
+   "max_unknowns": 22668,
+   "leaves": 364.3314606741573,
+   "reduced_leaves": 57.00561797752809,
+   "smallest_leaf": 0.125,
+   "steps": 178,
+   "warm_seconds": 6.687994563952088,
+   "cold_seconds": 6.6732310564257205,
+   "ok": true,
+   "integrals": [
+    0.02859056467672106,
+    0.028588926603019982,
+    0.02858208993444991,
+    0.028574811545856508,
+    0.028564841113517613,
+    0.028554532174912026
+   ],
+   "info": {
+    "ok": true,
+    "wall": 6.687994563952088,
+    "init_seconds": 0.7777253980748355,
+    "loop_seconds": 5.268648736644536,
+    "fit_seconds": 0.08726733643561602,
+    "regrid_seconds": 0.038409645203500986,
+    "steps": 178,
+    "dt_min": 0.0009762698001721248,
+    "dt_max": 0.0018520232146151583,
+    "mean_unknowns": 20694.955056179777,
+    "max_unknowns": 22668,
+    "mean_leaves": 364.3314606741573,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 57.00561797752809,
+    "max_reduced_leaves": 62,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 21.09550561797753,
+      "3": 286.2303370786517
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 57.00561797752809
+     }
+    },
+    "to_reduced": 46,
+    "to_polynomial": 47,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 7,
+    "fits": 100,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60172288
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=8,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011379658708561476,
+    0.00983270417979386,
+    0.011878170846165145,
+    0.010466467248776022,
+    0.009424329523964426,
+    0.010672790717760528
+   ],
+   "worst": 0.011878170846165145,
+   "unknowns": 20646.598540145984,
+   "max_unknowns": 22576,
+   "leaves": 364.84671532846716,
+   "reduced_leaves": 58.77372262773723,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 2.8441248638555408,
+   "cold_seconds": 50.232054214924574,
+   "ok": true,
+   "integrals": [
+    0.028590564676721067,
+    0.028594262708567023,
+    0.028593750788675473,
+    0.028584411926081334,
+    0.0285760106515717,
+    0.02856501950839115
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.8441248638555408,
+    "init_seconds": 0.5114193968474865,
+    "loop_seconds": 1.728023556061089,
+    "fit_seconds": 0.0758023438975215,
+    "regrid_seconds": 0.03236295934766531,
+    "steps": 137,
+    "dt_min": 0.0013432884761655495,
+    "dt_max": 0.002015172248637967,
+    "mean_unknowns": 20646.598540145984,
+    "max_unknowns": 22576,
+    "mean_leaves": 364.84671532846716,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 58.77372262773723,
+    "max_reduced_leaves": 66,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 21.021897810218977,
+      "3": 285.05109489051097
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 58.77372262773723
+     }
+    },
+    "to_reduced": 47,
+    "to_polynomial": 47,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 7,
+    "fits": 103,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51399168
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.01170710967341602,
+    0.01226893981523491,
+    0.03368042553028796,
+    0.02459473317810614,
+    0.022781656646503393,
+    0.02304943549328353
+   ],
+   "worst": 0.03368042553028796,
+   "unknowns": 5094.729927007299,
+   "max_unknowns": 6896,
+   "leaves": 116.98540145985402,
+   "reduced_leaves": 52.00729927007299,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 2.8112212740816176,
+   "cold_seconds": 30.395092596299946,
+   "ok": true,
+   "integrals": [
+    0.02859222737257483,
+    0.028600232429035845,
+    0.028586419072915644,
+    0.028583735690242893,
+    0.028575465681315526,
+    0.02856263567509706
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.8112212740816176,
+    "init_seconds": 0.5084741399623454,
+    "loop_seconds": 1.6004821904934943,
+    "fit_seconds": 0.12810078170150518,
+    "regrid_seconds": 0.05920366011559963,
+    "steps": 137,
+    "dt_min": 0.0010630612364765646,
+    "dt_max": 0.0020220989859875433,
+    "mean_unknowns": 5094.729927007299,
+    "max_unknowns": 6896,
+    "mean_leaves": 116.98540145985402,
+    "max_leaves": 148,
+    "mean_reduced_leaves": 52.00729927007299,
+    "max_reduced_leaves": 57,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.1021897810219,
+      "3": 21.875912408759124
+     },
+     "dec": {
+      "2": 13.328467153284672,
+      "3": 38.67883211678832
+     }
+    },
+    "to_reduced": 34,
+    "to_polynomial": 39,
+    "reduced_splits": 4,
+    "reduced_merges": 8,
+    "merge_fits_tried": 24,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 7,
+    "fits": 141,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60896512
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=2,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.03427370321427128,
+    0.04803786508049667,
+    0.07121601635060659,
+    0.10746706802441656,
+    0.14876333222379465,
+    0.16517184703412943
+   ],
+   "worst": 0.16517184703412943,
+   "unknowns": 3120.8,
+   "max_unknowns": 3406,
+   "leaves": 64.0,
+   "reduced_leaves": 21.2,
+   "smallest_leaf": 0.25,
+   "steps": 50,
+   "warm_seconds": 0.6081494684331119,
+   "cold_seconds": 4.21023280499503,
+   "ok": true,
+   "integrals": [
+    0.02878211963326597,
+    0.028930936498358338,
+    0.028962736294037533,
+    0.028978045139140284,
+    0.028921997363641448,
+    0.02890103230519891
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.6081494684331119,
+    "init_seconds": 0.10691910237073898,
+    "loop_seconds": 0.3147759879939258,
+    "fit_seconds": 0.023667459841817617,
+    "regrid_seconds": 4.685763269662857e-05,
+    "steps": 50,
+    "dt_min": 0.0027810208740228284,
+    "dt_max": 0.005580437080297875,
+    "mean_unknowns": 3120.8,
+    "max_unknowns": 3406,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 21.2,
+    "max_reduced_leaves": 29,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 42.8
+     },
+     "dec": {
+      "2": 21.2
+     }
+    },
+    "to_reduced": 15,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 30,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60896512
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02,check=10,fit_pts=8,fit_iters=6",
+   "errors": [
+    0.011822725098867167,
+    0.012304260553444702,
+    0.03820186838897757,
+    0.030709547323492896,
+    0.028792657264969986,
+    0.029102580417756554
+   ],
+   "worst": 0.03820186838897757,
+   "unknowns": 4935.883211678832,
+   "max_unknowns": 6896,
+   "leaves": 112.69343065693431,
+   "reduced_leaves": 49.48905109489051,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 2.1978709679096937,
+   "cold_seconds": 17.312534935306758,
+   "ok": true,
+   "integrals": [
+    0.02859222737257483,
+    0.028596362802141548,
+    0.028531055500488955,
+    0.02857207928260486,
+    0.028538797373831342,
+    0.028536920889806226
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.1978709679096937,
+    "init_seconds": 0.2165495571680367,
+    "loop_seconds": 1.4596055070869625,
+    "fit_seconds": 0.07160574803128839,
+    "regrid_seconds": 0.023361073341220617,
+    "steps": 137,
+    "dt_min": 0.0016300702729947283,
+    "dt_max": 0.0020122601053349396,
+    "mean_unknowns": 4935.883211678832,
+    "max_unknowns": 6896,
+    "mean_leaves": 112.69343065693431,
+    "max_leaves": 148,
+    "mean_reduced_leaves": 49.48905109489051,
+    "max_reduced_leaves": 56,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.2992700729927,
+      "3": 19.905109489051096
+     },
+     "dec": {
+      "2": 13.744525547445255,
+      "3": 35.74452554744526
+     }
+    },
+    "to_reduced": 29,
+    "to_polynomial": 38,
+    "reduced_splits": 1,
+    "reduced_merges": 8,
+    "merge_fits_tried": 16,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 5,
+    "fits": 117,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=10,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011713289149219808,
+    0.012148707161669214,
+    0.02000635054376832,
+    0.014381262168772042,
+    0.013367087443847576,
+    0.014594729469672088
+   ],
+   "worst": 0.02000635054376832,
+   "unknowns": 5131.313868613139,
+   "max_unknowns": 6896,
+   "leaves": 117.18978102189782,
+   "reduced_leaves": 51.496350364963504,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 3.95247983885929,
+   "cold_seconds": 42.31136323790997,
+   "ok": true,
+   "integrals": [
+    0.02858845814823177,
+    0.028586737968839232,
+    0.02857776826436961,
+    0.028572660306661824,
+    0.02856095889154578,
+    0.028549432789995353
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.95247983885929,
+    "init_seconds": 0.5626783347688615,
+    "loop_seconds": 2.678039275575429,
+    "fit_seconds": 0.12572837248444557,
+    "regrid_seconds": 0.08189172111451626,
+    "steps": 137,
+    "dt_min": 0.0014821277384133025,
+    "dt_max": 0.0020127374782944584,
+    "mean_unknowns": 5131.313868613139,
+    "max_unknowns": 6896,
+    "mean_leaves": 117.18978102189782,
+    "max_leaves": 148,
+    "mean_reduced_leaves": 51.496350364963504,
+    "max_reduced_leaves": 57,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 43.262773722627735,
+      "3": 22.43065693430657
+     },
+     "dec": {
+      "2": 13.138686131386862,
+      "3": 38.35766423357664
+     }
+    },
+    "to_reduced": 30,
+    "to_polynomial": 35,
+    "reduced_splits": 4,
+    "reduced_merges": 8,
+    "merge_fits_tried": 24,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 6,
+    "fits": 137,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3C_sheet",
+   "setting": "nq=10,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011374150582774122,
+    0.009654601311558032,
+    0.009492175704104426,
+    0.009951459525460782,
+    0.009301804785321959,
+    0.010512920362481179
+   ],
+   "worst": 0.010512920362481179,
+   "unknowns": 20441.02189781022,
+   "max_unknowns": 22576,
+   "leaves": 361.37226277372264,
+   "reduced_leaves": 58.40875912408759,
+   "smallest_leaf": 0.125,
+   "steps": 137,
+   "warm_seconds": 4.075183198787272,
+   "cold_seconds": 35.222326721064746,
+   "ok": true,
+   "integrals": [
+    0.028588542273069957,
+    0.028584918539976578,
+    0.02858003955161855,
+    0.02857366067474353,
+    0.028562889961436008,
+    0.02855225614386801
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.075183198787272,
+    "init_seconds": 0.6183640128001571,
+    "loop_seconds": 2.8483431139029562,
+    "fit_seconds": 0.07925023511052132,
+    "regrid_seconds": 0.031028265599161386,
+    "steps": 137,
+    "dt_min": 0.0014849727129656876,
+    "dt_max": 0.0020134499632941173,
+    "mean_unknowns": 20441.02189781022,
+    "max_unknowns": 22576,
+    "mean_leaves": 361.37226277372264,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 58.40875912408759,
+    "max_reduced_leaves": 65,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 21.51824817518248,
+      "3": 281.44525547445255
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 58.40875912408759
+     }
+    },
+    "to_reduced": 46,
+    "to_polynomial": 46,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 6,
+    "fits": 102,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3D_two_pulses",
+   "setting": "degree 3, tol 0.03, deepest 6",
+   "degree": 3,
+   "tol": 0.03,
+   "errors": [
+    0.005603303014588983,
+    0.008725704453410792,
+    0.01766886314998629,
+    0.012973988167638917,
+    0.010896918347369824,
+    0.013446409835448942
+   ],
+   "worst": 0.01766886314998629,
+   "unknowns": 21030.4,
+   "max_unknowns": 26944,
+   "leaves": 328.6,
+   "smallest_leaf": 0.0625,
+   "steps": 187,
+   "warm_seconds": 0.4308729278855026,
+   "cold_seconds": 19.20790073927492,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60741632
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3D_two_pulses",
+   "setting": "degree 3, tol 0.01, deepest 6",
+   "degree": 3,
+   "tol": 0.01,
+   "errors": [
+    0.005108784581847567,
+    0.004807612560938212,
+    0.008298490534417452,
+    0.0038108603223773467,
+    0.004164301796823363,
+    0.0026688139226897414
+   ],
+   "worst": 0.008298490534417452,
+   "unknowns": 48298.666666666664,
+   "max_unknowns": 67712,
+   "leaves": 754.6666666666666,
+   "smallest_leaf": 0.03125,
+   "steps": 384,
+   "warm_seconds": 1.124154781922698,
+   "cold_seconds": 23.367768267169595,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60741120
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3D_two_pulses",
+   "setting": "degree 3, tol 0.005, deepest 6",
+   "degree": 3,
+   "tol": 0.005,
+   "errors": [
+    0.00114764661339765,
+    0.001542484091059062,
+    0.0017784845398177952,
+    0.0025831655721914007,
+    0.0018688150017856417,
+    0.002117039951410571
+   ],
+   "worst": 0.0025831655721914007,
+   "unknowns": 56100.32432432433,
+   "max_unknowns": 83840,
+   "leaves": 876.5675675675676,
+   "smallest_leaf": 0.03125,
+   "steps": 547,
+   "warm_seconds": 1.68844287795946,
+   "cold_seconds": 20.670704059302807,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60741632
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3D_two_pulses",
+   "setting": "degree 2, tol 0.03, deepest 7",
+   "degree": 2,
+   "tol": 0.03,
+   "errors": [
+    0.00638891125690678,
+    0.013853376792374946,
+    0.012135322213635707,
+    0.014756312210117214,
+    0.018146394592638438,
+    0.020079886016536323
+   ],
+   "worst": 0.020079886016536323,
+   "unknowns": 18574.199999999997,
+   "max_unknowns": 27621,
+   "leaves": 687.9333333333333,
+   "smallest_leaf": 0.03125,
+   "steps": 225,
+   "warm_seconds": 0.5814583892934024,
+   "cold_seconds": 19.22263335995376,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60740608
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "dev3D_two_pulses",
+   "setting": "degree 2, tol 0.01, deepest 7",
+   "degree": 2,
+   "tol": 0.01,
+   "errors": [
+    0.002931751209484963,
+    0.005149673348553951,
+    0.004379888681346173,
+    0.005162407961750665,
+    0.005557322056458478,
+    0.005330436697898777
+   ],
+   "worst": 0.005557322056458478,
+   "unknowns": 36491.4,
+   "max_unknowns": 55971,
+   "leaves": 1351.5333333333333,
+   "smallest_leaf": 0.015625,
+   "steps": 452,
+   "warm_seconds": 1.38422596687451,
+   "cold_seconds": 25.925103799905628,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 60740864
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.01057677008572337,
+    0.009542237718109702,
+    0.00913927121079908,
+    0.009046320918180735,
+    0.010364795879621804,
+    0.01133127071553838
+   ],
+   "worst": 0.01133127071553838,
+   "unknowns": 3841.5208333333335,
+   "max_unknowns": 4164,
+   "leaves": 78.0,
+   "reduced_leaves": 25.010416666666668,
+   "smallest_leaf": 0.125,
+   "steps": 96,
+   "warm_seconds": 2.020360980182886,
+   "cold_seconds": 2.061541395727545,
+   "ok": true,
+   "integrals": [
+    0.022792831209155383,
+    0.02279141188826135,
+    0.02278729766671858,
+    0.022780850828412462,
+    0.022772686950502885,
+    0.022763079376200028
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.020360980182886,
+    "init_seconds": 0.31017955485731363,
+    "loop_seconds": 1.4755703886039555,
+    "fit_seconds": 0.04579432588070631,
+    "regrid_seconds": 0.00014561880379915237,
+    "steps": 96,
+    "dt_min": 0.0011490700496542897,
+    "dt_max": 0.004440655268900335,
+    "mean_unknowns": 3841.5208333333335,
+    "max_unknowns": 4164,
+    "mean_leaves": 78.0,
+    "max_leaves": 78,
+    "mean_reduced_leaves": 25.010416666666668,
+    "max_reduced_leaves": 28,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.416666666666664,
+      "3": 1.5729166666666667
+     },
+     "dec": {
+      "2": 10.583333333333334,
+      "3": 14.427083333333334
+     }
+    },
+    "to_reduced": 16,
+    "to_polynomial": 9,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 37,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008153912533062238,
+    0.007273565177946212,
+    0.006434437811904124,
+    0.0060685739886899865,
+    0.005994936765050852,
+    0.005880816877159456
+   ],
+   "worst": 0.007273565177946212,
+   "unknowns": 23094.96,
+   "max_unknowns": 24014,
+   "leaves": 373.848,
+   "reduced_leaves": 18.072,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 2.4404345299117267,
+   "cold_seconds": 4.039152009878308,
+   "ok": true,
+   "integrals": [
+    0.022792813417528753,
+    0.02279073263376397,
+    0.022785487779439048,
+    0.022778377677340086,
+    0.022769776299173025,
+    0.02275986537475988
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.4404345299117267,
+    "init_seconds": 0.3894333359785378,
+    "loop_seconds": 1.5626275748945773,
+    "fit_seconds": 0.06736570224165916,
+    "regrid_seconds": 0.02613791124895215,
+    "steps": 125,
+    "dt_min": 0.0011501685902615966,
+    "dt_max": 0.0021541538038250046,
+    "mean_unknowns": 23094.96,
+    "max_unknowns": 24014,
+    "mean_leaves": 373.848,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 18.072,
+    "max_reduced_leaves": 36,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 19.736,
+      "3": 336.04
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 18.072
+     }
+    },
+    "to_reduced": 38,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 47,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=4,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008153912533062238,
+    0.007273565177946212,
+    0.006434437811904124,
+    0.0060685739886899865,
+    0.005994936765050852,
+    0.005880816877159456
+   ],
+   "worst": 0.007273565177946212,
+   "unknowns": 23094.96,
+   "max_unknowns": 24014,
+   "leaves": 373.848,
+   "reduced_leaves": 18.072,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 2.435063253156841,
+   "cold_seconds": 2.4676457070745528,
+   "ok": true,
+   "integrals": [
+    0.022792813417528753,
+    0.02279073263376397,
+    0.022785487779439048,
+    0.022778377677340086,
+    0.022769776299173025,
+    0.02275986537475988
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.435063253156841,
+    "init_seconds": 0.3863824983127415,
+    "loop_seconds": 1.5634845881722867,
+    "fit_seconds": 0.06637152377516031,
+    "regrid_seconds": 0.025919005274772644,
+    "steps": 125,
+    "dt_min": 0.0011501685902615966,
+    "dt_max": 0.0021541538038250046,
+    "mean_unknowns": 23094.96,
+    "max_unknowns": 24014,
+    "mean_leaves": 373.848,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 18.072,
+    "max_reduced_leaves": 36,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 19.736,
+      "3": 336.04
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 18.072
+     }
+    },
+    "to_reduced": 38,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 47,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008162684724446109,
+    0.007473504441970977,
+    0.006670302905255514,
+    0.006203111196362793,
+    0.00745699948514924,
+    0.007870078286197464
+   ],
+   "worst": 0.007870078286197464,
+   "unknowns": 8113.664,
+   "max_unknowns": 8610,
+   "leaves": 139.656,
+   "reduced_leaves": 17.92,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 2.313586879055947,
+   "cold_seconds": 10.117087996099144,
+   "ok": true,
+   "integrals": [
+    0.02279281343881296,
+    0.02279142785361541,
+    0.022787348195903896,
+    0.02278105724034734,
+    0.02277313554475212,
+    0.02276389940670292
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.313586879055947,
+    "init_seconds": 0.3597611840814352,
+    "loop_seconds": 1.5129693001508713,
+    "fit_seconds": 0.07416518637910485,
+    "regrid_seconds": 0.019370919093489647,
+    "steps": 125,
+    "dt_min": 0.001150174506202948,
+    "dt_max": 0.0021541876238947554,
+    "mean_unknowns": 8113.664,
+    "max_unknowns": 8610,
+    "mean_leaves": 139.656,
+    "max_leaves": 141,
+    "mean_reduced_leaves": 17.92,
+    "max_reduced_leaves": 24,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.088,
+      "3": 70.648
+     },
+     "dec": {
+      "2": 2.104,
+      "3": 15.816
+     }
+    },
+    "to_reduced": 27,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 1,
+    "merge_fits_tried": 4,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 51,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008419276277245175,
+    0.007946010921778449,
+    0.0071414582108910276,
+    0.007034466472612013,
+    0.007412030356986697,
+    0.008434277516325786
+   ],
+   "worst": 0.008434277516325786,
+   "unknowns": 4965.12,
+   "max_unknowns": 6220,
+   "leaves": 113.0,
+   "reduced_leaves": 49.28,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 5.922216503415257,
+   "cold_seconds": 7.674485676921904,
+   "ok": true,
+   "integrals": [
+    0.02279280412240114,
+    0.022791542263703602,
+    0.02278793881362586,
+    0.02278222193042516,
+    0.02277474759288054,
+    0.022765771338716236
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.922216503415257,
+    "init_seconds": 0.5336579191498458,
+    "loop_seconds": 3.2831309591419995,
+    "fit_seconds": 0.2100656065158546,
+    "regrid_seconds": 0.00028274115175008774,
+    "steps": 125,
+    "dt_min": 0.0011502495881963656,
+    "dt_max": 0.0021539725739647573,
+    "mean_unknowns": 4965.12,
+    "max_unknowns": 6220,
+    "mean_leaves": 113.0,
+    "max_leaves": 113,
+    "mean_reduced_leaves": 49.28,
+    "max_reduced_leaves": 59,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 36.24,
+      "3": 27.48
+     },
+     "dec": {
+      "2": 20.76,
+      "3": 28.52
+     }
+    },
+    "to_reduced": 192,
+    "to_polynomial": 203,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 2,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 250,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00783758419711039,
+    0.007475403872802524,
+    0.006553694251039757,
+    0.006319370482999258,
+    0.006253429563099513,
+    0.006603380209071591
+   ],
+   "worst": 0.007475403872802524,
+   "unknowns": 6480.752,
+   "max_unknowns": 8196,
+   "leaves": 141.0,
+   "reduced_leaves": 55.288,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 7.280413995031267,
+   "cold_seconds": 13.325402366928756,
+   "ok": true,
+   "integrals": [
+    0.02279281343881296,
+    0.022791598518127315,
+    0.022788069236620037,
+    0.022782501480381093,
+    0.022775245437591667,
+    0.022766563962355338
+   ],
+   "info": {
+    "ok": true,
+    "wall": 7.280413995031267,
+    "init_seconds": 0.6382620674557984,
+    "loop_seconds": 3.8563956264406443,
+    "fit_seconds": 0.24799450486898422,
+    "regrid_seconds": 0.0002870536409318447,
+    "steps": 125,
+    "dt_min": 0.0011505012910784339,
+    "dt_max": 0.002153966657535195,
+    "mean_unknowns": 6480.752,
+    "max_unknowns": 8196,
+    "mean_leaves": 141.0,
+    "max_leaves": 141,
+    "mean_reduced_leaves": 55.288,
+    "max_reduced_leaves": 72,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 36.24,
+      "3": 49.472
+     },
+     "dec": {
+      "2": 16.76,
+      "3": 38.528
+     }
+    },
+    "to_reduced": 255,
+    "to_polynomial": 272,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 2,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 322,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.007694768054928063,
+    0.007114952998177802,
+    0.0062903747650406,
+    0.005995663649838457,
+    0.005795502611858615,
+    0.005986497350293502
+   ],
+   "worst": 0.007114952998177802,
+   "unknowns": 22578.192,
+   "max_unknowns": 23428,
+   "leaves": 384.208,
+   "reduced_leaves": 43.72,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 5.821244585793465,
+   "cold_seconds": 7.397929876577109,
+   "ok": true,
+   "integrals": [
+    0.022792812915874615,
+    0.022790497243505327,
+    0.022785246594713798,
+    0.022778115155931727,
+    0.02276950379691697,
+    0.022759586602920243
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.821244585793465,
+    "init_seconds": 0.7386943469755352,
+    "loop_seconds": 3.1172034596093,
+    "fit_seconds": 0.14811922376975417,
+    "regrid_seconds": 0.025360007770359516,
+    "steps": 125,
+    "dt_min": 0.0011505000892447423,
+    "dt_max": 0.0021539009572052806,
+    "mean_unknowns": 22578.192,
+    "max_unknowns": 23428,
+    "mean_leaves": 384.208,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 43.72,
+    "max_reduced_leaves": 62,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.256,
+      "3": 322.232
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 43.72
+     }
+    },
+    "to_reduced": 182,
+    "to_polynomial": 176,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 215,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.008673626695399058,
+    0.007943781102149406,
+    0.0073966710788892845,
+    0.006957431831910293,
+    0.0072909512512802825,
+    0.00821954363845921
+   ],
+   "worst": 0.00821954363845921,
+   "unknowns": 6257.761194029851,
+   "max_unknowns": 6634,
+   "leaves": 113.0,
+   "reduced_leaves": 21.17910447761194,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.5314321806654334,
+   "cold_seconds": 4.203249459154904,
+   "ok": true,
+   "integrals": [
+    0.022792804122401148,
+    0.022791377700521167,
+    0.02278721885804498,
+    0.022780774085738906,
+    0.022772634921121256,
+    0.022763121337452747
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.5314321806654334,
+    "init_seconds": 0.32952943770214915,
+    "loop_seconds": 1.8226507627405226,
+    "fit_seconds": 0.06289587495848536,
+    "regrid_seconds": 0.012140306644141674,
+    "steps": 134,
+    "dt_min": 5.3237703879410736e-05,
+    "dt_max": 0.0021542195276720213,
+    "mean_unknowns": 6257.761194029851,
+    "max_unknowns": 6634,
+    "mean_leaves": 113.0,
+    "max_leaves": 113,
+    "mean_reduced_leaves": 21.17910447761194,
+    "max_reduced_leaves": 26,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.16417910447761,
+      "3": 40.656716417910445
+     },
+     "dec": {
+      "2": 5.835820895522388,
+      "3": 15.343283582089553
+     }
+    },
+    "to_reduced": 26,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 3,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 49,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.008153912533062238,
+    0.007270454413070402,
+    0.006603217345944345,
+    0.006085066170617629,
+    0.005996401167579743,
+    0.005886481480875834
+   ],
+   "worst": 0.007270454413070402,
+   "unknowns": 23005.567164179105,
+   "max_unknowns": 24014,
+   "leaves": 372.1044776119403,
+   "reduced_leaves": 17.58955223880597,
+   "smallest_leaf": 0.125,
+   "steps": 134,
+   "warm_seconds": 2.5533955860882998,
+   "cold_seconds": 2.6404837309382856,
+   "ok": true,
+   "integrals": [
+    0.022792813417528753,
+    0.02279072381969878,
+    0.02278547508930323,
+    0.02277836418699389,
+    0.022769763504669478,
+    0.022759856463607335
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.5533955860882998,
+    "init_seconds": 0.3877759841270745,
+    "loop_seconds": 1.6616907180286944,
+    "fit_seconds": 0.059556842781603336,
+    "regrid_seconds": 0.02810612041503191,
+    "steps": 134,
+    "dt_min": 5.297618540342497e-05,
+    "dt_max": 0.0021541889074187955,
+    "mean_unknowns": 23005.567164179105,
+    "max_unknowns": 24014,
+    "mean_leaves": 372.1044776119403,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 17.58955223880597,
+    "max_reduced_leaves": 35,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 19.98507462686567,
+      "3": 334.52985074626866
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 17.58955223880597
+     }
+    },
+    "to_reduced": 38,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 47,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60737024
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=8,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.008153915331497707,
+    0.007282280983217876,
+    0.006432954775779048,
+    0.006075876092553456,
+    0.006025579802828474,
+    0.005884591743538027
+   ],
+   "worst": 0.007282280983217876,
+   "unknowns": 23096.8,
+   "max_unknowns": 24014,
+   "leaves": 373.848,
+   "reduced_leaves": 18.032,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 1.4486836320720613,
+   "cold_seconds": 8.597756003960967,
+   "ok": true,
+   "integrals": [
+    0.022792813417528753,
+    0.022790708173093296,
+    0.022785745223242063,
+    0.022778189163681163,
+    0.02276940069850119,
+    0.0227596192962227
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.4486836320720613,
+    "init_seconds": 0.19486629776656628,
+    "loop_seconds": 0.7627868466079235,
+    "fit_seconds": 0.07209703326225281,
+    "regrid_seconds": 0.025823526550084352,
+    "steps": 125,
+    "dt_min": 0.001098667220507877,
+    "dt_max": 0.002159498683637049,
+    "mean_unknowns": 23096.8,
+    "max_unknowns": 24014,
+    "mean_leaves": 373.848,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 18.032,
+    "max_reduced_leaves": 35,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 19.736,
+      "3": 336.08
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 18.032
+     }
+    },
+    "to_reduced": 38,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 4,
+    "fits": 47,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51244544
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.009012153887676106,
+    0.008358583160134624,
+    0.007957778695667297,
+    0.007763524110678752,
+    0.008648684732167967,
+    0.0095829514071135
+   ],
+   "worst": 0.0095829514071135,
+   "unknowns": 5770.16,
+   "max_unknowns": 6140,
+   "leaves": 106.0,
+   "reduced_leaves": 22.04,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 1.3588274363428354,
+   "cold_seconds": 12.56683384720236,
+   "ok": true,
+   "integrals": [
+    0.02279280606191459,
+    0.022791363100580872,
+    0.022787485313642643,
+    0.02278065762717828,
+    0.02277257834093586,
+    0.022762783882723892
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.3588274363428354,
+    "init_seconds": 0.22957134433090687,
+    "loop_seconds": 0.7834703125990927,
+    "fit_seconds": 0.06984795443713665,
+    "regrid_seconds": 0.010050265118479729,
+    "steps": 125,
+    "dt_min": 0.0010999939761070013,
+    "dt_max": 0.002159527621653624,
+    "mean_unknowns": 5770.16,
+    "max_unknowns": 6140,
+    "mean_leaves": 106.0,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 22.04,
+    "max_reduced_leaves": 25,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.088,
+      "3": 32.872
+     },
+     "dec": {
+      "2": 6.912,
+      "3": 15.128
+     }
+    },
+    "to_reduced": 22,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 2,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 44,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61054464
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=2,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.01876536903052035,
+    0.012057393142926158,
+    0.012605527836958261,
+    0.014122330090333708,
+    0.015398487413947795,
+    0.016801423309481953
+   ],
+   "worst": 0.016801423309481953,
+   "unknowns": 3498.0,
+   "max_unknowns": 3590,
+   "leaves": 64.0,
+   "reduced_leaves": 13.0,
+   "smallest_leaf": 0.25,
+   "steps": 42,
+   "warm_seconds": 0.3428567871451378,
+   "cold_seconds": 0.3733697556890547,
+   "ok": true,
+   "integrals": [
+    0.022792395637844597,
+    0.022790300382644426,
+    0.022789267978766632,
+    0.022783104303792674,
+    0.022775780022996996,
+    0.022763658215517242
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.3428567871451378,
+    "init_seconds": 0.10210781032219529,
+    "loop_seconds": 0.19991478649899364,
+    "fit_seconds": 0.004185299854725599,
+    "regrid_seconds": 4.123104736208916e-05,
+    "steps": 42,
+    "dt_min": 0.005070037425698556,
+    "dt_max": 0.00686804079380534,
+    "mean_unknowns": 3498.0,
+    "max_unknowns": 3590,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 13.0,
+    "max_reduced_leaves": 14,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.0
+     },
+     "dec": {
+      "2": 13.0
+     }
+    },
+    "to_reduced": 3,
+    "to_polynomial": 0,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 14,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61054464
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02,check=10,fit_pts=8,fit_iters=6",
+   "errors": [
+    0.009438145474127625,
+    0.00859182908221686,
+    0.008232871099275204,
+    0.00805960462473202,
+    0.008913883455802272,
+    0.009884768488402867
+   ],
+   "worst": 0.009884768488402867,
+   "unknowns": 5290.144,
+   "max_unknowns": 5646,
+   "leaves": 99.0,
+   "reduced_leaves": 22.736,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 1.1343094860203564,
+   "cold_seconds": 8.591708773747087,
+   "ok": true,
+   "integrals": [
+    0.022792813797823705,
+    0.022791447397904813,
+    0.02278770061064769,
+    0.022780918944423304,
+    0.022772863040662665,
+    0.022763079008681686
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.1343094860203564,
+    "init_seconds": 0.11197287496179342,
+    "loop_seconds": 0.7753337793983519,
+    "fit_seconds": 0.03960164496675134,
+    "regrid_seconds": 0.005798107013106346,
+    "steps": 125,
+    "dt_min": 0.001731338680350172,
+    "dt_max": 0.0021456707398327204,
+    "mean_unknowns": 5290.144,
+    "max_unknowns": 5646,
+    "mean_leaves": 99.0,
+    "max_leaves": 99,
+    "mean_reduced_leaves": 22.736,
+    "max_reduced_leaves": 26,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.128,
+      "3": 25.136
+     },
+     "dec": {
+      "2": 7.872,
+      "3": 14.864
+     }
+    },
+    "to_reduced": 19,
+    "to_polynomial": 9,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 1,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 40,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=10,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.009147414433713159,
+    0.008500457762268996,
+    0.0081010722063856,
+    0.007899095122383,
+    0.008798623819563917,
+    0.009605586546862057
+   ],
+   "worst": 0.009605586546862057,
+   "unknowns": 5770.16,
+   "max_unknowns": 6140,
+   "leaves": 106.0,
+   "reduced_leaves": 22.04,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 1.8109029470942914,
+   "cold_seconds": 9.459659405052662,
+   "ok": true,
+   "integrals": [
+    0.022791671105487004,
+    0.022790265197729934,
+    0.022786188794584158,
+    0.022779735735144704,
+    0.022771574472941335,
+    0.022762052113338326
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.8109029470942914,
+    "init_seconds": 0.269346633926034,
+    "loop_seconds": 1.2024486921727657,
+    "fit_seconds": 0.07016822369769216,
+    "regrid_seconds": 0.010176421608775854,
+    "steps": 125,
+    "dt_min": 0.001112091189796733,
+    "dt_max": 0.0021559463622234363,
+    "mean_unknowns": 5770.16,
+    "max_unknowns": 6140,
+    "mean_leaves": 106.0,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 22.04,
+    "max_reduced_leaves": 25,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 51.088,
+      "3": 32.872
+     },
+     "dec": {
+      "2": 6.912,
+      "3": 15.128
+     }
+    },
+    "to_reduced": 22,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 2,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 0,
+    "fits": 44,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "dev3D_two_pulses",
+   "setting": "nq=10,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.00830246132260451,
+    0.007467397051077196,
+    0.006653807556982329,
+    0.0062774538512439335,
+    0.006215533515644091,
+    0.006097357580799027
+   ],
+   "worst": 0.007467397051077196,
+   "unknowns": 23094.96,
+   "max_unknowns": 24014,
+   "leaves": 373.848,
+   "reduced_leaves": 18.072,
+   "smallest_leaf": 0.125,
+   "steps": 125,
+   "warm_seconds": 1.9005652558989823,
+   "cold_seconds": 3.5151882120408118,
+   "ok": true,
+   "integrals": [
+    0.022792917787598066,
+    0.022790816591337304,
+    0.022785621290990613,
+    0.022778492127756317,
+    0.022769920752836688,
+    0.0227598426517174
+   ],
+   "info": {
+    "ok": true,
+    "wall": 1.9005652558989823,
+    "init_seconds": 0.2810702472925186,
+    "loop_seconds": 1.1136651653796434,
+    "fit_seconds": 0.07013043249025941,
+    "regrid_seconds": 0.025075526908040047,
+    "steps": 125,
+    "dt_min": 0.0011101129189459782,
+    "dt_max": 0.002155904192566354,
+    "mean_unknowns": 23094.96,
+    "max_unknowns": 24014,
+    "mean_leaves": 373.848,
+    "max_leaves": 386,
+    "mean_reduced_leaves": 18.072,
+    "max_reduced_leaves": 35,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 19.736,
+      "3": 336.04
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 18.072
+     }
+    },
+    "to_reduced": 38,
+    "to_polynomial": 12,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 4,
+    "fits": 47,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "obl3_sheet",
+   "setting": "degree 3, tol 0.03, deepest 6",
+   "degree": 3,
+   "tol": 0.03,
+   "errors": [
+    0.007247996520166008,
+    0.00855890145823345,
+    0.00835904237256463,
+    0.008020192307593316,
+    0.009592137685130762,
+    0.013950411264917998
+   ],
+   "worst": 0.013950411264917998,
+   "unknowns": 24345.6,
+   "max_unknowns": 33216,
+   "leaves": 380.4,
+   "smallest_leaf": 0.0625,
+   "steps": 194,
+   "warm_seconds": 0.5286075160838664,
+   "cold_seconds": 14.146810150239617,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 61154048
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "obl3_sheet",
+   "setting": "degree 3, tol 0.01, deepest 6",
+   "degree": 3,
+   "tol": 0.01,
+   "errors": [
+    0.0035526166203359035,
+    0.0038978642411066564,
+    0.0033657469643519167,
+    0.003040932019813655,
+    0.0031143026001542603,
+    0.0038809936617747024
+   ],
+   "worst": 0.0038978642411066564,
+   "unknowns": 44565.333333333336,
+   "max_unknowns": 52928,
+   "leaves": 696.3333333333334,
+   "smallest_leaf": 0.0625,
+   "steps": 195,
+   "warm_seconds": 0.6783713367767632,
+   "cold_seconds": 20.268085190095007,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 61153536
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "obl3_sheet",
+   "setting": "degree 3, tol 0.005, deepest 6",
+   "degree": 3,
+   "tol": 0.005,
+   "errors": [
+    0.0015572547866016934,
+    0.0019801185527239724,
+    0.002005099560695595,
+    0.0017895291974093057,
+    0.0019361418180439546,
+    0.0017692339686589643
+   ],
+   "worst": 0.002005099560695595,
+   "unknowns": 70512.0,
+   "max_unknowns": 99520,
+   "leaves": 1101.75,
+   "smallest_leaf": 0.03125,
+   "steps": 599,
+   "warm_seconds": 2.446536745876074,
+   "cold_seconds": 31.246932592708617,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 61153792
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "obl3_sheet",
+   "setting": "degree 2, tol 0.03, deepest 7",
+   "degree": 2,
+   "tol": 0.03,
+   "errors": [
+    0.013480165539822361,
+    0.015005284501726876,
+    0.015129479927387668,
+    0.014539070722412057,
+    0.011211850664032623,
+    0.01185533335619291
+   ],
+   "worst": 0.015129479927387668,
+   "unknowns": 21817.588235294115,
+   "max_unknowns": 26298,
+   "leaves": 808.0588235294117,
+   "smallest_leaf": 0.03125,
+   "steps": 236,
+   "warm_seconds": 0.6967410431243479,
+   "cold_seconds": 15.458986862096936,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 61153024
+  },
+  {
+   "method": "polynomial tree, adaptive",
+   "case": "obl3_sheet",
+   "setting": "degree 2, tol 0.01, deepest 7",
+   "degree": 2,
+   "tol": 0.01,
+   "errors": [
+    0.00410388065455209,
+    0.00479167589670793,
+    0.004781326553248261,
+    0.004620513220798485,
+    0.0046661309975975776,
+    0.00430462188762701
+   ],
+   "worst": 0.00479167589670793,
+   "unknowns": 55616.625,
+   "max_unknowns": 68256,
+   "leaves": 2059.875,
+   "smallest_leaf": 0.03125,
+   "steps": 234,
+   "warm_seconds": 1.0521563519723713,
+   "cold_seconds": 12.589560655876994,
+   "ok": true,
+   "peak_bytes": 1861956096,
+   "bytes": 61153536
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.020374739930462345,
+    0.01838342591991582,
+    0.017337713832606273,
+    0.01666397949283933,
+    0.016908915654306016,
+    0.017839864313115288
+   ],
+   "worst": 0.01838342591991582,
+   "unknowns": 4578.139534883721,
+   "max_unknowns": 4668,
+   "leaves": 106.0,
+   "reduced_leaves": 47.95348837209303,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 3.9824829110875726,
+   "cold_seconds": 4.034848976414651,
+   "ok": true,
+   "integrals": [
+    0.026472416252551135,
+    0.026470876802021974,
+    0.02646553475468129,
+    0.026457708289569462,
+    0.026448399856213646,
+    0.026438760461856663
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.9824829110875726,
+    "init_seconds": 0.5197457852773368,
+    "loop_seconds": 3.1364814210683107,
+    "fit_seconds": 0.08085772395133972,
+    "regrid_seconds": 0.00021356483921408653,
+    "steps": 129,
+    "dt_min": 0.0004273656006891502,
+    "dt_max": 0.0020833547924358057,
+    "mean_unknowns": 4578.139534883721,
+    "max_unknowns": 4668,
+    "mean_leaves": 106.0,
+    "max_leaves": 106,
+    "mean_reduced_leaves": 47.95348837209303,
+    "max_reduced_leaves": 50,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.51937984496124,
+      "3": 17.527131782945737
+     },
+     "dec": {
+      "2": 17.48062015503876,
+      "3": 30.472868217054263
+     }
+    },
+    "to_reduced": 11,
+    "to_polynomial": 15,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 18,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 0,
+    "fits": 83,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011435014690356956,
+    0.010781420523941874,
+    0.010193133958711006,
+    0.009735445443667853,
+    0.009450768454483114,
+    0.009118517788562142
+   ],
+   "worst": 0.010781420523941874,
+   "unknowns": 22185.68992248062,
+   "max_unknowns": 23036,
+   "leaves": 382.09302325581393,
+   "reduced_leaves": 49.310077519379846,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 4.558435915969312,
+   "cold_seconds": 4.595541330054402,
+   "ok": true,
+   "integrals": [
+    0.02647240808654083,
+    0.026470120301352727,
+    0.02646468431533853,
+    0.026457194475602682,
+    0.02644814250505833,
+    0.026437717578444667
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.558435915969312,
+    "init_seconds": 0.8160367761738598,
+    "loop_seconds": 3.3712858841754496,
+    "fit_seconds": 0.06575604248791933,
+    "regrid_seconds": 0.02969061490148306,
+    "steps": 129,
+    "dt_min": 0.0004249421080630422,
+    "dt_max": 0.002084289134001389,
+    "mean_unknowns": 22185.68992248062,
+    "max_unknowns": 23036,
+    "mean_leaves": 382.09302325581393,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 49.310077519379846,
+    "max_reduced_leaves": 55,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.558139534883722,
+      "3": 314.2248062015504
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 49.310077519379846
+     }
+    },
+    "to_reduced": 24,
+    "to_polynomial": 33,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 78,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=4,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011435014690356956,
+    0.010781420523941874,
+    0.010193133958711006,
+    0.009735445443667853,
+    0.009450768454483114,
+    0.009118517788562142
+   ],
+   "worst": 0.010781420523941874,
+   "unknowns": 22185.68992248062,
+   "max_unknowns": 23036,
+   "leaves": 382.09302325581393,
+   "reduced_leaves": 49.310077519379846,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 4.576993918046355,
+   "cold_seconds": 4.585320399142802,
+   "ok": true,
+   "integrals": [
+    0.02647240808654083,
+    0.026470120301352727,
+    0.02646468431533853,
+    0.026457194475602682,
+    0.02644814250505833,
+    0.026437717578444667
+   ],
+   "info": {
+    "ok": true,
+    "wall": 4.576993918046355,
+    "init_seconds": 0.8244257089681923,
+    "loop_seconds": 3.368346198927611,
+    "fit_seconds": 0.06554213026538491,
+    "regrid_seconds": 0.029068884905427694,
+    "steps": 129,
+    "dt_min": 0.0004249421080630422,
+    "dt_max": 0.002084289134001389,
+    "mean_unknowns": 22185.68992248062,
+    "max_unknowns": 23036,
+    "mean_leaves": 382.09302325581393,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 49.310077519379846,
+    "max_reduced_leaves": 55,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.558139534883722,
+      "3": 314.2248062015504
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 49.310077519379846
+     }
+    },
+    "to_reduced": 24,
+    "to_polynomial": 33,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 78,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011573789230651898,
+    0.01181162925282776,
+    0.011608365180206753,
+    0.011211959706234226,
+    0.011121993671592615,
+    0.012512756679142074
+   ],
+   "worst": 0.012512756679142074,
+   "unknowns": 10458.883720930233,
+   "max_unknowns": 11468,
+   "leaves": 200.09302325581396,
+   "reduced_leaves": 51.02325581395349,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 5.204320298973471,
+   "cold_seconds": 20.500688877888024,
+   "ok": true,
+   "integrals": [
+    0.026472405884627615,
+    0.026470640652823948,
+    0.026466236225608338,
+    0.02645952495328298,
+    0.026450932446562832,
+    0.02644077117691116
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.204320298973471,
+    "init_seconds": 0.7735984539613128,
+    "loop_seconds": 3.6156008085235953,
+    "fit_seconds": 0.13675714563578367,
+    "regrid_seconds": 0.029427828267216682,
+    "steps": 129,
+    "dt_min": 0.0004273415435461503,
+    "dt_max": 0.0020839775232919864,
+    "mean_unknowns": 10458.883720930233,
+    "max_unknowns": 11468,
+    "mean_leaves": 200.09302325581396,
+    "max_leaves": 218,
+    "mean_reduced_leaves": 51.02325581395349,
+    "max_reduced_leaves": 56,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.248062015503876,
+      "3": 108.82170542635659
+     },
+     "dec": {
+      "2": 4.310077519379845,
+      "3": 46.713178294573645
+     }
+    },
+    "to_reduced": 24,
+    "to_polynomial": 28,
+    "reduced_splits": 0,
+    "reduced_merges": 5,
+    "merge_fits_tried": 44,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 5,
+    "fits": 144,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.013201832319807686,
+    0.012428111460441081,
+    0.01225468490739456,
+    0.01201668705526977,
+    0.012023769289007594,
+    0.012516101066626133
+   ],
+   "worst": 0.012516101066626133,
+   "unknowns": 7174.387596899225,
+   "max_unknowns": 8274,
+   "leaves": 170.73643410852713,
+   "reduced_leaves": 81.5813953488372,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 8.816140677314252,
+   "cold_seconds": 9.073745789006352,
+   "ok": true,
+   "integrals": [
+    0.026472399752596392,
+    0.026471072432253488,
+    0.02646693357940539,
+    0.026460565469958487,
+    0.026452333381497627,
+    0.026442183582562857
+   ],
+   "info": {
+    "ok": true,
+    "wall": 8.816140677314252,
+    "init_seconds": 0.9314489378593862,
+    "loop_seconds": 5.412330720573664,
+    "fit_seconds": 0.23835698142647743,
+    "regrid_seconds": 0.004137290641665459,
+    "steps": 129,
+    "dt_min": 0.0004285847374758678,
+    "dt_max": 0.0020839926544015687,
+    "mean_unknowns": 7174.387596899225,
+    "max_unknowns": 8274,
+    "mean_leaves": 170.73643410852713,
+    "max_leaves": 176,
+    "mean_reduced_leaves": 81.5813953488372,
+    "max_reduced_leaves": 89,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 28.635658914728683,
+      "3": 60.51937984496124
+     },
+     "dec": {
+      "2": 20.11627906976744,
+      "3": 61.46511627906977
+     }
+    },
+    "to_reduced": 206,
+    "to_polynomial": 214,
+    "reduced_splits": 0,
+    "reduced_merges": 1,
+    "merge_fits_tried": 20,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 331,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.001,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011508220363940018,
+    0.011403001674564274,
+    0.011083925868878653,
+    0.010854259816748398,
+    0.011339773260952757,
+    0.011715873013996587
+   ],
+   "worst": 0.011715873013996587,
+   "unknowns": 9697.39534883721,
+   "max_unknowns": 11904,
+   "leaves": 209.96899224806202,
+   "reduced_leaves": 81.31782945736434,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 9.108122101984918,
+   "cold_seconds": 17.093749333173037,
+   "ok": true,
+   "integrals": [
+    0.026472408659637403,
+    0.026470613321105313,
+    0.026465968080127446,
+    0.0264592544018254,
+    0.026451046311037913,
+    0.026441251693552846
+   ],
+   "info": {
+    "ok": true,
+    "wall": 9.108122101984918,
+    "init_seconds": 1.0040873601101339,
+    "loop_seconds": 5.359812829177827,
+    "fit_seconds": 0.2553540877997875,
+    "regrid_seconds": 0.03050707746297121,
+    "steps": 129,
+    "dt_min": 0.0004252039953103748,
+    "dt_max": 0.0020841242615733066,
+    "mean_unknowns": 9697.39534883721,
+    "max_unknowns": 11904,
+    "mean_leaves": 209.96899224806202,
+    "max_leaves": 239,
+    "mean_reduced_leaves": 81.31782945736434,
+    "max_reduced_leaves": 90,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 28.310077519379846,
+      "3": 100.34108527131782
+     },
+     "dec": {
+      "2": 14.837209302325581,
+      "3": 66.48062015503876
+     }
+    },
+    "to_reduced": 219,
+    "to_polynomial": 227,
+    "reduced_splits": 0,
+    "reduced_merges": 6,
+    "merge_fits_tried": 26,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 5,
+    "fits": 360,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.001,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011421169344366449,
+    0.010867144372794397,
+    0.010309436436665593,
+    0.009927264443747176,
+    0.009683425078167709,
+    0.009320962108651685
+   ],
+   "worst": 0.010867144372794397,
+   "unknowns": 25048.852713178294,
+   "max_unknowns": 25298,
+   "leaves": 441.72868217054264,
+   "reduced_leaves": 70.03875968992249,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 8.360481481067836,
+   "cold_seconds": 8.320395389106125,
+   "ok": true,
+   "integrals": [
+    0.026472408227307745,
+    0.02647012363934899,
+    0.0264645328057085,
+    0.026456844402921533,
+    0.026447516241331973,
+    0.0264368057529376
+   ],
+   "info": {
+    "ok": true,
+    "wall": 8.360481481067836,
+    "init_seconds": 0.9811117271892726,
+    "loop_seconds": 5.50349979987368,
+    "fit_seconds": 0.1746460385620594,
+    "regrid_seconds": 0.028828895185142756,
+    "steps": 129,
+    "dt_min": 0.00042480802135894113,
+    "dt_max": 0.0020842944372035333,
+    "mean_unknowns": 25048.852713178294,
+    "max_unknowns": 25298,
+    "mean_leaves": 441.72868217054264,
+    "max_leaves": 442,
+    "mean_reduced_leaves": 70.03875968992249,
+    "max_reduced_leaves": 77,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 10.03875968992248,
+      "3": 361.6511627906977
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 70.03875968992249
+     }
+    },
+    "to_reduced": 161,
+    "to_polynomial": 170,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 238,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.012622087586535198,
+    0.01236843562898582,
+    0.011961181579373951,
+    0.011580183743940571,
+    0.011616518139041427,
+    0.012287944818115718
+   ],
+   "worst": 0.01236843562898582,
+   "unknowns": 8410.190476190477,
+   "max_unknowns": 8642,
+   "leaves": 170.66666666666666,
+   "reduced_leaves": 54.61904761904762,
+   "smallest_leaf": 0.125,
+   "steps": 147,
+   "warm_seconds": 5.752068518195301,
+   "cold_seconds": 5.801252443809062,
+   "ok": true,
+   "integrals": [
+    0.026472399752596396,
+    0.02647103831163574,
+    0.026466655080199835,
+    0.026459955591903214,
+    0.026451417291225666,
+    0.026441321870546507
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.752068518195301,
+    "init_seconds": 0.7429135818965733,
+    "loop_seconds": 4.283276055008173,
+    "fit_seconds": 0.13640270940959454,
+    "regrid_seconds": 0.02460431307554245,
+    "steps": 147,
+    "dt_min": 0.001324789826172991,
+    "dt_max": 0.002047950231082759,
+    "mean_unknowns": 8410.190476190477,
+    "max_unknowns": 8642,
+    "mean_leaves": 170.66666666666666,
+    "max_leaves": 176,
+    "mean_reduced_leaves": 54.61904761904762,
+    "max_reduced_leaves": 59,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.51020408163265,
+      "3": 75.5374149659864
+     },
+     "dec": {
+      "2": 8.251700680272108,
+      "3": 46.36734693877551
+     }
+    },
+    "to_reduced": 20,
+    "to_polynomial": 28,
+    "reduced_splits": 0,
+    "reduced_merges": 1,
+    "merge_fits_tried": 40,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 1,
+    "fits": 134,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=12,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.01",
+   "errors": [
+    0.011435014690356956,
+    0.010780101600207669,
+    0.01019280971527003,
+    0.00971698078900113,
+    0.009450020257270625,
+    0.009122394605538571
+   ],
+   "worst": 0.010780101600207669,
+   "unknowns": 22285.482993197278,
+   "max_unknowns": 22990,
+   "leaves": 383.76190476190476,
+   "reduced_leaves": 49.46258503401361,
+   "smallest_leaf": 0.125,
+   "steps": 147,
+   "warm_seconds": 5.078283302951604,
+   "cold_seconds": 5.106593273114413,
+   "ok": true,
+   "integrals": [
+    0.02647240808654083,
+    0.026470119989812108,
+    0.0264646834494801,
+    0.02645719592236407,
+    0.026448126968537267,
+    0.026437703090807296
+   ],
+   "info": {
+    "ok": true,
+    "wall": 5.078283302951604,
+    "init_seconds": 0.810948055703193,
+    "loop_seconds": 3.8645037435926497,
+    "fit_seconds": 0.0737762600183487,
+    "regrid_seconds": 0.031242618802934885,
+    "steps": 147,
+    "dt_min": 0.001324756283176752,
+    "dt_max": 0.0020488901243279982,
+    "mean_unknowns": 22285.482993197278,
+    "max_unknowns": 22990,
+    "mean_leaves": 383.76190476190476,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 49.46258503401361,
+    "max_reduced_leaves": 55,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.31972789115646,
+      "3": 315.9795918367347
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 49.46258503401361
+     }
+    },
+    "to_reduced": 25,
+    "to_polynomial": 33,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 2592,
+     "laplacian": 1728
+    },
+    "tree_changes": 4,
+    "fits": 79,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 61149440
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=8,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011427565578366394,
+    0.010789257965284923,
+    0.010197680792713094,
+    0.009728504239690664,
+    0.009452190669715265,
+    0.009113920279760225
+   ],
+   "worst": 0.010789257965284923,
+   "unknowns": 22182.48062015504,
+   "max_unknowns": 22990,
+   "leaves": 382.09302325581393,
+   "reduced_leaves": 49.37984496124031,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 2.306985483970493,
+   "cold_seconds": 5.964101296849549,
+   "ok": true,
+   "integrals": [
+    0.026472408086540833,
+    0.026470169169621964,
+    0.026464754733778503,
+    0.02645732754651977,
+    0.026448272173335185,
+    0.026437797373591754
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.306985483970493,
+    "init_seconds": 0.5428043659776449,
+    "loop_seconds": 1.3966665472835302,
+    "fit_seconds": 0.06602033460512757,
+    "regrid_seconds": 0.029081670101732016,
+    "steps": 129,
+    "dt_min": 0.0003956836792302909,
+    "dt_max": 0.0020867173920522822,
+    "mean_unknowns": 22182.48062015504,
+    "max_unknowns": 22990,
+    "mean_leaves": 382.09302325581393,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 49.37984496124031,
+    "max_reduced_leaves": 55,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.558139534883722,
+      "3": 314.15503875968994
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 49.37984496124031
+     }
+    },
+    "to_reduced": 23,
+    "to_polynomial": 33,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 4,
+    "fits": 78,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 51396608
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.013001903605844353,
+    0.012103385041443794,
+    0.011913100149871765,
+    0.011539319626771207,
+    0.011570364776505113,
+    0.012264254077762538
+   ],
+   "worst": 0.012264254077762538,
+   "unknowns": 8420.31007751938,
+   "max_unknowns": 8642,
+   "leaves": 170.73643410852713,
+   "reduced_leaves": 54.49612403100775,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 2.8788294959813356,
+   "cold_seconds": 16.648570530116558,
+   "ok": true,
+   "integrals": [
+    0.0264723997525964,
+    0.026471238213376328,
+    0.026467074635153888,
+    0.026460577803238027,
+    0.026452095374937895,
+    0.026442698216469263
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.8788294959813356,
+    "init_seconds": 0.6320353611372411,
+    "loop_seconds": 1.52302027028054,
+    "fit_seconds": 0.12203253619372845,
+    "regrid_seconds": 0.02189961774274707,
+    "steps": 129,
+    "dt_min": 0.000399196845880162,
+    "dt_max": 0.002086404609565302,
+    "mean_unknowns": 8420.31007751938,
+    "max_unknowns": 8642,
+    "mean_leaves": 170.73643410852713,
+    "max_leaves": 176,
+    "mean_reduced_leaves": 54.49612403100775,
+    "max_reduced_leaves": 59,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.4031007751938,
+      "3": 75.83720930232558
+     },
+     "dec": {
+      "2": 8.348837209302326,
+      "3": 46.14728682170543
+     }
+    },
+    "to_reduced": 20,
+    "to_polynomial": 29,
+    "reduced_splits": 0,
+    "reduced_merges": 1,
+    "merge_fits_tried": 41,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 1,
+    "fits": 136,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60897792
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=2,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.04222035341192523,
+    0.034073131877229296,
+    0.0321887979591463,
+    0.03135486151383951,
+    0.031008793749900204,
+    0.031104015461732443
+   ],
+   "worst": 0.034073131877229296,
+   "unknowns": 2994.0444444444443,
+   "max_unknowns": 3084,
+   "leaves": 64.0,
+   "reduced_leaves": 23.955555555555556,
+   "smallest_leaf": 0.25,
+   "steps": 45,
+   "warm_seconds": 0.5383006688207388,
+   "cold_seconds": 0.5645055868662894,
+   "ok": true,
+   "integrals": [
+    0.026472408304483802,
+    0.026470139883848325,
+    0.026463991551356154,
+    0.02645685033396364,
+    0.02644898527129272,
+    0.026439690374375505
+   ],
+   "info": {
+    "ok": true,
+    "wall": 0.5383006688207388,
+    "init_seconds": 0.1881824117153883,
+    "loop_seconds": 0.28386362036690116,
+    "fit_seconds": 0.01531630801036954,
+    "regrid_seconds": 5.857599899172783e-05,
+    "steps": 45,
+    "dt_min": 0.004652074030808111,
+    "dt_max": 0.006259473596166104,
+    "mean_unknowns": 2994.0444444444443,
+    "max_unknowns": 3084,
+    "mean_leaves": 64.0,
+    "max_leaves": 64,
+    "mean_reduced_leaves": 23.955555555555556,
+    "max_reduced_leaves": 25,
+    "smallest_leaf": 0.25,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.044444444444444
+     },
+     "dec": {
+      "2": 23.955555555555556
+     }
+    },
+    "to_reduced": 4,
+    "to_polynomial": 2,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 26,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60897792
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=8,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02,check=10,fit_pts=8,fit_iters=6",
+   "errors": [
+    0.014795052903910194,
+    0.012552700921689055,
+    0.012110960562004567,
+    0.011698555064042687,
+    0.011699291953329444,
+    0.012364035227447528
+   ],
+   "worst": 0.012552700921689055,
+   "unknowns": 8308.292307692307,
+   "max_unknowns": 8516,
+   "leaves": 169.0,
+   "reduced_leaves": 54.51538461538462,
+   "smallest_leaf": 0.125,
+   "steps": 130,
+   "warm_seconds": 2.1866432069800794,
+   "cold_seconds": 11.848700847942382,
+   "ok": true,
+   "integrals": [
+    0.02647240979706783,
+    0.02647132374005127,
+    0.026466960368312045,
+    0.026460268194050212,
+    0.026451707158263775,
+    0.026442320745720057
+   ],
+   "info": {
+    "ok": true,
+    "wall": 2.1866432069800794,
+    "init_seconds": 0.2627718239091337,
+    "loop_seconds": 1.461305333301425,
+    "fit_seconds": 0.07458975585177541,
+    "regrid_seconds": 0.01106562651693821,
+    "steps": 130,
+    "dt_min": 0.0016715458456986153,
+    "dt_max": 0.002078980047083821,
+    "mean_unknowns": 8308.292307692307,
+    "max_unknowns": 8516,
+    "mean_leaves": 169.0,
+    "max_leaves": 169,
+    "mean_reduced_leaves": 54.51538461538462,
+    "max_reduced_leaves": 59,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.44615384615385,
+      "3": 74.03846153846153
+     },
+     "dec": {
+      "2": 8.553846153846154,
+      "3": 45.96153846153846
+     }
+    },
+    "to_reduced": 17,
+    "to_polynomial": 25,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 25,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 896,
+     "laplacian": 512
+    },
+    "tree_changes": 0,
+    "fits": 116,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60738304
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=10,lmax=5,dlo=2,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.003,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.013316224577296058,
+    0.012358423692752406,
+    0.01214520398824396,
+    0.011753520537122265,
+    0.011775494188569153,
+    0.012459602535590348
+   ],
+   "worst": 0.012459602535590348,
+   "unknowns": 8416.744186046511,
+   "max_unknowns": 8642,
+   "leaves": 170.73643410852713,
+   "reduced_leaves": 54.57364341085271,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 3.9561968753114343,
+   "cold_seconds": 13.335806623101234,
+   "ok": true,
+   "integrals": [
+    0.026469369419268786,
+    0.026467624720770085,
+    0.02646291540610531,
+    0.02645598555030064,
+    0.026447363961035888,
+    0.02643753967107674
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.9561968753114343,
+    "init_seconds": 0.6880168300122023,
+    "loop_seconds": 2.5582573795691133,
+    "fit_seconds": 0.13065730640664697,
+    "regrid_seconds": 0.022113978397101164,
+    "steps": 129,
+    "dt_min": 0.00040145607878736,
+    "dt_max": 0.0020870354928922003,
+    "mean_unknowns": 8416.744186046511,
+    "max_unknowns": 8642,
+    "mean_leaves": 170.73643410852713,
+    "max_leaves": 176,
+    "mean_reduced_leaves": 54.57364341085271,
+    "max_reduced_leaves": 59,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 40.4031007751938,
+      "3": 75.75968992248062
+     },
+     "dec": {
+      "2": 8.348837209302326,
+      "3": 46.224806201550386
+     }
+    },
+    "to_reduced": 19,
+    "to_polynomial": 28,
+    "reduced_splits": 0,
+    "reduced_merges": 1,
+    "merge_fits_tried": 41,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 1,
+    "fits": 135,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60738304
+  },
+  {
+   "method": "decoder tree",
+   "case": "obl3_sheet",
+   "setting": "nq=10,lmax=5,dlo=3,dhi=3,tol_up=0.003,tol_dn=0.001,tol_split=0.1,tol_fit=0.01,tol_merge=0.003,cdec=0.02",
+   "errors": [
+    0.011596340243914859,
+    0.01097920942584412,
+    0.01038910484078942,
+    0.009871485903299917,
+    0.009594974052077225,
+    0.009242196818825583
+   ],
+   "worst": 0.01097920942584412,
+   "unknowns": 22204.837209302324,
+   "max_unknowns": 22990,
+   "leaves": 382.3643410852713,
+   "reduced_leaves": 49.27131782945737,
+   "smallest_leaf": 0.125,
+   "steps": 129,
+   "warm_seconds": 3.316932042594999,
+   "cold_seconds": 3.3539935322478414,
+   "ok": true,
+   "integrals": [
+    0.02647117090742853,
+    0.026468874454192097,
+    0.026463438463083293,
+    0.02645596122423608,
+    0.02644691375669181,
+    0.026436492285543414
+   ],
+   "info": {
+    "ok": true,
+    "wall": 3.316932042594999,
+    "init_seconds": 0.6518492558971047,
+    "loop_seconds": 2.302391062024981,
+    "fit_seconds": 0.06703656679019332,
+    "regrid_seconds": 0.027850127313286066,
+    "steps": 129,
+    "dt_min": 0.0004419535384465323,
+    "dt_max": 0.0020855671881345166,
+    "mean_unknowns": 22204.837209302324,
+    "max_unknowns": 22990,
+    "mean_leaves": 382.3643410852713,
+    "max_leaves": 393,
+    "mean_reduced_leaves": 49.27131782945737,
+    "max_reduced_leaves": 55,
+    "smallest_leaf": 0.125,
+    "mean_by_level": {
+     "poly": {
+      "2": 18.51937984496124,
+      "3": 314.5736434108527
+     },
+     "dec": {
+      "2": 0.0,
+      "3": 49.27131782945737
+     }
+    },
+    "to_reduced": 23,
+    "to_polynomial": 33,
+    "reduced_splits": 0,
+    "reduced_merges": 0,
+    "merge_fits_tried": 0,
+    "points_per_reduced_leaf": {
+     "value_gradient_tangent": 1600,
+     "laplacian": 1000
+    },
+    "tree_changes": 4,
+    "fits": 78,
+    "new_shapes": 0
+   },
+   "peak_bytes_after_solve": 1861956096,
+   "peak_bytes": 1861956096,
+   "bytes": 60738304
+  }
+ ]
+}

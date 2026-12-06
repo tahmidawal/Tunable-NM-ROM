@@ -84,4 +84,4 @@ given they are for the three sharp cases in order.
 - **Categories of the original codes** (unmodified, minimal patch, third-party library) and every patch are recorded in the baselines repository.
 - **Development cases only.** Settings were explored on them. The sealed test cohort has not been scored.
 - **CROM (authors' code)** used the authors' example training command (latent size 6, 16,000 epochs) on 24 training cases; larger training sets, larger latent sizes and the authors' other presets were not run. An earlier version of this page wrongly said its training was too slow; the first cluster runs had stalled at start-up because of our job setup.
-- **DD-NM-ROM (authors' code)** ran with the authors' inputs on their 2 x 2 layout; a finer-grid run is still pending.
+- **DD-NM-ROM (authors' code)** ran with the authors' inputs on their 2 x 2 layout (98 x 98 grid). A run on a 198 x 198 grid trained but its online stage did not finish in the 10-hour job limit.

@@ -27,3 +27,9 @@ STAGES.update(
 V2 = [dict(dlo=3), dict(dlo=3, dhi=4), dict(tol_fit=1e-3), dict(tol_fit=3e-3, tol_up=1e-3), dict(tol_fit=1e-3, tol_up=1e-3), dict(dlo=3, tol_up=1e-3), dict(tol_fit=3e-3, cdec=0.01), dict(dlo=3, cdec=0.01),
       dict(nq=8, dlo=3), dict(nq=8, tol_fit=3e-3), dict(nq=8, dhi=2), dict(nq=8, tol_fit=3e-3, check=10, fit_pts=8, fit_iters=6), dict(nq=10, tol_fit=3e-3), dict(nq=10, dlo=3)]
 STAGES.update(adaB=[['run3.py', 'x', '--tag', 'ada_round2_decoder', '--cases', 'dev3A,'+CASES, '--configs', ';'.join([cfg(BASE)]+[cfg({**BASE, **v}) for v in V2]), '--poly', POLY]])
+# ---- wide k=16 decoder (d3trk16w: H1=96, H=256, 150k steps; fitted leaf error 20-35% lower than model_k16 on the development leaves, out/wide_k16.json)
+# through the same solver: fixed octree at levels 2 and 3, and the adaptive base setting plus the most accurate round-2 settings
+WIDE = f'{R}/d3trk16w/output/model_k16w.pkl'
+VW = [dict(dlo=3), dict(tol_fit=3e-3), dict(tol_fit=1e-3, tol_up=1e-3), dict(dlo=3, tol_up=1e-3)]
+STAGES.update(adaW=[['run3.py', 'x', '--tag', 'ada_wide_decoder', '--model', WIDE, '--cases', 'dev3A,'+CASES,
+                     '--configs', ';'.join(f'level={l},nq=12,{F}' for l in (2, 3))+';'+';'.join([cfg(BASE)]+[cfg({**BASE, **v}) for v in VW]), '--poly', POLY]])

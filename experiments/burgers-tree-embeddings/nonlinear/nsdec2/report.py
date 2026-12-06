@@ -17,7 +17,9 @@ def main():
         keep=folder/'retained.json'
         if not keep.exists():continue
         provenance=json.loads(keep.read_text())
-        for fn,bucket in (('solve.json',solves),('repr.json',reps),('train.json',trains),('data.json',data),('gridcheck.json',grids)):
+        files=[('solve.json',solves),('repr.json',reps),('data.json',data),('gridcheck.json',grids)]
+        files += [(v.name,trains) for v in sorted(folder.glob('train*.json'))]
+        for fn,bucket in files:
             path=folder/fn
             if path.exists():
                 sha=C.sha(path)
@@ -45,11 +47,11 @@ def main():
         for p,d in trains:
             last=d['log'][-1];k=d['config']['k']
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
-            lines.append(f"| {p['name']} | {k} / {k+2} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {d['precision']} |")
+            lines.append(f"| {p['name']} / {d['config']['tag']} | {k} / {k+2} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {d['precision']} |")
         lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.','']
         for p,d in trains:
             if 'postfit_validation' not in d:continue
-            lines+=[f"### Validation after latent fitting: {p['name']}",'','State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']
+            lines+=[f"### Validation after latent fitting: {p['name']} / {d['config']['tag']}",'','State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']
             for l,r in d['postfit_validation'].items():
                 vals={k:np.sqrt(v) for k,v in r.items() if k.endswith('squared_errors')}
                 pair=lambda k:f"{100*np.median(vals[k]):.3g}% / {100*np.quantile(vals[k],.9):.3g}%"

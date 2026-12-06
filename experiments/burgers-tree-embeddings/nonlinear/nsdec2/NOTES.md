@@ -148,3 +148,11 @@ Rate-aware training now retains independent validation error distributions
 after the same latent fitting used online, and the equal-size POD projection
 errors on those samples. These are coefficient-space tangent diagnostics, not
 claims about the numerical interface rates of the evolving tree.
+
+The independently regenerated rate dataset `rates1` is now checksummed and its
+job output retained; the large arrays remain in the shared ns2 training-data
+directory. A sequential single-GPU training suite compares state-only and
+rate-weighted losses, smaller and larger latent dimensions, and decoder width.
+All variants use these same float64 samples and keep their own unique shared
+model names. Selection will use the recorded validation diagnostics and actual
+development evolution, with every attempted variant retained.

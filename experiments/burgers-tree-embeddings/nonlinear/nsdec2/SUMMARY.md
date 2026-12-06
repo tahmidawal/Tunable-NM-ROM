@@ -13,6 +13,7 @@ Only the two development cases are scored. Training and validation flows are ind
 | job | spectral grid | training / validation flows | largest vorticity resolution gap | largest velocity resolution gap |
 |---|---:|---:|---:|---:|
 | ns2data1 | 1024 | 96 / 8 | 2.79e-06 | 7.17e-08 |
+| ns2rates1 | 1024 | 96 / 8 | — | — |
 
 Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.
 
@@ -20,9 +21,9 @@ Resolution gaps compare the generated training flows against twice the grid widt
 
 | job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |
 |---|---:|---|---:|---:|---|---|
-| ns2train16 | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
-| ns2train8 | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
-| ns2trainq8 | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | float64 |
+| ns2train16 / k16 | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
+| ns2train8 / k8 | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
+| ns2trainq8 / k8q8 | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | float64 |
 
 These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.
 
@@ -136,7 +137,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T02:39:00.078044+00:00: 1.2656 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.
+Observed 2026-12-06T02:44:10.814443+00:00: 1.4925 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -146,10 +147,10 @@ Observed 2026-12-06T02:39:00.078044+00:00: 1.2656 GPU-hours elapsed of the 40 GP
 | ns2repr8 | 7917708 | COMPLETED | 0.017778 |
 | ns2solve8 | 7917737 | COMPLETED | 0.26833 |
 | ns2train16 | 7917810 | COMPLETED | 0.021389 |
-| ns2tan8 | 7917844 | RUNNING | 0.30583 |
+| ns2tan8 | 7917844 | RUNNING | 0.39194 |
 | ns2trainq8 | 7917868 | COMPLETED | 0.018611 |
-| ns2rates1 | 7917874 | RUNNING | 0.16361 |
-| ns2econ8 | 7917891 | RUNNING | 0.11083 |
+| ns2rates1 | 7917874 | COMPLETED | 0.21833 |
+| ns2econ8 | 7917891 | RUNNING | 0.19694 |
 
 ## Current verdict
 
@@ -161,6 +162,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 |---|---:|---|---|
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2poly1/solve.json` | 7917683 | `815a97b9714f033c936f35edde928c50686f3494` | `06761fce1f141da947ec83627600bfecd1757dd3c24ef12d94bc63526cfc2d6d` |
+| `out/ns2rates1/data.json` | 7917874 | `d19b9b607560615e476afa71a3c2c131571ece6f` | `099b1f807b02ce3f26f80007248fca98c12b7d27cc72de422380c811be56bd0b` |
 | `out/ns2repr8/repr.json` | 7917708 | `29be868d7523e16006c6b6850ac61b5603c60eb4` | `1836bdc4def066318912f72681fd13b4699be9f6a3c3bd0623c9d247714b193b` |
 | `out/ns2solve8/solve.json` | 7917737 | `b0e793d3e50b14bbcb114674509a93624f2b522d` | `23cb4074156fff2650bf491ef408bf85d0ed198f5ef86301e5efabe1b9c7a209` |
 | `out/ns2train16/train.json` | 7917810 | `ad823a47c5b3a0a48ae1ad1cae35ce9f4024c701` | `9ae93ae9c4de34ccfc54a5327cc60f0cd7a481e4220242274ec934c83aace74c` |

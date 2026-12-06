@@ -203,7 +203,7 @@ class HighTreeSolver:
                     mass=jnp.einsum('nqi,nqj->nij',J,J);load=jnp.einsum('nqi,nq->ni',J,rr)
                     diagonal=jnp.diagonal(mass,axis1=1,axis2=2)
                     mass+=jax.vmap(jnp.diag)(1e-10*(diagonal+diagonal.mean(1,keepdims=True)))
-                    val=jnp.linalg.solve(mass,load[...,None])[...,0]
+                    val=M.small_spd_solve(mass,load)
                     rr=jnp.pad(val,((0,0),(0,16-self.NT)))
                 out=out.at[rows].add(rr*ok[:,None])
             return out,psi,it,res

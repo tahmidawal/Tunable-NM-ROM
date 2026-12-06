@@ -156,3 +156,21 @@ def homogeneous_value_jacobian(p,z,c):
     y=z@p['basis'].T+r*f
     jac=p['basis']+f[..., :,None]*(z/r)[...,None,:]+A-jnp.einsum('...ik,...k->...i',A,z)[..., :,None]*z[...,None,:]/(r*r)[...,None]
     return y.at[...,0].set(0.),jac.at[...,0,:].set(0.)
+
+
+def small_spd_solve(matrix,load):
+    """Fused double-precision LDL elimination for small leaf tangent systems.
+
+    The caller supplies its regularized symmetric positive-definite Gram.
+    Static tiny dimensions avoid a batched vendor LU call at every RK stage.
+    """
+    a=matrix;b=load;k=load.shape[-1];indices=jnp.arange(k)
+    for i in range(k):
+        column=jnp.where(indices>i,a[..., :,i],0.)
+        pivot=a[...,i,i]
+        a=a-column[..., :,None]*column[...,None,:]/pivot[...,None,None]
+        b=b-column*(b[...,i]/pivot)[...,None]
+    x=jnp.zeros_like(b)
+    for i in range(k-1,-1,-1):
+        x=x.at[...,i].set((b[...,i]-jnp.sum(a[...,i,:]*x,axis=-1))/a[...,i,i])
+    return x

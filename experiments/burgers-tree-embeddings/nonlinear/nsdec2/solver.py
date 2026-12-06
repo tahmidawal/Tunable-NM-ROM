@@ -288,7 +288,7 @@ class Solver:
                         load=jnp.einsum('nqi,nq->ni',J,b)
                         diag=jnp.diagonal(mass,axis1=1,axis2=2)
                         mass=mass+jax.vmap(jnp.diag)(self.damp*(diag+diag.mean(1,keepdims=True)))
-                        val=jnp.linalg.solve(mass,load[...,None])[...,0]
+                        val=M.small_spd_solve(mass,load) if self.homogeneous else jnp.linalg.solve(mass,load[...,None])[...,0]
                     if kind=='dec' and not self.homogeneous:
                         scale=jnp.where(jnp.abs(t[:,-1])>1e-8,t[:,-1],1e-8)
                         val=val.at[:,:self.k].divide(scale[:,None])

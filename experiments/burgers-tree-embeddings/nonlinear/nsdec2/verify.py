@@ -22,6 +22,14 @@ for path in (C.HERE/'out').glob('ns2*/train*.json'):
     assert all(files[f['path']]==f['sha256'] for f in d['provenance']),path
     trained[d['model_sha256']]=dict(file=str(path.relative_to(C.HERE)),commit=d['meta']['commit'],
                                   data_tag=d['config']['data'],data_storage=data['config'].get('storage','float32'))
+for path in (C.HERE/'out').glob('ns2*/distill.json'):
+    d=json.loads(path.read_text())
+    assert d['status']=='complete' and d['teacher_sha256'] in trained,path
+    teacher=trained[d['teacher_sha256']]
+    files={f['path']:f['sha256'] for f in datasets[teacher['data_tag']]['files']}
+    assert all(files[f['path']]==f['sha256'] for f in d['provenance']),path
+    trained[d['model_sha256']]=dict(file=str(path.relative_to(C.HERE)),commit=d['meta']['commit'],
+                                  data_tag=teacher['data_tag'],data_storage=teacher['data_storage'],teacher=teacher)
 # The regenerated rate dataset uses identical state trajectories and sampling.
 # Its resolution qualification is inherited only after this exact check.
 if 'rates1' in datasets and 'v1' in datasets:
@@ -74,6 +82,32 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
         if r['file'].endswith(('solve.json','accuracy.json')) and 'model_sha256' in d:
             assert d['model_sha256'] in trained,(p['name'],d['model_sha256'])
             stats['training_provenance']=trained[d['model_sha256']]
+        if r['file'].endswith('/comparison.json'):
+            assert d['status']=='complete' and d['model_sha256'] in trained,p['name']
+            stats['training_provenance']=trained[d['model_sha256']]
+            cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.startswith('uniform:') else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))
+            assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
+            for row in d['rows']:
+                assert row['case'] in ('nsA_thick','nsB_thin')
+                if row['status']!='ok':
+                    stats['failed_or_ineligible_rows'].append({k:v for k,v in row.items() if k not in ('repetitions','traceback')});continue
+                assert len(row['repetitions'])==cfg['repeats']
+                times=[]
+                for rep in row['repetitions'][1:]:
+                    assert all(v['own_gpu'] and not v['foreign'] for v in rep['contention'])
+                    assert np.isfinite(rep['errors']).all() and rep['worst_evolved']==max(rep['errors'][1:])
+                    assert rep['seconds']==rep['info']['wall_seconds'] and rep['mean_unknowns']==rep['info']['mean_unknowns']
+                    times.append(rep['seconds'])
+                    if 'history' in rep['info']:
+                        h=rep['info']['history'];mean=sum(v['interval']*v['unknowns'] for v in h)/sum(v['interval'] for v in h)
+                        assert abs(mean-rep['mean_unknowns'])<1e-8
+                    if row['backend']=='tree':assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
+                    assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
+                assert abs(float(np.median(times))-row['warm_seconds_median'])<1e-12
+                if 'step_check' in row:
+                    check=row['step_check'];assert all(v['own_gpu'] and not v['foreign'] for v in check['contention'])
+                    assert np.isfinite(check['errors']).all() and np.isfinite(check['gaps']).all()
+                stats['accepted_timing_rows']+=1
         if 'rows' in d and 'solve.json' in r['file']:
             assert d['status']=='complete',p['name']
             cfg=d['config']

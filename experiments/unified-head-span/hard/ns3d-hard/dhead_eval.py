@@ -124,7 +124,6 @@ def main():
         np.savez(a.out/'ops_dense.npz', **ops)
         rep['operators']['sha256'] = sha(a.out/'ops_dense.npz')
     arms = RK.RankArms(64, .2, Gdense, ops); del ops
-    truths, nus = reference(cfg, rep, save)
     Gold, oldops = P.load_rom(cfg['old_bank'], 64)
     rep['old_bank_sha256'] = sha(Path(cfg['old_bank'])/'output/G_64.npy')
     rep['old_ops_sha256'] = sha(Path(cfg['old_bank'])/'output/ops_64.npz')
@@ -132,11 +131,22 @@ def main():
         pinned = json.loads(Path(cfg['frozen_file']).read_text())
         assert rep['old_bank_sha256'] == pinned['old_bank_sha256']
         assert rep['old_ops_sha256'] == pinned['old_ops_sha256']
+        assert rep['bank_hashes_verified'] == pinned['bank_hashes']
+        assert cfg['dense_ops_sha256'] == pinned['dense_ops_sha256']
+        for r in cfg['ranks']:
+            for key,folder in [('checkpoint_sha256',cfg['heads']),('old_checkpoint_sha256',cfg['old_heads'])]:
+                assert sha(Path(folder)/RK.head_file(r,8,256)) == pinned['arms'][str(r)][key]
     oldarms = RK.RankArms(64, .2, Gold, oldops); del oldops
     oldev = np.asarray(json.loads((Path(cfg['old_bank'])/'output/bank.json').read_text())['meshes']['64']['pod_eigenvalues'])
     newev = np.load(Path(cfg['dense_bank'])/'eigenvalues.npy')
     frozen_old = json.loads(Path(cfg['paper_frozen']).read_text())['arms']
     frozen_new = json.loads(Path(cfg['frozen_file']).read_text())['arms'] if cfg['mode']=='fresh' else None
+    if frozen_new:
+        for r in cfg['ranks']:
+            paper = next(c for k,c in frozen_old.items() if c['kind']=='head' and c['rank']==r and not k.endswith('_fast'))
+            assert paper == frozen_new[str(r)]['paper_setting']
+    # No held-out fields are generated until every frozen input has been checked.
+    truths, nus = reference(cfg, rep, save)
     dense_idx = np.arange(21); output_idx = np.arange(0,21,4)
     for r in cfg['ranks']:
         rr = dict(development_rows=[], errors={}, settings={}, timing={}); rep['ranks'][str(r)] = rr

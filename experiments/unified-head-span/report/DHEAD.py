@@ -1,9 +1,11 @@
 """Generate DHEAD report and aggregates from retained JSONs and Slurm accounting."""
 from __future__ import annotations
 import hashlib
+import ast
 import json
 from pathlib import Path
 import re
+import subprocess
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +21,16 @@ def digest(path):
 def read(name):
     p = ROOT/'runs'/name/'output/summary.json'
     return json.loads(p.read_text()) if p.exists() else None
+
+
+def cohort_seed(summary):
+    """Recover dataset seed from the archived source revision, not a handwritten result."""
+    cfg=summary['config']
+    if 'seed' in cfg: return cfg['seed']
+    source=subprocess.check_output(['git','show',summary['source_commit']+':experiments/unified-head-span/hard/ns3d-hard/pipeline.py'],text=True)
+    node=next(n for n in ast.parse(source).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SEEDS' for t in n.targets))
+    seeds={kw.arg:ast.literal_eval(kw.value) for kw in node.value.keywords}
+    return seeds['train' if cfg['mode'] in ('data','train') else 'dev']
 
 
 def metric(values):
@@ -55,6 +67,10 @@ def safe(obj):
     return obj
 
 
+def fmt(x):
+    return 'unavailable' if x is None else f'{x:.6f}'
+
+
 def main():
     agg=dict(schema='DHEAD-aggregates-v1',sources={},jobs=[],controls={},ranks={},failures=[],retractions=[])
     reports={key:read(name) for key,name in SOURCES.items()}
@@ -66,6 +82,9 @@ def main():
         job=(run/'JOB_ID.txt').read_text().strip(); summary=read(run.name)
         row=dict(run=run.name,job_id=job,state='NOT_YET_PULLED',allocated_gpu_seconds=None,
                  gpu=summary.get('gpu') if summary else None,complete=summary.get('complete',False) if summary else False)
+        if summary:
+            row.update(cohort_seed=cohort_seed(summary),family=summary['config'].get('family'),
+                       mesh=summary['config'].get('mesh'),source_commit=summary['source_commit'])
         if (run/'sacct.txt').exists():
             lines=(run/'sacct.txt').read_text().splitlines()
             keys=lines[0].split('|')
@@ -79,6 +98,7 @@ def main():
             row['gpu_preflight']='jax_backend=gpu' in log
             row['clean_exit']='RUN_EXIT=0' in log
             row['warning_lines']=[x for x in log.splitlines() if re.search(r'captured.*constant|out of memory|RESOURCE_EXHAUSTED|no space left|Traceback|cuInit',x,re.I)]
+            row['affinity_notes']=[x for x in log.splitlines() if 'hwloc_set_cpubind' in x]
             row['checksum_verified']=(run/'REMOTE-RESULTS.sha256').read_bytes()==(run/'RESULTS.sha256').read_bytes()
             if row['state']!='COMPLETED' or not row['complete'] or row['warning_lines']:
                 agg['failures'].append(dict(run=run.name,state=row['state'],warnings=row['warning_lines']))
@@ -141,7 +161,10 @@ def main():
         lines.append(f"| {j['run']} | {j['job_id']} | {(j['gpu'] or 'pending').split(',')[0]} | {j['state']} | {j['allocated_gpu_seconds'] if j['allocated_gpu_seconds'] is not None else 'pending'} |")
     lines+=['',f"Pulled-job total: {agg['allocated_gpu_seconds']} GPU-seconds ({agg['allocated_gpu_hours']:.6f} GPU-hours). Budget: {agg['budget_gpu_seconds']} GPU-seconds. Pending jobs are not counted until accounting is pulled.",'','## Training and controls','']
     if 'training' in agg:
-        lines+=['| Width | Validation median % | Validation maximum % |','|---|---:|---:|']
+        recipe=training['recipe']; split=training['split']
+        lines+=[f"Family {training['config']['family']}, mesh ${training['config']['mesh']}^3$, training-pool seed {cohort_seed(training)}. The head has {recipe['k']} latent coordinates, hidden width {recipe['width']}, and a linear skip. The fixed training seed is {recipe['actual_seed']}; {split['cases']} trajectories supply {split['train_states']} fitting snapshots and {split['val_states']} validation snapshots. The full recipe is in the protocol.",
+                '', 'Validation fits independently reconstruct the withheld training snapshots, before time integration.','',
+                '| Width | Validation state median % | Validation state maximum % |','|---|---:|---:|']
         for r,v in agg['training'].items(): lines.append(f"| {r} | {100*v['fit']['val']['median']:.6f} | {100*v['fit']['val']['worst']:.6f} |")
     if control:
         lines+=['','| Width | Control validation median ratio | Control validation maximum ratio | Within registered tolerance |','|---|---:|---:|---|']
@@ -152,15 +175,16 @@ def main():
         if stage not in agg: continue
         lines+=['',f'## {stage.capitalize()}','']
         if stage=='development': lines+=['Development results select settings; they do not establish held-out claims.','']
-        lines+=['| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % |','|---|---|---:|---:|---:|---:|']
+        lines+=['| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % | Cases above 1%, output/dense | Nonfinite cases, output/dense |','|---|---|---:|---:|---:|---:|---:|---:|']
         for r,rr in agg[stage]['ranks'].items():
             for name,arm in rr['arms'].items():
                 nums=[arm[m][v] if arm[m] else None for m,v in [('output','median'),('output','maximum'),('dense','median'),('dense','maximum')]]
-                lines.append('| '+r+' | '+name+' | '+' | '.join(f'{100*x:.6f}' if x is not None else 'unavailable' for x in nums)+' |')
-        lines+=['','| Width | New head compared with / time measure | Paired median ratio | Largest-error ratio | Criterion passed |','|---|---|---:|---:|---|']
+                counts=['/'.join(str(arm[m][key]) if arm[m] else 'unavailable' for m in ('output','dense')) for key in ('above_one_percent','nonfinite')]
+                lines.append('| '+r+' | '+name+' | '+' | '.join(f'{100*x:.6f}' if x is not None else 'unavailable' for x in nums)+' | '+' | '.join(counts)+' |')
+        lines+=['','| Width | New head compared with / time measure | Paired median ratio | Largest-error ratio | Cases better | Ratios above two | Criterion passed |','|---|---|---:|---:|---:|---:|---|']
         for r,rr in agg[stage]['ranks'].items():
             for name,v in rr['comparisons'].items():
-                lines.append(f"| {r} | {name} | {v['paired_median_ratio']:.6f} | {v['largest_error_ratio']:.6f} | {v['passed']} |")
+                lines.append(f"| {r} | {name} | {fmt(v['paired_median_ratio'])} | {fmt(v['largest_error_ratio'])} | {v['cases_better']} | {v['ratios_above_two']} | {v['passed']} |")
         lines+=['','| Width | Timed call | Median ms | Ratio to frozen head | Timing outliers |','|---|---|---:|---:|---:|']
         for r,rr in agg[stage]['ranks'].items():
             for name,v in rr['timing'].items():
@@ -174,19 +198,25 @@ def main():
             '| Bank / POD | Fixed spatial functions obtained by principal-component decomposition of centred training fields. |',
             '| Width | Number of spatial functions retained from the bank. |',
             '| Head / latent code | Network mapping a small set of unknown coordinates into bank coefficients. |',
+            '| Centring | Translating a field to place its energy-weighted spatial centre at the same reference location. |',
+            '| Hidden width / linear skip | Number of network units in each hidden layer / a direct linear connection from the latent code to the output coefficients. |',
             '| Span | All linear combinations of the bank functions; the solver finds all coefficients. |',
             '| Dense / output | Every sampled time at the finer output interval / the original benchmark output times, excluding the initial time for trajectory errors. |',
             '| Median / maximum error % | Middle / largest case error, expressed as a percentage of the initial field norm. |',
             '| Paired median ratio | Middle value of the per-case new-head error divided by comparator error; below one favours the new head. |',
             '| Largest-error ratio | Largest new-head error divided by largest comparator error. |',
             '| Criterion passed | Paired median ratio below one and largest-error ratio at most one. |',
+            '| Cases better / ratios above two | Count with smaller new-head error / count where new-head error exceeds twice comparator error. |',
+            '| Nonfinite / cases above 1% | Failed numeric outputs / case errors exceeding one percent of the initial field norm. |',
             '| M / tests | Number of smooth spatial functions used to measure the weak residual of the equations. |',
+            '| Weak residual | Mismatch in the differential equations after projecting onto smooth spatial test functions. |',
             '| Steps / sweeps | Time advances / nonlinear solver updates at each advance. |',
             '| Development / validation / held-out | Cases used to choose solver settings / training cases withheld from fitting / fresh cases used once after freezing. |',
             '| Frozen | A model or setting fixed before held-out evaluation. |',
             '| Control ratio | Retrained validation error divided by the stored original validation error. |',
             '| GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |',
             '| Median ms / timing outlier | Middle warm-call runtime in milliseconds / a repetition exceeding twice its case median. |',
+            '| Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |',
             '| SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |',
             '| f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |']
     (HERE/'DHEAD.md').write_text('\n'.join(lines)+'\n')

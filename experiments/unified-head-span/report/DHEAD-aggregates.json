@@ -30,6 +30,10 @@
       "allocated_gpu_seconds": 46,
       "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
       "complete": true,
+      "cohort_seed": 2026111111,
+      "family": "B",
+      "mesh": 64,
+      "source_commit": "1a5da3b8d0aed1fb95eca6e5ea791fc540d7c95f",
       "allocated_gpus": 1,
       "elapsed_seconds": 46,
       "node": "pax050",
@@ -37,6 +41,7 @@
       "gpu_preflight": true,
       "clean_exit": true,
       "warning_lines": [],
+      "affinity_notes": [],
       "checksum_verified": true
     },
     {
@@ -46,6 +51,10 @@
       "allocated_gpu_seconds": 43,
       "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
       "complete": true,
+      "cohort_seed": 2026111111,
+      "family": "B",
+      "mesh": 64,
+      "source_commit": "1a5da3b8d0aed1fb95eca6e5ea791fc540d7c95f",
       "allocated_gpus": 1,
       "elapsed_seconds": 43,
       "node": "pax050",
@@ -53,6 +62,7 @@
       "gpu_preflight": true,
       "clean_exit": true,
       "warning_lines": [],
+      "affinity_notes": [],
       "checksum_verified": true
     },
     {
@@ -62,6 +72,10 @@
       "allocated_gpu_seconds": 322,
       "gpu": "NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd",
       "complete": true,
+      "cohort_seed": 2026111112,
+      "family": "B",
+      "mesh": 64,
+      "source_commit": "3b6decd22ec61df349d7544a45706b49eb813360",
       "allocated_gpus": 1,
       "elapsed_seconds": 322,
       "node": "pax144",
@@ -69,6 +83,10 @@
       "gpu_preflight": true,
       "clean_exit": true,
       "warning_lines": [],
+      "affinity_notes": [
+        "E1206 18:35:43.659181  513161 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]",
+        "E1206 18:35:47.936608  513213 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]"
+      ],
       "checksum_verified": true
     },
     {

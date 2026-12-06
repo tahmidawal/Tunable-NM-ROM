@@ -36,18 +36,24 @@ No result has been retracted. This is a fixed training recipe and one bank, at o
 | Bank / POD | Fixed spatial functions obtained by principal-component decomposition of centred training fields. |
 | Width | Number of spatial functions retained from the bank. |
 | Head / latent code | Network mapping a small set of unknown coordinates into bank coefficients. |
+| Centring | Translating a field to place its energy-weighted spatial centre at the same reference location. |
+| Hidden width / linear skip | Number of network units in each hidden layer / a direct linear connection from the latent code to the output coefficients. |
 | Span | All linear combinations of the bank functions; the solver finds all coefficients. |
 | Dense / output | Every sampled time at the finer output interval / the original benchmark output times, excluding the initial time for trajectory errors. |
 | Median / maximum error % | Middle / largest case error, expressed as a percentage of the initial field norm. |
 | Paired median ratio | Middle value of the per-case new-head error divided by comparator error; below one favours the new head. |
 | Largest-error ratio | Largest new-head error divided by largest comparator error. |
 | Criterion passed | Paired median ratio below one and largest-error ratio at most one. |
+| Cases better / ratios above two | Count with smaller new-head error / count where new-head error exceeds twice comparator error. |
+| Nonfinite / cases above 1% | Failed numeric outputs / case errors exceeding one percent of the initial field norm. |
 | M / tests | Number of smooth spatial functions used to measure the weak residual of the equations. |
+| Weak residual | Mismatch in the differential equations after projecting onto smooth spatial test functions. |
 | Steps / sweeps | Time advances / nonlinear solver updates at each advance. |
 | Development / validation / held-out | Cases used to choose solver settings / training cases withheld from fitting / fresh cases used once after freezing. |
 | Frozen | A model or setting fixed before held-out evaluation. |
 | Control ratio | Retrained validation error divided by the stored original validation error. |
 | GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |
 | Median ms / timing outlier | Middle warm-call runtime in milliseconds / a repetition exceeding twice its case median. |
+| Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |
 | SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |
 | f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |

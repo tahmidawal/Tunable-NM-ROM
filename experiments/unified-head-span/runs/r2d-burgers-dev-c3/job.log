@@ -1,0 +1,14 @@
+source_commit=b954417a188e58735f897169b68fbc5ea63f1d0e job=7818216 host=pax144
+NVIDIA A100-PCIE-40GB, GPU-fadb6298-2f35-eafe-4e6a-27c8b618b26a, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.35:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+E1202 19:18:48.041500  649932 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1202 19:18:51.056457  649999 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+case 3 head err=2.5447e-02 evolved=2.2698e-02 t=2.40s stat=True it=308
+case 3 span err=2.2573e-03 evolved=2.2573e-03 t=1.65s stat=True it=151
+case 3 span_common err=2.5447e-02 evolved=1.9845e-02 t=1.66s stat=True it=152
+case 3 span_rule err=1.8980e-03 evolved=1.3334e-03 t=2.13s stat=True it=151
+case 3 head_rule err=2.5447e-02 evolved=2.2528e-02 t=2.66s stat=True it=310
+done
+RUN_EXIT=0

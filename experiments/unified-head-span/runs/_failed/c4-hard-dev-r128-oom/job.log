@@ -1,0 +1,51 @@
+source_commit=9bc74db903ccbbd6d9235bbdb55f45507c22f1b7 job=7830435 host=pax051
+NVIDIA A100-PCIE-40GB, GPU-a840f593-3e39-4ee0-681d-f3898b49b09b, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.33:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+energy rule: {'complete_tests': 159012, 'min_capture_complete': 0.649829570417206, 'median_capture_complete': 0.8283962517056453, 'min_capture_2336': 0.05413470752129113, 'M_rule': 155260, 'rule_basis': 'relative to complete test space (registered fallback)', 'min_capture_M_rule': 0.6435549912823058}
+E1203 14:12:15.641079 2394691 gpu_hlo_schedule.cc:968] The byte size of input/output arguments (40700477440) exceeds the base limit (31805407232). This indicates an error in the calculation!
+W1203 14:12:25.654290 2394691 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 18.95GiB (rounded to 20350238720)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1203 14:12:25.654456 2394691 bfc_allocator.cc:525] **_________________________________________________________________________________________________*
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/unified-confirm-20261203/c4-hard-dev-r128/code/experiments/unified-head-span/hard/ns3d-hard/hard_span.py", line 166, in <module>
+    main()
+    ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/unified-confirm-20261203/c4-hard-dev-r128/code/experiments/unified-head-span/hard/ns3d-hard/hard_span.py", line 102, in main
+    ops_rule, checks = P.build_ops(G, n, m_rule)
+                       ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/unified-confirm-20261203/c4-hard-dev-r128/code/experiments/unified-head-span/hard/ns3d-hard/pipeline.py", line 186, in build_ops
+    got = np.asarray(R.contract(jnp.asarray(T), jnp.asarray(c)))[subset]
+                                ~~~~~~~~~~~^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/array_constructors.py", line 453, in asarray
+    return array(a, dtype=dtype, copy=bool(copy), order=order, device=device,
+                 out_sharding=out_sharding)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/array_constructors.py", line 208, in array
+    return lax.stage(object)
+           ~~~~~~~~~^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/lax/lax.py", line 1626, in stage
+    return stage_p.bind(x)
+           ~~~~~~~~~~~~^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/core.py", line 705, in bind
+    return self.bind_with_trace(prev_trace, args, avals, params)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/lax/lax.py", line 5406, in _stage_bind_with_trace
+    return trace.stage_value(args[0])
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/core.py", line 1283, in stage_value
+    return self.process_primitive(stage_p, [val], {})
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/core.py", line 1294, in process_primitive
+    return primitive.impl(*args, **params)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/lax/lax.py", line 5396, in _stage_impl
+    return dispatch.apply_primitive(stage_p, x)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/dispatch.py", line 88, in apply_primitive
+    outs = fun(*args)
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 18.95GiB. [tf-allocator-allocation-error='']
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

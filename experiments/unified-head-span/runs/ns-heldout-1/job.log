@@ -1,0 +1,81 @@
+source_commit=488a579ab9efa25d876401ca7b10f856d7f26416 job=7786652 host=pax142
+NVIDIA A100-PCIE-40GB, GPU-f035c4c0-85b2-cc3e-5b3e-8c686397d2d6, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.30:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+E1201 20:43:10.278113    3644 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1201 20:43:15.121603    3755 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+case 2026112301/8 head err=7.6858e-04 t=0.12s stat=True it=61
+case 2026112301/8 span err=1.0611e-02 t=0.17s stat=True it=92
+case 2026112301/8 span_common err=1.0644e-02 t=0.17s stat=True it=92
+case 2026112301/8 A_1e+08 err=7.6858e-04 t=0.16s stat=True it=61
+case 2026112301/8 Aw_1e+08 err=7.6858e-04 t=0.17s stat=True it=61
+case 2026112301/8 C_0 err=7.6858e-04 t=0.12s stat=True it=61
+case 2026112301/8 A_1 err=7.7021e-04 t=0.15s stat=True it=61
+case 2026112301/8 Aw_0.1 err=7.6857e-04 t=0.16s stat=True it=61
+case 2026112301/8 C_4 err=7.7178e-04 t=0.17s stat=True it=89
+case 2026112301/9 head err=7.7801e-04 t=0.12s stat=True it=61
+case 2026112301/9 span err=3.4246e-03 t=0.17s stat=True it=87
+case 2026112301/9 span_common err=3.4617e-03 t=0.18s stat=True it=87
+case 2026112301/9 A_1e+08 err=7.7801e-04 t=0.16s stat=True it=61
+case 2026112301/9 Aw_1e+08 err=7.7801e-04 t=0.16s stat=True it=61
+case 2026112301/9 C_0 err=7.7801e-04 t=0.12s stat=True it=61
+case 2026112301/9 A_1 err=7.7863e-04 t=0.16s stat=True it=62
+case 2026112301/9 Aw_0.1 err=7.7798e-04 t=0.16s stat=True it=61
+case 2026112301/9 C_4 err=7.8106e-04 t=0.17s stat=True it=90
+case 2026112301/10 head err=7.6299e-04 t=0.14s stat=True it=61
+case 2026112301/10 span err=5.8998e-03 t=0.19s stat=True it=82
+case 2026112301/10 span_common err=5.9615e-03 t=0.19s stat=True it=82
+case 2026112301/10 A_1e+08 err=7.6299e-04 t=0.18s stat=True it=61
+case 2026112301/10 Aw_1e+08 err=7.6299e-04 t=0.18s stat=True it=61
+case 2026112301/10 C_0 err=7.6299e-04 t=0.12s stat=True it=61
+case 2026112301/10 A_1 err=7.6268e-04 t=0.16s stat=True it=61
+case 2026112301/10 Aw_0.1 err=7.6299e-04 t=0.17s stat=True it=61
+case 2026112301/10 C_4 err=7.6202e-04 t=0.18s stat=True it=84
+case 2026112301/11 head err=5.3755e-04 t=0.12s stat=True it=61
+case 2026112301/11 span err=4.6285e-03 t=0.16s stat=True it=83
+case 2026112301/11 span_common err=4.5872e-03 t=0.16s stat=True it=83
+case 2026112301/11 A_1e+08 err=5.3755e-04 t=0.15s stat=True it=61
+case 2026112301/11 Aw_1e+08 err=5.3755e-04 t=0.15s stat=True it=61
+case 2026112301/11 C_0 err=5.3755e-04 t=0.11s stat=True it=61
+case 2026112301/11 A_1 err=5.3824e-04 t=0.15s stat=True it=61
+case 2026112301/11 Aw_0.1 err=5.3754e-04 t=0.15s stat=True it=61
+case 2026112301/11 C_4 err=5.3982e-04 t=0.16s stat=True it=84
+case 2026112301/12 head err=6.5216e-04 t=0.12s stat=True it=61
+case 2026112301/12 span err=2.9995e-03 t=0.16s stat=True it=82
+case 2026112301/12 span_common err=2.9877e-03 t=0.17s stat=True it=82
+case 2026112301/12 A_1e+08 err=6.5216e-04 t=0.16s stat=True it=61
+case 2026112301/12 Aw_1e+08 err=6.5216e-04 t=0.16s stat=True it=61
+case 2026112301/12 C_0 err=6.5216e-04 t=0.12s stat=True it=61
+case 2026112301/12 A_1 err=6.5236e-04 t=0.16s stat=True it=62
+case 2026112301/12 Aw_0.1 err=6.5213e-04 t=0.17s stat=True it=62
+case 2026112301/12 C_4 err=6.5468e-04 t=0.17s stat=True it=89
+case 2026112301/13 head err=7.4066e-04 t=0.11s stat=True it=61
+case 2026112301/13 span err=5.1963e-03 t=0.16s stat=True it=84
+case 2026112301/13 span_common err=5.1748e-03 t=0.16s stat=True it=84
+case 2026112301/13 A_1e+08 err=7.4066e-04 t=0.15s stat=True it=61
+case 2026112301/13 Aw_1e+08 err=7.4066e-04 t=0.15s stat=True it=61
+case 2026112301/13 C_0 err=7.4066e-04 t=0.12s stat=True it=61
+case 2026112301/13 A_1 err=7.4063e-04 t=0.16s stat=True it=61
+case 2026112301/13 Aw_0.1 err=7.4069e-04 t=0.16s stat=True it=61
+case 2026112301/13 C_4 err=7.3991e-04 t=0.16s stat=True it=82
+case 2026112301/14 head err=8.8472e-04 t=0.12s stat=True it=61
+case 2026112301/14 span err=6.8309e-03 t=0.16s stat=True it=83
+case 2026112301/14 span_common err=6.8242e-03 t=0.16s stat=True it=83
+case 2026112301/14 A_1e+08 err=8.8472e-04 t=0.16s stat=True it=61
+case 2026112301/14 Aw_1e+08 err=8.8472e-04 t=0.16s stat=True it=61
+case 2026112301/14 C_0 err=8.8472e-04 t=0.12s stat=True it=61
+case 2026112301/14 A_1 err=8.9175e-04 t=0.16s stat=True it=62
+case 2026112301/14 Aw_0.1 err=8.8471e-04 t=0.16s stat=True it=61
+case 2026112301/14 C_4 err=8.8603e-04 t=0.17s stat=True it=90
+case 2026112301/15 head err=9.1484e-04 t=0.12s stat=True it=61
+case 2026112301/15 span err=5.0513e-03 t=0.18s stat=True it=92
+case 2026112301/15 span_common err=5.0930e-03 t=0.18s stat=True it=93
+case 2026112301/15 A_1e+08 err=9.1484e-04 t=0.16s stat=True it=61
+case 2026112301/15 Aw_1e+08 err=9.1484e-04 t=0.16s stat=True it=61
+case 2026112301/15 C_0 err=9.1484e-04 t=0.12s stat=True it=61
+case 2026112301/15 A_1 err=9.1589e-04 t=0.16s stat=True it=61
+case 2026112301/15 Aw_0.1 err=9.1491e-04 t=0.16s stat=True it=61
+case 2026112301/15 C_4 err=9.2184e-04 t=0.16s stat=True it=86
+done
+RUN_EXIT=0

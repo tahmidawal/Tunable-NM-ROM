@@ -1,0 +1,71 @@
+source_commit=e05d840ed2f06f03c2bcfb91b99865482375cf82 job=7818645 host=pax007
+NVIDIA A100 80GB PCIe, GPU-d42f861f-5671-0903-44f1-03a1c661d3b8, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+jax_backend=gpu
+case 202609202/0 head_584 err=8.3382e-04 t=15.2ms stat=True
+case 202609202/0 span err=8.5092e-04 t=20.1ms stat=True
+case 202609202/0 span_noframe err=1.6754e-01 t=18.7ms stat=True
+case 202609202/0 span_dt005 err=8.6812e-04 t=39.0ms stat=True
+case 202609202/1 head_584 err=9.3959e-04 t=15.3ms stat=True
+case 202609202/1 span err=9.6757e-04 t=20.8ms stat=True
+case 202609202/1 span_noframe err=2.4036e-01 t=19.1ms stat=True
+case 202609202/1 span_dt005 err=1.0276e-03 t=38.7ms stat=True
+case 202609202/2 head_584 err=6.5449e-04 t=15.5ms stat=True
+case 202609202/2 span err=6.7717e-04 t=20.4ms stat=True
+case 202609202/2 span_noframe err=1.6951e-01 t=19.3ms stat=True
+case 202609202/2 span_dt005 err=6.8395e-04 t=38.5ms stat=True
+case 202609202/3 head_584 err=1.2210e-03 t=15.8ms stat=True
+case 202609202/3 span err=1.3027e-03 t=20.7ms stat=True
+case 202609202/3 span_noframe err=1.6382e-01 t=19.2ms stat=True
+case 202609202/3 span_dt005 err=1.2843e-03 t=38.5ms stat=True
+case 202609202/4 head_584 err=1.0375e-03 t=15.6ms stat=True
+case 202609202/4 span err=1.1281e-03 t=20.7ms stat=True
+case 202609202/4 span_noframe err=1.6964e-01 t=19.4ms stat=True
+case 202609202/4 span_dt005 err=1.1055e-03 t=38.4ms stat=True
+case 202609202/5 head_584 err=1.8560e-03 t=15.6ms stat=True
+case 202609202/5 span err=1.9833e-03 t=20.3ms stat=True
+case 202609202/5 span_noframe err=2.1486e-01 t=19.4ms stat=True
+case 202609202/5 span_dt005 err=1.9713e-03 t=38.5ms stat=True
+case 202609202/6 head_584 err=6.9361e-04 t=15.7ms stat=True
+case 202609202/6 span err=7.1987e-04 t=20.5ms stat=True
+case 202609202/6 span_noframe err=1.6993e-01 t=19.4ms stat=True
+case 202609202/6 span_dt005 err=7.0721e-04 t=38.5ms stat=True
+case 202609202/7 head_584 err=7.9182e-04 t=15.7ms stat=True
+case 202609202/7 span err=8.1409e-04 t=20.7ms stat=True
+case 202609202/7 span_noframe err=2.1641e-01 t=19.4ms stat=True
+case 202609202/7 span_dt005 err=8.6440e-04 t=38.9ms stat=True
+case 202609202/8 head_584 err=8.3979e-04 t=15.7ms stat=True
+case 202609202/8 span err=8.6635e-04 t=20.8ms stat=True
+case 202609202/8 span_noframe err=2.0074e-01 t=19.2ms stat=True
+case 202609202/8 span_dt005 err=9.0787e-04 t=38.5ms stat=True
+case 202609202/9 head_584 err=1.2633e-03 t=15.4ms stat=True
+case 202609202/9 span err=1.3813e-03 t=20.8ms stat=True
+case 202609202/9 span_noframe err=2.1473e-01 t=19.6ms stat=True
+case 202609202/9 span_dt005 err=1.3216e-03 t=38.6ms stat=True
+case 202609202/10 head_584 err=1.0399e-03 t=15.6ms stat=True
+case 202609202/10 span err=1.2221e-03 t=21.3ms stat=True
+case 202609202/10 span_noframe err=2.5637e-01 t=19.2ms stat=True
+case 202609202/10 span_dt005 err=1.0879e-03 t=38.5ms stat=True
+case 202609202/11 head_584 err=6.9137e-04 t=15.3ms stat=True
+case 202609202/11 span err=7.2683e-04 t=20.2ms stat=True
+case 202609202/11 span_noframe err=2.1056e-01 t=19.2ms stat=True
+case 202609202/11 span_dt005 err=7.2144e-04 t=38.2ms stat=True
+case 202609202/12 head_584 err=9.9430e-04 t=15.5ms stat=True
+case 202609202/12 span err=1.0882e-03 t=21.1ms stat=True
+case 202609202/12 span_noframe err=2.2214e-01 t=19.4ms stat=True
+case 202609202/12 span_dt005 err=1.0430e-03 t=38.5ms stat=True
+case 202609202/13 head_584 err=1.4536e-03 t=15.5ms stat=True
+case 202609202/13 span err=1.5774e-03 t=20.6ms stat=True
+case 202609202/13 span_noframe err=2.4262e-01 t=19.3ms stat=True
+case 202609202/13 span_dt005 err=1.5343e-03 t=38.5ms stat=True
+case 202609202/14 head_584 err=7.0283e-04 t=15.6ms stat=True
+case 202609202/14 span err=7.1006e-04 t=20.4ms stat=True
+case 202609202/14 span_noframe err=1.9156e-01 t=19.3ms stat=True
+case 202609202/14 span_dt005 err=7.1749e-04 t=38.6ms stat=True
+case 202609202/15 head_584 err=1.3730e-03 t=15.6ms stat=True
+case 202609202/15 span err=1.4841e-03 t=20.4ms stat=True
+case 202609202/15 span_noframe err=2.3345e-01 t=19.2ms stat=True
+case 202609202/15 span_dt005 err=1.4473e-03 t=38.5ms stat=True
+done
+RUN_EXIT=0

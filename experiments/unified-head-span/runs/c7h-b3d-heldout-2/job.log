@@ -1,0 +1,16 @@
+source_commit=4843f49462f07ec6cdb8ed43010be51b70de8603 job=7830832 host=pax144
+NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.32:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+E1203 14:30:31.187963    5412 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1203 14:30:33.694559    5516 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+[mesh 65] bank evaluated (250047, 512) 5.7s
+[mesh 65] A (250047, 512) 8.7s
+energy {'M_paper': 2052, 'M_rule': 4352, 'min_capture_paper': 0.839252786809361, 'median_capture_paper': 0.9929046586626604, 'min_capture_rule': 0.9801792490361442}
+case 4 span_paperM M=2052 err=1.9206e-03 evolved=6.8098e-04 t=2.34s reasons={'4': 50}
+case 4 span_rule M=4352 err=1.9206e-03 evolved=6.6740e-04 t=2.35s reasons={'4': 50}
+case 5 span_paperM M=2052 err=8.8890e-04 evolved=8.8890e-04 t=2.34s reasons={'4': 50}
+case 5 span_rule M=4352 err=8.6966e-04 evolved=8.6966e-04 t=2.35s reasons={'4': 50}
+done
+RUN_EXIT=0

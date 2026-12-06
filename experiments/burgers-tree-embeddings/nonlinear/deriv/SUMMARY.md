@@ -34,12 +34,12 @@ Rows 1-5: fitted leaves at level 3, mean over the five outputs (tables (b), (c))
 | viscosity 0.001: one-at-a-time runs above 2% or blown up | 2 of 27 | 2 of 27 | 3 of 27 | 3 of 27 | 15 of 27 | 9 of 27 | 8 of 27 |
 | viscosity 0.00025: one-at-a-time runs above 2% or blown up | 3 of 18 | 3 of 18 | 9 of 18 | 6 of 18 | - | 16 of 18 | 10 of 18 |
 
-With the latent trust region (same counts, same settings):
+With the trust region (same counts, same settings): without -> latent trigger only -> latent and out-of-tangent triggers.
 
-| decoder | viscosity 0.001: runs above 2% or blown up, without -> with | viscosity 0.00025: without -> with |
+| decoder | viscosity 0.001: runs above 2% or blown up | viscosity 0.00025: runs above 2% or blown up |
 |---|---|---|
-| existing decoder (value loss) | 2 of 27 -> 3 of 27 | 3 of 18 -> 3 of 18 |
-| `dvtB`: value + 1 x gradient + 0.1 x laplacian | 3 of 27 -> 2 of 27 | 6 of 18 -> 7 of 18 |
+| existing decoder (value loss) | 2 of 27 -> 3 of 27 -> - | 3 of 18 -> 3 of 18 -> - |
+| `dvtB`: value + 1 x gradient + 0.1 x laplacian | 3 of 27 -> 2 of 27 -> - | 6 of 18 -> 7 of 18 -> - |
 
 ## Decoders trained
 
@@ -421,7 +421,7 @@ Base setting (step C, unchanged): `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,
 | devA_smooth | `dvtT`: value + 1 x gradient + 0.1 x laplacian + 1 x tangent | 0.33% | 951 | 1/8 | 69 | 0.17 | 0.06 | 0.35 |
 | devA_smooth | `dvtW`: value + 1 x gradient + 0.1 x laplacian, first layer 96 | 0.27% | 951 | 1/8 | 69 | 0.19 | 0.06 | 0.34 |
 
-Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region.
+Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region (latent trigger + out-of-tangent trigger).
 
 | decoder | setting | case | error | unknowns | warm s | time ratio | trust switches |
 |---|---|---|---|---|---|---|---|
@@ -669,7 +669,7 @@ Base setting (step C, unchanged): `tol_up=3e-3,tol_split=0.05,tol_fit=3e-3,FAST,
 | devA_smooth | `dvtT`: value + 1 x gradient + 0.1 x laplacian + 1 x tangent | 0.15% | 1,179 | 1/32 | 71 | 0.18 | 0.06 | 0.32 |
 | devA_smooth | `dvtW`: value + 1 x gradient + 0.1 x laplacian, first layer 96 | 0.15% | 1,179 | 1/32 | 71 | 0.18 | 0.06 | 0.31 |
 
-Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region.
+Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region (latent trigger + out-of-tangent trigger).
 
 | decoder | setting | case | error | unknowns | warm s | time ratio | trust switches |
 |---|---|---|---|---|---|---|---|

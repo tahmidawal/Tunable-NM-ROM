@@ -6,4 +6,4 @@ set -e; cd "$(dirname "$0")/../.."; N=$1; M=$2; D=$3; A=$4; shift 4
 [ -f "cluster/$N.sbatch" ] || { echo "NOT SUBMITTED: $N"; exit 1; }
 for i in 1 2 3 4 5; do git -c gc.auto=0 add cluster/ledger.json "cluster/$N.sbatch" && git -c gc.auto=0 commit -q -m "deriv: submit $N
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" -- cluster/ledger.json "cluster/$N.sbatch" && break; sleep 4; done; git log --oneline | head -1
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- cluster/ledger.json "cluster/$N.sbatch" && break; sleep 4; done; git log --oneline | head -1

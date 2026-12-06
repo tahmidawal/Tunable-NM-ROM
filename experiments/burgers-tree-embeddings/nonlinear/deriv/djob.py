@@ -6,7 +6,8 @@ For every model, in this order and on this job's GPU, nonlinear/adaptive/run_ada
 step-C configurations of nonlinear/adaptive/stages_c.py: set `full` = every configuration of stage f1 (viscosity 0.001) or f2
 (0.00025); set `red` = the base setting and one threshold changed at a time (tol_up, tol_split, tol_fit, deepest decoder level);
 set `base` = the base setting only. The adaptive polynomial tree runs last in the same job (plans of f1 / f2).
-A name ending in `+tr` (e.g. `dvtB+tr:red`) runs the same decoder with the latent trust region of tsolve.py (trun.py; tag <name>tr).
+A name ending in `+tr` (e.g. `dvtB+tr:red`) runs the same decoder with the latent trust region of tsolve.py (trun.py; tag <name>tr);
+`+tt` adds the out-of-tangent bound to it (tag <name>tt).
 Model `old` is nonlinear/out/model_k8.pkl; any other name is $PTB_SHARED/dv/<name>/model.pkl unless a path is given.
 Writes DIR/<nu tag>_<name>.json and DIR/polytree_<nu tag>_<last name>/result.json.
 """
@@ -20,7 +21,7 @@ if __name__ == '__main__':
     sets = dict(full=S.F2 if lo else S.F1, red=RED2 if lo else RED1, base=(S.F2 if lo else S.F1)[:1]); base = [sys.executable, f'{AD}/run_adaptive.py', '--out', a.out, '--cases', a.cases]+(['--nu', '0.00025'] if lo else [])
     items = a.models.split(',')
     for item in items:
-        nm, st = item.split(':'); st, _, path = st.partition('='); tr = nm.endswith('+tr'); nm = nm[:-3] if tr else nm; path = path or (None if nm == 'old' else os.environ.get('PTB_SHARED', '')+f'/dv/{nm}/model.pkl')
-        cmd = ([sys.executable, f'{HERE}/trun.py', '--range', f'{HERE}/out/range/{nm}_range.json']+base[2:] if tr else base)+['--tag', f'{tag}_{nm}'+('tr' if tr else ''), '--configs', ';'.join(sets[st])]+(['--model', path.replace('HERE/', HERE+'/')] if path else [])
+        nm, st = item.split(':'); st, _, path = st.partition('='); tr = nm[-3:] if nm[-3:] in ('+tr', '+tt') else ''; nm = nm[:-3] if tr else nm; path = path or (None if nm == 'old' else os.environ.get('PTB_SHARED', '')+f'/dv/{nm}/model.pkl')
+        cmd = ([sys.executable, f'{HERE}/trun.py', '--range', f'{HERE}/out/range/{nm}_range.json', '--tangent', str(int(tr == '+tt'))]+base[2:] if tr else base)+['--tag', f'{tag}_{nm}'+tr[1:], '--configs', ';'.join(sets[st])]+(['--model', path.replace('HERE/', HERE+'/')] if path else [])
         if a.poly and item == items[-1]: cmd += ['--poly', S.PF2 if lo else S.PF1]                  # the polynomial tree runs right after the last model, same job, same GPU
         print(' '.join(cmd), flush=True); subprocess.run(cmd, check=False)

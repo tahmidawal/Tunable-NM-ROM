@@ -6,6 +6,11 @@ the same size with the existing decoder -> polynomial transfer, and that leaf (i
 again in this run: if its polynomial sensor fires it is split like any polynomial leaf outside the decoder's level range. Children
 are new leaves and may become decoder leaves. Nothing about the decoder is hand-designed; the bound comes from the training data.
 
+With `tangent = True` a second trigger is added (out-of-tangent bound): a decoder leaf whose existing out-of-tangent sensor `eta`
+asks for a split (eta above the solver's own split threshold, after the dwell time) but may not split because it is already at the
+deepest decoder level (`dsplit_max` / `lmax`) is switched back and barred in the same way. Without it such a leaf simply stays a
+decoder leaf with an unresolved out-of-tangent rate. The bound is the existing `tol_split` threshold; no new parameter.
+
 `adapt` below is atsolve.Adaptive.adapt with three changes, marked TRUST.
 """
 import os, sys, time
@@ -17,12 +22,13 @@ T = A.T
 
 class Trust(A.Adaptive):
     zlim = None                                       # {trained level (3..6): bound}; None = no trust region (identical to Adaptive)
+    tangent = False                                   # also switch back decoder leaves whose eta asks for a split that is not allowed
 
     def reset_stats(self):
-        super().reset_stats(); self.barred = set(); self.n_trust = 0
+        super().reset_stats(); self.barred = set(); self.n_trust = 0; self.n_trust_t = 0
 
     def run(self, *a, **k):
-        saved, info = super().run(*a, **k); info['trust_switches'] = int(self.n_trust); info['trust_barred_leaves'] = len(self.barred); return saved, info
+        saved, info = super().run(*a, **k); info['trust_switches'] = int(self.n_trust); info['trust_tangent_switches'] = int(self.n_trust_t); info['trust_barred_leaves'] = len(self.barred); return saved, info
 
     def adapt(self, st, nchk, S=None):
         if self.zlim is None: return super().adapt(st, nchk, S)
@@ -30,6 +36,9 @@ class Trust(A.Adaptive):
         lev, idx, isd = st['lev'], st['idx'], st['isd']; L = len(lev); umax = S['umax']; age = nchk-st['born']; inr = (lev >= self.dlo) & (lev <= self.dhi)
         # TRUST 1: decoder leaves whose latent has left the training range; their places are barred from now on
         kk = T.key(lev, idx); zl = np.asarray([self.zlim.get(int(l)-self.shift, np.inf) for l in lev]); viol = isd & (np.abs(st['th'][:, :self.K]).max(1) > zl)
+        thr = self.tol_split*self.split_growth**(lev-self.dlo)
+        if self.tangent:                                                                                                                # TRUST 1b: out-of-tangent bound
+            vt = isd & ~viol & (S['eta'] > thr) & (age >= self.dwell) & (lev >= min(self.lmax, self.dsplit_max)); self.n_trust_t += int(vt.sum()); viol = viol | vt
         if viol.any(): self.barred.update(int(k_) for k_ in kk[viol]); self.n_trust += int(viol.sum())
         bar = np.isin(kk, np.fromiter(self.barred, np.int64, len(self.barred))) if self.barred else np.zeros(L, bool)
         fire = ~isd & (S['ind'] > self.tol_up); up = fire & inr & ~bar                                                                  # TRUST 2: barred places do not switch up, they split

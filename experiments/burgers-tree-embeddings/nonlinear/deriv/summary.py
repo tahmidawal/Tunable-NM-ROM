@@ -21,6 +21,7 @@ ORDER = ['old', 'dvt0', 'dvtA', 'dvtB', 'dvtC', 'dvtT', 'dvtW']; MODELS = [m for
 
 def label(m):
     if m.endswith('tr'): return label(m[:-2])+' **+ latent trust region**'
+    if m.endswith('tt'): return label(m[:-2])+' **+ latent and out-of-tangent trust region**'
     if m == 'old': return 'existing decoder (value loss)'
     w = TRAIN[m]['weights']; wd = TRAIN[m]['widths']; s = 'value only (control, this pipeline)' if not any(w.values()) else 'value + '+' + '.join(f'{v:g} x {k}' for k, v in w.items() if v)
     return f'`{m}`: '+s+(f", first layer {wd['first']}" if wd['first'] != 48 or wd['hidden'] != 128 else '')
@@ -80,12 +81,12 @@ def headline():
         W(f'| viscosity {nu}: one-at-a-time runs above 2% or blown up | '+' | '.join(bad(m) for m in ms)+' |')
     trs = [(m, R) for R in (R1, R2) for m in ('old', 'dvtB') if m+'tr' in R]
     if trs:
-        W(''); W('With the latent trust region (same counts, same settings):\n'); W('| decoder | viscosity 0.001: runs above 2% or blown up, without -> with | viscosity 0.00025: without -> with |'); W('|---|---|---|')
+        W(''); W('With the trust region (same counts, same settings): without -> latent trigger only -> latent and out-of-tangent triggers.\n'); W('| decoder | viscosity 0.001: runs above 2% or blown up | viscosity 0.00025: runs above 2% or blown up |'); W('|---|---|---|')
         for m in ('old', 'dvtB'):
             cells = []
             for R, red in ((R1, red1), (R2, red2)):
                 cnt = lambda k_: (lambda rr: f"{sum(('worst_evolved' not in x) or x['worst_evolved'] > .02 for x in rr)} of {len(rr)}")([x for x in R[k_][0] if x['config'] in red and x['case'] in CASES]) if k_ in R else '-'
-                cells.append(f"{cnt(m)} -> {cnt(m+'tr')}")
+                cells.append(f"{cnt(m)} -> {cnt(m+'tr')} -> {cnt(m+'tt')}")
             W(f"| {label(m)} | "+' | '.join(cells)+' |')
     W('')
 
@@ -218,7 +219,7 @@ def adaptive(tag, title):
     runs = {}                                                                                    # model -> (rows, polynomial rows of the same job)
     for f in files:
         m = os.path.basename(f)[len(tag)+1:-5]; d = os.path.dirname(f); pf = glob.glob(f'{d}/polytree_{tag}_*/result.json'); poly = [r for p in pf for r in J(p).get('rows', []) if r.get('status') == 'ok']; runs[m] = (J(f), poly, os.path.basename(d))
-    ms = [x for m in MODELS for x in (m, m+'tr') if x in runs]; W(f'### {title}\n')
+    ms = [x for m in MODELS for x in (m, m+'tr', m+'tt') if x in runs]; W(f'### {title}\n')
     gpus = sorted({r['meta']['gpu'] for m in ms for r in runs[m][0]}); W(f"GPU: {', '.join(gpus)}. Jobs: "+', '.join(f'`{m}` in `{runs[m][2]}`' for m in ms)+'. The polynomial tree at the same error is read off its own error-time front measured in the same job (log-log interpolation, never extrapolated). Ratio > 1: the decoder tree is faster.\n')
     base = runs[ms[0]][0][0]['config']; W(f'Base setting (step C, unchanged): `{short(base)}`.\n')
     W('| case | decoder | error | unknowns | smallest leaf | steps | warm s | polynomial tree at the same error: warm s | time ratio polynomial / decoder |'); W('|---|---|---|---|---|---|---|---|---|')
@@ -229,9 +230,9 @@ def adaptive(tag, title):
                 if 'worst_evolved' not in r: W(f"| {c} | {label(m)} | {'blew up (non-finite, raised an error)' if r['status'] == 'failed' else r['status']} | | | | | | |"); continue
                 tp = poly_time_at([p for p in runs[m][1] if p['case'] == c], r['worst_evolved'])
                 W(f"| {c} | {label(m)} | {pct(r['worst_evolved'])} | {r['mean_unknowns']:,.0f} | 1/{round(1/r['smallest_leaf'])} | {r['steps']} | {r['warm_seconds']:.2f} | {'%.2f' % tp if tp else 'outside the measured range'} | {'%.2f' % (tp/r['warm_seconds']) if tp else '-'} |")
-    trs = [m for m in ms if m.endswith('tr') and m[:-2] in runs]
+    trs = [m for m in ms if m[-2:] in ('tr', 'tt') and m[:-2] in runs]
     if trs:
-        W(''); W('Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region.\n')
+        W(''); W('Cost and effect of the latent trust region, per setting (without -> with): error, mean unknowns, warm seconds, time ratio against the polynomial tree, and the number of leaves switched back by the trust region (latent trigger + out-of-tangent trigger).\n')
         W('| decoder | setting | case | error | unknowns | warm s | time ratio | trust switches |'); W('|---|---|---|---|---|---|---|---|')
         def cellr(rows, poly, c, cfg):
             r = [x for x in rows if x['case'] == c and x['config'] == cfg]
@@ -243,7 +244,7 @@ def adaptive(tag, title):
             for cfg in dict.fromkeys(r['config'] for r in runs[m][0]):
                 for c in CASES:
                     a_ = cellr(runs[m[:-2]][0], runs[m[:-2]][1], c, cfg); b_ = cellr(runs[m][0], runs[m][1], c, cfg)
-                    if a_ and b_: W(f"| {label(m[:-2])} | `{short(cfg)}` | {c} | "+' | '.join(f'{x} -> {y}' for x, y in zip(a_[:4], b_[:4]))+f" | {b_[4].get('trust_switches', '-')} |")
+                    if a_ and b_: W(f"| {label(m[:-2])} | `{short(cfg)}` | {c} | "+' | '.join(f'{x} -> {y}' for x, y in zip(a_[:4], b_[:4]))+f" | {b_[4].get('trust_switches', '-')}"+(f" ({b_[4]['trust_switches']-b_[4].get('trust_tangent_switches', 0)} + {b_[4].get('trust_tangent_switches', 0)})" if m.endswith('tt') and 'trust_switches' in b_[4] else '')+" |")
     W(''); W('Every setting run (the first is the base; the others change one threshold, or are the further step-C settings). Per case: time ratio (error).\n')
     W('| decoder | setting | devA_smooth | devB_pulse | devC_ridge | devD_two_pulses | front cases faster at equal error |'); W('|---|---|---|---|---|---|---|'); spread = {}
     for m in ms:

@@ -42,17 +42,20 @@ class Solver:
         self.q=model['q'] if model else p+1
         self.k=model['k'] if model else 0
         self.base_p=base_p
+        self.homogeneous=bool(model and model.get('architecture')=='homogeneous')
         self.base_ids=np.array([i*self.q+j for i in range(base_p+1) for j in range(base_p+1)])
-        self.NT=self.k+len(self.base_ids)+1
+        self.NT=self.k+len(self.base_ids)+(0 if self.homogeneous else 1)
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
-        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters,base_p) if model else (None,None)
-        self.decode=lambda z,c:M.decode(self.params,z,c).at[...,self.base_ids].set(0.)
+        self.fit,self.redrender=M.fitting_functions(model['params'],self.k,fit_iters,base_p,self.homogeneous) if model else (None,None)
+        self.decode=lambda z,c:M.decode(self.params,z,c,self.homogeneous).at[...,self.base_ids].set(0.)
         if model:
             def project_increment(th,c,dc,G):
                 q=self.q;k=self.k
                 val=self.decode(th[:k],c)
                 Jz=jax.jacfwd(lambda z:self.decode(z,c))(th[:k])
-                J=jnp.concatenate([Jz,jnp.eye(q*q)[:,self.base_ids],val[:,None]],axis=1)
+                parts=[Jz,jnp.eye(q*q)[:,self.base_ids]]
+                if not self.homogeneous:parts.append(val[:,None])
+                J=jnp.concatenate(parts,axis=1)
                 GJ=jnp.einsum('ab,bcj,cd->adj',G,J.reshape(q,q,self.NT),G).reshape(J.shape)
                 mass=J.T@GJ;load=GJ.T@dc
                 diag=jnp.diag(mass)
@@ -88,7 +91,8 @@ class Solver:
         G=jnp.asarray(self.table(level,self.q)[2]);out=[]
         for start in range(0,len(theta),64):
             t=theta[start:start+64];d=delta[start:start+64];take=len(t)
-            t=np.pad(t,((0,64-take),(0,0)));t[take:,-1]=1.
+            t=np.pad(t,((0,64-take),(0,0)))
+            if not self.homogeneous:t[take:,-1]=1.
             d=np.pad(d,((0,64-take),(0,0)))
             out.append(np.asarray(self._project_increment(jnp.asarray(t),jnp.full(64,float(C.condition(level,self.nu))),jnp.asarray(d),G))[:take])
         return np.concatenate(out)
@@ -147,7 +151,7 @@ class Solver:
                 if self.leaf=='dec' and self.base_p:
                     Bl,Bli,_=self.table(l,self.base_p+1)
                     delta=np.einsum('ax,nxy,by->nab',Bli,P[cand]-render,Bli,optimize=True)
-                    theta[:,self.k:-1]+=delta.reshape(len(cand),-1)
+                    theta[:,self.k:self.k+len(self.base_ids)]+=delta.reshape(len(cand),-1)
                     rf[:,self.base_ids]+=delta.reshape(len(cand),-1)
                     render+=np.einsum('xa,nab,yb->nxy',Bl,delta,Bl,optimize=True)
                 else:
@@ -216,8 +220,9 @@ class Solver:
                 z=th[:self.k]; val=self.decode(z,cf)
                 J=jax.jacfwd(lambda zz:self.decode(zz,cf))(z)
                 low=jnp.eye(q*q)[:,self.base_ids]
-                tangent=jnp.concatenate([J,low,val[:,None]],axis=1)
-                return (th[-1]*val).at[self.base_ids].set(th[self.k:-1]).reshape(q,q),tangent
+                tangent=jnp.concatenate([J,low] if self.homogeneous else [J,low,val[:,None]],axis=1)
+                coef=val if self.homogeneous else th[-1]*val
+                return coef.at[self.base_ids].set(th[self.k:self.k+len(self.base_ids)]).reshape(q,q),tangent
             return jax.vmap(one)(t)
         def evaluate(state,ids,masks):
             grid=jnp.zeros((self.N,self.N));prepared=[]
@@ -244,7 +249,7 @@ class Solver:
                     diag=jnp.diagonal(mass,axis1=1,axis2=2)
                     mass=mass+jax.vmap(jnp.diag)(self.damp*(diag+diag.mean(1,keepdims=True)))
                     val=jnp.linalg.solve(mass,load[...,None])[...,0]
-                    if kind=='dec':
+                    if kind=='dec' and not self.homogeneous:
                         scale=jnp.where(jnp.abs(t[:,-1])>1e-8,t[:,-1],1e-8)
                         val=val.at[:,:self.k].divide(scale[:,None])
                 out.append(val*mask[:,None])
@@ -265,7 +270,7 @@ class Solver:
         for g in groups:
             L=len(g['ids']);cap=int(np.ceil(L/16))*16
             t=np.pad(g['theta'],((0,cap-L),(0,0)))
-            if g['kind']=='dec':t[L:,-1]=1.
+            if g['kind']=='dec' and not self.homogeneous:t[L:,-1]=1.
             ix=np.pad(g['ids'],(0,cap-L));mask=np.arange(cap)<L
             state.append(jnp.asarray(t));ids.append(jnp.asarray(ix));masks.append(jnp.asarray(mask))
         return tuple(state),tuple(ids),tuple(masks)
@@ -302,4 +307,5 @@ class Solver:
                           mean_decoder_leaves=sum(r['decoder_leaves']*r['interval'] for r in hist)/t,
                           history=hist,fits=stats['fits'],fft_grid=self.N,auxiliary_grid_values=self.N**2,
                           new_kernel_shapes=len(self.kernels),dt_bound=self.dt,
-                          reduced_leaf_dimension=self.NT,decoder_polynomial_degree=self.base_p)
+                          reduced_leaf_dimension=self.NT,decoder_polynomial_degree=self.base_p,
+                          decoder_architecture='homogeneous' if self.homogeneous else 'standard')

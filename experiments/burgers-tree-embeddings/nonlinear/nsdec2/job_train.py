@@ -24,7 +24,8 @@ def main():
     ap.add_argument('--seed',type=int,default=2026120502)
     ap.add_argument('--lr',type=float,default=.001)
     ap.add_argument('--rate-weight',type=float,default=0.)
-    a=ap.parse_args()
+    ap.add_argument('--architecture',choices=['standard','homogeneous'],default='standard')
+    a=ap.parse_args();homogeneous=a.architecture=='homogeneous'
     t0=time.perf_counter()
     src=C.SHARED/'data'/a.data
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
@@ -78,7 +79,7 @@ def main():
     state=opt.init(params)
     @jax.jit
     def loss(p,x,c,d,key):
-        return M.autoencoder_loss(p,x,c,key,d,a.rate_weight)
+        return M.autoencoder_loss(p,x,c,key,d,a.rate_weight,homogeneous)
     @jax.jit
     def step(p,state,x,c,d,key):
         value,grad=jax.value_and_grad(loss)(p,x,c,d,key)
@@ -87,8 +88,8 @@ def main():
     @jax.jit
     def evaluate(p,x,c,d):
         z=M.encode(p,x,c)
-        state=jnp.mean(jnp.sum((M.decode(p,z,c)-x)**2,axis=1))
-        _,dr=jax.jvp(lambda v:M.decode(p,M.encode(p,v,c),c),(x,),(d,))
+        state=jnp.mean(jnp.sum((M.decode(p,z,c,homogeneous)-x)**2,axis=1))
+        _,dr=jax.jvp(lambda v:M.decode(p,M.encode(p,v,c),c,homogeneous),(x,),(d,))
         return state,jnp.mean(jnp.sum((dr-d)**2,axis=1))
     vb={l:tuple(jnp.asarray(t[:1024]) for t in val[l]) for l in C.LEVELS}
     # Device-resident training avoids one host transfer per step.
@@ -121,7 +122,7 @@ def main():
         res['log'].append(row)
         print(row,flush=True)
         payload=dict(params=jax.tree_util.tree_map(np.asarray,params),k=a.k,q=q,width=a.width,
-                     pod=bases,pod_pooled=basis,seed=a.seed,data_tag=a.data,steps=start+count,rate_weight=a.rate_weight)
+                     pod=bases,pod_pooled=basis,seed=a.seed,data_tag=a.data,steps=start+count,rate_weight=a.rate_weight,architecture=a.architecture)
         path=out/f'model_{a.tag}.pkl'
         with path.open('wb') as f: pickle.dump(payload,f)
         res.update(model_sha256=C.sha(path),model_bytes=path.stat().st_size)
@@ -132,10 +133,12 @@ def main():
     target.write_bytes(path.read_bytes())
     # Independent validation after the same latent fit used by the solver.
     # Retain distributions, not only an encoder-average training metric.
-    fit,_=M.fitting_functions(params,a.k,15)
+    fit,_=M.fitting_functions(params,a.k,15,homogeneous=homogeneous)
     def tangent_error(t,c,d):
-        val=M.decode(params,t[:a.k],c)
-        J=jnp.concatenate([jax.jacfwd(lambda z:M.decode(params,z,c))(t[:a.k]),jnp.eye(D)[:,:1],val[:,None]],axis=1)
+        val=M.decode(params,t[:a.k],c,homogeneous)
+        parts=[jax.jacfwd(lambda z:M.decode(params,z,c,homogeneous))(t[:a.k]),jnp.eye(D)[:,:1]]
+        if not homogeneous:parts.append(val[:,None])
+        J=jnp.concatenate(parts,axis=1)
         A=J.T@J;diag=jnp.diag(A)
         v=jnp.linalg.solve(A+jnp.diag(1e-10*(diag+diag.mean())),J.T@d)
         return jnp.sum((J@v-d)**2)
@@ -143,9 +146,10 @@ def main():
     res['postfit_validation']={}
     for l in C.LEVELS:
         xx,cc,dd=vb[l];n=len(xx)
-        th,yy,err=fit(xx,cc,jnp.zeros((n,a.k+2)),jnp.zeros(n,dtype=bool))
+        dimension=a.k+(1 if homogeneous else 2)
+        th,yy,err=fit(xx,cc,jnp.zeros((n,dimension)),jnp.zeros(n,dtype=bool))
         re=np.asarray(tangent_error(th,cc,dd))
-        V=jnp.asarray(bases[l][:,:a.k+1])
+        V=jnp.asarray(bases[l][:,:dimension-1])
         pe=np.asarray(jnp.sum((xx-xx@V@V.T)**2,axis=1))
         pr=np.asarray(jnp.sum((dd-dd@V@V.T)**2,axis=1))
         res['postfit_validation'][str(l)]=dict(state_squared_errors=np.asarray(err).tolist(),rate_squared_errors=re.tolist(),

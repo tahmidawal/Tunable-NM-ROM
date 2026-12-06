@@ -97,6 +97,9 @@ def main():
         path=C.SHARED/'models'/f'model_{a.model}.pkl'
         with path.open('rb') as f:model=pickle.load(f)
         result['model_sha256']=C.sha(path)
+        architecture=model.get('architecture','standard')
+        result['model_summary']=dict(k=model['k'],q=model['q'],width=model['width'],architecture=architecture,
+                                     leaf_dimension=model['k']+(a.base_p+1)**2+(architecture!='homogeneous'))
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12]
     assert outputs and outputs[-1]==a.end,'end must be a benchmark output time'
     def persist(row):

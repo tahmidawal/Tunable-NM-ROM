@@ -32,13 +32,16 @@ for g in groups:
     B,_,G=sv.table(l,q);G=jnp.asarray(G)
     def one(t):
         val=sv.decode(t[:k],c)
-        J=jnp.concatenate([jax.jacfwd(lambda z:sv.decode(z,c))(t[:k]),jnp.eye(q*q)[:,sv.base_ids],val[:,None]],axis=1)
+        parts=[jax.jacfwd(lambda z:sv.decode(z,c))(t[:k]),jnp.eye(q*q)[:,sv.base_ids]]
+        if not sv.homogeneous:parts.append(val[:,None])
+        J=jnp.concatenate(parts,axis=1)
         GJ=jnp.einsum('ab,bcj,cd->adj',G,J.reshape(q,q,sv.NT),G).reshape(J.shape)
         gram=J.T@GJ;d=jnp.sqrt(jnp.diag(gram))
         eig=jnp.linalg.eigvalsh(gram/(d[:,None]*d[None,:]))
         return eig[0]/eig[-1]
     ev=np.asarray(jax.jit(jax.vmap(one))(jnp.asarray(g['theta'])))
-    R['conditioning'].append(dict(level=l,smallest_scaled_mass_eigenvalue_ratio=float(ev.min()),median_ratio=float(np.median(ev)),smallest_amplitude=float(np.min(np.abs(g['theta'][:,-1])))))
+    amplitude=np.linalg.norm(g['theta'][:,:k],axis=1) if sv.homogeneous else np.abs(g['theta'][:,-1])
+    R['conditioning'].append(dict(level=l,smallest_scaled_mass_eigenvalue_ratio=float(ev.min()),median_ratio=float(np.median(ev)),smallest_amplitude=float(amplitude.min())))
 advance,rhs,render=sv.kernel(groups)
 initial=np.asarray(render(state,ids,masks));rate=rhs(state,ids,masks)
 R['max_parameter_rate']=[float(np.max(np.abs(r))) for r in rate]

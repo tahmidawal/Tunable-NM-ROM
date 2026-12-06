@@ -7,13 +7,14 @@ from solver import Solver,blocks
 import jax
 import jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
-ap=argparse.ArgumentParser();ap.add_argument('--base-p',type=int,default=0);a=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--base-p',type=int,default=0);ap.add_argument('--homogeneous',action='store_true');a=ap.parse_args()
 rng=np.random.default_rng(7);q=4;k=3
 basis=np.eye(q*q)[:,1:]
 params=M.init(jax.random.PRNGKey(1),k,basis,16)
-model=dict(params=params,k=k,q=q,pod={l:basis for l in C.LEVELS})
+model=dict(params=params,k=k,q=q,pod={l:basis for l in C.LEVELS},architecture='homogeneous' if a.homogeneous else 'standard')
 sv=Solver(.001,N=64,model=model,leaf='dec',lmin=1,lmax=2,adapt=False,base_p=a.base_p)
-t=rng.normal(size=(4,sv.NT))*.15;t[:,-1]=1.2
+t=rng.normal(size=(4,sv.NT))*.15
+if not a.homogeneous:t[:,-1]=1.2
 groups=[dict(level=1,kind='poly',ids=np.array([0,1,2]),theta=rng.normal(size=(3,16))*.05),
         dict(level=2,kind='dec',ids=np.array([10,11,14,15]),theta=t)]
 state,ids,masks=sv.pack(groups)
@@ -55,4 +56,14 @@ assert abs(R['integrated_mean_drift'])<1e-8,R
 assert R['integrated_enstrophy_change']<0,R
 R['status']='passed';R['meta']=C.metadata();R['base_p']=a.base_p
 name='smoke_mixed.json' if not a.base_p else f'smoke_mixed_base{a.base_p}.json'
+if a.homogeneous:
+    z=jnp.asarray(rng.normal(size=(8,k)));c=jnp.ones(8)*.3
+    R['homogeneity_error']=float(jnp.max(jnp.abs(M.decode(params,7*z,c,True)-7*M.decode(params,z,c,True))))
+    assert R['homogeneity_error']<1e-12,R
+    th=jnp.concatenate([7*z,jnp.ones((8,len(sv.base_ids)))*.7],axis=1)
+    target=sv.redrender(th,c)
+    fitted,reconstructed,_=sv.fit(target,c,th,jnp.ones(8,dtype=bool))
+    R['homogeneous_warm_projection_error']=float(jnp.max(jnp.abs(reconstructed-target)))
+    assert R['homogeneous_warm_projection_error']<1e-10,R
+    name=f'smoke_homogeneous_base{a.base_p}.json'
 C.save(C.HERE/'out'/name,R);print(R,flush=True)

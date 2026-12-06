@@ -219,3 +219,18 @@ direct Fourier action to roundoff and resolves both development cases well
 below the target errors. The much larger reduced-tree errors therefore cannot
 be attributed to a hard Fourier-grid accuracy floor. All diagnostic rows and
 step-halving results are generated in SUMMARY.md.
+
+### Amplitude coordinates as a stability hypothesis
+
+The standard decoder's parameter ODE divides latent rates by its evolving
+amplitude. Near small amplitudes, or where amplitude and shape directions are
+nearly redundant, this can produce large coordinate motion despite a moderate
+physical field rate. Added a separately trained homogeneous decoder option:
+the latent vector's radius carries amplitude, and a trained angular network
+plus a learned linear skip gives the field. Nine latent coordinates plus mean
+have the same ten independent coordinates as the standard eight-shape-latent,
+amplitude, and mean leaf. There is no separate amplitude division in this ODE.
+This changes the parameterization, not the PDE or a hand-designed flow shape.
+Its homogeneity, weak action, conservation, fitting coverage and rate projection
+identities pass the local fixture. Stability and benchmark gains are still
+unmeasured; the rate-trained standard decoder remains an independent candidate.

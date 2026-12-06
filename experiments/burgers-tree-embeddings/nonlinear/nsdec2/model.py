@@ -33,8 +33,15 @@ def encode(p, coef, c):
     return coef@p['basis']+network(p['enc'],jnp.concatenate([coef,c[...,None]],-1))
 
 
-def decode(p, z, c):
-    y = z@p['basis'].T+network(p['dec'],jnp.concatenate([z,c[...,None]],-1))
+def decode(p, z, c, homogeneous=False):
+    if homogeneous:
+        # Amplitude is the radial latent coordinate, not a separate scale with
+        # a singular inverse in the ODE. The nonlinear angular map is trained.
+        radius=jnp.sqrt(jnp.sum(z*z,axis=-1,keepdims=True)+1e-30)
+        correction=radius*network(p['dec'],jnp.concatenate([z/radius,c[...,None]],-1))
+    else:
+        correction=network(p['dec'],jnp.concatenate([z,c[...,None]],-1))
+    y = z@p['basis'].T+correction
     return y.at[...,0].set(0.)
 
 
@@ -58,7 +65,7 @@ def augment(coef, key):
     return cc.reshape(coef.shape)
 
 
-def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.):
+def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.,homogeneous=False):
     """State loss, optionally with the physical normalized-rate directional derivative.
 
     Matching the derivative of decode(encode(x)) forces the decoder tangent to
@@ -67,36 +74,36 @@ def autoencoder_loss(p,x,c,key,direction=None,rate_weight=0.):
     """
     x=augment(x,key)
     z=encode(p,x,c)
-    rec=decode(p,z,c)
+    rec=decode(p,z,c,homogeneous)
     loss=jnp.mean(jnp.sum((rec-x)**2,axis=1))+1e-7*jnp.mean(z*z)
     if rate_weight:
         d=augment(direction,key)
-        _,dr=jax.jvp(lambda v:decode(p,encode(p,v,c),c),(x,),(d,))
+        _,dr=jax.jvp(lambda v:decode(p,encode(p,v,c),c,homogeneous),(x,),(d,))
         loss+=rate_weight*jnp.mean(jnp.sum((dr-d)**2,axis=1))
     return loss
 
 
-def fitting_functions(params, k, iters=8, base_p=0):
+def fitting_functions(params, k, iters=8, base_p=0, homogeneous=False):
     """Conservative nonlinear L2 projection; previous latents can warm-start.
 
-    Only nonconstant coefficients enter the fit. The mean is copied exactly.
-    The scale is fitted with the latent, avoiding arbitrary normalized-output
-    constraints. Every LM step accepts only a reduced residual.
+    Polynomial base coefficients are explicit. Standard leaves fit scale with
+    the latent; homogeneous leaves carry amplitude in their latent vector.
+    Every LM step accepts only a reduced residual.
     """
     p = jax.tree_util.tree_map(jnp.asarray,params)
     q=int(np.sqrt(p['basis'].shape[0]))
     base=jnp.asarray([i*q+j for i in range(base_p+1) for j in range(base_p+1)])
-    def high(z,c):return decode(p,z,c).at[...,base].set(0.)
+    def high(z,c):return decode(p,z,c,homogeneous).at[...,base].set(0.)
     def f(t,c):
-        return t[-1]*high(t[:k],c)
+        return high(t,c) if homogeneous else t[-1]*high(t[:k],c)
     def fit1(coef,c,previous,use_previous):
         y,mean,scale = normalize(coef)
         # Initialize with the original full-profile encoder. Polynomial low
         # moments, when requested, are then independent physical coordinates.
         z = encode(p,y,c)
         y=y.at[base].set(0.)
-        guess = jnp.concatenate([z,jnp.ones(1)])
-        prev = jnp.concatenate([previous[:k],(previous[-1]/scale)[None]])
+        guess = z if homogeneous else jnp.concatenate([z,jnp.ones(1)])
+        prev = previous[:k]/scale if homogeneous else jnp.concatenate([previous[:k],(previous[-1]/scale)[None]])
         cost = lambda t: jnp.sum((f(t,c)-y)**2)
         guess = jnp.where(use_previous & (cost(prev)<cost(guess)),prev,guess)
         def body(_, carry):
@@ -111,9 +118,13 @@ def fitting_functions(params, k, iters=8, base_p=0):
             ok = jnp.isfinite(val)&(val<err)
             return jnp.where(ok,trial,t),jnp.clip(jnp.where(ok,lam*.3,lam*5),1e-12,1e6),jnp.where(ok,val,err)
         t,_,err = jax.lax.fori_loop(0,iters,body,(guess,jnp.array(1e-3),cost(guess)))
-        theta = jnp.concatenate([t[:k],coef[base],(scale*t[-1])[None]])
+        theta = jnp.concatenate([scale*t,coef[base]]) if homogeneous else jnp.concatenate([t[:k],coef[base],(scale*t[-1])[None]])
         cc = f(t,c)*scale
         return theta,cc.at[base].set(coef[base]),err*scale**2
     fit = jax.jit(jax.vmap(fit1))
-    render = jax.jit(lambda th,c: (th[:,-1,None]*high(th[:,:k],c)).at[:,base].set(th[:,k:k+len(base)]))
+    def render1(th,c):
+        v=high(th[:,:k],c)
+        if not homogeneous:v=th[:,-1,None]*v
+        return v.at[:,base].set(th[:,k:k+len(base)])
+    render = jax.jit(render1)
     return fit,render

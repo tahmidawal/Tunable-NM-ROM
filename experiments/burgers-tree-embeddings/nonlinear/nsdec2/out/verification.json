@@ -38,6 +38,24 @@
       }
     },
     {
+      "name": "ns2base9",
+      "job": 7919494,
+      "source_commit": "45258fb7f2ac8e89ed9c6779bb90adaabe3eaee4",
+      "source_files_verified": 109,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 40,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2btrain/train_h9b1q8r25w128.json",
+        "commit": "ae5607e894c940a02dc3fb8d1d12a440c082b935",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      }
+    },
+    {
       "name": "ns2btrain",
       "job": 7919392,
       "source_commit": "ae5607e894c940a02dc3fb8d1d12a440c082b935",
@@ -265,6 +283,24 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 46,
+      "failed_or_ineligible_rows": [],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2htrain/train_h9q8r25w128.json",
+        "commit": "8d81748d25a15fa6af46a5021d5f8ad90d56f76c",
+        "data_tag": "rates1",
+        "data_storage": "float64"
+      }
+    },
+    {
+      "name": "ns2hqual",
+      "job": 7919785,
+      "source_commit": "b3a4ddd8f05d59a4c95fa7db873785a31be50e64",
+      "source_files_verified": 109,
+      "output_checksums_verified": 6,
+      "gpu_preflight": true,
+      "stderr_lines": [],
+      "accepted_timing_rows": 0,
       "failed_or_ineligible_rows": [],
       "models": [],
       "training_provenance": {

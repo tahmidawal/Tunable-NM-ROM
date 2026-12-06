@@ -418,3 +418,14 @@ and released thresholds `0.01,0.007,0.005,0.003` at the released degree and
 maximum level. Every selected final row must still pass the numerical gates;
 the controls' checks and the rejected complement study will finish and be
 retained alongside it. No claim will mix timings between jobs.
+
+### One remaining threshold bracket, without a new architecture
+
+The original homogeneous thin-case count gap to the incompressible polynomial
+control is smaller than the spacing between the nearest pilot thresholds.
+Before concluding that learning adds no thin-case count benefit, `job_edge.py`
+will check `0.00275,0.0025,0.00225`, with complete trajectories and step-halving
+field checks. This is a finite bracket check of the chosen model, not another
+architecture search. The current repeated sweep continues. If the bracket
+finds a qualified improvement, it must be remeasured with both cases and all
+controls in a single repeated job; no cross-job time comparison will be used.

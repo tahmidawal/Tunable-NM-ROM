@@ -1170,6 +1170,163 @@
       ]
     },
     {
+      "name": "ns2r2hp",
+      "job": 7939786,
+      "source_commit": "c468a576c03723de9b6c4bd4f593cdc08eb89a28",
+      "source_files_verified": 142,
+      "output_checksums_verified": 7,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 139, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 131, in <lambda>",
+        "    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver.py\", line 240, in run",
+        "    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: (0.9999999999999999, 9.997356934971593e-07)",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 139, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 131, in <lambda>",
+        "    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver.py\", line 240, in run",
+        "    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: (0.5, 9.998673822003176e-07)",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 139, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 131, in <lambda>",
+        "    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver.py\", line 240, in run",
+        "    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: (0.6, 9.997564821685503e-07)",
+        "Traceback (most recent call last):",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 139, in main",
+        "    with Contention() as check:saved,info=run()",
+        "                                          ~~~^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 131, in <lambda>",
+        "    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)",
+        "               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2hp/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 263, in run",
+        "    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: (0.7, 9.99934817287923e-07)",
+        "[2026-12-06T07:34:10.082] error: *** JOB 7939786 ON pax105 CANCELLED AT 2026-12-06T07:34:10 DUE to SIGNAL Terminated ***"
+      ],
+      "accepted_timing_rows": 20,
+      "failed_or_ineligible_rows": [
+        {
+          "case": "nsA_thick",
+          "case_parameters": {
+            "case": "nsA_thick",
+            "rho": 30.0,
+            "delta": 0.05,
+            "nu": 0.0005
+          },
+          "backend": "treehp6",
+          "method": "poly",
+          "setting": "treehp6:0.001:2:0.1",
+          "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+          "status": "failed",
+          "exception": "AssertionError((0.9999999999999999, 9.997356934971593e-07))"
+        },
+        {
+          "case": "nsB_thin",
+          "case_parameters": {
+            "case": "nsB_thin",
+            "rho": 80.0,
+            "delta": 0.05,
+            "nu": 0.0001
+          },
+          "backend": "treehp6",
+          "method": "poly",
+          "setting": "treehp6:0.003:2:0.1",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError((0.5, 9.998673822003176e-07))"
+        },
+        {
+          "case": "nsB_thin",
+          "case_parameters": {
+            "case": "nsB_thin",
+            "rho": 80.0,
+            "delta": 0.05,
+            "nu": 0.0001
+          },
+          "backend": "treehp6",
+          "method": "poly",
+          "setting": "treehp6:0.001:2:0.1",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError((0.6, 9.997564821685503e-07))"
+        },
+        {
+          "case": "nsB_thin",
+          "case_parameters": {
+            "case": "nsB_thin",
+            "rho": 80.0,
+            "delta": 0.05,
+            "nu": 0.0001
+          },
+          "backend": "treehp6",
+          "method": "poly7",
+          "setting": "treehp6:0.003:2:0.1",
+          "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+          "status": "failed",
+          "exception": "AssertionError((0.7, 9.99934817287923e-07))"
+        }
+      ],
+      "models": [],
+      "training_provenance": {
+        "file": "out/ns2r2fine6/train_r2h13q8fine128.json",
+        "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+        "data_tag": "rates6",
+        "data_storage": "float64",
+        "resume_from": "3be7c977aa0bb628f7d482bba1208d0a0dea9bef6991c4b8478ddf93f284fd53"
+      },
+      "comparison_training": {
+        "comparison.json": {
+          "file": "out/ns2r2fine6/train_r2h9q8fine128.json",
+          "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+          "data_tag": "rates6",
+          "data_storage": "float64",
+          "resume_from": "db0248b81a2bf58a9ce1294e1475dd063790291621f84ca447d9bfc1501df659"
+        },
+        "comparison_hpP3.json": {
+          "file": "out/ns2r2fine6/train_r2h13q8fine128.json",
+          "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+          "data_tag": "rates6",
+          "data_storage": "float64",
+          "resume_from": "3be7c977aa0bb628f7d482bba1208d0a0dea9bef6991c4b8478ddf93f284fd53"
+        },
+        "comparison_hpP7.json": {
+          "file": "out/ns2r2fine6/train_r2h13q8fine128.json",
+          "commit": "877a7f29c5130bec8e47a2ee83161aab9eb594d0",
+          "data_tag": "rates6",
+          "data_storage": "float64",
+          "resume_from": "3be7c977aa0bb628f7d482bba1208d0a0dea9bef6991c4b8478ddf93f284fd53"
+        }
+      },
+      "incomplete_sweeps": [
+        {
+          "file": "out/ns2r2hp/comparison.json",
+          "completed_rows": 4,
+          "expected_rows": 16,
+          "terminal_state": "CANCELLED by 34493"
+        }
+      ]
+    },
+    {
       "name": "ns2r2small",
       "job": 7939385,
       "source_commit": "570a1fbbfe021db42c49423a797eb4bc53fa3f21",

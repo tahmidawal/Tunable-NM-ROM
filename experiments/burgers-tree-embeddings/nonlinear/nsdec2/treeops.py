@@ -70,7 +70,7 @@ def geometry(ref,lev,idx,penalty=4.):
                      mass=jnp.asarray(mass),null=jnp.asarray(null),L=L)
 
 
-def make_poisson(tolerance=1e-9,maxiter=400):
+def make_poisson(tolerance=1e-9,maxiter=400,skip_converged_pre=True):
     def mat(x,g):
         y=jnp.einsum('nij,nj->ni',g['diagonal'],x)
         y=y.at[g['mi']].add(jnp.einsum('nij,nj->ni',g['edge'],x[g['pi']]))
@@ -91,7 +91,23 @@ def make_poisson(tolerance=1e-9,maxiter=400):
         b=omega*g['mass'][:,None]
         b=b-g['mass'][:,None]*jnp.eye(omega.shape[1])[0][None]*jnp.sum(b[:,0])
         x=guess-g['null']*jnp.sum(g['null']*guess)
-        r=b-mat(x,g);z=pre(r,g);rz=jnp.sum(r*z);norm=jnp.maximum(jnp.linalg.norm(b),1e-30)
+        r=b-mat(x,g);norm=jnp.maximum(jnp.linalg.norm(b),1e-30)
+        if skip_converged_pre:
+            active=jnp.linalg.norm(r)>tolerance*norm
+            z=jax.lax.cond(active,lambda r:pre(r,g),jnp.zeros_like,r);rz=jnp.sum(r*z)
+            def cond(v):return v[-1]
+            def body(v):
+                it,x,r,p,rz,_=v;ap=mat(p,g);alpha=rz/jnp.maximum(jnp.sum(p*ap),1e-300)
+                x=x+alpha*p;r=r-alpha*ap
+                active=(it+1<maxiter)&(jnp.linalg.norm(r)>tolerance*norm)
+                z=jax.lax.cond(active,lambda r:pre(r,g),jnp.zeros_like,r);new=jnp.sum(r*z)
+                p=z+(new/jnp.maximum(rz,1e-300))*p
+                return it+1,x,r,p,new,active
+            it,x,r,p,rz,_=jax.lax.while_loop(cond,body,(jnp.array(0),x,r,z,rz,active))
+            residual=jnp.linalg.norm(b-mat(x,g))/norm
+            x=x-jnp.eye(x.shape[1])[0][None]*jnp.sum(x[:,0]*g['mass'])
+            return x,it,residual
+        z=pre(r,g);rz=jnp.sum(r*z)
         def cond(v):return (v[0]<maxiter)&(jnp.linalg.norm(v[2])>tolerance*norm)
         def body(v):
             it,x,r,p,rz=v;ap=mat(p,g);alpha=rz/jnp.maximum(jnp.sum(p*ap),1e-300)

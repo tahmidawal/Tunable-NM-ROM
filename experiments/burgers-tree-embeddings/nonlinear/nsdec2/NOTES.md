@@ -711,3 +711,19 @@ residual and 1e-7. Thus a loose candidate is checked against a tight trajectory,
 not just a nearby potentially unconverged residual plateau. Its entire field
 trajectory and actual achieved residual are retained. This validation work is
 outside the reported main warm time and inside total GPU-hour accounting.
+
+The remaining economical-policy allocation ns2r2hp (7939786) was pruned after
+its recorded thick-case point missed the count/time target against its own
+polynomial control. Its completed control stages and partial reduced rows are
+retained; its committed full plan and missing stages are preserved under
+out/superseded_ns2r2hp.json. This is not a completed-sweep claim. Only this owned
+numeric id was stopped after checking the queued account/name. Enrichment and
+cost calibration continue, with the final repeated allocation taking priority
+over further slow exploratory runs.
+
+CG implementation cost correction: skip applying the preconditioner when the
+initial or newly updated residual already satisfies the stopping criterion.
+The linear operator, target, state update and accepted CG iterations are
+unchanged. The old/new solution and zero-iteration checks are retained in
+out/r2_cg_lazy_check.json. All final controls receive this same implementation.
+No standalone speedup is claimed from this local numerical fixture.

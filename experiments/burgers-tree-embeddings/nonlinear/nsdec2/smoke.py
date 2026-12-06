@@ -15,6 +15,8 @@ w=np.sin(2*np.pi*X)*np.cos(2*np.pi*Y)
 f,vel=spectral.operators(N,1e-3)
 r=np.asarray(f(w)); exact=-8*np.pi**2*1e-3*w
 R=dict(spectral_eigenfunction_max_error=float(np.max(np.abs(r-exact))))
+checker=(-1.)**np.arange(N)[:,None]*np.ones((1,N))
+R['nyquist_diffusion_max_error']=float(np.max(np.abs(np.asarray(f(checker))+1e-3*(np.pi*N)**2*checker)))
 u,v=map(np.asarray,vel(w))
 kx=2*np.pi*np.fft.fftfreq(N,1/N)[:,None];ky=2*np.pi*np.fft.rfftfreq(N,1/N)[None,:]
 div=np.fft.irfft2(1j*kx*np.fft.rfft2(u)+1j*ky*np.fft.rfft2(v),(N,N))
@@ -40,6 +42,7 @@ tt,fc,err=fit(cc,jnp.array([.2]),theta,jnp.array([True]))
 R['decoder_warm_projection_identity']=float(jnp.max(jnp.abs(fc-cc)))
 R['decoder_fit_mean_error']=float(jnp.abs(fc[0,0]-cc[0,0]))
 assert R['spectral_eigenfunction_max_error']<1e-10,R
+assert R['nyquist_diffusion_max_error']<1e-10,R
 assert R['velocity_divergence_max']<1e-10,R
 assert abs(R['polynomial_weak_mass_drift'])<1e-8,R
 assert R['polynomial_enstrophy_rate']<0,R

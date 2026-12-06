@@ -14,12 +14,14 @@ jax.config.update('jax_enable_x64', True)
 def operators(n, nu, dealias=True):
     kx=2*np.pi*np.fft.fftfreq(n,1/n)[:,None]
     ky=2*np.pi*np.fft.rfftfreq(n,1/n)[None,:]
+    k2=jnp.asarray(kx*kx+ky*ky)
+    cut=jnp.asarray((np.abs(kx)<=2*np.pi*(n//3))&(np.abs(ky)<=2*np.pi*(n//3))) if dealias else jnp.ones_like(k2)
+    # The first derivative of a real Nyquist mode is zero on the nodes, but
+    # its Laplacian is not. Keep its physical squared wavenumber in diffusion.
     kx[n//2]=0.
     ky[:,n//2]=0.
     kx,ky=map(jnp.asarray,(kx,ky))
-    k2=kx*kx+ky*ky
     inv=jnp.where(k2>0,1/jnp.maximum(k2,1.),0.)
-    cut=((jnp.abs(kx)<=2*np.pi*(n//3))&(jnp.abs(ky)<=2*np.pi*(n//3))) if dealias else jnp.ones_like(k2)
     def ir(w): return jnp.fft.irfft2(w,(n,n))
     def velocity(w):
         wh=jnp.fft.rfft2(w)

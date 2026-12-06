@@ -44,22 +44,22 @@ These direct-grid and complete polynomial-space solves are accuracy diagnostics,
 
 ## Trained decoders
 
-| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |
-|---|---:|---|---:|---:|---|---|
-| ns2htrain / h9q8r25 (homogeneous) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | float64 |
-| ns2htrain / h9q8r25w128 (homogeneous) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | float64 |
-| ns2htrain / h9q8s64 (homogeneous) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | float64 |
-| ns2rtrain / k16q8r25 (standard) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | float64 |
-| ns2rtrain / k4q8r25 (standard) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | float64 |
-| ns2rtrain / k8q8r1 (standard) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | float64 |
-| ns2rtrain / k8q8r25 (standard) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | float64 |
-| ns2rtrain / k8q8r25w128 (standard) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | float64 |
-| ns2rtrain / k8q8s64 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | float64 |
-| ns2train16 / k16 (standard) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | float64 |
-| ns2train8 / k8 (standard) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | float64 |
-| ns2trainq8 / k8q8 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | float64 |
+| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |
+|---|---:|---|---:|---:|---|---:|---|
+| ns2htrain / h9q8r25 (homogeneous) | 9 / 10 | 8 / 64 | 0.25 | 120000 | L2: 18.4%, L3: 8.47%, L4: 5.18%, L5: 2.7% | 18,569 / 313,408 | float64 |
+| ns2htrain / h9q8r25w128 (homogeneous) | 9 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.45%, L4: 4.49%, L5: 2.17% | 52,873 / 587,858 | float64 |
+| ns2htrain / h9q8s64 (homogeneous) | 9 / 10 | 8 / 64 | 0.0 | 120000 | L2: 18%, L3: 8.59%, L4: 5%, L5: 2.71% | 18,569 / 313,408 | float64 |
+| ns2rtrain / k16q8r25 (standard) | 16 / 18 | 8 / 64 | 0.25 | 120000 | L2: 12%, L3: 4.63%, L4: 2.28%, L5: 1.16% | 19,920 / 324,187 | float64 |
+| ns2rtrain / k4q8r25 (standard) | 4 / 6 | 8 / 64 | 0.25 | 120000 | L2: 33.6%, L3: 19.3%, L4: 13%, L5: 6.98% | 17,604 / 305,659 | float64 |
+| ns2rtrain / k8q8r1 (standard) | 8 / 10 | 8 / 64 | 1.0 | 120000 | L2: 21.9%, L3: 9.4%, L4: 5.38%, L5: 2.86% | 18,376 / 311,835 | float64 |
+| ns2rtrain / k8q8r25 (standard) | 8 / 10 | 8 / 64 | 0.25 | 120000 | L2: 20.5%, L3: 8.73%, L4: 5.49%, L5: 2.79% | 18,376 / 311,835 | float64 |
+| ns2rtrain / k8q8r25w128 (standard) | 8 / 10 | 8 / 128 | 0.25 | 120000 | L2: 16.3%, L3: 7.88%, L4: 4.6%, L5: 2.36% | 52,552 / 585,261 | float64 |
+| ns2rtrain / k8q8s64 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 20.3%, L3: 9.97%, L4: 6.1%, L5: 3.27% | 18,376 / 311,835 | float64 |
+| ns2train16 / k16 (standard) | 16 / 18 | 16 / 128 | 0 | 120000 | L2: 12.6%, L3: 5.08%, L4: 2.24%, L5: 1.12% | 107,536 / 1,516,662 | float64 |
+| ns2train8 / k8 (standard) | 8 / 10 | 16 / 128 | 0 | 60000 | L2: 19%, L3: 8.8%, L4: 5.33%, L5: 2.81% | 103,432 / 1,483,828 | float64 |
+| ns2trainq8 / k8q8 (standard) | 8 / 10 | 8 / 64 | 0.0 | 120000 | L2: 19.5%, L3: 9.39%, L4: 6.02%, L5: 3.26% | 18,376 / 311,831 | float64 |
 
-These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.
+These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.
 
 ### Validation after latent fitting: ns2htrain / h9q8r25
 

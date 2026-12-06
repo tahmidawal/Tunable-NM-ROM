@@ -61,14 +61,19 @@ def main():
                 lines.append(f"| {r['case']} | {r['method']} | {r['tol']:g} | {r['dt_factor']:g} | {100*r['worst_evolved']:.5g}% | {tail} |")
         lines+=['']
     if trains:
-        lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |','|---|---:|---|---:|---:|---|---|']
+        verification_path=C.HERE/'out/verification.json'
+        verification=json.loads(verification_path.read_text()) if verification_path.exists() else {'jobs':[]}
+        weights={Path(v['file']).name:v for j in verification['jobs'] for v in j.get('models',[])}
+        lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | fixed neural parameters / retained payload bytes | precision |','|---|---:|---|---:|---:|---|---:|---|']
         for p,d in trains:
             last=d['log'][-1];k=d['config']['k']
             architecture=d['config'].get('architecture','standard')
             dimension=k+(1 if architecture=='homogeneous' else 2)
             errs=', '.join(f"L{l}: {fmt(100*np.sqrt(e))}%" for l,e in last['val_mse'].items())
-            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {d['precision']} |")
-        lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors.','']
+            w=weights.get(f"model_{d['config']['tag']}.pkl")
+            size=f"{w['neural_parameters']:,} / {w['bytes']:,}" if w else 'not retained'
+            lines.append(f"| {p['name']} / {d['config']['tag']} ({architecture}) | {k} / {dimension} | {d['q']} / {d['config']['width']} | {d['config'].get('rate_weight',0)} | {last['step']} | {errs} | {size} | {d['precision']} |")
+        lines+=['','These are encoder reconstruction errors on independent validation leaves, before latent fitting. They are not evolved benchmark errors. Fixed parameters include the shared encoder, decoder and learned skip basis; they do not grow with the number of leaves. Retained payloads also contain the POD bases. Neither fixed weight storage nor the FFT scratch arrays are counted as independently evolved unknowns.','']
         for p,d in trains:
             if 'postfit_validation' not in d:continue
             lines+=[f"### Validation after latent fitting: {p['name']} / {d['config']['tag']}",'','State and normalized physical-rate errors on independent validation leaves. Entries give median / 90th percentile relative norm; outlier counts use state error above 10% or rate error above 50%. This coefficient-space diagnostic excludes polynomial truncation and the numerical interface errors of an evolved tree. It is not a replacement for the evolution sweep.','','| level | decoder state | decoder rate | POD state | POD rate | decoder state / rate outliers | POD state / rate outliers |','|---|---|---|---|---|---|---|']

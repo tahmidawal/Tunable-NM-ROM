@@ -84,7 +84,7 @@ class HighTreeSolver:
             s=np.flatnonzero(kind==mode)
             if not len(s):continue
             if mode==1:
-                c[s]=np.asarray(self.render(jnp.asarray(theta[s,:self.NT]),jnp.asarray(C.condition(lev[s],self.nu))))
+                c[s]=M.render_batches(self.render,theta[s,:self.NT],C.condition(lev[s],self.nu))
             else:
                 for l in np.unique(lev[s]):
                     rows=s[lev[s]==l];basis=self.pod(l)

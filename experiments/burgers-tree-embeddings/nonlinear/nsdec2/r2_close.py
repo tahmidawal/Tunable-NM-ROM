@@ -2,15 +2,16 @@
 import argparse,json,re
 from pathlib import Path
 import common as C
-from r2_report import read_comparisons,caps,qualification
+from r2_report import read_comparisons,caps,qualification,pod_identity
 
 
 def short(item):
     if item is None:return None
     r=item['row'];info=r['repetitions'][r['representative_repeat']]['info']
     return dict(case=r['case'],backend=r['backend'],method=r['method'],setting=r['setting'],
-        model=item['config']['model'],leaf_policy=item['config'].get('leaf_policy','economical'),file=item['file'],qualified=qualification(item,True),
-        error=r['max_repeat_error'],unknowns=r['mean_unknowns'],seconds=r['warm_seconds_median'],
+        model=item['config']['model'],base_p=item['config'].get('base_p',0),leaf_policy=item['config'].get('leaf_policy','economical'),file=item['file'],qualified=qualification(item,True),
+        pod_control_identity=pod_identity(item) if r['method'] in ('dec','pod') else None,
+        error=r['worst_evolved'],largest_warm_error=r['max_repeat_error'],unknowns=r['mean_unknowns'],seconds=r['warm_seconds_median'],
         times=r['warm_seconds'],outliers=r['timing_outliers'],
         trained_share=info.get('reduced_leaf_dimension',0)*info['mean_decoder_leaves']/r['mean_unknowns'],
         elliptic_unknowns=info.get('streamfunction_order',4)**2*info['mean_leaves'] if r['backend'].startswith('tree') else None,
@@ -34,7 +35,7 @@ def dominates_controls(nn,group):
     if info['mean_decoder_leaves']<=0:return False
     for modes in ({'poly','poly7','polyhp'},{'pod'}):
         controls=[i for i in group if i['row']['method'] in modes and qualification(i,True)=='qualified'
-                  and (modes!={'pod'} or i['config']['model']==nn['config']['model'])]
+                  and (modes!={'pod'} or pod_identity(i)==pod_identity(nn))]
         if not controls:return False
         if nn['row']['mean_unknowns']>=min(i['row']['mean_unknowns'] for i in controls):return False
         if nn['row']['warm_seconds_median']>=min(i['row']['warm_seconds_median'] for i in controls):return False
@@ -61,7 +62,10 @@ def main():
         assert d['initial_field_evaluation_timed']
         from scorecache import POLICY
         assert d['score_cache_policy']==POLICY
-        if 'warm_seconds' in i['row']:assert i['row']['field_check_repeat']==i['row']['representative_repeat']
+        if 'warm_seconds' in i['row']:
+            row=i['row'];rep=row['repetitions'][row['representative_repeat']]
+            assert row['field_check_repeat']==row['representative_repeat']
+            assert row['warm_seconds_median']==rep['seconds'] and row['worst_evolved']==rep['worst_evolved']
         for rep in i['row']['repetitions']:
             if i['row']['backend'].startswith('tree'):
                 assert rep['info']['poisson_diagnostics_scope']=='all RK, setup, predictor solves'
@@ -86,14 +90,14 @@ def main():
             if shared_winning_models[form]:winners=[i for i in winners if i['config']['model']==shared_winning_models[form][0]]
             nn=min(winners,key=lambda i:i['row']['warm_seconds_median']) if winners else choose(group,{'dec'})
             poly=choose(group,{'poly','poly7','polyhp'})
-            pod=choose(group,{'pod'},None if nn is None else nn['config']['model'])
+            pod=choose([i for i in group if i['row']['method']=='pod' and (nn is None or pod_identity(i)==pod_identity(nn))],{'pod'})
             for label,item in [('trained',nn),('polynomial',poly),('POD',pod)]:
                 attempts=[i for i in group if i['row']['method'] in ({'poly','poly7','polyhp'} if label=='polynomial' else {'dec'} if label=='trained' else {'pod'}) and 'max_repeat_error' in i['row']]
                 best=min(attempts,key=lambda i:i['row']['max_repeat_error']) if attempts else None
                 selected.append(dict(case=case,form=form,label=label,value=short(item),best_error_attempt=short(best)))
             proof=dict(case=case,form=form,cap=cap,trained=short(nn),controls=[])
             for mode in ({'poly','poly7','polyhp'},{'pod'}):
-                controls=[i for i in group if i['row']['method'] in mode and qualification(i,True)=='qualified' and (mode!={'pod'} or nn is None or i['config']['model']==nn['config']['model'])]
+                controls=[i for i in group if i['row']['method'] in mode and qualification(i,True)=='qualified' and (mode!={'pod'} or nn is None or pod_identity(i)==pod_identity(nn))]
                 if not controls:proof['controls'].append(dict(methods=sorted(mode),available=False));continue
                 fastest=min(controls,key=lambda i:i['row']['warm_seconds_median']);fewest=min(controls,key=lambda i:i['row']['mean_unknowns'])
                 control=dict(methods=sorted(mode),available=True,fastest=short(fastest),fewest=short(fewest))
@@ -108,7 +112,12 @@ def main():
         classical_ok=[i for i in classical_group if qualification(i,True)=='qualified']
         classical_frontier[case]=dict(fastest=short(classical),fewest=short(min(classical_ok,key=lambda i:i['row']['mean_unknowns'])) if classical_ok else None)
         selected.append(dict(case=case,form='spectral',label='uniform spectral',value=short(classical)))
-    training_commits=sorted({p['commit'] for p in v['comparison_training'].values()})
+    def training_history(record):
+        revisions={record['commit']}
+        for key in ('teacher','resume_training'):
+            if key in record:revisions.update(training_history(record[key]))
+        return revisions
+    training_commits=sorted(set().union(*(training_history(p) for p in v['comparison_training'].values())))
     frontier_path=C.HERE/'out/r2_frontiers.json';frontiers=json.loads(frontier_path.read_text())
     assert frontiers['job']==a.job and frontiers['shared_winning_models']['fine']==shared_winning_models
     result=dict(job=a.job,slurm=v['job'],source_commit=next(iter(commits)),training_commits=training_commits,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],caps=caps(),
@@ -117,7 +126,7 @@ def main():
         primary_learned_win=any(shared_winning_models.values()),shared_winning_models=shared_winning_models,
         coarse_shared_winning_models=frontiers['shared_winning_models']['coarse'],frontiers_sha256=C.sha(frontier_path),
         learned_win_by_form={form:bool(models) for form,models in shared_winning_models.items()},
-        selection_rule='fastest fully qualified row at each frozen error ceiling; matched POD shares the selected decoder model; control count comparisons also use the fewest-coordinate qualified row')
+        selection_rule='fastest fully qualified row at each frozen error ceiling; matched POD has identical trained basis and coordinates, pooling encoder-only aliases; control counts also use the fewest-coordinate qualified row')
     C.save(C.HERE/'out/r2_final_selection.json',result)
     lines=['# Trained vorticity leaves: final Round 2 verdict','',
         'Final development-only results; all displayed times come from one uncontended A100 allocation, with one cold and five warm invocations. Each error, count and time belongs to the same invocation.','',
@@ -158,7 +167,7 @@ def main():
         else:lines.append(f'{case}: incomplete equal-error qualification; no tree superiority claim.')
     revisions=', '.join(f'`{c[:9]}`' for c in training_commits)
     lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional, {result['total_gpu_hours']:.6g} total hours, including failures/training/local checks. Source `{result['source_commit'][:9]}`; training {revisions}; allocation {result['slurm']}. Sealed cases and nonperiodic generalization remain untested.",'',
-        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. A decoder is a trained nonlinear map; POD is its linear control. DG uses neighboring face fluxes; SIP discretizes the Poisson equation recovering streamfunction. FFT transforms Fourier modes; spectral advances those modes directly. Worst error is maximum relative velocity error at output times. Unknowns are time-weighted evolving coordinates; fixed weights and auxiliary work arrays are additional. Warm median is the middle cached-compilation runtime; half-step checks halve the time increment.']
+        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. A decoder is a trained nonlinear map; POD is its linear control. DG uses neighboring face fluxes; SIP discretizes the Poisson equation recovering streamfunction. FFT transforms Fourier modes; spectral advances those modes directly. Worst error is maximum relative velocity error at output times. Unknowns are time-weighted evolving coordinates; fixed weights and auxiliary work arrays are additional. Warm median is the middle repeated-solve runtime, including online work; half-step checks halve the time increment.']
     report='\n'.join(lines)+'\n'
     words=sum(bool(re.search(r'\w',word)) for word in report.split())
     assert words<500,('report word limit excluding Markdown punctuation',words)

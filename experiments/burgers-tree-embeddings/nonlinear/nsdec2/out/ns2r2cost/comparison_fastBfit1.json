@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "job": "7940393",
+    "commit": "738c05a8e70c72fc59924a7e2a887d103ab6b107",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/output",
+    "model": "r2a7solver64",
+    "cases": "nsB_thin",
+    "modes": "poly,dec,pod",
+    "repeats": 2,
+    "specs": "fft:.002:4:0.05;fft:.002:8:0.05",
+    "grid": 256,
+    "lmax": 6,
+    "fit_iters": 1,
+    "end": 1.2,
+    "leaf_policy": "economical",
+    "elliptic_check": false,
+    "predictor": 0.025,
+    "half": true,
+    "poisson_tol": 1e-08
+  },
+  "model_sha256": "b16caa57fae3696e6820138f3375bdb1c27160c15f0ec121a36a69f05ac43f69",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "poly",
+      "setting": "fft:.002:4:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.5499999999999999')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.5499999999999999\n"
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "dec",
+      "setting": "fft:.002:4:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.5499999999999999')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.5499999999999999\n"
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "pod",
+      "setting": "fft:.002:4:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.5499999999999999')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.5499999999999999\n"
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "poly",
+      "setting": "fft:.002:8:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.49999999999999994')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.49999999999999994\n"
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "dec",
+      "setting": "fft:.002:8:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.1')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.1\n"
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "fft",
+      "method": "pod",
+      "setting": "fft:.002:8:0.05",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError('nonfinite at 0.1')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 141, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 122, in <lambda>\n    run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2cost/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 335, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.1\n"
+    }
+  ],
+  "output_times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "initial_field_evaluation_timed": true
+}

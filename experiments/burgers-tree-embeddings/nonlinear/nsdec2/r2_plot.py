@@ -19,7 +19,7 @@ def main():
     for row_index,(case,cap) in enumerate(caps().items()):
         group=[i for i in rows if i['row']['case']==case]
         bad=sum('warm_seconds' not in i['row'] for i in group);failed.append(f'{case}: {bad} settings without warm measurements')
-        outside=sum('max_repeat_error' in i['row'] and not 1e-4<=100*i['row']['max_repeat_error']<=100 for i in group)
+        outside=sum('worst_evolved' in i['row'] and not 1e-4<=100*i['row']['worst_evolved']<=100 for i in group)
         for col,metric in enumerate(('mean_unknowns','warm_seconds_median')):
             ax=axes[row_index,col]
             for i in group:
@@ -27,7 +27,7 @@ def main():
                 if 'warm_seconds' not in r:continue
                 form='tree' if r['backend'].startswith('tree') else r['backend']
                 method=r['method'];label=f"{form} / {method}"
-                x=100*r['max_repeat_error'];y=r[metric]
+                x=100*r['worst_evolved'];y=r[metric]
                 if not np.isfinite([x,y]).all() or x<=0 or y<=0:continue
                 color=palette[method];qualified=qualification(i,True)=='qualified'
                 if col==1:

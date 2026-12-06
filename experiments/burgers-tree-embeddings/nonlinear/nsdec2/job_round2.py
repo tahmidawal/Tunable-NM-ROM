@@ -87,6 +87,13 @@ def uniform_galerkin(case,N,factor,outputs):
     return run,fields
 
 
+def checked_fields(base,uv,reference):
+    errors=[relative(u,r) for u,r in zip(uv,reference)]
+    gaps=[relative(u,v) for u,v in zip(base,uv)]
+    assert np.isfinite(errors+gaps).all(),'nonfinite validation field'
+    return errors,gaps
+
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True)
     ap.add_argument('--model',default='r2h7q4w32');ap.add_argument('--cases',default='nsA_thick,nsB_thin')
@@ -94,15 +101,21 @@ def main():
     ap.add_argument('--specs',default='tree:0.003:1:0.05;tree:0.001:1:0.05;fft:0.003:4:0.1;uniform:64:1:0;uniform:128:1:0')
     ap.add_argument('--grid',type=int,default=256);ap.add_argument('--lmax',type=int,default=5)
     ap.add_argument('--fit-iters',type=int,default=5);ap.add_argument('--end',type=float,default=1.2)
+    ap.add_argument('--base-p',type=int,choices=(0,1,2),default=0)
     ap.add_argument('--leaf-policy',choices=['economical','enrich'],default='economical')
     ap.add_argument('--elliptic-check',action='store_true');ap.add_argument('--predictor',type=float,default=.025);ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     path=C.SHARED/'models'/f'model_{a.model}.pkl'
     with path.open('rb') as f:model=pickle.load(f)
+    if a.base_p:
+        assert model.get('trained_base_p',0)==a.base_p,'use a properly trained polynomial complement'
+        assert all(spec.startswith('fft:') for spec in a.specs.split(';'))
     result=dict(meta=C.metadata(),config=vars(a),model_sha256=C.sha(path),status='running',rows=[])
     outputs=[t for t in NS.OUTPUTS if t<=a.end+1e-12];assert outputs and outputs[-1]==a.end
-    result.update(output_times=[0.]+outputs,initial_field_evaluation_timed=True,score_cache_policy=SCORE_CACHE_POLICY)
+    result.update(output_times=[0.]+outputs,initial_field_evaluation_timed=True,score_cache_policy=SCORE_CACHE_POLICY,
+        kernel_cache_scope='per case and leaf family across threshold/step sweep; every state and iterative guess reset by run')
     _,vel=spectral.operators(1024,0,False)
+    solver_cache={}
     for case in NS.CASES:
         if case['case'] not in a.cases.split(','):continue
         reference,pressure,refhash=references(case);reference=reference[:len(outputs)+1]
@@ -110,15 +123,19 @@ def main():
             backend,value,factor,interval=spec.split(':');value=float(value);factor=float(factor);interval=float(interval)
             modes=['spectral'] if backend.startswith('uniform') else ['released'] if backend=='released' else a.modes.split(',')
             for mode in modes:
+                row_started=time.perf_counter()
                 row=dict(case=case['case'],case_parameters=case,backend=backend,method=mode,setting=spec,repetitions=[],reference_sha256=refhash)
                 def make(factor,ptol=None):
                     if backend=='released':return (*released(case,value,factor,outputs,pressure),None)
                     if backend=='uniformgal':return (*uniform_galerkin(case,int(value),factor,outputs),None)
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':
-                        sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
-                                  check_dt=interval,fit_iters=a.fit_iters,leaf_policy=a.leaf_policy,predictor=a.predictor)
-                        sv.dt*=factor
+                        key=(case['case'],backend,mode)
+                        if key not in solver_cache:
+                            sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
+                                      check_dt=interval,fit_iters=a.fit_iters,leaf_policy=a.leaf_policy,predictor=a.predictor,base_p=a.base_p)
+                            sv._ns2_nominal_dt=sv.dt;solver_cache[key]=sv
+                        sv=solver_cache[key];sv.tol=value;sv.check_dt=interval;sv.dt=sv._ns2_nominal_dt*factor
                         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
                         run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)
                         fields=lambda st:tuple(np.asarray(v) for v in vel(jnp.asarray(sv.render_numpy(st,1024))))
@@ -129,17 +146,23 @@ def main():
                         if mode=='poly7':extra['poly_q']=8
                         if cls is HighTreeSolver:extra['leaf_policy']=a.leaf_policy
                         if backend=='treehp6':extra['hp' if cls is HighTreeSolver else 'degree_cfl']=True
-                        sv=cls(case['nu'],model=None if pure_poly else model,leaf='poly' if pure_poly else mode,tol=value,lmin=2,lmax=a.lmax,
-                                      check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol if ptol is None else ptol,predictor=a.predictor,**extra)
+                        target_tol=a.poisson_tol if ptol is None else ptol
+                        key=(case['case'],backend,mode,target_tol)
+                        if key not in solver_cache:
+                            solver_cache[key]=cls(case['nu'],model=None if pure_poly else model,leaf='poly' if pure_poly else mode,tol=value,lmin=2,lmax=a.lmax,
+                                          check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=target_tol,predictor=a.predictor,**extra)
+                        sv=solver_cache[key];sv.tol=value;sv.check_dt=interval;sv.dt_factor=factor
                         run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)
                         fields=sv.fields
                     else:raise ValueError(backend)
                     return run,fields,sv
                 try:
                     run,fields,sv=make(factor);uv_by_repeat=[];score_cache=ExactFieldCache(fields)
+                    row['preexisting_step_kernel_variants']=0 if sv is None else len(sv.kernels)
                     for rep in range(a.repeats):
                         burn()
                         with Contention() as check:saved,info=run()
+                        scoring_started=time.perf_counter()
                         uv,score_records=score_cache.evaluate(saved)
                         uv_by_repeat.append(uv)
                         errors=[relative(u,r) for u,r in zip(uv,reference)]
@@ -149,7 +172,8 @@ def main():
                         elif backend.startswith('tree'):layouts=[{f"L{l}_{k}":int(np.sum((st['lev']==l)&(st['kind']==k))) for l in np.unique(st['lev']) for k in np.unique(st['kind'])} for st in saved]
                         else:layouts=[]
                         row['repetitions'].append(dict(cold=rep==0,seconds=info['wall_seconds'],errors=errors,worst_evolved=max(errors[1:]),
-                                                      mean_unknowns=info['mean_unknowns'],info=info,contention=check.records,output_layouts=layouts,score_cache_records=score_records))
+                                                      mean_unknowns=info['mean_unknowns'],info=info,contention=check.records,output_layouts=layouts,score_cache_records=score_records,
+                                                      untimed_scoring_seconds=time.perf_counter()-scoring_started))
                     warm=row['repetitions'][1:];assert warm
                     times=[r['seconds'] for r in warm];median=float(np.median(times));pick=min(range(len(warm)),key=lambda i:abs(times[i]-median));paired=warm[pick]
                     clean=all(s['own_gpu'] and not s['foreign'] for r in warm for s in r['contention'])
@@ -170,20 +194,32 @@ def main():
                         burn()
                         with Contention() as check:hs,hi=half_run()
                         hu=[half_fields(st) for st in hs]
-                        row['step_check']=dict(factor=factor/2,errors=[relative(u,r) for u,r in zip(hu,reference)],
-                                               gaps=[relative(u,v) for u,v in zip(base,hu)],info=hi,contention=check.records,
+                        he,hg=checked_fields(base,hu,reference)
+                        row['step_check']=dict(factor=factor/2,errors=he,gaps=hg,info=hi,contention=check.records,
                                                initial_state='fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused')
+                        if a.base_p or (backend=='fft' and factor>=8):
+                            # Earlier trained-complement points were rejected
+                            # after quarter-step checks. Large-step proposals
+                            # must also reach that resolved reference range.
+                            reference_factor=min(factor/4,.25)
+                            sv.dt=sv._ns2_nominal_dt*reference_factor
+                            burn()
+                            with Contention() as check:qs,qi=run()
+                            qu=[fields(st) for st in qs];qe,qg=checked_fields(base,qu,reference)
+                            row['quarter_check']=dict(factor=reference_factor,errors=qe,gaps=qg,info=qi,contention=check.records,
+                                initial_state='fresh initial field and tree; cached kernels only')
                     if a.elliptic_check and backend.startswith('tree'):
                         reference_tol=min(a.poisson_tol/10,1e-7)
                         tight_run,tight_fields,_=make(factor,reference_tol)
                         burn()
                         with Contention() as check:ts,ti=tight_run()
                         tu=[tight_fields(st) for st in ts]
-                        row['elliptic_check']=dict(tolerance=reference_tol,errors=[relative(u,r) for u,r in zip(tu,reference)],
-                                                   gaps=[relative(u,v) for u,v in zip(base,tu)],info=ti,contention=check.records)
+                        te,tg=checked_fields(base,tu,reference)
+                        row['elliptic_check']=dict(tolerance=reference_tol,errors=te,gaps=tg,info=ti,contention=check.records)
                 except Exception as ex:row.update(status='check_failed' if 'warm_seconds' in row else 'failed',exception=repr(ex),traceback=traceback.format_exc());traceback.print_exc()
+                row['total_elapsed_seconds']=time.perf_counter()-row_started
                 result['rows'].append(row);C.save(out/'comparison.json',result)
-                print({k:v for k,v in row.items() if k not in ('repetitions','step_check','elliptic_check','traceback')},flush=True)
+                print({k:v for k,v in row.items() if k not in ('repetitions','step_check','quarter_check','elliptic_check','traceback')},flush=True)
     result['status']='complete';C.save(out/'comparison.json',result)
 
 

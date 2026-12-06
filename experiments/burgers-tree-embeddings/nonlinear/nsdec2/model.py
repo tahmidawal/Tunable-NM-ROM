@@ -177,3 +177,19 @@ def small_spd_solve(matrix,load):
     for i in range(k-1,-1,-1):
         x=x.at[...,i].set((b[...,i]-jnp.sum(a[...,i,:]*x,axis=-1))/a[...,i,i])
     return x
+
+
+def render_batches(render,theta,condition,batch=64):
+    """Host reconstruction with one fixed JIT batch signature.
+
+    This preserves the decoder. Dummy rows are discarded before assembly.
+    """
+    theta=np.asarray(theta);condition=np.broadcast_to(np.asarray(condition),(len(theta),))
+    assert len(theta)>0
+    values=[]
+    for start in range(0,len(theta),batch):
+        count=min(batch,len(theta)-start)
+        th=np.pad(theta[start:start+count],((0,batch-count),(0,0)))
+        cc=np.pad(condition[start:start+count],(0,batch-count))
+        values.append(np.asarray(render(jnp.asarray(th),jnp.asarray(cc)))[:count])
+    return np.concatenate(values)

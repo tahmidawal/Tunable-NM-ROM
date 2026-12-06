@@ -1,7 +1,7 @@
 """Both released error tiers, using only the final same-allocation measurements."""
 import argparse
 import common as C
-from r2_report import read_comparisons,caps,qualification
+from r2_report import read_comparisons,caps,qualification,pod_identity
 from r2_close import short
 
 
@@ -27,7 +27,7 @@ def main():
                 for nn in (i for i in eligible if i['row']['method']=='dec'):
                     info=nn['row']['repetitions'][nn['row']['representative_repeat']]['info']
                     if info['mean_decoder_leaves']<=0:continue
-                    pod=[i for i in eligible if i['row']['method']=='pod' and i['config']['model']==nn['config']['model']]
+                    pod=[i for i in eligible if i['row']['method']=='pod' and pod_identity(i)==pod_identity(nn)]
                     controls=[]
                     for name,pool in (('polynomial',poly),('POD',pod)):
                         if not pool:controls.append(dict(control=name,available=False));continue

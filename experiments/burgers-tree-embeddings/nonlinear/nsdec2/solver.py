@@ -199,8 +199,15 @@ class Solver:
         return groups,dict(fits=fits,reduced=reduced)
 
     def render_numpy(self,groups,N=None):
-        N=N or self.N;out=np.zeros((N,N))
-        for g in groups:
+        N=N or self.N;out=np.zeros((N,N));neural={}
+        selected=[(i,g) for i,g in enumerate(groups) if g['kind']=='dec']
+        if selected:
+            theta=np.concatenate([g['theta'] for _,g in selected])
+            conditions=np.concatenate([np.full(len(g['ids']),float(C.condition(g['level'],self.nu))) for _,g in selected])
+            coeff=M.render_batches(self.redrender,theta,conditions);offset=0
+            for i,g in selected:
+                count=len(g['ids']);neural[i]=coeff[offset:offset+count].reshape(-1,self.q,self.q);offset+=count
+        for i,g in enumerate(groups):
             l=g['level'];m=N//2**l;t=g['theta'];kind=g['kind']
             if kind=='poly':q=self.p+1;coef=t.reshape(-1,q,q)
             elif kind=='pod':
@@ -211,7 +218,7 @@ class Solver:
                     coef[:,0,0]+=t[:,0]
             else:
                 q=self.q
-                coef=np.asarray(self.redrender(jnp.asarray(t),jnp.full(len(t),float(C.condition(l,self.nu))))).reshape(-1,q,q)
+                coef=neural[i]
             B=C.phi((np.arange(m)+.5)/m,q)
             vals=np.einsum('xa,nab,yb->nxy',B,coef,B,optimize=True)
             view=out.reshape(2**l,m,2**l,m).transpose(0,2,1,3)

@@ -49,6 +49,7 @@ for path in (C.HERE/'out').glob('ns2*/train*.json'):
     if d.get('status')=='complete' and d.get('resume_model_sha256'):
         assert d['resume_model_sha256'] in trained,path
         trained[d['model_sha256']]['resume_from']=d['resume_model_sha256']
+        trained[d['model_sha256']]['resume_training']=trained[d['resume_model_sha256']]
 # The regenerated rate dataset uses identical state trajectories and sampling.
 # Its resolution qualification is inherited only after this exact check.
 if 'rates1' in datasets and 'v1' in datasets:
@@ -112,13 +113,17 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
             else:stats.setdefault('incomplete_sweeps',[]).append(dict(file=r['file'],completed_rows=len(d['rows']),expected_rows=expected,terminal_state=manifest['terminal_state']))
             for row in d['rows']:
                 assert row['case'] in ('nsA_thick','nsB_thin')
+                if 'total_elapsed_seconds' in row:
+                    work=sum(r['seconds'] for r in row['repetitions'])
+                    work+=sum(row[name]['info']['wall_seconds'] for name in ('step_check','quarter_check','elliptic_check') if name in row)
+                    assert row['total_elapsed_seconds']>=work
                 if 'score_cache_policy' in d:
                     from scorecache import POLICY
                     assert d['score_cache_policy']==POLICY
                     seen=set()
                     for rep in row['repetitions']:
-                        records=rep['score_cache_records'];assert len(records)==len(rep['errors'])
-                        for record in records:
+                        cache_records=rep['score_cache_records'];assert len(cache_records)==len(rep['errors'])
+                        for record in cache_records:
                             digest=record['state_sha256'];assert len(digest)==64 and all(c in '0123456789abcdef' for c in digest)
                             if record['reused']:assert digest in seen
                             seen.add(digest)
@@ -136,13 +141,20 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                         h=rep['info']['history'];mean=sum(v['interval']*v['unknowns'] for v in h)/sum(v['interval'] for v in h)
                         assert abs(mean-rep['mean_unknowns'])<1e-8
                     if row['backend'].startswith('tree'):assert rep['info']['max_poisson_residual']<max(20*cfg['poisson_tol'],1e-7)
-                    if 'new_kernel_shapes' in rep['info']:assert rep['info']['new_kernel_shapes']==row['repetitions'][0]['info']['new_kernel_shapes']
+                    if 'new_kernel_shapes' in rep['info'] and rep['info']['new_kernel_shapes']>row['repetitions'][0]['info']['new_kernel_shapes']:
+                        stats.setdefault('online_kernel_growth',[]).append(dict(case=row['case'],method=row['method'],setting=row['setting'],
+                            cold_variants=row['repetitions'][0]['info']['new_kernel_shapes'],variants=rep['info']['new_kernel_shapes'],seconds=rep['seconds'],
+                            treatment='all time retained, including online compilation; no repetition excluded'))
                     if 'unknown_history' in rep['info']:
                         h=np.asarray(rep['info']['unknown_history'])
                         mean=np.sum(np.diff(np.r_[0.,h[:,0]])*h[:,1])/cfg['end']
                         assert abs(mean-rep['mean_unknowns'])<1e-8
                 assert abs(float(np.median(times))-row['warm_seconds_median'])<1e-12
-                for check_name in ('step_check','elliptic_check'):
+                paired=row['repetitions'][row['representative_repeat']]
+                assert row['mean_unknowns']==paired['mean_unknowns'] and row['worst_evolved']==paired['worst_evolved']
+                assert row['max_repeat_error']==max(rep['worst_evolved'] for rep in row['repetitions'][1:])
+                if len(times)%2:assert row['warm_seconds_median']==paired['seconds']
+                for check_name in ('step_check','quarter_check','elliptic_check'):
                     if check_name not in row:continue
                     check=row[check_name];assert all(v['own_gpu'] and not v['foreign'] for v in check['contention'])
                     assert np.isfinite(check['errors']).all() and np.isfinite(check['gaps']).all()

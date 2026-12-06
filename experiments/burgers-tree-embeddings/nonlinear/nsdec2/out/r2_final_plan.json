@@ -1,0 +1,17 @@
+{
+  "recipe": "nonlinear/nsdec2/r2_final_recipe.json",
+  "stages": 24,
+  "configurations": 284,
+  "by_backend": {
+    "uniformgal": 54,
+    "uniform": 28,
+    "released": 8,
+    "fft": 122,
+    "tree4p6": 54,
+    "treehp6": 18
+  },
+  "repetitions": 6,
+  "error_caps_source": "out/ns2final/solve.json",
+  "selection": "all completed rows; no interpolation; same allocation/GPU; conservative all-warm and independent field gates",
+  "note": "Complete threshold sweeps at selected step multipliers; the already unstable more aggressive multipliers receive matched anchor checks. Native main tolerance 1e-4 plus looser cost anchors; trained complements and aggressive FFT steps use a resolved reference multiplier at most 0.25. Code caches are shared across thresholds without sharing any state."
+}

@@ -114,12 +114,12 @@ def main():
   if d:lines.append(f"| {n} | {f(d['median_ms'])} | {pct(d['median_error'])} | {pct(d['worst_error'])} | {pct(d['worst_initial_error'])} | {d['failures']} | {d['outliers']} | {d['complete']} |")
  lines+=['','Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.','',
  '## Matched comparators','',
- '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Target faster cases | Numerical pass | Drift pass | Qualified |',
- '|---|---|---|---:|---|---:|---:|---|---|---|']
+ '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified |',
+ '|---|---|---|---:|---|---:|---|---:|---|---|---|']
  for n,groups in h.get('comparisons',{}).items():
   for g,e in groups.items():
    c=e.get('comparator');d=h.get('observed',{}).get(c,{})
-   lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+   lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {f(e.get('paired_ratio_min'))}–{f(e.get('paired_ratio_max'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
  lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
  '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at the primary tolerance and {audits['secondary_stationarity_pass']} pairs at the secondary tolerance.",'',
  f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
@@ -137,7 +137,11 @@ def main():
  '| Subject | Block | Cases | Median ms | Median error (%) | Largest error (%) | Failed calls | Outliers |',
  '|---|---|---:|---:|---:|---:|---:|---:|']
  for n,d in h.get('observed',{}).items():lines.append(f"| {n} | {d['block']} | {d['case_count']} | {f(d['median_ms'])} | {pct(d['median_error'])} | {pct(d['worst_error'])} | {d['failures']} | {d['outliers']} |")
- lines+=['','## Glossary','',
+ lines+=['','## Cold deployment','',
+ '| Method | First-call seconds | Status |','|---|---:|---|']
+ for row in h.get('cold',[]):lines.append(f"| {row['subject']} | {f(row.get('elapsed_ms',0)/1000)} | {row['status']} |")
+ lines+=['','Activation, compilation and first query in an already initialized runtime; one invocation per method, warm operating-system caches.','',
+ '## Glossary','',
  '- **Complete query / ms:** milliseconds from the host input through all returned fields and solver diagnostics.',
  '- **Head / learned head:** a trained nonlinear map from a small code to bank coefficients; the starting code is fitted for each call.',
  '- **POD:** a basis derived from training snapshots. Its head has the same architecture with separately trained weights.',

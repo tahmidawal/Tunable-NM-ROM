@@ -24,8 +24,8 @@ Finite failed invocations retain descriptive errors and times. Their values do n
 
 ## Matched comparators
 
-| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Target faster cases | Numerical pass | Drift pass | Qualified |
-|---|---|---|---:|---|---:|---:|---|---|---|
+| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified |
+|---|---|---|---:|---|---:|---|---:|---|---|---|
 
 Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.
 
@@ -53,6 +53,13 @@ Historical claims remain unchanged. This finite ladder and published cohort do n
 
 | Subject | Block | Cases | Median ms | Median error (%) | Largest error (%) | Failed calls | Outliers |
 |---|---|---:|---:|---:|---:|---:|---:|
+
+## Cold deployment
+
+| Method | First-call seconds | Status |
+|---|---:|---|
+
+Activation, compilation and first query in an already initialized runtime; one invocation per method, warm operating-system caches.
 
 ## Glossary
 

@@ -1,0 +1,31 @@
+{
+  "cost/run_paired.py": {
+    "sha256": "cf44a96159382a8a1e3ad7b04e0db25ca23a03c23a666f1ae159bd2c89efc9a1",
+    "role": "inherited query"
+  },
+  "cost/ns_query.py": {
+    "sha256": "5a636ece2bad8bca9c34beb4f7ae98b45c53f6fbbeb65cba496f7f4acba2bd5d",
+    "role": "inherited query"
+  },
+  "cost/paired_measurement.py": {
+    "sha256": "293179702e09294547494403252451b7556fac92ea5fac9c342d107c995f03ca",
+    "role": "measurement failure evidence retention"
+  },
+  "ns/query_adapter.py": {
+    "sha256": "11bf12fbc68237e39f581f4fac568871a63b51fd8b835b44612ca85bb740c767",
+    "role": "frozen initializer"
+  },
+  "ns/fit_api.py": {
+    "sha256": "57e48f3faa3b883f0a3ce12fce22b9b4a1e19356aef387323afb1fc53980fedc",
+    "role": "frozen initializer"
+  },
+  "ns/shared_initializer.py": {
+    "sha256": "d619b1ceb47e872177a526ebf0717a4c5e341c38e3a36f0c7db7c040e94a50de",
+    "role": "frozen initializer"
+  },
+  "historical_cost_refinement": {
+    "branch": "exp/2026-11-23-jcp-consolidated",
+    "path": "experiments/jcp-cost-confirm/configs/fresh16.json",
+    "sha256": "ebb1dcb78cc91388912d498640f381e5dbbd062d2f38f9e2329e9975d5495d9c"
+  }
+}

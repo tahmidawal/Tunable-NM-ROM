@@ -12,8 +12,8 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-LOCAL_BASE=e34631ed1024f2b34ad44daeb2c1efedd99cb0a7    # exp/2026-11-23-jcp-consolidated (fork point of the parent lanes)
-REMOTE_BASE=daf56aff82eff040e258d60a293ef213c98ec958   # origin/codeonly/exp/2026-11-23-jcp-consolidated (its mirror)
+LOCAL_BASE=10823dc5d36987a5885342eff8501e41c33b035e    # verified COSTHO lane/mirror pair
+REMOTE_BASE=7e8d216d74cb6e16384f010a1057d990a64777ef    # verified COSTHO lane/mirror pair
 MIRROR=codeonly/$(git rev-parse --abbrev-ref HEAD)
 MAX_BYTES=$((50 * 1024 * 1024))
 

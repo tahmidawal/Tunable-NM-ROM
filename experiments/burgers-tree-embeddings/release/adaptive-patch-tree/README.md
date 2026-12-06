@@ -121,6 +121,7 @@ A new equation needs a flux function, its fastest wave speed and a viscosity: se
 - Two independent reviews judged the learned version to be a discontinuous-Galerkin tree whose leaves can be trained local reduced models, rather than a reduced-order model of the whole problem: the number of unknowns still grows with the number of leaves.
 - The spatial discretization of the polynomial tree is a standard adaptive discontinuous Galerkin method; see the last section of
   [docs/METHOD.md](docs/METHOD.md) for what is and is not new.
+- Double precision: importing `atree` switches JAX to 64-bit floats (the solver is written for it); set `ATREE_ALLOW_FLOAT32=1` to opt out.
 - Timings of ours are "warm": just-in-time compilation is excluded and costs seconds to tens of seconds the first time.
 - Ours ran on a GPU and Basilisk on one CPU core; single-core runs of ours are included for the like-for-like comparison.
 - Results are on development cases. A sealed test set from the study has not been scored.

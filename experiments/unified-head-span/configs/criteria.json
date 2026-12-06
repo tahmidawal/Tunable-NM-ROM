@@ -1,0 +1,45 @@
+{
+  "schema": "unified-head-span-criteria-v1",
+  "registered": "2026-12-01, before any unified-model run",
+  "success_bar": {
+    "cohort": "held-out only",
+    "better_variant": "head or span (native initial state) with lower median held-out case error, per problem",
+    "S1_median_paired_error_ratio_max": 1.10,
+    "S2_worst_case_error_ratio_max": 1.10,
+    "S3_median_paired_warm_time_ratio_max": 1.5,
+    "S4_all_numerical_gates": true,
+    "both_problems_required": true,
+    "one_variant_family_required": true,
+    "knob_may_differ_per_problem": true
+  },
+  "heldout_gate": {
+    "ns_positive": "some dev setting meets S1-S4 vs better NS variant",
+    "burgers_positive": "some dev setting meets S1-S4 vs better Burgers variant, or some C setting with R'<512 has dev worst-case error <= 1.10 x span R'=512 dev worst-case error",
+    "run_heldout_if": "ns_positive or burgers_positive"
+  },
+  "controls": {
+    "published_reproduction_relative": 0.02,
+    "published": {
+      "ns_dev_seed202609202_median_span_head_ratio": 7.059035561122424,
+      "ns_heldout_seed2026112301_median_span_head_ratio": 6.361716,
+      "burgers_dev6_span_r512_m8192_worst_error": 0.00391845
+    },
+    "limit_field_gap_absolute_relative_to_u0": 1e-6,
+    "limit_field_gap_fraction_of_case_error": 0.01
+  },
+  "knobs": {
+    "A_mu": [0, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1, 1e8],
+    "Aw_mu": [0, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 1, 1e8],
+    "B_tau": [0, 1e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1, 3e-1, 2],
+    "C_width_ns": [0, 4, 8, 16, 32, 48, 64],
+    "C_width_burgers": [0, 16, 32, 64, 128, 256, 512]
+  },
+  "cohorts": {
+    "ns_dev": [[202609202, 16], [2026111901, 16]],
+    "ns_heldout": [[2026112301, 32]],
+    "ns_sealed_forbidden": [202609203, 202609211, 202609221],
+    "burgers_dev": "dev6 = params_draw(7090702,4) + params_draw(911702,2)",
+    "burgers_heldout": [[2026111902, 8]]
+  },
+  "budget_gpu_hours": 300
+}

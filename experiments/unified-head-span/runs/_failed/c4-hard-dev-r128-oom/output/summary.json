@@ -1,0 +1,51 @@
+{
+ "schema": "hard-span-v1",
+ "config": {
+  "mesh": 64,
+  "rank": 128,
+  "horizon": 0.2,
+  "bank": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/bank128_s0b",
+  "heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64",
+  "frozen": "ns3d-hard/frozen_rank",
+  "cohort": [
+   "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_dev"
+  ],
+  "energy_rule": 0.98,
+  "trunc_tol": 1e-06,
+  "rule_steps": [
+   10,
+   20,
+   40
+  ],
+  "rule_iters": [
+   3,
+   6
+  ],
+  "timing_cases": [
+   0,
+   8,
+   16,
+   24,
+   32,
+   40,
+   48,
+   56
+  ],
+  "reps": 9
+ },
+ "source_commit": "9bc74db903ccbbd6d9235bbdb55f45507c22f1b7",
+ "job_id": "7830435",
+ "gpu": "NVIDIA A100-PCIE-40GB, GPU-a840f593-3e39-4ee0-681d-f3898b49b09b",
+ "arms": {},
+ "bank_orthonormality_before": 3.552713678800501e-15,
+ "energy": {
+  "complete_tests": 159012,
+  "min_capture_complete": 0.649829570417206,
+  "median_capture_complete": 0.8283962517056453,
+  "min_capture_2336": 0.05413470752129113,
+  "M_rule": 155260,
+  "rule_basis": "relative to complete test space (registered fallback)",
+  "min_capture_M_rule": 0.6435549912823058
+ },
+ "elapsed": 7.402824564022012
+}

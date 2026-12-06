@@ -1,0 +1,27 @@
+source_commit=34ad791ce6033e6c8135edcab9cb6ba5274574a8 job=7830800 host=pax011
+NVIDIA H200, GPU-b0179ed3-a42a-a1ab-60b1-bc208d1ddde2, 143771 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.36:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+energy rule: {'complete_tests': 159012, 'min_capture_complete': 0.649829570417206, 'median_capture_complete': 0.8283962517056453, 'min_capture_2336': 0.05413470752129113, 'M_rule': 155260, 'rule_basis': 'relative to complete test space (registered fallback)', 'min_capture_M_rule': 0.6435549912823058}
+W1203 14:31:22.863587 2965595 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 18.95GiB (rounded to 20350238720)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1203 14:31:22.864100 2965595 bfc_allocator.cc:525] **_____________*******************___________*******************____________*******************____*
+W1203 14:31:32.864220 2965595 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 18.95GiB (rounded to 20350238720)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1203 14:31:32.864290 2965595 bfc_allocator.cc:525] **_____________*******************___________*******************____________*******************____*
+offline: 145s rows=553
+head_frozen: 6.7140e-03 / 1.2035e-03
+span_frozen: 1.8191e-01 / 8.3749e-02
+rule_s10_i3: 2.1471e-02 / 9.4454e-03
+rule_s10_i6: 2.1471e-02 / 9.4453e-03
+rule_s20_i3: 9.0340e-03 / 3.5131e-03
+rule_s20_i6: 9.0340e-03 / 3.5131e-03
+rule_s40_i3: 8.1850e-03 / 3.4200e-03
+rule_s40_i6: 8.1850e-03 / 3.4200e-03
+done
+RUN_EXIT=0

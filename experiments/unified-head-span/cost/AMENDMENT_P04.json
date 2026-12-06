@@ -1,0 +1,86 @@
+{
+  "schema": "prospective-cost-amendment-v1",
+  "status": "RELEASED after independently accepted P03 result, verified accounting and explicit parent authorization",
+  "motivation": "Test complete-query cost of all three head numerical settings already admitted by independent mechanism study. This is an exposed-development sensitivity study, with all target outcomes retained.",
+  "registered_before_three_head_timing_results": true,
+  "target_settings": [
+    {
+      "name": "learned_head_m292_dt0.02",
+      "kind": "head",
+      "rows": 292,
+      "dt": 0.02
+    },
+    {
+      "name": "learned_head_m584_dt0.02",
+      "kind": "head",
+      "rows": 584,
+      "dt": 0.02
+    },
+    {
+      "name": "learned_head",
+      "kind": "head",
+      "rows": 584,
+      "dt": 0.01
+    },
+    {
+      "name": "learned_span64",
+      "kind": "span",
+      "rows": 584,
+      "dt": 0.01
+    }
+  ],
+  "comparators": {
+    "classical_count": 90,
+    "pod_head_count": 9,
+    "pod_span_count": 4,
+    "unchanged_from_P03": true
+  },
+  "total_subjects": 107,
+  "cohort_seed": 202609202,
+  "case_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "numerical_contract": "Same native four-start sequential compiled fit and scalar LM, strict stationarity, same truth/refinement and field-parity gates, same six full host outputs. All64 target/reference pairs checked before comparator construction.",
+  "measurement_contract": "Every target has independent frozen eligible selections and new confirmation repetitions in the same allocation. Primary accuracy is median and worst of maximum errors at five evolved requested times; initial error retained separately. All107 subjects use same host physical input.",
+  "prospective_metric_guard": "Nonfinite physical error metrics, including finite-field norm overflow, produce explicit failed invocations. All such candidates remain excluded.",
+  "no_new_setting": "M292/dt.01 is excluded; it was not admitted in P1P03B.",
+  "native_reference_manifest": "THREE_HEAD_NATIVE_PARITY_MANIFEST.json",
+  "config_sha256": "5e367e4e4d1eeb917619a83c3fbc116ebe6c59fff9e2b5191be978ae1788dc05",
+  "past_completed_gpu_seconds": 1581,
+  "current_job_not_yet_accounted": null,
+  "job_limit_minutes": 45,
+  "budget_rule": "Before launch update actual accumulated GPU seconds and require previous_seconds+2700<=7200.",
+  "expected_duration": "P03 completed in1041 allocated GPU seconds; two extra head targets and additional confirmation subjects should fit about20minutes, with45minute cap.",
+  "limitations": [
+    "No final or held-out cohort.",
+    "No cross-job speed ratio; all targets and comparators retimed together.",
+    "All three target results retained, including slower or less accurate outcomes.",
+    "Existing-runtime activation timing does not measure process/CUDA startup."
+  ],
+  "independent_review": "P1 owner reviewed64 native reference copies, all3 admitted head settings, span control, unchanged103 comparators and finite-metric guard; scoped clearance conditional on P03 audit, budget and parent release.",
+  "past_completed_gpu_hours": 0.43916666666666665,
+  "remaining_allocated_gpu_seconds": 5619,
+  "remaining_allocated_gpu_hours": 1.5608333333333333,
+  "maximum_cumulative_gpu_seconds_if_45minute_cap_reached": 4281,
+  "budget_gate_passed": true,
+  "P03_actual_gpu_seconds": 1041,
+  "no_further_candidate_grid_tuning": true,
+  "released_utc": "2026-11-18T22:45:47.170607+00:00",
+  "parent_release": "2026-11-18 parent explicitly released final finite cost sensitivity after independent P03 audit: three admitted heads M292/dt0.02, M584/dt0.02 and M584/dt0.01, plus span control and unchanged103 comparators, original16 exposed cases, strict gates,45minute cap within2GPUh. No further target/grid tuning after this run.",
+  "P03_independent_review": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-jcp-head-mechanism/experiments/jcp-head-mechanism/reviews/p3-p03-independent-result-review.json"
+}

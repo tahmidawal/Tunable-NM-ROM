@@ -1,0 +1,20 @@
+source_commit=71a090c1d144e946b773e51869f156d2de056508 job=7860949 host=pax144
+NVIDIA A100-PCIE-40GB, GPU-f3c60e09-334a-9db3-df2d-79495c9fa5ee, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.30:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+energy: old {'kmax': 21, 'complete_tests': 159012, 'min_capture': 0.6997599137323495, 'median_capture': 0.8719504474724585} wide {'kmax': 31, 'complete_tests': 500092, 'min_capture': 0.999999999999809, 'median_capture': 1.0000000000000024, 'M_rule': 455944, 'rule_basis': 'absolute', 'min_capture_M_rule': 0.9800002794636156, 'kmax_at_M_rule': 31}
+offline old: M=154116 rows=437 105s
+offline wide: M=455944 rows=443 178s
+head_frozen: 8.5415e-03 / 1.8721e-03
+span_frozen: 1.0590e-01 / 6.0656e-02
+old_s20_i3: 1.0675e-02 / 3.8064e-03
+old_s40_i3: 9.8747e-03 / 3.9981e-03
+wide_s10_i3: 2.1858e-02 / 9.2428e-03
+wide_s10_i6: 2.1858e-02 / 9.2428e-03
+wide_s20_i3: 1.1200e-02 / 4.0319e-03
+wide_s20_i6: 1.1200e-02 / 4.0319e-03
+wide_s40_i3: 1.0659e-02 / 4.1167e-03
+wide_s40_i6: 1.0659e-02 / 4.1167e-03
+done
+RUN_EXIT=0

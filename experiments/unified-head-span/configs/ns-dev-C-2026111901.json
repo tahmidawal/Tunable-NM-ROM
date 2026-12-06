@@ -1,0 +1,112 @@
+{
+ "schema": "unified-ns-config-v1",
+ "problem": "ns",
+ "family": "C",
+ "cohorts": [
+  [
+   2026111901,
+   16
+  ]
+ ],
+ "n": 64,
+ "k": 8,
+ "horizon": 0.2,
+ "dt": 0.01,
+ "rows": 584,
+ "expanded_rows": 1168,
+ "fit_gtols": [
+  1e-07,
+  1e-09
+ ],
+ "solver_gtols": [
+  1e-07,
+  1e-09
+ ],
+ "budget": 250,
+ "reference": {
+  "dt": 0.000125,
+  "check_dt": 6.25e-05
+ },
+ "legacy_controls": true,
+ "arms": [
+  {
+   "method": "head",
+   "init": "consistent",
+   "tag": "head"
+  },
+  {
+   "method": "span",
+   "init": "consistent",
+   "tag": "span"
+  },
+  {
+   "method": "span",
+   "init": "common",
+   "tag": "span_common"
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_0",
+   "knob": 0
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_4",
+   "knob": 4
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_8",
+   "knob": 8
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_16",
+   "knob": 16
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_32",
+   "knob": 32
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_48",
+   "knob": 48
+  },
+  {
+   "method": "C",
+   "init": "consistent",
+   "tag": "C_64",
+   "knob": 64
+  }
+ ],
+ "identities": [
+  [
+   "head",
+   "legacy_head_common"
+  ],
+  [
+   "span",
+   "legacy_span_native"
+  ],
+  [
+   "span_common",
+   "legacy_span_common"
+  ],
+  [
+   "C_0",
+   "head"
+  ],
+  [
+   "C_64",
+   "span"
+  ]
+ ]
+}

@@ -1,0 +1,32 @@
+source_commit=76f747158c564eaeee13e8f0f27d881481c31b2a job=7830660 host=pax011
+NVIDIA H200, GPU-93ddaabe-6cf7-2cd6-01f5-29b33cce5e5d, 143771 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.33:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+M_rule 35444 {'trunc1e-06': 272}
+case 202609202/0 head_584 rows=584 err=8.3392e-04 floor=8.2720e-04 fast=9.9ms it=61 stat=True/True
+case 202609202/0 span_584 rows=584 err=4.0902e-03 floor=8.2720e-04 fast=20.2ms it=85 stat=True/True
+case 202609202/0 span_trunc1e-06 rows=272 err=8.5297e-04 floor=8.2720e-04 fast=14.7ms it=63 stat=True/True
+case 202609202/1 head_584 rows=584 err=9.3968e-04 floor=9.3061e-04 fast=10.6ms it=61 stat=True/True
+case 202609202/1 span_584 rows=584 err=8.1737e-03 floor=9.3061e-04 fast=21.4ms it=87 stat=True/True
+case 202609202/1 span_trunc1e-06 rows=272 err=9.7019e-04 floor=9.3061e-04 fast=15.2ms it=64 stat=True/True
+case 202609202/2 head_584 rows=584 err=6.5459e-04 floor=6.4926e-04 fast=11.0ms it=61 stat=True/True
+case 202609202/2 span_584 rows=584 err=4.8392e-03 floor=6.4926e-04 fast=21.2ms it=85 stat=True/True
+case 202609202/2 span_trunc1e-06 rows=272 err=6.7844e-04 floor=6.4926e-04 fast=15.0ms it=62 stat=True/True
+case 202609202/3 head_584 rows=584 err=1.2211e-03 floor=1.2026e-03 fast=10.8ms it=62 stat=True/True
+case 202609202/3 span_584 rows=584 err=1.2671e-02 floor=1.2026e-03 fast=21.1ms it=86 stat=True/True
+case 202609202/3 span_trunc1e-06 rows=272 err=1.3035e-03 floor=1.2026e-03 fast=15.0ms it=63 stat=True/True
+case 202609202/4 head_584 rows=584 err=1.0376e-03 floor=1.0158e-03 fast=10.9ms it=62 stat=True/True
+case 202609202/4 span_584 rows=584 err=1.1050e-02 floor=1.0158e-03 fast=20.3ms it=82 stat=True/True
+case 202609202/4 span_trunc1e-06 rows=272 err=1.1281e-03 floor=1.0158e-03 fast=15.0ms it=63 stat=True/True
+case 202609202/5 head_584 rows=584 err=1.8564e-03 floor=1.8238e-03 fast=10.6ms it=61 stat=True/True
+case 202609202/5 span_584 rows=584 err=5.1229e-03 floor=1.8238e-03 fast=21.1ms it=86 stat=True/True
+case 202609202/5 span_trunc1e-06 rows=272 err=1.9847e-03 floor=1.8238e-03 fast=14.9ms it=62 stat=True/True
+case 202609202/6 head_584 rows=584 err=6.9375e-04 floor=6.8240e-04 fast=10.6ms it=61 stat=True/True
+case 202609202/6 span_584 rows=584 err=6.0733e-03 floor=6.8240e-04 fast=21.4ms it=87 stat=True/True
+case 202609202/6 span_trunc1e-06 rows=272 err=7.2010e-04 floor=6.8240e-04 fast=15.1ms it=62 stat=True/True
+case 202609202/7 head_584 rows=584 err=7.9191e-04 floor=7.8781e-04 fast=10.6ms it=61 stat=True/True
+case 202609202/7 span_584 rows=584 err=6.6479e-03 floor=7.8781e-04 fast=20.4ms it=83 stat=True/True
+case 202609202/7 span_trunc1e-06 rows=272 err=8.1696e-04 floor=7.8781e-04 fast=15.3ms it=63 stat=True/True
+done
+RUN_EXIT=0

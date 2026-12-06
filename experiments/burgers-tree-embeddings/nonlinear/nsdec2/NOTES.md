@@ -75,3 +75,13 @@ The initial solve harness retains every cold and warm invocation's own errors,
 physical-time-weighted unknown counts, timings, and GPU-process contention
 samples. The released solver's original chunk-weighted count is retained too.
 No measured development performance or success claim yet.
+
+### First polynomial pilot retained
+
+The paired incompressible polynomial pilot is complete and retained under `out/ns2poly1`. All rows are generated in SUMMARY.md. This is not a decoder result. The thin case is nonmonotone with FFT-grid refinement at the same maximum tree level:
+- N=128, threshold=0.0003: 1.04295% error, 13128 mean unknowns, 0.802263 warm seconds.
+- N=128, threshold=0.0001: 0.838684% error, 16004 mean unknowns, 0.806032 warm seconds.
+- N=256, threshold=0.0003: 2.15391% error, 11768 mean unknowns, 1.56752 warm seconds.
+- N=256, threshold=0.0001: 2.15463% error, 13048 mean unknowns, 1.53628 warm seconds.
+The fine tree limit is restrictive here. At the smaller FFT grid a finest polynomial leaf has as many polynomial coefficients as quadrature samples; grid changes also change this effective space. Do not interpret the smaller-grid result as a converged quadrature result. The next learned/control pilot raises the maximum tree level and sweeps coarser refinement thresholds relevant to equal-error comparisons.
+A training submission was refused by the lane cleanliness guard while the newly collected owned retention manifest was uncommitted. No job was created or GPU time charged; the manifest was committed before retrying.

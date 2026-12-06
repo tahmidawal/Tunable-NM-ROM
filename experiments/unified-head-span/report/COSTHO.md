@@ -48,8 +48,13 @@ Stored-state field parity: 0/0 control records passed.
 ## Failures, retractions and limits
 
 Held-out pre-timing method/case numerical failures: 0. Detailed failed checks and raw invocations are retained.
+- costho-control: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].
+
+The initial smoke attempts failed at an offline import collision, which was fixed before the passing smoke. Some detailed smoke initializer files were overwritten because decimal time-step labels were interpreted as filename suffixes. Compact checks and timed records survived; unique audit naming was fixed and enumerated before real runs. No held-out results were used to choose these repairs.
+
+Memory adjustment arrived after start. Slurm RESIZING parent incorrectly starts at submission; completed batch/extern interval is the actual allocation, independently confirmed by recorded StartTime before resizing.
 
 Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.
 

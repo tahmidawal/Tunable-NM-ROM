@@ -139,6 +139,10 @@ def main():
  '## Failures, retractions and limits','',f"Held-out pre-timing method/case numerical failures: {len(failed)}. Detailed failed checks and raw invocations are retained."]
  for r in runs.values():
   if not r['completed'] or r['log_issues']:lines.append(f"- {r['name']}: completion={r['completed']}; log issues={r['log_issues']}.")
+ lines+=['','The initial smoke attempts failed at an offline import collision, which was fixed before the passing smoke. Some detailed smoke initializer files were overwritten because decimal time-step labels were interpreted as filename suffixes. Compact checks and timed records survived; unique audit naming was fixed and enumerated before real runs. No held-out results were used to choose these repairs.']
+ for r in runs.values():
+  for a in r['accounting']:
+   if a.get('accounting_note'):lines+=['',a['accounting_note']]
  lines+=['','Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.','',
  '## All candidate observations','',
  '| Subject | Block | Cases | Median ms | Median error (%) | Largest error (%) | Failed calls | Outliers |',

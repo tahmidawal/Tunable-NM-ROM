@@ -2,8 +2,9 @@
 
 The output is in an orthonormal tensor Legendre basis. No analytic layer/front
 shape is imposed. The learned nonlinear map is initialized as POD plus a small
-MLP correction. The coefficient mean is zero; physical mean and amplitude are
-explicit leaf coordinates. All computations use double precision.
+MLP correction. The coefficient mean is zero; physical mean is explicit, while
+amplitude is either separate or carried by the homogeneous latent vector. All
+computations use double precision.
 """
 import numpy as np
 import jax

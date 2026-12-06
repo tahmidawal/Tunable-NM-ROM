@@ -10,7 +10,8 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2econ8",
@@ -88,7 +89,8 @@
           "exception": "AssertionError('nonfinite at 0.5750000000000002')",
           "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2econ8/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_solve.py\", line 148, in main\n    with Contention() as check:saved,info=sv.run(initial,outputs)\n                                          ~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2econ8/experiments/burgers-tree-embeddings/nonlinear/nsdec2/solver.py\", line 271, in run\n    assert all(np.isfinite(x).all() for x in new),f'nonfinite at {t}'\n           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: nonfinite at 0.5750000000000002\n"
         }
-      ]
+      ],
+      "models": []
     },
     {
       "name": "ns2grid1",
@@ -99,7 +101,48 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
+    },
+    {
+      "name": "ns2htrain",
+      "job": 7918341,
+      "source_commit": "8d81748d25a15fa6af46a5021d5f8ad90d56f76c",
+      "source_files_verified": 107,
+      "output_checksums_verified": 11,
+      "gpu_preflight": true,
+      "stderr_lines": [
+        "E1205 22:21:16.818498  642859 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]",
+        "E1205 22:21:22.935147  642918 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]"
+      ],
+      "accepted_timing_rows": 0,
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2htrain/model_h9q8r25.pkl",
+          "sha256": "e6540944b77b1124a14c0a587d5ad96d3b7912af41042417a77d4ac954c78b05",
+          "all_weights_float64": true,
+          "neural_parameters": 18569,
+          "bytes": 313408,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2htrain/model_h9q8r25w128.pkl",
+          "sha256": "db0248b81a2bf58a9ce1294e1475dd063790291621f84ca447d9bfc1501df659",
+          "all_weights_float64": true,
+          "neural_parameters": 52873,
+          "bytes": 587858,
+          "architecture": "homogeneous"
+        },
+        {
+          "file": "out/ns2htrain/model_h9q8s64.pkl",
+          "sha256": "87fa6b5c69c04931ac085f2a696715f5ec3f183e7977c5d980e1b31510e40f14",
+          "all_weights_float64": true,
+          "neural_parameters": 18569,
+          "bytes": 313408,
+          "architecture": "homogeneous"
+        }
+      ]
     },
     {
       "name": "ns2poly1",
@@ -110,7 +153,8 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 10,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2rates1",
@@ -121,7 +165,8 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2repr8",
@@ -132,7 +177,8 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2rtrain",
@@ -143,7 +189,57 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2rtrain/model_k16q8r25.pkl",
+          "sha256": "90258979cb44e0bfe423433be54cbbaba7f0019238989992aa01bbb05bfc3bae",
+          "all_weights_float64": true,
+          "neural_parameters": 19920,
+          "bytes": 324187,
+          "architecture": "standard"
+        },
+        {
+          "file": "out/ns2rtrain/model_k4q8r25.pkl",
+          "sha256": "375c2b10061b621a041dd229a4f23d87b1fc118a500121bae7b56b6d0e44d3eb",
+          "all_weights_float64": true,
+          "neural_parameters": 17604,
+          "bytes": 305659,
+          "architecture": "standard"
+        },
+        {
+          "file": "out/ns2rtrain/model_k8q8r1.pkl",
+          "sha256": "d046f96e1fb27224cd992e5c0214069deda42ddb4bfa393099806e9bc476c099",
+          "all_weights_float64": true,
+          "neural_parameters": 18376,
+          "bytes": 311835,
+          "architecture": "standard"
+        },
+        {
+          "file": "out/ns2rtrain/model_k8q8r25.pkl",
+          "sha256": "0e20eb9c95578c812f3a463627bd1413f74956ea5cb56d9628cd7d30eb97aad4",
+          "all_weights_float64": true,
+          "neural_parameters": 18376,
+          "bytes": 311835,
+          "architecture": "standard"
+        },
+        {
+          "file": "out/ns2rtrain/model_k8q8r25w128.pkl",
+          "sha256": "7851d8580e00a85aadf9861156a05610757e86a1ce4e4d366a4150c7ed9b54e4",
+          "all_weights_float64": true,
+          "neural_parameters": 52552,
+          "bytes": 585261,
+          "architecture": "standard"
+        },
+        {
+          "file": "out/ns2rtrain/model_k8q8s64.pkl",
+          "sha256": "6c972fb04c198dc64803bfc49588b0f70bd246ca866aecb8811ec12964809f7f",
+          "all_weights_float64": true,
+          "neural_parameters": 18376,
+          "bytes": 311835,
+          "architecture": "standard"
+        }
+      ]
     },
     {
       "name": "ns2solve8",
@@ -154,7 +250,8 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 22,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2tan8",
@@ -168,7 +265,8 @@
         "E1205 21:20:47.284628  490369 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]"
       ],
       "accepted_timing_rows": 32,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": []
     },
     {
       "name": "ns2train16",
@@ -182,7 +280,17 @@
         "E1205 21:13:32.422479  488140 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]"
       ],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2train16/model_k16.pkl",
+          "sha256": "22545d29b2f48dd640c11f90d8553c90ce0c381a61e69eb677f1a38662dbaa05",
+          "all_weights_float64": true,
+          "neural_parameters": 107536,
+          "bytes": 1516662,
+          "architecture": "standard"
+        }
+      ]
     },
     {
       "name": "ns2train8",
@@ -193,7 +301,17 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2train8/model_k8.pkl",
+          "sha256": "a51c97d014d9d6b59c349d64c2f62cd249a61f916aac5702cb75f44ed2db4604",
+          "all_weights_float64": true,
+          "neural_parameters": 103432,
+          "bytes": 1483828,
+          "architecture": "standard"
+        }
+      ]
     },
     {
       "name": "ns2trainq8",
@@ -204,7 +322,17 @@
       "gpu_preflight": true,
       "stderr_lines": [],
       "accepted_timing_rows": 0,
-      "failed_or_ineligible_rows": []
+      "failed_or_ineligible_rows": [],
+      "models": [
+        {
+          "file": "out/ns2trainq8/model_k8q8.pkl",
+          "sha256": "f0a450c120a7dfb6ddc19ebdeee6addd5b09c022cc742e6929fcd6c41920aad0",
+          "all_weights_float64": true,
+          "neural_parameters": 18376,
+          "bytes": 311831,
+          "architecture": "standard"
+        }
+      ]
     }
   ]
 }

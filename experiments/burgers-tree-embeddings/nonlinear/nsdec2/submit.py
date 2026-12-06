@@ -48,6 +48,8 @@ with open(f'{LANE}/cluster/.submit.lock', 'w') as lock:
         for r in owned:
             status,elapsed=actual.get(r['id'],('PENDING',0))
             charged+=elapsed if status.split()[0] in terminal else r['reserved_minutes']*60
+        local_audit=f'{LANE}/nonlinear/nsdec2/out/gpu_usage.json'
+        if os.path.exists(local_audit):charged+=json.load(open(local_audit)).get('local_elapsed_seconds',0)
         assert charged+60*minutes<=40*3600,('ns2 budget including reservations',charged,minutes)
         print('ns2 budget seconds including reservations',charged,'new reservation',60*minutes,flush=True)
     run.main()

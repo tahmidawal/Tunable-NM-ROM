@@ -98,7 +98,7 @@ def main():
     usage=C.HERE/'out/gpu_usage.json'
     if usage.exists():
         u=json.loads(usage.read_text())
-        lines+=['## GPU allocation accounting','',f"Observed {u['observed_utc']}: {u['gpu_hours']:.5g} GPU-hours elapsed of the {u['budget_gpu_hours']:g} GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours.",'','| job | id | state | elapsed hours |','|---|---:|---|---:|']
+        lines+=['## GPU allocation accounting','',f"Observed {u['observed_utc']}: {u['gpu_hours']:.5g} A100 allocation hours plus {u.get('local_gpu_hours',0):.5g} GB10 smoke-test scope hours = {u.get('total_gpu_hours',u['gpu_hours']):.5g} GPU-hours elapsed of the {u['budget_gpu_hours']:g} GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.",'','| job | id | state | elapsed hours |','|---|---:|---|---:|']
         for r in u['jobs']:lines.append(f"| {r['name']} | {r['job']} | {r['state']} | {r['elapsed_seconds']/3600:.5g} |")
         lines+=['']
     lines+=['## Current verdict','','The incompressible formulation and the trained-leaf contribution are separate claims. A polynomial-only improvement over the released weakly compressible solver establishes only the former. A trained-leaf win requires active trained leaves, complete evolved trajectories on both cases, and the matched polynomial and POD controls. Full precision, grid and step checks and the final repeated sweep remain required before closing the study.','',

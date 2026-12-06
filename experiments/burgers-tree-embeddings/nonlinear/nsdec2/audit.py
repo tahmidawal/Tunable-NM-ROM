@@ -17,9 +17,26 @@ rows=[]
 for r in owned:
     assert r['id'] in records,r
     rows.append(dict(name=r['name'],job=r['id'],reserved_minutes=r['reserved_minutes'],**records[r['id']]))
+# systemd scopes provide the full elapsed duration of every owned local jaxrun,
+# including failed smoke tests, host startup and compilation. No other session's
+# scope is included: its start message must name this exact owned script path.
+base=['journalctl','--user','--since','2026-12-05','--no-pager','-o','json']
+starts=[json.loads(x) for x in subprocess.check_output(base+['--grep','nsdec2'],text=True).splitlines()]
+starts=[x for x in starts if 'Started ' in x.get('MESSAGE','') and '/python nonlinear/nsdec2/' in x['MESSAGE']]
+units=[x['USER_UNIT'] for x in starts]
+events=[json.loads(x) for x in subprocess.check_output(base+['USER_UNIT='+x for x in units],text=True).splitlines()] if units else []
+local=[]
+for x in starts:
+    terminal=[y for y in events if y.get('USER_UNIT')==x['USER_UNIT'] and ('Consumed' in y.get('MESSAGE','') or 'Deactivated' in y.get('MESSAGE',''))]
+    assert terminal,('owned local GPU scope has not finished',x['USER_UNIT'])
+    begin=int(x['__REALTIME_TIMESTAMP']);end=max(int(y['__REALTIME_TIMESTAMP']) for y in terminal)
+    local.append(dict(scope=x['USER_UNIT'],command=x['MESSAGE'],start_realtime_us=begin,end_realtime_us=end,elapsed_seconds=(end-begin)/1e6))
+local_seconds=sum(x['elapsed_seconds'] for x in local)
 result=dict(observed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),source_command=cmd,
             jobs=rows,total_elapsed_seconds=sum(r['elapsed_seconds'] for r in rows),
             gpu_hours=sum(r['elapsed_seconds'] for r in rows)/3600,
+            local_scopes=local,local_elapsed_seconds=local_seconds,local_gpu_hours=local_seconds/3600,
+            total_gpu_hours=(sum(r['elapsed_seconds'] for r in rows)+local_seconds)/3600,
             budget_gpu_hours=40,scope='all ns2 jobs, one allocated GPU each, including training, failed runs and compilation')
 C.save(C.HERE/'out/gpu_usage.json',result)
 print(json.dumps(result,indent=2))

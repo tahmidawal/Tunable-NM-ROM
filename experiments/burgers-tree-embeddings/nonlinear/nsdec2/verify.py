@@ -3,6 +3,8 @@ import hashlib
 import json
 import re
 import subprocess
+import pickle
+import numpy as np
 import common as C
 
 prefix='experiments/burgers-tree-embeddings/'
@@ -27,8 +29,21 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
     assert not bad,(p['name'],bad)
     stats=dict(name=p['name'],job=p['job'],source_commit=p['source_commit'],source_files_verified=checked,
                output_checksums_verified=len(manifest['files']),gpu_preflight=True,
-               stderr_lines=[s for s in stderr.splitlines() if s],accepted_timing_rows=0,failed_or_ineligible_rows=[])
+               stderr_lines=[s for s in stderr.splitlines() if s],accepted_timing_rows=0,failed_or_ineligible_rows=[],models=[])
     for r in p['files']:
+        assert C.sha(C.HERE/r['file'])==r['sha256'],r['file']
+        if r['file'].endswith('.pkl'):
+            with (C.HERE/r['file']).open('rb') as f:model=pickle.load(f)
+            def arrays(v):
+                if isinstance(v,np.ndarray):return [v]
+                if isinstance(v,dict):return [a for x in v.values() for a in arrays(x)]
+                if isinstance(v,(tuple,list)):return [a for x in v for a in arrays(x)]
+                return []
+            weights=arrays(model['params'])
+            assert weights and all(v.dtype==np.float64 for v in weights+arrays(model['pod'])),r['file']
+            stats['models'].append(dict(file=r['file'],sha256=r['sha256'],all_weights_float64=True,
+                                       neural_parameters=sum(v.size for v in weights),bytes=(C.HERE/r['file']).stat().st_size,
+                                       architecture=model.get('architecture','standard')))
         if not r['file'].endswith('.json'):continue
         d=json.loads((C.HERE/r['file']).read_text())
         if 'meta' in d:

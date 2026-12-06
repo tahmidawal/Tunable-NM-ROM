@@ -234,3 +234,15 @@ This changes the parameterization, not the PDE or a hand-designed flow shape.
 Its homogeneity, weak action, conservation, fitting coverage and rate projection
 identities pass the local fixture. Stability and benchmark gains are still
 unmeasured; the rate-trained standard decoder remains an independent candidate.
+
+Homogeneous training is retained under `out/ns2htrain`. The wide rate-weighted
+model passes the real thin-case initial-state probe at the original step, with
+an entirely trained initial tree at the selected diagnostic threshold; all
+conditioning and rate values are saved in `out/diag_homogeneous_initial.json`.
+This motivates a full rollout sweep, not a stability claim from a short test.
+
+GPU accounting now includes the exact elapsed durations of this folder's local
+`jaxrun` systemd scopes, including failed probes, as well as Slurm allocation
+hours. These local durations are accounting only; benchmark timing tables still
+use A100 jobs exclusively. All retained neural and POD weights are checked for
+float64 storage in `verify.py`.

@@ -18,7 +18,7 @@ if [[ "$RUN" == hoat-* ]]; then
   /home/tahmid/Dev/.venv/bin/python "$LANE/cluster/hoat_accounting.py" --no-write --reserve-seconds "$RESERVE"
 fi
 DRIVER=unified_ns.py; [[ "$PROB" == burgers ]] && DRIVER=unified_burgers.py; DRIVER=${5:-$DRIVER}; MEM=${MEM:-64G}
-GRES="gpu:$GPU:1"; [[ "$GPU" == any ]] && GRES="gpu:1"
+GRES="gpu:$GPU:1"; [[ "$GPU" == any || "$GPU" == any80 ]] && GRES="gpu:1"
 mkdir -p "$LOCAL"
 git rev-parse HEAD > "$LOCAL/COMMIT.txt"
 git archive --format=tar.gz --output="$LOCAL/code.tar.gz" HEAD "$LANE/PROTOCOL.md" "$LANE/HOAT-PROTOCOL.md" "$LANE/configs" "$LANE/$PROB"
@@ -26,6 +26,8 @@ sed -e "s|@RUN@|$RUN|g" -e "s|@TIME@|$TL|" -e "s|@PROB@|$PROB|" -e "s|@DRIVER@|$
     -e "s/gpu:a100:1/$GRES/" -e "s/--mem=64G/--mem=$MEM/" "$LANE/cluster/job.sbatch" > "$LOCAL/job.sbatch"
 if [[ "$GPU" == any ]]; then
   sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100|h100|h200' "$LOCAL/job.sbatch"
+elif [[ "$GPU" == any80 ]]; then
+  sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100-80G|h100|h200' "$LOCAL/job.sbatch"
 fi
 cd "$LOCAL"; sha256sum COMMIT.txt code.tar.gz job.sbatch > INPUTS.sha256
 BEFORE=$(ssh tufts-login "squeue -u tawal01 -h -o '%j'" | grep -c "^uhs_$RUN\$" || true)

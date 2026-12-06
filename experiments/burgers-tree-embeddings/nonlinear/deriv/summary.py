@@ -92,7 +92,7 @@ def headline():
 
 
 # ------------------------------------------------------------------------------------------------ training
-if NOTES.get('verdict'): W('## Verdict and recommendation\n'); L.extend(NOTES['verdict']); W('')
+if NOTES.get('verdict'): W('## Verdict and recommendation\n'); [W(x+'\n') for x in NOTES['verdict']]
 if ev('old', 'deriv'): headline()
 if TRAIN:
     W('## Decoders trained\n'); W('Monitoring on leaves of the 25 held-aside training cases (512 per level, encoder guess, no fit). Root of the mean per-leaf term, levels 3 / 4 / 5 / 6.\n')

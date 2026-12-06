@@ -26,10 +26,18 @@
     {
       "run": "dh00-data-smoke",
       "job_id": "7945929",
-      "state": "NOT_YET_PULLED",
-      "allocated_gpu_seconds": null,
-      "gpu": null,
-      "complete": false
+      "state": "COMPLETED",
+      "allocated_gpu_seconds": 46,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
+      "complete": true,
+      "allocated_gpus": 1,
+      "elapsed_seconds": 46,
+      "node": "pax050",
+      "exit_code": "0:0",
+      "gpu_preflight": true,
+      "clean_exit": true,
+      "warning_lines": [],
+      "checksum_verified": true
     },
     {
       "run": "dh01-train-smoke",
@@ -54,8 +62,8 @@
   "ranks": {},
   "failures": [],
   "retractions": [],
-  "allocated_gpu_seconds": 0,
-  "allocated_gpu_hours": 0.0,
+  "allocated_gpu_seconds": 46,
+  "allocated_gpu_hours": 0.012777777777777779,
   "budget_gpu_seconds": 144000,
   "status": "Provisional: required runs or accounting are still incomplete.",
   "complete": false

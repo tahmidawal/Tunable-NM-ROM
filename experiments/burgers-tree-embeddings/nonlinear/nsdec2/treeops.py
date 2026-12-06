@@ -104,7 +104,9 @@ def make_poisson(tolerance=1e-9,maxiter=400,skip_converged_pre=True):
                 p=z+(new/jnp.maximum(rz,1e-300))*p
                 return it+1,x,r,p,new,active
             it,x,r,p,rz,_=jax.lax.while_loop(cond,body,(jnp.array(0),x,r,z,rz,active))
-            residual=jnp.linalg.norm(b-mat(x,g))/norm
+            # At zero iterations r is already the actual b-Ax computed above.
+            residual=jax.lax.cond(it==0,lambda _:jnp.linalg.norm(r)/norm,
+                                  lambda _:jnp.linalg.norm(b-mat(x,g))/norm,None)
             x=x-jnp.eye(x.shape[1])[0][None]*jnp.sum(x[:,0]*g['mass'])
             return x,it,residual
         z=pre(r,g);rz=jnp.sum(r*z)

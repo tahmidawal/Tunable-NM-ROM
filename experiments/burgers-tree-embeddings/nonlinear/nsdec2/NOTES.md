@@ -727,3 +727,10 @@ The linear operator, target, state update and accepted CG iterations are
 unchanged. The old/new solution and zero-iteration checks are retained in
 out/r2_cg_lazy_check.json. All final controls receive this same implementation.
 No standalone speedup is claimed from this local numerical fixture.
+
+The last cost bracket includes aggressive native step multipliers after the
+enrichment correction, for all polynomial alternatives, both reduced sizes and
+POD. Those runs retain tight Poisson work so an inexact velocity cannot hide a
+stability failure. Separately, zero-iteration CG returns the already computed
+actual initial residual instead of applying the operator again; nonzero solves
+still recompute the actual residual. The old/new numerical check passes again.

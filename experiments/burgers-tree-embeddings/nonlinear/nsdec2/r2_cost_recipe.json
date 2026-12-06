@@ -36,6 +36,54 @@
     "fit_iters": 1
   },
   {
+    "label": "nativefastAk13",
+    "model": "r2h13q8fine128",
+    "modes": "poly,polyhp,poly7,dec,pod",
+    "cases": "nsA_thick",
+    "specs": "treehp6:.005:4:0.1;treehp6:.005:8:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15,
+    "leaf_policy": "enrich",
+    "elliptic_check": true
+  },
+  {
+    "label": "nativefastAk9",
+    "model": "r2h9q8fine128",
+    "modes": "dec,pod",
+    "cases": "nsA_thick",
+    "specs": "treehp6:.005:4:0.1;treehp6:.005:8:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15,
+    "leaf_policy": "enrich",
+    "elliptic_check": true
+  },
+  {
+    "label": "nativefastBk13",
+    "model": "r2h13q8fine128",
+    "modes": "poly,polyhp,poly7,dec,pod",
+    "cases": "nsB_thin",
+    "specs": "treehp6:.001:4:0.1;treehp6:.001:8:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15,
+    "leaf_policy": "enrich",
+    "elliptic_check": true
+  },
+  {
+    "label": "nativefastBk9",
+    "model": "r2h9q8fine128",
+    "modes": "dec,pod",
+    "cases": "nsB_thin",
+    "specs": "treehp6:.001:4:0.1;treehp6:.001:8:0.1",
+    "poisson_tol": 1e-06,
+    "lmax": 6,
+    "fit_iters": 15,
+    "leaf_policy": "enrich",
+    "elliptic_check": true
+  },
+  {
     "label": "looseAk13",
     "model": "r2h13q8fine128",
     "modes": "poly,polyhp,poly7,dec,pod",

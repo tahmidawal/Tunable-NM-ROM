@@ -53,6 +53,7 @@ def qualification(item,require_repeats=False,error_cap=None):
         ch=r.get('elliptic_check')
         if not ch:reasons.append('no tighter-Poisson field check')
         else:
+            if ch['tolerance']>min(cfg['poisson_tol']/10,1e-7)*(1+1e-12):reasons.append('Poisson reference not tight enough')
             if max(ch['errors'][1:])>cap:reasons.append('tighter-Poisson error above cap')
             if max(ch['gaps'][1:])>=.1*cap:reasons.append('tighter-Poisson field gap above gate')
     return '; '.join(reasons) if reasons else 'qualified'

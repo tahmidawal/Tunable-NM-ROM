@@ -240,3 +240,9 @@ lifting used by the reduced leaves. The natural lower-quadrature cubic solver
 and full degree-seven solver are retained as additional stronger alternatives.
 A learned-leaf claim must beat the qualified polynomial frontier and matched
 POD control, and must actually evolve nonzero trained-leaf coordinates.
+
+Final elliptic qualification compares a complete independent trajectory at
+$\min(\epsilon/10,10^{-7})$ with the candidate residual target $\epsilon$.
+Both trajectories must meet the reference error ceiling and their output-field
+gap must meet the same declared gate. Actual residuals are reported, and all
+validation compute is included in GPU accounting.

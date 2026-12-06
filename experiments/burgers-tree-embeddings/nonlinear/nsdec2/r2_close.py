@@ -128,7 +128,7 @@ def main():
         name=f"{s['form']} / {leaf}"
         if q is None:lines.append(f"| {s['case']} | {name} | no qualified row | — | — |")
         else:lines.append(f"| {s['case']} | {name} | {100*q['error']:.5g} | {q['unknowns']:.7g} | {q['seconds']:.6g} |")
-    lines+=['', 'The error ceilings are '+', '.join(f"{c}: {100*e:.6g}%" for c,e in caps().items())+'. New-method rows also pass independent half-step field checks; native rows pass a tenfold tighter Poisson solve. Polynomial controls include natural cubic, its matched higher-quadrature version, and degree seven. Counts exclude weights, elliptic work vectors and FFT scratch; every threshold/repetition/failure is in SUMMARY.md.','']
+    lines+=['', 'The error ceilings are '+', '.join(f"{c}: {100*e:.6g}%" for c,e in caps().items())+'. New-method rows also pass independent half-step field checks; native rows pass a tight Poisson field check. Polynomial controls include natural cubic, its matched higher-quadrature version, and degree seven. Counts exclude weights, elliptic work vectors and FFT scratch; every threshold/repetition/failure is in SUMMARY.md.','']
     winning_forms=[form for form,yes in result['learned_win_by_form'].items() if yes]
     lines.append('**Learned-leaf verdict:** '+('the strict goal is met at both ceilings for '+', '.join(winning_forms)+'.' if winning_forms else 'the strict goal is not met.'))
     for p in comparison:

@@ -171,13 +171,14 @@ def main():
                         hu=[half_fields(st) for st in hs]
                         row['step_check']=dict(factor=factor/2,errors=[relative(u,r) for u,r in zip(hu,reference)],
                                                gaps=[relative(u,v) for u,v in zip(base,hu)],info=hi,contention=check.records,
-                                               initial_state='fresh initial field/tree and zero initial Poisson guess; cached kernels may be reused')
+                                               initial_state='fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused')
                     if a.elliptic_check and backend.startswith('tree'):
-                        tight_run,tight_fields,_=make(factor,a.poisson_tol/10)
+                        reference_tol=min(a.poisson_tol/10,1e-7)
+                        tight_run,tight_fields,_=make(factor,reference_tol)
                         burn()
                         with Contention() as check:ts,ti=tight_run()
                         tu=[tight_fields(st) for st in ts]
-                        row['elliptic_check']=dict(tolerance=a.poisson_tol/10,errors=[relative(u,r) for u,r in zip(tu,reference)],
+                        row['elliptic_check']=dict(tolerance=reference_tol,errors=[relative(u,r) for u,r in zip(tu,reference)],
                                                    gaps=[relative(u,v) for u,v in zip(base,tu)],info=ti,contention=check.records)
                 except Exception as ex:row.update(status='check_failed' if 'warm_seconds' in row else 'failed',exception=repr(ex),traceback=traceback.format_exc());traceback.print_exc()
                 result['rows'].append(row);C.save(out/'comparison.json',result)

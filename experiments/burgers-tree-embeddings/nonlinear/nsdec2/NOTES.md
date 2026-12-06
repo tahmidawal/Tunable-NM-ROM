@@ -704,3 +704,10 @@ and the thinner-case intermediate range, with both controls. Zero-fit sweeps
 and one-fit anchor checks use the same fixed trained decoder. This is the last
 step-size/elliptic-tolerance calibration before selecting and freezing the full
 repeated comparison; no additional network or operator is introduced.
+
+For the remaining loose-tolerance calibration and final qualification, the
+independent Poisson reference target is the smaller of one tenth the candidate
+residual and 1e-7. Thus a loose candidate is checked against a tight trajectory,
+not just a nearby potentially unconverged residual plateau. Its entire field
+trajectory and actual achieved residual are retained. This validation work is
+outside the reported main warm time and inside total GPU-hour accounting.

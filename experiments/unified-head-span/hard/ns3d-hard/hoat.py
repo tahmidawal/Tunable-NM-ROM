@@ -150,6 +150,8 @@ def model_calls(cfg, n, seed, names, intervals=None):
         h=fz[name]; r=h['rank']; b=intervals or math.gcd(h['steps'],20)
         assert h['steps']%b==0
         parent=(seed==0 and r==64)
+        if parent:
+            assert cfg.get('allow_parent_models') is True, 'Exact parent model directories require the pending read-only authorization'
         bank=(PARENT/'bankB' if parent else BASE/(f'bank192_s{seed}' if r==192 else ('bank128_s0b' if seed==0 else f'bank128_s{seed}')))
         if parent: hd=PARENT/f'romdevB_{n}'/'output'/f'head_k{h["k"]}.npz'
         else:

@@ -50,6 +50,8 @@ def main():
   if v['config']['mode']=='timing' and v.get('complete'):
    if not v['gate_passed']:failures.append(f'{name}: timing stability gate failed after all retained attempts')
    if not v['agreement_passed']:failures.append(f'{name}: timed output agreement failed')
+ for p in sorted(RUNS.glob('hoat-*/failure.json')):
+  failures.append(f'{p.parent.name}: {read(p)["cause"]}')
  references=[v for v in complete.values() if v['config']['mode']=='references']
  refgap=max((v['reproduction_gap_max'] for v in references),default=None)
  oldrows={}
@@ -77,6 +79,7 @@ def main():
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
  completed=len(models)==9 and len(times)==9 and len(ladder)==450 and len(references)==1
  agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,
+    input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],

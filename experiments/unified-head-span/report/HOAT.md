@@ -46,6 +46,7 @@ The published block additionally contained span controls and end-to-end transfer
 ## Failures and retained evidence
 
 - hoat-smoke: incomplete driver output
+- hoat-smoke: JAX rejects a Python list as a multidimensional array index; replace frame_indices with an integer NumPy array. Reference regeneration succeeded; no held-out evaluation occurred.
 - hoat-smoke: scheduler FAILED
 
 No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.

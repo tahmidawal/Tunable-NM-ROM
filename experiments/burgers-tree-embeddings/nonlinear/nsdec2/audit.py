@@ -37,6 +37,8 @@ result=dict(observed_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(
             gpu_hours=sum(r['elapsed_seconds'] for r in rows)/3600,
             local_scopes=local,local_elapsed_seconds=local_seconds,local_gpu_hours=local_seconds/3600,
             total_gpu_hours=(sum(r['elapsed_seconds'] for r in rows)+local_seconds)/3600,
-            budget_gpu_hours=40,scope='all ns2 jobs, one allocated GPU each, including training, failed runs and compilation')
+            budget_gpu_hours=70,round2_budget=json.loads((C.HERE/'out/round2_budget.json').read_text()),scope='all ns2 jobs, one allocated GPU each, including training, failed runs and compilation')
+result['round2_gpu_hours']=result['total_gpu_hours']-result['round2_budget']['initial_gpu_hours']
+assert result['round2_gpu_hours']<=30
 C.save(C.HERE/'out/gpu_usage.json',result)
 print(json.dumps(result,indent=2))

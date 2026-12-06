@@ -457,3 +457,29 @@ The primary released-baseline target is met on both development cases. The same-
 Total charged GPU use is 10.6104361 hours of 40, comprising 10.5197222 A100 allocation hours and 0.0907138408 local smoke-test scope hours. Training source `8d81748d25a15fa6af46a5021d5f8ad90d56f76c`. REPORT.md has 465 whitespace-delimited words and is generated from the retained final selection; SUMMARY.md includes every retained sweep and explicit retractions. The final full-sweep figure was visually inspected with its legend outside the data panels.
 
 No numerical solver changes followed the final source commit. Closing edits clarify the unregularized energy identity, the distinction between raw and qualified sweep selections, and the control comparison. No sealed data were opened. General tree Poisson solves and sealed-case generalization remain untested; split-acoustic and acoustic-trajectory variants were not pursued after the incompressible target was achieved. No other session’s jobs were changed or cancelled.
+
+## 2026-12-06 — Round 2: matched learned-leaf and local-tree target
+
+Owner correction accepted: the earlier result establishes a formulation win over
+the released acoustic tree. It does not establish trained-leaf superiority over
+the matched incompressible polynomial and POD controls. That target is open.
+R1-REPORT.md and R1-SUMMARY.md preserve the first-round closeout. Continue in
+this folder and branch, without delegation or changes to sealed-data rules.
+Round 2 permits 30 additional GPU-hours; the submission guard charges all old
+allocations and enforces the smaller of that incremental allowance and the
+new total ceiling of 70 hours.
+
+First measured candidates: compact scalar coefficient decoders at output order
+four, allowing trained leaves on finer levels at the required quadrature ratio;
+a distilled order-eight decoder; batched analytic tangents; less frequent
+adaptation; step-size sweeps shared with both controls. Existing independent
+training flows already span layer thickness and viscosity around the thin
+case; development snapshots remain forbidden as training targets.
+
+Tree-native route: balanced DG leaves, a periodic symmetric elliptic operator
+solved on the tree with GPU preconditioned CG and warm starts, local face
+advection/diffusion, and local coefficient transfers on regridding. No uniform
+grid/FFT may enter its online action or adaptation. Full uniform spectral
+resolution/step sweeps will be timed beside the final matched tree methods.
+Numerical checks must cover elliptic residual and gauge, face coverage,
+conservation, eigenfunctions, and actual output-field step sensitivity.

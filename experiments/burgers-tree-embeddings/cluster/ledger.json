@@ -4546,6 +4546,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T02:01:29.013728+00:00"
+    "submitted_utc": "2026-12-06T02:01:29.013728+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 64,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "ns2solve8",
+    "id": 7917737,
+    "reserved_minutes": 180,
+    "commit": "b0e793d3e50b14bbcb114674509a93624f2b522d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2solve8",
+    "driver": "nonlinear/nsdec2/job_solve.py",
+    "args": "--modes dec,pod,poly --model k8 --grids 256 --tols 0.01,0.003,0.001 --lmax 6 --repeats 2 --released 3:0.01:7;3:0.003:7",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-06T02:06:22.035502+00:00"
   }
 ]

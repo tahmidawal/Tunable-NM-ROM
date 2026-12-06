@@ -1,0 +1,2724 @@
+{
+  "meta": {
+    "job": "7917708",
+    "commit": "29be868d7523e16006c6b6850ac61b5603c60eb4",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2repr8/output",
+    "model": "k8",
+    "N": 512,
+    "tols": "0.01,0.003,0.001,0.0003,0.0001",
+    "lmin": 2,
+    "lmax": 6,
+    "iters": 15
+  },
+  "model_sha256": "28dd6dc4057b2ceaf6937d39b66a4a7678af63c07ab61eb0a405f6354cef0843",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0009514197821474612,
+          "vorticity_error": 0.019355768616318634,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.31897964887320995
+        },
+        {
+          "time": 0.3,
+          "error": 0.001959305062139081,
+          "vorticity_error": 0.02476222420531513,
+          "unknowns": 1792,
+          "leaves": 112,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 48,
+            "4": 64,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02574445866048336
+        },
+        {
+          "time": 0.6,
+          "error": 0.0010175325270251792,
+          "vorticity_error": 0.014899563567890739,
+          "unknowns": 1792,
+          "leaves": 112,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 48,
+            "4": 64,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.025603709742426872
+        },
+        {
+          "time": 0.9,
+          "error": 0.002369148479239073,
+          "vorticity_error": 0.03544900585926596,
+          "unknowns": 1600,
+          "leaves": 100,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 52,
+            "4": 48,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.024564916267991066
+        },
+        {
+          "time": 1.2,
+          "error": 0.002157266482610881,
+          "vorticity_error": 0.03406382473006155,
+          "unknowns": 1984,
+          "leaves": 124,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 44,
+            "4": 80,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.025364885106682777
+        }
+      ],
+      "worst_evolved": 0.002369148479239073,
+      "mean_unknowns": 1792.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0009514197821474612,
+          "vorticity_error": 0.019355768616318634,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027685845270752907
+        },
+        {
+          "time": 0.3,
+          "error": 0.0003037135549630594,
+          "vorticity_error": 0.006798245625742315,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.026083732023835182
+        },
+        {
+          "time": 0.6,
+          "error": 0.0004609820959586434,
+          "vorticity_error": 0.009352830012547254,
+          "unknowns": 2176,
+          "leaves": 136,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 96,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02592979185283184
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007018254965934513,
+          "vorticity_error": 0.015123370982535432,
+          "unknowns": 2368,
+          "leaves": 148,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 112,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.025189412757754326
+        },
+        {
+          "time": 1.2,
+          "error": 0.0006954266999794703,
+          "vorticity_error": 0.015519085707937984,
+          "unknowns": 3136,
+          "leaves": 196,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 176,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027671685442328453
+        }
+      ],
+      "worst_evolved": 0.0007018254965934513,
+      "mean_unknowns": 2560.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0297470074146986
+        },
+        {
+          "time": 0.3,
+          "error": 0.0003037135549630594,
+          "vorticity_error": 0.006798245625742315,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02501760423183441
+        },
+        {
+          "time": 0.6,
+          "error": 0.0003685723792808598,
+          "vorticity_error": 0.00786514966541977,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 108,
+            "5": 16,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02674613520503044
+        },
+        {
+          "time": 0.9,
+          "error": 0.0003692329892626438,
+          "vorticity_error": 0.009056856100314937,
+          "unknowns": 3520,
+          "leaves": 220,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 24,
+            "4": 148,
+            "5": 48,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028431463986635208
+        },
+        {
+          "time": 1.2,
+          "error": 0.0004789126502925156,
+          "vorticity_error": 0.01315296928418878,
+          "unknowns": 3904,
+          "leaves": 244,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 240,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027488525956869125
+        }
+      ],
+      "worst_evolved": 0.0004789126502925156,
+      "mean_unknowns": 3136.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028438374400138855
+        },
+        {
+          "time": 0.3,
+          "error": 0.00012669683245104726,
+          "vorticity_error": 0.002922407318825265,
+          "unknowns": 4288,
+          "leaves": 268,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 92,
+            "5": 144,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027380503714084625
+        },
+        {
+          "time": 0.6,
+          "error": 8.90364753419492e-05,
+          "vorticity_error": 0.002150619564489635,
+          "unknowns": 5440,
+          "leaves": 340,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 128,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027782190591096878
+        },
+        {
+          "time": 0.9,
+          "error": 9.322175416306317e-05,
+          "vorticity_error": 0.0025988650787919375,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 144,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02943340688943863
+        },
+        {
+          "time": 1.2,
+          "error": 0.0001174951159788072,
+          "vorticity_error": 0.003618630226321191,
+          "unknowns": 7936,
+          "leaves": 496,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 156,
+            "5": 336,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028038520365953445
+        }
+      ],
+      "worst_evolved": 0.00012669683245104726,
+      "mean_unknowns": 5824.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "poly",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.027758026495575905
+        },
+        {
+          "time": 0.3,
+          "error": 4.802092466568563e-05,
+          "vorticity_error": 0.001088548959349419,
+          "unknowns": 5824,
+          "leaves": 364,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 28,
+            "4": 80,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02823999524116516
+        },
+        {
+          "time": 0.6,
+          "error": 3.8422762933248586e-05,
+          "vorticity_error": 0.001047731752545407,
+          "unknowns": 6400,
+          "leaves": 400,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 128,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02891690284013748
+        },
+        {
+          "time": 0.9,
+          "error": 3.6516235076929264e-05,
+          "vorticity_error": 0.0013313459241012903,
+          "unknowns": 7744,
+          "leaves": 484,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 12,
+            "4": 120,
+            "5": 352,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028954027220606804
+        },
+        {
+          "time": 1.2,
+          "error": 4.424579304484367e-05,
+          "vorticity_error": 0.0016021235461725933,
+          "unknowns": 10048,
+          "leaves": 628,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 112,
+            "5": 512,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.029958181083202362
+        }
+      ],
+      "worst_evolved": 4.802092466568563e-05,
+      "mean_unknowns": 7504.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0009514197821474612,
+          "vorticity_error": 0.019355768616318634,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04518878646194935
+        },
+        {
+          "time": 0.3,
+          "error": 0.001959305062139081,
+          "vorticity_error": 0.02476222420531513,
+          "unknowns": 1792,
+          "leaves": 112,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 48,
+            "4": 64,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.033003201708197594
+        },
+        {
+          "time": 0.6,
+          "error": 0.0010175325270251792,
+          "vorticity_error": 0.014899563567890739,
+          "unknowns": 1792,
+          "leaves": 112,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 48,
+            "4": 64,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03325958922505379
+        },
+        {
+          "time": 0.9,
+          "error": 0.002369148479239073,
+          "vorticity_error": 0.03544900585926596,
+          "unknowns": 1600,
+          "leaves": 100,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 52,
+            "4": 48,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03236989863216877
+        },
+        {
+          "time": 1.2,
+          "error": 0.002157266482610881,
+          "vorticity_error": 0.03406382473006155,
+          "unknowns": 1984,
+          "leaves": 124,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 44,
+            "4": 80,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0331061240285635
+        }
+      ],
+      "worst_evolved": 0.002369148479239073,
+      "mean_unknowns": 1792.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0009514197821474612,
+          "vorticity_error": 0.019355768616318634,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04318053834140301
+        },
+        {
+          "time": 0.3,
+          "error": 0.0003037135549630594,
+          "vorticity_error": 0.006798245625742315,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0337014626711607
+        },
+        {
+          "time": 0.6,
+          "error": 0.0004609820959586434,
+          "vorticity_error": 0.009352830012547254,
+          "unknowns": 2176,
+          "leaves": 136,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 96,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03445451334118843
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007018254965934513,
+          "vorticity_error": 0.015123370982535432,
+          "unknowns": 2368,
+          "leaves": 148,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 112,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03366624936461449
+        },
+        {
+          "time": 1.2,
+          "error": 0.0006954266999794703,
+          "vorticity_error": 0.015519085707937984,
+          "unknowns": 3136,
+          "leaves": 196,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 176,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03470883332192898
+        }
+      ],
+      "worst_evolved": 0.0007018254965934513,
+      "mean_unknowns": 2560.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03998003341257572
+        },
+        {
+          "time": 0.3,
+          "error": 0.0003037135549630594,
+          "vorticity_error": 0.006798245625742315,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03558237478137016
+        },
+        {
+          "time": 0.6,
+          "error": 0.0003685723792808598,
+          "vorticity_error": 0.00786514966541977,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 108,
+            "5": 16,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.035458749160170555
+        },
+        {
+          "time": 0.9,
+          "error": 0.0004309976879710699,
+          "vorticity_error": 0.010605956025282127,
+          "unknowns": 3088,
+          "leaves": 196,
+          "reduced_leaves": 8,
+          "levels": {
+            "2": 0,
+            "3": 24,
+            "4": 156,
+            "5": 16,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03810025937855244
+        },
+        {
+          "time": 1.2,
+          "error": 0.0004789126502925156,
+          "vorticity_error": 0.01315296928418878,
+          "unknowns": 3904,
+          "leaves": 244,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 240,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03717530518770218
+        }
+      ],
+      "worst_evolved": 0.0004789126502925156,
+      "mean_unknowns": 3028.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03815605118870735
+        },
+        {
+          "time": 0.3,
+          "error": 0.00013200848785899309,
+          "vorticity_error": 0.0030700252314638738,
+          "unknowns": 4072,
+          "leaves": 256,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 96,
+            "5": 128,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03810724429786205
+        },
+        {
+          "time": 0.6,
+          "error": 0.00010715531801764444,
+          "vorticity_error": 0.0026557617378353236,
+          "unknowns": 5008,
+          "leaves": 316,
+          "reduced_leaves": 8,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 136,
+            "5": 160,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03902766667306423
+        },
+        {
+          "time": 0.9,
+          "error": 9.322175416306317e-05,
+          "vorticity_error": 0.0025988650787919375,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 144,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.039243364706635475
+        },
+        {
+          "time": 1.2,
+          "error": 0.0001244347182701775,
+          "vorticity_error": 0.0037814636471582568,
+          "unknowns": 7720,
+          "leaves": 484,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 160,
+            "5": 320,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04637855663895607
+        }
+      ],
+      "worst_evolved": 0.00013200848785899309,
+      "mean_unknowns": 5608.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "pod",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.040419433265924454
+        },
+        {
+          "time": 0.3,
+          "error": 4.802092466568563e-05,
+          "vorticity_error": 0.001088548959349419,
+          "unknowns": 5824,
+          "leaves": 364,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 28,
+            "4": 80,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03773892857134342
+        },
+        {
+          "time": 0.6,
+          "error": 3.8422762933248586e-05,
+          "vorticity_error": 0.001047731752545407,
+          "unknowns": 6400,
+          "leaves": 400,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 128,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03986944444477558
+        },
+        {
+          "time": 0.9,
+          "error": 3.6516235076929264e-05,
+          "vorticity_error": 0.0013313459241012903,
+          "unknowns": 7744,
+          "leaves": 484,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 12,
+            "4": 120,
+            "5": 352,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.040656592696905136
+        },
+        {
+          "time": 1.2,
+          "error": 4.424579304484367e-05,
+          "vorticity_error": 0.0016021235461725933,
+          "unknowns": 10048,
+          "leaves": 628,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 112,
+            "5": 512,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04119926691055298
+        }
+      ],
+      "worst_evolved": 4.802092466568563e-05,
+      "mean_unknowns": 7504.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.002127901613399602,
+          "vorticity_error": 0.02253188752632565,
+          "unknowns": 832,
+          "leaves": 64,
+          "reduced_leaves": 32,
+          "levels": {
+            "2": 0,
+            "3": 64,
+            "4": 0,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 6.360479751601815
+        },
+        {
+          "time": 0.3,
+          "error": 0.0024632395419290037,
+          "vorticity_error": 0.03018980031978729,
+          "unknowns": 928,
+          "leaves": 64,
+          "reduced_leaves": 16,
+          "levels": {
+            "2": 0,
+            "3": 64,
+            "4": 0,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.0597647409886122
+        },
+        {
+          "time": 0.6,
+          "error": 0.0023794621807817504,
+          "vorticity_error": 0.02744396691503939,
+          "unknowns": 766,
+          "leaves": 55,
+          "reduced_leaves": 19,
+          "levels": {
+            "2": 3,
+            "3": 52,
+            "4": 0,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.9290408026427031
+        },
+        {
+          "time": 0.9,
+          "error": 0.003267620790999908,
+          "vorticity_error": 0.042173419476911216,
+          "unknowns": 736,
+          "leaves": 52,
+          "reduced_leaves": 16,
+          "levels": {
+            "2": 4,
+            "3": 48,
+            "4": 0,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.912719216197729
+        },
+        {
+          "time": 1.2,
+          "error": 0.0028861395579395147,
+          "vorticity_error": 0.04309387713773338,
+          "unknowns": 1120,
+          "leaves": 76,
+          "reduced_leaves": 16,
+          "levels": {
+            "2": 0,
+            "3": 60,
+            "4": 16,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0402611568570137
+        }
+      ],
+      "worst_evolved": 0.003267620790999908,
+      "mean_unknowns": 887.5
+    },
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0009514197821474612,
+          "vorticity_error": 0.019355768616318634,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.0352345537394285
+        },
+        {
+          "time": 0.3,
+          "error": 0.0006189710413837382,
+          "vorticity_error": 0.009202166886869789,
+          "unknowns": 1912,
+          "leaves": 124,
+          "reduced_leaves": 12,
+          "levels": {
+            "2": 0,
+            "3": 44,
+            "4": 80,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2577852476388216
+        },
+        {
+          "time": 0.6,
+          "error": 0.0005771654628186089,
+          "vorticity_error": 0.010527810513420865,
+          "unknowns": 1906,
+          "leaves": 121,
+          "reduced_leaves": 5,
+          "levels": {
+            "2": 0,
+            "3": 45,
+            "4": 76,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.9491096809506416
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007018254965934513,
+          "vorticity_error": 0.015123370982535432,
+          "unknowns": 2368,
+          "leaves": 148,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 112,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04140458628535271
+        },
+        {
+          "time": 1.2,
+          "error": 0.0008848391974729692,
+          "vorticity_error": 0.017190237596978505,
+          "unknowns": 2758,
+          "leaves": 175,
+          "reduced_leaves": 7,
+          "levels": {
+            "2": 0,
+            "3": 27,
+            "4": 148,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.9532825965434313
+        }
+      ],
+      "worst_evolved": 0.0008848391974729692,
+      "mean_unknowns": 2236.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00041450636173071193,
+          "vorticity_error": 0.009218416848260191,
+          "unknowns": 2176,
+          "leaves": 160,
+          "reduced_leaves": 64,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.433754911646247
+        },
+        {
+          "time": 0.3,
+          "error": 0.0003037135549630594,
+          "vorticity_error": 0.006798245625742315,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.041406672447919846
+        },
+        {
+          "time": 0.6,
+          "error": 0.0003758020854902515,
+          "vorticity_error": 0.008185436882414222,
+          "unknowns": 2344,
+          "leaves": 148,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 112,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2969616614282131
+        },
+        {
+          "time": 0.9,
+          "error": 0.000416483800191568,
+          "vorticity_error": 0.010188304117902674,
+          "unknowns": 2818,
+          "leaves": 181,
+          "reduced_leaves": 13,
+          "levels": {
+            "2": 0,
+            "3": 25,
+            "4": 156,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.6572502162307501
+        },
+        {
+          "time": 1.2,
+          "error": 0.0004923530697209669,
+          "vorticity_error": 0.013262730363056715,
+          "unknowns": 3688,
+          "leaves": 232,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 8,
+            "4": 224,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04227638244628906
+        }
+      ],
+      "worst_evolved": 0.0004923530697209669,
+      "mean_unknowns": 2852.5
+    },
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.0019765198230743
+        },
+        {
+          "time": 0.3,
+          "error": 0.0001398730737875565,
+          "vorticity_error": 0.0033264658227878654,
+          "unknowns": 3586,
+          "leaves": 229,
+          "reduced_leaves": 13,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 105,
+            "5": 92,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.1782281622290611
+        },
+        {
+          "time": 0.6,
+          "error": 0.00012177094941314575,
+          "vorticity_error": 0.0030592495986270403,
+          "unknowns": 3982,
+          "leaves": 259,
+          "reduced_leaves": 27,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 95,
+            "5": 132,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.33078109100461
+        },
+        {
+          "time": 0.9,
+          "error": 9.587329125994689e-05,
+          "vorticity_error": 0.0026174383421455898,
+          "unknowns": 5578,
+          "leaves": 349,
+          "reduced_leaves": 1,
+          "levels": {
+            "2": 0,
+            "3": 17,
+            "4": 140,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.28915499709546566
+        },
+        {
+          "time": 1.2,
+          "error": 0.00013354571135165772,
+          "vorticity_error": 0.004066446841920699,
+          "unknowns": 7450,
+          "leaves": 469,
+          "reduced_leaves": 9,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 165,
+            "5": 300,
+            "6": 0
+          },
+          "diagnostic_seconds": 2.7555060498416424
+        }
+      ],
+      "worst_evolved": 0.0001398730737875565,
+      "mean_unknowns": 5149.0
+    },
+    {
+      "case": "nsA_thick",
+      "method": "dec",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 4.703015773788479e-05,
+          "vorticity_error": 0.001024937573909961,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.9993188288062811
+        },
+        {
+          "time": 0.3,
+          "error": 4.8454943497210936e-05,
+          "vorticity_error": 0.0010901151273104987,
+          "unknowns": 5608,
+          "leaves": 352,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2755731791257858
+        },
+        {
+          "time": 0.6,
+          "error": 4.082168720498865e-05,
+          "vorticity_error": 0.0010591488113421276,
+          "unknowns": 6130,
+          "leaves": 385,
+          "reduced_leaves": 5,
+          "levels": {
+            "2": 0,
+            "3": 21,
+            "4": 108,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2911889776587486
+        },
+        {
+          "time": 0.9,
+          "error": 4.079027291961332e-05,
+          "vorticity_error": 0.0014340266312855632,
+          "unknowns": 7096,
+          "leaves": 448,
+          "reduced_leaves": 12,
+          "levels": {
+            "2": 0,
+            "3": 12,
+            "4": 132,
+            "5": 304,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2846450638025999
+        },
+        {
+          "time": 1.2,
+          "error": 4.424579304484367e-05,
+          "vorticity_error": 0.0016021235461725933,
+          "unknowns": 10048,
+          "leaves": 628,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 112,
+            "5": 512,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.056125592440366745
+        }
+      ],
+      "worst_evolved": 4.8454943497210936e-05,
+      "mean_unknowns": 7220.5
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0036587361508069326,
+          "vorticity_error": 0.07187065062281542,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028665916994214058
+        },
+        {
+          "time": 0.3,
+          "error": 0.001370610326120505,
+          "vorticity_error": 0.026241957243198572,
+          "unknowns": 4096,
+          "leaves": 256,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 96,
+            "5": 128,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.028113652020692825
+        },
+        {
+          "time": 0.6,
+          "error": 0.001275982184976137,
+          "vorticity_error": 0.031936213837451925,
+          "unknowns": 3904,
+          "leaves": 244,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 60,
+            "5": 144,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.030944552272558212
+        },
+        {
+          "time": 0.9,
+          "error": 0.0034459484419361607,
+          "vorticity_error": 0.08062716308335287,
+          "unknowns": 5440,
+          "leaves": 340,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 128,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.031432971358299255
+        },
+        {
+          "time": 1.2,
+          "error": 0.00554724053544533,
+          "vorticity_error": 0.12674861639996085,
+          "unknowns": 4288,
+          "leaves": 268,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 172,
+            "5": 80,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.029436703771352768
+        }
+      ],
+      "worst_evolved": 0.00554724053544533,
+      "mean_unknowns": 4432.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0016922411655495967,
+          "vorticity_error": 0.042439816848723666,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0326701570302248
+        },
+        {
+          "time": 0.3,
+          "error": 0.0010263363751386182,
+          "vorticity_error": 0.020716483229094685,
+          "unknowns": 4480,
+          "leaves": 280,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 88,
+            "5": 160,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02888978086411953
+        },
+        {
+          "time": 0.6,
+          "error": 0.0008817794449150092,
+          "vorticity_error": 0.026560841188119536,
+          "unknowns": 4480,
+          "leaves": 280,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 48,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02939768135547638
+        },
+        {
+          "time": 0.9,
+          "error": 0.0013320656314125007,
+          "vorticity_error": 0.044491218592977624,
+          "unknowns": 7744,
+          "leaves": 484,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 80,
+            "5": 384,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.02953522652387619
+        },
+        {
+          "time": 1.2,
+          "error": 0.001021263457046327,
+          "vorticity_error": 0.03524926910268449,
+          "unknowns": 8896,
+          "leaves": 556,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 136,
+            "5": 416,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.0316630695015192
+        }
+      ],
+      "worst_evolved": 0.0013320656314125007,
+      "mean_unknowns": 6400.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.03123396262526512
+        },
+        {
+          "time": 0.3,
+          "error": 0.00039081427589782115,
+          "vorticity_error": 0.012082945635584975,
+          "unknowns": 6208,
+          "leaves": 388,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 244,
+            "6": 48
+          },
+          "diagnostic_seconds": 0.03205244243144989
+        },
+        {
+          "time": 0.6,
+          "error": 0.0005288900385794572,
+          "vorticity_error": 0.016819717390187096,
+          "unknowns": 6208,
+          "leaves": 388,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 40,
+            "5": 196,
+            "6": 112
+          },
+          "diagnostic_seconds": 0.030828755348920822
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007505276736992077,
+          "vorticity_error": 0.029175441405637027,
+          "unknowns": 11008,
+          "leaves": 688,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 60,
+            "5": 416,
+            "6": 192
+          },
+          "diagnostic_seconds": 0.03584080748260021
+        },
+        {
+          "time": 1.2,
+          "error": 0.0007041228926529368,
+          "vorticity_error": 0.02953166868778952,
+          "unknowns": 11392,
+          "leaves": 712,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 88,
+            "5": 604,
+            "6": 16
+          },
+          "diagnostic_seconds": 0.03354286029934883
+        }
+      ],
+      "worst_evolved": 0.0007505276736992077,
+      "mean_unknowns": 8704.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.03278224356472492
+        },
+        {
+          "time": 0.3,
+          "error": 0.00011412710503757376,
+          "vorticity_error": 0.0038355687276575867,
+          "unknowns": 9280,
+          "leaves": 580,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 180,
+            "6": 304
+          },
+          "diagnostic_seconds": 0.02991716004908085
+        },
+        {
+          "time": 0.6,
+          "error": 0.00011281347128684887,
+          "vorticity_error": 0.0044046244743179514,
+          "unknowns": 11200,
+          "leaves": 700,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 16,
+            "5": 212,
+            "6": 432
+          },
+          "diagnostic_seconds": 0.03231198526918888
+        },
+        {
+          "time": 0.9,
+          "error": 0.00014792332244048927,
+          "vorticity_error": 0.007305558835826472,
+          "unknowns": 19648,
+          "leaves": 1228,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 52,
+            "5": 276,
+            "6": 880
+          },
+          "diagnostic_seconds": 0.0322672463953495
+        },
+        {
+          "time": 1.2,
+          "error": 0.00019817821540503753,
+          "vorticity_error": 0.009379310608108949,
+          "unknowns": 23872,
+          "leaves": 1492,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 60,
+            "5": 484,
+            "6": 944
+          },
+          "diagnostic_seconds": 0.03648294135928154
+        }
+      ],
+      "worst_evolved": 0.00019817821540503753,
+      "mean_unknowns": 16000.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "poly",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.033029425889253616
+        },
+        {
+          "time": 0.3,
+          "error": 5.3980536738044386e-05,
+          "vorticity_error": 0.0019610902952461005,
+          "unknowns": 11584,
+          "leaves": 724,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 132,
+            "6": 496
+          },
+          "diagnostic_seconds": 0.03348122350871563
+        },
+        {
+          "time": 0.6,
+          "error": 4.8686482561343445e-05,
+          "vorticity_error": 0.00262737889438909,
+          "unknowns": 13696,
+          "leaves": 856,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 28,
+            "4": 64,
+            "5": 172,
+            "6": 592
+          },
+          "diagnostic_seconds": 0.0309432502835989
+        },
+        {
+          "time": 0.9,
+          "error": 8.667083589374045e-05,
+          "vorticity_error": 0.005386289490311004,
+          "unknowns": 23104,
+          "leaves": 1444,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 48,
+            "5": 224,
+            "6": 1152
+          },
+          "diagnostic_seconds": 0.0363706573843956
+        },
+        {
+          "time": 1.2,
+          "error": 6.434999869209261e-05,
+          "vorticity_error": 0.0037785567835671896,
+          "unknowns": 31744,
+          "leaves": 1984,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 56,
+            "5": 340,
+            "6": 1584
+          },
+          "diagnostic_seconds": 0.035428404808044434
+        }
+      ],
+      "worst_evolved": 8.667083589374045e-05,
+      "mean_unknowns": 20032.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0036587361508069326,
+          "vorticity_error": 0.07187065062281542,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.038873640820384026
+        },
+        {
+          "time": 0.3,
+          "error": 0.0020941212505448596,
+          "vorticity_error": 0.03966060748118916,
+          "unknowns": 3664,
+          "leaves": 232,
+          "reduced_leaves": 8,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 104,
+            "5": 96,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03986223600804806
+        },
+        {
+          "time": 0.6,
+          "error": 0.001275982184976137,
+          "vorticity_error": 0.031936213837451925,
+          "unknowns": 3904,
+          "leaves": 244,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 60,
+            "5": 144,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04221263341605663
+        },
+        {
+          "time": 0.9,
+          "error": 0.0034459484419361607,
+          "vorticity_error": 0.08062716308335287,
+          "unknowns": 5440,
+          "leaves": 340,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 128,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04049800522625446
+        },
+        {
+          "time": 1.2,
+          "error": 0.00554724053544533,
+          "vorticity_error": 0.12674861639996085,
+          "unknowns": 4288,
+          "leaves": 268,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 172,
+            "5": 80,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04414600692689419
+        }
+      ],
+      "worst_evolved": 0.00554724053544533,
+      "mean_unknowns": 4324.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0016922411655495967,
+          "vorticity_error": 0.042439816848723666,
+          "unknowns": 5632,
+          "leaves": 352,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 256,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04126996360719204
+        },
+        {
+          "time": 0.3,
+          "error": 0.0010263363751386182,
+          "vorticity_error": 0.020716483229094685,
+          "unknowns": 4480,
+          "leaves": 280,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 88,
+            "5": 160,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03948393650352955
+        },
+        {
+          "time": 0.6,
+          "error": 0.0008817794449150092,
+          "vorticity_error": 0.026560841188119536,
+          "unknowns": 4480,
+          "leaves": 280,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 48,
+            "5": 192,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.03904956392943859
+        },
+        {
+          "time": 0.9,
+          "error": 0.0013320656314125007,
+          "vorticity_error": 0.044491218592977624,
+          "unknowns": 7744,
+          "leaves": 484,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 80,
+            "5": 384,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04456165432929993
+        },
+        {
+          "time": 1.2,
+          "error": 0.001021263457046327,
+          "vorticity_error": 0.03524926910268449,
+          "unknowns": 8896,
+          "leaves": 556,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 136,
+            "5": 416,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.04357489384710789
+        }
+      ],
+      "worst_evolved": 0.0013320656314125007,
+      "mean_unknowns": 6400.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.04765727370977402
+        },
+        {
+          "time": 0.3,
+          "error": 0.00039081427589782115,
+          "vorticity_error": 0.012082945635584975,
+          "unknowns": 6208,
+          "leaves": 388,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 244,
+            "6": 48
+          },
+          "diagnostic_seconds": 0.04069231450557709
+        },
+        {
+          "time": 0.6,
+          "error": 0.0005288900385794572,
+          "vorticity_error": 0.016819717390187096,
+          "unknowns": 6208,
+          "leaves": 388,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 40,
+            "5": 196,
+            "6": 112
+          },
+          "diagnostic_seconds": 0.040764180943369865
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007505276736992077,
+          "vorticity_error": 0.029175441405637027,
+          "unknowns": 11008,
+          "leaves": 688,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 60,
+            "5": 416,
+            "6": 192
+          },
+          "diagnostic_seconds": 0.04540816508233547
+        },
+        {
+          "time": 1.2,
+          "error": 0.0007041228926529368,
+          "vorticity_error": 0.02953166868778952,
+          "unknowns": 11392,
+          "leaves": 712,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 88,
+            "5": 604,
+            "6": 16
+          },
+          "diagnostic_seconds": 0.046332407742738724
+        }
+      ],
+      "worst_evolved": 0.0007505276736992077,
+      "mean_unknowns": 8704.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.04455188475549221
+        },
+        {
+          "time": 0.3,
+          "error": 0.00011412710503757376,
+          "vorticity_error": 0.0038355687276575867,
+          "unknowns": 9280,
+          "leaves": 580,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 180,
+            "6": 304
+          },
+          "diagnostic_seconds": 0.04535186104476452
+        },
+        {
+          "time": 0.6,
+          "error": 0.00011281347128684887,
+          "vorticity_error": 0.0044046244743179514,
+          "unknowns": 11200,
+          "leaves": 700,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 16,
+            "5": 212,
+            "6": 432
+          },
+          "diagnostic_seconds": 0.04390751197934151
+        },
+        {
+          "time": 0.9,
+          "error": 0.00014792332244048927,
+          "vorticity_error": 0.007305558835826472,
+          "unknowns": 19648,
+          "leaves": 1228,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 52,
+            "5": 276,
+            "6": 880
+          },
+          "diagnostic_seconds": 0.04623991250991821
+        },
+        {
+          "time": 1.2,
+          "error": 0.00019817821540503753,
+          "vorticity_error": 0.009379310608108949,
+          "unknowns": 23872,
+          "leaves": 1492,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 60,
+            "5": 484,
+            "6": 944
+          },
+          "diagnostic_seconds": 0.047337768599390984
+        }
+      ],
+      "worst_evolved": 0.00019817821540503753,
+      "mean_unknowns": 16000.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "pod",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.044586073607206345
+        },
+        {
+          "time": 0.3,
+          "error": 5.3980536738044386e-05,
+          "vorticity_error": 0.0019610902952461005,
+          "unknowns": 11584,
+          "leaves": 724,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 132,
+            "6": 496
+          },
+          "diagnostic_seconds": 0.04299657233059406
+        },
+        {
+          "time": 0.6,
+          "error": 4.8686482561343445e-05,
+          "vorticity_error": 0.00262737889438909,
+          "unknowns": 13696,
+          "leaves": 856,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 28,
+            "4": 64,
+            "5": 172,
+            "6": 592
+          },
+          "diagnostic_seconds": 0.046486662700772285
+        },
+        {
+          "time": 0.9,
+          "error": 8.667083589374045e-05,
+          "vorticity_error": 0.005386289490311004,
+          "unknowns": 23104,
+          "leaves": 1444,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 48,
+            "5": 224,
+            "6": 1152
+          },
+          "diagnostic_seconds": 0.04569930396974087
+        },
+        {
+          "time": 1.2,
+          "error": 6.434999869209261e-05,
+          "vorticity_error": 0.0037785567835671896,
+          "unknowns": 31744,
+          "leaves": 1984,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 56,
+            "5": 340,
+            "6": 1584
+          },
+          "diagnostic_seconds": 0.04838302731513977
+        }
+      ],
+      "worst_evolved": 8.667083589374045e-05,
+      "mean_unknowns": 20032.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.01,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0036587361508069326,
+          "vorticity_error": 0.07187065062281542,
+          "unknowns": 2560,
+          "leaves": 160,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 128,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.9853595197200775
+        },
+        {
+          "time": 0.3,
+          "error": 0.001911906770222863,
+          "vorticity_error": 0.03239489654228507,
+          "unknowns": 1936,
+          "leaves": 136,
+          "reduced_leaves": 40,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 96,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.1923830565065145
+        },
+        {
+          "time": 0.6,
+          "error": 0.002451639316842741,
+          "vorticity_error": 0.04445242116339285,
+          "unknowns": 2176,
+          "leaves": 148,
+          "reduced_leaves": 32,
+          "levels": {
+            "2": 0,
+            "3": 44,
+            "4": 72,
+            "5": 32,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.3766578324139118
+        },
+        {
+          "time": 0.9,
+          "error": 0.004258112883533113,
+          "vorticity_error": 0.09050190103244328,
+          "unknowns": 3388,
+          "leaves": 226,
+          "reduced_leaves": 38,
+          "levels": {
+            "2": 0,
+            "3": 24,
+            "4": 146,
+            "5": 56,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.2604891527444124
+        },
+        {
+          "time": 1.2,
+          "error": 0.005980403108688269,
+          "vorticity_error": 0.1337667440950968,
+          "unknowns": 3208,
+          "leaves": 208,
+          "reduced_leaves": 20,
+          "levels": {
+            "2": 0,
+            "3": 16,
+            "4": 192,
+            "5": 0,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.1161623429507017
+        }
+      ],
+      "worst_evolved": 0.005980403108688269,
+      "mean_unknowns": 2677.0
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.0016550143040176906,
+          "vorticity_error": 0.030265774614225166,
+          "unknowns": 3040,
+          "leaves": 208,
+          "reduced_leaves": 48,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 112,
+            "5": 64,
+            "6": 0
+          },
+          "diagnostic_seconds": 2.2682487163692713
+        },
+        {
+          "time": 0.3,
+          "error": 0.001095583475746593,
+          "vorticity_error": 0.020911627173287373,
+          "unknowns": 3670,
+          "leaves": 235,
+          "reduced_leaves": 15,
+          "levels": {
+            "2": 0,
+            "3": 36,
+            "4": 83,
+            "5": 116,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.2665701229125261
+        },
+        {
+          "time": 0.6,
+          "error": 0.0009459702674721872,
+          "vorticity_error": 0.027101403091768828,
+          "unknowns": 4048,
+          "leaves": 256,
+          "reduced_leaves": 8,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 56,
+            "5": 160,
+            "6": 0
+          },
+          "diagnostic_seconds": 0.2755560055375099
+        },
+        {
+          "time": 0.9,
+          "error": 0.0014779614383834971,
+          "vorticity_error": 0.04437643718982039,
+          "unknowns": 6394,
+          "leaves": 409,
+          "reduced_leaves": 25,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 105,
+            "5": 284,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.2691416181623936
+        },
+        {
+          "time": 1.2,
+          "error": 0.0011902678324189847,
+          "vorticity_error": 0.03720146122521597,
+          "unknowns": 7978,
+          "leaves": 505,
+          "reduced_leaves": 17,
+          "levels": {
+            "2": 0,
+            "3": 11,
+            "4": 118,
+            "5": 376,
+            "6": 0
+          },
+          "diagnostic_seconds": 1.3143860716372728
+        }
+      ],
+      "worst_evolved": 0.0014779614383834971,
+      "mean_unknowns": 5522.5
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.9451728016138077
+        },
+        {
+          "time": 0.3,
+          "error": 0.00043322933407375323,
+          "vorticity_error": 0.012469415307555362,
+          "unknowns": 5290,
+          "leaves": 337,
+          "reduced_leaves": 17,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 81,
+            "5": 176,
+            "6": 48
+          },
+          "diagnostic_seconds": 1.116408858448267
+        },
+        {
+          "time": 0.6,
+          "error": 0.0005345733432457454,
+          "vorticity_error": 0.016890649650773953,
+          "unknowns": 6100,
+          "leaves": 382,
+          "reduced_leaves": 2,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 42,
+            "5": 188,
+            "6": 112
+          },
+          "diagnostic_seconds": 0.961616825312376
+        },
+        {
+          "time": 0.9,
+          "error": 0.0007766290513801502,
+          "vorticity_error": 0.02941492446619986,
+          "unknowns": 10090,
+          "leaves": 637,
+          "reduced_leaves": 17,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 77,
+            "5": 348,
+            "6": 192
+          },
+          "diagnostic_seconds": 0.0556462649255991
+        },
+        {
+          "time": 1.2,
+          "error": 0.0007312133284880323,
+          "vorticity_error": 0.029771153415317664,
+          "unknowns": 9934,
+          "leaves": 631,
+          "reduced_leaves": 27,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 115,
+            "5": 496,
+            "6": 16
+          },
+          "diagnostic_seconds": 1.2181569281965494
+        }
+      ],
+      "worst_evolved": 0.0007766290513801502,
+      "mean_unknowns": 7853.5
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.0003,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.9442169554531574
+        },
+        {
+          "time": 0.3,
+          "error": 0.00011412710503757376,
+          "vorticity_error": 0.0038355687276575867,
+          "unknowns": 9280,
+          "leaves": 580,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 180,
+            "6": 304
+          },
+          "diagnostic_seconds": 0.047293102368712425
+        },
+        {
+          "time": 0.6,
+          "error": 0.00012691125627241066,
+          "vorticity_error": 0.004512529761786717,
+          "unknowns": 10336,
+          "leaves": 652,
+          "reduced_leaves": 16,
+          "levels": {
+            "2": 0,
+            "3": 40,
+            "4": 32,
+            "5": 148,
+            "6": 432
+          },
+          "diagnostic_seconds": 0.2768282052129507
+        },
+        {
+          "time": 0.9,
+          "error": 0.00015105998606395363,
+          "vorticity_error": 0.007348639862230426,
+          "unknowns": 19216,
+          "leaves": 1204,
+          "reduced_leaves": 8,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 60,
+            "5": 244,
+            "6": 880
+          },
+          "diagnostic_seconds": 0.32667178846895695
+        },
+        {
+          "time": 1.2,
+          "error": 0.00021632422116527357,
+          "vorticity_error": 0.009500832584650981,
+          "unknowns": 22198,
+          "leaves": 1399,
+          "reduced_leaves": 31,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 91,
+            "5": 360,
+            "6": 944
+          },
+          "diagnostic_seconds": 1.1603405065834522
+        }
+      ],
+      "worst_evolved": 0.00021632422116527357,
+      "mean_unknowns": 15257.5
+    },
+    {
+      "case": "nsB_thin",
+      "method": "dec",
+      "tol": 0.0001,
+      "N": 512,
+      "by_time": [
+        {
+          "time": 0.0,
+          "error": 0.00011647516153026974,
+          "vorticity_error": 0.0029928878314361405,
+          "unknowns": 11776,
+          "leaves": 736,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 128,
+            "6": 512
+          },
+          "diagnostic_seconds": 0.9989146273583174
+        },
+        {
+          "time": 0.3,
+          "error": 5.3980536738044386e-05,
+          "vorticity_error": 0.0019610902952461005,
+          "unknowns": 11584,
+          "leaves": 724,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 32,
+            "4": 64,
+            "5": 132,
+            "6": 496
+          },
+          "diagnostic_seconds": 0.049059899523854256
+        },
+        {
+          "time": 0.6,
+          "error": 4.8686482561343445e-05,
+          "vorticity_error": 0.00262737889438909,
+          "unknowns": 13696,
+          "leaves": 856,
+          "reduced_leaves": 0,
+          "levels": {
+            "2": 0,
+            "3": 28,
+            "4": 64,
+            "5": 172,
+            "6": 592
+          },
+          "diagnostic_seconds": 0.05824928544461727
+        },
+        {
+          "time": 0.9,
+          "error": 8.681021271267674e-05,
+          "vorticity_error": 0.005385994516799315,
+          "unknowns": 22888,
+          "leaves": 1432,
+          "reduced_leaves": 4,
+          "levels": {
+            "2": 0,
+            "3": 20,
+            "4": 52,
+            "5": 208,
+            "6": 1152
+          },
+          "diagnostic_seconds": 0.287338400259614
+        },
+        {
+          "time": 1.2,
+          "error": 6.480708752884412e-05,
+          "vorticity_error": 0.00377690801863441,
+          "unknowns": 31474,
+          "leaves": 1969,
+          "reduced_leaves": 5,
+          "levels": {
+            "2": 0,
+            "3": 4,
+            "4": 61,
+            "5": 320,
+            "6": 1584
+          },
+          "diagnostic_seconds": 0.2937500439584255
+        }
+      ],
+      "worst_evolved": 8.681021271267674e-05,
+      "mean_unknowns": 19910.5
+    }
+  ]
+}

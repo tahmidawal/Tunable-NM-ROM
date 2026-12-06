@@ -1,0 +1,34 @@
+{
+  "case": "nsB_thin",
+  "tree": [
+    {
+      "level": 3,
+      "kind": "poly",
+      "leaves": 32
+    },
+    {
+      "level": 4,
+      "kind": "poly",
+      "leaves": 128
+    }
+  ],
+  "conditioning": [],
+  "max_parameter_rate": [
+    1.8127664719634116,
+    80.75338699395338
+  ],
+  "finite": true,
+  "relative_field_change": 0.011278937951046022,
+  "relative_enstrophy_change": -0.004717796872427418,
+  "mean_drift": 0.0,
+  "dt": 0.0010416666666666667,
+  "meta": {
+    "job": null,
+    "commit": null,
+    "device": "cuda:0",
+    "jax": "0.10.1",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6"
+  }
+}

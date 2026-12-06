@@ -41,6 +41,43 @@ GPU: NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. Source `81
 | nsB_thin | poly | 256 / 0.0003 | 2.154% | 11768 | 0 | 1.568 | ok |
 | nsB_thin | poly | 256 / 0.0001 | 2.155% | 13048 | 0 | 1.536 | ok |
 
+## Representation only: ns2repr8
+
+No evolution. Each reference snapshot is independently fitted; this is a representation diagnostic, not a solver result.
+
+| case | leaf | threshold | worst evolved-time velocity error | mean snapshot unknowns |
+|---|---|---:|---:|---:|
+| nsA_thick | poly | 0.01 | 0.2369% | 1792 |
+| nsA_thick | poly | 0.003 | 0.07018% | 2560 |
+| nsA_thick | poly | 0.001 | 0.04789% | 3136 |
+| nsA_thick | poly | 0.0003 | 0.01267% | 5824 |
+| nsA_thick | poly | 0.0001 | 0.004802% | 7504 |
+| nsA_thick | pod | 0.01 | 0.2369% | 1792 |
+| nsA_thick | pod | 0.003 | 0.07018% | 2560 |
+| nsA_thick | pod | 0.001 | 0.04789% | 3028 |
+| nsA_thick | pod | 0.0003 | 0.0132% | 5608 |
+| nsA_thick | pod | 0.0001 | 0.004802% | 7504 |
+| nsA_thick | dec | 0.01 | 0.3268% | 887.5 |
+| nsA_thick | dec | 0.003 | 0.08848% | 2236 |
+| nsA_thick | dec | 0.001 | 0.04924% | 2852.5 |
+| nsA_thick | dec | 0.0003 | 0.01399% | 5149 |
+| nsA_thick | dec | 0.0001 | 0.004845% | 7220.5 |
+| nsB_thin | poly | 0.01 | 0.5547% | 4432 |
+| nsB_thin | poly | 0.003 | 0.1332% | 6400 |
+| nsB_thin | poly | 0.001 | 0.07505% | 8704 |
+| nsB_thin | poly | 0.0003 | 0.01982% | 16000 |
+| nsB_thin | poly | 0.0001 | 0.008667% | 20032 |
+| nsB_thin | pod | 0.01 | 0.5547% | 4324 |
+| nsB_thin | pod | 0.003 | 0.1332% | 6400 |
+| nsB_thin | pod | 0.001 | 0.07505% | 8704 |
+| nsB_thin | pod | 0.0003 | 0.01982% | 16000 |
+| nsB_thin | pod | 0.0001 | 0.008667% | 20032 |
+| nsB_thin | dec | 0.01 | 0.598% | 2677 |
+| nsB_thin | dec | 0.003 | 0.1478% | 5522.5 |
+| nsB_thin | dec | 0.001 | 0.07766% | 7853.5 |
+| nsB_thin | dec | 0.0003 | 0.02163% | 15258 |
+| nsB_thin | dec | 0.0001 | 0.008681% | 19910 |
+
 ## Current verdict
 
 The incompressible formulation and the trained-leaf contribution are separate claims. A polynomial-only improvement over the released weakly compressible solver establishes only the former. A trained-leaf win requires active trained leaves, complete evolved trajectories on both cases, and the matched polynomial and POD controls. Full precision, grid and step checks and the final repeated sweep remain required before closing the study.
@@ -51,6 +88,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 |---|---:|---|---|
 | `out/ns2data1/data.json` | 7917596 | `80dfb40ce5a0b2b777b4b269c37b730a37c98559` | `30a3f3d0b35ba8c1313875f3cb1d475dd71c7e9a284dc9bdc61c0be414c8631e` |
 | `out/ns2poly1/solve.json` | 7917683 | `815a97b9714f033c936f35edde928c50686f3494` | `06761fce1f141da947ec83627600bfecd1757dd3c24ef12d94bc63526cfc2d6d` |
+| `out/ns2repr8/repr.json` | 7917708 | `29be868d7523e16006c6b6850ac61b5603c60eb4` | `1836bdc4def066318912f72681fd13b4699be9f6a3c3bd0623c9d247714b193b` |
 | `out/ns2train8/train.json` | 7917669 | `6c0846c050e16f50650d67e4d54b0690c8032190` | `e5e75968c61c6e3642640860eafc82a9a545b314da012f2a70d13e5c519bf6e9` |
 
 ## Glossary

@@ -64,7 +64,7 @@ class Solver:
                 v=jnp.linalg.solve(mass+jnp.diag(damp*(diag+diag.mean())),load)
                 return J@v
             self._project_increment=jax.jit(jax.vmap(project_increment,in_axes=(0,0,0,None)))
-        self.kernels={};self.tables={};self.fit_reuses=0
+        self.kernels={};self.tables={};self.pod_fit_tables={};self.fit_reuses=0
 
     def pod_basis(self,l):
         base=self.base_ids if self.split_pod else np.array([0])
@@ -155,11 +155,14 @@ class Solver:
                             _,sensor_rf=self.fit_batch(sensor_target,l,theta);fits+=len(cand)
                 else:
                     basis=self.pod_basis(l)
-                    Phi=np.einsum('xa,abj,yb->xyj',Br,basis.reshape(self.q,self.q,-1),Br,optimize=True).reshape(-1,self.NT)
-                    theta=P[cand].reshape(len(cand),-1)@np.linalg.pinv(Phi).T
+                    if l not in self.pod_fit_tables:
+                        Phi=np.einsum('xa,abj,yb->xyj',Br,basis.reshape(self.q,self.q,-1),Br,optimize=True).reshape(-1,self.NT)
+                        self.pod_fit_tables[l]=np.linalg.pinv(Phi).T
+                    inverse=self.pod_fit_tables[l]
+                    theta=P[cand].reshape(len(cand),-1)@inverse
                     rf=theta@basis.T
                     if sensor is not None:
-                        sensor_rf=(PS[cand].reshape(len(cand),-1)@np.linalg.pinv(Phi).T)@basis.T
+                        sensor_rf=(PS[cand].reshape(len(cand),-1)@inverse)@basis.T
                 render=np.einsum('xa,nab,yb->nxy',Br,rf.reshape(-1,self.q,self.q),Br,optimize=True)
                 # Keep the quadrature integral exactly, including finite-grid mean of high modes.
                 if self.leaf=='dec' and self.base_p:

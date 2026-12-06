@@ -24,6 +24,171 @@ These ceilings are the actual released fine-row errors from Round 1, frozen befo
 
 All new models use independently generated float64 training flows. These normalized coefficient errors are representation diagnostics, not evolved velocity errors. Distillation targets the trained teacher and its latent derivative on training leaves; neither development solution enters its loss.
 
+## ns2r2compact / r2dist32
+
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | fft / poly | fft:0.003:2:0.1 | 0.9320579% | 2272 | 0.6481172 [0.648117]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:2:0.1 | 1.711435% | 1451.5 | 1.266686 [1.26669]; 0 | 98.806% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:2:0.1 | 1.646412% | 1464 | 0.7466721 [0.746672]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:2:0.1 | 0.8666595% | 3040 | 0.66521 [0.66521]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:2:0.1 | 1.514271% | 1720.5 | 1.287128 [1.28713]; 0 | 87.523% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.001:2:0.1 | 1.588066% | 2188 | 0.7744577 [0.774458]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.003:4:0.1 | 0.9320568% | 2272 | 0.3556063 [0.355606]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:4:0.1 | 1.71144% | 1451.5 | 0.7232716 [0.723272]; 0 | 98.806% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:4:0.1 | 1.646412% | 1464 | 0.4352186 [0.435219]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:8:0.2 | 0.8666371% | 3040 | 0.1928901 [0.19289]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:8:0.2 | 1.5171% | 1733.5 | 0.406121 [0.406121]; 0 | 87.54% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.001:8:0.2 | 1.596106% | 2202 | 0.2698825 [0.269882]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:2:0.1 | 4.660145% | 4480 | 0.7122017 [0.712202]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:2:0.1 | 15.85961% | 3910.5 | 1.304 [1.304]; 0 | 28.193% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:2:0.1 | 4.841441% | 4076 | 0.8229696 [0.82297]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:2:0.1 | 4.756693% | 6160 | 0.7152922 [0.715292]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.001:2:0.1 | 15.20371% | 5460 | 1.311217 [1.31122]; 0 | 19.902% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.001:2:0.1 | 5.474696% | 5518 | 0.8370883 [0.837088]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:4:0.1 | 4.660013% | 4480 | 0.3886509 [0.388651]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:4:0.1 | 14.74915% | 3926 | 0.7831353 [0.783135]; 0 | 28.103% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:4:0.1 | 4.841362% | 4076 | 0.485605 [0.485605]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / dec | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / pod | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
+| nsA_thick / dec / fft:0.003:2:0.1 | 1.711435% | 7.330065e-06% | 0 |
+| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | 0 |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
+| nsA_thick / dec / fft:0.001:2:0.1 | 1.514271% | 1.053256e-05% | 0 |
+| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.1 | 1.711435% | 7.642399e-05% | 0 |
+| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | 0 |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
+| nsA_thick / dec / fft:0.001:8:0.2 | 1.517594% | 0.0101148% | 0 |
+| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | 0 |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
+| nsB_thin / dec / fft:0.003:2:0.1 | 16.17331% | 5.034464% | 0 |
+| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | 0 |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
+| nsB_thin / dec / fft:0.001:2:0.1 | 15.09659% | 5.409375% | 0 |
+| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | 0 |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
+| nsB_thin / dec / fft:0.003:4:0.1 | 15.85961% | 8.910633% | 0 |
+| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | 0 |
+
+## ns2r2compact / r2h5q4w32
+
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | fft / poly | fft:0.003:2:0.1 | 0.9320579% | 2272 | 0.6400011 [0.640001]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:2:0.1 | 4.365378% | 890.5 | 1.148297 [1.1483]; 0 | 98.203% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:2:0.1 | 3.023275% | 914 | 0.7276396 [0.72764]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:2:0.1 | 0.8666595% | 3040 | 0.6564673 [0.656467]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:2:0.1 | 4.117325% | 1207 | 1.278423 [1.27842]; 0 | 91.715% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.001:2:0.1 | 2.990361% | 1323.333 | 0.7639954 [0.763995]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.003:4:0.1 | 0.9320568% | 2272 | 0.3504916 [0.350492]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:4:0.1 | 4.365633% | 890.5 | 0.6668898 [0.66689]; 0 | 98.203% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:4:0.1 | 3.023274% | 914 | 0.4315276 [0.431528]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:8:0.2 | 0.8666371% | 3040 | 0.2048246 [0.204825]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:8:0.2 | 4.124697% | 1222.5 | 0.4139291 [0.413929]; 0 | 90.184% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | fft / pod | fft:0.001:8:0.2 | 2.988994% | 1370 | 0.2503865 [0.250386]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:2:0.1 | 4.660145% | 4480 | 0.6956096 [0.69561]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:2:0.1 | 20.127% | 1792 | 1.4732 [1.4732]; 0 | 99.107% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:2:0.1 | 21.86909% | 1915.333 | 0.8319506 [0.831951]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:2:0.1 | 4.756693% | 6160 | 0.716824 [0.716824]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.001:2:0.1 | 17.41412% | 3463.167 | 1.564094 [1.56409]; 0 | 51.99% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.001:2:0.1 | 9.297139% | 3988 | 0.8816838 [0.881684]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:4:0.1 | 4.660013% | 4480 | 0.3846897 [0.38469]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:4:0.1 | 20.28774% | 1781 | 0.8906489 [0.890649]; 0 | 98.203% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:4:0.1 | 21.8691% | 1915.333 | 0.4868006 [0.486801]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / dec | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / pod | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
+| nsA_thick / dec / fft:0.003:2:0.1 | 4.36537% | 8.100586e-05% | 0 |
+| nsA_thick / pod / fft:0.003:2:0.1 | 3.023275% | 1.436741e-07% | 0 |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
+| nsA_thick / dec / fft:0.001:2:0.1 | 4.117284% | 0.0003205752% | 0 |
+| nsA_thick / pod / fft:0.001:2:0.1 | 2.990361% | 1.519004e-07% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.1 | 4.365378% | 0.004517795% | 0 |
+| nsA_thick / pod / fft:0.003:4:0.1 | 3.023275% | 2.312947e-06% | 0 |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
+| nsA_thick / dec / fft:0.001:8:0.2 | 4.125579% | 0.1655642% | 0 |
+| nsA_thick / pod / fft:0.001:8:0.2 | 2.988998% | 3.868195e-05% | 0 |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
+| nsB_thin / dec / fft:0.003:2:0.1 | 19.49456% | 7.738947% | 0 |
+| nsB_thin / pod / fft:0.003:2:0.1 | 21.86909% | 4.221548e-05% | 0 |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
+| nsB_thin / dec / fft:0.001:2:0.1 | 16.67188% | 11.01236% | 0 |
+| nsB_thin / pod / fft:0.001:2:0.1 | 9.297157% | 6.026988e-05% | 0 |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
+| nsB_thin / dec / fft:0.003:4:0.1 | 20.127% | 10.61195% | 0 |
+| nsB_thin / pod / fft:0.003:4:0.1 | 21.86909% | 0.0006788228% | 0 |
+
+## ns2r2compact / r2h9q8w32
+
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | fft / poly | fft:0.003:2:0.1 | 0.9320579% | 2272 | 0.6432569 [0.643257]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:2:0.1 | 1.703314% | 1435 | 1.244261 [1.24426]; 0 | 99.071% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:2:0.1 | 1.646412% | 1464 | 0.7514505 [0.75145]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:2:0.1 | 0.8666595% | 3040 | 0.6558563 [0.655856]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:2:0.1 | 2.14821% | 1552 | 1.252561 [1.25256]; 0 | 99.656% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.001:2:0.1 | 1.588066% | 2188 | 0.7477919 [0.747792]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.003:4:0.1 | 0.9320568% | 2272 | 0.3585614 [0.358561]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.003:4:0.1 | 1.703324% | 1435 | 0.7419714 [0.741971]; 0 | 99.071% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.003:4:0.1 | 1.646412% | 1464 | 0.4254012 [0.425401]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / poly | fft:0.001:8:0.2 | 0.8666371% | 3040 | 0.1975869 [0.197587]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / dec | fft:0.001:8:0.2 | 2.148683% | 1560 | 0.3900777 [0.390078]; 0 | 100% | — | error above cap; half-step error above cap |
+| nsA_thick | fft / pod | fft:0.001:8:0.2 | 1.596106% | 2202 | 0.2517086 [0.251709]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:2:0.1 | 4.660145% | 4480 | 0.6928603 [0.69286]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:2:0.1 | 16.50339% | 3867.5 | 1.304467 [1.30447]; 0 | 29.498% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:2:0.1 | 4.841441% | 4076 | 0.8252288 [0.825229]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:2:0.1 | 4.756693% | 6160 | 0.7187827 [0.718783]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.001:2:0.1 | 19.7347% | 5316 | 1.290374 [1.29037]; 0 | 20.943% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.001:2:0.1 | 5.474696% | 5518 | 0.8199883 [0.819988]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.003:4:0.1 | 4.660013% | 4480 | 0.3860887 [0.386089]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / dec | fft:0.003:4:0.1 | 16.32975% | 3867 | 0.770569 [0.770569]; 0 | 29.523% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | fft / pod | fft:0.003:4:0.1 | 4.841362% | 4076 | 0.4927381 [0.492738]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | fft / poly | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / dec | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+| nsB_thin | fft / pod | fft:0.001:8:0.2 | — | — | — | — | — | failed: AssertionError('nonfinite at 0.0') |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / fft:0.003:2:0.1 | 0.932058% | 3.092174e-07% | 0 |
+| nsA_thick / dec / fft:0.003:2:0.1 | 1.703312% | 1.723577e-05% | 0 |
+| nsA_thick / pod / fft:0.003:2:0.1 | 1.646412% | 2.463882e-07% | 0 |
+| nsA_thick / poly / fft:0.001:2:0.1 | 0.8666595% | 3.189046e-07% | 0 |
+| nsA_thick / dec / fft:0.001:2:0.1 | 2.148209% | 7.729032e-06% | 0 |
+| nsA_thick / pod / fft:0.001:2:0.1 | 1.588066% | 2.650939e-07% | 0 |
+| nsA_thick / poly / fft:0.003:4:0.1 | 0.9320579% | 4.988236e-06% | 0 |
+| nsA_thick / dec / fft:0.003:4:0.1 | 1.703314% | 0.0002367633% | 0 |
+| nsA_thick / pod / fft:0.003:4:0.1 | 1.646412% | 3.972033e-06% | 0 |
+| nsA_thick / poly / fft:0.001:8:0.2 | 0.8666583% | 8.325589e-05% | 0 |
+| nsA_thick / dec / fft:0.001:8:0.2 | 2.148455% | 0.001246023% | 0 |
+| nsA_thick / pod / fft:0.001:8:0.2 | 1.596115% | 6.936119e-05% | 0 |
+| nsB_thin / poly / fft:0.003:2:0.1 | 4.660152% | 4.14834e-05% | 0 |
+| nsB_thin / dec / fft:0.003:2:0.1 | 16.27672% | 3.381738% | 0 |
+| nsB_thin / pod / fft:0.003:2:0.1 | 4.841445% | 4.3135e-05% | 0 |
+| nsB_thin / poly / fft:0.001:2:0.1 | 4.756698% | 6.228861e-05% | 0 |
+| nsB_thin / dec / fft:0.001:2:0.1 | 19.68164% | 2.822498% | 0 |
+| nsB_thin / pod / fft:0.001:2:0.1 | 5.474696% | 6.10526e-05% | 0 |
+| nsB_thin / poly / fft:0.003:4:0.1 | 4.660145% | 0.0006364676% | 0 |
+| nsB_thin / dec / fft:0.003:4:0.1 | 16.50339% | 5.808828% | 0 |
+| nsB_thin / pod / fft:0.003:4:0.1 | 4.841441% | 0.0006754056% | 0 |
+
 ## ns2r2fft7 / r2h7q4w32
 
 Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
@@ -101,15 +266,18 @@ Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80
 
 ## GPU accounting
 
-Observed 2026-12-06T07:26:33.723636+00:00: 10.61044 total GPU-hours; 0 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T08:18:18.401835+00:00: 11.61674 total GPU-hours; 1.006308 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 ## Source fingerprints
 
 | File | Job | Commit | SHA256 |
 |---|---:|---|---|
+| `out/ns2r2compact/comparison_r2dist32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `3e9f4d83d17bc0997164eb1b85fb83173d8b145065035d488ebc7e067467c160` |
+| `out/ns2r2compact/comparison_r2h5q4w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `8bd2ec5b1a460e2f7962145dee15167b9527cb03c32d852515548dab2a554e90` |
+| `out/ns2r2compact/comparison_r2h9q8w32.json` | 7934360 | `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5` | `96d8221aa1f816b0e06ed51a00f77152703a624fad545b2878cc7a2be62ab79d` |
 | `out/ns2r2fft7/comparison.json` | 7933188 | `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb` | `d835f0926848d0c69282cd6ac9285ad89b314efc17dc07a46c34f9f429e3a14a` |
 | `out/ns2r2tree0/comparison.json` | 7931965 | `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f` | `67303ed369409d18ba69bf233796a0b1d7c87fad427414f9c9dce127b0397c33` |
 
 ## Glossary
 
-Vorticity: local velocity rotation. Decoder: shared trained nonlinear map from leaf coordinates to a field. POD: a linear basis trained on the same data, with the same total per-leaf coordinates. Quadtree: recursively divided squares; its leaves are the active cells. DG: discontinuous Galerkin integration with neighboring face fluxes. SIP: symmetric interior penalty elliptic discretization. CG: conjugate gradients, here preconditioned by local blocks and a small continuous coarse space. FFT: fast Fourier transform. Uniform spectral: a classical method advancing Fourier coefficients on a periodic uniform box. Predictor: the time increment used in the local refinement indicator. Setting: coupling, adaptation threshold (or uniform grid width), step-size multiplier, and adaptation interval, separated by colons. Warm/cold: cached compiled kernels / first execution including compilation. Worst error: largest relative velocity error over the output times, excluding the stored initial error. Mean unknowns: independently evolved coordinates weighted by physical time. Trained share: those coordinates on nonlinear leaves; fixed weights and elliptic scratch are additional storage. Tree elliptic unknowns: mean streamfunction coefficients solved per stage; they are scratch, not time-integrated. Gate/qualification: the predeclared error and field-sensitivity requirements. Poisson residual: relative norm of the actual elliptic residual. Outlier: a retained warm time above 1.5 times its setting median. Source/SHA256: immutable revision/content fingerprint. Pilot/provisional: incomplete final performance evidence.
+Vorticity: local velocity rotation. Decoder: shared trained nonlinear map from leaf coordinates to a field. POD: a linear basis trained on the same data, with the same total per-leaf coordinates. Quadtree: recursively divided squares; its leaves are the active cells. DG: discontinuous Galerkin integration with neighboring face fluxes. SIP: symmetric interior penalty elliptic discretization. CG: conjugate gradients, here preconditioned by local blocks and a fixed geometric coarse space. FFT: fast Fourier transform. Uniform spectral: a classical method advancing Fourier coefficients on a periodic uniform box. Predictor: the time increment used in the local refinement indicator. Setting: coupling, adaptation threshold (or uniform grid width), step-size multiplier, and adaptation interval, separated by colons. Warm/cold: cached compiled kernels / first execution including compilation. Worst error: largest relative velocity error over the output times, excluding the stored initial error. Mean unknowns: independently evolved coordinates weighted by physical time. Trained share: those coordinates on nonlinear leaves; fixed weights and elliptic scratch are additional storage. Tree elliptic unknowns: mean streamfunction coefficients solved per stage; they are scratch, not time-integrated. Gate/qualification: the predeclared error and field-sensitivity requirements. Poisson residual: relative norm of the actual elliptic residual. Outlier: a retained warm time above 1.5 times its setting median. Source/SHA256: immutable revision/content fingerprint. Pilot/provisional: incomplete final performance evidence.

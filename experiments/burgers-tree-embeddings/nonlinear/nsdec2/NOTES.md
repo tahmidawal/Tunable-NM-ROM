@@ -123,3 +123,12 @@ checks that selecting it never duplicates a leaf. Also prepared coefficient
 truncation during training: a smaller output polynomial order permits honest
 overintegration on finer leaves at a smaller FFT grid, without changing the
 quadrature sufficiency rule.
+
+The compact model `k8q8` is retained under `out/ns2trainq8`. Its short local
+initial-state diagnostic uses active trained leaves on the thin development
+case, unlike the earlier diagnostic that selected none. Mass conditioning,
+finite evolution and enstrophy change are recorded in
+`out/diag_econ_initial.json`; this is a debugging check, not a timing result or
+full-trajectory accuracy claim. The rate-data job repeats the same independently
+seeded flows and spectral grid already resolution-qualified in `ns2data1`; the
+expensive doubled-grid comparison is not duplicated in that job.

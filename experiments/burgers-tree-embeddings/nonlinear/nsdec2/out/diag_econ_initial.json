@@ -1,0 +1,59 @@
+{
+  "case": "nsB_thin",
+  "config": {
+    "model": "out/ns2trainq8/model_k8q8.pkl",
+    "policy": "economical",
+    "tol": 0.003,
+    "save": "diag_econ_initial.json"
+  },
+  "tree": [
+    {
+      "level": 3,
+      "kind": "dec",
+      "leaves": 32
+    },
+    {
+      "level": 4,
+      "kind": "dec",
+      "leaves": 80
+    },
+    {
+      "level": 5,
+      "kind": "poly",
+      "leaves": 192
+    }
+  ],
+  "conditioning": [
+    {
+      "level": 3,
+      "smallest_scaled_mass_eigenvalue_ratio": 0.1356458949329968,
+      "median_ratio": 0.1753918904275219,
+      "smallest_amplitude": 0.027635135246705692
+    },
+    {
+      "level": 4,
+      "smallest_scaled_mass_eigenvalue_ratio": 0.10934531475685984,
+      "median_ratio": 0.1524424052736273,
+      "smallest_amplitude": 0.007476636268273337
+    }
+  ],
+  "max_parameter_rate": [
+    5.305265462167515,
+    244.4984865984511,
+    129.87082490852302
+  ],
+  "finite": true,
+  "relative_field_change": 0.011387568426282463,
+  "relative_enstrophy_change": -0.004366074760323351,
+  "mean_drift": 4.494902713925164e-10,
+  "dt": 0.0010416666666666667,
+  "meta": {
+    "job": null,
+    "commit": null,
+    "device": "cuda:0",
+    "jax": "0.10.1",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6"
+  }
+}

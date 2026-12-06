@@ -33,7 +33,8 @@ def main():
     if data:
         lines+=['## Training-flow qualification','','| job | spectral grid | training / validation flows | largest vorticity resolution gap | largest velocity resolution gap |','|---|---:|---:|---:|---:|']
         for p,d in data:
-            lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {fmt(max(max(r['vorticity_errors']) for r in d['checks']))} | {fmt(max(max(r['velocity_errors']) for r in d['checks']))} |")
+            gap=lambda key:max((max(r[key]) for r in d['checks']),default=None)
+            lines.append(f"| {p['name']} | {d['config']['N']} | {d['config']['ntrain']} / {d['config']['nval']} | {fmt(gap('vorticity_errors'))} | {fmt(gap('velocity_errors'))} |")
         lines+=['','Resolution gaps compare the generated training flows against twice the grid width on the checked difficult cases. Coarse-leaf coefficient truncation is separate and remains in `data.json`; it must not be confused with reference error.','']
     if trains:
         lines+=['## Trained decoders','','| job | latent / leaf unknowns | output order / width | rate weight | completed steps | validation normalized RMS by level | precision |','|---|---:|---|---:|---:|---|---|']

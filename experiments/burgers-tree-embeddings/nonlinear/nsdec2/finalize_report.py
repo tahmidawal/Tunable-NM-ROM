@@ -31,34 +31,42 @@ def main():
     for key in ('base_p','fit_iters','check_dt','predictor','sensor_mode','leaf_policy'):
         assert accuracy['config'][key]==d['config'][key],key
     assert any(r['name']==a.accuracy_job for r in checks['jobs'])
-    selection={};gaps={}
+    selection={};gaps={};qualification=[]
     for case in ('nsA_thick','nsB_thin'):
         ref=next(r for r in d['rows'] if r['case']==case and r['method']=='released' and r['setting']==a.released_setting)
         assert ref['status']=='ok'
         cap=ref['max_repeat_error']
-        selected={}
+        selected={};gaps[case]={}
         for mode in ('released','dec','poly','pod'):
             eligible=[r for r in d['rows'] if r['case']==case and r['method']==mode and r['status']=='ok' and r['max_repeat_error']<=cap]
             assert eligible,(case,mode,cap)
-            r=min(eligible,key=lambda r:r['mean_unknowns'])
-            assert len(r['warm_seconds'])>=5
-            selected[mode]=r
+            for chosen in sorted(eligible,key=lambda r:r['mean_unknowns']):
+                assert len(chosen['warm_seconds'])>=5
+                if mode=='released':
+                    selected[mode]=chosen;break
+                assert accuracy['config']['lmax']==chosen['lmax']
+                matches=[r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']]
+                assert len(matches)==1,('check every lower-unknown eligible candidate before selection',case,mode,chosen['tol'])
+                ar=matches[0]
+                assert ar['status']=='ok'
+                assert all(s['own_gpu'] and not s['foreign'] for s in ar['contention'])
+                half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==chosen['dt_factor']/2)
+                half_row=next(r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']/2)
+                assert half_row['status']=='ok'
+                assert all(s['own_gpu'] and not s['foreign'] for s in half_row['contention'])
+                reasons=[]
+                if half['worst_evolved_gap']>=.1*cap:reasons.append('step field gap exceeds 10% of cap')
+                if half_row['worst_evolved']>cap:reasons.append('halved-step error exceeds cap')
+                qualification.append(dict(case=case,method=mode,tol=chosen['tol'],dt_factor=chosen['dt_factor'],
+                    error_cap=cap,measured_error=chosen['max_repeat_error'],mean_unknowns=chosen['mean_unknowns'],
+                    halved_step_error=half_row['worst_evolved'],field_gap=half['worst_evolved_gap'],
+                    decision='rejected: '+ '; '.join(reasons) if reasons else 'selected'))
+                if not reasons:
+                    selected[mode]=chosen;gaps[case][mode]=half['worst_evolved_gap'];break
+            assert mode in selected,('no qualified candidate',case,mode)
         nn=selected['dec'];base=selected['released']
         assert nn['mean_unknowns']<base['mean_unknowns']
         assert nn['repetitions'][nn['representative_repeat']]['info']['mean_decoder_leaves']>0
-        # Complete field checks cover each exact selected formulation/control setting.
-        gaps[case]={}
-        for mode in ('dec','poly','pod'):
-            chosen=selected[mode]
-            assert accuracy['config']['lmax']==chosen['lmax']
-            ar=next(r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor'])
-            assert ar['status']=='ok'
-            assert all(s['own_gpu'] and not s['foreign'] for s in ar['contention'])
-            half=next(g for g in ar['field_gaps_to_other_steps'] if g['other_dt_factor']==chosen['dt_factor']/2)
-            assert half['worst_evolved_gap']<.1*cap,(case,mode,'step sensitivity exceeds 10% of target',half)
-            half_row=next(r for r in accuracy['rows'] if r['case']==case and r['method']==mode and r['tol']==chosen['tol'] and r['dt_factor']==chosen['dt_factor']/2)
-            assert half_row['status']=='ok' and half_row['worst_evolved']<=cap,(case,mode,'halved-step trajectory misses target')
-            gaps[case][mode]=half['worst_evolved_gap']
         selection[case]=dict(error_cap=cap,rows=selected)
     names={'released':'Released polynomial','dec':'Trained nonlinear','poly':'Incompressible polynomial','pod':'Equal-size POD'}
     dim=d['model_summary']['leaf_dimension'];grid=int(d['config']['grids'])
@@ -66,7 +74,7 @@ def main():
     text=['# Trained leaves on development Navier–Stokes','',
           'The development-tuned trained method beats the released polynomial tree on both cases at the same error caps. These are final repeated measurements for this benchmark.', '',
           f"It evolves vorticity on an adaptive quadtree using a shared, rate-trained {architecture} decoder with {dim} coordinates per learned leaf, including independent low polynomial moments. A {grid}×{grid} auxiliary FFT grid supplies the incompressible Poisson solve and weak action; its full cost is timed. Polynomial and POD controls use the same formulation. The FFT grid and fixed weights are additional storage, not evolved unknowns.",'',
-          f"All rows below come from one uncontended A100 job, `{a.job}` ({keep['job']}), in float64 with highest matrix precision. Times are medians of {d['config']['repeats']-1} warm solves. Each row is the fewest-unknown measured setting meeting its case’s released error cap; full threshold sweeps, failures, raw repetitions and outlier counts are in SUMMARY.md.",'',
+          f"All rows below come from one uncontended A100 job, `{a.job}` ({keep['job']}), in float64 with highest matrix precision. Times are medians of {d['config']['repeats']-1} warm solves. Each row is the fewest-unknown qualified setting meeting its case’s released error cap; full threshold sweeps, exclusions, raw repetitions and outlier counts are in SUMMARY.md.",'',
           '| Case | Method | Worst error | Mean unknowns | Warm seconds (outliers) |',
           '|---|---|---:|---:|---:|']
     for case,s in selection.items():
@@ -92,7 +100,7 @@ def main():
     assert len(re.findall(r'\S+',report))<500,len(re.findall(r'\S+',report))
     C.save(C.HERE/'out/final_selection.json',dict(job=a.job,job_id=keep['job'],source_commit=keep['source_commit'],
         training=checked['training_provenance'],solve_sha256=C.sha(path),accuracy_job=a.accuracy_job,
-        accuracy_sha256=C.sha(accuracy_path),selection=selection,step_gaps=gaps,gpu_usage=usage,
+        accuracy_sha256=C.sha(accuracy_path),selection=selection,qualification=qualification,step_gaps=gaps,gpu_usage=usage,
         report_words=len(re.findall(r'\S+',report))))
     (C.HERE/'REPORT.md').write_text(report)
     print(report)

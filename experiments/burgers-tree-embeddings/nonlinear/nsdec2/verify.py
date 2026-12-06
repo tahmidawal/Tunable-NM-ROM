@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import pickle
+from pathlib import Path
 import numpy as np
 import common as C
 
@@ -48,6 +49,10 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
                stderr_lines=[s for s in stderr.splitlines() if s],accepted_timing_rows=0,failed_or_ineligible_rows=[],models=[])
     for r in p['files']:
         assert C.sha(C.HERE/r['file'])==r['sha256'],r['file']
+        original=root/'output'/Path(r['file']).name
+        assert C.sha(original)==r['source_sha256'],r['file']
+        if r.get('transform','').startswith('compact JSON'):
+            assert json.loads(original.read_text())==json.loads((C.HERE/r['file']).read_text()),r['file']
         if r['file'].endswith('.pkl'):
             with (C.HERE/r['file']).open('rb') as f:model=pickle.load(f)
             def arrays(v):

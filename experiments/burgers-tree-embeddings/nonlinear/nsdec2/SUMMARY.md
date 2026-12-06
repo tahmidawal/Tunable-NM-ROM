@@ -275,6 +275,54 @@ State and normalized physical-rate errors on independent validation leaves, afte
 | 4 | 3.05% / 7.26% | 12.4% / 28.2% | 3.45% / 9.43% | 12.2% / 38% | 50 / 16 | 89 / 34 |
 | 5 | 1.59% / 3.72% | 7.65% / 14.3% | 1.3% / 3.61% | 7.2% / 14.5% | 7 / 1 | 2 / 1 |
 
+## Evolution sweep: ns2base2
+
+GPU: NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. Source `ddc771f1cc1ed834ab4bb5a2999b65dd18800167`; job 7919500. All rows retained below.
+
+Decoder `h5b2q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 2; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+Analytic initial-field evaluation is inside the solve timer.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.73 [17.73]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 42.98 [42.98]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.731 [1.731]; 0 | ok |
+| nsB_thin | poly | 256 / 0.005 / dt ×1 | 3.259% | 7704 | 0 | 1.758 [1.758]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.898 [1.898]; 0 | ok |
+| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.796 [1.796]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.898 [1.898]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.923 [1.923]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×1 | 19.06% | 5100.2 | 135.4 | 4.346 [4.346]; 0 | ok |
+| nsB_thin | dec | 256 / 0.005 / dt ×1 | 5.724% | 7136.5 | 115.7 | 4.427 [4.427]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 / dt ×1 | 3.782% | 8765.2 | 109.9 | 4.346 [4.346]; 0 | ok |
+| nsB_thin | dec | 256 / 0.002 / dt ×1 | 2.474% | 10359 | 110.3 | 4.365 [4.365]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×1 | 2.276% | 13616 | 106.8 | 4.339 [4.339]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×1 | 0.1486% | 18047 | 98.75 | 4.396 [4.396]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 12.23% | 5688.2 | 123.9 | 2.87 [2.87]; 0 | ok |
+| nsB_thin | pod | 256 / 0.005 / dt ×1 | 6.188% | 7417.3 | 109.3 | 2.887 [2.887]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.315% | 9163.5 | 104.2 | 2.887 [2.887]; 0 | ok |
+| nsB_thin | pod | 256 / 0.002 / dt ×1 | 1.978% | 10792 | 102.2 | 2.735 [2.735]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.255% | 13888 | 101.9 | 2.849 [2.849]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1518% | 18355 | 94.42 | 2.905 [2.905]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2base2.png)
+
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.73 |
+| nsB_thin | 13.5823% | poly | 3.259% | 7704 | 1.758 |
+| nsB_thin | 13.5823% | dec | 5.724% | 7136.5 | 4.427 |
+| nsB_thin | 13.5823% | pod | 12.23% | 5688.2 | 2.87 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 42.98 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.898 |
+| nsB_thin | 2.47492% | dec | 2.474% | 10359 | 4.365 |
+| nsB_thin | 2.47492% | pod | 2.315% | 9163.5 | 2.887 |
+
 ## Evolution sweep: ns2cap16
 
 GPU: NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc. Source `6f2f270aa6a03aca84d01c8e4a7f746d335d468e`; job 7919075. All rows retained below.
@@ -793,7 +841,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T04:59:41.322798+00:00: 5.5503 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 5.641 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T05:36:10.276681+00:00: 7.1069 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 7.1977 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -817,6 +865,10 @@ Observed 2026-12-06T04:59:41.322798+00:00: 5.5503 A100 allocation hours plus 0.0
 | ns2cap8 | 7919059 | COMPLETED | 0.46639 |
 | ns2cap16 | 7919075 | COMPLETED | 0.50583 |
 | ns2btrain | 7919392 | COMPLETED | 0.07 |
+| ns2base9 | 7919494 | RUNNING | 0.5675 |
+| ns2base2 | 7919500 | COMPLETED | 0.48167 |
+| ns2base5 | 7919532 | RUNNING | 0.48389 |
+| ns2hqual | 7919785 | RUNNING | 0.023611 |
 
 ## Current verdict
 
@@ -826,6 +878,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 
 | file | job | source commit | SHA256 |
 |---|---:|---|---|
+| `out/ns2base2/solve.json` | 7919500 | `ddc771f1cc1ed834ab4bb5a2999b65dd18800167` | `81f431886fbd3eb4400aaf6fbf78a105d0c95a16e80a21f416ae0b78a13868a2` |
 | `out/ns2btrain/train_h5b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `528d0e3d7d55ecd61266a9b57f8fbd791e005d08303734fa83c17f4d756ae8cd` |
 | `out/ns2btrain/train_h5b2q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `12a2fb62fd78e830723a2ff8b8c51d2401ca14a1930c845f880b606cdc6cdc8d` |
 | `out/ns2btrain/train_h9b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `2e02e49bfd18ff33cecec43cfda0909e83d6ee2db5a24c87af3d383e80fc0ef2` |

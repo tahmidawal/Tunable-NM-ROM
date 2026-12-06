@@ -30,8 +30,14 @@ def main():
     retained=[]
     for path in sorted((source/'output').glob('*.json')):
         assert not path.name.startswith('test')
-        dst=target/path.name;dst.write_bytes(path.read_bytes())
-        retained.append(dict(file=str(dst.relative_to(C.HERE)),source_sha256=C.sha(path),sha256=C.sha(dst)))
+        dst=target/path.name;raw=path.read_bytes();extra={}
+        if len(raw)>=3_000_000:
+            value=json.loads(raw)
+            raw=(json.dumps(value,separators=(',',':'),allow_nan=False)+'\n').encode()
+            assert json.loads(raw)==value
+            extra['transform']='compact JSON whitespace; identical parsed values and full repetition arrays'
+        dst.write_bytes(raw)
+        retained.append(dict(file=str(dst.relative_to(C.HERE)),source_sha256=C.sha(path),sha256=C.sha(dst),**extra))
     for path in sorted((source/'output').glob('model_*.pkl')):
         with path.open('rb') as f:payload=pickle.load(f)
         # Retain enough POD columns for all current controls, omitting unused

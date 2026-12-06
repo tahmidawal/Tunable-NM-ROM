@@ -1,6 +1,6 @@
 {
-  "observed_utc": "2026-12-06T04:59:41.322798+00:00",
-  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
+  "observed_utc": "2026-12-06T05:36:10.276681+00:00",
+  "source_command": "sacct -j 7917596,7917669,7917683,7917708,7917737,7917810,7917844,7917868,7917874,7917891,7918063,7918155,7918318,7918341,7918443,7918454,7919010,7919059,7919075,7919392,7919494,7919500,7919532,7919785 -X -n -P --format=JobID,State,ElapsedRaw,Start,End,AllocTRES",
   "jobs": [
     {
       "name": "ns2data1",
@@ -201,10 +201,50 @@
       "start": "2026-12-05T23:45:03",
       "end": "2026-12-05T23:49:15",
       "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2base9",
+      "job": 7919494,
+      "reserved_minutes": 150,
+      "state": "RUNNING",
+      "elapsed_seconds": 2043,
+      "start": "2026-12-06T00:02:07",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2base2",
+      "job": 7919500,
+      "reserved_minutes": 120,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1734,
+      "start": "2026-12-06T00:04:07",
+      "end": "2026-12-06T00:33:01",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2base5",
+      "job": 7919532,
+      "reserved_minutes": 120,
+      "state": "RUNNING",
+      "elapsed_seconds": 1742,
+      "start": "2026-12-06T00:07:08",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "ns2hqual",
+      "job": 7919785,
+      "reserved_minutes": 120,
+      "state": "RUNNING",
+      "elapsed_seconds": 85,
+      "start": "2026-12-06T00:34:45",
+      "end": "Unknown",
+      "allocated_resources": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     }
   ],
-  "total_elapsed_seconds": 19981,
-  "gpu_hours": 5.550277777777778,
+  "total_elapsed_seconds": 25585,
+  "gpu_hours": 7.106944444444444,
   "local_scopes": [
     {
       "scope": "run-r9b07da38f09d4009906b7aca03deef1d.scope",
@@ -419,7 +459,7 @@
   ],
   "local_elapsed_seconds": 326.569827,
   "local_gpu_hours": 0.09071384083333332,
-  "total_gpu_hours": 5.640991618611111,
+  "total_gpu_hours": 7.197658285277778,
   "budget_gpu_hours": 40,
   "scope": "all ns2 jobs, one allocated GPU each, including training, failed runs and compilation"
 }

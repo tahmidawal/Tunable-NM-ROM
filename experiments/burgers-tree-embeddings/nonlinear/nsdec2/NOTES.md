@@ -369,3 +369,16 @@ The final selected row must also meet the same reference-error ceiling after
 step halving. A small field gap alone is not enough for a point lying right on
 the ceiling; the stricter requirement guards against temporal cancellation.
 This numerical qualification is set before the repeated final sweep.
+
+If a cheaper measured row fails those checks, it remains in the full sweep
+and is explicitly excluded from the final selection, with the reason and
+field gap printed in the summary. The selector examines candidates in
+increasing unknown count and refuses to skip an unchecked cheaper candidate.
+This rule applies identically to nonlinear, polynomial and POD trajectories.
+
+`ns2base2` has been retained with checksums and its staging directory removed.
+Its independent biquadratic block does not improve the thin-case unknown count
+over the original homogeneous candidate. `ns2hqual` checks that original
+candidate at the relevant fine-cap thresholds while the other pilots finish.
+Large result JSONs may be whitespace-compacted for versioning; the retained
+source hash and parsed-value equality preserve every repetition and history.

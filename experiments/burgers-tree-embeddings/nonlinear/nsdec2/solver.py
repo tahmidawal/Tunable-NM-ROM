@@ -239,10 +239,23 @@ class Solver:
                 return coef.at[self.base_ids].set(th[self.k:self.k+len(self.base_ids)]).reshape(q,q),tangent
             return jax.vmap(one)(t)
         def evaluate(state,ids,masks):
-            grid=jnp.zeros((self.N,self.N));prepared=[]
-            for t,ix,mask,spec in zip(state,ids,masks,specs):
+            grid=jnp.zeros((self.N,self.N));prepared=[];neural={}
+            # One fused neural batch across every trained level in this tree.
+            if self.homogeneous:
+                positions=[i for i,s in enumerate(specs) if s[1]=='dec']
+                if positions:
+                    tt=jnp.concatenate([state[i] for i in positions])
+                    cc=jnp.concatenate([jnp.full(len(state[i]),specs[i][6]) for i in positions])
+                    vv,jj=M.homogeneous_value_jacobian(self.params,tt[:,:self.k],cc)
+                    vv=vv.at[:,self.base_ids].set(tt[:,self.k:self.k+len(self.base_ids)])
+                    jj=jj.at[:,self.base_ids,:].set(0.)
+                    low=jnp.broadcast_to(jnp.eye(self.q**2)[:,self.base_ids],(len(tt),self.q**2,len(self.base_ids)))
+                    jj=jnp.concatenate([jj,low],axis=2);offset=0
+                    for i in positions:
+                        n=len(state[i]);neural[i]=(vv[offset:offset+n].reshape(n,self.q,self.q),jj[offset:offset+n]);offset+=n
+            for i,(t,ix,mask,spec) in enumerate(zip(state,ids,masks,specs)):
                 l,kind,q,B,G,Bi,cf,basis=spec
-                coef,J=coefficient(t,spec)
+                coef,J=neural[i] if i in neural else coefficient(t,spec)
                 val=jnp.einsum('xa,nab,yb->nxy',B,coef,B)*mask[:,None,None]
                 grid=grid+assemble(val,ix,l,self.N)
                 prepared.append((coef,J))

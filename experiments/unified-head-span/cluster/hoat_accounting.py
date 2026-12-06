@@ -2,7 +2,7 @@
 import argparse,json,subprocess
 from pathlib import Path
 LANE=Path(__file__).resolve().parents[1]
-ap=argparse.ArgumentParser();ap.add_argument('--reserve-seconds',type=int,default=0);a=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--reserve-seconds',type=int,default=0);ap.add_argument('--no-write',action='store_true');a=ap.parse_args()
 receipts={p.read_text().strip():p.parent.name for p in (LANE/'runs').glob('hoat-*/JOB_ID.txt')}
 rows=[]
 if receipts:
@@ -20,6 +20,7 @@ if receipts:
 assert len(rows)==len(receipts),(receipts,rows)
 rep=dict(budget_gpu_seconds=40*3600,allocated_gpu_seconds=sum(r['allocated_gpu_seconds'] for r in rows),
  reserved_gpu_seconds=sum(r['reserved_gpu_seconds'] for r in rows),jobs=rows)
-p=LANE/'runs/hoat-accounting.json';p.write_text(json.dumps(rep,indent=2)+'\n')
-print(json.dumps(rep,indent=2))
+if not a.no_write:
+ p=LANE/'runs/hoat-accounting.json';p.write_text(json.dumps(rep,indent=2)+'\n')
+print(json.dumps({k:v for k,v in rep.items() if k!='jobs'},indent=2))
 assert rep['reserved_gpu_seconds']+a.reserve_seconds<=rep['budget_gpu_seconds'],'GPU budget reservation would be exceeded'

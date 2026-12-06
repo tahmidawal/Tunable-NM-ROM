@@ -12,6 +12,11 @@ REMOTE="$NS/$RUN"; LOCAL="$ROOT/$LANE/runs/$RUN"
 [[ ! -e "$LOCAL" ]] || { echo 'run directory already exists' >&2; exit 2; }
 git diff --quiet HEAD -- "$LANE" || { echo 'commit all experiment files first' >&2; exit 2; }
 [[ -z "$(git ls-files --others --exclude-standard "$LANE" | grep -v '^experiments/unified-head-span/runs/')" ]] || { echo 'untracked experiment files' >&2; exit 2; }
+if [[ "$RUN" == hoat-* ]]; then
+  IFS=: read -r HRS MINS SECS <<< "$TL"
+  RESERVE=$((10#$HRS * 3600 + 10#$MINS * 60 + 10#$SECS))
+  /home/tahmid/Dev/.venv/bin/python "$LANE/cluster/hoat_accounting.py" --no-write --reserve-seconds "$RESERVE"
+fi
 DRIVER=unified_ns.py; [[ "$PROB" == burgers ]] && DRIVER=unified_burgers.py; DRIVER=${5:-$DRIVER}; MEM=${MEM:-64G}
 mkdir -p "$LOCAL"
 git rev-parse HEAD > "$LOCAL/COMMIT.txt"

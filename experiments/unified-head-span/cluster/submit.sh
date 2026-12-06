@@ -6,7 +6,7 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=gc.auto GIT_CONFIG_VALUE_0=0
 ROOT=$(git rev-parse --show-toplevel); cd "$ROOT"
 LANE=experiments/unified-head-span
 RUN=${1:?config}; PROB=${2:?problem}; TL=${3:?time}; GPU=${4:-a100}
-NS=/cluster/tufts/paralab/tawal01/hard-dense-20261205
+NS=/cluster/tufts/paralab/tawal01/hard-alltimes-20261206
 REMOTE="$NS/$RUN"; LOCAL="$ROOT/$LANE/runs/$RUN"
 [[ -f "$LANE/configs/$RUN.json" ]] || { echo "no config $RUN" >&2; exit 2; }
 [[ ! -e "$LOCAL" ]] || { echo 'run directory already exists' >&2; exit 2; }

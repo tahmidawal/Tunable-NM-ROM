@@ -1,0 +1,43 @@
+{
+ "mesh": 64,
+ "horizon": 0.2,
+ "family": "B",
+ "truth_n": 192,
+ "truth_dt": 0.00025,
+ "bank": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/bank128_s0b",
+ "heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64",
+ "frozen": "ns3d-hard/frozen_rank",
+ "cohort": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_dev",
+ "dense_bank": "/cluster/tufts/paralab/tawal01/hard-alltimes-20261206/assets/G_dense_64.npy",
+ "dense_bank_sha256": "46700ab0eda52788e8d175046a14f958a191ba66131f3a224af32d54f1235ce8",
+ "dense_eigenvalues": "/cluster/tufts/paralab/tawal01/hard-alltimes-20261206/assets/eigenvalues.npy",
+ "energy_rule": 0.98,
+ "trunc_tol": 1e-06,
+ "cases": 2,
+ "fom_meshes": [
+  48,
+  64
+ ],
+ "cn_steps": [
+  40
+ ],
+ "rk_steps": [
+  20
+ ],
+ "head_arms": [
+  "r96_head"
+ ],
+ "span_ranks": [
+  96
+ ],
+ "span_settings": [
+  [
+   40,
+   3
+  ]
+ ],
+ "timing_cases": [
+  0
+ ],
+ "reps": 2
+}

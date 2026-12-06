@@ -9,12 +9,13 @@ def short(item):
     if item is None:return None
     r=item['row'];info=r['repetitions'][r['representative_repeat']]['info']
     return dict(case=r['case'],backend=r['backend'],method=r['method'],setting=r['setting'],
-        model=item['config']['model'],file=item['file'],qualified=qualification(item,True),
+        model=item['config']['model'],leaf_policy=item['config'].get('leaf_policy','economical'),file=item['file'],qualified=qualification(item,True),
         error=r['max_repeat_error'],unknowns=r['mean_unknowns'],seconds=r['warm_seconds_median'],
         times=r['warm_seconds'],outliers=r['timing_outliers'],
         trained_share=info.get('reduced_leaf_dimension',0)*info['mean_decoder_leaves']/r['mean_unknowns'],
         elliptic_unknowns=info.get('streamfunction_order',4)**2*info['mean_leaves'] if r['backend'].startswith('tree') else None,
-        grid=info.get('fft_grid',item['config']['grid']),source_commit=item['source_commit'])
+        grid=info.get('fft_grid',item['config']['grid']),source_commit=item['source_commit'],
+        profile={k:info.get(k) for k in ('steps','cg_iterations','fits','exact_fit_reuses','projection_seconds','setup_seconds','tree_changes')})
 
 
 def choose(items,method=None,model=None):
@@ -29,7 +30,9 @@ def choose(items,method=None,model=None):
 
 def dominates_controls(nn,group):
     if qualification(nn,True)!='qualified':return False
-    for modes in ({'poly','poly7'},{'pod'}):
+    info=nn['row']['repetitions'][nn['row']['representative_repeat']]['info']
+    if info['mean_decoder_leaves']<=0:return False
+    for modes in ({'poly','poly7','polyhp'},{'pod'}):
         controls=[i for i in group if i['row']['method'] in modes and qualification(i,True)=='qualified'
                   and (modes!={'pod'} or i['config']['model']==nn['config']['model'])]
         if not controls:return False
@@ -80,14 +83,14 @@ def main():
             winners=[i for i in group if i['row']['method']=='dec' and dominates_controls(i,group)]
             if shared_winning_models[form]:winners=[i for i in winners if i['config']['model']==shared_winning_models[form][0]]
             nn=min(winners,key=lambda i:i['row']['warm_seconds_median']) if winners else choose(group,{'dec'})
-            poly=choose(group,{'poly','poly7'})
+            poly=choose(group,{'poly','poly7','polyhp'})
             pod=choose(group,{'pod'},None if nn is None else nn['config']['model'])
             for label,item in [('trained',nn),('polynomial',poly),('POD',pod)]:
-                attempts=[i for i in group if i['row']['method'] in ({'poly','poly7'} if label=='polynomial' else {'dec'} if label=='trained' else {'pod'}) and 'max_repeat_error' in i['row']]
+                attempts=[i for i in group if i['row']['method'] in ({'poly','poly7','polyhp'} if label=='polynomial' else {'dec'} if label=='trained' else {'pod'}) and 'max_repeat_error' in i['row']]
                 best=min(attempts,key=lambda i:i['row']['max_repeat_error']) if attempts else None
                 selected.append(dict(case=case,form=form,label=label,value=short(item),best_error_attempt=short(best)))
             proof=dict(case=case,form=form,cap=cap,trained=short(nn),controls=[])
-            for mode in ({'poly','poly7'},{'pod'}):
+            for mode in ({'poly','poly7','polyhp'},{'pod'}):
                 controls=[i for i in group if i['row']['method'] in mode and qualification(i,True)=='qualified' and (mode!={'pod'} or nn is None or i['config']['model']==nn['config']['model'])]
                 if not controls:proof['controls'].append(dict(methods=sorted(mode),available=False));continue
                 fastest=min(controls,key=lambda i:i['row']['warm_seconds_median']);fewest=min(controls,key=lambda i:i['row']['mean_unknowns'])
@@ -96,7 +99,7 @@ def main():
                     control.update(time_ratio=nn['row']['warm_seconds_median']/fastest['row']['warm_seconds_median'],
                                    count_ratio=nn['row']['mean_unknowns']/fewest['row']['mean_unknowns'])
                 proof['controls'].append(control)
-            proof['learned_win']=nn is not None and all(c.get('available') and c['time_ratio']<1 and c['count_ratio']<1 for c in proof['controls'])
+            proof['learned_win']=nn is not None and dominates_controls(nn,group)
             comparison.append(proof)
         classical_group=[i for i in caseitems if i['row']['backend'].startswith('uniform')]
         classical=choose(classical_group,{'spectral'})
@@ -104,10 +107,13 @@ def main():
         classical_frontier[case]=dict(fastest=short(classical),fewest=short(min(classical_ok,key=lambda i:i['row']['mean_unknowns'])) if classical_ok else None)
         selected.append(dict(case=case,form='spectral',label='uniform spectral',value=short(classical)))
     training_commits=sorted({p['commit'] for p in v['comparison_training'].values()})
+    frontier_path=C.HERE/'out/r2_frontiers.json';frontiers=json.loads(frontier_path.read_text())
+    assert frontiers['job']==a.job and frontiers['shared_winning_models']['fine']==shared_winning_models
     result=dict(job=a.job,slurm=v['job'],source_commit=next(iter(commits)),training_commits=training_commits,gpu_uuid=next(iter(uuids)),gpu=rows[0]['meta']['gpu'],caps=caps(),
         final_all_configurations=len(rows),selection=selected,comparisons=comparison,classical_frontier=classical_frontier,
         total_gpu_hours=usage['total_gpu_hours'],round2_gpu_hours=usage['round2_gpu_hours'],
         primary_learned_win=any(shared_winning_models.values()),shared_winning_models=shared_winning_models,
+        coarse_shared_winning_models=frontiers['shared_winning_models']['coarse'],frontiers_sha256=C.sha(frontier_path),
         learned_win_by_form={form:bool(models) for form,models in shared_winning_models.items()},
         selection_rule='fastest fully qualified row at each frozen error ceiling; matched POD shares the selected decoder model; control count comparisons also use the fewest-coordinate qualified row')
     C.save(C.HERE/'out/r2_final_selection.json',result)
@@ -118,11 +124,11 @@ def main():
         '|---|---|---:|---:|---:|']
     for s in selected:
         q=s['value'];leaf=s['label']
-        if q is not None and leaf=='polynomial':leaf='P7' if q['method']=='poly7' else 'P3'
+        if q is not None and leaf=='polynomial':leaf='P7' if q['method']=='poly7' else 'P3 matched' if q['method']=='polyhp' else 'P3 natural'
         name=f"{s['form']} / {leaf}"
         if q is None:lines.append(f"| {s['case']} | {name} | no qualified row | — | — |")
         else:lines.append(f"| {s['case']} | {name} | {100*q['error']:.5g} | {q['unknowns']:.7g} | {q['seconds']:.6g} |")
-    lines+=['', 'The error ceilings are '+', '.join(f"{c}: {100*e:.6g}%" for c,e in caps().items())+'. New-method rows also pass independent half-step field checks; native rows pass a tenfold tighter Poisson solve. Polynomial selection includes natural cubic and degree-seven controls. Counts exclude fixed weights, elliptic work vectors and FFT scratch; their sizes and every threshold/repetition/failure are in SUMMARY.md.','']
+    lines+=['', 'The error ceilings are '+', '.join(f"{c}: {100*e:.6g}%" for c,e in caps().items())+'. New-method rows also pass independent half-step field checks; native rows pass a tenfold tighter Poisson solve. Polynomial controls include natural cubic, its matched higher-quadrature version, and degree seven. Counts exclude weights, elliptic work vectors and FFT scratch; every threshold/repetition/failure is in SUMMARY.md.','']
     winning_forms=[form for form,yes in result['learned_win_by_form'].items() if yes]
     lines.append('**Learned-leaf verdict:** '+('the strict goal is met at both ceilings for '+', '.join(winning_forms)+'.' if winning_forms else 'the strict goal is not met.'))
     for p in comparison:
@@ -136,6 +142,9 @@ def main():
                 name='polynomial' if 'poly' in c['methods'] else 'POD'
                 parts.append(f"{c['count_ratio']:.3g}× coordinates / {c['time_ratio']:.3g}× seconds versus {name}" if c['available'] else f"no qualified {name} control")
             lines.append(f"{p['case']} {p['form']}: "+'; '.join(parts)+'.')
+    coarse_wins=[form for form,models in result['coarse_shared_winning_models'].items() if models]
+    coarse_limits=', '.join(f'{100*v:.5g}%' for v in caps(True).values())
+    lines.append(f"Coarser released ceilings ({coarse_limits}): shared-decoder wins in {', '.join(coarse_wins) if coarse_wins else 'neither coupling'}.")
     lines+=['','**Tree versus spectral:**']
     for case in caps():
         native=[s['value'] for s in selected if s['case']==case and s['form']=='tree' and s['value'] is not None]

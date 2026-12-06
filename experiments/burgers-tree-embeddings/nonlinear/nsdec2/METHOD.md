@@ -225,3 +225,18 @@ independent field half-step check. Pure cubic controls use their natural
 lower-order action with this same estimate. Earlier embedded-cubic and global
 high-order step-bound pilots remain visible and cannot establish a final
 learned-leaf win.
+
+The measured `enrich` leaf policy first tests the cubic indicator and tries a
+trained/POD leaf only where cubic would refine. It thus spends higher-order
+work on avoiding refinement; passing smooth cubic cells skip both fitting and
+higher-order lifting. The `economical` policy tries the reduced representation
+also when cubic passes, minimizing per-cell evolving coordinates. Both policies
+are recorded explicitly and offered to the identical POD control. This policy
+ablation changes neither the trained weights nor the underlying hp operator.
+
+The native polynomial controls include `polyhp`: an all-cubic run through the
+same higher-order action, quadrature, adaptive indicator and degree-aware
+lifting used by the reduced leaves. The natural lower-quadrature cubic solver
+and full degree-seven solver are retained as additional stronger alternatives.
+A learned-leaf claim must beat the qualified polynomial frontier and matched
+POD control, and must actually evolve nonzero trained-leaf coordinates.

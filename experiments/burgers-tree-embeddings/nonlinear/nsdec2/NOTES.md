@@ -668,3 +668,23 @@ identity: matched quadrature agrees to roundoff; constant velocity also agrees
 across G8/G16. The natural cubic baseline retains its lower-cost quadrature,
 and the POD and trained arms share the higher-order quadrature. No equality
 claim across arbitrary LF quadratures is made.
+
+The superseded multi-stage ns2r2tune allocation (7939190) was also stopped by
+its verified owned numeric id. Its completed spectral/natural-cubic/full-P7
+control stages and partial original-decoder rows are retained. The committed
+original recipe is preserved in out/superseded_ns2r2tune.json; uncompleted and
+unstarted stages are explicitly listed in SUMMARY.md, including the unmeasured
+FFT pilot settings. Final FFT comparisons will include the already qualified
+original trained model and the measured amortized solver-trained candidate.
+The degree-aware calibration replaces the expensive obsolete native branch;
+this is resource allocation, not a completed-sweep or numerical-failure claim.
+
+One policy ablation remains inside the degree-aware calibration: enrichment
+tries trained/POD leaves only where cubic would refine, and skips fitting on
+passing cubic cells. The existing economical policy compresses even passing
+cells, but its higher output degree may constrain the global explicit step.
+Both reduced types receive the same policy. This is the previously successful
+Burgers policy option applied to the corrected native cost model, not another
+network family or operator. Its pilot includes the original coarse released
+tier as well as fine thresholds; final reporting will keep the frozen fine
+ceilings primary and separately analyze both original released tiers.

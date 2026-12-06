@@ -1,0 +1,141 @@
+{
+  "meta": {
+    "job": "7939190",
+    "commit": "4537a2285314804510915ecd3fdfdc9bfbcb5b0f",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/output",
+    "model": "h9q8r25w128",
+    "cases": "nsA_thick,nsB_thin",
+    "modes": "poly7",
+    "repeats": 2,
+    "specs": "tree8p6:0.01:8:0.1;tree8p6:0.003:8:0.1;tree8p6:0.001:8:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+    "grid": 256,
+    "lmax": 6,
+    "fit_iters": 5,
+    "end": 1.2,
+    "elliptic_check": false,
+    "predictor": 0.025,
+    "half": true,
+    "poisson_tol": 1e-06
+  },
+  "model_sha256": "db0248b81a2bf58a9ce1294e1475dd063790291621f84ca447d9bfc1501df659",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsA_thick",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.01:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 5.785549952306001e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 5.785549952306001e-07)\n"
+    },
+    {
+      "case": "nsA_thick",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.003:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 5.785549964342025e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 5.785549964342025e-07)\n"
+    },
+    {
+      "case": "nsA_thick",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.001:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 5.785549964247673e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 5.785549964247673e-07)\n"
+    },
+    {
+      "case": "nsA_thick",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.003:16:0.1",
+      "repetitions": [],
+      "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 5.785549950398358e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 5.785549950398358e-07)\n"
+    },
+    {
+      "case": "nsA_thick",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.001:16:0.1",
+      "repetitions": [],
+      "reference_sha256": "9244d81babb4c5593fc0705875352adb527d3bb302a381e44b6ccae7b1220a9b",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 5.785549977530887e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 5.785549977530887e-07)\n"
+    },
+    {
+      "case": "nsB_thin",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.01:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 8.094457318092216e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 8.094457318092216e-07)\n"
+    },
+    {
+      "case": "nsB_thin",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.003:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 8.15205545774354e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 8.15205545774354e-07)\n"
+    },
+    {
+      "case": "nsB_thin",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.001:8:0.1",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 8.333175112086741e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 8.333175112086741e-07)\n"
+    },
+    {
+      "case": "nsB_thin",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.003:16:0.1",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 8.06483163936163e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 8.06483163936163e-07)\n"
+    },
+    {
+      "case": "nsB_thin",
+      "backend": "tree8p6",
+      "method": "poly7",
+      "setting": "tree8p6:0.001:16:0.1",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "status": "failed",
+      "exception": "AssertionError((0.0, 8.33598699882571e-07))",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 110, in main\n    with Contention() as check:saved,info=run()\n                                          ~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 102, in <lambda>\n    run=lambda:sv.run(lambda pts:NS.vorticity(pts[...,0],pts[...,1],case),outputs)\n               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2tune/experiments/burgers-tree-embeddings/nonlinear/nsdec2/treesolver_high.py\", line 255, in run\n    assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.0, 8.33598699882571e-07)\n"
+    }
+  ]
+}

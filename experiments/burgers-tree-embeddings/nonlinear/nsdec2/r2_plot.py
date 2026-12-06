@@ -13,7 +13,7 @@ def main():
     rows=[i for i in read_comparisons()[0] if i['job']==a.job];assert rows
     plt.rcParams.update({'font.size':10,'axes.grid':True,'grid.alpha':.2,'savefig.dpi':180})
     fig,axes=plt.subplots(2,2,figsize=(12,8),layout='constrained')
-    palette={'dec':'#d55e00','pod':'#009e73','poly':'#0072b2','poly7':'#56b4e9','spectral':'#202020','released':'#999999'}
+    palette={'dec':'#d55e00','pod':'#009e73','poly':'#0072b2','polyhp':'#332288','poly7':'#56b4e9','spectral':'#202020','released':'#999999'}
     markers={'fft':'o','tree':'s','uniform':'^','uniformgal':'v','released':'D'}
     labels={};failed=[]
     for row_index,(case,cap) in enumerate(caps().items()):

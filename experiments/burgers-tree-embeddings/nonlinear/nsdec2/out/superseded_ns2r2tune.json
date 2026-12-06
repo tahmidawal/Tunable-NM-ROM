@@ -1,0 +1,72 @@
+{
+  "job": 7939190,
+  "name": "ns2r2tune",
+  "source_commit": "4537a2285314804510915ecd3fdfdc9bfbcb5b0f",
+  "reason": "Stop superseded embedded-cubic/global-high-order-CFL calibration; retain completed controls and partial rows; replace native comparison with degree-aware hp pilot and complete final sweep. Unattempted FFT configurations are not claimed as measured.",
+  "planned_recipe": [
+    {
+      "label": "spectral",
+      "model": "r2h7q4w32",
+      "specs": "uniform:32:1:0;uniform:32:2:0;uniform:48:1:0;uniform:48:2:0;uniform:64:1:0;uniform:64:2:0;uniform:96:1:0;uniform:96:2:0;uniform:128:1:0;uniform:128:2:0;uniform:160:1:0;uniform:160:2:0;uniform:192:1:0;uniform:192:2:0;uniform:256:1:0;uniform:256:2:0;uniformgal:32:1:0;uniformgal:32:2:0;uniformgal:48:1:0;uniformgal:48:2:0;uniformgal:64:1:0;uniformgal:64:2:0;uniformgal:96:1:0;uniformgal:96:2:0;uniformgal:128:1:0;uniformgal:128:2:0;uniformgal:160:1:0;uniformgal:160:2:0;uniformgal:192:1:0;uniformgal:192:2:0;uniformgal:256:1:0;uniformgal:256:2:0",
+      "modes": "poly",
+      "lmax": 6
+    },
+    {
+      "label": "nativeP3",
+      "model": "h9q8r25w128",
+      "modes": "poly",
+      "specs": "tree4p6:0.007:2:0.1;tree4p6:0.003:2:0.1;tree4p6:0.001:2:0.1;tree4p6:0.003:4:0.1;tree4p6:0.001:4:0.1",
+      "poisson_tol": 1e-06,
+      "lmax": 6
+    },
+    {
+      "label": "nativeP7",
+      "model": "h9q8r25w128",
+      "modes": "poly7",
+      "specs": "tree8p6:0.01:8:0.1;tree8p6:0.003:8:0.1;tree8p6:0.001:8:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+      "poisson_tol": 1e-06,
+      "lmax": 6
+    },
+    {
+      "label": "native128",
+      "model": "h9q8r25w128",
+      "specs": "tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1;tree8p6:0.003:8:0.1;tree8p6:0.001:32:0.1",
+      "poisson_tol": 1e-06,
+      "lmax": 6,
+      "fit_iters": 15,
+      "modes": "dec,pod"
+    },
+    {
+      "label": "nativefine13",
+      "model": "r2h13q8fine128",
+      "modes": "dec,pod",
+      "specs": "tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+      "poisson_tol": 1e-06,
+      "lmax": 6,
+      "fit_iters": 15
+    },
+    {
+      "label": "nativefine9",
+      "model": "r2h9q8fine128",
+      "modes": "dec,pod",
+      "specs": "tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1",
+      "poisson_tol": 1e-06,
+      "lmax": 6,
+      "fit_iters": 15
+    },
+    {
+      "label": "fft7",
+      "model": "r2h7q4w32",
+      "specs": "fft:0.003:2:0.05;fft:0.002:2:0.05;fft:0.001:2:0.05;fft:0.002:4:0.05",
+      "lmax": 6,
+      "fit_iters": 3
+    },
+    {
+      "label": "fft128",
+      "model": "h9q8r25w128",
+      "specs": "fft:0.003:2:0.05;fft:0.002:2:0.05;fft:0.001:2:0.05;fft:0.002:4:0.05",
+      "lmax": 6,
+      "fit_iters": 3
+    }
+  ]
+}

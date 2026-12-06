@@ -59,7 +59,7 @@ class HighTreeField:
 
 class HighTreeSolver:
     def __init__(self,nu,model=None,leaf='poly',tol=.001,lmin=2,lmax=5,check_dt=.05,
-                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4,poly_q=4,hp=False):
+                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4,poly_q=4,hp=False,leaf_policy='economical'):
         self.nu,self.model,self.leaf,self.tol=nu,model,leaf,tol
         self.lmin,self.lmax,self.check_dt=lmin,lmax,check_dt
         self.predictor,self.dt_factor,self.hysteresis=predictor,dt_factor,hysteresis
@@ -68,7 +68,8 @@ class HighTreeSolver:
         self.q=8;self.ref=dg.Ref(7,16);self.psiref=dg.Ref(psi_q-1,16)
         self.psi_ids=np.array([i*8+j for i in range(psi_q) for j in range(psi_q)])
         assert poly_q in (4,8)
-        self.poly_q=poly_q;self.PDOF=poly_q**2;self.hp=hp
+        self.poly_q=poly_q;self.PDOF=poly_q**2;self.hp=hp;self.leaf_policy=leaf_policy
+        assert leaf_policy in ('economical','enrich')
         self.polyids=np.array([i*8+j for i in range(poly_q) for j in range(poly_q)])
         self.k=model['k'] if model else 0;self.NT=self.k+1
         if model:assert model['q']==8 and model['architecture']=='homogeneous' and self.NT<=self.PDOF
@@ -126,6 +127,8 @@ class HighTreeSolver:
         if self.leaf!='poly':
             for l in np.unique(lev):
                 rows=np.flatnonzero(lev==l)
+                if self.leaf_policy=='enrich':rows=rows[err[rows]>threshold[rows]]
+                if not len(rows):continue
                 if int(l) not in self.model['pod']:continue
                 target=coeff[rows];starget=sc[rows]
                 if self.leaf=='dec':

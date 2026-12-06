@@ -93,6 +93,7 @@ def main():
     ap.add_argument('--specs',default='tree:0.003:1:0.05;tree:0.001:1:0.05;fft:0.003:4:0.1;uniform:64:1:0;uniform:128:1:0')
     ap.add_argument('--grid',type=int,default=256);ap.add_argument('--lmax',type=int,default=5)
     ap.add_argument('--fit-iters',type=int,default=5);ap.add_argument('--end',type=float,default=1.2)
+    ap.add_argument('--leaf-policy',choices=['economical','enrich'],default='economical')
     ap.add_argument('--elliptic-check',action='store_true');ap.add_argument('--predictor',type=float,default=.025);ap.add_argument('--half',action='store_true');ap.add_argument('--poisson-tol',type=float,default=1e-8)
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     path=C.SHARED/'models'/f'model_{a.model}.pkl'
@@ -115,16 +116,17 @@ def main():
                     if backend=='uniform':return (*uniform(case,int(value),factor,outputs),None)
                     if backend=='fft':
                         sv=Solver(case['nu'],N=a.grid,p=3,model=model if mode!='poly' else None,leaf=mode,tol=value,lmin=2,lmax=a.lmax,
-                                  check_dt=interval,fit_iters=a.fit_iters,leaf_policy='economical',predictor=a.predictor)
+                                  check_dt=interval,fit_iters=a.fit_iters,leaf_policy=a.leaf_policy,predictor=a.predictor)
                         sv.dt*=factor
                         x=(np.arange(a.grid)+.5)/a.grid;X,Y=np.meshgrid(x,x,indexing='ij')
                         run=lambda:sv.run(lambda:NS.vorticity(X,Y,case),outputs)
                         fields=lambda st:tuple(np.asarray(v) for v in vel(jnp.asarray(sv.render_numpy(st,1024))))
                     elif backend in ('tree','tree4p6','tree4p8','tree8','tree8p6','tree8p8','treehp6'):
-                        pure_poly=mode in ('poly','poly7')
-                        cls=HighTreeSolver if mode=='poly7' or ((backend.startswith('tree8') or backend=='treehp6') and not pure_poly) else TreeSolver
+                        pure_poly=mode in ('poly','poly7','polyhp')
+                        cls=HighTreeSolver if mode in ('poly7','polyhp') or ((backend.startswith('tree8') or backend=='treehp6') and not pure_poly) else TreeSolver
                         extra=dict(psi_q=6 if backend.endswith('p6') or backend=='treehp6' else 8 if backend.endswith('p8') else 4)
                         if mode=='poly7':extra['poly_q']=8
+                        if cls is HighTreeSolver:extra['leaf_policy']=a.leaf_policy
                         if backend=='treehp6':extra['hp' if cls is HighTreeSolver else 'degree_cfl']=True
                         sv=cls(case['nu'],model=None if pure_poly else model,leaf='poly' if pure_poly else mode,tol=value,lmin=2,lmax=a.lmax,
                                       check_dt=interval,fit_iters=a.fit_iters,dt_factor=factor,poisson_tol=a.poisson_tol if ptol is None else ptol,predictor=a.predictor,**extra)

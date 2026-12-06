@@ -39,6 +39,23 @@ Local algebra/conservation checks, not benchmark timings. Matched-quadrature pol
 
 Negative viscous enstrophy rate is dissipation. G8/G16 means eight/sixteen Gauss nodes per axis.
 
+## Superseded allocations and uncompleted plans
+
+Cancellation is distinguished from numerical failure. All retained completed rows remain in the full measurement tables. Planned stages below with no completed measurement are not evidence for either success or failure.
+
+ns2r2tune (7939190), source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`: Stop superseded embedded-cubic/global-high-order-CFL calibration; retain completed controls and partial rows; replace native comparison with degree-aware hp pilot and complete final sweep. Unattempted FFT configurations are not claimed as measured.
+
+| Stage / model | Retained rows / planned rows | Status | Planned settings |
+|---|---:|---|---|
+| spectral / r2h7q4w32 | 64 / 64 | complete | uniform:32:1:0;uniform:32:2:0;uniform:48:1:0;uniform:48:2:0;uniform:64:1:0;uniform:64:2:0;uniform:96:1:0;uniform:96:2:0;uniform:128:1:0;uniform:128:2:0;uniform:160:1:0;uniform:160:2:0;uniform:192:1:0;uniform:192:2:0;uniform:256:1:0;uniform:256:2:0;uniformgal:32:1:0;uniformgal:32:2:0;uniformgal:48:1:0;uniformgal:48:2:0;uniformgal:64:1:0;uniformgal:64:2:0;uniformgal:96:1:0;uniformgal:96:2:0;uniformgal:128:1:0;uniformgal:128:2:0;uniformgal:160:1:0;uniformgal:160:2:0;uniformgal:192:1:0;uniformgal:192:2:0;uniformgal:256:1:0;uniformgal:256:2:0 |
+| nativeP3 / h9q8r25w128 | 10 / 10 | complete | tree4p6:0.007:2:0.1;tree4p6:0.003:2:0.1;tree4p6:0.001:2:0.1;tree4p6:0.003:4:0.1;tree4p6:0.001:4:0.1 |
+| nativeP7 / h9q8r25w128 | 10 / 10 | complete | tree8p6:0.01:8:0.1;tree8p6:0.003:8:0.1;tree8p6:0.001:8:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1 |
+| native128 / h9q8r25w128 | 5 / 20 | running | tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1;tree8p6:0.003:8:0.1;tree8p6:0.001:32:0.1 |
+| nativefine13 / r2h13q8fine128 | 0 / 12 | no stage measurement | tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1 |
+| nativefine9 / r2h9q8fine128 | 0 / 12 | no stage measurement | tree8p6:0.007:16:0.1;tree8p6:0.003:16:0.1;tree8p6:0.001:16:0.1 |
+| fft7 / r2h7q4w32 | 0 / 24 | no stage measurement | fft:0.003:2:0.05;fft:0.002:2:0.05;fft:0.001:2:0.05;fft:0.002:4:0.05 |
+| fft128 / h9q8r25w128 | 0 / 24 | no stage measurement | fft:0.003:2:0.05;fft:0.002:2:0.05;fft:0.001:2:0.05;fft:0.002:4:0.05 |
+
 ## Training data lineage
 
 | Job / tag | Source | Generation grid | Training / validation flows |
@@ -107,7 +124,7 @@ These diagnostics use the stored independent validation sample lists. Later trai
 
 ## ns2r2classic / r2h7q4w32
 
-Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -155,7 +172,7 @@ Source `afd220abeed629338fc01526f656030425bfb5af`; Slurm 7939239; NVIDIA A100 80
 
 ## ns2r2compact / r2dist32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -210,7 +227,7 @@ Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80
 
 ## ns2r2compact / r2h5q4w32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -265,7 +282,7 @@ Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80
 
 ## ns2r2compact / r2h9q8w32
 
-Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0, fitting iterations 3, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -320,7 +337,7 @@ Source `8f9b1928420540faf5e4a93d1edc7c0c82f5f8d5`; Slurm 7934360; NVIDIA A100 80
 
 ## ns2r2fft7 / r2h7q4w32
 
-Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -373,7 +390,7 @@ Source `258ecedaa06c5ecd4c9ab2e72d8e8d121ca2a0cb`; Slurm 7933188; NVIDIA A100 80
 
 ## ns2r2small / r2h13q8fine128
 
-Source `570a1fbbfe021db42c49423a797eb4bc53fa3f21`; Slurm 7939385; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `570a1fbbfe021db42c49423a797eb4bc53fa3f21`; Slurm 7939385; NVIDIA A100 80GB PCIe, GPU-958eaf8d-bc37-c972-8632-fe73352de1ac. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
@@ -408,7 +425,7 @@ Incomplete allocation. Completed rows below are preserved; missing completed mea
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -424,7 +441,7 @@ Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -440,7 +457,7 @@ Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80
 
 ## ns2r2steps / r2h13q8fine128
 
-Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80GB PCIe, GPU-74d9bc51-9598-c873-88b7-cf67f1886e14. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -470,7 +487,7 @@ Source `680ea6027b20879792b33ea3a5c7da6fe6b5410b`; Slurm 7939320; NVIDIA A100 80
 
 ## ns2r2tree0 / r2h7q4w32
 
-Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 4; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d. T=0.3, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 4; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -492,7 +509,7 @@ Source `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f`; Slurm 7931965; NVIDIA A100 80
 
 ## ns2r2tree1 / r2h7q4w32
 
-Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80GB PCIe, GPU-7ea87052-7ee2-b522-615d-be66f44238c3. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -538,7 +555,7 @@ Source `8aea74af29c3f5e975eef3cddcf9df454d1c5259`; Slurm 7933906; NVIDIA A100 80
 
 ## ns2r2tree8 / r2h9q8w32
 
-Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80GB PCIe, GPU-c5306a2f-78c3-a94a-601d-88b481116295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80GB PCIe, GPU-c5306a2f-78c3-a94a-601d-88b481116295. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 5; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
 
 | Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
 |---|---|---|---:|---:|---|---:|---:|---|
@@ -582,9 +599,225 @@ Source `58286e1243795b3e7d5f98bc6f64e64e7182c6f2`; Slurm 7934642; NVIDIA A100 80
 | nsB_thin / dec / tree8p6:0.0003:8:0.1 | 6.779959% | 0.4664703% | 9.99993e-07 |
 | nsB_thin / pod / tree8p6:0.0003:8:0.1 | 6.570749% | 0.0001721609% | 9.99989e-07 |
 
+## ns2r2tune / h9q8r25w128
+
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 15, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree8p6 / dec | tree8p6:0.007:16:0.1 | 1.214361% | 1676 | 17.42323 [17.4232]; 0 | 99.443% | 6021 | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | tree8p6 / pod | tree8p6:0.007:16:0.1 | 0.5204735% | 2072.5 | 36.21788 [36.2179]; 0 | 0% | 7362 | error above cap; half-step error above cap |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:16:0.1 | 0.2479329% | 3359.5 | 52.54308 [52.5431]; 0 | 98.849% | 12042 | qualified |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:16:0.1 | 0.2297717% | 3290.5 | 57.56947 [57.5695]; 0 | 0% | 11601 | qualified |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:16:0.1 | 0.1550726% | 7790 | 201.9673 [201.967]; 0 | 65.682% | 24435 | qualified |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / dec | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / pod | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / dec | tree8p6:0.001:32:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsA_thick | tree8p6 / pod | tree8p6:0.001:32:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.007:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.007:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:16:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.003:8:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / dec | tree8p6:0.001:32:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+| nsB_thin | tree8p6 / pod | tree8p6:0.001:32:0.1 | — | — | — | — | — | no completed measurement: incomplete allocation; no complete row retained |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / dec / tree8p6:0.007:16:0.1 | 1.347498% | 0.2218742% | 9.99935e-07 |
+| nsA_thick / pod / tree8p6:0.007:16:0.1 | 0.5204734% | 2.261864e-06% | 9.99992e-07 |
+| nsA_thick / dec / tree8p6:0.003:16:0.1 | 0.2479483% | 3.530563e-05% | 9.99996e-07 |
+| nsA_thick / pod / tree8p6:0.003:16:0.1 | 0.2297713% | 2.235587e-06% | 9.99973e-07 |
+| nsA_thick / dec / tree8p6:0.001:16:0.1 | 0.155082% | 3.526415e-05% | 9.99989e-07 |
+
+## ns2r2tune / h9q8r25w128
+
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree4p6 / poly | tree4p6:0.007:2:0.1 | 0.4170422% | 2600 | 5.27666 [5.27666]; 0 | 0% | 5850 | error above cap; half-step error above cap |
+| nsA_thick | tree4p6 / poly | tree4p6:0.003:2:0.1 | 0.1927874% | 3900 | 14.61574 [14.6157]; 0 | 0% | 8775 | qualified |
+| nsA_thick | tree4p6 / poly | tree4p6:0.001:2:0.1 | 0.07034671% | 5712 | 19.39262 [19.3926]; 0 | 0% | 12852 | qualified |
+| nsA_thick | tree4p6 / poly | tree4p6:0.003:4:0.1 | 0.1927878% | 3900 | 9.80606 [9.80606]; 0 | 0% | 8775 | qualified |
+| nsA_thick | tree4p6 / poly | tree4p6:0.001:4:0.1 | 0.07002461% | 5800 | 16.37416 [16.3742]; 0 | 0% | 13050 | qualified |
+| nsB_thin | tree4p6 / poly | tree4p6:0.007:2:0.1 | 6.574374% | 6708 | 21.73138 [21.7314]; 0 | 0% | 15093 | error above cap; half-step error above cap |
+| nsB_thin | tree4p6 / poly | tree4p6:0.003:2:0.1 | 8.956373% | 8488 | 48.14642 [48.1464]; 0 | 0% | 19098 | error above cap; half-step error above cap |
+| nsB_thin | tree4p6 / poly | tree4p6:0.001:2:0.1 | 1.423212% | 16620 | 112.3158 [112.316]; 0 | 0% | 37395 | qualified |
+| nsB_thin | tree4p6 / poly | tree4p6:0.003:4:0.1 | — | — | — | — | — | failed: AssertionError((0.5, 9.999934342304284e-07)) |
+| nsB_thin | tree4p6 / poly | tree4p6:0.001:4:0.1 | — | — | — | — | — | failed: AssertionError((0.5, 9.994608042441048e-07)) |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / poly / tree4p6:0.007:2:0.1 | 0.4170418% | 5.301313e-06% | 9.99966e-07 |
+| nsA_thick / poly / tree4p6:0.003:2:0.1 | 0.1927877% | 4.11502e-06% | 9.99997e-07 |
+| nsA_thick / poly / tree4p6:0.001:2:0.1 | 0.07034696% | 4.400401e-06% | 9.99983e-07 |
+| nsA_thick / poly / tree4p6:0.003:4:0.1 | 0.1927874% | 3.397819e-06% | 9.99986e-07 |
+| nsA_thick / poly / tree4p6:0.001:4:0.1 | 0.07034671% | 0.02453043% | 9.99897e-07 |
+| nsB_thin / poly / tree4p6:0.007:2:0.1 | 6.574248% | 0.0001580107% | 9.99996e-07 |
+| nsB_thin / poly / tree4p6:0.003:2:0.1 | 8.956228% | 0.0002352799% | 9.99979e-07 |
+| nsB_thin / poly / tree4p6:0.001:2:0.1 | 1.423106% | 0.0001680781% | 9.99986e-07 |
+
+## ns2r2tune / h9q8r25w128
+
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.01:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549952306001e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549964342025e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.001:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549964247673e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.003:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549950398358e-07)) |
+| nsA_thick | tree8p6 / poly7 | tree8p6:0.001:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 5.785549977530887e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.01:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.094457318092216e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.003:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.15205545774354e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.001:8:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.333175112086741e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.003:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.06483163936163e-07)) |
+| nsB_thin | tree8p6 / poly7 | tree8p6:0.001:16:0.1 | — | — | — | — | — | failed: AssertionError((0.0, 8.33598699882571e-07)) |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+
+## ns2r2tune / r2h7q4w32
+
+Source `4537a2285314804510915ecd3fdfdc9bfbcb5b0f`; Slurm 7939190; NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990. T=1.2, 1 warm repetitions, predictor 0.025, fitting iterations 5, leaf policy economical, max tree level 6; FFT quadrature width 256 (65536 scratch values per scalar array). Exploratory pilot; timing statistics provisional.
+
+| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |
+|---|---|---|---:|---:|---|---:|---:|---|
+| nsA_thick | uniform / spectral | uniform:32:1:0 | 4.040296% | 1024 | 0.04097012 [0.0409701]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | uniform / spectral | uniform:32:2:0 | 4.040212% | 1024 | 0.02081138 [0.0208114]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | uniform / spectral | uniform:48:1:0 | 0.3379127% | 2304 | 0.06286155 [0.0628615]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:48:2:0 | 0.334111% | 2304 | 0.03253749 [0.0325375]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:64:1:0 | 0.05683897% | 4096 | 0.08186915 [0.0818692]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:64:2:0 | 0.0567042% | 4096 | 0.0436084 [0.0436084]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:96:1:0 | 0.001698728% | 9216 | 0.1372719 [0.137272]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:96:2:0 | 0.001695553% | 9216 | 0.07064986 [0.0706499]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:128:1:0 | 5.632988e-05% | 16384 | 0.1658261 [0.165826]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:128:2:0 | 6.722976e-05% | 16384 | 0.08579293 [0.0857929]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:160:1:0 | 6.482779e-06% | 25600 | 0.2247548 [0.224755]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:160:2:0 | 2.82479e-05% | 25600 | 0.1144482 [0.114448]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:192:1:0 | 5.182403e-06% | 36864 | 0.2807265 [0.280727]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:192:2:0 | 1.394166e-05% | 36864 | 0.1438959 [0.143896]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:256:1:0 | 3.713161e-06% | 65536 | 0.3578599 [0.35786]; 0 | 0% | — | qualified |
+| nsA_thick | uniform / spectral | uniform:256:2:0 | 5.567868e-06% | 65536 | 0.1827733 [0.182773]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:32:1:0 | 3.960686% | 441 | 0.402326 [0.402326]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | uniformgal / spectral | uniformgal:32:2:0 | 3.948634% | 441 | 0.2118255 [0.211825]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsA_thick | uniformgal / spectral | uniformgal:48:1:0 | 0.4221233% | 961 | 0.7881005 [0.788101]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | uniformgal / spectral | uniformgal:48:2:0 | 0.4187726% | 961 | 0.4268717 [0.426872]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsA_thick | uniformgal / spectral | uniformgal:64:1:0 | 0.05680541% | 1849 | 1.423205 [1.42321]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:64:2:0 | 0.05666939% | 1849 | 0.7404947 [0.740495]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:96:1:0 | 0.00236372% | 3969 | 2.968741 [2.96874]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:96:2:0 | 0.002358607% | 3969 | 1.498051 [1.49805]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:128:1:0 | 5.58428e-05% | 7225 | 5.283235 [5.28324]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:128:2:0 | 6.675501e-05% | 7225 | 2.69166 [2.69166]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:160:1:0 | 1.818029e-06% | 11449 | 8.205645 [8.20565]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:160:2:0 | 2.755003e-05% | 11449 | 4.139842 [4.13984]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:192:1:0 | 9.855789e-07% | 16129 | 11.67787 [11.6779]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:192:2:0 | 1.297736e-05% | 16129 | 5.8458 [5.8458]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:256:1:0 | 5.916194e-07% | 29241 | 20.65012 [20.6501]; 0 | 0% | — | qualified |
+| nsA_thick | uniformgal / spectral | uniformgal:256:2:0 | 4.189348e-06% | 29241 | 10.42266 [10.4227]; 0 | 0% | — | qualified |
+| nsB_thin | uniform / spectral | uniform:32:1:0 | 79.2166% | 1024 | 0.04173671 [0.0417367]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniform / spectral | uniform:32:2:0 | 79.01661% | 1024 | 0.02087897 [0.020879]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniform / spectral | uniform:48:1:0 | 53.86209% | 2304 | 0.06291011 [0.0629101]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:48:2:0 | 53.82911% | 2304 | 0.03246095 [0.032461]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniform / spectral | uniform:64:1:0 | 24.87482% | 4096 | 0.08164348 [0.0816435]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:64:2:0 | 24.83922% | 4096 | 0.04314107 [0.0431411]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniform / spectral | uniform:96:1:0 | 15.27843% | 9216 | 0.1375497 [0.13755]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:96:2:0 | 15.27288% | 9216 | 0.07003042 [0.0700304]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:128:1:0 | 2.6423% | 16384 | 0.165997 [0.165997]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:128:2:0 | 2.640345% | 16384 | 0.08588652 [0.0858865]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniform / spectral | uniform:160:1:0 | 0.2032262% | 25600 | 0.2252586 [0.225259]; 0 | 0% | — | qualified |
+| nsB_thin | uniform / spectral | uniform:160:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniform / spectral | uniform:192:1:0 | 0.04014871% | 36864 | 0.2801929 [0.280193]; 0 | 0% | — | qualified |
+| nsB_thin | uniform / spectral | uniform:192:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniform / spectral | uniform:256:1:0 | 0.004244641% | 65536 | 0.3578763 [0.357876]; 0 | 0% | — | qualified |
+| nsB_thin | uniform / spectral | uniform:256:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:32:1:0 | 20.84305% | 441 | 0.3959952 [0.395995]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:32:2:0 | 20.8431% | 441 | 0.2171045 [0.217104]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniformgal / spectral | uniformgal:48:1:0 | 13.38653% | 961 | 0.7892006 [0.789201]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:48:2:0 | 13.23374% | 961 | 0.4272207 [0.427221]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniformgal / spectral | uniformgal:64:1:0 | 8.99543% | 1849 | 1.407408 [1.40741]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:64:2:0 | 8.876278% | 1849 | 0.7400519 [0.740052]; 0 | 0% | — | error above cap; half-step error above cap; half-step field gap above gate |
+| nsB_thin | uniformgal / spectral | uniformgal:96:1:0 | 3.767399% | 3969 | 2.99267 [2.99267]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:96:2:0 | 3.726402% | 3969 | 1.512652 [1.51265]; 0 | 0% | — | error above cap; half-step error above cap |
+| nsB_thin | uniformgal / spectral | uniformgal:128:1:0 | 0.822359% | 7225 | 5.338548 [5.33855]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:128:2:0 | 0.8155541% | 7225 | 2.674049 [2.67405]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:160:1:0 | 0.1307113% | 11449 | 8.2258 [8.2258]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:160:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:192:1:0 | 0.04110245% | 16129 | 11.56182 [11.5618]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:192:2:0 | — | — | — | — | — | failed: AssertionError() |
+| nsB_thin | uniformgal / spectral | uniformgal:256:1:0 | 0.004243838% | 29241 | 20.5687 [20.5687]; 0 | 0% | — | qualified |
+| nsB_thin | uniformgal / spectral | uniformgal:256:2:0 | — | — | — | — | — | failed: AssertionError() |
+
+| Case / method / setting | Half-step error | Worst output-field gap | Maximum tree Poisson residual |
+|---|---:|---:|---:|
+| nsA_thick / spectral / uniform:32:1:0 | 4.040297% | 0.00324786% | 0 |
+| nsA_thick / spectral / uniform:32:2:0 | 4.040296% | 0.05012118% | 0 |
+| nsA_thick / spectral / uniform:48:1:0 | 0.3381223% | 0.0006979504% | 0 |
+| nsA_thick / spectral / uniform:48:2:0 | 0.3379127% | 0.009202603% | 0 |
+| nsA_thick / spectral / uniform:64:1:0 | 0.05684754% | 0.0001148358% | 0 |
+| nsA_thick / spectral / uniform:64:2:0 | 0.05683897% | 0.001624091% | 0 |
+| nsA_thick / spectral / uniform:96:1:0 | 0.001699136% | 1.223798e-05% | 0 |
+| nsA_thick / spectral / uniform:96:2:0 | 0.001698728% | 0.0001972013% | 0 |
+| nsA_thick / spectral / uniform:128:1:0 | 5.630774e-05% | 3.891515e-06% | 0 |
+| nsA_thick / spectral / uniform:128:2:0 | 5.632988e-05% | 5.9851e-05% | 0 |
+| nsA_thick / spectral / uniform:160:1:0 | 6.251511e-06% | 1.60664e-06% | 0 |
+| nsA_thick / spectral / uniform:160:2:0 | 6.482779e-06% | 2.583633e-05% | 0 |
+| nsA_thick / spectral / uniform:192:1:0 | 5.115055e-06% | 7.789163e-07% | 0 |
+| nsA_thick / spectral / uniform:192:2:0 | 5.182403e-06% | 1.213776e-05% | 0 |
+| nsA_thick / spectral / uniform:256:1:0 | 3.703629e-06% | 2.480898e-07% | 0 |
+| nsA_thick / spectral / uniform:256:2:0 | 3.713161e-06% | 3.891491e-06% | 0 |
+| nsA_thick / spectral / uniformgal:32:1:0 | 3.961108% | 0.003734876% | 0 |
+| nsA_thick / spectral / uniformgal:32:2:0 | 3.960686% | 0.05742051% | 0 |
+| nsA_thick / spectral / uniformgal:48:1:0 | 0.4222746% | 0.0007496864% | 0 |
+| nsA_thick / spectral / uniformgal:48:2:0 | 0.4221233% | 0.01012798% | 0 |
+| nsA_thick / spectral / uniformgal:64:1:0 | 0.05681405% | 0.0001148402% | 0 |
+| nsA_thick / spectral / uniformgal:64:2:0 | 0.05680541% | 0.001624149% | 0 |
+| nsA_thick / spectral / uniformgal:96:1:0 | 0.002364195% | 1.229265e-05% | 0 |
+| nsA_thick / spectral / uniformgal:96:2:0 | 0.00236372% | 0.0001979758% | 0 |
+| nsA_thick / spectral / uniformgal:128:1:0 | 5.582051e-05% | 3.891515e-06% | 0 |
+| nsA_thick / spectral / uniformgal:128:2:0 | 5.58428e-05% | 5.9851e-05% | 0 |
+| nsA_thick / spectral / uniformgal:160:1:0 | 1.167551e-06% | 1.60664e-06% | 0 |
+| nsA_thick / spectral / uniformgal:160:2:0 | 1.818029e-06% | 2.583633e-05% | 0 |
+| nsA_thick / spectral / uniformgal:192:1:0 | 5.316906e-07% | 7.789163e-07% | 0 |
+| nsA_thick / spectral / uniformgal:192:2:0 | 9.855789e-07% | 1.213776e-05% | 0 |
+| nsA_thick / spectral / uniformgal:256:1:0 | 5.2931e-07% | 2.480898e-07% | 0 |
+| nsA_thick / spectral / uniformgal:256:2:0 | 5.916194e-07% | 3.891491e-06% | 0 |
+| nsB_thin / spectral / uniform:32:1:0 | 79.22912% | 0.7858578% | 0 |
+| nsB_thin / spectral / uniform:32:2:0 | 79.2166% | 6.974771% | 0 |
+| nsB_thin / spectral / uniform:48:1:0 | 53.86812% | 0.2333892% | 0 |
+| nsB_thin / spectral / uniform:48:2:0 | 53.86209% | 1.424399% | 0 |
+| nsB_thin / spectral / uniform:64:1:0 | 24.87713% | 0.09028734% | 0 |
+| nsB_thin / spectral / uniform:64:2:0 | 24.87482% | 0.5807861% | 0 |
+| nsB_thin / spectral / uniform:96:1:0 | 15.27871% | 0.01384533% | 0 |
+| nsB_thin / spectral / uniform:96:2:0 | 15.27843% | 0.1245198% | 0 |
+| nsB_thin / spectral / uniform:128:1:0 | 2.642403% | 0.003102778% | 0 |
+| nsB_thin / spectral / uniform:128:2:0 | 2.6423% | 0.02793821% | 0 |
+| nsB_thin / spectral / uniform:160:1:0 | 0.2032548% | 0.0006567288% | 0 |
+| nsB_thin / spectral / uniform:192:1:0 | 0.04016069% | 0.0001318755% | 0 |
+| nsB_thin / spectral / uniform:256:1:0 | 0.004245512% | 1.081648e-05% | 0 |
+| nsB_thin / spectral / uniformgal:32:1:0 | 20.84305% | 0.09388458% | 0 |
+| nsB_thin / spectral / uniformgal:32:2:0 | 20.84305% | 1.098593% | 0 |
+| nsB_thin / spectral / uniformgal:48:1:0 | 13.38983% | 0.1414609% | 0 |
+| nsB_thin / spectral / uniformgal:48:2:0 | 13.38653% | 1.173236% | 0 |
+| nsB_thin / spectral / uniformgal:64:1:0 | 9.001957% | 0.07967848% | 0 |
+| nsB_thin / spectral / uniformgal:64:2:0 | 8.99543% | 0.5793606% | 0 |
+| nsB_thin / spectral / uniformgal:96:1:0 | 3.769464% | 0.01601544% | 0 |
+| nsB_thin / spectral / uniformgal:96:2:0 | 3.767399% | 0.1421993% | 0 |
+| nsB_thin / spectral / uniformgal:128:1:0 | 0.822706% | 0.003098732% | 0 |
+| nsB_thin / spectral / uniformgal:128:2:0 | 0.822359% | 0.02792911% | 0 |
+| nsB_thin / spectral / uniformgal:160:1:0 | 0.1307734% | 0.0006568185% | 0 |
+| nsB_thin / spectral / uniformgal:192:1:0 | 0.04111528% | 0.0001456022% | 0 |
+| nsB_thin / spectral / uniformgal:256:1:0 | 0.004244701% | 1.081648e-05% | 0 |
+
 ## GPU accounting
 
-Observed 2026-12-06T10:54:45.831214+00:00: 17.73172 total GPU-hours; 7.121283 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
+Observed 2026-12-06T11:15:29.324089+00:00: 18.65116 total GPU-hours; 8.040728 Round 2 hours of its additional allowance. Running allocations continue accruing. All failed work, compilation, training and owned local smoke scopes are included.
 
 | Owned Round 2 job | Slurm id | State | Allocated GPU-hours |
 |---|---:|---|---:|
@@ -598,11 +831,12 @@ Observed 2026-12-06T10:54:45.831214+00:00: 17.73172 total GPU-hours; 7.121283 Ro
 | ns2r2solvertrain | 7936885 | FAILED | 0.005833333 |
 | ns2r2solvertrainb | 7937406 | COMPLETED | 0.3275 |
 | ns2r2fine6 | 7939125 | COMPLETED | 0.06111111 |
-| ns2r2amort | 7939132 | RUNNING | 1.170556 |
-| ns2r2tune | 7939190 | RUNNING | 1.061667 |
+| ns2r2amort | 7939132 | RUNNING | 1.516111 |
+| ns2r2tune | 7939190 | CANCELLED by 34493 | 1.365278 |
 | ns2r2classic | 7939239 | COMPLETED | 0.1475 |
 | ns2r2steps | 7939320 | COMPLETED | 0.1205556 |
 | ns2r2small | 7939385 | CANCELLED by 34493 | 0.4655556 |
+| ns2r2hp | 7939786 | RUNNING | 0.2702778 |
 
 ## Source fingerprints
 
@@ -620,6 +854,10 @@ Observed 2026-12-06T10:54:45.831214+00:00: 17.73172 total GPU-hours; 7.121283 Ro
 | `out/ns2r2tree0/comparison.json` | 7931965 | `cb742fb5522e5e0cf3ed82c812e99e72ac7fa90f` | `67303ed369409d18ba69bf233796a0b1d7c87fad427414f9c9dce127b0397c33` |
 | `out/ns2r2tree1/comparison.json` | 7933906 | `8aea74af29c3f5e975eef3cddcf9df454d1c5259` | `614cf79d8b95f73cc9c670d2cbf611ffb26c41e7e1c5996f6bfedbcf4db521e2` |
 | `out/ns2r2tree8/comparison.json` | 7934642 | `58286e1243795b3e7d5f98bc6f64e64e7182c6f2` | `71a6d1fc145dea9607afd44ddb475c93f99b296cb1a6d2f86bf3744fd25ab51a` |
+| `out/ns2r2tune/comparison.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `5f6f939bd46c1c86738403906090e19f77f4c99a3065e8cc5f43dbcf9b63d7d7` |
+| `out/ns2r2tune/comparison_nativeP3.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `41ee5e1ba6d36431c77630dadd6b44ced2d9f8cdeee0b8e82978b8b4e1af0d75` |
+| `out/ns2r2tune/comparison_nativeP7.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `8fe86fead92a26321b66e025db1e46bcf7edf07cf7c82025716ac275a6cfb3a6` |
+| `out/ns2r2tune/comparison_spectral.json` | 7939190 | `4537a2285314804510915ecd3fdfdc9bfbcb5b0f` | `a6f53c4a16c45cf002cbd533b02638d6b112a0a950ea6b6d9d39f8f0f1dd683c` |
 
 ## Glossary
 

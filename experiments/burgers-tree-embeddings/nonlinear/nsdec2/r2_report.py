@@ -1,6 +1,7 @@
 """Generate Round 2 tables and eligibility from retained measurement JSONs."""
 import argparse,json
 import numpy as np
+from functools import lru_cache
 from pathlib import Path
 import common as C
 
@@ -29,14 +30,17 @@ def read_comparisons():
     return rows,sources
 
 
-def caps():
+@lru_cache(maxsize=2)
+def caps(coarse=False):
     d=json.loads((C.HERE/'out/ns2final/solve.json').read_text())
-    return {case:next(r['max_repeat_error'] for r in d['rows'] if r['case']==case and r['method']=='released' and r['setting']=='3:0.003:7') for case in ('nsA_thick','nsB_thin')}
+    setting='3:0.01:7' if coarse else '3:0.003:7'
+    return {case:next(r['max_repeat_error'] for r in d['rows'] if r['case']==case and r['method']=='released' and r['setting']==setting) for case in ('nsA_thick','nsB_thin')}
 
 
-def qualification(item,require_repeats=False):
-    r=item['row'];cfg=item['config'];cap=caps()[r['case']];reasons=[]
+def qualification(item,require_repeats=False,error_cap=None):
+    r=item['row'];cfg=item['config'];cap=caps()[r['case']] if error_cap is None else error_cap;reasons=[]
     if r['status']!='ok':return r['status']
+    if r['method']=='dec' and r['repetitions'][r['representative_repeat']]['info']['mean_decoder_leaves']<=0:reasons.append('no active trained leaves')
     if cfg['end']!=1.2:reasons.append('short trajectory')
     if require_repeats and cfg['repeats']<6:reasons.append('fewer than five warm repeats')
     if r['max_repeat_error']>cap:reasons.append('error above cap')
@@ -81,6 +85,25 @@ def main():
         for p in final['comparisons']:
             for c in p['controls']:
                 if 'time_ratio' in c:lines.append(f"| {p['case']} / {p['form']} | {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
+        lines+=['','### Selected invocation cost counters','','All components and counters below belong to the same median-time invocation as the selection. Projection includes fitting/regridding and its predictor; setup includes tree geometry and Poisson setup. Their remainder includes stepping and output retention, not an isolated neural evaluation timer.','',
+                '| Case / formulation / leaf | Steps | CG iterations (all solves) | Fit calls / exact fit reuses | Projection seconds | Setup seconds |','|---|---:|---:|---:|---:|---:|']
+        for s in final['selection']:
+            q=s['value']
+            if q is None or s['form'] not in ('fft','tree'):continue
+            p=q['profile'];fmt=lambda x:'—' if x is None else f'{x:.7g}'
+            lines.append(f"| {s['case']} / {s['form']} / {s['label']} | {fmt(p['steps'])} | {fmt(p['cg_iterations'])} | {fmt(p['fits'])} / {fmt(p['exact_fit_reuses'])} | {fmt(p['projection_seconds'])} | {fmt(p['setup_seconds'])} |")
+        frontier_path=C.HERE/'out/r2_frontiers.json'
+        if frontier_path.exists():
+            frontiers=json.loads(frontier_path.read_text());assert frontiers['job']==a.final_job
+            lines+=['','### Both released error tiers','','The fine ceilings above remain the primary Round 2 test. This supplementary analysis also uses the original coarse released ceilings, with the same relative field gates and five warm repetitions. A shared-decoder win requires one common model across both cases.','',
+                    '| Tier / case / coupling | Ceiling | Trained candidate error / unknowns / seconds | Coordinate and time ratios versus polynomial | Coordinate and time ratios versus matched POD |','|---|---:|---|---|---|']
+            for entry in frontiers['entries']:
+                s=entry['selected']
+                if s is None:lines.append(f"| {entry['tier']} / {entry['case']} / {entry['form']} | {100*entry['cap']:.7g}% | no qualified trained row | — | — | ");continue
+                q=s['trained'];parts=[]
+                for c in s['controls']:parts.append(f"{c['count_ratio']:.6g} / {c['time_ratio']:.6g}" if c['available'] else 'no qualified control')
+                lines.append(f"| {entry['tier']} / {entry['case']} / {entry['form']} | {100*entry['cap']:.7g}% | {100*q['error']:.7g}% / {q['unknowns']:.7g} / {q['seconds']:.7g} | "+' | '.join(parts)+' |')
+            for tier,forms in frontiers['shared_winning_models'].items():lines.append(f"\n{tier} shared winning models: "+('; '.join(f"{form}: {', '.join(models) if models else 'none'}" for form,models in forms.items()))+'.')
         lines+=['','![Measured error–cost tradeoffs](out/r2_tradeoffs.png)','','The displayed error range and counts outside it are explicit on the figure; whiskers span all five warm times. Every finite value and failed setting remains in the full tables below. The original released rows are formulation references; their artificial-acoustic error is not evidence of a learned-leaf benefit.','']
     consistency=sorted((C.HERE/'out').glob('r2_consistency_q*.json'))
     if consistency:
@@ -96,6 +119,24 @@ def main():
                 '| Mixed mesh | Cubic limit (same quadrature) | Degree-seven limit | Natural cubic G8 (constant velocity) | Random-velocity G8/G16 difference | Circulation rate | Viscous enstrophy rate |','|---|---:|---:|---:|---:|---:|---:|']
         for r in json.loads(hpcheck.read_text())['rows']:lines.append(f"| {r['mixed_tree']} | {r['cubic_limit_relative_difference']:.6g} | {r['degree_seven_limit_relative_difference']:.6g} | {r['natural_cubic_G8_constant_velocity_difference']:.6g} | {r['random_velocity_G8_G16_quadrature_difference']:.6g} | {r['mixed_degree_circulation']:.6g} | {r['viscous_enstrophy_rate']:.6g} |")
         lines+=['','Negative viscous enstrophy rate is dissipation. G8/G16 means eight/sixteen Gauss nodes per axis.','']
+    superseded=sorted((C.HERE/'out').glob('superseded_ns2*.json'))
+    if superseded:
+        lines+=['## Superseded allocations and uncompleted plans','','Cancellation is distinguished from numerical failure. All retained completed rows remain in the full measurement tables. Planned stages below with no completed measurement are not evidence for either success or failure.','']
+        for path in superseded:
+            plan=json.loads(path.read_text());lines += [f"{plan['name']} ({plan['job']}), source `{plan['source_commit']}`: {plan['reason']}",'',
+                '| Stage / model | Retained rows / planned rows | Status | Planned settings |','|---|---:|---|---|']
+            for stage in plan['planned_recipe']:
+                expected=len(stage.get('cases','nsA_thick,nsB_thin').split(','))*sum(1 if spec.split(':')[0].startswith('uniform') or spec.split(':')[0]=='released' else len(stage.get('modes','poly,dec,pod').split(',')) for spec in stage['specs'].split(';'))
+                saved=C.HERE/'out'/plan['name']/f"comparison_{stage['label']}.json"
+                d=json.loads(saved.read_text()) if saved.exists() else None
+                # A cancelled parent's current child has not yet renamed its file.
+                current=C.HERE/'out'/plan['name']/'comparison.json'
+                if d is None and current.exists():
+                    candidate=json.loads(current.read_text())
+                    if candidate['config']['model']==stage['model'] and candidate['config']['specs']==stage['specs']:d=candidate
+                n=0 if d is None else len(d['rows']);status='no stage measurement' if d is None else d['status']
+                lines.append(f"| {stage['label']} / {stage['model']} | {n} / {expected} | {status} | {stage['specs']} |")
+            lines+=['']
     new_data=sorted((C.HERE/'out').glob('ns2r2*/data.json'))
     if new_data:
         lines+=['## Training data lineage','','| Job / tag | Source | Generation grid | Training / validation flows |','|---|---|---:|---:|']
@@ -132,7 +173,7 @@ def main():
         lines+=['','Only the encoder changes in this arm; the decoder, POD, coordinate dimension and data remain fixed. The fitted column is the optimized teacher fit, not an achieved zero-iteration online error.','']
     for source in sources:
         group=[r for r in rows if r['file']==source['file']];cfg=group[0]['config'];meta=group[0]['meta']
-        lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, max tree level {cfg['lmax']}; FFT quadrature width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array). "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',
+        lines += [f"## {group[0]['job']} / {cfg['model']}",'',f"Source `{source['commit']}`; Slurm {source['job']}; {meta['gpu']}. T={cfg['end']:g}, {cfg['repeats']-1} warm repetitions, predictor {cfg.get('predictor',.025):g}, fitting iterations {cfg['fit_iters']}, leaf policy {cfg.get('leaf_policy','economical')}, max tree level {cfg['lmax']}; FFT quadrature width {cfg['grid']} ({cfg['grid']**2} scratch values per scalar array). "+('Repeated measurement.' if cfg['repeats']>=6 else 'Exploratory pilot; timing statistics provisional.'),'',
                   '| Case | Coupling / method | Setting | Worst error | Mean unknowns | Warm median [all times]; outliers | Trained-coordinate share | Tree elliptic unknowns | Qualification |',
                   '|---|---|---|---:|---:|---|---:|---:|---|']
         if source['status']!='complete':lines.insert(len(lines)-3,'Incomplete allocation. Completed rows below are preserved; missing completed measurements are explicitly marked. No complete-sweep claim applies.')

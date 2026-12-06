@@ -9,10 +9,15 @@ This report compares the new head with the frozen paper head and both bank spans
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---|---|---|---:|
 | dh00-data-smoke | 7945929 | NVIDIA A100 80GB PCIe | COMPLETED | 46 |
-| dh01-train-smoke | 7945930 | pending | NOT_YET_PULLED | pending |
+| dh01-train-smoke | 7945930 | NVIDIA A100 80GB PCIe | COMPLETED | 43 |
 | dh02-eval-smoke | 7946002 | pending | NOT_YET_PULLED | pending |
+| dh10-data-0 | 7946059 | pending | NOT_YET_PULLED | pending |
+| dh10-data-1 | 7946060 | pending | NOT_YET_PULLED | pending |
+| dh10-data-2 | 7946062 | pending | NOT_YET_PULLED | pending |
+| dh10-data-3 | 7946063 | pending | NOT_YET_PULLED | pending |
+| dh20-control | 7946071 | pending | NOT_YET_PULLED | pending |
 
-Pulled-job total: 46 GPU-seconds (0.012778 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 89 GPU-seconds (0.024722 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 

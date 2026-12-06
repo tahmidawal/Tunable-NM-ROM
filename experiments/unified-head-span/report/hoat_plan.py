@@ -42,7 +42,7 @@ def timing():
      arm=model[name]
      for stat in ('worst','median'):
       target=arm['stats'][str(b)][stat]
-      eligible=[k for k in order if ladder[k]['stats'][str(n)][str(b)]['nonfinite_cases']==0 and ladder[k]['stats'][str(n)][str(b)][stat]<=target]
+      eligible=[k for k in order if ladder[k]['stats'][str(n)][str(b)]['nonfinite_cases']==0 and ladder[k]['stats'][str(n)][str(b)]['worst']<=1 and ladder[k]['stats'][str(n)][str(b)][stat]<=target]
       eligible.sort(key=lambda k:order[k])
       short=eligible[:4]+[k for k in eligible if ladder[k]['mesh']==n][:2]
       pub=original[seed]['meshes'][str(n)]['arms'][name]

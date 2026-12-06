@@ -6,9 +6,9 @@ LOCAL="$ROOT/experiments/unified-head-span/runs/$RUN"; REMOTE=$(cat "$LOCAL/REMO
 STATE=$(ssh tufts-login "sacct -j $JOB -X -n -P -o State" | head -1)
 [[ "$STATE" == COMPLETED || "$STATE" == FAILED || "$STATE" == TIMEOUT || "$STATE" == OUT_OF_MEMORY || "$STATE" == CANCELLED* ]] || { echo "$RUN $JOB $STATE"; exit 0; }
 ssh tufts-login "sacct -j $JOB -P -o JobIDRaw,JobName,State,ExitCode,ElapsedRaw,AllocTRES,NodeList" > "$LOCAL/sacct.txt"
-ssh tufts-login "cd '$REMOTE' && find output job.log -type f -print0 | sort -z | xargs -0 sha256sum" > "$LOCAL/REMOTE-RESULTS.sha256"
-rsync -a "tufts-login:$REMOTE/job.log" "tufts-login:$REMOTE/output" "$LOCAL/"
-(cd "$LOCAL" && find output job.log -type f -print0 | sort -z | xargs -0 sha256sum > RESULTS.sha256)
+ssh tufts-login "cd '$REMOTE' && find . -type f \( -path './output/*' -o -path './job.log' \) -print0 | sort -z | xargs -0 sha256sum" > "$LOCAL/REMOTE-RESULTS.sha256"
+rsync -a --include=job.log --include=output/ --include=output/'*\*' --exclude='*' "tufts-login:$REMOTE/" "$LOCAL/"
+(cd "$LOCAL" && find . -type f \( -path './output/*' -o -path './job.log' \) -print0 | sort -z | xargs -0 sha256sum > RESULTS.sha256)
 (cd "$LOCAL" && sha256sum -c --quiet REMOTE-RESULTS.sha256)
 ssh tufts-login "rm -rf '$REMOTE'"
 echo "$RUN $JOB $STATE pulled"

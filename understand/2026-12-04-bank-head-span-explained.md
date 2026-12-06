@@ -247,8 +247,9 @@ that $Q$ does not depend on the query; viscosity then multiplies the $\Lambda PG
 
 ## 10. What is nonlinear, and how the span differs from POD
 
-- **Span**: the trial space is linear ($\tilde u=\widehat G_{R'}c$); the solve is nonlinear only through the PDE
-  (advection) and, on NS, the frame. For linear PDEs (Poisson, heat) a span query is one linear solve.
+- **Span**: linear in its weights ($\tilde u=\widehat G_{R'}c$) on Burgers, Poisson, heat and the cylinder. On NS the bank
+  is evaluated at $x-s$ with the shift $s$ an unknown, so the trial set is a nonlinear manifold (the union of shifted spans,
+  $R'+3$ coordinates). The solve is nonlinear wherever the PDE is (advection). For linear PDEs (Poisson, heat) a span query is one linear solve.
 - **Head**: also nonlinear in the unknowns through $h(z)$; non-convex initial fit.
 - **Span vs POD**: both are linear spaces solved by LSPG. The differences: the bank is a continuous function of space
   (sampled on any mesh, differentiable analytically, usable off-mesh), trained by a projection loss rather than a

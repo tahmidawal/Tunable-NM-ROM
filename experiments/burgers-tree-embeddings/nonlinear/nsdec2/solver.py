@@ -138,7 +138,7 @@ class Solver:
             threshold=self.tol*np.array([1. if not prev or (l,int(i)) in prev else self.hysteresis for i in ids])
             good=error<=threshold
             red=np.zeros(len(ids),bool);theta=None;rf=None
-            canred=self.leaf!='poly' and l in C.LEVELS and P.shape[1]>=2*self.q
+            canred=self.leaf!='poly' and l in self.model['pod'] and P.shape[1]>=2*self.q
             economical=self.leaf_policy=='economical' and self.NT<(self.p+1)**2
             cand=np.arange(len(ids)) if economical else np.flatnonzero(~good)
             if canred and len(cand):

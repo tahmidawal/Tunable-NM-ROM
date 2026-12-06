@@ -9,8 +9,8 @@ from pathlib import Path
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--recipe',required=True)
-    ap.add_argument('--repeats',type=int,default=6);a=ap.parse_args()
-    assert a.repeats>=6 and Path(sys.executable).is_absolute()
+    ap.add_argument('--repeats',type=int,default=6);ap.add_argument('--pilot',action='store_true');a=ap.parse_args()
+    assert a.repeats>=(2 if a.pilot else 6) and Path(sys.executable).is_absolute()
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True);recipe=json.loads(Path(a.recipe).read_text())
     assert len({s['label'] for s in recipe})==len(recipe)
     for stage in recipe:

@@ -38,6 +38,17 @@ for path in (C.HERE/'out').glob('ns2*/encoder*.json'):
     assert all(files[f['path']]==f['sha256'] for f in d['provenance']),path
     trained[d['model_sha256']]=dict(file=str(path.relative_to(C.HERE)),commit=d['meta']['commit'],
                                   data_tag=teacher['data_tag'],data_storage=teacher['data_storage'],teacher=teacher)
+known_files={f['path']:f['sha256'] for d in datasets.values() for f in d['files']}
+for d in datasets.values():
+    for f in d.get('parent_files',[]):assert known_files[f['path']]==f['sha256'],f
+    if d.get('parent_dataset')=='rates1':
+        assert d['parent_data_manifest_sha256']==C.sha(C.HERE/'out/ns2rates1/data.json')
+        for key in ('seed','times','cases'):assert d[key]==datasets['rates1'][key],key
+for path in (C.HERE/'out').glob('ns2*/train*.json'):
+    d=json.loads(path.read_text())
+    if d.get('status')=='complete' and d.get('resume_model_sha256'):
+        assert d['resume_model_sha256'] in trained,path
+        trained[d['model_sha256']]['resume_from']=d['resume_model_sha256']
 # The regenerated rate dataset uses identical state trajectories and sampling.
 # Its resolution qualification is inherited only after this exact check.
 if 'rates1' in datasets and 'v1' in datasets:
@@ -93,6 +104,7 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
         if Path(r['file']).name.startswith('comparison') and r['file'].endswith('.json'):
             assert d['status']=='complete' and d['model_sha256'] in trained,p['name']
             stats['training_provenance']=trained[d['model_sha256']]
+            stats.setdefault('comparison_training',{})[Path(r['file']).name]=trained[d['model_sha256']]
             cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.split(':')[0].startswith('uniform') else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))
             assert len(d['rows'])==expected,(p['name'],len(d['rows']),expected)
             for row in d['rows']:

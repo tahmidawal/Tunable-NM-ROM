@@ -553,3 +553,29 @@ Two remaining inexpensive cost measurements are prepared: fused small SPD
 solves inside latent fitting, and a trained encoder correction supervised by
 optimized training-leaf latents, with the decoder/POD unchanged. The latter
 will test zero-iteration fitting. No development states enter those labels.
+
+### Native resolution and bounded remaining search
+
+The native thin case has not converged with its earlier maximum level. The
+initial analytic-velocity diagnostic in out/r2_native_initial.json shows a
+large improvement when another level is permitted; it is an initial-state
+accuracy check, not an evolved benchmark or a timing result. Future native
+sweeps therefore allow the additional level before interpreting a thin-case
+error floor. Fine training leaves are prepared by exact restrictions of the
+existing qualified physical training polynomials, with parent hashes kept.
+Continued shared-decoder training preserves the stronger existing models.
+
+The classical native comparison is strengthened as well: a natural cubic
+vorticity DG action can use the richer streamfunction space directly; a full
+order-seven polynomial control is also available. This avoids crediting any
+extra work or diffusion from embedding a cubic state in an order-seven lifting
+operator to nonlinear training. Each control gets measured stable step sizes.
+The POD control still shares the nonlinear arm's entire output/Poisson space.
+
+The remaining architectural search is bounded to the prepared solver-state
+training and amortized FFT fits, the stronger physical decoders continued
+through the new fine level, and native step/Poisson calibration with natural
+and higher-order classical controls. After these measured arms, freeze the
+architecture and run the full repeated comparison; report a negative verdict
+if neither trained variant beats both matched controls. Do not add an open-ended
+series of unmeasured variants.

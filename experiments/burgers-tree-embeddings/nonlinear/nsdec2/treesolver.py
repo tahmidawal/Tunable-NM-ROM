@@ -11,19 +11,19 @@ import jax.numpy as jnp
 
 class TreeField:
     """Piecewise-polynomial evaluation and exact dyadic moment transfer."""
-    def __init__(self,solver,lev,idx,coef):
-        self.solver=solver;self.lev=lev;self.idx=idx;self.coef=coef
+    def __init__(self,solver,lev,idx,coef,ref=None):
+        self.solver=solver;self.lev=lev;self.idx=idx;self.coef=coef;self.ref=ref or solver.ref;self.q=self.ref.P
         alllev=[lev];allidx=[idx];allcoef=[coef]
         # Assemble every missing ancestor from its four child moments.
         current={int(l):(idx[lev==l].copy(),coef[lev==l].copy()) for l in np.unique(lev)}
         for l in range(int(lev.max()),0,-1):
             if l not in current:continue
             ii,cc=current[l];par=ii//2;unique,inverse=np.unique(par,axis=0,return_inverse=True)
-            accum=np.zeros((len(unique),4,4))
+            accum=np.zeros((len(unique),self.q,self.q))
             for dx in (0,1):
                 for dy in (0,1):
                     take=(ii[:,0]%2==dx)&(ii[:,1]%2==dy)
-                    restricted=dg.napply(cc[take],[solver.ref.child[dx].T,solver.ref.child[dy].T])/4
+                    restricted=dg.napply(cc[take],[self.ref.child[dx].T,self.ref.child[dy].T])/4
                     np.add.at(accum,inverse[take],restricted)
             if l-1 in current:
                 oi,oc=current[l-1];unique=np.concatenate([oi,unique]);accum=np.concatenate([oc,accum])
@@ -33,9 +33,9 @@ class TreeField:
             self.levels.extend([l]*len(ii));self.indices.extend(ii);self.values.extend(cc)
         self.levels=np.asarray(self.levels);self.indices=np.asarray(self.indices);self.values=np.asarray(self.values)
         self.look=T.Index(self.levels,self.indices)
-    def __call__(self,pts):return self.solver.evaluate(self.lev,self.idx,self.coef,pts)
+    def __call__(self,pts):return self.solver.evaluate(self.lev,self.idx,self.coef,pts,self.ref)
     def project(self,lev,idx):
-        out=np.zeros((len(lev),4,4));done=np.zeros(len(lev),bool)
+        out=np.zeros((len(lev),self.q,self.q));done=np.zeros(len(lev),bool)
         for depth in range(int(lev.max())+1):
             take=np.flatnonzero((~done)&(lev>=depth))
             if not len(take):continue
@@ -46,7 +46,7 @@ class TreeField:
                 for dx in (0,1):
                     for dy in (0,1):
                         sub=(bits[:,0]==dx)&(bits[:,1]==dy)
-                        v[sub]=dg.napply(v[sub],[self.solver.ref.child[dx],self.solver.ref.child[dy]])
+                        v[sub]=dg.napply(v[sub],[self.ref.child[dx],self.ref.child[dy]])
             out[selected]=v;done[selected]=True
         assert done.all()
         return out
@@ -54,15 +54,18 @@ class TreeField:
 
 class TreeSolver:
     def __init__(self,nu,model=None,leaf='poly',tol=.001,lmin=2,lmax=5,check_dt=.05,
-                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6):
+                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4):
+        assert psi_q in (4,6,8)
         self.nu,self.model,self.leaf,self.tol=nu,model,leaf,tol
         self.lmin,self.lmax,self.check_dt=lmin,lmax,check_dt
         self.predictor,self.dt_factor,self.hysteresis=predictor,dt_factor,hysteresis
-        self.ref=dg.Ref(3,8);self.q=4;self.k=model['k'] if model else 0;self.NT=self.k+1
+        self.ref=dg.Ref(3,8);self.psiref=dg.Ref(psi_q-1,8);self.psi_q=psi_q;self.psi_D=psi_q**2
+        self.omega_to_psi=np.array([i*psi_q+j for i in range(4) for j in range(4)])
+        self.q=4;self.k=model['k'] if model else 0;self.NT=self.k+1
         if model:assert model['q']==4 and model['architecture']=='homogeneous'
         self.fit,self.render=M.fitting_functions(model['params'],self.k,fit_iters,homogeneous=True) if model else (None,None)
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
-        self.poisson,_=make_poisson(poisson_tol,poisson_max);self.action=make_action(self.ref,nu)
+        self.poisson,_=make_poisson(poisson_tol,poisson_max);self.action=make_action(self.ref,nu,self.psiref)
         self.poisson_tol=poisson_tol;self.kernels={};self.last={}
 
     def coefficients(self,lev,kind,theta):
@@ -81,7 +84,8 @@ class TreeSolver:
     def pod(self,l):
         return np.concatenate([np.eye(16)[:,:1],self.model['pod'].get(int(l),self.model['pod_pooled'])[:,:self.k]],axis=1)
 
-    def evaluate(self,lev,idx,c,pts):
+    def evaluate(self,lev,idx,c,pts,ref=None):
+        ref=ref or self.ref
         shape=pts.shape[:-1];x=pts.reshape(-1,2)%1;result=np.zeros(len(x));done=np.zeros(len(x),bool)
         look=T.Index(lev,idx)
         for l in range(int(lev.max()),-1,-1):
@@ -89,7 +93,7 @@ class TreeSolver:
             if not len(left):break
             scaled=x[left]*2**l;ii=np.floor(scaled).astype(np.int64);row=look.find(np.full(len(left),l),ii)
             ok=row>=0;at=left[ok];s=scaled[ok]-ii[ok]
-            if len(at):result[at]=np.einsum('na,nab,nb->n',self.ref.phi(s[:,0]),c[row[ok]],self.ref.phi(s[:,1]))
+            if len(at):result[at]=np.einsum('na,nab,nb->n',ref.phi(s[:,0]),c[row[ok]],ref.phi(s[:,1]))
             done[at]=True
         assert done.all()
         return result.reshape(shape)
@@ -109,7 +113,7 @@ class TreeSolver:
         if self.leaf!='poly':
             for l in np.unique(lev):
                 rows=np.flatnonzero(lev==l)
-                if int(l) not in C.LEVELS:continue
+                if int(l) not in self.model['pod']:continue
                 target=coeff[rows];starget=sc[rows]
                 if self.leaf=='dec':
                     ts=[];rs=[];ss=[]
@@ -168,8 +172,9 @@ class TreeSolver:
             return coeff,tangents
         def rhs(theta,psi,ix,mask,condition,pods,invh,geo,g):
             coeff,js=prepare(theta,ix,mask,condition,pods)
-            psi,it,res=self.poisson(coeff,psi,g)
-            rate=self.action(coeff.reshape(-1,P,P),psi.reshape(-1,P,P),invh,geo).reshape(-1,16)
+            load=jnp.zeros((len(coeff),self.psi_D)).at[:,self.omega_to_psi].set(coeff)
+            psi,it,res=self.poisson(load,psi,g)
+            rate=self.action(coeff.reshape(-1,P,P),psi.reshape(-1,self.psi_q,self.psi_q),invh,geo).reshape(-1,16)
             out=jnp.zeros_like(theta)
             for mode,rows,ok,J in zip((0,1,2),ix,mask,js):
                 if not len(rows):continue
@@ -203,10 +208,10 @@ class TreeSolver:
         t0=time.perf_counter();lev,idx,kind,th,nfit=self.adapt(initial);projection+=time.perf_counter()-t0;fit_count+=nfit
         saved=[];hist=[];t=0.;psi_old=None;last_geometry=[None,None];setup_seconds=[0.]
         def save(lev,idx,kind,th,psi):
-            saved.append(dict(lev=lev.copy(),idx=idx.copy(),kind=kind.copy(),theta=th.copy(),psi=psi[:len(lev)].reshape(-1,4,4).copy()))
+            saved.append(dict(lev=lev.copy(),idx=idx.copy(),kind=kind.copy(),theta=th.copy(),psi=psi[:len(lev)].reshape(-1,self.psi_q,self.psi_q).copy()))
         def setup(lev,idx,kind,th,guess):
             setup_start=time.perf_counter();signature=(lev.tobytes(),idx.tobytes())
-            if signature!=last_geometry[0]:last_geometry[:]=[signature,geometry(self.ref,lev,idx)]
+            if signature!=last_geometry[0]:last_geometry[:]=[signature,geometry(self.psiref,lev,idx)]
             mesh,g=last_geometry[1]
             theta=np.zeros((mesh.Lp,16));theta[:mesh.L]=th
             conditions=np.zeros(mesh.Lp);conditions[:mesh.L]=C.condition(lev,self.nu)
@@ -214,9 +219,10 @@ class TreeSolver:
             if self.model:
                 for l in np.unique(lev):pods[np.flatnonzero(lev==l)]=self.pod(l)
             advance,ix,mask=self.kernel(mesh,kind)
-            psi=jnp.zeros((mesh.Lp,16)) if guess is None else jnp.asarray(np.pad(guess,((0,mesh.Lp-len(guess)),(0,0))))
+            psi=jnp.zeros((mesh.Lp,self.psi_D)) if guess is None else jnp.asarray(np.pad(guess,((0,mesh.Lp-len(guess)),(0,0))))
             coeff=np.zeros((mesh.Lp,16));coeff[:mesh.L]=self.coefficients(lev,kind,th).reshape(-1,16)
-            psi,it,res=self.poisson(jnp.asarray(coeff),psi,g)
+            load=np.zeros((mesh.Lp,self.psi_D));load[:,self.omega_to_psi]=coeff
+            psi,it,res=self.poisson(jnp.asarray(load),psi,g)
             setup_seconds[0]+=time.perf_counter()-setup_start
             return mesh,g,jnp.asarray(theta),psi,ix,mask,jnp.asarray(conditions),jnp.asarray(pods),int(it),float(res)
         for output in [0.]+list(outputs):
@@ -236,15 +242,16 @@ class TreeSolver:
                     t0=time.perf_counter();coef=self.coefficients(lev,kind,th)
                     # A local DG rate predictor; no uniform sampling or FFT.
                     raw=np.zeros((mesh.Lp,4,4));raw[:mesh.L]=coef
-                    psi,it,res=self.poisson(jnp.asarray(raw.reshape(-1,16)),jnp.asarray(np.pad(psi_old,((0,mesh.Lp-len(lev)),(0,0)))),g)
-                    dr=np.asarray(self.action(jnp.asarray(raw),psi.reshape(-1,4,4),mesh.invh,mesh.geo))[:mesh.L]
+                    load=jnp.zeros((mesh.Lp,self.psi_D)).at[:,self.omega_to_psi].set(jnp.asarray(raw.reshape(-1,16)))
+                    psi,it,res=self.poisson(load,jnp.asarray(np.pad(psi_old,((0,mesh.Lp-len(lev)),(0,0)))),g)
+                    dr=np.asarray(self.action(jnp.asarray(raw),psi.reshape(-1,self.psi_q,self.psi_q),mesh.invh,mesh.geo))[:mesh.L]
                     oldlev,oldidx=lev.copy(),idx.copy();oldkind=kind.copy()
                     fn=TreeField(self,oldlev,oldidx,coef)
                     sensor=TreeField(self,oldlev,oldidx,coef+self.predictor*dr)
                     old={(int(l),int(i[0]),int(i[1])) for l,i in zip(lev,idx)}
                     lev,idx,kind,th,nfit=self.adapt(fn,sensor,old);fit_count+=nfit
-                    guessfn=TreeField(self,oldlev,oldidx,np.asarray(psi)[:len(oldlev)].reshape(-1,4,4))
-                    psi_old=guessfn.project(lev,idx).reshape(-1,16)
+                    guessfn=TreeField(self,oldlev,oldidx,np.asarray(psi)[:len(oldlev)].reshape(-1,self.psi_q,self.psi_q),self.psiref)
+                    psi_old=guessfn.project(lev,idx).reshape(-1,self.psi_D)
                     changes+=int(not(np.array_equal(oldlev,lev) and np.array_equal(oldidx,idx) and np.array_equal(oldkind,kind)))
                     projection+=time.perf_counter()-t0
             mesh,g,theta,psi,ix,mask,cf,pods,it,res=setup(lev,idx,kind,th,psi_old)
@@ -255,7 +262,7 @@ class TreeSolver:
                           mean_leaves=sum(r['interval']*r['leaves'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['interval']*r['decoder_leaves'] for r in hist)/t,
                           history=hist,steps=steps,cg_iterations=iters,max_poisson_residual=worstres,fits=fit_count,
-                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,streamfunction_order=4,preconditioner='symmetric two-level DG V-cycle')
+                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=4,polynomial_order=4,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle')
 
     def fields(self,st,N=1024):
         # Analytic differentiation of the tree streamfunction for the scorer.
@@ -264,8 +271,8 @@ class TreeSolver:
         for l in range(int(lev.max()),-1,-1):
             left=np.flatnonzero(~done);scaled=xx[left]*2**l;ii=np.floor(scaled).astype(int);row=look.find(np.full(len(left),l),ii);ok=row>=0;at=left[ok];s=scaled[ok]-ii[ok]
             if len(at):
-                uv[0,at]=2**l*np.einsum('na,nab,nb->n',self.ref.phi(s[:,0]),coeff[row[ok]],self.ref.dphi(s[:,1]))
-                uv[1,at]=-2**l*np.einsum('na,nab,nb->n',self.ref.dphi(s[:,0]),coeff[row[ok]],self.ref.phi(s[:,1]))
+                uv[0,at]=2**l*np.einsum('na,nab,nb->n',self.psiref.phi(s[:,0]),coeff[row[ok]],self.psiref.dphi(s[:,1]))
+                uv[1,at]=-2**l*np.einsum('na,nab,nb->n',self.psiref.dphi(s[:,0]),coeff[row[ok]],self.psiref.phi(s[:,1]))
             done[at]=True
         assert done.all()
         return tuple(v.reshape(N,N) for v in uv)

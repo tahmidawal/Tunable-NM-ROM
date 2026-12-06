@@ -15,6 +15,8 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--out',required=True)
     ap.add_argument('--data',default='v1')
+    ap.add_argument('--levels',default='2,3,4,5')
+    ap.add_argument('--resume-model',default='')
     ap.add_argument('--tag',default='k8')
     ap.add_argument('--k',type=int,default=8)
     ap.add_argument('--width',type=int,default=128)
@@ -26,13 +28,14 @@ def main():
     ap.add_argument('--rate-weight',type=float,default=0.)
     ap.add_argument('--architecture',choices=['standard','homogeneous'],default='standard')
     ap.add_argument('--base-p',type=int,choices=[0,1,2],default=0,help='train only the shape above independently evolved low polynomial moments')
-    a=ap.parse_args();homogeneous=a.architecture=='homogeneous'
+    a=ap.parse_args();levels=tuple(map(int,a.levels.split(',')));assert levels and len(set(levels))==len(levels)
+    homogeneous=a.architecture=='homogeneous'
     t0=time.perf_counter()
     src=C.SHARED/'data'/a.data
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     rng=np.random.default_rng(a.seed)
     data={}; val={}; provenance=[]
-    for l in C.LEVELS:
+    for l in levels:
         for split,dst in (('train',data),('val',val)):
             path=src/f'{split}_L{l}.npy'
             cc=np.load(path).astype(np.float64)
@@ -60,7 +63,7 @@ def main():
     # Exact symmetry average of the covariance; constants kept separate.
     covs={}; bases={}
     parity=(-1.)**np.arange(q)
-    for l in C.LEVELS:
+    for l in levels:
         xx=data[l][0]
         raw=xx.T@xx/len(xx)
         if a.rate_weight:raw+=a.rate_weight*(data[l][2].T@data[l][2])/len(xx)
@@ -72,10 +75,17 @@ def main():
                 for fy in (False,True):
                     sg=((parity[:,None] if fx else np.ones((q,1)))*(parity[None,:] if fy else np.ones((1,q)))).ravel()
                     cov+=raw[np.ix_(perm,perm)]*sg[:,None]*sg[None,:]/8
-        ev,V=np.linalg.eigh(cov)
-        bases[l]=V[:,::-1].copy();covs[l]=cov
-    ev,V=np.linalg.eigh(sum(covs.values())/len(covs));basis=V[:,::-1].copy()
-    params=M.init(jax.random.PRNGKey(a.seed),a.k,basis,a.width)
+        free=np.setdiff1d(np.arange(D),base);ev,V=np.linalg.eigh(cov[np.ix_(free,free)])
+        basis_l=np.zeros((D,D));basis_l[free,:len(free)]=V[:,::-1];basis_l[base,len(free):]=np.eye(len(base))
+        bases[l]=basis_l;covs[l]=cov
+    pooled=sum(covs.values())/len(covs);ev,V=np.linalg.eigh(pooled[np.ix_(free,free)]);basis=np.zeros((D,D));basis[free,:len(free)]=V[:,::-1];basis[base,len(free):]=np.eye(len(base))
+    resume_sha=None
+    if a.resume_model:
+        resume_path=C.SHARED/'models'/f'model_{a.resume_model}.pkl'
+        resumed=pickle.loads(resume_path.read_bytes());resume_sha=C.sha(resume_path)
+        assert (resumed['k'],resumed['q'],resumed['width'],resumed['architecture'],resumed.get('trained_base_p',0))==(a.k,q,a.width,a.architecture,a.base_p)
+        params=jax.tree_util.tree_map(jnp.asarray,resumed['params'])
+    else:params=M.init(jax.random.PRNGKey(a.seed),a.k,basis,a.width)
     sched=optax.warmup_cosine_decay_schedule(1e-5,a.lr,500,a.steps,1e-5)
     opt=optax.chain(optax.clip_by_global_norm(1.),optax.adam(sched))
     state=opt.init(params)
@@ -94,12 +104,15 @@ def main():
         state=jnp.mean(jnp.sum((high(z)-x)**2,axis=1))
         _,dr=jax.jvp(lambda v:high(M.encode(p,v,c)),(x,),(d,))
         return state,jnp.mean(jnp.sum((dr-d)**2,axis=1))
-    vb={l:tuple(jnp.asarray(t[:1024]) for t in val[l]) for l in C.LEVELS}
+    vb={}
+    for l in levels:
+        ids=np.linspace(0,len(val[l][0])-1,min(1024,len(val[l][0])),dtype=int)
+        vb[l]=tuple(jnp.asarray(t[ids]) for t in val[l])
     # Device-resident training avoids one host transfer per step.
-    dx=jnp.asarray(np.concatenate([data[l][0] for l in C.LEVELS]))
-    dc=jnp.asarray(np.concatenate([data[l][1] for l in C.LEVELS]))
-    dd=jnp.asarray(np.concatenate([data[l][2] for l in C.LEVELS]))
-    offsets=np.cumsum([0]+[len(data[l][0]) for l in C.LEVELS])
+    dx=jnp.asarray(np.concatenate([data[l][0] for l in levels]))
+    dc=jnp.asarray(np.concatenate([data[l][1] for l in levels]))
+    dd=jnp.asarray(np.concatenate([data[l][2] for l in levels]))
+    offsets=np.cumsum([0]+[len(data[l][0]) for l in levels])
     @jax.jit
     def chunk(p,st,key,n,dx,dc,dd):
         def body(_,carry):
@@ -107,19 +120,19 @@ def main():
             key,k1,k2=jax.random.split(key,3)
             # Balanced levels, so fine smooth leaves do not overwhelm coarse fronts.
             rows=[]
-            for i in range(len(C.LEVELS)):
+            for i in range(len(levels)):
                 kk=jax.random.fold_in(k1,i)
-                rows.append(jax.random.randint(kk,(a.batch//len(C.LEVELS),),int(offsets[i]),int(offsets[i+1])))
+                rows.append(jax.random.randint(kk,(a.batch//len(levels),),int(offsets[i]),int(offsets[i+1])))
             ix=jnp.concatenate(rows)
             p,st,v=step(p,st,dx[ix],dc[ix],dd[ix],k2)
             return p,st,key,v
         return jax.lax.fori_loop(0,n,body,(p,st,key,jnp.array(0.)))
-    res=dict(meta=C.metadata(),config=vars(a),provenance=provenance,status='running',log=[],precision='float64',q=q)
+    res=dict(meta=C.metadata(),config=vars(a),provenance=provenance,status='running',log=[],precision='float64',q=q,resume_model_sha256=resume_sha)
     key=jax.random.PRNGKey(a.seed+1)
     for start in range(0,a.steps,1000):
         count=min(1000,a.steps-start)
         params,state,key,lv=chunk(params,state,key,count,dx,dc,dd)
-        metrics={str(l):tuple(map(float,evaluate(params,*vb[l]))) for l in C.LEVELS}
+        metrics={str(l):tuple(map(float,evaluate(params,*vb[l]))) for l in levels}
         row=dict(step=start+count,seconds=time.perf_counter()-t0,train_mse=float(lv),
                  val_mse={l:v[0] for l,v in metrics.items()},val_rate_mse={l:v[1] for l,v in metrics.items()})
         res['log'].append(row)
@@ -148,7 +161,7 @@ def main():
         return jnp.sum((J@v-d)**2)
     tangent_error=jax.jit(jax.vmap(tangent_error))
     res['postfit_validation']={}
-    for l in C.LEVELS:
+    for l in levels:
         xx,cc,dd=vb[l];n=len(xx)
         dimension=a.k+len(base)+(0 if homogeneous else 1)
         th,yy,err=fit(xx,cc,jnp.zeros((n,dimension)),jnp.zeros(n,dtype=bool))

@@ -59,7 +59,7 @@ class HighTreeField:
 
 class HighTreeSolver:
     def __init__(self,nu,model=None,leaf='poly',tol=.001,lmin=2,lmax=5,check_dt=.05,
-                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4):
+                 fit_iters=5,predictor=.025,dt_factor=1.,poisson_tol=1e-8,poisson_max=500,hysteresis=.6,psi_q=4,poly_q=4):
         self.nu,self.model,self.leaf,self.tol=nu,model,leaf,tol
         self.lmin,self.lmax,self.check_dt=lmin,lmax,check_dt
         self.predictor,self.dt_factor,self.hysteresis=predictor,dt_factor,hysteresis
@@ -67,9 +67,11 @@ class HighTreeSolver:
         self.psi_q=psi_q;self.psi_D=psi_q**2
         self.q=8;self.ref=dg.Ref(7,16);self.psiref=dg.Ref(psi_q-1,16)
         self.psi_ids=np.array([i*8+j for i in range(psi_q) for j in range(psi_q)])
-        self.polyids=np.array([i*8+j for i in range(4) for j in range(4)])
+        assert poly_q in (4,8)
+        self.poly_q=poly_q;self.PDOF=poly_q**2
+        self.polyids=np.array([i*8+j for i in range(poly_q) for j in range(poly_q)])
         self.k=model['k'] if model else 0;self.NT=self.k+1
-        if model:assert model['q']==8 and model['architecture']=='homogeneous' and self.NT<=16
+        if model:assert model['q']==8 and model['architecture']=='homogeneous' and self.NT<=self.PDOF
         self.fit,self.render=M.fitting_functions(model['params'],self.k,fit_iters,homogeneous=True) if model else (None,None)
         self.params=jax.tree_util.tree_map(jnp.asarray,model['params']) if model else None
         self.poisson,_=make_poisson(poisson_tol,poisson_max);self.action=make_action(self.ref,nu)
@@ -113,8 +115,8 @@ class HighTreeSolver:
         precon=dg.napply(pc.reshape(-1,8,8),[self.ref.B]*2)
         weights=self.ref.w[:,None]*self.ref.w[None,:]
         trunc=np.sum((s-recon)**2*weights,axis=(1,2))
-        shell=np.indices((4,4)).max(0)==3
-        tail=np.sum(sc[:,self.polyids].reshape(-1,4,4)**2*shell,axis=(1,2))
+        shell=np.indices((self.poly_q,self.poly_q)).max(0)==self.poly_q-1
+        tail=np.sum(sc[:,self.polyids].reshape(-1,self.poly_q,self.poly_q)**2*shell,axis=(1,2))
         ptrunc=np.sum((s-precon)**2*weights,axis=(1,2))
         highshell=np.indices((8,8)).max(0)==7
         htail=np.sum(sc.reshape(-1,8,8)**2*highshell,axis=(1,2))
@@ -124,7 +126,7 @@ class HighTreeSolver:
         if self.leaf!='poly':
             for l in np.unique(lev):
                 rows=np.flatnonzero(lev==l)
-                if int(l) not in C.LEVELS:continue
+                if int(l) not in self.model['pod']:continue
                 target=coeff[rows];starget=sc[rows]
                 if self.leaf=='dec':
                     ts=[];rs=[];ss=[]
@@ -198,13 +200,13 @@ class HighTreeSolver:
                 if mode==0:rr=rr[:,self.polyids]
                 if mode==2:
                     val=jnp.einsum('nqi,nq->ni',J,rr)/(1+2e-10)
-                    rr=jnp.pad(val,((0,0),(0,16-self.NT)))
+                    rr=jnp.pad(val,((0,0),(0,self.PDOF-self.NT)))
                 elif mode==1:
                     mass=jnp.einsum('nqi,nqj->nij',J,J);load=jnp.einsum('nqi,nq->ni',J,rr)
                     diagonal=jnp.diagonal(mass,axis1=1,axis2=2)
                     mass+=jax.vmap(jnp.diag)(1e-10*(diagonal+diagonal.mean(1,keepdims=True)))
                     val=M.small_spd_solve(mass,load)
-                    rr=jnp.pad(val,((0,0),(0,16-self.NT)))
+                    rr=jnp.pad(val,((0,0),(0,self.PDOF-self.NT)))
                 out=out.at[rows].add(rr*ok[:,None])
             return out,psi,it,res
         @jax.jit
@@ -230,7 +232,7 @@ class HighTreeSolver:
             setup_start=time.perf_counter();signature=(lev.tobytes(),idx.tobytes())
             if signature!=last_geometry[0]:last_geometry[:]=[signature,geometry(self.psiref,lev,idx)]
             mesh,g=last_geometry[1]
-            theta=np.zeros((mesh.Lp,16));theta[:mesh.L]=th
+            theta=np.zeros((mesh.Lp,self.PDOF));theta[:mesh.L]=th
             conditions=np.zeros(mesh.Lp);conditions[:mesh.L]=C.condition(lev,self.nu)
             pods=np.zeros((mesh.Lp,64,max(self.NT,1)))
             if self.model:
@@ -251,7 +253,7 @@ class HighTreeSolver:
                 theta,psi,it,res=self.kernels[(mesh.shape_key,tuple(len(x) for x in ix))](theta,psi,ix,mask,cf,pods,mesh.invh,mesh.geo,g,dt,n)
                 th=np.asarray(theta)[:mesh.L];psi_old=np.asarray(psi)[:mesh.L];steps+=n;iters+=int(it);worstres=max(worstres,float(res))
                 assert np.isfinite(th).all() and worstres<max(20*self.poisson_tol,1e-7),(t,worstres)
-                count=int(np.sum(np.where(kind==0,16,self.NT)))
+                count=int(np.sum(np.where(kind==0,self.PDOF,self.NT)))
                 hist.append(dict(t=t,interval=interval,unknowns=count,leaves=mesh.L,decoder_leaves=int(np.sum(kind==1)),steps=n))
                 t+=interval
                 if t<outputs[-1]-1e-12:
@@ -279,7 +281,7 @@ class HighTreeSolver:
                           mean_leaves=sum(r['interval']*r['leaves'] for r in hist)/t,
                           mean_decoder_leaves=sum(r['interval']*r['decoder_leaves'] for r in hist)/t,
                           history=hist,steps=steps,cg_iterations=iters,max_poisson_residual=worstres,fits=fit_count,
-                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=8,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle')
+                          tree_changes=changes,new_kernel_shapes=len(self.kernels),auxiliary='tree SIP streamfunction coefficients; no FFT/grid',reduced_leaf_dimension=self.NT,vorticity_order=8,polynomial_order=self.poly_q,streamfunction_order=self.psi_q,preconditioner='symmetric two-level DG V-cycle')
 
     def fields(self,st,N=1024):
         # Analytic differentiation of the tree streamfunction for the scorer.

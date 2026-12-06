@@ -23,7 +23,7 @@ def main():
     fit,_=M.fitting_functions(tp,k,15,homogeneous=True)
     for split in ('train','val'):
         values=[];conditions=[];targets=[]
-        for l in C.LEVELS:
+        for l in sorted(teacher['pod']):
             path=C.SHARED/'data'/teacher['data_tag']/f'{split}_L{l}.npy';cc=np.load(path)[:,:q,:q].reshape(-1,q*q)
             cc[:,0]=0.;cc/=np.maximum(np.linalg.norm(cc,axis=1,keepdims=True),1e-12)
             info=np.load(path.with_name(f'info_{split}_L{l}.npy'));c=C.condition(l,info[:,2]);latent=[]
@@ -48,22 +48,23 @@ def main():
         y=M.decode(tp,z,c,True)
         return jnp.mean(jnp.sum((z-target)**2,axis=1))+.05*jnp.mean(jnp.sum((y-x)**2,axis=1))
     @jax.jit
-    def chunk(enc,state,key,n):
-        x,c,target=sets['train']
+    def chunk(enc,state,key,n,x,c,target):
         def step(_,carry):
             enc,state,key,lv=carry;key,ki=jax.random.split(key);ix=jax.random.randint(ki,(256,),0,len(x))
             lv,g=jax.value_and_grad(loss)(enc,x[ix],c[ix],target[ix]);up,state=opt.update(g,state,enc)
             return optax.apply_updates(enc,up),state,key,lv
         return jax.lax.fori_loop(0,n,step,(enc,state,key,jnp.array(0.)))
     @jax.jit
-    def evaluate(enc):
-        x,c,target=sets['val'];old=M.encode(tp,x,c);new=old+M.network(enc,jnp.concatenate([x,c[:,None]],axis=1))
+    def evaluate(enc,x,c,target):
+        old=M.encode(tp,x,c);new=old+M.network(enc,jnp.concatenate([x,c[:,None]],axis=1))
         return tuple(jnp.mean(jnp.sum((M.decode(tp,z,c,True)-x)**2,axis=1)) for z in (old,new,target))
-    result=dict(meta=C.metadata(),config=vars(a),teacher_sha256=C.sha(src),data_tag=teacher['data_tag'],provenance=provenance,status='running',log=[],precision='float64')
+    result=dict(meta=C.metadata(),config=vars(a),model_summary=dict(k=k,q=q,leaf_dimension=k+1,decoder_width=teacher['width'],encoder_refine_width=a.width),teacher_sha256=C.sha(src),data_tag=teacher['data_tag'],provenance=provenance,status='running',log=[],precision='float64')
     for start in range(0,a.steps,2000):
-        enc,state,key,lv=chunk(enc,state,key,min(2000,a.steps-start));old,new,floor=map(float,evaluate(enc))
+        enc,state,key,lv=chunk(enc,state,key,min(2000,a.steps-start),*sets['train']);old,new,floor=map(float,evaluate(enc,*sets['val']))
         row=dict(step=start+2000,seconds=time.perf_counter()-t0,loss=float(lv),val_old_state_mse=old,val_new_state_mse=new,val_fitted_state_mse=floor)
         result['log'].append(row);print(row,flush=True)
+    x,c,target=sets['val'];old=M.encode(tp,x,c);new=old+M.network(enc,jnp.concatenate([x,c[:,None]],axis=1))
+    result['validation']={name:np.asarray(jnp.sum((M.decode(tp,z,c,True)-x)**2,axis=1)).tolist() for name,z in (('old_squared_errors',old),('new_squared_errors',new),('fitted_squared_errors',target))}
     payload=dict(teacher,params=jax.tree_util.tree_map(np.asarray,dict(tp,enc_refine=enc)),amortized_from=a.model,encoder_refine_width=a.width)
     dst=out/f'model_{a.tag}.pkl';target=C.SHARED/'models'/dst.name;assert not target.exists();dst.write_bytes(pickle.dumps(payload));target.write_bytes(dst.read_bytes())
     result.update(status='complete',model_sha256=C.sha(dst),seconds=time.perf_counter()-t0)

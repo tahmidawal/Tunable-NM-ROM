@@ -52,6 +52,12 @@ def main():
            '| Case | Fixed fine error ceiling | Field step-gap gate |','|---|---:|---:|']
     for case,cap in caps().items():lines.append(f'| {case} | {100*cap:.7g}% | {100*.1*cap:.7g}% |')
     lines+=['','These ceilings are the actual released fine-row errors from Round 1, frozen before Round 2. A qualifying row and its independently halved-step trajectory must both meet the ceiling; their worst output-field gap must be below the gate. Final rows additionally require five warm repetitions.','']
+    new_data=sorted((C.HERE/'out').glob('ns2r2*/data.json'))
+    if new_data:
+        lines+=['## Training data lineage','','| Job / tag | Source | Generation grid | Training / validation flows |','|---|---|---:|---:|']
+        for path in new_data:
+            d=json.loads(path.read_text());cfg=d['config'];lines.append(f"| {path.parent.name} / {cfg['tag']} | {d.get('source','independent physical flows')} | {cfg['N']} | {cfg['ntrain']} / {cfg['nval']} |")
+        lines+=['','Solver-trajectory data are discrete-solver targets, not new truth/reference solutions. Derived fine leaves inherit the recorded parent state resolution and are exact restrictions of its stored polynomial; no additional rate-resolution claim is made.','']
     lines+=['## Independent training and distillation','','| Run / candidate | Latent / total learned coordinates | Output order / decoder width | Updates | Final validation state RMS by level |','|---|---:|---|---:|---|']
     for path in sorted((C.HERE/'out').glob('ns2r2*/train_*.json')):
         d=json.loads(path.read_text());cfg=d['config'];last=d['log'][-1]

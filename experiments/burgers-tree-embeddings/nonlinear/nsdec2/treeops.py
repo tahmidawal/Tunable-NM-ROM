@@ -106,7 +106,10 @@ def make_poisson(tolerance=1e-9,maxiter=400):
     return jax.jit(solve),jax.jit(mat)
 
 
-def make_action(ref,nu):
+def make_action(ref,nu,psi_ref=None):
+    psi_ref=psi_ref or ref
+    PB,PD,Pe=map(jnp.asarray,(psi_ref.B,psi_ref.D,psi_ref.e))
+    Pdt=jnp.asarray(np.stack([psi_ref.dphi(ref.x),psi_ref.dphi(ref.x/2),psi_ref.dphi(.5+ref.x/2)]))
     B,Bt,Dt,D,e,Tf,Tt=map(jnp.asarray,(ref.B,ref.Bt,ref.Dt,ref.D,ref.e,ref.T,ref.Tt))
     de=jnp.asarray(np.stack([ref.dphi(np.array([0.]))[0],ref.dphi(np.array([1.]))[0]]))
     zero=lambda u:jnp.zeros((2,)+u.shape)
@@ -121,18 +124,18 @@ def make_action(ref,nu):
         v=e[side][None,:,None]*v[:,None,:]
         return jnp.moveaxis(v,1,1+axis)
     def rhs(omega,psi,invh,geo):
-        w=dg.apply(omega,[B,B]);u=dg.apply(psi,[B,D])*invh[:,1,None,None]
-        v=-dg.apply(psi,[D,B])*invh[:,0,None,None]
+        w=dg.apply(omega,[B,B]);u=dg.apply(psi,[PB,PD])*invh[:,1,None,None]
+        v=-dg.apply(psi,[PD,PB])*invh[:,0,None,None]
         R=invh[:,0,None,None]*dg.apply(u*w,[Dt,Bt])+invh[:,1,None,None]*dg.apply(v*w,[Bt,Dt])
         for axis,g in enumerate(geo):
             wm=trace(omega,g['m'],1,g['cm'],axis);wp=trace(omega,g['p'],0,g['cp'],axis)
             # Normal velocity from tangential streamfunction differentiation.
             def vel(cells,side,codes):
                 pp=jnp.moveaxis(psi,1+axis,1)[cells]
-                pp=jnp.einsum('nab,a->nb',pp,e[side])
+                pp=jnp.einsum('nab,a->nb',pp,Pe[side])
                 # Derivative along tangential coordinate, with the subface map.
                 # T uses whole/half samples but derivative is in cell coordinates.
-                dtab=jnp.stack([D,jnp.asarray(ref.dphi(ref.x/2)),jnp.asarray(ref.dphi(.5+ref.x/2))])
+                dtab=Pdt
                 return (1 if axis==0 else -1)*jnp.einsum('nb,ngb->ng',pp,dtab[codes[:,0]])*invh[cells,1-axis,None]
             um=vel(g['m'],1,g['cm']);up=vel(g['p'],0,g['cp']);un=.5*(um+up)
             flux=un*.5*(wm+wp)-.5*jnp.maximum(jnp.abs(um),jnp.abs(up))*(wp-wm)

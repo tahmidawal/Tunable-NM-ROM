@@ -382,3 +382,12 @@ over the original homogeneous candidate. `ns2hqual` checks that original
 candidate at the relevant fine-cap thresholds while the other pilots finish.
 Large result JSONs may be whitespace-compacted for versioning; the retained
 source hash and parsed-value equality preserve every repetition and history.
+
+`ns2base5` is also checksum-retained and its staging directory removed. The
+smaller bilinear complement slightly reduces thin-case unknowns relative to
+the original homogeneous pilot but does not beat the same-formulation
+polynomial there. The richer complement in `ns2base9` has a promising medium
+threshold below that polynomial count, followed by a worse error at the next
+tighter threshold. This nonmonotonicity is retained, not interpolated away.
+`ns2bqual` therefore starts with the exact promising thin-case setting and
+compares full, half and quarter steps before final model/step selection.

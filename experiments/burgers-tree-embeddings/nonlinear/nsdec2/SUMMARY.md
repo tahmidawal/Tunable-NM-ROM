@@ -323,6 +323,54 @@ Equal-error comparison: fewest measured unknowns among rows meeting each release
 | nsB_thin | 2.47492% | dec | 2.474% | 10359 | 4.365 |
 | nsB_thin | 2.47492% | pod | 2.315% | 9163.5 | 2.887 |
 
+## Evolution sweep: ns2base5
+
+GPU: NVIDIA A100 80GB PCIe, GPU-1ae08085-d922-d6fc-f768-bc37bc584a4c. Source `258a263acb34129714876b1ede8e84ab1522b110`; job 7919532. All rows retained below.
+
+Decoder `h5b1q8r25w128`; sensor `euler`; leaf policy `economical`; decoder polynomial correction degree 1; predictor 0.025; adaptation interval 0.025; time-step multiplier 1.0. FFT scratch requires the square of the grid width values per scalar array, additional to evolved leaf coordinates. The POD control always has the same number of independent coordinates as the decoder, including any polynomial correction.
+
+Exploratory pilot: 1 warm repetition(s) per completed setting; timing statistics are provisional and not the final performance claim.
+
+Analytic initial-field evaluation is inside the solve timer.
+
+| case | method | grid / threshold or released setting | worst error | mean unknowns | mean trained/POD leaves | warm seconds: median [repetitions]; outliers | status |
+|---|---|---|---:|---:|---:|---|---|
+| nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.98 [17.98]; 0 | ok |
+| nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 44.97 [44.97]; 0 | ok |
+| nsB_thin | poly | 256 / 0.01 / dt ×1 | 34.98% | 6112 | 0 | 1.736 [1.736]; 0 | ok |
+| nsB_thin | poly | 256 / 0.005 / dt ×1 | 3.259% | 7704 | 0 | 1.852 [1.852]; 0 | ok |
+| nsB_thin | poly | 256 / 0.003 / dt ×1 | 2.255% | 9452 | 0 | 1.931 [1.931]; 0 | ok |
+| nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.852 [1.852]; 0 | ok |
+| nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 2.011 [2.011]; 0 | ok |
+| nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.918 [1.918]; 0 | ok |
+| nsB_thin | dec | 256 / 0.01 / dt ×1 | 15.23% | 5249.6 | 120.5 | 4.316 [4.316]; 0 | ok |
+| nsB_thin | dec | 256 / 0.005 / dt ×1 | 5.682% | 6957.5 | 107.6 | 4.275 [4.275]; 0 | ok |
+| nsB_thin | dec | 256 / 0.003 / dt ×1 | 2.96% | 8536.7 | 107.3 | 4.283 [4.283]; 0 | ok |
+| nsB_thin | dec | 256 / 0.002 / dt ×1 | 2.163% | 10036 | 105.5 | 4.441 [4.441]; 0 | ok |
+| nsB_thin | dec | 256 / 0.001 / dt ×1 | 2.254% | 13271 | 105.1 | 4.294 [4.294]; 0 | ok |
+| nsB_thin | dec | 256 / 0.0003 / dt ×1 | 0.1558% | 17760 | 99.13 | 4.354 [4.354]; 0 | ok |
+| nsB_thin | pod | 256 / 0.01 / dt ×1 | 30.23% | 5433.3 | 115.2 | 2.879 [2.879]; 0 | ok |
+| nsB_thin | pod | 256 / 0.005 / dt ×1 | 4.141% | 7204.3 | 98.25 | 2.738 [2.738]; 0 | ok |
+| nsB_thin | pod | 256 / 0.003 / dt ×1 | 2.102% | 8904.3 | 98.25 | 2.674 [2.674]; 0 | ok |
+| nsB_thin | pod | 256 / 0.002 / dt ×1 | 2.125% | 10403 | 99.58 | 2.718 [2.718]; 0 | ok |
+| nsB_thin | pod | 256 / 0.001 / dt ×1 | 2.245% | 13496 | 100 | 2.889 [2.889]; 0 | ok |
+| nsB_thin | pod | 256 / 0.0003 / dt ×1 | 0.1527% | 17901 | 93 | 2.895 [2.895]; 0 | ok |
+
+![Same-job complete sweep](out/figures/ns2base5.png)
+
+Equal-error comparison: fewest measured unknowns among rows meeting each released row’s actual worst-error cap. All warm repetitions must meet the cap. This selection is separate from the full sweep above; every time is from the selected setting’s own repetitions.
+
+| case | target | method | error | mean unknowns | median warm seconds |
+|---|---:|---|---:|---:|---:|
+| nsB_thin | 13.5823% | released | 13.58% | 19495 | 17.98 |
+| nsB_thin | 13.5823% | poly | 3.259% | 7704 | 1.852 |
+| nsB_thin | 13.5823% | dec | 5.682% | 6957.5 | 4.275 |
+| nsB_thin | 13.5823% | pod | 4.141% | 7204.3 | 2.738 |
+| nsB_thin | 2.47492% | released | 2.475% | 35148 | 44.97 |
+| nsB_thin | 2.47492% | poly | 2.255% | 9452 | 1.931 |
+| nsB_thin | 2.47492% | dec | 2.163% | 10036 | 4.441 |
+| nsB_thin | 2.47492% | pod | 2.102% | 8904.3 | 2.674 |
+
 ## Evolution sweep: ns2cap16
 
 GPU: NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc. Source `6f2f270aa6a03aca84d01c8e4a7f746d335d468e`; job 7919075. All rows retained below.
@@ -841,7 +889,7 @@ No evolution. Each reference snapshot is independently fitted; this is a represe
 
 ## GPU allocation accounting
 
-Observed 2026-12-06T05:36:10.276681+00:00: 7.1069 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 7.1977 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
+Observed 2026-12-06T05:42:06.579490+00:00: 7.3608 A100 allocation hours plus 0.090714 GB10 smoke-test scope hours = 7.4515 GPU-hours elapsed of the 40 GPU-hour budget, including training and cold compilation. Running allocations continue to accrue; reserved wall limits are not reported as consumed hours. Local durations come from the owned systemd jaxrun scopes and include failed checks.
 
 | job | id | state | elapsed hours |
 |---|---:|---|---:|
@@ -865,10 +913,11 @@ Observed 2026-12-06T05:36:10.276681+00:00: 7.1069 A100 allocation hours plus 0.0
 | ns2cap8 | 7919059 | COMPLETED | 0.46639 |
 | ns2cap16 | 7919075 | COMPLETED | 0.50583 |
 | ns2btrain | 7919392 | COMPLETED | 0.07 |
-| ns2base9 | 7919494 | RUNNING | 0.5675 |
+| ns2base9 | 7919494 | RUNNING | 0.66639 |
 | ns2base2 | 7919500 | COMPLETED | 0.48167 |
-| ns2base5 | 7919532 | RUNNING | 0.48389 |
-| ns2hqual | 7919785 | RUNNING | 0.023611 |
+| ns2base5 | 7919532 | COMPLETED | 0.51778 |
+| ns2hqual | 7919785 | RUNNING | 0.1225 |
+| ns2bqual | 7919816 | RUNNING | 0.022222 |
 
 ## Current verdict
 
@@ -879,6 +928,7 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 | file | job | source commit | SHA256 |
 |---|---:|---|---|
 | `out/ns2base2/solve.json` | 7919500 | `ddc771f1cc1ed834ab4bb5a2999b65dd18800167` | `81f431886fbd3eb4400aaf6fbf78a105d0c95a16e80a21f416ae0b78a13868a2` |
+| `out/ns2base5/solve.json` | 7919532 | `258a263acb34129714876b1ede8e84ab1522b110` | `6ef39b4f85203686815e609214e8426fe63924f6f1ad845d7144b17830fe7091` |
 | `out/ns2btrain/train_h5b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `528d0e3d7d55ecd61266a9b57f8fbd791e005d08303734fa83c17f4d756ae8cd` |
 | `out/ns2btrain/train_h5b2q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `12a2fb62fd78e830723a2ff8b8c51d2401ca14a1930c845f880b606cdc6cdc8d` |
 | `out/ns2btrain/train_h9b1q8r25w128.json` | 7919392 | `ae5607e894c940a02dc3fb8d1d12a440c082b935` | `2e02e49bfd18ff33cecec43cfda0909e83d6ee2db5a24c87af3d383e80fc0ef2` |
@@ -918,15 +968,33 @@ The incompressible formulation and the trained-leaf contribution are separate cl
 - **FFT grid:** auxiliary uniform samples for that global operation and weak integration; it is not independently time-stepped.
 - **Leaf / level:** one square of the quadtree; increasing its level by one halves its width.
 - **Latent / decoder:** per-leaf coordinates and the shared trained nonlinear map from those coordinates to a field.
+- **Encoder / fitting:** a trained initial guess for the coordinates / subsequent numerical adjustment to match a leaf field.
+- **Homogeneous / standard map:** a decoder whose output scales with its coordinate amplitude / a decoder with separate shape and amplitude coordinates.
+- **Latent count / leaf unknowns:** learned shape coordinates / all independent coordinates on that leaf, including explicit polynomial coefficients and any separate amplitude.
+- **Output order / width:** the number of Legendre modes per spatial axis / the number of units in each hidden network layer. Tensor order gives one less as the polynomial degree along each axis.
+- **Polynomial correction degree:** the degree along each axis of the independently evolved low-order block removed from decoder training targets.
+- **Rate / rate weight:** the physical time derivative of a normalized training shape / its relative weight in the autoencoder derivative training loss.
+- **Validation normalized RMS:** reconstruction root-mean-square error relative to the normalized target after removing explicitly represented low coefficients. Different removed blocks change this normalization.
+- **Median / 90th percentile:** the middle sample value / the value below which nine tenths of the samples lie. State and rate outliers count samples above the stated diagnostic cutoffs.
+- **Completed steps / fixed neural parameters / payload bytes:** training updates / shared stored network coefficients / the size of the retained model file, including its linear bases.
+- **Precision / storage:** arithmetic format / saved sample format; float64 has double precision, while float32 has single precision.
 - **POD:** a linear basis learned from the same training snapshots; the control has the same number of independent leaf coordinates.
 - **Polynomial:** a leaf with freely evolved tensor-polynomial coefficients, without training.
+- **Method tags:** `dec` is the trained nonlinear leaf, `pod` the learned linear control, `poly` the incompressible polynomial control, and `released` the released weakly compressible polynomial solver. `direct_grid` independently evolves the full diagnostic Fourier grid; `full_poly_limit` evolves a complete polynomial grid space.
+- **Case / released setting:** the named thick or thin development shear layer / the released polynomial degree, adaptation threshold and maximum tree level, separated by colons.
 - **Weak action / tangent mass:** integration against representation directions and their inner-product matrix; these determine the leaf parameter rate.
 - **Threshold:** the refinement criterion, based on leaf width squared times the local vorticity fit error of a short rate predictor.
 - **Hysteresis:** a stricter criterion for merging, to avoid rapid changes between representations.
 - **Worst error:** largest relative velocity error over the output times; initial error is stored separately.
 - **Mean unknowns:** independently evolved leaf coordinates averaged with physical time as weight; fixed shared network weights and FFT scratch arrays are reported separately.
+- **Mean trained/POD leaves / mean snapshot unknowns:** time-averaged active reduced leaves / the average coordinate count across independently fitted reference snapshots without evolution.
+- **Time-step factor / field gap / same output trees:** multiplier of the recorded explicit-step bound / relative difference between actual output velocity fields at two step sizes / exact agreement of leaf types, levels and positions at saved times.
+- **Target / cap / decision:** the maximum allowed benchmark error / the same ceiling / whether a measured candidate passes the declared numerical checks for final selection.
 - **Warm / cold:** solve with relevant compiled kernels already cached / first solve including compilation.
 - **Timing outlier:** a retained warm solve taking more than 1.5 times its setting’s median; no such repetitions are discarded.
 - **Development / validation:** the two cases used to guide method choices / independent generated flows used to monitor training.
+- **Status:** `ok` is a finite uncontended completed measurement; `failed` records an unsuccessful trajectory; `contended` has another process using the measured GPU. Slurm job state reports whether its allocation is running or finished.
+- **Job / id / elapsed hours:** the owned run name / its Slurm allocation number / allocated wall time, including compilation and failed work. GPU-hours sum one allocated GPU per job plus local smoke-test scopes.
+- **Source commit / SHA256:** the immutable source revision / a content fingerprint used to verify copied files.
 - **Resolution gap:** difference between two spectral resolutions on the same generated flow.
 - **Provisional:** the relevant complete comparisons or numerical checks have not all finished.

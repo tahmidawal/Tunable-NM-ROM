@@ -82,7 +82,7 @@ for keep in sorted((C.HERE/'out').glob('ns2*/retained.json')):
         if r['file'].endswith(('solve.json','accuracy.json')) and 'model_sha256' in d:
             assert d['model_sha256'] in trained,(p['name'],d['model_sha256'])
             stats['training_provenance']=trained[d['model_sha256']]
-        if r['file'].endswith('/comparison.json'):
+        if Path(r['file']).name.startswith('comparison') and r['file'].endswith('.json'):
             assert d['status']=='complete' and d['model_sha256'] in trained,p['name']
             stats['training_provenance']=trained[d['model_sha256']]
             cfg=d['config'];expected=len(cfg['cases'].split(','))*sum(1 if sp.startswith('uniform:') else len(cfg['modes'].split(',')) for sp in cfg['specs'].split(';'))

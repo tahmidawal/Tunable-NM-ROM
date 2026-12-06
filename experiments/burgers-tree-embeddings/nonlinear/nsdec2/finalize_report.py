@@ -62,14 +62,14 @@ def main():
     dim=d['model_summary']['leaf_dimension'];grid=int(d['config']['grids'])
     architecture=d['model_summary']['architecture']
     text=['# Trained leaves on development Navier–Stokes','',
-          'The trained method beats the released polynomial tree on both development cases at the same error caps. These are final repeated measurements for this benchmark.', '',
-          f"It evolves vorticity on an adaptive quadtree using a shared, rate-trained {architecture} decoder with {dim} coordinates per learned leaf. A {grid}×{grid} auxiliary FFT grid supplies the incompressible Poisson solve and weak action; its full cost is timed. Polynomial and POD controls use the same formulation. The FFT grid and fixed weights are additional storage, not evolved unknowns.",'',
+          'The development-tuned trained method beats the released polynomial tree on both cases at the same error caps. These are final repeated measurements for this benchmark.', '',
+          f"It evolves vorticity on an adaptive quadtree using a shared, rate-trained {architecture} decoder with {dim} coordinates per learned leaf, including independent low polynomial moments. A {grid}×{grid} auxiliary FFT grid supplies the incompressible Poisson solve and weak action; its full cost is timed. Polynomial and POD controls use the same formulation. The FFT grid and fixed weights are additional storage, not evolved unknowns.",'',
           f"All rows below come from one uncontended A100 job, `{a.job}` ({keep['job']}), in float64 with highest matrix precision. Times are medians of {d['config']['repeats']-1} warm solves. Each row is the fewest-unknown measured setting meeting its case’s released error cap; full threshold sweeps, failures, raw repetitions and outlier counts are in SUMMARY.md.",'',
-          '| Case | Method | Worst error | Mean unknowns | Warm seconds |',
+          '| Case | Method | Worst error | Mean unknowns | Warm seconds (outliers) |',
           '|---|---|---:|---:|---:|']
     for case,s in selection.items():
         for mode,r in s['rows'].items():
-            text.append(f"| {case} | {names[mode]} | {100*r['worst_evolved']:.4f}% | {r['mean_unknowns']:,.0f} | {r['warm_seconds_median']:.3f} |")
+            text.append(f"| {case} | {names[mode]} | {100*r['worst_evolved']:.4f}% | {r['mean_unknowns']:,.0f} | {r['warm_seconds_median']:.3f} ({r['timing_outliers']}) |")
     text+=['']
     comparisons=[];contributions=[];shares=[]
     for case,s in selection.items():
@@ -85,7 +85,7 @@ def main():
            'The formulation accounts for much of the speed gain. The learned contribution is '+ '; '.join(contributions)+f". Trained leaves carry {shares[0]:.1f}% / {shares[1]:.1f}% of evolved coordinates (A/B).", '',
            f"Nonlinear step-halving field gaps are {100*gaps['nsA_thick']['dec']:.4g}% / {100*gaps['nsB_thin']['dec']:.4g}% (A/B); both controls are also checked. GPU use: {usage['total_gpu_hours']:.3f} hours of {usage['budget_gpu_hours']:g}, including {usage['gpu_hours']:.3f} A100 allocation hours and {usage['local_gpu_hours']:.3f} local smoke-test hours. Source `{keep['source_commit'][:9]}`; training `{checked['training_provenance']['commit'][:9]}`.",'',
            'Unresolved: general tree Poisson solvers and sealed-case generalization are untested. Split-acoustic and acoustic-trajectory training were unnecessary after the incompressible win. Sealed data remained unopened.', '',
-           'Glossary: worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; FFT = fast Fourier transform.', '']
+           'Glossary: worst error = maximum relative velocity error over output times; mean unknowns = time-weighted evolved coordinates; POD = learned linear basis; warm = compiled kernels cached; outlier = retained time above 1.5× median; FFT = fast Fourier transform.', '']
     report='\n'.join(text)
     assert len(re.findall(r'\S+',report))<500,len(re.findall(r'\S+',report))
     C.save(C.HERE/'out/final_selection.json',dict(job=a.job,job_id=keep['job'],source_commit=keep['source_commit'],

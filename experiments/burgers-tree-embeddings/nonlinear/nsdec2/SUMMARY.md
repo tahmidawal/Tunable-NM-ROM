@@ -409,17 +409,8 @@ This pilot prepared the analytic initial field before timing; initial tree fitti
 | nsB_thin | released | 3:0.01:7 | 13.58% | 19495 | — | 17.43 [17.43]; 0 | ok |
 | nsB_thin | released | 3:0.003:7 | 2.475% | 35148 | — | 43.92 [43.92]; 0 | ok |
 | nsB_thin | dec | 256 / 0.03 | —% | — | — | — | failed |
-
-Failure `nsB_thin` / `256 / 0.03`: `AssertionError('nonfinite at 0.325')`
-
 | nsB_thin | dec | 256 / 0.01 | —% | — | — | — | failed |
-
-Failure `nsB_thin` / `256 / 0.01`: `AssertionError('nonfinite at 0.27499999999999997')`
-
 | nsB_thin | dec | 256 / 0.003 | —% | — | — | — | failed |
-
-Failure `nsB_thin` / `256 / 0.003`: `AssertionError('nonfinite at 0.5750000000000002')`
-
 | nsB_thin | dec | 256 / 0.001 | 2.21% | 14201 | 96.13 | 3.558 [3.558]; 0 | ok |
 | nsB_thin | dec | 256 / 0.0003 | 0.1758% | 18056 | 93.29 | 3.609 [3.609]; 0 | ok |
 | nsB_thin | pod | 256 / 0.03 | 28.3% | 2665 | 168.5 | 2.396 [2.396]; 0 | ok |
@@ -432,6 +423,12 @@ Failure `nsB_thin` / `256 / 0.003`: `AssertionError('nonfinite at 0.575000000000
 | nsB_thin | poly | 256 / 0.003 | 2.255% | 9452 | 0 | 1.719 [1.719]; 0 | ok |
 | nsB_thin | poly | 256 / 0.001 | 2.243% | 14064 | 0 | 1.872 [1.872]; 0 | ok |
 | nsB_thin | poly | 256 / 0.0003 | 0.1641% | 18492 | 0 | 1.754 [1.754]; 0 | ok |
+
+Failure `nsB_thin` / `256 / 0.03`: `AssertionError('nonfinite at 0.325')`
+
+Failure `nsB_thin` / `256 / 0.01`: `AssertionError('nonfinite at 0.27499999999999997')`
+
+Failure `nsB_thin` / `256 / 0.003`: `AssertionError('nonfinite at 0.5750000000000002')`
 
 ![Same-job complete sweep](out/figures/ns2econ8.png)
 
@@ -598,13 +595,7 @@ This pilot prepared the analytic initial field before timing; initial tree fitti
 | nsB_thin | dec | 256 / 0.01 / dt ×0.5 | 11.74% | 5473.8 | 120.9 | 6.196 [6.196]; 0 | ok |
 | nsB_thin | dec | 256 / 0.007 / dt ×0.5 | 12.84% | 6252.6 | 115.6 | 6.213 [6.213]; 0 | ok |
 | nsB_thin | dec | 256 / 0.003 / dt ×0.5 | —% | — | — | — | failed |
-
-Failure `nsB_thin` / `256 / 0.003 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
-
 | nsB_thin | dec | 256 / 0.002 / dt ×0.5 | —% | — | — | — | failed |
-
-Failure `nsB_thin` / `256 / 0.002 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
-
 | nsB_thin | dec | 256 / 0.001 / dt ×0.5 | 2.166% | 13460 | 102.9 | 5.941 [5.941]; 0 | ok |
 | nsB_thin | dec | 256 / 0.0003 / dt ×0.5 | 0.1733% | 17981 | 91.96 | 6.051 [6.051]; 0 | ok |
 | nsB_thin | pod | 256 / 0.01 / dt ×1 | 35.52% | 5541.5 | 123.8 | 2.658 [2.658]; 0 | ok |
@@ -619,6 +610,10 @@ Failure `nsB_thin` / `256 / 0.002 / dt ×0.5`: `AssertionError('nonfinite at 1.0
 | nsB_thin | poly | 256 / 0.002 / dt ×1 | 2.291% | 11056 | 0 | 1.739 [1.739]; 0 | ok |
 | nsB_thin | poly | 256 / 0.001 / dt ×1 | 2.243% | 14064 | 0 | 1.865 [1.865]; 0 | ok |
 | nsB_thin | poly | 256 / 0.0003 / dt ×1 | 0.1641% | 18492 | 0 | 1.893 [1.893]; 0 | ok |
+
+Failure `nsB_thin` / `256 / 0.003 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
+
+Failure `nsB_thin` / `256 / 0.002 / dt ×0.5`: `AssertionError('nonfinite at 1.0499999999999998')`
 
 ![Same-job complete sweep](out/figures/ns2rate8.png)
 

@@ -29,9 +29,32 @@ The diagonal regularizer $\Lambda$ is scaled by the tangent mass diagonal. Const
 
 The FFT grid is **auxiliary storage and computation**, fully included in solve time; it is never independently advanced in the reduced solver. This is a global Fourier coupling for a periodic benchmark, not a local DG flux or a general tree Poisson solver. Polynomial and POD controls use this same coupling and quadrature. A separately labeled direct-grid diagnostic tests the action and the complete polynomial-space limit.
 
+```mermaid
+flowchart TD
+    weights[Fixed trained decoder or POD weights]:::trained
+    subgraph timed[Timed solve]
+        state[Adaptive leaf coordinates]:::evolved
+        reconstruct[Leaf reconstruction]:::scratch
+        fft[Auxiliary grid: FFT Poisson and weak action]:::scratch
+        tangent[Leaf mass solve and RK4 update]:::scratch
+        adapt[Predictor, tree selection and fitting]:::scratch
+        state --> reconstruct --> fft --> tangent --> state
+        fft --> adapt --> state
+        state --> saved[Retained output leaf states]:::evolved
+    end
+    weights --> reconstruct
+    weights --> tangent
+    weights --> adapt
+    saved --> score[Velocity error scoring outside timer]
+    reference[Development spectral reference] --> score
+    classDef trained fill:#d9ead3,stroke:#38761d,color:#111;
+    classDef evolved fill:#fce5cd,stroke:#b45f06,color:#111;
+    classDef scratch fill:#d9eaf7,stroke:#16537e,color:#111;
+```
+
 At fixed physical intervals, the solver forms a short rate predictor, then builds a top-down tree from its own state. The indicator is leaf width squared times the local vorticity RMS fitting error. An alternative tangent predictor is retained as an experimental arm. The economical policy chooses a reduced leaf when it passes and uses fewer coordinates than the polynomial alternative. Coarsening uses a stricter threshold; existing latent coordinates are considered as fitting initial guesses. Polynomial fallback remains available. Reference solutions are used only after the solve for scoring.
 
-Timing starts before initial tree fitting and includes adaptation, fitting, Poisson work, integration, and retention of output leaf states. Reference scoring is outside that timer. Cold compilation and every warm repetition are retained. Means of evolved coordinate counts are weighted by physical time. Fixed network weights, tree bookkeeping, and FFT scratch are additional storage, not evolved unknowns; the released solver's count likewise refers to its evolved coefficients.
+Final benchmark timing starts before analytic initial-field evaluation and initial tree fitting, and includes adaptation, fitting, Poisson work, integration, and retention of output leaf states. Earlier pilots evaluated the analytic field before timing and are labeled in SUMMARY.md. Reference scoring is outside that timer. Cold compilation and every warm repetition are retained. Means of evolved coordinate counts are weighted by physical time. Fixed network weights, tree bookkeeping, and FFT scratch are additional storage, not evolved unknowns; the released solver's count likewise refers to its evolved coefficients.
 
 Early state-only pilot models used float32 sample storage despite double-precision computation. These are retained as exploratory history. The rate and homogeneous training suites regenerate coefficients and rates in float64, and the final selected model must come from those suites. State, mass solves, trained weights, scoring and matrix multiplication precision are checked for the final comparison.
 

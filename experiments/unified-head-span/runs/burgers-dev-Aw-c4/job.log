@@ -1,0 +1,22 @@
+source_commit=d1807ff8d97d5f39aac38eaca03dd04799e760e9 job=7785233 host=pax144
+NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.34:/projects/paralab  4.6T  2.7T  2.0T  58% /cluster/tufts/paralab
+E1201 20:13:48.951769  404944 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1201 20:13:52.095418  405011 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+case 4 head err=1.4999e-02 evolved=1.1368e-02 t=2.15s stat=True it=274
+case 4 span err=1.6821e-03 evolved=7.7439e-04 t=1.62s stat=True it=150
+case 4 span_common err=1.4999e-02 evolved=1.1672e-02 t=1.62s stat=True it=150
+case 4 Aw_0 err=1.6821e-03 evolved=7.7439e-04 t=1.74s stat=True it=150
+case 4 Aw_0.0001 err=2.9091e-03 evolved=9.9356e-04 t=11.01s stat=True it=1149
+case 4 Aw_0.001 err=5.4756e-03 evolved=3.5428e-03 t=5.31s stat=True it=535
+case 4 Aw_0.003 err=8.0170e-03 evolved=6.3164e-03 t=4.36s stat=True it=432
+case 4 Aw_0.01 err=1.0898e-02 evolved=8.6649e-03 t=3.62s stat=True it=352
+case 4 Aw_0.03 err=1.2570e-02 evolved=9.9455e-03 t=3.27s stat=True it=315
+case 4 Aw_0.1 err=1.3942e-02 evolved=1.0971e-02 t=3.05s stat=True it=291
+case 4 Aw_0.3 err=1.4592e-02 evolved=1.1279e-02 t=3.01s stat=True it=287
+case 4 Aw_1 err=1.4905e-02 evolved=1.1362e-02 t=2.92s stat=True it=277
+case 4 Aw_1e+08 err=1.4999e-02 evolved=1.1368e-02 t=2.89s stat=True it=274
+done
+RUN_EXIT=0

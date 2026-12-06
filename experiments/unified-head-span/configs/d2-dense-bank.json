@@ -1,0 +1,45 @@
+{
+ "mesh": 64,
+ "horizon": 0.2,
+ "family": "B",
+ "truth_n": 192,
+ "truth_dt": 0.00025,
+ "bank": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/bank128_s0b",
+ "heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64",
+ "frozen": "ns3d-hard/frozen_rank",
+ "cohort": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_dev",
+ "bank_inputs": [
+  "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_bank0",
+  "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/genB_bank1"
+ ],
+ "energy_rule": 0.98,
+ "trunc_tol": 1e-06,
+ "bank_rank": 128,
+ "gram_block": 96,
+ "ranks": [
+  96,
+  128
+ ],
+ "settings": [
+  [
+   20,
+   3
+  ],
+  [
+   40,
+   3
+  ]
+ ],
+ "timing_cases": [
+  0,
+  8,
+  16,
+  24,
+  32,
+  40,
+  48,
+  56
+ ],
+ "reps": 5,
+ "mode": "bank"
+}

@@ -1,0 +1,22 @@
+source_commit=9bc74db903ccbbd6d9235bbdb55f45507c22f1b7 job=7830434 host=pax049
+NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.32:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+energy rule: {'complete_tests': 159012, 'min_capture_complete': 0.6997599137323495, 'median_capture_complete': 0.8719504474724585, 'min_capture_2336': 0.05539967874348723, 'M_rule': 154116, 'rule_basis': 'relative to complete test space (registered fallback)', 'min_capture_M_rule': 0.6934550871508818}
+W1203 14:11:28.727611 2410409 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 10.58GiB (rounded to 11362664448)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1203 14:11:28.728164 2410409 bfc_allocator.cc:525] ***_______________________*******************________*************************************_________*
+offline: 112s rows=437
+head_frozen: 8.5415e-03 / 1.8721e-03
+span_frozen: 1.0590e-01 / 6.0656e-02
+rule_s10_i3: 2.1197e-02 / 9.2081e-03
+rule_s10_i6: 2.1197e-02 / 9.2081e-03
+rule_s20_i3: 1.0675e-02 / 3.8064e-03
+rule_s20_i6: 1.0675e-02 / 3.8063e-03
+rule_s40_i3: 9.8747e-03 / 3.9981e-03
+rule_s40_i6: 9.8747e-03 / 3.9981e-03
+done
+RUN_EXIT=0

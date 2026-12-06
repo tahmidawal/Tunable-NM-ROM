@@ -1,0 +1,28 @@
+source_commit=13643640adc10dc0eedfc130fafccc03d99e0382 job=7911273 host=pax144
+NVIDIA A100-PCIE-40GB, GPU-0b2a024c-28eb-cef6-c2e0-40338d5b4e8e, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.22:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+regenerated 1/2 18s
+reference reproduction: max relative gap 0.00e+00
+regenerated 1/4 15s
+gram rows 24/24
+eigh dimension 24
+pod rank=24 orth=1.576e-10 energy_tail=3.080e-07
+bank control: {'subspace': {'96': {'min_cosine': 0.955918174135314, 'median_cosine': 0.9999268788921163}}}
+gram rows 84/84
+eigh dimension 84
+pod rank=57 orth=6.806e-06 energy_tail=1.278e-12
+r96 old-bank floor median by frame [0.086 0.729 0.725 0.382 0.102 0.25  0.306 0.224 0.164 0.287 0.344 0.276
+ 0.246 0.364 0.417 0.343 0.277 0.387 0.477 0.443 0.446]
+r96 head median by frame [0.088 0.867 0.833 0.415 0.251 0.427 0.431 0.304 0.218 0.327 0.379 0.317
+ 0.298 0.404 0.454 0.399 0.357 0.437 0.514 0.488 0.515]
+r96 old-bank span s20 median by frame [0.086 0.796 0.785 0.524 0.424 0.472 0.483 0.442 0.44  0.505 0.547 0.532
+ 0.536 0.599 0.629 0.585 0.552 0.614 0.681 0.66  0.641]
+r96 dense-bank floor median by frame [2.177 2.23  2.428 2.708 3.03  3.371 3.72  4.068 4.406 4.727 5.028 5.307
+ 5.563 5.799 6.018 6.229 6.442 6.67  6.924 7.215 7.547]
+r96 dense-bank span s20 median by frame [ 2.177  2.471  2.724  3.083  3.458  3.791  4.136  4.49   4.845  5.198
+  5.547  5.899  6.263  6.629  7.296  8.167  8.483  8.833  9.28  10.414
+ 11.718]
+done
+RUN_EXIT=0

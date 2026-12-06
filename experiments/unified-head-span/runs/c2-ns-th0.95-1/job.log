@@ -1,0 +1,24 @@
+source_commit=d47610a1a18cc40681a9aff30eeb48c9c362689c job=7829978 host=pax052
+NVIDIA A100-PCIE-40GB, GPU-bb4e19ff-0892-5a5e-3ae1-260b08a89f57, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.36:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+M_rule 29420 {'trunc1e-06': 278}
+case 202609202/4 head_584 rows=584 err=1.0375e-03 floor=1.0157e-03 fast=15.5ms it=62 stat=True/True
+case 202609202/4 span_trunc1e-06 rows=278 err=1.1266e-03 floor=1.0157e-03 fast=21.1ms it=63 stat=True/True
+case 202609202/5 head_584 rows=584 err=1.8560e-03 floor=1.8234e-03 fast=15.2ms it=61 stat=True/True
+case 202609202/5 span_trunc1e-06 rows=278 err=1.9813e-03 floor=1.8234e-03 fast=20.0ms it=62 stat=True/True
+case 202609202/6 head_584 rows=584 err=6.9361e-04 floor=6.8226e-04 fast=15.1ms it=61 stat=True/True
+case 202609202/6 span_trunc1e-06 rows=278 err=7.1953e-04 floor=6.8226e-04 fast=19.9ms it=62 stat=True/True
+case 202609202/7 head_584 rows=584 err=7.9182e-04 floor=7.8771e-04 fast=15.0ms it=61 stat=True/True
+case 202609202/7 span_trunc1e-06 rows=278 err=8.1342e-04 floor=7.8771e-04 fast=20.1ms it=63 stat=True/True
+case 2026111901/4 head_584 rows=584 err=1.0059e-03 floor=1.0024e-03 fast=15.0ms it=61 stat=True/True
+case 2026111901/4 span_trunc1e-06 rows=278 err=1.0267e-03 floor=1.0024e-03 fast=20.4ms it=64 stat=True/True
+case 2026111901/5 head_584 rows=584 err=7.2870e-04 floor=7.2798e-04 fast=15.1ms it=61 stat=True/True
+case 2026111901/5 span_trunc1e-06 rows=278 err=7.4062e-04 floor=7.2798e-04 fast=20.0ms it=63 stat=True/True
+case 2026111901/6 head_584 rows=584 err=9.2510e-04 floor=9.0758e-04 fast=15.2ms it=61 stat=True/True
+case 2026111901/6 span_trunc1e-06 rows=278 err=9.3903e-04 floor=9.0758e-04 fast=20.2ms it=63 stat=True/True
+case 2026111901/7 head_584 rows=584 err=6.9431e-04 floor=6.6416e-04 fast=15.0ms it=61 stat=True/True
+case 2026111901/7 span_trunc1e-06 rows=278 err=7.6507e-04 floor=6.6416e-04 fast=19.9ms it=62 stat=True/True
+done
+RUN_EXIT=0

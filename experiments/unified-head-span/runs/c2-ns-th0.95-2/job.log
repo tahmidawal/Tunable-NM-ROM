@@ -1,0 +1,24 @@
+source_commit=d47610a1a18cc40681a9aff30eeb48c9c362689c job=7829979 host=pax007
+NVIDIA A100 80GB PCIe, GPU-a99352dc-3917-8d4c-01f8-497ddafdd96f, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.21:/projects/paralab  4.6T  2.7T  1.9T  59% /cluster/tufts/paralab
+jax_backend=gpu
+M_rule 29420 {'trunc1e-06': 278}
+case 202609202/8 head_584 rows=584 err=8.3979e-04 floor=8.3754e-04 fast=14.8ms it=61 stat=True/True
+case 202609202/8 span_trunc1e-06 rows=278 err=8.6528e-04 floor=8.3754e-04 fast=19.4ms it=63 stat=True/True
+case 202609202/9 head_584 rows=584 err=1.2633e-03 floor=1.2628e-03 fast=15.1ms it=61 stat=True/True
+case 202609202/9 span_trunc1e-06 rows=278 err=1.3763e-03 floor=1.2628e-03 fast=19.9ms it=64 stat=True/True
+case 202609202/10 head_584 rows=584 err=1.0399e-03 floor=9.9363e-04 fast=15.1ms it=61 stat=True/True
+case 202609202/10 span_trunc1e-06 rows=278 err=1.2211e-03 floor=9.9363e-04 fast=20.3ms it=65 stat=True/True
+case 202609202/11 head_584 rows=584 err=6.9137e-04 floor=6.9150e-04 fast=14.9ms it=61 stat=True/True
+case 202609202/11 span_trunc1e-06 rows=278 err=7.2546e-04 floor=6.9150e-04 fast=19.6ms it=62 stat=True/True
+case 2026111901/8 head_584 rows=584 err=7.8752e-04 floor=7.8689e-04 fast=15.2ms it=61 stat=True/True
+case 2026111901/8 span_trunc1e-06 rows=278 err=7.9920e-04 floor=7.8689e-04 fast=19.7ms it=63 stat=True/True
+case 2026111901/9 head_584 rows=584 err=7.7461e-04 floor=7.7233e-04 fast=15.0ms it=61 stat=True/True
+case 2026111901/9 span_trunc1e-06 rows=278 err=8.0030e-04 floor=7.7233e-04 fast=19.9ms it=63 stat=True/True
+case 2026111901/10 head_584 rows=584 err=8.6444e-04 floor=8.5298e-04 fast=15.0ms it=61 stat=True/True
+case 2026111901/10 span_trunc1e-06 rows=278 err=8.9883e-04 floor=8.5298e-04 fast=19.5ms it=62 stat=True/True
+case 2026111901/11 head_584 rows=584 err=8.5640e-04 floor=8.5274e-04 fast=15.0ms it=61 stat=True/True
+case 2026111901/11 span_trunc1e-06 rows=278 err=8.7173e-04 floor=8.5274e-04 fast=20.0ms it=64 stat=True/True
+done
+RUN_EXIT=0

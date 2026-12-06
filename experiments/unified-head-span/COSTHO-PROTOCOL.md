@@ -1,0 +1,33 @@
+# COSTHO: complete-query cost with the corrected initial fit
+
+Prospective protocol for Task E3, committed before non-smoke computation. Outcomes are not yet measured.
+
+## Question and scope
+
+Measure the paper §7 complete host-to-host query on the published original-family held-out cohort with the frozen corrected initializer. All scientific settings come from `cost/configs/c6-cost-dev16.json`; no training, target tuning, or threshold changes are allowed after held-out execution. This is an evaluation of an already published cohort, not a claim that these cases have never previously been examined. The harder-family sealed cohort is excluded.
+
+## Cohorts and frozen models
+
+- Held-out: seed 2026112301, cases 0–31, exactly `ns/FRESH_COHORT_REGISTRATION.json`. Verify generated parameters against the registration, and check nonoverlap with the known training/development and exposed original-family cohorts by parameter identity, including rounded-to-12-decimal identity. No new physical-cohort seed is introduced.
+- Original-fit development control: seed 202609202, cases 0–3. Compare these same cases against the stored p04 and c6 results. Approximate reproduction means maximum field difference at most $10^{-6}$ of the input norm, error differences at most $10^{-6}$ absolute, and median query times within a factor 1.25 of their historical case-subset medians. Historical wall times are used only to diagnose reproduction; speed comparisons use one current allocation.
+- Development smoke: case 0, all query kinds, the learned and POD heads, and representative classical methods. Any implementation repair is documented before real runs. A corrected-fit development check may use the same case; no settings are chosen on held-out data.
+- Targets: learned heads at $(M,\Delta t)=(292,0.02),(584,0.02),(584,0.01)$; learned span with $M=584,\Delta t=0.01$; `span_rule_c` with the inherited 98% bank-energy rule, maximum test pool 40000 and offline relative compression cutoff $10^{-6}$.
+- Comparators: all 90 original classical mesh/integrator/step configurations; nine POD-head configurations and POD spans of ranks 8,16,32,64. The POD bank is regenerated on the cluster from the original training seed and checked against its frozen coefficient probe. All heads use the corrected fit in the held-out run, including POD heads.
+
+## Query and checks
+
+Input: host velocity field on $64^3$ and viscosity. Output: six host velocity fields at $t=0,0.04,\ldots,0.2$. Include input transfer, frame, projection/fit, reduced evolution, reconstruction, output transfer and existing diagnostic conversion. The corrected head uses `ns/query_adapter.py` and `ns/fit_api.py` unchanged, including the host/compiled original controls, fixed-anchor QR/SVD refinement, and fit API arithmetic checks on every timed invocation. Their overhead is explicitly included. No fitted code or frame is cached across calls. Offline bank/operator assembly and compilation are excluded from warm timing.
+
+Primary fit tolerance $10^{-9}$; secondary fit tolerance $10^{-7}$, matching the published two-tolerance phase contract. Both ordinary and anchored stationarity must pass at each tolerance; fitted initial fields must agree within $10^{-6}$ of the original input norm. Preserve the complete first-invocation audit and compact fit checks on every timed call. Check equality to both the fit API's original host fit and the historical whole-query compiled initial field. These qualification checks outside the timer do not replace the primary fit and audits inside each timed call. Evolution stays at $10^{-7}$ and budget 250.
+
+Truth: inherited same-mesh CNAB2 at $\Delta t=0.00025$, checked against half that step. Require a reference difference at most $10^{-5}$ and at most 1% of each method's measured evolved maximum error. Record every failure without stopping other targets. Errors exclude $t=0$ in the headline metric and use the maximum of the five later output errors divided by the original input norm. Report initial error separately. This is same-mesh discrete-reference accuracy, not continuum convergence.
+
+## Timing and comparator reporting
+
+Use one L40S allocation per run, f64, highest matmul precision, GPU preflight, explicit array arguments and GPU burn-in before every timing block. Preserve the inherited randomized order, three selection repetitions, five confirmation repetitions, and three before/after sentinel repetitions. A comparator must complete every case and have median and largest error no larger than the target. Select the fastest eligible comparator in each of POD, same-mesh classical and any-mesh classical, freeze that selection for confirmation, and retain every repetition. This is the predeclared §7 matching operation on the evaluation cohort; it does not tune the targets and is not a claim that a comparator chosen on development transferred unchanged.
+
+Report median over cases of per-case median times; median and largest evolved error; time ratios (comparator/target), per-case ratio range and win counts; outliers; cold first calls; numerical qualification and each timing drift check separately. The three inherited drift tests each require a ratio at most 1.1. A failed timing check cannot support a qualified speed claim. Preserve descriptive times and ratios with explicit unqualified labels rather than suppressing evidence. Report transfer of the historical development error ceiling separately; it is not an added acceptance threshold for the new held-out matching experiment.
+
+## Execution, retention and budget
+
+Only this lane's experiment folder and `/cluster/tufts/paralab/tawal01/ns-costho-20261206` may be written. Submit through the lane wrapper, after committing and mirroring. Smoke precedes every changed driver. Budget at most 144000 allocated GPU-seconds, including failed runs. Pull completed runs with remote/local checksum comparison before deletion. Keep raw JSON/JSONL, logs, scheduler accounting and SHA256 manifests; exclude regenerable arrays larger than 50 MB from git. Local use stays below 50 GB. Generate the report and aggregates with `report/COSTHO.py`. Never overwrite historical data or mark a failed run as complete.

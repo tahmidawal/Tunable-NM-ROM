@@ -1,0 +1,12 @@
+source_commit=1519b4b6d4839c620ae6c2efe3d9349a187653e8 job=7922939 host=pax050
+NVIDIA A100 80GB PCIe, GPU-2fa16ce0-8cbb-a4bf-cedd-ac0436db49e7, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.21:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+references ready, reproduction gap 0.0e+00
+ladder mesh 48 done
+ladder mesh 64 done
+r96_head: {'finite': True, 'out_worst': 0.008098592319810284, 'out_median': 0.005149867703667759, 'all_worst': 0.01180254610573616, 'all_median': 0.008665730608162017} 23.5 ms
+span21_r96_s40_i3: {'finite': True, 'out_worst': 0.010882925767894886, 'out_median': 0.006887501086835037, 'all_worst': 0.010882925767894886, 'all_median': 0.006887501086835037} 35.4 ms
+done
+RUN_EXIT=0

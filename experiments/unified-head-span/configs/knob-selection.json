@@ -1,0 +1,101 @@
+{
+ "rule": "Knob-selection rule, fixed on development cases and committed BEFORE any held-out run.\n\nRule (registered 2026-12-01 after all development runs, before held-out):\n1. A setting qualifies on a problem if its development row meets S1-S4 against that problem's\n   better variant (same-job pairs, all gates) -- `meets_S1_S4` in analysis/aggregates.json.\n2. Per family and problem, choose the qualifying setting with the smallest development median\n   error ratio; settings within 0.01 of that minimum are tied and the tie is broken by the\n   smaller median time ratio, then by the larger knob (closer to the head limit; for C the\n   smaller width).\n3. A family is eligible only if it has a qualifying setting on BOTH problems. The primary family\n   is the eligible family with the smallest max-over-problems median ratio, ties (0.01) broken\n   by the smaller sum of median time ratios. Every eligible family is run on held-out.\n4. Interior check (reported, not a selection): the same rule with the head and span endpoints of\n   every family excluded (A/Aw mu in {0, 1e8}, B tau in {0, 2}, C R' in {0, R}). If no family has\n   an interior qualifying setting on both problems, a \"unified\" pass on held-out can only be the\n   per-problem choice of head or span under another name, and the report must say so.\n",
+ "source": "analysis/aggregates.json",
+ "selection": {
+  "A": {
+   "ns": {
+    "tag": "A_1e+08",
+    "knob": 100000000.0,
+    "median_ratio": 0.9999999999999987,
+    "worst_ratio": 0.9999999999999977,
+    "time_ratio": 1.29655715486932
+   },
+   "burgers": {
+    "tag": "A_0",
+    "knob": 0,
+    "median_ratio": 1.000000000000004,
+    "worst_ratio": 1.000000000000001,
+    "time_ratio": 1.07559531068514
+   }
+  },
+  "Aw": {
+   "ns": {
+    "tag": "Aw_1e+08",
+    "knob": 100000000.0,
+    "median_ratio": 1.000000000000001,
+    "worst_ratio": 1.0000000000000115,
+    "time_ratio": 1.2958849790347649
+   },
+   "burgers": {
+    "tag": "Aw_0",
+    "knob": 0,
+    "median_ratio": 1.0000000000000018,
+    "worst_ratio": 1.0000000000000022,
+    "time_ratio": 1.082835148177936
+   }
+  },
+  "B": {
+   "ns": null,
+   "burgers": null
+  },
+  "C": {
+   "ns": {
+    "tag": "C_0",
+    "knob": 0,
+    "median_ratio": 1.0,
+    "worst_ratio": 1.0,
+    "time_ratio": 0.9985890021317891
+   },
+   "burgers": {
+    "tag": "C_512",
+    "knob": 512,
+    "median_ratio": 1.0000000000000058,
+    "worst_ratio": 1.0000000000000027,
+    "time_ratio": 1.0743209041635886
+   }
+  }
+ },
+ "interior": {
+  "A": {
+   "ns": {
+    "tag": "A_1",
+    "knob": 1,
+    "median_ratio": 1.0013991849859067,
+    "worst_ratio": 0.9994199636809606,
+    "time_ratio": 1.318325966563366
+   },
+   "burgers": null
+  },
+  "Aw": {
+   "ns": {
+    "tag": "Aw_0.1",
+    "knob": 0.1,
+    "median_ratio": 1.0001140470559315,
+    "worst_ratio": 1.0006222734005574,
+    "time_ratio": 1.297015924260525
+   },
+   "burgers": null
+  },
+  "B": {
+   "ns": null,
+   "burgers": null
+  },
+  "C": {
+   "ns": {
+    "tag": "C_4",
+    "knob": 4,
+    "median_ratio": 1.0047834981424235,
+    "worst_ratio": 1.007958251542281,
+    "time_ratio": 1.3135459878837628
+   },
+   "burgers": null
+  }
+ },
+ "selection_eligible": [
+  "A",
+  "Aw",
+  "C"
+ ],
+ "selection_primary": "C",
+ "interior_eligible": []
+}

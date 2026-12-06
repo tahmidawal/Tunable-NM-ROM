@@ -1,0 +1,62 @@
+{
+  "schema": "DHEAD-aggregates-v1",
+  "sources": {
+    "control": {
+      "run": "dh20-control",
+      "available": false,
+      "sha256": null
+    },
+    "training": {
+      "run": "dh21-train-dense",
+      "available": false,
+      "sha256": null
+    },
+    "development": {
+      "run": "dh30-development",
+      "available": false,
+      "sha256": null
+    },
+    "heldout": {
+      "run": "dh40-heldout",
+      "available": false,
+      "sha256": null
+    }
+  },
+  "jobs": [
+    {
+      "run": "dh00-data-smoke",
+      "job_id": "7945929",
+      "state": "NOT_YET_PULLED",
+      "allocated_gpu_seconds": null,
+      "gpu": null,
+      "complete": false
+    },
+    {
+      "run": "dh01-train-smoke",
+      "job_id": "7945930",
+      "state": "NOT_YET_PULLED",
+      "allocated_gpu_seconds": null,
+      "gpu": null,
+      "complete": false
+    },
+    {
+      "run": "dh02-eval-smoke",
+      "job_id": "7946002",
+      "state": "NOT_YET_PULLED",
+      "allocated_gpu_seconds": null,
+      "gpu": null,
+      "complete": false
+    }
+  ],
+  "controls": {
+    "training_reproduction_passed": false
+  },
+  "ranks": {},
+  "failures": [],
+  "retractions": [],
+  "allocated_gpu_seconds": 0,
+  "allocated_gpu_hours": 0.0,
+  "budget_gpu_seconds": 144000,
+  "status": "Provisional: required runs or accounting are still incomplete.",
+  "complete": false
+}

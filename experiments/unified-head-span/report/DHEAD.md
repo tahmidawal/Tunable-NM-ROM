@@ -12,12 +12,12 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh01-train-smoke | 7945930 | NVIDIA A100 80GB PCIe | COMPLETED | 43 |
 | dh02-eval-smoke | 7946002 | NVIDIA A100-SXM4-40GB | COMPLETED | 322 |
 | dh10-data-0 | 7946059 | NVIDIA A100 80GB PCIe | COMPLETED | 1579 |
-| dh10-data-1 | 7946060 | pending | NOT_YET_PULLED | pending |
-| dh10-data-2 | 7946062 | pending | NOT_YET_PULLED | pending |
+| dh10-data-1 | 7946060 | NVIDIA A100-PCIE-40GB | COMPLETED | 2074 |
+| dh10-data-2 | 7946062 | NVIDIA A100-SXM4-40GB | COMPLETED | 1863 |
 | dh10-data-3 | 7946063 | pending | NOT_YET_PULLED | pending |
 | dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
 
-Pulled-job total: 2200 GPU-seconds (0.611111 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 6137 GPU-seconds (1.704722 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 

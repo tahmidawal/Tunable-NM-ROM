@@ -12,11 +12,12 @@ The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corr
 
 | Run | Job | GPU | State | Allocated GPU-seconds | GPU preflight | Normal exit |
 |---|---|---|---|---:|---|---|
+| costho-control | 7946143 | NVIDIA L40S | COMPLETED | 533 | True | True |
 | costho-smoke | 7945927 | NVIDIA L40S | FAILED | 35 | True | False |
 | costho-smoke2 | 7946030 | NVIDIA L40S | FAILED | 37 | True | False |
 | costho-smoke3 | 7946084 | NVIDIA L40S | COMPLETED | 258 | True | True |
 
-Total allocated GPU time: 330 seconds (0.0916667 hours).
+Total allocated GPU time: 863 seconds (0.239722 hours).
 
 ## Held-out targets
 
@@ -52,13 +53,34 @@ Largest normalized initial-field gaps: between tolerances —; versus the origin
 
 | Historical run | Subject | Cases | Current block | Current ms | Historical subset ms | Time ratio | Max error difference | Time pass | Error pass |
 |---|---|---:|---|---:|---:|---:|---:|---|---|
+| p04 | fom_m32_cnab2_s20 | 4 | selection | 15.0016 | 16.1988 | 0.926098 | 0 | True | True |
+| p04 | fom_m40_rk4_s10 | 4 | selection | 22.7502 | 23.9587 | 0.94956 | 0 | True | True |
+| p04 | fom_m64_cnab2_s40 | 4 | confirmation | 48.9459 | 50.2201 | 0.974628 | 0 | True | True |
+| p04 | fom_m64_cnab2_s50 | 4 | confirmation | 58.1971 | 59.4311 | 0.979236 | 0 | True | True |
+| p04 | learned_head | 4 | confirmation | 31.9736 | 33.3192 | 0.959614 | 5.19333e-17 | True | True |
+| p04 | learned_head_m292_dt0.02 | 4 | confirmation | 25.2061 | 26.3597 | 0.956239 | 5.10659e-17 | True | True |
+| p04 | learned_head_m584_dt0.02 | 4 | confirmation | 25.9795 | 27.2772 | 0.952424 | 1.71304e-16 | True | True |
+| p04 | learned_span64 | 4 | confirmation | 36.699 | 37.8757 | 0.968934 | 2.63678e-16 | True | True |
+| p04 | pod_head_m292_dt0.01 | 4 | confirmation | 31.0008 | 32.2677 | 0.960736 | 5.55112e-17 | True | True |
+| p04 | pod_head_m292_dt0.02 | 4 | confirmation | 25.4901 | 26.7497 | 0.952912 | 8.9013e-17 | True | True |
+| p04 | pod_span32 | 4 | confirmation | 24.8564 | 26.1455 | 0.950695 | 5.20417e-18 | True | True |
+| c6 | fom_m32_cnab2_s20 | 4 | selection | 15.0016 | 15.9377 | 0.941265 | 0 | True | True |
+| c6 | fom_m40_rk4_s10 | 4 | selection | 22.7502 | 23.6902 | 0.96032 | 0 | True | True |
+| c6 | fom_m64_cnab2_s40 | 4 | confirmation | 48.9459 | 49.8183 | 0.982489 | 0 | True | True |
+| c6 | fom_m64_cnab2_s50 | 4 | confirmation | 58.1971 | 59.1222 | 0.984352 | 0 | True | True |
+| c6 | learned_head | 4 | confirmation | 31.9736 | 32.893 | 0.972046 | 1.60028e-16 | True | True |
+| c6 | learned_head_m292_dt0.02 | 4 | confirmation | 25.2061 | 26.0952 | 0.965932 | 1.37477e-16 | True | True |
+| c6 | learned_head_m584_dt0.02 | 4 | confirmation | 25.9795 | 26.8316 | 0.968244 | 6.54858e-17 | True | True |
+| c6 | learned_span64 | 4 | confirmation | 36.699 | 37.621 | 0.975492 | 2.61943e-16 | True | True |
+| c6 | pod_head_m292_dt0.01 | 4 | confirmation | 31.0008 | 31.9678 | 0.969751 | 3.75459e-16 | True | True |
+| c6 | pod_head_m292_dt0.02 | 4 | confirmation | 25.4901 | 26.496 | 0.962035 | 8.49256e-16 | True | True |
+| c6 | span_rule_c | 4 | confirmation | 28.5603 | 29.5758 | 0.965665 | 8.46762e-17 | True | True |
 
-Stored-state field parity: 0/0 control records passed.
+Stored-state field parity: 16/16 control records passed.
 
 ## Failures, retractions and limits
 
 Held-out pre-timing method/case numerical failures: 0. Detailed failed checks and raw invocations are retained.
-- costho-control: completion=False; log issues=[].
 - costho-devfreeze: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].

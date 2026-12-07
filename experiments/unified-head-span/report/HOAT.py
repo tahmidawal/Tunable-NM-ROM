@@ -95,6 +95,20 @@ def main():
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
  expected_heads=sum(sum(v['kind']=='head' for v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].values()) for n in (64,96,128))*3
  measured_heads=sum(len(v['arms']) for v in models.values())
+ accuracy_overview=[]
+ for b in (5,20,10):
+  ss=[v['stats'][str(b)] for panel in models.values() for v in panel['arms'].values() if b==5 or v['intervals']==b]
+  accuracy_overview.append(dict(intervals=b,head_settings=len(ss),median_error_range=rng(v['median'] for v in ss),
+   worst_error_range=rng(v['worst'] for v in ss),nonfinite_case_arm_pairs=sum(v['nonfinite_cases'] for v in ss),
+   above_one_case_arm_pairs=sum(v['above_one_cases'] for v in ss)))
+ ladder_stability=[]
+ for n in (64,96,128):
+  for b in (5,20,10):
+   ss=[v['stats'][str(n)][str(b)] for v in ladder.values() if v['intervals']%b==0]
+   ladder_stability.append(dict(mesh=n,intervals=b,compatible_configurations=len(ss),
+    stable_configurations=sum(v['nonfinite_cases']==0 and v['worst']<=1 for v in ss),
+    nonfinite_configurations=sum(v['nonfinite_cases']>0 for v in ss),
+    finite_above_one_configurations=sum(v['nonfinite_cases']==0 and v['worst']>1 for v in ss)))
  missing_heads=[]
  for n in (64,96,128):
   expected={k for k,v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].items() if v['kind']=='head'}
@@ -106,6 +120,7 @@ def main():
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
+    accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
     coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),missing_head_settings=missing_heads,source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
@@ -138,7 +153,20 @@ def main():
    values=[fmt(e['speedup']) if e else 'pending' for e in entries]
    qual='qualified' if all(e and e['qualified'] for e in entries) else 'unqualified/pending'
    lines.append(f'| {n} | {seed} | {arm} | {.2/b:g} | {100*row["stats"]["5"]["worst"]:.4f} | {100*row["stats"][str(b)]["worst"]:.4f} | '+ ' | '.join(values)+f' | {qual} |')
- lines += ['', 'The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.','', '## Reproduction controls','',
+ lines += ['', 'The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.','',
+   '## Accuracy distributions and exclusions','',
+   'Error ranges below span the available head settings. Each median or worst error is computed across cases after taking the maximum over scored evolved times. Nonfinite and above-one counts refer to case–head pairs; an infinite error is counted in both columns. The two dense grids contain different subsets of heads.','',
+   '| Grid intervals | Head settings | Median error range % | Worst error range % | Nonfinite pairs | Above-one pairs |',
+   '|---:|---:|---|---|---:|---:|']
+ def erange(r):return 'unavailable' if not r else f'{100*r["min"]:.4f}–{100*r["max"]:.4f}'
+ for r in accuracy_overview:
+  lines.append(f'| {r["intervals"]} | {r["head_settings"]} | {erange(r["median_error_range"])} | {erange(r["worst_error_range"])} | {r["nonfinite_case_arm_pairs"]} | {r["above_one_case_arm_pairs"]} |')
+ lines += ['', 'Classical configurations excluded by the registered stability filter are retained in the raw results. These exclusions are numerical solver failures, separate from technical job failures.','',
+   '| Evaluation mesh | Grid intervals | Compatible configurations | Stable configurations | Nonfinite configurations | Finite but worst error above one |',
+   '|---:|---:|---:|---:|---:|---:|']
+ for r in ladder_stability:
+  lines.append('| '+' | '.join(str(r[k]) for k in ('mesh','intervals','compatible_configurations','stable_configurations','nonfinite_configurations','finite_above_one_configurations'))+' |')
+ lines += ['', '## Reproduction controls','',
    f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
    f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check: {agg["published_errors_reproduced"]}.',
    f'- Run source-commit, job-id, GPU-preflight and precision checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
@@ -176,6 +204,7 @@ def main():
    '- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.',
    '- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.',
    '- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.',
+   '- **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.',
    '- **GPU-seconds / source commit / SHA256:** scheduler elapsed seconds multiplied by allocated GPUs, the exact code revision, and a content checksum used to verify data integrity.','']
  (OUT/'HOAT.md').write_text('\n'.join(lines))
  print(json.dumps(dict(status=agg['status'],coverage=agg['coverage'],ranges=ranges,failures=failures),indent=2))

@@ -41,6 +41,30 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 
 The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.
 
+## Accuracy distributions and exclusions
+
+Error ranges below span the available head settings. Each median or worst error is computed across cases after taking the maximum over scored evolved times. Nonfinite and above-one counts refer to case–head pairs; an infinite error is counted in both columns. The two dense grids contain different subsets of heads.
+
+| Grid intervals | Head settings | Median error range % | Worst error range % | Nonfinite pairs | Above-one pairs |
+|---:|---:|---|---|---:|---:|
+| 5 | 0 | unavailable | unavailable | 0 | 0 |
+| 20 | 0 | unavailable | unavailable | 0 | 0 |
+| 10 | 0 | unavailable | unavailable | 0 | 0 |
+
+Classical configurations excluded by the registered stability filter are retained in the raw results. These exclusions are numerical solver failures, separate from technical job failures.
+
+| Evaluation mesh | Grid intervals | Compatible configurations | Stable configurations | Nonfinite configurations | Finite but worst error above one |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 5 | 60 | 53 | 1 | 6 |
+| 64 | 20 | 34 | 33 | 0 | 1 |
+| 64 | 10 | 50 | 47 | 0 | 3 |
+| 96 | 5 | 60 | 53 | 1 | 6 |
+| 96 | 20 | 34 | 33 | 0 | 1 |
+| 96 | 10 | 50 | 47 | 0 | 3 |
+| 128 | 5 | 60 | 53 | 1 | 6 |
+| 128 | 20 | 34 | 33 | 0 | 1 |
+| 128 | 10 | 50 | 47 | 0 | 3 |
+
 ## Reproduction controls
 
 - Maximum dense-reference reproduction gap: 0.000000000000 (required below $10^{-8}$).
@@ -121,4 +145,5 @@ Allocated total: 5500 GPU-seconds (1.527778 GPU-hours); budget 144000 GPU-second
 - **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.
 - **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.
 - **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.
+- **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.
 - **GPU-seconds / source commit / SHA256:** scheduler elapsed seconds multiplied by allocated GPUs, the exact code revision, and a content checksum used to verify data integrity.

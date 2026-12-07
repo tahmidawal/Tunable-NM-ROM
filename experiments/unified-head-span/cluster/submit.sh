@@ -10,6 +10,10 @@ NS=/cluster/tufts/paralab/tawal01/hard-hoat-20261206
 REMOTE="$NS/$RUN"; LOCAL="$ROOT/$LANE/runs/$RUN"
 [[ -f "$LANE/configs/$RUN.json" ]] || { echo "no config $RUN" >&2; exit 2; }
 [[ ! -e "$LOCAL" ]] || { echo 'run directory already exists' >&2; exit 2; }
+if [[ -n "${AFTER_OK:-}" ]]; then
+  [[ "$AFTER_OK" =~ ^[0-9]+$ ]] || { echo 'AFTER_OK must be one numeric job id' >&2; exit 2; }
+  rg -l -x --fixed-strings "$AFTER_OK" "$LANE"/runs/hoat-*/JOB_ID.txt >/dev/null || { echo 'dependency lacks an owned lane receipt' >&2; exit 2; }
+fi
 git diff --quiet HEAD -- "$LANE" || { echo 'commit all experiment files first' >&2; exit 2; }
 [[ -z "$(git ls-files --others --exclude-standard "$LANE" | grep -v '^experiments/unified-head-span/runs/')" ]] || { echo 'untracked experiment files' >&2; exit 2; }
 if [[ "$RUN" == hoat-* ]]; then
@@ -25,6 +29,9 @@ git rev-parse HEAD > "$LOCAL/COMMIT.txt"
 git archive --format=tar.gz --output="$LOCAL/code.tar.gz" HEAD "$LANE/PROTOCOL.md" "$LANE/HOAT-PROTOCOL.md" "$LANE/configs" "$LANE/$PROB"
 sed -e "s|@RUN@|$RUN|g" -e "s|@TIME@|$TL|" -e "s|@PROB@|$PROB|" -e "s|@DRIVER@|$DRIVER|" \
     -e "s/gpu:a100:1/$GRES/" -e "s/--mem=64G/--mem=$MEM/" "$LANE/cluster/job.sbatch" > "$LOCAL/job.sbatch"
+if [[ -n "${AFTER_OK:-}" ]]; then
+  sed -i "/#SBATCH --gres=/a #SBATCH --dependency=afterok:$AFTER_OK" "$LOCAL/job.sbatch"
+fi
 if [[ "$GPU" == any ]]; then
   sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100|h100|h200' "$LOCAL/job.sbatch"
 elif [[ "$GPU" == any80 ]]; then

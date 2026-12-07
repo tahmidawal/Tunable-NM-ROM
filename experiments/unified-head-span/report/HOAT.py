@@ -29,7 +29,8 @@ def main():
   checks=dict(source_commit=v.get('source_commit')==(folder/'COMMIT.txt').read_text().strip(),
    job_id=str(v.get('job_id'))==(folder/'JOB_ID.txt').read_text().strip(),
    gpu_preflight='jax_backend=gpu' in log,precision=v.get('precision')=='float64',
-   matmul_precision=v.get('matmul_precision')=='highest',backend=v.get('backend')=='gpu')
+   matmul_precision=v.get('matmul_precision')=='highest',backend=v.get('backend')=='gpu',
+   permitted_gpu=any(kind in v.get('gpu','').split(',')[0] for kind in ('A100','H100','H200')))
   if v['config']['mode'] not in ('references','smoke') and not v['config'].get('smoke'):
    checks['reference_manifest']=reference_manifest_sha256 is not None and v.get('reference_manifest_sha256')==reference_manifest_sha256
   integrity[name]=dict(checks=checks,passed=all(checks.values()))
@@ -151,7 +152,12 @@ def main():
    '| Scope | Error statistic | Output times | Every 0.01 | Every 0.02 |','|---|---|---|---|---|']
  for scope in ('table','all_requested'):
   for stat in ('worst','median'):
-   vals=[rangefmt(ranges[f'{scope}_b{b}_{stat}']['qualified']) for b in (5,20,10)]
+   vals=[]
+   for b in (5,20,10):
+    rr=ranges[f'{scope}_b{b}_{stat}']; value=rangefmt(rr['qualified'])
+    if rr['qualified'] and not completed:value+='; **provisional: scope incomplete**'
+    if rr['unqualified_count']:value+=f'; {rr["unqualified_count"]} rows failed qualification'
+    vals.append(value)
    lines.append(f'| {scope} | {stat} | '+ ' | '.join(vals)+' |')
  lines += ['', 'All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.','',
    '| Scope | Error statistic | Grid intervals | All measured speedups | Unqualified rows |',
@@ -160,7 +166,9 @@ def main():
   for stat in ('worst','median'):
    for b in (5,20,10):
     rr=ranges[f'{scope}_b{b}_{stat}']
-    lines.append(f'| {scope} | {stat} | {b} | {rangefmt(rr["all_measured"])} | {rr["unqualified_count"]} |')
+    value=rangefmt(rr['all_measured'])
+    if rr['all_measured'] and not completed:value+='; **provisional: scope incomplete**'
+    lines.append(f'| {scope} | {stat} | {b} | {value} | {rr["unqualified_count"]} |')
  lines += ['', 'The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.','',
    '## Per-setting results','',
    'Speedups below include gate-failed measurements explicitly marked `unqualified`; those do not enter qualified ranges. Error columns are percentages. The dense grid is dictated by the frozen head step count.','',
@@ -188,7 +196,7 @@ def main():
   lines.append('| '+' | '.join(str(r[k]) for k in ('mesh','intervals','compatible_configurations','stable_configurations','nonfinite_configurations','finite_above_one_configurations'))+' |')
  lines += ['', '## Reproduction controls','',
    f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
-   f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check: {agg["published_errors_reproduced"]}.',
+   f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check on the {len(controls)} available settings: {agg["published_errors_reproduced"]}.',
    f'- Run source-commit, job-id, GPU-preflight and precision checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
    f'- Completed coverage: {len(models)} seed/mesh model panels, {len(ladder)} classical configurations, {len(times)} timing blocks.','',
    '| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |','|---:|---:|---|---:|---:|---:|---|']
@@ -197,7 +205,7 @@ def main():
   lines.append(f'| {c["mesh"]} | {c["seed"]} | {c["arm"]} | {fmt(p)} | {fmt(v)} | {fmt(v/p if v is not None and p else None)} | {c["published_gate"]} |')
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
  lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {fmt(max(stablegaps) if stablegaps else None,12)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
-   f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} eligible configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {fmt(max((v["gap"] for v in calibration_controls),default=None),12)}.','',
+   f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {fmt(max((v["gap"] for v in calibration_controls),default=None),12)}.','',
    '## Method and limits','',
    'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
@@ -225,6 +233,7 @@ def main():
    '- **Speedup / × / current-to-published:** classical median runtime divided by head median runtime, or the ratio of the new and published speedups. A speedup above one favours the head.',
    '- **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.',
    '- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.',
+   '- **Calibration:** preliminary classical runtime measurements covering a compatible ladder on one GPU, used only to select candidates for final joint timing.',
    '- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.',
    '- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.',
    '- **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.',

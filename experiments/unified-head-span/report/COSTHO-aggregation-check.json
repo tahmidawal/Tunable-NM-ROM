@@ -1,0 +1,83 @@
+{
+  "scope": "CPU aggregation replay of retained historical c6 raw invocations; no new GPU data",
+  "checks": [
+    {
+      "subject": "learned_head_m292_dt0.02",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "learned_head_m584_dt0.02",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "learned_head",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "learned_span64",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "span_rule_c",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "pod_head_m292_dt0.02",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "pod_head_m292_dt0.01",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "fom_m32_cnab2_s20",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "fom_m40_rk4_s10",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "fom_m64_cnab2_s40",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    },
+    {
+      "subject": "fom_m64_cnab2_s50",
+      "time_equal": true,
+      "median_error_equal": true,
+      "worst_error_equal": true,
+      "outliers_equal": true
+    }
+  ],
+  "passed": true
+}

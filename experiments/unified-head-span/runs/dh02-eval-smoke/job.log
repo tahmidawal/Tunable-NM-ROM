@@ -1,0 +1,11 @@
+source_commit=3b6decd22ec61df349d7544a45706b49eb813360 job=7946002 host=pax144
+NVIDIA A100-SXM4-40GB, GPU-00ccf210-93bb-288d-03c9-d07c0d5811fd, 40960 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.35:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+E1206 18:35:43.659181  513161 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+jax_backend=gpu
+E1206 18:35:47.936608  513213 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+regenerated 1/2 17s
+DHEAD dev r=96 {'M': 292, 'steps': 20, 'iters': 3} {'finite': True, 'evolved_worst': 0.22601009399333014, 'evolved_median': 0.17985612905299775, 'initial_worst': 0.04972437892817825, 'initial_median': 0.04256208361406345, 'final_worst': 0.22601009399333014, 'final_median': 0.17985612905299775, 'per_time_median': [0.04256208361406345, 0.09506577077049283, 0.11674832366865764, 0.14813242929550902, 0.13055755432511335, 0.17985612905299775], 'per_time_worst': [0.04972437892817825, 0.10729178264092912, 0.11718195462385457, 0.18139677371802546, 0.1368418351851015, 0.22601009399333014], 'cases': 2}
+DHEAD evaluation complete
+RUN_EXIT=0

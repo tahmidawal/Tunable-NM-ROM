@@ -1,0 +1,15 @@
+source_commit=58fe09fa180d69637056ba3201387c7b48b8b827 job=7947688 host=pax007
+NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.7T  64% /cluster/tufts/paralab
+jax_backend=gpu
+timing n=64 intervals=10 attempt=1 case=0 gate=True
+timing n=64 intervals=10 attempt=1 case=16 gate=True
+timing n=64 intervals=10 attempt=1 case=32 gate=True
+timing n=64 intervals=10 attempt=1 case=48 gate=True
+timing n=64 intervals=10 attempt=1 case=64 gate=True
+timing n=64 intervals=10 attempt=1 case=80 gate=True
+timing n=64 intervals=10 attempt=1 case=96 gate=True
+timing n=64 intervals=10 attempt=1 case=112 gate=True
+HOAT done
+RUN_EXIT=0

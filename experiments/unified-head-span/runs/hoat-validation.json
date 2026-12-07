@@ -1,0 +1,29 @@
+{
+  "checks": {
+    "full_measurement_coverage": true,
+    "matching_eligibility": true,
+    "median_ratios_and_timing_seed": true,
+    "run_integrity": true,
+    "reference_control": true,
+    "head_control": true,
+    "classical_control": true,
+    "calibration_control": true,
+    "timing_qualification_consistent": true,
+    "timing_samples_and_checks": true,
+    "registered_attempt_stopping_rule": true,
+    "parent_frozen_settings": true,
+    "technical_dispositions_preserve_failed_measurements": true,
+    "shared_model_inputs_unchanged_between_jobs": true,
+    "jobs_terminal": true,
+    "budget": true,
+    "namespace_deleted": true,
+    "timing_cases_frames_and_pooled_medians": true,
+    "dense_errors_include_outputs": true,
+    "width_partitions": true,
+    "new_or_modified_file_size_limit": true
+  },
+  "all_passed": true,
+  "aggregate_sha256": "49d61b68d03999544d9a6de7eae19ce7b05e8d6fa2305cb9c416435e9e847864",
+  "scope": "Full HOAT measurement coverage, all widths and applicable grids.",
+  "stage": "final after namespace cleanup"
+}

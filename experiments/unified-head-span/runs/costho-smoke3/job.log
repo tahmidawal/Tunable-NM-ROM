@@ -1,0 +1,39 @@
+source_commit=752eb391466cb8064398a5bcde72ec3e669fe6b6 job=7946084 host=pax025
+NVIDIA L40S, GPU-5a6fda61-6d6a-aa13-382a-7c648e28be7d, 46068 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.36:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+building learned-bank weak operators
+compile and numerical check: learned_head_m292_dt0.02
+compile and numerical check: learned_head_m584_dt0.02
+compile and numerical check: learned_head
+compile and numerical check: learned_span64
+compile and numerical check: span_rule_c
+regenerating original POD bank from training seed
+generated 1/128 dt=0.001
+generated 32/128 dt=0.001
+generated 64/128 dt=0.001
+generated 96/128 dt=0.001
+generated 128/128 dt=0.001
+gram rows 64/768
+gram rows 128/768
+gram rows 192/768
+gram rows 256/768
+gram rows 320/768
+gram rows 384/768
+gram rows 448/768
+gram rows 512/768
+gram rows 576/768
+gram rows 640/768
+gram rows 704/768
+gram rows 768/768
+eigh dimension 768
+pod rank=64 orth=2.338e-09 energy_tail=1.413e-08
+generated 1/4 dt=0.001
+generated 4/4 dt=0.001
+compile and numerical check: pod_head_m292_dt0.02
+compile and numerical check: pod_span8
+compile and numerical check: fom_m40_rk4_s10
+compile and numerical check: fom_m64_cnab2_s50
+COSTHO complete; all raw failures retained
+RUN_EXIT=0

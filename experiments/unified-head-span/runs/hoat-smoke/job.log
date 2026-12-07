@@ -1,0 +1,29 @@
+source_commit=8b4db817140234e6d67ca5389bc1010552f17cc2 job=7945935 host=pax050
+NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.31:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+reference 1/1 gap=0.000e+00
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hoat.py", line 288, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hoat.py", line 285, in main
+    dict(references=regenerate,ladder=ladder,rom=rom,timing=timing,smoke=smoke)[cfg['mode']](cfg,rep,save)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hoat.py", line 261, in smoke
+    ladder(cfg,rep,save); jax.clear_caches(); gc.collect()
+    ~~~~~~^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/code/experiments/unified-head-span/hard/ns3d-hard/hoat.py", line 132, in ladder
+    row['errors'][str(n)].append(spectral_error(pred,th[frame_indices(b)],n).tolist())
+                                                     ~~^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/array.py", line 342, in __getitem__
+    return indexing.rewriting_take(self, idx)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/indexing.py", line 1094, in rewriting_take
+    indexer = NDIndexer.from_raw_indices(idx, arr.shape)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/indexing.py", line 197, in from_raw_indices
+    indices = eliminate_deprecated_list_indexing(indices)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/numpy/indexing.py", line 1518, in eliminate_deprecated_list_indexing
+    raise TypeError(msg)
+TypeError: Using a non-tuple sequence for multidimensional indexing is not allowed; use `arr[array(seq)]` instead of `arr[seq]`. See https://github.com/jax-ml/jax/issues/4564 for more information.

@@ -1,0 +1,170 @@
+{
+  "primary": {
+    "qualified": true,
+    "gtol": 1e-09,
+    "qualification": {
+      "core_direct_and_anchored": true,
+      "independent_objective_arithmetic": true,
+      "increment_consistency": true,
+      "activation_range": true,
+      "old_new_initial_field": true
+    },
+    "direct_gradient": 9.364577663627265e-10,
+    "anchored_gradient": 9.362914854865828e-10,
+    "global_objective_quality": true,
+    "ordinary_direct_objective_guard": true,
+    "old_new_initial_field_gap": 6.253149579844287e-14,
+    "query_initial_output_parity": 2.554602634345963e-16,
+    "returned_code": [
+      0.8437488225954464,
+      -0.7525274424325075,
+      0.3911990184722253,
+      0.25600352835935425,
+      -0.27832662002483144,
+      -0.2718367757690806,
+      0.014439887919021198,
+      0.14905081749270543
+    ],
+    "seed_indices": [
+      5964,
+      7980,
+      3402,
+      4704
+    ]
+  },
+  "secondary": {
+    "qualified": true,
+    "gtol": 1e-11,
+    "qualification": {
+      "core_direct_and_anchored": true,
+      "independent_objective_arithmetic": true,
+      "increment_consistency": true,
+      "activation_range": true,
+      "old_new_initial_field": true
+    },
+    "direct_gradient": 2.4388092685862416e-12,
+    "anchored_gradient": 1.5934100172145407e-12,
+    "global_objective_quality": true,
+    "ordinary_direct_objective_guard": true,
+    "old_new_initial_field_gap": 3.9359065183833176e-16,
+    "query_initial_output_parity": null,
+    "returned_code": [
+      0.8437488225954212,
+      -0.7525274424325024,
+      0.39119901847238264,
+      0.25600352835945067,
+      -0.27832662002480746,
+      -0.2718367757691175,
+      0.014439887919057611,
+      0.14905081749284563
+    ],
+    "seed_indices": [
+      5964,
+      7980,
+      3402,
+      4704
+    ]
+  },
+  "tolerance_pair_field_gap": 6.253709390525923e-14,
+  "original_compiled_initial_field_gap": 2.828715668186124e-16,
+  "original_compiled_diagnostics": {
+    "step_reasons": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "step_gradients": [
+      3.274409324264689e-10,
+      9.945634424777791e-09,
+      3.3251345952559603e-09,
+      2.288301313039142e-09,
+      1.3214410798714197e-09,
+      1.1336527814686105e-09,
+      8.008334245160038e-10,
+      7.677554504086821e-10,
+      1.101804433891555e-09,
+      5.782949998656647e-10
+    ],
+    "step_iterations": [
+      4,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "step_roundoff_acceptances": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "initial_fit_reason": 1,
+    "initial_fit_gradient": 9.364717350920887e-10,
+    "initial_fit_iterations": 3,
+    "initial_fit_raw_winner": 0,
+    "initial_fit_selected": 0,
+    "initial_fit_tie_band": 3.573073328888504e-18,
+    "initial_fit_raw_selected_coefficient_gap": 0.0,
+    "initial_fit_all_starts": [
+      [
+        1.0,
+        9.364717350920887e-10,
+        1.571454268803684e-05,
+        3.0,
+        3.0,
+        0.0
+      ],
+      [
+        1.0,
+        2.9088490675133187e-12,
+        1.5714542688037723e-05,
+        6.0,
+        4.0,
+        0.0
+      ],
+      [
+        1.0,
+        2.4057965650081002e-12,
+        1.571454268804367e-05,
+        4.0,
+        4.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.2492443342892289e-12,
+        1.5714542688041043e-05,
+        4.0,
+        4.0,
+        0.0
+      ]
+    ],
+    "initial_fit_all_starts_columns": [
+      "reason",
+      "gradient",
+      "cost",
+      "iterations",
+      "accepted",
+      "roundoff_acceptances"
+    ]
+  },
+  "passed": true
+}

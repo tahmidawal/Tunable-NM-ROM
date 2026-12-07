@@ -1,0 +1,32 @@
+JobId=7945935 JobName=uhs_hoat-smoke
+   UserId=tawal01(34493) GroupId=tawal01_g(1034493) MCS_label=N/A
+   Priority=1007 Nice=0 Account=default QOS=normal
+   JobState=PENDING Reason=Priority Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:00 TimeLimit=00:20:00 TimeMin=N/A
+   SubmitTime=2026-12-06T18:14:28 EligibleTime=2026-12-06T18:14:28
+   AccrueTime=2026-12-06T18:14:28
+   StartTime=2026-12-06T22:04:00 EndTime=2026-12-06T22:24:00 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-06T18:27:20 Scheduler=Main
+   Partition=gpu AllocNode:Sid=login-p02:824303
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList= SchedNodeList=pax007
+   NumNodes=1-1 NumCPUs=8 NumTasks=1 CPUs/Task=8 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=8,mem=96G,node=1,billing=8,gres/gpu=1
+   AllocTRES=(null)
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=8 MinMemoryNode=96G MinTmpDiskNode=0
+   Features=a100|h100|h200 DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/job.sbatch
+   SubmitLine=sbatch --parsable job.sbatch
+   WorkDir=/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke
+   StdErr=/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/job.log
+   StdIn=/dev/null
+   StdOut=/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-smoke/job.log
+   TresPerNode=gres/gpu:1
+   TresPerTask=cpu=8
+
+
+Pending-only update, 2026-12-06: scontrol update JobId=7945935 TresPerNode=gres/gpu:1 Features='a100|h100|h200'
+The initial A100 request had a multi-hour estimated wait. No code or input was changed; eligibility broadened to the three GPU types authorized in the task. No additional job was submitted.

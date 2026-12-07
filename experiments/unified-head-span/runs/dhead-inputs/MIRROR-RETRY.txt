@@ -1,0 +1,14 @@
+DHEAD backup implementation incident, 2026-12-06.
+
+An asynchronous mirror invocation observed a later HEAD when constructing its
+message. Its output labelled mirror 544c602a0 as e323048aa, although the call
+was started after cf67ec92c. This label is not trusted as content provenance.
+Cluster inputs independently retain exact source commits and archive hashes.
+
+The next invocation exited 2 after its running shell source was edited:
+experiments/unified-head-span/sync_github.sh: line 43: syntax error near unexpected token `)'
+
+Repair: serialize invocations with a lane-local flock, pin SOURCE once for all
+git reads and the commit message, and do not edit the script while it runs.
+The next successful mirror must include the full lane tree. No force-push,
+history rewrite, experiment rerun or scientific-result retraction is involved.

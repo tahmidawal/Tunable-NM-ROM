@@ -1,0 +1,24 @@
+{
+  "mesh": 64,
+  "family": "B",
+  "truth_n": 192,
+  "truth_dt": 0.00025,
+  "dense_bank": "/cluster/tufts/paralab/tawal01/hard-dhead-20261206/inputs/bank",
+  "bank_hashes": {
+    "eigenvalues.npy": "59d9da0d8e6c534d1d0526f0d30eb7f5fa556353aecfe84ce8fc5e4d08e6a19f",
+    "G_dense_64.npy": "46700ab0eda52788e8d175046a14f958a191ba66131f3a224af32d54f1235ce8"
+  },
+  "mode": "train",
+  "bank_kind": "old",
+  "ranks": [
+    96,
+    128
+  ],
+  "training_cases": 512,
+  "smoke": false,
+  "coefficient_dirs": [
+    "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/hd_s0_0/output",
+    "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/hd_s0_256/output"
+  ],
+  "old_heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64/output"
+}

@@ -1,0 +1,70 @@
+{
+  "mesh": 64,
+  "family": "B",
+  "truth_n": 192,
+  "truth_dt": 0.00025,
+  "dense_bank": "/cluster/tufts/paralab/tawal01/hard-dhead-20261206/inputs/bank",
+  "bank_hashes": {
+    "eigenvalues.npy": "59d9da0d8e6c534d1d0526f0d30eb7f5fa556353aecfe84ce8fc5e4d08e6a19f",
+    "G_dense_64.npy": "46700ab0eda52788e8d175046a14f958a191ba66131f3a224af32d54f1235ce8"
+  },
+  "mode": "fresh",
+  "smoke": false,
+  "cases": 64,
+  "ranks": [
+    96,
+    128
+  ],
+  "modes": [
+    292,
+    584,
+    1168,
+    2336
+  ],
+  "grid": [
+    [
+      10,
+      3
+    ],
+    [
+      20,
+      3
+    ],
+    [
+      40,
+      3
+    ]
+  ],
+  "old_bank": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/bank128_s0b",
+  "old_heads": "/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard-rank/rdev_s0_64/output",
+  "paper_frozen": "ns3d-hard/frozen_rank/frozen_64.json",
+  "timing_cases": [
+    0,
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    56
+  ],
+  "reps": 5,
+  "spans": true,
+  "heads": "/cluster/tufts/paralab/tawal01/hard-dhead-20261206/inputs/heads-dense",
+  "seed": 2026120622,
+  "frozen_file": "../DHEAD-FROZEN.json",
+  "known_seeds": [
+    2026111101,
+    2026111102,
+    2026111111,
+    2026111112,
+    2026111113,
+    2026111131,
+    2026111141,
+    2026111151,
+    2026120501,
+    2026120601
+  ],
+  "dense_ops": "/cluster/tufts/paralab/tawal01/hard-dhead-20261206/inputs/ops/ops_dense.npz",
+  "dense_ops_sha256": "097b65936aa3d431ea5732cf22563029e0bfe6269c49c5fce0f4ec81f98cb2ea"
+}

@@ -1,0 +1,103 @@
+{
+  "selection_sha256": "582bddc04e24c1966b628c11b272dc7dad6cdc77dd2ba3a9b70294f0ffde542d",
+  "comparators": {
+    "learned_head_m292_dt0.02": {
+      "pod": {
+        "selected": null,
+        "eligible": []
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_rk4_s10",
+        "eligible": [
+          "fom_m40_rk4_s10",
+          "fom_m64_cnab2_s50"
+        ]
+      }
+    },
+    "learned_head_m584_dt0.02": {
+      "pod": {
+        "selected": null,
+        "eligible": []
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_rk4_s10",
+        "eligible": [
+          "fom_m40_rk4_s10",
+          "fom_m64_cnab2_s50"
+        ]
+      }
+    },
+    "learned_head": {
+      "pod": {
+        "selected": null,
+        "eligible": []
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_rk4_s10",
+        "eligible": [
+          "fom_m40_rk4_s10",
+          "fom_m64_cnab2_s50"
+        ]
+      }
+    },
+    "learned_span64": {
+      "pod": {
+        "selected": "pod_head_m292_dt0.02",
+        "eligible": [
+          "pod_head_m292_dt0.02"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_rk4_s10",
+        "eligible": [
+          "fom_m40_rk4_s10",
+          "fom_m64_cnab2_s50"
+        ]
+      }
+    },
+    "span_rule_c": {
+      "pod": {
+        "selected": null,
+        "eligible": []
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_rk4_s10",
+        "eligible": [
+          "fom_m40_rk4_s10",
+          "fom_m64_cnab2_s50"
+        ]
+      }
+    }
+  },
+  "rule": "both median and maximum casewise evolved error no worse; select case-median elapsed time"
+}

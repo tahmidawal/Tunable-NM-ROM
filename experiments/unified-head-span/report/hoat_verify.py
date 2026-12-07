@@ -54,6 +54,19 @@ def main(pre_cleanup=False):
         and (v['attempts_detail'][-1]['gate_passed'] or len(v['attempts_detail']) == 3)
         for v in a['timing_controls'])
     checks['parent_frozen_settings'] = a['parent_input_audit']['frozen_settings_match']
+    dispositions = a.get('timing_dispositions', {})
+    retired = a.get('superseded_records', [])
+    retired_count = 0
+    dispositions_valid = True
+    for name, d in dispositions.items():
+        old = read(LANE / 'runs' / name / 'output/summary.json')
+        replacement = read(LANE / 'runs' / d['replacement_run'] / 'output/summary.json')
+        retired_count += len(old['config']['targets'])
+        dispositions_valid &= not old['gate_passed'] and old['agreement_passed'] and len(old['attempts']) == 3
+        dispositions_valid &= replacement['config']['technical_replacement_for'] == name
+        dispositions_valid &= all(r['timing_job'] != old['job_id'] for r in a['records'])
+    checks['technical_dispositions_preserve_failed_measurements'] = bool(
+        dispositions_valid and len(retired) == retired_count and all(not r['qualified'] for r in retired))
     input_hashes = {}
     hashes_consistent = True
     for p in (LANE / 'runs').glob('hoat-*/output/summary.json'):

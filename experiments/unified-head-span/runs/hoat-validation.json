@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "partial_scope_explicit": true,
+    "authorized_timing_coverage": true,
+    "all_reported_comparators_match": true,
+    "recorded_medians_and_timing_seed": true,
+    "run_integrity": true,
+    "reference_reproduction": true,
+    "head_error_control": true,
+    "classical_error_control": true,
+    "dense_calibration_control": true,
+    "timing_controls": true,
+    "dense_errors_dominate_output": true,
+    "jobs_terminal": true,
+    "budget": true,
+    "storage": true,
+    "timing_cases_repetitions_and_frames": true,
+    "new_or_modified_file_size_limit": true
+  },
+  "all_passed": true,
+  "scope": "Completed authorized core only; full HOAT remains incomplete.",
+  "aggregate_sha256": "99b486a66a8dd34f9308a048f54957480c3811b0f8b0bbf59edcd2758180fb92",
+  "initial_size_audit": {
+    "passed": false,
+    "reason": "The initial all-tracked-files size audit included pre-existing baseline assets. The corrected audit covers files added or changed by HOAT; no inherited large file was changed or newly committed.",
+    "inherited_large_files": [
+      {
+        "path": "experiments/unified-head-span/runs/c6-cost-dev16/output/deployed_assets/learned/basis.npy",
+        "bytes": 402653312,
+        "unchanged_from_initial_snapshot": true
+      },
+      {
+        "path": "experiments/unified-head-span/runs/c6-cost-dev16/output/deployed_assets/pod/basis.npy",
+        "bytes": 402653312,
+        "unchanged_from_initial_snapshot": true
+      },
+      {
+        "path": "experiments/unified-head-span/runs/c6-cost-dev16/output/deployed_assets/span_c/basis.npy",
+        "bytes": 402653312,
+        "unchanged_from_initial_snapshot": true
+      }
+    ]
+  }
+}

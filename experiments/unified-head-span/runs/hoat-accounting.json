@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 37475,
-  "reserved_gpu_seconds": 40115,
+  "allocated_gpu_seconds": 37823,
+  "reserved_gpu_seconds": 37823,
   "jobs": [
     {
       "job_id": "7945935",
@@ -747,11 +747,11 @@
     {
       "job_id": "7947698",
       "run": "hoat-timing-n128-b10-core",
-      "state": "RUNNING",
-      "elapsed_seconds": 60,
+      "state": "COMPLETED",
+      "elapsed_seconds": 408,
       "gpus": 1,
-      "allocated_gpu_seconds": 60,
-      "reserved_gpu_seconds": 2700,
+      "allocated_gpu_seconds": 408,
+      "reserved_gpu_seconds": 408,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -761,7 +761,7 @@
       },
       "node": "pax049",
       "start": "2026-12-06T21:49:46",
-      "end": "Unknown"
+      "end": "2026-12-06T21:56:34"
     }
   ]
 }

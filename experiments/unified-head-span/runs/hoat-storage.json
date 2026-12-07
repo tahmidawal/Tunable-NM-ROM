@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-07T02:57:21.357942+00:00",
+  "namespace": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206",
+  "namespace_removed": false,
+  "removed_smoke_references": [
+    {
+      "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references",
+      "bytes": 1056965298,
+      "checksum_checks": [
+        {
+          "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references/case_000.npy",
+          "sha256": "4851bb4ce833bf77ff5a2f293a6c92ad27e97321ba302fbbe9568f5936d0d991"
+        }
+      ],
+      "removed": true
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references_retry1",
+      "bytes": 1056965305,
+      "checksum_checks": [
+        {
+          "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references_retry1/case_000.npy",
+          "sha256": "4851bb4ce833bf77ff5a2f293a6c92ad27e97321ba302fbbe9568f5936d0d991"
+        }
+      ],
+      "removed": true
+    }
+  ],
+  "remaining_directories": [
+    "references"
+  ],
+  "retained_references": {
+    "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references",
+    "bytes": 135291522726,
+    "manifest_path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references/manifest.json",
+    "manifest_sha256": "123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305",
+    "reason": "Retained for remaining width-64 jobs; read-only authorization for the required original seed-0 models is pending."
+  },
+  "all_run_results_pulled": true,
+  "live_jobs": []
+}

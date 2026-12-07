@@ -2,7 +2,7 @@
 
 Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
 
-**Incomplete scope:** 6 head-accuracy settings and 13 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 210 rows are currently available.
+**Incomplete scope:** 6 head-accuracy settings and 12 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 216 rows are currently available.
 
 | Missing model seed | Evaluation mesh | Missing head settings |
 |---:|---:|---|
@@ -10,7 +10,7 @@ Status: **provisional/incomplete**. This report compares the frozen heads with a
 | 0 | 96 | r64_head, r64_head_fast |
 | 0 | 128 | r64_head, r64_head_fast |
 
-Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT.
+Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT. The missing seed-0 heads also block width-64 timing for the other error seeds, because every timing block must use the seed-0 model.
 
 ## Results
 
@@ -20,8 +20,8 @@ Qualified ranges use only timing blocks passing the registered stability and out
 |---|---|---|---|---|
 | table | worst | 3.310–12.313× (45 rows); **provisional: scope incomplete** | 1.130–6.623× (45 rows); **provisional: scope incomplete** | unavailable |
 | table | median | 2.571–9.790× (45 rows); **provisional: scope incomplete** | 0.325–2.160× (45 rows); **provisional: scope incomplete** | unavailable |
-| all_requested | worst | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 1.130–6.623× (45 rows); **provisional: scope incomplete** | 3.821–8.213× (6 rows); **provisional: scope incomplete** |
-| all_requested | median | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0.325–2.160× (45 rows); **provisional: scope incomplete** | 1.387–2.997× (6 rows); **provisional: scope incomplete** |
+| all_requested | worst | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 1.130–6.623× (45 rows); **provisional: scope incomplete** | 1.948–8.213× (9 rows); **provisional: scope incomplete** |
+| all_requested | median | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0.325–2.160× (45 rows); **provisional: scope incomplete** | 0.750–2.997× (9 rows); **provisional: scope incomplete** |
 
 All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.
 
@@ -35,10 +35,10 @@ All measured ranges are retained below, including measurements that failed a reg
 | table | median | 10 | unavailable | 0 |
 | all_requested | worst | 5 | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 0 |
 | all_requested | worst | 20 | 1.130–6.623× (45 rows); **provisional: scope incomplete** | 0 |
-| all_requested | worst | 10 | 3.821–8.213× (6 rows); **provisional: scope incomplete** | 0 |
+| all_requested | worst | 10 | 1.948–8.213× (9 rows); **provisional: scope incomplete** | 0 |
 | all_requested | median | 5 | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0 |
 | all_requested | median | 20 | 0.325–2.160× (45 rows); **provisional: scope incomplete** | 0 |
-| all_requested | median | 10 | 1.387–2.997× (6 rows); **provisional: scope incomplete** | 0 |
+| all_requested | median | 10 | 0.750–2.997× (9 rows); **provisional: scope incomplete** | 0 |
 
 The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
 
@@ -50,8 +50,8 @@ The mesh breakdown below uses all requested settings with qualified measurements
 | 64 | median | 3.585–9.790× (18 rows) | 1.092–2.160× (15 rows) | 2.997–2.997× (3 rows) |
 | 96 | worst | 5.138–10.969× (18 rows) | 1.848–3.477× (15 rows) | 3.821–5.551× (3 rows) |
 | 96 | median | 3.341–6.185× (18 rows) | 0.541–0.956× (15 rows) | 1.387–1.387× (3 rows) |
-| 128 | worst | 3.310–7.008× (18 rows) | 1.130–1.755× (15 rows) | unavailable |
-| 128 | median | 1.815–3.681× (18 rows) | 0.325–0.475× (15 rows) | unavailable |
+| 128 | worst | 3.310–7.008× (18 rows) | 1.130–1.755× (15 rows) | 1.948–2.831× (3 rows) |
+| 128 | median | 1.815–3.681× (18 rows) | 0.325–0.475× (15 rows) | 0.750–0.750× (3 rows) |
 
 ## Per-setting results
 
@@ -72,7 +72,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 96 | 0 | r192_head | 0.01 | 0.3468 | 0.7722 | 6.132 | 2.199 | 4.555 | 0.720 | qualified |
 | 96 | 0 | r192_head_fast | 0.01 | 0.3854 | 0.7947 | 9.958 | 2.456 | 5.157 | 0.956 | qualified |
 | 128 | 0 | r96_head | 0.01 | 0.6160 | 1.1990 | 7.008 | 1.755 | 2.622 | 0.430 | qualified |
-| 128 | 0 | r96_head_fast | 0.02 | 0.9213 | 1.1110 | 5.337 | pending | 1.815 | pending | unqualified/pending |
+| 128 | 0 | r96_head_fast | 0.02 | 0.9213 | 1.1110 | 5.337 | 2.831 | 1.815 | 0.750 | qualified |
 | 128 | 0 | r128_head | 0.01 | 0.5249 | 1.0755 | 5.430 | 1.326 | 3.267 | 0.325 | qualified |
 | 128 | 0 | r128_head_fast | 0.01 | 0.5863 | 1.0688 | 6.179 | 1.451 | 3.606 | 0.355 | qualified |
 | 128 | 0 | r192_head | 0.01 | 0.3545 | 0.7367 | 3.452 | 1.130 | 2.571 | 0.361 | qualified |
@@ -96,7 +96,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 128 | 1 | r64_head | 0.02 | 1.4258 | 1.5168 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 1 | r64_head_fast | 0.02 | 1.5107 | 1.5337 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 1 | r96_head | 0.01 | 0.6826 | 1.2430 | 5.866 | 1.755 | 2.622 | 0.430 | qualified |
-| 128 | 1 | r96_head_fast | 0.02 | 1.0158 | 1.2393 | 4.329 | pending | 2.082 | pending | unqualified/pending |
+| 128 | 1 | r96_head_fast | 0.02 | 1.0158 | 1.2393 | 4.329 | 2.831 | 2.082 | 0.750 | qualified |
 | 128 | 1 | r128_head | 0.01 | 0.4451 | 1.0227 | 6.476 | 1.326 | 3.267 | 0.325 | qualified |
 | 128 | 1 | r128_head_fast | 0.01 | 0.4659 | 1.0221 | 6.907 | 1.451 | 3.606 | 0.355 | qualified |
 | 128 | 1 | r192_head | 0.01 | 0.3573 | 0.7146 | 3.452 | 1.130 | 2.571 | 0.361 | qualified |
@@ -120,7 +120,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 128 | 2 | r64_head | 0.02 | 1.6941 | 1.6941 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 2 | r64_head_fast | 0.02 | 2.0753 | 2.0753 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 2 | r96_head | 0.01 | 0.8189 | 1.2051 | 4.704 | 1.755 | 2.622 | 0.430 | qualified |
-| 128 | 2 | r96_head_fast | 0.02 | 1.1025 | 1.2562 | 4.329 | pending | 2.065 | pending | unqualified/pending |
+| 128 | 2 | r96_head_fast | 0.02 | 1.1025 | 1.2562 | 4.329 | 1.948 | 2.065 | 0.750 | qualified |
 | 128 | 2 | r128_head | 0.01 | 0.6379 | 1.0633 | 4.074 | 1.326 | 2.997 | 0.325 | qualified |
 | 128 | 2 | r128_head_fast | 0.01 | 0.6889 | 1.0618 | 5.005 | 1.451 | 3.681 | 0.355 | qualified |
 | 128 | 2 | r192_head | 0.01 | 0.4242 | 0.7531 | 3.310 | 1.130 | 2.571 | 0.361 | qualified |
@@ -156,8 +156,8 @@ Classical configurations excluded by the registered stability filter are retaine
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 39 of 39 available summaries passed.
-- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 8 timing blocks.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 40 of 40 available summaries passed.
+- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 9 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -241,6 +241,7 @@ Dense calibration control: 2 complete allocations; 1413 of 1413 stable configura
 
 | Timing job | Mesh | Grid intervals | Group | Retained attempts | Callables | Samples per callable | Stability gate | Output agreement | Same-job error gap |
 |---:|---:|---:|---|---:|---:|---|---|---|---:|
+| 7947698 | 128 | 10 | core | 1 | 14 | 72 | True | True | 0 |
 | 7947568 | 128 | 20 | core | 1 | 27 | 72 | True | True | 0 |
 | 7947138 | 128 | 5 | core | 1 | 45 | 72 | True | True | 0 |
 | 7947688 | 64 | 10 | core | 1 | 10 | 72 | True | True | 0 |
@@ -274,7 +275,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 37475 GPU-seconds (10.409722 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 37823 GPU-seconds (10.506389 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -317,7 +318,15 @@ Allocated total: 37475 GPU-seconds (10.409722 GPU-hours); budget 144000 GPU-seco
 | hoat-timing-n128-b20-core | 7947568 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 780 |
 | hoat-timing-n64-b10-core | 7947688 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 163 |
 | hoat-timing-n96-b10-core | 7947697 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 252 |
-| hoat-timing-n128-b10-core | 7947698 | not recorded | RUNNING | 60 |
+| hoat-timing-n128-b10-core | 7947698 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 408 |
+
+## Remaining work and cluster storage
+
+Storage inventory at `2026-12-07T02:57:21.357942+00:00`: all run results pulled, no live GPU jobs, and all per-job directories removed. Smoke-reference directories were checksum-verified and removed. The shared references remain at `/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references` (135291522726 bytes); their manifest SHA256 is `123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305`.
+
+Retained for remaining width-64 jobs; read-only authorization for the required original seed-0 models is pending. The namespace has therefore not been deleted. After those remaining consumers finish and their results are pulled, remove the shared references and the namespace.
+
+To complete the request after access is authorized, run the pending seed-zero width-sixty-four accuracy configurations, then generate the disjoint `parent` timing group with `report/hoat_plan.py timing --group parent`. The completed `core` accuracy and timing panels need no rerun. Retained output agreement and full-cohort error arrays remain in the raw run JSONs.
 
 ## Glossary
 

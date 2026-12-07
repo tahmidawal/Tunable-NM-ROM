@@ -149,6 +149,8 @@ def main():
   ratios=[v['current_over_published'] for v in selected]; rr=rng(ratios)
   control_speedup_summary[label]=(rr|dict(median=float(np.median(ratios)),percentage_change_min=100*(rr['min']-1),percentage_change_max=100*(rr['max']-1))) if rr else None
  accounting=read(RUNS/'hoat-accounting.json') if (RUNS/'hoat-accounting.json').exists() else {}
+ storage=read(RUNS/'hoat-storage.json') if (RUNS/'hoat-storage.json').exists() else None
+ if storage:source_hashes[str((RUNS/'hoat-storage.json').relative_to(LANE))]=digest(RUNS/'hoat-storage.json')
  for r in accounting.get('jobs',[]):
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
  expected_heads=sum(sum(v['kind']=='head' for v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].values()) for n in (64,96,128))*3
@@ -183,7 +185,7 @@ def main():
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
-    published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
+    published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,storage=storage,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
     coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references),dense_calibration_jobs=len(calibrations)),missing_head_settings=missing_heads,missing_timed_arm_grids=missing_timed_arm_grids,source_sha256=source_hashes)
@@ -203,7 +205,7 @@ def main():
    pending += ['']
   parent_allowed=all(read(LANE/'configs'/f'hoat-rom-s0-n{n}-parent.json').get('allow_parent_models') is True for n in (64,96,128))
   if not parent_allowed:
-   pending += ['Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT.','']
+   pending += ['Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT. The missing seed-0 heads also block width-64 timing for the other error seeds, because every timing block must use the seed-0 model.','']
   lines[4:4]=pending
  for scope in ('table','all_requested'):
   for stat in ('worst','median'):
@@ -293,6 +295,12 @@ def main():
  for r in accounting.get('jobs',[]):
   gpu=meta.get(r['run'],{}).get('gpu','not recorded')
   lines.append(f'| {r["run"]} | {r["job_id"]} | {gpu} | {r["state"]} | {r["allocated_gpu_seconds"]} |')
+ if storage:
+  refs=storage['retained_references']
+  lines += ['', '## Remaining work and cluster storage','',
+    f'Storage inventory at `{storage["observed_at"]}`: all run results pulled, no live GPU jobs, and all per-job directories removed. Smoke-reference directories were checksum-verified and removed. The shared references remain at `{refs["path"]}` ({refs["bytes"]} bytes); their manifest SHA256 is `{refs["manifest_sha256"]}`.','',
+    refs['reason']+' The namespace has therefore not been deleted. After those remaining consumers finish and their results are pulled, remove the shared references and the namespace.','',
+    'To complete the request after access is authorized, run the pending seed-zero width-sixty-four accuracy configurations, then generate the disjoint `parent` timing group with `report/hoat_plan.py timing --group parent`. The completed `core` accuracy and timing panels need no rerun. Retained output agreement and full-cohort error arrays remain in the raw run JSONs.']
  lines += ['', '## Glossary','',
    '- **Head / width / seed:** the trained nonlinear coefficient map, its POD bank size, and the independently redrawn training replicate. Fast means the separate development-frozen setting with fewer steps or tests.',
    '- **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.',

@@ -15,7 +15,7 @@ Qualified ranges use only timing blocks passing the registered stability and out
 | all_requested | worst | 2.271–14.652× (72 rows); **provisional: scope incomplete** | 1.130–6.623× (48 rows); **provisional: scope incomplete** | 1.948–11.193× (18 rows); **provisional: scope incomplete** |
 | all_requested | median | 1.815–9.790× (72 rows); **provisional: scope incomplete** | 0.325–2.160× (48 rows); **provisional: scope incomplete** | 0.750–2.997× (18 rows); **provisional: scope incomplete** |
 
-All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.
+All measured ranges over the active timing panels are retained below, including measurements that failed a registered timing check. Superseded technical runs, if any, are retained separately below. Unqualified rows are descriptive evidence and are not qualified speedup claims.
 
 | Scope | Error statistic | Grid intervals | All measured speedups | Unqualified rows |
 |---|---|---:|---|---:|
@@ -174,7 +174,7 @@ Classical configurations excluded by the registered stability filter are retaine
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 72 available settings: True.
 - Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 50 of 50 available summaries passed.
-- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 15 timing blocks.
+- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 15 timing blocks (15 active and 0 superseded).
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -398,6 +398,7 @@ To complete the request after access is authorized, run the pending seed-zero wi
 - **Host CPU affinity / hwloc:** binding the host process to particular CPU cores, and the system library attempting that binding. A failed binding may affect host scheduling; the numerical backend and paired timing checks are recorded independently.
 - **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.
 - **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.
+- **Active / superseded timing panel:** the designated measurement used in the primary ranges, or a failed technical allocation preserved separately with an explicitly registered replacement.
 - **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.
 - **Width64 / without_width64 / all_widths:** only the width-sixty-four heads, only the widths above sixty-four, and the union of both groups. Dense-time subsets differ because some settings have only ten time steps.
 - **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.

@@ -1,5 +1,9 @@
 {
   "status": "provisional/incomplete",
+  "qualification": {
+    "qualified_rows": 276,
+    "unqualified_rows": 0
+  },
   "records": [
     {
       "seed": 0,
@@ -55854,6 +55858,8 @@
       "timing_job": "7947568"
     }
   ],
+  "superseded_records": [],
+  "timing_dispositions": {},
   "ranges": {
     "table_b5_worst": {
       "qualified": {
@@ -80387,6 +80393,8 @@
   ],
   "timing_controls": [
     {
+      "run": "hoat-timing-n128-b10-core",
+      "superseded_by": null,
       "job_id": "7947698",
       "mesh": 128,
       "intervals": 10,
@@ -80410,6 +80418,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n128-b20-core",
+      "superseded_by": null,
       "job_id": "7947568",
       "mesh": 128,
       "intervals": 20,
@@ -80433,6 +80443,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n128-b5-core",
+      "superseded_by": null,
       "job_id": "7947138",
       "mesh": 128,
       "intervals": 5,
@@ -80456,6 +80468,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n128-b5-parent",
+      "superseded_by": null,
       "job_id": "7948633",
       "mesh": 128,
       "intervals": 5,
@@ -80479,6 +80493,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b10-core",
+      "superseded_by": null,
       "job_id": "7947688",
       "mesh": 64,
       "intervals": 10,
@@ -80502,6 +80518,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b10-parent",
+      "superseded_by": null,
       "job_id": "7948626",
       "mesh": 64,
       "intervals": 10,
@@ -80525,6 +80543,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b20-core",
+      "superseded_by": null,
       "job_id": "7947566",
       "mesh": 64,
       "intervals": 20,
@@ -80548,6 +80568,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b20-parent",
+      "superseded_by": null,
       "job_id": "7948629",
       "mesh": 64,
       "intervals": 20,
@@ -80571,6 +80593,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b5-core",
+      "superseded_by": null,
       "job_id": "7947136",
       "mesh": 64,
       "intervals": 5,
@@ -80594,6 +80618,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n64-b5-parent",
+      "superseded_by": null,
       "job_id": "7948625",
       "mesh": 64,
       "intervals": 5,
@@ -80617,6 +80643,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n96-b10-core",
+      "superseded_by": null,
       "job_id": "7947697",
       "mesh": 96,
       "intervals": 10,
@@ -80640,6 +80668,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n96-b10-parent",
+      "superseded_by": null,
       "job_id": "7948632",
       "mesh": 96,
       "intervals": 10,
@@ -80663,6 +80693,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n96-b20-core",
+      "superseded_by": null,
       "job_id": "7947567",
       "mesh": 96,
       "intervals": 20,
@@ -80686,6 +80718,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n96-b5-core",
+      "superseded_by": null,
       "job_id": "7947137",
       "mesh": 96,
       "intervals": 5,
@@ -80709,6 +80743,8 @@
       "same_job_error_gap_max": 0.0
     },
     {
+      "run": "hoat-timing-n96-b5-parent",
+      "superseded_by": null,
       "job_id": "7948631",
       "mesh": 96,
       "intervals": 5,
@@ -108550,6 +108586,8 @@
     "head_settings": 72,
     "expected_head_settings": 72,
     "timing_blocks": 15,
+    "active_timing_blocks": 15,
+    "superseded_timing_blocks": 0,
     "timed_arm_grids": 46,
     "expected_timed_arm_grids": 48,
     "matched_rows": 276,

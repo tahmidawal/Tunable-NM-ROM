@@ -24,6 +24,7 @@ fi
 DRIVER=unified_ns.py; [[ "$PROB" == burgers ]] && DRIVER=unified_burgers.py; DRIVER=${5:-$DRIVER}; MEM=${MEM:-64G}
 GRES="gpu:$GPU:1"; [[ "$GPU" == any || "$GPU" == any80 ]] && GRES="gpu:1"
 [[ "$GPU" == a10080 ]] && GRES="gpu:a100:1"
+[[ "$GPU" == a10040 ]] && GRES="gpu:a100:1"
 mkdir -p "$LOCAL"
 git rev-parse HEAD > "$LOCAL/COMMIT.txt"
 git archive --format=tar.gz --output="$LOCAL/code.tar.gz" HEAD "$LANE/PROTOCOL.md" "$LANE/HOAT-PROTOCOL.md" "$LANE/configs" "$LANE/$PROB"
@@ -38,6 +39,8 @@ elif [[ "$GPU" == any80 ]]; then
   sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100-80G|h100|h200' "$LOCAL/job.sbatch"
 elif [[ "$GPU" == a10080 ]]; then
   sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100-80G' "$LOCAL/job.sbatch"
+elif [[ "$GPU" == a10040 ]]; then
+  sed -i '/#SBATCH --gres=/a #SBATCH --constraint=a100-40G' "$LOCAL/job.sbatch"
 fi
 cd "$LOCAL"; sha256sum COMMIT.txt code.tar.gz job.sbatch > INPUTS.sha256
 BEFORE=$(ssh tufts-login "squeue -u tawal01 -h -o '%j'" | grep -c "^uhs_$RUN\$" || true)

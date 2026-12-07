@@ -48,6 +48,11 @@ def main(pre_cleanup=False):
         isinstance(v['gate_passed'], bool) and isinstance(v['agreement_passed'], bool)
         and v['samples_per_callable'] == [72]
         for v in a['timing_controls'])
+    checks['registered_attempt_stopping_rule'] = all(
+        1 <= len(v['attempts_detail']) <= 3
+        and all(not t['gate_passed'] for t in v['attempts_detail'][:-1])
+        and (v['attempts_detail'][-1]['gate_passed'] or len(v['attempts_detail']) == 3)
+        for v in a['timing_controls'])
     checks['parent_frozen_settings'] = a['parent_input_audit']['frozen_settings_match']
     input_hashes = {}
     hashes_consistent = True

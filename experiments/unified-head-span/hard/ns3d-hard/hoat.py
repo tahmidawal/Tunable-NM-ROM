@@ -171,6 +171,34 @@ def model_calls(cfg, n, seed, names, intervals=None):
     return calls,sources
 
 
+def preliminary(cfg,rep,save):
+    """One allocation ranks the complete compatible ladder for one scoring grid."""
+    b=cfg['intervals']; par=params(cfg); cs=cfg.get('timing_cases',[0,1,2,3])
+    truth={c:F.fft(read_ref(cfg,c)[frame_indices(b)]) for c in cs}
+    jax.block_until_ready(truth); rep['preliminary']={}
+    for m in cfg['fom_meshes']:
+        geom=F.geometry(m); initial={c:F.ifft(H.truncate_hat(truth[c][0],m)) for c in cs}
+        jax.block_until_ready(initial)
+        for scheme,steps in [('cnab2',cfg.get('cn_steps',CN)),('rk4',cfg.get('rk_steps',RKSTEPS))]:
+            for s in steps:
+                if s%b:continue
+                key=f'{scheme}|{m}|{s}'; run=F.make_solver(.2/s,s,s//b,scheme=scheme)
+                calls={str(c):(lambda c=c:run(initial[c],float(par[c,-1]),geom)) for c in cs}
+                for fn in calls.values():jax.block_until_ready(fn())
+                burn(); samples,last=P.time_block2(calls,3,2,1000+len(rep['preliminary']))
+                errors={str(n):{str(c):spectral_error(last[str(c)],truth[c],n).tolist() for c in cs} for n in cfg.get('eval_meshes',EVAL)}
+                if cfg.get('expected_solver_errors'):
+                    for n,ee in errors.items():
+                        for c,e in ee.items():
+                            old=cfg['expected_solver_errors'][key][n][c]
+                            assert np.max(np.abs(np.asarray(e)-old))<=1e-7,(key,n,c)
+                rep['preliminary'][key]=dict(scheme=scheme,mesh=m,steps=s,intervals=b,samples=samples,errors=errors,
+                    median_ms=float(np.median([x for v in samples.values() for x in v])))
+                del calls,last; save()
+        log(f'preliminary intervals={b} mesh={m} configurations={len(rep["preliminary"])}')
+        del initial,geom,run; jax.clear_caches(); gc.collect()
+
+
 def rom(cfg,rep,save):
     n=cfg['mesh']; seed=cfg['model_seed']; par=params(cfg)
     calls,sources=model_calls(cfg,n,seed,cfg['arms']); rep['input_sha256']=sources
@@ -270,7 +298,7 @@ def smoke(cfg,rep,save):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--config',type=Path,required=True); ap.add_argument('--out',type=Path,required=True)
-    a=ap.parse_args(); cfg=json.loads(a.config.read_text()); assert cfg['mode'] in ('references','ladder','rom','timing','smoke')
+    a=ap.parse_args(); cfg=json.loads(a.config.read_text()); assert cfg['mode'] in ('references','ladder','rom','timing','smoke','preliminary')
     assert cfg['cohort_seed'] in (2026111112,2026111151)
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled and os.environ['JAX_DEFAULT_MATMUL_PRECISION']=='highest'
     assert Path(cfg['references']).is_relative_to(NS)
@@ -291,7 +319,7 @@ def main():
         for c in range(cfg['cases']):
             assert refpath(cfg,c).stat().st_size==refmeta['references'][str(c)]['bytes']
     save()
-    dict(references=regenerate,ladder=ladder,rom=rom,timing=timing,smoke=smoke)[cfg['mode']](cfg,rep,save)
+    dict(references=regenerate,ladder=ladder,rom=rom,timing=timing,smoke=smoke,preliminary=preliminary)[cfg['mode']](cfg,rep,save)
     rep['complete']=True; save(); log('HOAT done')
 
 if __name__=='__main__': main()

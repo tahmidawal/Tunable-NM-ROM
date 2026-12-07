@@ -17,6 +17,7 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh10-data-3 | 7946063 | NVIDIA A100-PCIE-40GB | COMPLETED | 2737 |
 | dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
 | dh21-train-dense | 7946334 | NVIDIA A100-PCIE-40GB | COMPLETED | 248 |
+| dh30-development | 7946380 | pending | NOT_YET_PULLED | pending |
 
 Pulled-job total: 9122 GPU-seconds (2.533889 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 

@@ -189,7 +189,7 @@ def main():
     for stage in ('development','heldout'):
         if stage not in agg: continue
         lines+=['',f'## {stage.capitalize()}','']
-        if stage=='development': lines+=['Development results select settings; they do not establish held-out claims.','']
+        if stage=='development': lines+=['Development results select settings; they do not establish held-out claims. Selection uses the original rank selector’s cost order: steps times sweeps, then the test count.','']
         lines+=['| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % | Cases above 1%, output/dense | Nonfinite cases, output/dense |','|---|---|---:|---:|---:|---:|---:|---:|']
         for r,rr in agg[stage]['ranks'].items():
             for name,arm in rr['arms'].items():

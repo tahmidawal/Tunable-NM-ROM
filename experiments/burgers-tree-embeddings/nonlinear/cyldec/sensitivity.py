@@ -10,6 +10,7 @@ DEFAULTS=dict(re=100.,eta=5e-5,smooth=.15,inset=2.,startup_factor=.8,
 
 def read(entry):
     path=Path(entry['file']);data=json.loads(path.read_text())
+    assert data.get('evidence_audit',{}).get('accepted'),'Use checksum-retained, source-audited evidence'
     rows=[r for r in data['rows'] if r['key']==entry['key'] and r.get('panel')==entry.get('panel')]
     assert len(rows)==1,(entry,len(rows))
     row=rows[0];config={**DEFAULTS,**row.get('invocation_config',data['config'])}

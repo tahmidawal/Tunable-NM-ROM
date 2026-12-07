@@ -104,7 +104,7 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 3.57222 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T20:15:09.890417+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 4.40139 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T20:31:04.529511+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -113,9 +113,9 @@ Charged compute so far: 3.57222 GPU-hours, including a conservative local-fixtur
 | cyscheme02 / 7972451 | COMPLETED | 340 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
 | cypoly03 / 7972812 | COMPLETED | 4469 | `02b187fac71454fc01cae4483c272efee88e7705` |
 | cysteps04 / 7973632 | COMPLETED | 484 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
-| cyfine05 / 7974423 | RUNNING | 1184 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
-| cydata06 / 7974727 | RUNNING | 280 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
-| cyverify07 / 7974793 | RUNNING | 159 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
+| cyfine05 / 7974423 | RUNNING | 2139 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
+| cydata06 / 7974727 | RUNNING | 1235 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
+| cyverify07 / 7974793 | RUNNING | 1114 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
 
 ## Open work and verdict
 

@@ -28,6 +28,8 @@ def main():
  reference_manifest=RUNS/'hoat-references/REFERENCE-MANIFEST.json'
  reference_manifest_sha256=digest(reference_manifest) if reference_manifest.exists() else None
  if reference_manifest.exists():source_hashes[str(reference_manifest.relative_to(LANE))]=reference_manifest_sha256
+ for p in (LANE/'hard/hoat-inputs').glob('*AUDIT.json'):
+  source_hashes[str(p.relative_to(LANE))]=digest(p)
  integrity={}
  for name,v in docs.items():
   folder=RUNS/name; log=(folder/'job.log').read_text() if (folder/'job.log').exists() else ''
@@ -306,7 +308,7 @@ def main():
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
    'Changes between the output and dense columns combine denser error sampling, the temporal-compatibility filter on the ladder, and the cost of returning more states. They do not isolate the effect of error sampling alone.','',
    'The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.','',
-   'Amendment 3 permits disjoint core and parent timing groups while access to the original seed-0 width-64 inputs is pending. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.','',
+   'Amendment 3 registered disjoint core and parent timing groups while access to the original seed-0 width-64 inputs was pending. The user subsequently authorized those exact inputs read-only, and the development parent-model smoke passed before the remaining held-out runs. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.','',
    'Amendment 4 withdraws the initial plan to rank dense-grid candidates using preliminary times from different solver-mesh jobs. Instead, each dense grid has one complete-ladder calibration allocation. The superseded preliminary arrays remain archived and never enter candidate ranking or a reported speedup. Calibration ranks candidates; final ratios still come from the joint head–solver timing allocation.','',
    '## Failures and retained evidence','']
  lines += ['- '+f for f in failures] or ['No recorded technical failure in the available run records.']
@@ -316,7 +318,10 @@ def main():
  for r in accounting.get('jobs',[]):
   gpu=meta.get(r['run'],{}).get('gpu','not recorded')
   lines.append(f'| {r["run"]} | {r["job_id"]} | {gpu} | {r["state"]} | {r["allocated_gpu_seconds"]} |')
- if storage:
+ if storage and storage.get('namespace_removed'):
+  lines += ['', '## Cluster cleanup','',
+    f'At `{storage["observed_at"]}`, all run results had been checksum-verified locally and no owned GPU jobs remained live. The entire namespace `{storage["namespace"]}`, including shared held-out and development reference arrays, was deleted. Post-deletion existence check: `{storage["namespace_exists_after"]}`. The reference manifests, checksums, all per-time errors and every timing repetition remain in the committed lane outputs.']
+ elif storage:
   refs=storage['retained_references']
   lines += ['', '## Remaining work and cluster storage','',
     f'Storage inventory at `{storage["observed_at"]}`: all run results pulled, no live GPU jobs, and all per-job directories removed. Smoke-reference directories were checksum-verified and removed. The shared references remain at `{refs["path"]}` ({refs["bytes"]} bytes); their manifest SHA256 is `{refs["manifest_sha256"]}`.','',

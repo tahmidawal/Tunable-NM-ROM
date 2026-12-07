@@ -126,6 +126,10 @@ def main():
    **{flag:sum(bool(e.get(flag)) for groups in h.get(kind,{}).values() for e in groups.values())
       for flag in ['numerical_pass','accuracy_eligible','all_drift_gates_pass','qualified','qualified_fixed_threshold']}}
    for kind in ['comparisons','descriptive_comparisons']}
+ agg['cleanup']=read(O/'COSTHO-cleanup.json',{})
+ confirmation=h.get('result',{}).get('confirmation',{})
+ agg['completed_methods']={family:{'complete':sum(s['complete'] for s in confirmation.values() if s['family']==family),
+  'total':sum(s['family']==family for s in confirmation.values())} for family in ['target','classical','pod']}
  (O/'COSTHO-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
  manifests={str(p.relative_to(L)):read(p) for p in (L/'runs').glob('costho-*/output/deployed_assets/**/MANIFEST.json')}
  (O/'COSTHO-array-manifest.json').write_text(json.dumps(manifests,indent=2)+'\n')
@@ -142,11 +146,22 @@ def main():
   for a in r['accounting']:lines.append(f"| {r['name']} | {a['JobIDRaw']} | {r['provenance'].get('gpu','unknown').split(',')[0]} | {a['State']} | {a['allocated_gpu_seconds']} | {r['gpu_preflight']} | {r['run_exit']} |")
  lines+=['',f"Total allocated GPU time: {total} seconds ({f(total/3600)} hours).",'',
  f"Independent CPU evidence replay passed: {bool(integrity.get('passed'))}. Raw invocations checked: {integrity.get('raw_invocations','pending')}; retained initializer audit files checked: {integrity.get('retained_initializer_files','pending')}. No timing repetition is discarded.",'',
+ f"Cluster namespace removed after checksum-verified pulls: {agg['cleanup'].get('namespace_removed','pending')}; COSTHO jobs still queued or running: {len(agg['cleanup']['queued_jobs']) if 'queued_jobs' in agg['cleanup'] else 'pending'}.",'',
  '## Comparison outcomes','',
  '| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed-ceiling contract passes |',
  '|---|---:|---:|---:|---:|---:|---:|']
  for kind,q in agg['comparison_summary'].items():
   lines.append(f"| {kind} | {q['comparisons']} | {q['numerical_pass']} | {q['accuracy_eligible']} | {q['all_drift_gates_pass']} | {q['qualified']} | {q['qualified_fixed_threshold']} |")
+ lines+=['', 'All-case numerical completion: '+ '; '.join(f"{family} {q['complete']}/{q['total']}" for family,q in agg['completed_methods'].items())+'.','',
+  'Fully qualified development-frozen comparisons:','']
+ for n,groups in h.get('comparisons',{}).items():
+  for group,e in groups.items():
+   if e['qualified']:lines.append(f"- `{n}` versus `{e['comparator']}` ({group}): comparator/target time ratio {f(e['observed_ratio'])}.")
+ failed_timing_targets=[]
+ for n,groups in h.get('comparisons',{}).items():
+  entries=[e for e in groups.values() if 'comparator' in e]
+  if any(e[key].get(n) is None or e[key][n]>h['config']['drift_gate_ratio'] for e in entries for key in ['within_confirmation_drift','sentinel_start_end_drift','selection_confirmation_drift']):failed_timing_targets.append(n)
+ if failed_timing_targets:lines+=['', 'Targets failing their own timing-stability gate: '+', '.join(f'`{n}`' for n in failed_timing_targets)+'. Their reported medians and ratios are descriptive; they do not support a qualified timing claim.']
  lines+=['','## Target configurations','',
   '| Target | Representation | Smooth tests before compression | Compressed residual rows | Time step |',
   '|---|---|---:|---:|---:|']
@@ -205,7 +220,7 @@ def main():
   '|---|---:|---:|---:|---:|---:|---:|']
  for name,q in numerical_summary.items():
   if q['passed']<q['cases']:lines.append(f"| {name} | {q['cases']} | {q['passed']} | {q['primary_solver_failures']} | {q['initializer_failures']} | {q['solver_refinement_failures']} | {q['reference_or_nonfinite_failures']} |")
- lines+=['','Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.']
+ lines+=['','Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.','']
  for r in runs.values():
   if not r['completed'] or r['log_issues']:lines.append(f"- {r['name']}: completion={r['completed']}; log issues={r['log_issues']}.")
  lines+=['','The initial smoke attempts failed at an offline import collision, which was fixed before the passing smoke. Some detailed smoke initializer files were overwritten because decimal time-step labels were interpreted as filename suffixes. Compact checks and timed records survived; unique audit naming was fixed and enumerated before real runs. No held-out results were used to choose these repairs.']

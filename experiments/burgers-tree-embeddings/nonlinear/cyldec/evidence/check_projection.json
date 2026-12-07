@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:12:29.700471+00:00",
+    "jax": "0.10.1",
+    "backend": "gpu",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6",
+    "commit": "38cac843812fd39eed4eaf710a72f99cf527cc3f",
+    "job": "local",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/common.py": "8abb07952174043a9567a3ffa370d136be0f42aa7262c96e70b9b5772f406604",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d"
+    }
+  },
+  "checks": [
+    {
+      "mixed": false,
+      "constant_flux_residual": 1.0912284894413476e-16,
+      "linear_pressure_gradient_max_error": 4.639964509433318e-14,
+      "adjoint_gap": 0.0,
+      "iterations": 1,
+      "poisson_residual": 1.037499277046927e-14,
+      "projected_relative_divergence": 1.0800299889183128e-14,
+      "pressure_coefficients": 54,
+      "pressure_auxiliary_padded": 576,
+      "coarse_coefficients": 54,
+      "sparse_nonzeros": 1944,
+      "levels": 1
+    },
+    {
+      "mixed": true,
+      "constant_flux_residual": 4.364138185395626e-16,
+      "linear_pressure_gradient_max_error": 6.881138746893363e-14,
+      "adjoint_gap": 0.0,
+      "iterations": 13,
+      "poisson_residual": 5.661922378810961e-13,
+      "projected_relative_divergence": 5.662570684095238e-13,
+      "pressure_coefficients": 81,
+      "pressure_auxiliary_padded": 576,
+      "coarse_coefficients": 54,
+      "sparse_nonzeros": 4131,
+      "levels": 2
+    }
+  ],
+  "elapsed_seconds": 2.1710910320980474
+}

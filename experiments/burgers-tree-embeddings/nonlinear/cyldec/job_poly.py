@@ -1,0 +1,45 @@
+"""Polynomial verification driver; raw histories and every attempt retained."""
+import common as C
+import argparse,time,traceback
+from pathlib import Path
+import numpy as np
+import jax,jax.numpy as jnp
+jax.config.update('jax_enable_x64',True)
+from solver import Solver
+from bench import cylinder_case as CY
+
+def burn(seconds=2.):
+    a=jnp.ones((512,512),dtype=jnp.float64);f=jax.jit(lambda x:jnp.sin(x@x/512))
+    end=time.perf_counter()+seconds
+    while time.perf_counter()<end:a=f(a);a.block_until_ready()
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
+    ap.add_argument('--re',type=float,default=100.);ap.add_argument('--eta',type=float,default=5e-5);ap.add_argument('--smooth',type=float,default=.15)
+    ap.add_argument('--inset',type=float,default=2.);ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-8)
+    ap.add_argument('--regrid-time',type=float,default=.025);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--window',type=float,default=2.)
+    ap.add_argument('--repeat',type=int,default=1);ap.add_argument('--no-body',action='store_true');ap.add_argument('--pressure-degree',type=int)
+    a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    result=dict(meta=C.metadata(),config=vars(a),status='running',rows=[]);C.save(out/'result.json',result)
+    for spec in a.plan.split(';'):
+        p,tol,lmax=spec.split(':');sv=Solver(p=int(p),tol=float(tol),lmax=int(lmax),re=a.re,eta=a.eta,smooth=a.smooth,inset=a.inset,
+            dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,regrid_time=a.regrid_time,body=not a.no_body,pressure_degree=a.pressure_degree)
+        for rep in range(a.repeat):
+            key=f'p{p}_tol{tol}_L{lmax}_rep{rep}';rec=dict(key=key,setting=spec,repeat=rep,status='running')
+            result['rows'].append(rec);C.save(out/'result.json',result)
+            try:
+                burn();state,info=sv.run(a.end,a.sample,log=key);hist=np.asarray(info.pop('history'))
+                np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
+                np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3])
+                stats=CY.cycle_statistics(hist[:,0],hist[:,1],hist[:,2],hist[:,3],min(a.window,a.end-.001)) if a.end>.01 else {}
+                rec.update(status='ok',statistics=stats,errors={k:abs(stats[k]/v-1) if k in stats else None for k,v in CY.REFERENCE.items()},
+                    seconds_per_time=info['wall_seconds']/a.end,**info)
+                if a.no_body:
+                    exact=sv.q0;u0=__import__('atree').dg.project(sv.ref,2,state[0],state[1],exact,2,sv.roots,sv.lengths)
+                    rec['poiseuille_coefficient_max_error']=float(np.max(abs(state[2]-u0)))
+                print(key,rec.get('statistics'),rec.get('seconds_per_time'),flush=True)
+            except Exception as exc:
+                traceback.print_exc();rec.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+            C.save(out/'result.json',result)
+    result['status']='complete';C.save(out/'result.json',result)
+if __name__=='__main__':main()

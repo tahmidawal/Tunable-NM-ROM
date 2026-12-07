@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:13:56.673602+00:00",
+    "jax": "0.10.1",
+    "backend": "gpu",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6",
+    "commit": "38cac843812fd39eed4eaf710a72f99cf527cc3f",
+    "job": "local",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/common.py": "8abb07952174043a9567a3ffa370d136be0f42aa7262c96e70b9b5772f406604",
+      "nonlinear/cyldec/job_poly.py": "2d74150e1a48476c36b1ec5e8de9d0edd4747ec232b25a1d0a6dcfe6fac7ca1f",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a"
+    }
+  },
+  "config": {
+    "out": "nonlinear/cyldec/out/poiseuille",
+    "plan": "3:.01:1",
+    "end": 0.002,
+    "re": 100.0,
+    "eta": 5e-05,
+    "smooth": 0.15,
+    "inset": 2.0,
+    "dt_factor": 0.8,
+    "poisson_tol": 1e-08,
+    "regrid_time": 0.025,
+    "sample": 0.002,
+    "window": 2.0,
+    "repeat": 1,
+    "no_body": true,
+    "pressure_degree": null
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "p3_tol.01_L1_rep0",
+      "setting": "3:.01:1",
+      "repeat": 0,
+      "status": "ok",
+      "statistics": {},
+      "errors": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "seconds_per_time": 1356.049106514547,
+      "wall_seconds": 2.712098213029094,
+      "initial_seconds": 0.7895757110090926,
+      "steps": 1,
+      "cg_iterations": 1,
+      "poisson_residual_max": 6.935081129932864e-12,
+      "mean_leaves": 48.0,
+      "mean_unknowns": 1536.0,
+      "regrids": 0,
+      "intervals": [
+        [
+          0.0,
+          0.002,
+          1.7740180459804833,
+          1,
+          1
+        ]
+      ],
+      "changes": [],
+      "pressure_coefficients": 432,
+      "pressure_auxiliary_padded": 576,
+      "coarse_coefficients": 432,
+      "sparse_nonzeros": 25758,
+      "levels": 1,
+      "poiseuille_coefficient_max_error": 9.452725864284666e-16
+    }
+  ]
+}

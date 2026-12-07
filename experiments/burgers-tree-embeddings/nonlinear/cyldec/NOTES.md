@@ -112,3 +112,11 @@ The donor training driver also supports smaller output orders projected from ret
 A local initial-pressure probe also failed at factor 6.4, while consistent pressure at factor 3.2 reached the endpoint with an anomalously large step count. Its strict JSON write failed on the failed solve's NaN residual. Exact printed rows were recovered from the tool transcript, explicitly marked in `evidence/startup-step-recovered.json` and `evidence/startup-step-stdout.txt`; no timing or full metadata claim is made for that probe. It does not justify changing the production pressure initialization.
 
 Before submitting the finer panel, amend `plans/qual05.json` from factors 6.4/3.2/6.4 to 1.6/0.8/1.6, keeping the pressure-tolerance change and complete trajectories. The former plan is retained in git. A fine primary run may be submitted separately so independent donors need not wait for the entire sensitivity panel. No solver physics file changed.
+
+### Fine primary submission and prospective startup schedule
+
+`cyfine05` (7974423) is queued from source `ac27289e6`, mirrored as `b221fd844`: cubic velocity, level five, threshold 0.01, constant step factor 1.6, full time eight. Its sbatch and ledger were immediately committed in `1e3c6eedb`. The two original complete polynomial runs are nearing completion.
+
+A separate prospective step schedule is implemented only in the drivers: keep a smaller declared factor through startup, then increase it gradually, with each change recorded. This uses elapsed simulation time only. The existing solver physics and queued runs are unchanged. `plans/fast06.json` proposes a full ramped solve, its half-step counterpart (including startup) and its tighter-pressure counterpart. None has run. The initial cap addresses the observed impulsive-start failure; it does not establish that larger steps are stable later. Full trajectories and sensitivity gates will decide that.
+
+Derived force JSONs may omit large within-run arrays, explicitly naming them and linking their original result hash; all raw interval clocks, changes, force gaps and samples remain in checksum-retained output. Every whole-run timing repetition remains in the derived evidence.

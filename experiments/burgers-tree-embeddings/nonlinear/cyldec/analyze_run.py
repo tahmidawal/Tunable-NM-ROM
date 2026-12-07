@@ -46,6 +46,9 @@ def analyze(name):
                 row['developed_tentative_force_gap_max']=dict(CD=float(abs(late[:,1]).max()),CL=float(abs(late[:,2]).max()))
             row['raw_sample_count']=len(h)
         elif row['status']=='ok':raise FileNotFoundError(file)
+    for row in derived['rows']:
+        row['retained_raw_arrays']=[k for k in ('intervals','changes','implicit_force_gaps','sample_wall_trace') if k in row]
+        for key in row['retained_raw_arrays']:row.pop(key)
     groups={}
     for row in derived['rows']:
         if row['status']!='ok':continue

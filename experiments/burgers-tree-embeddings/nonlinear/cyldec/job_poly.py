@@ -1,5 +1,6 @@
 """Polynomial verification driver; raw histories and every attempt retained."""
 import common as C
+from step_schedule import Schedule
 import argparse,time,traceback,itertools
 from pathlib import Path
 import numpy as np
@@ -15,7 +16,7 @@ def burn(seconds=2.):
     while time.perf_counter()<end:a=f(a);a.block_until_ready()
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
     ap.add_argument('--re',type=float,default=100.);ap.add_argument('--eta',type=float,default=5e-5);ap.add_argument('--smooth',type=float,default=.15)
     ap.add_argument('--inset',type=float,default=2.);ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-8)
     ap.add_argument('--regrid-time',type=float,default=.025);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--window',type=float,default=2.)
@@ -34,11 +35,11 @@ def main():
         for rep in range(a.repeat):
             key=f'{scheme}_p{p}_tol{tol}_L{lmax}_rep{rep}';rec=dict(key=key,scheme=scheme,setting=spec,repeat=rep,status='running')
             result['rows'].append(rec);C.save(out/'result.json',result)
-            observer=None
+            observer=None;schedule=Schedule(sv,a.dt_factor,a.startup_factor,a.startup_until)
             try:
                 last_checkpoint=[0.]
                 def checkpoint(t,lev,idx,u,pressure):
-                    observer.sample(t)
+                    schedule.update(t);observer.sample(t)
                     if t-last_checkpoint[0]<.5-1e-12:return
                     last_checkpoint[0]=t
                     np.savez_compressed(out/f'{key}_checkpoint.npz',t=t,lev=lev,idx=idx,u=u,p=pressure)
@@ -52,7 +53,7 @@ def main():
                 info['solve_wall_seconds']=info.pop('wall_seconds')
                 measured=observer.finish(a.end,a.window)
                 info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
-                rec.update(status='ok',**assessment,**measured,**info)
+                rec.update(status='ok',time_step_schedule=schedule.events,**assessment,**measured,**info)
                 if a.no_body:
                     exact=sv.q0;u0=__import__('atree').dg.project(sv.ref,2,state[0],state[1],exact,2,sv.roots,sv.lengths)
                     rec['poiseuille_coefficient_max_error']=float(np.max(abs(state[2]-u0)))

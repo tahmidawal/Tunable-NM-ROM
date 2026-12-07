@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ramped_fast",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--startup-until",
+      ".5",
+      "--dt-factor",
+      "6.4",
+      "--startup-factor",
+      ".8",
+      "--poisson-tol",
+      "1e-7"
+    ]
+  },
+  {
+    "name": "ramped_half",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--startup-until",
+      ".5",
+      "--dt-factor",
+      "3.2",
+      "--startup-factor",
+      ".4",
+      "--poisson-tol",
+      "1e-7"
+    ]
+  },
+  {
+    "name": "ramped_pressure",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--startup-until",
+      ".5",
+      "--dt-factor",
+      "6.4",
+      "--startup-factor",
+      ".8",
+      "--poisson-tol",
+      "1e-8"
+    ]
+  }
+]

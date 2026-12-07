@@ -1,5 +1,6 @@
 """Complete-run threshold ladder for trained, POD and matched polynomial leaves."""
 import common as C
+from step_schedule import Schedule
 import argparse,json,pickle,time,traceback
 from pathlib import Path
 import numpy as np
@@ -10,7 +11,7 @@ from job_poly import burn
 from measure import Observer,assess
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
     ap.add_argument('--tolerances',default='.03,.01,.003,.001');ap.add_argument('--lmax',type=int,default=5);ap.add_argument('--reduced-max-level',type=int,default=2)
     ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--regrid-time',type=float,default=.05)
@@ -39,11 +40,11 @@ def main():
             for rep in range(a.repeat):
                 key=f'{kind}_tol{tol:g}_rep{rep}';row=dict(key=key,kind=kind,setting=f'{sv.ref.p}:{tol:g}:{a.lmax}',repeat=rep,status='running')
                 result['rows'].append(row);C.save(out/'result.json',result)
-                observer=None
+                observer=None;schedule=Schedule(sv,a.dt_factor,a.startup_factor,a.startup_until)
                 try:
                     last=[0.]
                     def checkpoint(t,lev,idx,u,p):
-                        observer.sample(t)
+                        schedule.update(t);observer.sample(t)
                         if t-last[0]<.5-1e-12:return
                         last[0]=t;tmp=out/f'{key}_checkpoint.tmp.npz';np.savez_compressed(tmp,t=t,lev=lev,idx=idx,u=u,p=p);tmp.replace(out/f'{key}_checkpoint.npz')
                         observer.checkpoint(out/f'{key}_partial_history.npz')
@@ -55,7 +56,7 @@ def main():
                     assessment=assess(hist,reference)
                     info['solve_wall_seconds']=info.pop('wall_seconds');measured=observer.finish(a.end)
                     info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
-                    row.update(status='ok',**assessment,**measured,trained_flow_model=kind=='trained',
+                    row.update(status='ok',time_step_schedule=schedule.events,**assessment,**measured,trained_flow_model=kind=='trained',
                                mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
                 except Exception as exc:
                     traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())

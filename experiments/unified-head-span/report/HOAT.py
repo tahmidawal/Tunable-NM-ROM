@@ -1,6 +1,6 @@
 """Generate the HOAT report and machine-readable aggregates; no hand-entered results."""
 from pathlib import Path
-import hashlib,json,math
+import hashlib,json,math,re
 import numpy as np
 from hoat_plan import collect_models
 LANE=Path(__file__).resolve().parents[1]; RUNS=LANE/'runs'; OUT=LANE/'report'
@@ -33,7 +33,11 @@ def main():
    permitted_gpu=any(kind in v.get('gpu','').split(',')[0] for kind in ('A100','H100','H200')))
   if v['config']['mode'] not in ('references','smoke') and not v['config'].get('smoke'):
    checks['reference_manifest']=reference_manifest_sha256 is not None and v.get('reference_manifest_sha256')==reference_manifest_sha256
+  if v.get('complete'):
+   checks['normal_exit']='RUN_EXIT=0' in log
+   checks['no_resource_or_constant_warning']=not bool(re.search(r'large.?constant|closed.over.constants|RESOURCE_EXHAUSTED|OUT_OF_MEMORY|out of memory|No space left|Disk quota exceeded',log,re.I))
   integrity[name]=dict(checks=checks,passed=all(checks.values()))
+ complete_integrity_passed=all(integrity[name]['passed'] for name in complete)
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
  models=collect_models(docs)
@@ -66,7 +70,8 @@ def main():
        error=target['target'],head_ms=rms,solver_ms=fms,speedup=fms/rms if best else None,matched=best,
        matched_solver_stats=ladder[best]['stats'][str(n)][str(b)] if best else None,
        eligible_count=target['eligible_count'],shortlist=candidates,gate_passed=tim['gate_passed'],agreement_passed=tim['agreement_passed'],
-       qualified=bool(best and tim['gate_passed'] and tim['agreement_passed']),per_case_speedups=per_case,timing_job=tim['job_id']))
+       run_integrity_passed=complete_integrity_passed,
+       qualified=bool(best and tim['gate_passed'] and tim['agreement_passed'] and complete_integrity_passed),per_case_speedups=per_case,timing_job=tim['job_id']))
  for name,v in docs.items():
   if not integrity[name]['passed']:failures.append(f'{name}: run provenance or precision integrity check failed')
   if not v.get('complete'):failures.append(f'{name}: incomplete driver output')
@@ -197,7 +202,7 @@ def main():
  lines += ['', '## Reproduction controls','',
    f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
    f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check on the {len(controls)} available settings: {agg["published_errors_reproduced"]}.',
-   f'- Run source-commit, job-id, GPU-preflight and precision checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
+   f'- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
    f'- Completed coverage: {len(models)} seed/mesh model panels, {len(ladder)} classical configurations, {len(times)} timing blocks.','',
    '| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |','|---:|---:|---|---:|---:|---:|---|']
  for c in controls:

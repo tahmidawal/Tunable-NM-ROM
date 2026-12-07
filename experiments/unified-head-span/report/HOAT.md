@@ -55,27 +55,29 @@ Classical configurations excluded by the registered stability filter are retaine
 
 | Evaluation mesh | Grid intervals | Compatible configurations | Stable configurations | Nonfinite configurations | Finite but worst error above one |
 |---:|---:|---:|---:|---:|---:|
-| 64 | 5 | 90 | 78 | 2 | 10 |
-| 64 | 20 | 51 | 49 | 0 | 2 |
-| 64 | 10 | 75 | 70 | 0 | 5 |
-| 96 | 5 | 90 | 78 | 2 | 10 |
-| 96 | 20 | 51 | 49 | 0 | 2 |
-| 96 | 10 | 75 | 70 | 0 | 5 |
-| 128 | 5 | 90 | 78 | 2 | 10 |
-| 128 | 20 | 51 | 49 | 0 | 2 |
-| 128 | 10 | 75 | 70 | 0 | 5 |
+| 64 | 5 | 210 | 163 | 29 | 18 |
+| 64 | 20 | 119 | 109 | 8 | 2 |
+| 64 | 10 | 175 | 148 | 18 | 9 |
+| 96 | 5 | 210 | 163 | 29 | 18 |
+| 96 | 20 | 119 | 109 | 8 | 2 |
+| 96 | 10 | 175 | 148 | 18 | 9 |
+| 128 | 5 | 210 | 163 | 29 | 18 |
+| 128 | 20 | 119 | 109 | 8 | 2 |
+| 128 | 10 | 175 | 148 | 18 | 9 |
 
 ## Reproduction controls
 
 - Maximum dense-reference reproduction gap: 0.000000000000 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: —. Reproduction check: False.
-- Run source-commit, job-id, GPU-preflight and precision checks: 7 of 7 available summaries passed.
-- Completed coverage: 0 seed/mesh model panels, 90 classical configurations, 0 timing blocks.
+- Run source-commit, job-id, GPU-preflight and precision checks: 11 of 11 available summaries passed.
+- Completed coverage: 0 seed/mesh model panels, 210 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
 
-Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is 0.000000000000. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
+Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is 0.000000000001. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
+
+Dense calibration control: 0 complete allocations; 0 of 0 eligible configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is —.
 
 ## Method and limits
 
@@ -89,6 +91,8 @@ The published block additionally contained span controls and end-to-end transfer
 
 Amendment 3 permits disjoint core and parent timing groups while access to the original seed-0 width-64 inputs is pending. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.
 
+Amendment 4 withdraws the initial plan to rank dense-grid candidates using preliminary times from different solver-mesh jobs. Instead, each dense grid has one complete-ladder calibration allocation. The superseded preliminary arrays remain archived and never enter candidate ranking or a reported speedup. Calibration ranks candidates; final ratios still come from the joint head–solver timing allocation.
+
 ## Failures and retained evidence
 
 - hoat-smoke: incomplete driver output
@@ -99,7 +103,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 8431 GPU-seconds (2.341944 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 11716 GPU-seconds (3.254444 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -110,19 +114,19 @@ Allocated total: 8431 GPU-seconds (2.341944 GPU-hours); budget 144000 GPU-second
 | hoat-ladder-m32 | 7946347 | NVIDIA A100-PCIE-40GB, GPU-fadb6298-2f35-eafe-4e6a-27c8b618b26a | COMPLETED | 569 |
 | hoat-ladder-m40 | 7946348 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 517 |
 | hoat-ladder-m48 | 7946349 | NVIDIA A100-PCIE-40GB, GPU-739363f0-b3e6-5b3d-e38a-0e650e0cb013 | COMPLETED | 757 |
-| hoat-ladder-m56 | 7946350 | not recorded | RUNNING | 792 |
-| hoat-ladder-m64 | 7946351 | not recorded | RUNNING | 701 |
-| hoat-ladder-m72 | 7946352 | not recorded | RUNNING | 640 |
-| hoat-ladder-m80 | 7946353 | not recorded | RUNNING | 580 |
-| hoat-ladder-m88 | 7946354 | not recorded | RUNNING | 428 |
-| hoat-ladder-m96 | 7946355 | not recorded | RUNNING | 276 |
-| hoat-ladder-m100 | 7946356 | not recorded | RUNNING | 245 |
-| hoat-ladder-m104 | 7946357 | not recorded | RUNNING | 215 |
-| hoat-ladder-m108 | 7946359 | not recorded | PENDING | 0 |
-| hoat-ladder-m112 | 7946360 | not recorded | PENDING | 0 |
-| hoat-ladder-m120 | 7946362 | not recorded | PENDING | 0 |
-| hoat-ladder-m128 | 7946363 | not recorded | PENDING | 0 |
-| hoat-rom-s0-n64-core | 7946364 | not recorded | PENDING | 0 |
+| hoat-ladder-m56 | 7946350 | NVIDIA A100-PCIE-40GB, GPU-bb4e19ff-0892-5a5e-3ae1-260b08a89f57 | COMPLETED | 845 |
+| hoat-ladder-m64 | 7946351 | NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c | COMPLETED | 838 |
+| hoat-ladder-m72 | 7946352 | NVIDIA A100 80GB PCIe, GPU-4d93df32-aec8-40bc-f107-d8fc98bdf033 | COMPLETED | 938 |
+| hoat-ladder-m80 | 7946353 | not recorded | RUNNING | 965 |
+| hoat-ladder-m88 | 7946354 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 772 |
+| hoat-ladder-m96 | 7946355 | not recorded | RUNNING | 661 |
+| hoat-ladder-m100 | 7946356 | not recorded | RUNNING | 630 |
+| hoat-ladder-m104 | 7946357 | not recorded | RUNNING | 600 |
+| hoat-ladder-m108 | 7946359 | not recorded | RUNNING | 327 |
+| hoat-ladder-m112 | 7946360 | not recorded | RUNNING | 267 |
+| hoat-ladder-m120 | 7946362 | not recorded | RUNNING | 237 |
+| hoat-ladder-m128 | 7946363 | not recorded | RUNNING | 56 |
+| hoat-rom-s0-n64-core | 7946364 | not recorded | RUNNING | 26 |
 | hoat-rom-s1-n64 | 7946365 | not recorded | PENDING | 0 |
 | hoat-rom-s2-n64 | 7946366 | not recorded | PENDING | 0 |
 | hoat-rom-s0-n96-core | 7946367 | not recorded | PENDING | 0 |
@@ -131,6 +135,7 @@ Allocated total: 8431 GPU-seconds (2.341944 GPU-hours); budget 144000 GPU-second
 | hoat-rom-s0-n128-core | 7946371 | not recorded | PENDING | 0 |
 | hoat-rom-s1-n128 | 7946372 | not recorded | PENDING | 0 |
 | hoat-rom-s2-n128 | 7946373 | not recorded | PENDING | 0 |
+| hoat-preliminary-smoke | 7946856 | not recorded | PENDING | 0 |
 
 ## Glossary
 

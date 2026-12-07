@@ -90,6 +90,19 @@ def main():
    laddercontrols.append(dict(key=key,mesh=n,finite_mask_equal=bool(np.array_equal(np.isfinite(old),np.isfinite(new))),
       stable_gap_max=float(np.max(np.abs(old[stable]-new[stable]))) if stable.any() else None,
       stable_cases=int(stable.sum()),current_nonfinite=int((~np.isfinite(new)).sum())))
+ calibrations=[v for v in complete.values() if v['config']['mode']=='preliminary']
+ calibration_controls=[]
+ for cal in calibrations:
+  b=cal['config']['intervals']
+  for key,v in cal['preliminary'].items():
+   if key not in ladder:continue
+   ac=ladder[key]
+   for n in (64,96,128):
+    ss=ac['stats'][str(n)][str(b)]; stable=ss['nonfinite_cases']==0 and ss['worst']<=1
+    if not stable:continue
+    gap=max(float(np.max(np.abs(np.asarray(e)-np.asarray(ac['errors'][str(n)][int(c)])[::ac['intervals']//b]))) for c,e in v['errors'][str(n)].items())
+    calibration_controls.append(dict(job_id=cal['job_id'],intervals=b,key=key,mesh=n,gap=gap,passed=gap<=1e-7))
+ if any(not v['passed'] for v in calibration_controls):failures.append('dense-grid calibration: eligible timed-output accuracy disagreement')
  ranges={}
  for scope in ('table','all_requested'):
   for b in (5,10,20):
@@ -122,13 +135,14 @@ def main():
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,run_integrity=integrity,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,calibration_controls=calibration_controls,
+    calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
-    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references)),missing_head_settings=missing_heads,source_sha256=source_hashes)
+    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references),dense_calibration_jobs=len(calibrations)),missing_head_settings=missing_heads,source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
  lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
    f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',
@@ -183,12 +197,14 @@ def main():
   lines.append(f'| {c["mesh"]} | {c["seed"]} | {c["arm"]} | {fmt(p)} | {fmt(v)} | {fmt(v/p if v is not None and p else None)} | {c["published_gate"]} |')
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
  lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {fmt(max(stablegaps) if stablegaps else None,12)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
+   f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} eligible configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {fmt(max((v["gap"] for v in calibration_controls),default=None),12)}.','',
    '## Method and limits','',
    'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
    'Changes between the output and dense columns combine denser error sampling, the temporal-compatibility filter on the ladder, and the cost of returning more states. They do not isolate the effect of error sampling alone.','',
    'The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.','',
    'Amendment 3 permits disjoint core and parent timing groups while access to the original seed-0 width-64 inputs is pending. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.','',
+   'Amendment 4 withdraws the initial plan to rank dense-grid candidates using preliminary times from different solver-mesh jobs. Instead, each dense grid has one complete-ladder calibration allocation. The superseded preliminary arrays remain archived and never enter candidate ranking or a reported speedup. Calibration ranks candidates; final ratios still come from the joint head–solver timing allocation.','',
    '## Failures and retained evidence','']
  lines += ['- '+f for f in failures] or ['No recorded technical failure in the available run records.']
  lines += ['', 'No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.','', '## GPU accounting','',

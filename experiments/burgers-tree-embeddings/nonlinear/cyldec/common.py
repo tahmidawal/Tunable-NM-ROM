@@ -23,7 +23,10 @@ def metadata():
     assert jax.default_backend()=='gpu'
     try: gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip()
     except Exception: gpu=str(jax.devices())
+    try: processes=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid,gpu_uuid,used_gpu_memory','--format=csv,noheader'],text=True).strip()
+    except Exception as exc:processes='unavailable: '+str(exc)
     return dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),jax=jax.__version__,backend=jax.default_backend(),gpu=gpu,
                 commit=os.environ.get('SOURCE_COMMIT',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()),
-                job=os.environ.get('SLURM_JOB_ID','local'),x64=True,matmul_precision='highest',seed=2026120701,
+                job=os.environ.get('SLURM_JOB_ID','local'),pid=os.getpid(),gpu_processes=processes,
+                cuda_visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),x64=True,matmul_precision='highest',seed=2026120701,
                 sources={str(p.relative_to(LANE)):sha(p) for p in sorted(HERE.glob('*.py'))+sorted((LANE/'release/adaptive-patch-tree/atree').glob('*.py'))+[LANE/'release/adaptive-patch-tree/bench/cylinder_case.py']})

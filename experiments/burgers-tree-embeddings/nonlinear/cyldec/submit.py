@@ -8,7 +8,8 @@ After a submission this folder's own script and the ledger are committed at once
 
 usage: /home/tahmid/Dev/.venv/bin/python nonlinear/cyldec/submit.py <the arguments of cluster/run.py>
 """
-import sys, os, re, json, fcntl, importlib.util, subprocess
+import sys, os, re, json, fcntl, importlib.util, subprocess, shlex, hashlib
+from pathlib import Path
 LANE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 spec = importlib.util.spec_from_file_location('lane_run', f'{LANE}/cluster/run.py'); run = importlib.util.module_from_spec(spec); spec.loader.exec_module(run)
 others = {r['name'] for r in json.load(open(f'{LANE}/cluster/ledger.json')) if not r['name'].startswith('cy')}; orig = subprocess.check_output
@@ -24,6 +25,39 @@ def filtered(cmd, *a, **k):
             keep.append(line)
         out = ''.join(l+'\n' for l in keep)
     return out
+
+
+# Explicit owned artifacts are copied directly into the newly created job
+# directory before sbatch, never staged through login /tmp or shared data/.
+inputs=[]
+while '--input' in sys.argv:
+    i=sys.argv.index('--input');spec=sys.argv[i+1];del sys.argv[i:i+2]
+    source,dest=spec.rsplit('=',1);source=Path(source).resolve()
+    assert source.is_relative_to(Path(__file__).resolve().parent) and source.is_file(),source
+    assert re.fullmatch(r'[A-Za-z0-9_.-]+',dest) and not dest.lower().startswith('test'),dest
+    assert not source.name.lower().startswith('test'),source
+    assert dest not in [d for _,d in inputs],dest
+    inputs.append((source,dest))
+original_ssh=run.ssh
+staged=[False]
+def stage_before_submit(command):
+    if ' && sbatch --parsable run.sbatch' in command and inputs:
+        assert not staged[0]
+        parts=shlex.split(command);assert parts[0]=='cd';remote=parts[1]
+        name=sys.argv[sys.argv.index('--name')+1]
+        namespace=json.load(open(f'{LANE}/OWNER.json'))['namespace']
+        assert remote==namespace+'/'+name and name.startswith('cy')
+        original_ssh(f'mkdir -p {shlex.quote(remote)}/inputs')
+        lines=[]
+        for source,dest in inputs:
+            subprocess.run(['scp',str(source),'tufts-login:'+remote+'/inputs/'+dest],check=True)
+            lines.append(hashlib.sha256(source.read_bytes()).hexdigest()+'  inputs/'+dest)
+        content=('\n'.join(lines)+'\n').encode()
+        subprocess.run(['ssh','tufts-login',f'cat > {shlex.quote(remote)}/INPUTS.sha256'],input=content,check=True)
+        original_ssh(f'cd {shlex.quote(remote)} && sha256sum -c INPUTS.sha256 --quiet && cat INPUTS.sha256 >> SOURCE.sha256')
+        staged[0]=True
+    return original_ssh(command)
+run.ssh=stage_before_submit
 
 
 run.sp.check_output = filtered

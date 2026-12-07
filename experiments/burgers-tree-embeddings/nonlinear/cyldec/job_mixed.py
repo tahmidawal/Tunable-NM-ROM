@@ -6,6 +6,7 @@ import numpy as np
 from mixed import Solver
 from bench import cylinder_case as CY
 from job_poly import burn
+from measure import Observer,assess
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
@@ -13,11 +14,12 @@ def main():
     ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--regrid-time',type=float,default=.05)
     ap.add_argument('--reference-statistics');a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
-    artifact=None;model_hash=None
+    model_started=time.perf_counter();artifact=None;model_hash=None
     if a.model:
         model_path=Path(a.model);assert not model_path.name.lower().startswith('test')
         with model_path.open('rb') as f:artifact=pickle.load(f)
         assert artifact.get('training_reynolds') and not set(artifact['training_reynolds'])&{95.,100.};model_hash=C.sha(model_path)
+    model_seconds=time.perf_counter()-model_started
     assert artifact is not None or a.kinds=='poly','trained and POD rows require an independently trained artifact'
     reference=CY.REFERENCE if a.re==100. else None;reference_hash=None
     if a.reference_statistics:
@@ -28,8 +30,9 @@ def main():
     C.save(out/'result.json',result)
     for kind in a.kinds.split(','):
         assert kind in ('poly','trained','pod')
-        sv=Solver(artifact=artifact,kind=kind,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
+        constructed=time.perf_counter();sv=Solver(artifact=artifact,kind=kind,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
                   regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level)
+        configuration_seconds=time.perf_counter()-constructed+model_seconds;first=True
         for tol in map(float,a.tolerances.split(',')):
             sv.tol=tol
             for rep in range(a.repeat):
@@ -38,18 +41,22 @@ def main():
                 try:
                     last=[0.]
                     def checkpoint(t,lev,idx,u,p):
+                        observer.sample(t)
                         if t-last[0]<.5-1e-12:return
                         last[0]=t;tmp=out/f'{key}_checkpoint.tmp.npz';np.savez_compressed(tmp,t=t,lev=lev,idx=idx,u=u,p=p);tmp.replace(out/f'{key}_checkpoint.npz')
+                        observer.checkpoint(out/f'{key}_partial_history.npz')
                         row['progress_time']=t;C.save(out/'result.json',result)
-                    burn();state,info=sv.run(a.end,.002,log=key,snapshot=checkpoint)
+                    burn();observer=Observer(configuration_seconds if first else 0.);first=False;unwatch=observer.watch(sv);state,info=sv.run(a.end,.002,log=key,snapshot=checkpoint)
                     hist=np.asarray(info.pop('history'));np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                     np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3]);np.savez_compressed(out/f'{key}_coordinates.npz',**sv.last_coordinates)
-                    stats=CY.cycle_statistics(hist[:,0],hist[:,1],hist[:,2],hist[:,3],min(2.,a.end-.001)) if a.end>.01 else {}
-                    errors={k:abs(stats[k]/v-1) if k in stats else None for k,v in reference.items()} if reference else None
-                    row.update(status='ok',statistics=stats,errors=errors,seconds_per_time=info['wall_seconds']/a.end,
-                               trained_flow_model=kind=='trained',mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
+                    assessment=assess(hist,reference)
+                    info['solve_wall_seconds']=info.pop('wall_seconds');measured=observer.finish(a.end)
+                    info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
+                    row.update(status='ok',**assessment,**measured,trained_flow_model=kind=='trained',
+                               mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
                 except Exception as exc:
                     traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+                if 'unwatch' in locals():unwatch();del unwatch
                 C.save(out/'result.json',result)
     result['status']='complete';C.save(out/'result.json',result)
 if __name__=='__main__':main()

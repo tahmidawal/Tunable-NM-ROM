@@ -7,6 +7,7 @@ import jax,jax.numpy as jnp
 jax.config.update('jax_enable_x64',True)
 from solver import Solver
 from bench import cylinder_case as CY
+from measure import Observer,assess
 
 def burn(seconds=2.):
     a=jnp.ones((512,512),dtype=jnp.float64);f=jax.jit(lambda x:jnp.sin(x@x/512))
@@ -27,30 +28,36 @@ def main():
         if scheme=='implicit':
             from implicit import Solver as FlowSolver
         else:FlowSolver=Solver
-        p,tol,lmax=spec.split(':');sv=FlowSolver(p=int(p),tol=float(tol),lmax=int(lmax),re=a.re,eta=a.eta,smooth=a.smooth,inset=a.inset,
+        p,tol,lmax=spec.split(':');constructed=time.perf_counter();sv=FlowSolver(p=int(p),tol=float(tol),lmax=int(lmax),re=a.re,eta=a.eta,smooth=a.smooth,inset=a.inset,
             dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,regrid_time=a.regrid_time,body=not a.no_body,pressure_degree=a.pressure_degree)
+        configuration_seconds=time.perf_counter()-constructed
         for rep in range(a.repeat):
             key=f'{scheme}_p{p}_tol{tol}_L{lmax}_rep{rep}';rec=dict(key=key,scheme=scheme,setting=spec,repeat=rep,status='running')
             result['rows'].append(rec);C.save(out/'result.json',result)
             try:
                 last_checkpoint=[0.]
                 def checkpoint(t,lev,idx,u,pressure):
+                    observer.sample(t)
                     if t-last_checkpoint[0]<.5-1e-12:return
                     last_checkpoint[0]=t
                     np.savez_compressed(out/f'{key}_checkpoint.npz',t=t,lev=lev,idx=idx,u=u,p=pressure)
+                    observer.checkpoint(out/f'{key}_partial_history.npz')
                     rec['progress_time']=t;C.save(out/'result.json',result)
-                burn();state,info=sv.run(a.end,a.sample,log=key,snapshot=checkpoint);hist=np.asarray(info.pop('history'))
+                burn();observer=Observer(configuration_seconds if rep==0 else 0.);unwatch=observer.watch(sv);state,info=sv.run(a.end,a.sample,log=key,snapshot=checkpoint);hist=np.asarray(info.pop('history'))
                 np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                 np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3])
-                stats=CY.cycle_statistics(hist[:,0],hist[:,1],hist[:,2],hist[:,3],min(a.window,a.end-.001)) if a.end>.01 else {}
-                rec.update(status='ok',statistics=stats,errors={k:abs(stats[k]/v-1) if k in stats and a.re==100. else None for k,v in CY.REFERENCE.items()},
-                    seconds_per_time=info['wall_seconds']/a.end,**info)
+                assessment=assess(hist,CY.REFERENCE if a.re==100. else None,a.window)
+                info['solve_wall_seconds']=info.pop('wall_seconds')
+                measured=observer.finish(a.end,a.window)
+                info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
+                rec.update(status='ok',**assessment,**measured,**info)
                 if a.no_body:
                     exact=sv.q0;u0=__import__('atree').dg.project(sv.ref,2,state[0],state[1],exact,2,sv.roots,sv.lengths)
                     rec['poiseuille_coefficient_max_error']=float(np.max(abs(state[2]-u0)))
                 print(key,rec.get('statistics'),rec.get('seconds_per_time'),flush=True)
             except Exception as exc:
                 traceback.print_exc();rec.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+            if 'unwatch' in locals():unwatch();del unwatch
             C.save(out/'result.json',result)
     result['status']='complete';C.save(out/'result.json',result)
 if __name__=='__main__':main()

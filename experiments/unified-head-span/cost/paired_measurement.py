@@ -314,7 +314,11 @@ def run_suite(subjects, cases, *, target_names, scoring_mesh, out, burn,
     rows = block(subjects, cases, selection_repetitions, seed, "selection",
                  out / "invocations.jsonl", burn)
     selection = summarize(rows, subjects, [c.case_id for c in cases])
-    freeze = select_comparators(selection, target_names, scoring_mesh)
+    observed_matches = select_comparators(selection, target_names, scoring_mesh)
+    config = (metadata or {}).get('config', {})
+    freeze = config.get('frozen_comparators') or observed_matches
+    write_json(out / 'observed_matches.json', {'comparators':observed_matches,
+        'scope':'descriptive within-cohort matching; primary comparisons use development choices when provided'})
     write_json(out / "selection.json", selection)
     write_json(out / "frozen_comparators.json", {
         "selection_sha256": hashlib.sha256((out / "selection.json").read_bytes()).hexdigest(),
@@ -324,6 +328,8 @@ def run_suite(subjects, cases, *, target_names, scoring_mesh, out, burn,
     confirm_names = set(target_names)
     for groups in freeze.values():
         confirm_names.update(x["selected"] for x in groups.values() if x["selected"] is not None)
+    if config.get('confirm_all_subjects'):
+        confirm_names = set(names)
     confirmed = [s for s in subjects if s.name in confirm_names]
     rows2 = block(confirmed, cases, confirmation_repetitions, seed + 1, "confirmation",
                   out / "invocations.jsonl", burn)
@@ -342,5 +348,6 @@ def run_suite(subjects, cases, *, target_names, scoring_mesh, out, burn,
             if summary[s.name]["median_case_ms"] and selection[s.name]["median_case_ms"] else None
             for s in confirmed},
     }
+    result['descriptive_comparisons'] = confirmation_summary(summary, observed_matches, drift_gate_ratio, selection, sent0_summary, sent1_summary) if config.get('confirm_all_subjects') else {}
     write_json(out / "result.json", result)
     return result

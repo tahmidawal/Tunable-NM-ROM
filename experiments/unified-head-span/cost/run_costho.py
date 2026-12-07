@@ -210,8 +210,10 @@ def main():
     if heldout:
         assert cfg['eval_seed'] == 2026112301 and cfg['case_ids'] == list(range(32))
         assert cfg['initial_fit'] == 'corrected' and not cfg.get('smoke')
+        assert cfg['require_development_freeze'] and cfg.get('frozen_comparators')
+        assert cfg.get('development_freeze_sha256') and cfg['confirm_all_subjects']
     else:
-        assert cfg['eval_seed'] == 202609202 and cfg['case_ids'] in ([0], list(range(4)))
+        assert cfg['eval_seed'] == 202609202 and cfg['case_ids'] in ([0], list(range(4)), list(range(16)))
     classical_keys = [(x["mesh"], x["scheme"], x["steps"]) for x in cfg["classical_candidates"]]
     if len(classical_keys) != len(set(classical_keys)) or any(
         m > cfg["n"] or m % 2 or s % 5 or scheme not in ("cnab2", "rk4") for m, scheme, s in classical_keys):

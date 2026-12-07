@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 39164,
-  "reserved_gpu_seconds": 44986,
+  "allocated_gpu_seconds": 39430,
+  "reserved_gpu_seconds": 44034,
   "jobs": [
     {
       "job_id": "7945935",
@@ -899,11 +899,11 @@
     {
       "job_id": "7948631",
       "run": "hoat-timing-n96-b5-parent",
-      "state": "RUNNING",
-      "elapsed_seconds": 178,
+      "state": "COMPLETED",
+      "elapsed_seconds": 248,
       "gpus": 1,
-      "allocated_gpu_seconds": 178,
-      "reserved_gpu_seconds": 1200,
+      "allocated_gpu_seconds": 248,
+      "reserved_gpu_seconds": 248,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -913,32 +913,44 @@
       },
       "node": "pax142",
       "start": "2026-12-06T22:29:11",
-      "end": "Unknown"
+      "end": "2026-12-06T22:33:19"
     },
     {
       "job_id": "7948632",
       "run": "hoat-timing-n96-b10-parent",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 143,
+      "gpus": 1,
+      "allocated_gpu_seconds": 143,
       "reserved_gpu_seconds": 1200,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax003",
+      "start": "2026-12-06T22:32:13",
       "end": "Unknown"
     },
     {
       "job_id": "7948633",
       "run": "hoat-timing-n128-b5-parent",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 53,
+      "gpus": 1,
+      "allocated_gpu_seconds": 53,
       "reserved_gpu_seconds": 1800,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax142",
+      "start": "2026-12-06T22:33:43",
       "end": "Unknown"
     },
     {

@@ -30,9 +30,12 @@ def main():
  if reference_manifest.exists():source_hashes[str(reference_manifest.relative_to(LANE))]=reference_manifest_sha256
  for p in (LANE/'hard/hoat-inputs').glob('*AUDIT.json'):
   source_hashes[str(p.relative_to(LANE))]=digest(p)
- integrity={}
+ integrity={}; host_affinity_warnings=[]
  for name,v in docs.items():
   folder=RUNS/name; log=(folder/'job.log').read_text() if (folder/'job.log').exists() else ''
+  for line in log.splitlines():
+   if 'hwloc_set_cpubind() failed' in line:
+    host_affinity_warnings.append(dict(run=name,job_id=v.get('job_id'),message=line))
   checks=dict(source_commit=v.get('source_commit')==(folder/'COMMIT.txt').read_text().strip(),
    job_id=str(v.get('job_id'))==(folder/'JOB_ID.txt').read_text().strip(),
    gpu_preflight='jax_backend=gpu' in log,precision=v.get('precision')=='float64',
@@ -198,7 +201,7 @@ def main():
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),parent_input_audit=read(LANE/'hard/hoat-inputs/PARENT-MODEL-AUDIT.json') if (LANE/'hard/hoat-inputs/PARENT-MODEL-AUDIT.json').exists() else None,
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
-    published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,storage=storage,jobs=meta,
+    published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,host_affinity_warnings=host_affinity_warnings,accounting=accounting,storage=storage,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
     coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references),dense_calibration_jobs=len(calibrations)),missing_head_settings=missing_heads,missing_timed_arm_grids=missing_timed_arm_grids,source_sha256=source_hashes)
@@ -312,6 +315,9 @@ def main():
    'Amendment 4 withdraws the initial plan to rank dense-grid candidates using preliminary times from different solver-mesh jobs. Instead, each dense grid has one complete-ladder calibration allocation. The superseded preliminary arrays remain archived and never enter candidate ranking or a reported speedup. Calibration ranks candidates; final ratios still come from the joint head–solver timing allocation.','',
    '## Failures and retained evidence','']
  lines += ['- '+f for f in failures] or ['No recorded technical failure in the available run records.']
+ if host_affinity_warnings:
+  lines += ['', 'The following jobs logged a host CPU-affinity warning from `hwloc_set_cpubind`. This is retained as a runtime limitation; the registered GPU-backend, precision, accuracy and timing-gate checks are assessed separately above.','']
+  lines += [f'- `{v["run"]}`, job {v["job_id"]}: `{v["message"]}`' for v in host_affinity_warnings]
  lines += ['', 'No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.','', '## GPU accounting','',
    f'Allocated total: {accounting.get("allocated_gpu_seconds",0)} GPU-seconds ({accounting.get("allocated_gpu_seconds",0)/3600:.6f} GPU-hours); budget {accounting.get("budget_gpu_seconds",144000)} GPU-seconds.','',
    '| Run | Job | GPU | State | Allocated GPU-seconds |','|---|---:|---|---|---:|']
@@ -342,6 +348,7 @@ def main():
    '- **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.',
    '- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.',
    '- **Calibration:** preliminary classical runtime measurements covering a compatible ladder on one GPU, used only to select candidates for final joint timing.',
+   '- **Host CPU affinity / hwloc:** binding the host process to particular CPU cores, and the system library attempting that binding. A failed binding may affect host scheduling; the numerical backend and paired timing checks are recorded independently.',
    '- **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.',
    '- **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.',
    '- **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.',

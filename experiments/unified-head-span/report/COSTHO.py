@@ -97,6 +97,13 @@ def main():
   for ci,q in bycase.items():
    if not q['passed']:failed.append(dict(subject=n,case=int(ci),checks=q))
    if 'initializer' in q:init.append(dict(subject=n,case=int(ci),**q['initializer']))
+ numerical_summary={}
+ for name,cases in h.get('qualification',{}).items():
+  numerical_summary[name]={'cases':len(cases),'passed':sum(q['passed'] for q in cases.values()),
+   'primary_solver_failures':sum(not q['solver'] for q in cases.values()),
+   'initializer_failures':sum(not q.get('initializer',{'passed':True})['passed'] for q in cases.values()),
+   'solver_refinement_failures':sum(not q.get('solver_refinement',{'passed':True})['passed'] for q in cases.values()),
+   'reference_or_nonfinite_failures':sum(not q['reference']['passed'] for q in cases.values())}
  audits=dict(pairs=len(init),passed=sum(r['passed'] for r in init),
   primary_stationarity_pass=sum(r['primary']['direct_gradient']<=r['primary']['gtol'] and r['primary']['anchored_gradient']<=r['primary']['gtol'] for r in init),
   secondary_stationarity_pass=sum(r['secondary']['direct_gradient']<=r['secondary']['gtol'] and r['secondary']['anchored_gradient']<=r['secondary']['gtol'] for r in init),
@@ -107,7 +114,7 @@ def main():
   'max_absolute_error_difference':max((x['max_absolute_error_difference'] for x in controls),default=None),'time_ratio_min':min((x['time_ratio'] for x in controls),default=None),'time_ratio_max':max((x['time_ratio'] for x in controls),default=None)}
  total=sum(a['allocated_gpu_seconds'] for r in runs.values() for a in r['accounting'])
  agg=dict(status='final' if h.get('completed') and all(r['accounting'] for r in runs.values()) else 'provisional; incomplete',
-  allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,control_summary=control_summary,initializer_checks=audits,numerical_failures=failed)
+  allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,control_summary=control_summary,initializer_checks=audits,numerical_failures=failed,numerical_summary=numerical_summary)
  (O/'COSTHO-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
  manifests={str(p.relative_to(L)):read(p) for p in (L/'runs').glob('costho-*/output/deployed_assets/**/MANIFEST.json')}
  (O/'COSTHO-array-manifest.json').write_text(json.dumps(manifests,indent=2)+'\n')
@@ -156,6 +163,11 @@ def main():
  parity=[x for x in ctrl.get('parity',[]) if 'pinned_reference' in x]
  lines+=['',f"Stored-state field parity: {sum(x['passed'] for x in parity)}/{len(parity)} control records passed.",'',
  '## Failures, retractions and limits','',f"Held-out pre-timing method/case numerical failures: {len(failed)}. Detailed failed checks and raw invocations are retained."]
+ lines+=['','| Method with failed checks | Cases | Passed | Primary solver failures | Initial-fit failures | Tighter-trajectory failures | Reference or nonfinite-field failures |',
+  '|---|---:|---:|---:|---:|---:|---:|']
+ for name,q in numerical_summary.items():
+  if q['passed']<q['cases']:lines.append(f"| {name} | {q['cases']} | {q['passed']} | {q['primary_solver_failures']} | {q['initializer_failures']} | {q['solver_refinement_failures']} | {q['reference_or_nonfinite_failures']} |")
+ lines+=['','Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.']
  for r in runs.values():
   if not r['completed'] or r['log_issues']:lines.append(f"- {r['name']}: completion={r['completed']}; log issues={r['log_issues']}.")
  lines+=['','The initial smoke attempts failed at an offline import collision, which was fixed before the passing smoke. Some detailed smoke initializer files were overwritten because decimal time-step labels were interpreted as filename suffixes. Compact checks and timed records survived; unique audit naming was fixed and enumerated before real runs. No held-out results were used to choose these repairs.']

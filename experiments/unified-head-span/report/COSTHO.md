@@ -83,6 +83,11 @@ Stored-state field parity: 16/16 control records passed.
 ## Failures, retractions and limits
 
 Held-out pre-timing method/case numerical failures: 0. Detailed failed checks and raw invocations are retained.
+
+| Method with failed checks | Cases | Passed | Primary solver failures | Initial-fit failures | Tighter-trajectory failures | Reference or nonfinite-field failures |
+|---|---:|---:|---:|---:|---:|---:|
+
+Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.
 - costho-devfreeze: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].

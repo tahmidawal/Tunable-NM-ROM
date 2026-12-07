@@ -24,6 +24,13 @@ def main():
                 old_bank_sha256=dev['old_bank_sha256'],old_ops_sha256=dev['old_ops_sha256'],
                 dense_ops_sha256=dev['operators']['sha256'],
                 selection_rule='Minimum worst evolved output-time error, then minimum (steps*iters,M) within 5%.')
+    frozen['regeneration_sources']={}
+    for i,folder in enumerate(train['config']['coefficient_dirs']):
+        path=ROOT/'runs'/f'dh10-data-{i}'/'output/summary.json'
+        shard=json.loads(path.read_text())
+        assert shard['complete'] and shard['start']==128*i and shard['count']==128
+        assert shard['coefficient_sha256']==train['coefficient_hashes'][folder+'/coeff_64.npz']
+        frozen['regeneration_sources'][str(i)]=dict(summary_sha256=sha(path),coefficient_sha256=shard['coefficient_sha256'])
     for r,rr in dev['ranks'].items():
         rows=[x for x in rr['development_rows'] if x['output_stats']['finite']]
         best=min(x['output_stats']['evolved_worst'] for x in rows)

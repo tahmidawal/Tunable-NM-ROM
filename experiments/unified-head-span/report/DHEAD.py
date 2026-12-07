@@ -113,6 +113,11 @@ def main():
     if training:
         agg['training']={r:dict(fit=v['fit'],checkpoint_sha256=v['checkpoint_sha256'],steps=v['steps']) for r,v in training.get('ranks',{}).items()}
         agg['training_split']=training.get('split')
+        shards=[]
+        for i,folder in enumerate(training['config']['coefficient_dirs']):
+            shard=read(f'dh10-data-{i}')
+            shards.append(bool(shard and shard.get('complete') and shard['coefficient_sha256']==training['coefficient_hashes'][folder+'/coeff_64.npz']))
+        agg['controls']['regenerated_shards_match_training']=all(shards)
     for stage in ('development','heldout'):
         rep=reports[stage]
         if not rep: continue
@@ -162,7 +167,7 @@ def main():
     lines+=['',f"Pulled-job total: {agg['allocated_gpu_seconds']} GPU-seconds ({agg['allocated_gpu_hours']:.6f} GPU-hours). Budget: {agg['budget_gpu_seconds']} GPU-seconds. Pending jobs are not counted until accounting is pulled.",'','## Training and controls','']
     if 'training' in agg:
         recipe=training['recipe']; split=training['split']
-        lines+=[f"Family {training['config']['family']}, mesh ${training['config']['mesh']}^3$, training-pool seed {cohort_seed(training)}. The head has {recipe['k']} latent coordinates, hidden width {recipe['width']}, and a linear skip. The fixed training seed is {recipe['actual_seed']}; {split['cases']} trajectories supply {split['train_states']} fitting snapshots and {split['val_states']} validation snapshots. The full recipe is in the protocol.",
+        lines+=[f"Family {training['config']['family']}, mesh ${training['config']['mesh']}^3$, training-pool seed {cohort_seed(training)}. The head has {recipe['k']} latent coordinates, hidden width {recipe['width']}, and a linear skip. The fixed training seed is {recipe['actual_seed']}; {split['cases']} trajectories supply {split['train_states']} fitting snapshots and {split['val_states']} validation snapshots. The full recipe is in the protocol. Regenerated shard hashes match the inputs consumed by training: {agg['controls']['regenerated_shards_match_training']}.",
                 '', 'Validation fits independently reconstruct the withheld training snapshots, before time integration.','',
                 '| Width | Validation state median % | Validation state maximum % |','|---|---:|---:|']
         for r,v in agg['training'].items(): lines.append(f"| {r} | {100*v['fit']['val']['median']:.6f} | {100*v['fit']['val']['worst']:.6f} |")

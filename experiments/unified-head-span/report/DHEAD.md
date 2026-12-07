@@ -16,11 +16,20 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh10-data-2 | 7946062 | NVIDIA A100-SXM4-40GB | COMPLETED | 1863 |
 | dh10-data-3 | 7946063 | NVIDIA A100-PCIE-40GB | COMPLETED | 2737 |
 | dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
+| dh21-train-dense | 7946334 | NVIDIA A100-PCIE-40GB | COMPLETED | 248 |
 
-Pulled-job total: 8874 GPU-seconds (2.465000 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 9122 GPU-seconds (2.533889 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 
+Family B, mesh $64^3$, training-pool seed 2026111111. The head has 8 latent coordinates, hidden width 256, and a linear skip. The fixed training seed is 20260931; 512 trajectories supply 9408 fitting snapshots and 1344 validation snapshots. The full recipe is in the protocol. Regenerated shard hashes match the inputs consumed by training: True.
+
+Validation fits independently reconstruct the withheld training snapshots, before time integration.
+
+| Width | Validation state median % | Validation state maximum % |
+|---|---:|---:|
+| 96 | 0.087934 | 0.552339 |
+| 128 | 0.048184 | 0.409168 |
 
 | Width | Control validation median ratio | Control validation maximum ratio | Within registered tolerance |
 |---|---:|---:|---|

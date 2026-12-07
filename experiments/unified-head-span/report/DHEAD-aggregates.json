@@ -8,8 +8,8 @@
     },
     "training": {
       "run": "dh21-train-dense",
-      "available": false,
-      "sha256": null
+      "available": true,
+      "sha256": "b6ac266ef44db3c54d2d1547db7d941a2fbd340cb75481e09196f2642370bf36"
     },
     "development": {
       "run": "dh30-development",
@@ -190,6 +190,27 @@
       "allocated_gpus": 1,
       "elapsed_seconds": 210,
       "node": "pax050",
+      "exit_code": "0:0",
+      "gpu_preflight": true,
+      "clean_exit": true,
+      "warning_lines": [],
+      "affinity_notes": [],
+      "checksum_verified": true
+    },
+    {
+      "run": "dh21-train-dense",
+      "job_id": "7946334",
+      "state": "COMPLETED",
+      "allocated_gpu_seconds": 248,
+      "gpu": "NVIDIA A100-PCIE-40GB, GPU-2fc936dd-00cf-5e71-6e66-7ab04fc8ac30",
+      "complete": true,
+      "cohort_seed": 2026111111,
+      "family": "B",
+      "mesh": 64,
+      "source_commit": "1404c904e9ef1f42fb0ea1ca679f9086034aec4b",
+      "allocated_gpus": 1,
+      "elapsed_seconds": 248,
+      "node": "pax003",
       "exit_code": "0:0",
       "gpu_preflight": true,
       "clean_exit": true,
@@ -21787,14 +21808,125 @@
         "pass_approximate": true
       }
     },
+    "regenerated_shards_match_training": true,
     "training_reproduction_passed": true
   },
   "ranks": {},
   "failures": [],
   "retractions": [],
-  "allocated_gpu_seconds": 8874,
-  "allocated_gpu_hours": 2.465,
+  "allocated_gpu_seconds": 9122,
+  "allocated_gpu_hours": 2.533888888888889,
   "budget_gpu_seconds": 144000,
+  "training": {
+    "96": {
+      "fit": {
+        "train": {
+          "median": 0.0009509848768666168,
+          "worst": 0.008114087624371167,
+          "bank_only_median": 0.0009437998031230231,
+          "bank_only_worst": 0.00809305425215467
+        },
+        "val": {
+          "median": 0.0008793425318723497,
+          "worst": 0.0055233942736385485,
+          "bank_only_median": 0.0008708056306278449,
+          "bank_only_worst": 0.00551074414476155
+        }
+      },
+      "checkpoint_sha256": "eb298c5e4702dec94302a490822959d4d573595d28956a7e642d2ef1d582102d",
+      "steps": 100000
+    },
+    "128": {
+      "fit": {
+        "train": {
+          "median": 0.0005170815719330955,
+          "worst": 0.004905970205733425,
+          "bank_only_median": 0.0004954908562920125,
+          "bank_only_worst": 0.004875911309091253
+        },
+        "val": {
+          "median": 0.0004818422226078615,
+          "worst": 0.004091679418170558,
+          "bank_only_median": 0.0004587008974745334,
+          "bank_only_worst": 0.00406242459180053
+        }
+      },
+      "checkpoint_sha256": "2f8637c754b7812cc8a1db46a70dad4462e788dcba4af9a1080177eb44e15d67",
+      "steps": 100000
+    }
+  },
+  "training_split": {
+    "cases": 512,
+    "frames": 21,
+    "train_states": 9408,
+    "val_states": 1344,
+    "validation_cases": [
+      7,
+      15,
+      23,
+      31,
+      39,
+      47,
+      55,
+      63,
+      71,
+      79,
+      87,
+      95,
+      103,
+      111,
+      119,
+      127,
+      135,
+      143,
+      151,
+      159,
+      167,
+      175,
+      183,
+      191,
+      199,
+      207,
+      215,
+      223,
+      231,
+      239,
+      247,
+      255,
+      263,
+      271,
+      279,
+      287,
+      295,
+      303,
+      311,
+      319,
+      327,
+      335,
+      343,
+      351,
+      359,
+      367,
+      375,
+      383,
+      391,
+      399,
+      407,
+      415,
+      423,
+      431,
+      439,
+      447,
+      455,
+      463,
+      471,
+      479,
+      487,
+      495,
+      503,
+      511
+    ]
+  },
   "status": "Provisional: required runs or accounting are still incomplete.",
   "complete": false
 }

@@ -96,6 +96,14 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 96 | 2 | r128_head_fast | 0.01 | 0.6766 | 1.0785 | pending | pending | pending | pending | unqualified/pending |
 | 96 | 2 | r192_head | 0.01 | 0.4143 | 0.7810 | pending | pending | pending | pending | unqualified/pending |
 | 96 | 2 | r192_head_fast | 0.01 | 0.4659 | 0.8026 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r64_head | 0.02 | 1.6941 | 1.6941 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r64_head_fast | 0.02 | 2.0753 | 2.0753 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r96_head | 0.01 | 0.8189 | 1.2051 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r96_head_fast | 0.02 | 1.1025 | 1.2562 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r128_head | 0.01 | 0.6379 | 1.0633 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r128_head_fast | 0.01 | 0.6889 | 1.0618 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r192_head | 0.01 | 0.4242 | 0.7531 | pending | pending | pending | pending | unqualified/pending |
+| 128 | 2 | r192_head_fast | 0.01 | 0.4679 | 0.7817 | pending | pending | pending | pending | unqualified/pending |
 
 The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.
 
@@ -105,30 +113,30 @@ Error ranges below span the available head settings. Each median or worst error 
 
 | Grid intervals | Head settings | Median error range % | Worst error range % | Nonfinite pairs | Above-one pairs |
 |---:|---:|---|---|---:|---:|
-| 5 | 58 | 0.0642–0.5168 | 0.2830–1.7484 | 0 | 0 |
-| 20 | 42 | 0.4370–0.9884 | 0.7068–1.4950 | 0 | 0 |
-| 10 | 16 | 0.7432–1.1137 | 1.1110–1.7780 | 0 | 0 |
+| 5 | 66 | 0.0642–0.5492 | 0.2830–2.0753 | 0 | 0 |
+| 20 | 47 | 0.4370–0.9884 | 0.7068–1.4950 | 0 | 0 |
+| 10 | 19 | 0.7432–1.1137 | 1.1110–2.0753 | 0 | 0 |
 
 Classical configurations excluded by the registered stability filter are retained in the raw results. These exclusions are numerical solver failures, separate from technical job failures.
 
 | Evaluation mesh | Grid intervals | Compatible configurations | Stable configurations | Nonfinite configurations | Finite but worst error above one |
 |---:|---:|---:|---:|---:|---:|
-| 64 | 5 | 300 | 213 | 63 | 24 |
-| 64 | 20 | 170 | 148 | 20 | 2 |
-| 64 | 10 | 250 | 196 | 42 | 12 |
-| 96 | 5 | 300 | 213 | 63 | 24 |
-| 96 | 20 | 170 | 148 | 20 | 2 |
-| 96 | 10 | 250 | 196 | 42 | 12 |
-| 128 | 5 | 300 | 213 | 63 | 24 |
-| 128 | 20 | 170 | 148 | 20 | 2 |
-| 128 | 10 | 250 | 196 | 42 | 12 |
+| 64 | 5 | 330 | 229 | 75 | 26 |
+| 64 | 20 | 187 | 160 | 25 | 2 |
+| 64 | 10 | 275 | 211 | 51 | 13 |
+| 96 | 5 | 330 | 229 | 75 | 26 |
+| 96 | 20 | 187 | 160 | 25 | 2 |
+| 96 | 10 | 275 | 211 | 51 | 13 |
+| 128 | 5 | 330 | 229 | 75 | 26 |
+| 128 | 20 | 187 | 160 | 25 | 2 |
+| 128 | 10 | 275 | 211 | 51 | 13 |
 
 ## Reproduction controls
 
 - Maximum dense-reference reproduction gap: 0.000000000000 (required below $10^{-8}$).
-- Maximum head error-value discrepancy from the published output-time evaluations: 0.000000000000. Reproduction check on the 58 available settings: True.
-- Run source-commit, job-id, GPU-preflight and precision checks: 23 of 23 available summaries passed.
-- Completed coverage: 8 seed/mesh model panels, 300 classical configurations, 0 timing blocks.
+- Maximum head error-value discrepancy from the published output-time evaluations: 0.000000000000. Reproduction check on the 66 available settings: True.
+- Run source-commit, job-id, GPU-preflight and precision checks: 25 of 25 available summaries passed.
+- Completed coverage: 9 seed/mesh model panels, 330 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -190,6 +198,14 @@ Classical configurations excluded by the registered stability filter are retaine
 | 96 | 2 | r128_head_fast | 8.041 | — | — | True |
 | 96 | 2 | r192_head | 5.857 | — | — | True |
 | 96 | 2 | r192_head_fast | 8.336 | — | — | True |
+| 128 | 2 | r64_head | 3.711 | — | — | True |
+| 128 | 2 | r64_head_fast | 2.328 | — | — | True |
+| 128 | 2 | r96_head | 4.652 | — | — | True |
+| 128 | 2 | r96_head_fast | 4.347 | — | — | True |
+| 128 | 2 | r128_head | 3.961 | — | — | True |
+| 128 | 2 | r128_head_fast | 4.880 | — | — | True |
+| 128 | 2 | r192_head | 3.264 | — | — | True |
+| 128 | 2 | r192_head_fast | 5.141 | — | — | True |
 
 Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is 0.000000000007. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
 
@@ -219,7 +235,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 20403 GPU-seconds (5.667500 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 21568 GPU-seconds (5.991111 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -236,12 +252,12 @@ Allocated total: 20403 GPU-seconds (5.667500 GPU-hours); budget 144000 GPU-secon
 | hoat-ladder-m80 | 7946353 | NVIDIA A100-PCIE-40GB, GPU-2fc936dd-00cf-5e71-6e66-7ab04fc8ac30 | COMPLETED | 1277 |
 | hoat-ladder-m88 | 7946354 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 772 |
 | hoat-ladder-m96 | 7946355 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 1421 |
-| hoat-ladder-m100 | 7946356 | not recorded | RUNNING | 1595 |
-| hoat-ladder-m104 | 7946357 | not recorded | RUNNING | 1565 |
-| hoat-ladder-m108 | 7946359 | not recorded | RUNNING | 1292 |
+| hoat-ladder-m100 | 7946356 | NVIDIA A100 80GB PCIe, GPU-ef0906da-ee15-780e-c19b-39842e183c5c | COMPLETED | 1716 |
+| hoat-ladder-m104 | 7946357 | not recorded | RUNNING | 1740 |
+| hoat-ladder-m108 | 7946359 | not recorded | RUNNING | 1467 |
 | hoat-ladder-m112 | 7946360 | NVIDIA H200, GPU-d946c08a-d430-8330-dba3-53137277b17c | COMPLETED | 1151 |
-| hoat-ladder-m120 | 7946362 | not recorded | RUNNING | 1202 |
-| hoat-ladder-m128 | 7946363 | not recorded | RUNNING | 1021 |
+| hoat-ladder-m120 | 7946362 | not recorded | RUNNING | 1377 |
+| hoat-ladder-m128 | 7946363 | not recorded | RUNNING | 1196 |
 | hoat-rom-s0-n64-core | 7946364 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 105 |
 | hoat-rom-s1-n64 | 7946365 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 110 |
 | hoat-rom-s2-n64 | 7946366 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 228 |
@@ -250,10 +266,10 @@ Allocated total: 20403 GPU-seconds (5.667500 GPU-hours); budget 144000 GPU-secon
 | hoat-rom-s2-n96 | 7946370 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 131 |
 | hoat-rom-s0-n128-core | 7946371 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | COMPLETED | 329 |
 | hoat-rom-s1-n128 | 7946372 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 164 |
-| hoat-rom-s2-n128 | 7946373 | not recorded | RUNNING | 298 |
+| hoat-rom-s2-n128 | 7946373 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 325 |
 | hoat-preliminary-smoke | 7946856 | NVIDIA A100-PCIE-40GB, GPU-2fc936dd-00cf-5e71-6e66-7ab04fc8ac30 | COMPLETED | 16 |
-| hoat-preliminary-b10 | 7947029 | not recorded | RUNNING | 117 |
-| hoat-preliminary-b20 | 7947030 | not recorded | PENDING | 0 |
+| hoat-preliminary-b10 | 7947029 | not recorded | RUNNING | 292 |
+| hoat-preliminary-b20 | 7947030 | not recorded | RUNNING | 142 |
 
 ## Glossary
 

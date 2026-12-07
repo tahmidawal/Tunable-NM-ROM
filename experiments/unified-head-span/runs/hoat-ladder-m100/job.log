@@ -1,0 +1,25 @@
+source_commit=0e8cec64d4b614d6f87e864092262bc397bf1466 job=7946356 host=pax007
+NVIDIA A100 80GB PCIe, GPU-ef0906da-ee15-780e-c19b-39842e183c5c, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.35:/projects/paralab  4.6T  2.9T  1.7T  64% /cluster/tufts/paralab
+jax_backend=gpu
+ladder m=100 case=1/128
+ladder m=100 case=9/128
+ladder m=100 case=17/128
+ladder m=100 case=25/128
+/cluster/tufts/paralab/tawal01/hard-hoat-20261206/hoat-ladder-m100/code/experiments/unified-head-span/hard/ns3d-hard/hoat.py:109: RuntimeWarning: overflow encountered in divide
+  e=np.sqrt(np.maximum(np.asarray(e2),0)/float(P._sq(tn)[0]))
+ladder m=100 case=33/128
+ladder m=100 case=41/128
+ladder m=100 case=49/128
+ladder m=100 case=57/128
+ladder m=100 case=65/128
+ladder m=100 case=73/128
+ladder m=100 case=81/128
+ladder m=100 case=89/128
+ladder m=100 case=97/128
+ladder m=100 case=105/128
+ladder m=100 case=113/128
+ladder m=100 case=121/128
+HOAT done
+RUN_EXIT=0

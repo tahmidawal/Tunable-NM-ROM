@@ -44,7 +44,7 @@ def collect_models(docs,require_full=False):
    assert set(panel['arms'])==expected,f'model seed {seed}, mesh {n}: missing {expected-set(panel["arms"])}'
  return panels
 
-def timing(group='all'):
+def timing(group='all',intervals=(5,10,20)):
  ladder={k:v for m in MESHES for k,v in summary(f'hoat-ladder-m{m}')['ladder'].items()}
  assert len(ladder)==450
  docs={p.parent.parent.name:json.loads(p.read_text()) for p in (LANE/'runs').glob('hoat-*/output/summary.json')}
@@ -52,7 +52,7 @@ def timing(group='all'):
  oldfom=json.loads((INPUT/'fomF_0.json').read_text()); oldladder=oldfom['rows']
  oldtime={f'{r["scheme"]}|{r["n"]}|{r["steps"]}':r['seconds_median']*1000 for r in oldladder}
  original=[json.loads((INPUT/(x+'.json')).read_text()) for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
- calibrations={b:summary(f'hoat-preliminary-b{b}') for b in (10,20)}
+ calibrations={b:summary(f'hoat-preliminary-b{b}') for b in intervals if b!=5}
  for b,cal in calibrations.items():
   assert len(cal['preliminary'])==sum(v['intervals']%b==0 for v in ladder.values())
   for key,v in cal['preliminary'].items():
@@ -68,7 +68,7 @@ def timing(group='all'):
   for seed in (0,1,2):
    assert (seed,n) in panels and requested<=panels[seed,n]['arms'].keys(),f'missing {group} accuracy seed {seed} mesh {n}'
   models=[panels[s,n]['arms'] for s in (0,1,2)]
-  for b in (5,10,20):
+  for b in intervals:
    names=[k for k,v in models[0].items() if k in requested and (b==5 or v['intervals']==b)]
    if not names:continue
    order={k:oldtime[k] if b==5 else calibrations[b]['preliminary'][k]['median_ms'] for k,v in ladder.items() if v['intervals']%b==0}
@@ -102,6 +102,7 @@ def timing(group='all'):
    write(f'hoat-timing-n{n}-b{b}'+('' if group=='all' else '-'+group),cfg)
 
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['initial','timing']);ap.add_argument('--group',choices=['all','core','parent'],default='all');a=ap.parse_args()
- if a.mode=='timing':timing(a.group)
+ ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['initial','timing']);ap.add_argument('--group',choices=['all','core','parent'],default='all')
+ ap.add_argument('--intervals',type=int,nargs='+',choices=[5,10,20],default=[5,10,20]);a=ap.parse_args()
+ if a.mode=='timing':timing(a.group,a.intervals)
  else:initial()

@@ -1,8 +1,84 @@
 {
-  "observed_at": "2026-12-07T02:57:21.357942+00:00",
+  "observed_at": "2026-12-07T04:18:10.537635+00:00",
   "namespace": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206",
-  "namespace_removed": false,
-  "removed_smoke_references": [
+  "namespace_removed": true,
+  "namespace_exists_after": false,
+  "removed_shared_inputs": [
+    {
+      "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references",
+      "bytes": 135291522726,
+      "manifest_sha256": "123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305",
+      "cases": 128,
+      "reference_file_sizes_match": true
+    },
+    {
+      "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-parent-references",
+      "bytes": 1056965305,
+      "manifest_sha256": "25297613116a5f874b91227d64e6c19cbd950affad4938a50bb0ea5f70415894",
+      "cases": 1,
+      "reference_file_sizes_match": true
+    }
+  ],
+  "removed_bytes": 136348488031,
+  "all_run_results_pulled": true,
+  "result_checksums_verified_by": "hoat_collect.py/pull.sh before cleanup",
+  "owned_jobs": [
+    "7945935",
+    "7946081",
+    "7946272",
+    "7946273",
+    "7946347",
+    "7946348",
+    "7946349",
+    "7946350",
+    "7946351",
+    "7946352",
+    "7946353",
+    "7946354",
+    "7946355",
+    "7946356",
+    "7946357",
+    "7946359",
+    "7946360",
+    "7946362",
+    "7946363",
+    "7946364",
+    "7946365",
+    "7946366",
+    "7946367",
+    "7946369",
+    "7946370",
+    "7946371",
+    "7946372",
+    "7946373",
+    "7946856",
+    "7947029",
+    "7947030",
+    "7947136",
+    "7947137",
+    "7947138",
+    "7947566",
+    "7947567",
+    "7947568",
+    "7947688",
+    "7947697",
+    "7947698",
+    "7948393",
+    "7948470",
+    "7948471",
+    "7948472",
+    "7948625",
+    "7948626",
+    "7948629",
+    "7948631",
+    "7948632",
+    "7948633",
+    "7948634",
+    "7948853"
+  ],
+  "live_jobs": [],
+  "precleanup_validation_aggregate_sha256": "ea3728b2fd140e025b01869388e2c55048bb2eed1bf64517c609962c8f71cf96",
+  "previous_smoke_cleanup": [
     {
       "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-references",
       "bytes": 1056965298,
@@ -25,17 +101,5 @@
       ],
       "removed": true
     }
-  ],
-  "remaining_directories": [
-    "references"
-  ],
-  "retained_references": {
-    "path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references",
-    "bytes": 135291522726,
-    "manifest_path": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references/manifest.json",
-    "manifest_sha256": "123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305",
-    "reason": "Retained for remaining width-64 jobs; read-only authorization for the required original seed-0 models is pending."
-  },
-  "all_run_results_pulled": true,
-  "live_jobs": []
+  ]
 }

@@ -441,13 +441,9 @@ Allocated total: 41631 GPU-seconds (11.564167 GPU-hours); budget 144000 GPU-seco
 | hoat-timing-n128-b10-parent | 7948634 | NVIDIA A100-PCIE-40GB, GPU-bb4e19ff-0892-5a5e-3ae1-260b08a89f57 | COMPLETED | 1345 |
 | hoat-timing-n128-b10-parent-retry1 | 7948853 | NVIDIA A100-PCIE-40GB, GPU-044aa1d9-306e-fd26-64c9-39452ceb3021 | COMPLETED | 431 |
 
-## Remaining work and cluster storage
+## Cluster cleanup
 
-Storage inventory at `2026-12-07T02:57:21.357942+00:00`: all run results pulled, no live GPU jobs, and all per-job directories removed. Smoke-reference directories were checksum-verified and removed. The shared references remain at `/cluster/tufts/paralab/tawal01/hard-hoat-20261206/references` (135291522726 bytes); their manifest SHA256 is `123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305`.
-
-Retained for remaining width-64 jobs; read-only authorization for the required original seed-0 models is pending. The namespace has therefore not been deleted. After those remaining consumers finish and their results are pulled, remove the shared references and the namespace.
-
-To complete the request after access is authorized, run the pending seed-zero width-sixty-four accuracy configurations, then generate the disjoint `parent` timing group with `report/hoat_plan.py timing --group parent`. The completed `core` accuracy and timing panels need no rerun. Retained output agreement and full-cohort error arrays remain in the raw run JSONs.
+At `2026-12-07T04:18:10.537635+00:00`, all run results had been checksum-verified locally and no owned GPU jobs remained live. The entire namespace `/cluster/tufts/paralab/tawal01/hard-hoat-20261206`, including shared held-out and development reference arrays, was deleted. Post-deletion existence check: `False`. The reference manifests, checksums, all per-time errors and every timing repetition remain in the committed lane outputs.
 
 ## Glossary
 

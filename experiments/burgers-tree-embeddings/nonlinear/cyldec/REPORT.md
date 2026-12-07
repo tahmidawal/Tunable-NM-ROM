@@ -1,0 +1,86 @@
+# Incompressible cylinder leaves: experiment in progress
+
+Provisional implementation and measured startup pilots. No developed-flow comparison or trained-leaf win has been established.
+
+The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. Trained and POD leaves remain pending polynomial force verification.
+
+## Required comparison
+
+| Method | Force qualification | Evolved unknowns | Cold / warm seconds per simulated time unit |
+|---|---|---:|---|
+| Trained incompressible leaves | Not trained or measured | — | — |
+| Polynomial incompressible leaves | Startup pilots only; not admitted | See complete pilot table | No qualified timing |
+| Same-size POD leaves | Not trained or measured | — | — |
+| Released weakly compressible tree | Cited below; retained A100 results | Cited below | Includes compilation; different allocation |
+| Basilisk and finite elements | Cited below; CPU hardware | Cited below | Different hardware and protocols |
+| Earlier global reduced models | Cited below; different training/scoring protocol | Cited below | Rollout after training |
+
+## Every retained solver invocation
+
+Startup times below are descriptive and are not matched-accuracy benchmark results. Do not form wall-time ratios across allocations.
+
+| Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |
+|---|---|---|---:|---:|---:|---:|---:|
+| 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:2 / 0 | ok | 0.2 | 6228 | 62.1897 | 310.948 | 0 |
+| 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 124.967 | 624.835 | 0 |
+
+## Verification evidence
+
+Local fixtures check the divergence/gradient adjoint identity, uniform and mixed-tree projection, a linear pressure gradient, channel Poiseuille equilibrium, and equality of explicit and assembled implicit weak diffusion. The candidate polynomial complement checks pointwise divergence, normal traces and mixed-tree weak divergence; those constraints are not a trained model. All local timing is excluded from solver comparisons.
+
+| Fixture | Evidence |
+|---|---|
+| check_projection | [Raw JSON](evidence/check_projection.json) |
+| poiseuille | [Raw JSON](evidence/poiseuille.json) |
+| viscous | [Raw JSON](evidence/viscous.json) |
+| complement | [Raw JSON](evidence/complement.json) |
+| implicit_smoke | [Raw JSON](evidence/implicit_smoke.json) |
+
+## Cited context, separate hardware and protocol
+
+The following tables are parsed verbatim from the [released cylinder results](../../release/adaptive-patch-tree/results/RESULTS.md). They are not reruns in this experiment. The tree uses a retained A100 allocation; Basilisk uses one CPU core; finite elements use the earlier CPU reference setup. Force entries are signed percentage differences from the benchmark. The global ROMs were trained on Reynolds 90, 100 and 110 and scored at Reynolds 95, unlike this experiment, which excludes both scored Reynolds numbers from training. Their rollout window and error reference differ. See also the [earlier ROM report](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md).
+
+| Solver | Setting | Finest cell / diameter | Max. drag | Max. lift | Strouhal | Pressure diff. | Unknowns or cells | Solve time | Seconds per simulated time unit |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Adaptive patch tree, one GPU | degree 3, Mach 0.05, mask inset 2 widths of 0.15 leaf | 1/12 | +1.64% | +4.75% | -0.40% | -0.09% | 44,059 | 544 s | 109 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 2 widths of 0.15 leaf | 1/12 | +1.91% | +4.96% | -0.54% | +0.03% | 45,705 | 372 s | 74 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 2 widths of 0.15 leaf | 1/23 | -0.23% | -0.57% | +0.03% | -0.39% | 61,278 | 778 s | 156 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 2 widths of 0.15 leaf | 1/47 | -0.47% | -1.56% | +0.13% | -0.37% | 93,817 | 2489 s | 498 |
+| Adaptive patch tree, one GPU | degree 2, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/23 | -1.68% | -2.62% | +0.84% | -0.93% | 70,209 | 663 s | 133 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/12 | +1.23% | +5.59% | +0.17% | -0.44% | 45,528 | 373 s | 75 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/23 | -1.94% | -2.64% | +0.94% | -1.45% | 60,825 | 777 s | 155 |
+| Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/47 | -1.85% | -3.66% | +0.79% | -1.23% | 93,394 | 2324 s | 465 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/12 | -2.16% | -15.39% | +2.16% | -8.00% | 11,624 | 28.3 s | 4 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.003 | 1/12 | -2.20% | -15.32% | +1.98% | -8.00% | 12,680 | 27.9 s | 3 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/23 | +5.35% | +23.83% | -0.77% | -14.03% | 21,674 | 215 s | 27 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.003 | 1/23 | +7.07% | +21.08% | -0.69% | -12.89% | 40,851 | 274 s | 34 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/47 | +1.08% | +5.10% | -0.23% | -0.72% | 31,419 | 1097 s | 137 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.003 | 1/47 | +0.74% | +4.00% | +0.07% | -0.21% | 78,213 | 2336 s | 292 |
+| Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/93 | +0.92% | +2.65% | -0.41% | -0.67% | 40,372 | 3191 s | 399 |
+| Finite elements, body-fitted (earlier study), CPU | curved P4/P3 Taylor-Hood | | +0.01% | +0.04% | +0.00% | +0.01% | | 647 s | 381 |
+
+| Reduced model (earlier study) | Unknowns | Strouhal error | Max. drag error | Max. lift error (absolute) | Largest velocity error | Rollout time |
+|---|---:|---:|---:|---:|---:|---:|
+| POD-Galerkin, rank 8 | 24 | 0.66% | 1.11% | 0.084 | 4.46% | 0.15 s |
+| POD-Galerkin, rank 16 | 48 | 0.06% | 0.02% | 0.007 | 1.19% | 0.28 s |
+| POD-Galerkin, rank 24 | 72 | 0.15% | 0.00% | 0.012 | 0.96% | 0.54 s |
+| Neural bank from the steady campaign (4 modes) | 12 | 55.60% | 27.81% | 0.893 | 29.2% | 0.08 s |
+| Neural bank retrained on shedding data (16 modes) | 48 | 0.20% | 1.02% | 0.001 | 2.12% | 0.28 s |
+
+## Allocation and source record
+
+Charged compute so far: 0.159444 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T18:41:53.204227+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+
+| Job | State | Allocated seconds so far | Source |
+|---|---|---:|---|
+| cypilot01 / 7971999 | COMPLETED | 214 | `708098737e433fc1b0635c4c14978e69d1d9284d` |
+| cypoly02 / 7972431 | PENDING | 0 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
+| cyscheme02 / 7972451 | PENDING | 0 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
+
+## Open work and verdict
+
+Polynomial developed forces, space/time and pressure-tolerance checks, independent training trajectories, trained/POD integration, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
+
+## Glossary
+
+DG: discontinuous Galerkin coupling through weak volume and face integrals. Projection: pressure correction enforcing discrete divergence constraints. Leaf: one active rectangle in the quadtree. POD: linear modes learned from snapshot covariance. Decoder: nonlinear map trained from independent flow data. Evolved unknowns: independent time-integrated coordinates; pressure and solver work arrays are auxiliary. Cold: first invocation including compilation. Warm: a fresh complete solve after compilation. Whole-run: initialization and startup included. Cycle: one developed vortex-shedding period. Drag/lift: force along/across the channel. Strouhal: dimensionless shedding frequency. Pressure difference: front-minus-back cylinder probe pressure half a period after a lift maximum. Tolerance: refinement or iterative-solver threshold, as labeled. Inset: displacement of the smoothed immersed mask into the solid. Mach: velocity relative to artificial sound speed in the released solver. Relative error: difference divided by the reference magnitude. Absolute lift error: difference without that division. Rollout: time evolution after a global reduced model has been trained. A100: the cluster GPU used for new timings. Admission: the numerical checks required before a result supports a comparison.

@@ -43,7 +43,7 @@ def main():
                 np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                 np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3])
                 stats=CY.cycle_statistics(hist[:,0],hist[:,1],hist[:,2],hist[:,3],min(a.window,a.end-.001)) if a.end>.01 else {}
-                rec.update(status='ok',statistics=stats,errors={k:abs(stats[k]/v-1) if k in stats else None for k,v in CY.REFERENCE.items()},
+                rec.update(status='ok',statistics=stats,errors={k:abs(stats[k]/v-1) if k in stats and a.re==100. else None for k,v in CY.REFERENCE.items()},
                     seconds_per_time=info['wall_seconds']/a.end,**info)
                 if a.no_body:
                     exact=sv.q0;u0=__import__('atree').dg.project(sv.ref,2,state[0],state[1],exact,2,sv.roots,sv.lengths)

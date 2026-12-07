@@ -5362,6 +5362,40 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-07T18:16:48.068592+00:00"
+    "submitted_utc": "2026-12-07T18:16:48.068592+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 214,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cypoly02",
+    "id": 7972431,
+    "reserved_minutes": 180,
+    "commit": "1edd0baa73726c151e9dc81f5e99c392f20cf876",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cypoly02",
+    "driver": "nonlinear/cyldec/job_poly.py",
+    "args": "--scheme implicit --plan 3:.01:4 --end 8 --sample .002 --regrid-time .05 --poisson-tol 1e-7",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-07T18:30:48.307769+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "cyscheme02",
+    "id": 7972451,
+    "reserved_minutes": 35,
+    "commit": "98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyscheme02",
+    "driver": "nonlinear/cyldec/job_poly.py",
+    "args": "--scheme both --plan 3:.01:3 --end .2 --sample .002 --regrid-time .025 --repeat 2",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-07T18:32:17.560084+00:00"
   }
 ]

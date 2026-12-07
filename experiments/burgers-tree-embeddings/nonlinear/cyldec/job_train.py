@@ -1,0 +1,66 @@
+"""Train shared nonlinear leaves and equal-dimension level-conditioned POD controls."""
+import common as C
+import argparse,json,pickle,time
+from pathlib import Path
+import numpy as np
+import jax,jax.numpy as jnp
+import optax
+import model as M
+from data import FORBIDDEN_REYNOLDS
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--datasets',nargs='+',required=True)
+    ap.add_argument('--k',type=int,default=8);ap.add_argument('--width',type=int,default=32);ap.add_argument('--steps',type=int,default=12000)
+    ap.add_argument('--batch',type=int,default=512);ap.add_argument('--validation-re',type=float,default=80.)
+    a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);records=[];xs=[];levels=[];res=[];architecture=None
+    for name in a.datasets:
+        path=Path(name);assert not path.name.lower().startswith('test')
+        with np.load(path) as v:
+            assert not np.isin(v['reynolds'],FORBIDDEN_REYNOLDS).any()
+            arch=(int(v['q']),int(v['base']));assert architecture in (None,arch);architecture=arch
+            xs.append(v['x'].copy());levels.append(v['level'].copy());res.append(v['reynolds'].copy())
+        records.append(dict(path=str(path),sha256=C.sha(path),reynolds=np.unique(res[-1]).tolist()))
+    X=np.concatenate(xs);level=np.concatenate(levels);re=np.concatenate(res);norm=np.linalg.norm(X,axis=1)
+    valid=norm>1e-9;X=X[valid]/norm[valid,None];level=level[valid];re=re[valid]
+    train=re!=a.validation_re;val=~train;assert train.any() and val.any()
+    cov=X[train].T@X[train];ev,basis=np.linalg.eigh(cov);basis=basis[:,np.argsort(ev)[::-1][:a.k]]
+    pod={}
+    for l in np.unique(level):
+        xx=X[train&(level==l)];assert len(xx)>a.k
+        ev,b=np.linalg.eigh(xx.T@xx);pod[int(l)]=b[:,np.argsort(ev)[::-1][:a.k]]
+    params=M.init(jax.random.PRNGKey(2026120701+a.k),basis,a.width)
+    schedule=optax.cosine_decay_schedule(2e-3,a.steps,alpha=.05);optimizer=optax.adam(schedule);state=optimizer.init(params)
+    @jax.jit
+    def step(params,state,x,c):
+        loss,grad=jax.value_and_grad(M.loss)(params,x,c);update,state=optimizer.update(grad,state,params)
+        return optax.apply_updates(params,update),state,loss
+    evaluate=jax.jit(lambda params,x,c:jnp.sum((M.decode(params,M.encode(params,x,c),c)-x)**2,axis=-1))
+    rng=np.random.default_rng(2026120701);train_ids=np.flatnonzero(train)
+    validation_ids=np.concatenate([rng.choice(np.flatnonzero(val&(level==l)),min(2048,int(np.sum(val&(level==l)))),replace=False) for l in np.unique(level[val])])
+    vx=jnp.asarray(X[validation_ids]);vc=M.feature(level[validation_ids])
+    result=dict(meta=C.metadata(),config=vars(a),datasets=records,q=architecture[0],base=architecture[1],
+                train_reynolds=np.unique(re[train]).tolist(),validation_reynolds=np.unique(re[val]).tolist(),status='training',history=[])
+    C.save(out/'result.json',result);start=time.perf_counter();best=np.inf;selected=None
+    for it in range(a.steps):
+        ids=rng.choice(train_ids,a.batch,replace=True);params,state,loss=step(params,state,jnp.asarray(X[ids]),M.feature(level[ids]))
+        if (it+1)%200==0 or it+1==a.steps:
+            error=np.asarray(evaluate(params,vx,vc));score=float(error.mean());result['history'].append(dict(step=it+1,loss=float(loss),validation_mse=score))
+            if score<best:
+                best=score;selected=jax.tree_util.tree_map(lambda x:np.asarray(x).copy(),params);result['selected_step']=it+1
+            C.save(out/'result.json',result);print('step',it+1,'loss',float(loss),'validation',score,flush=True)
+    assert selected is not None
+    perlevel=[]
+    for l in np.unique(level[val]):
+        ids=np.flatnonzero(val&(level==l));xx=X[ids];b=pod[int(l)];pe=np.sum((xx-xx@b@b.T)**2,axis=1)
+        ne=[]
+        for start_i in range(0,len(ids),512):
+            chunk=ids[start_i:start_i+512];ne.extend(np.asarray(evaluate(selected,jnp.asarray(X[chunk]),M.feature(level[chunk]))).tolist())
+        ne=np.asarray(ne);perlevel.append(dict(level=int(l),samples=len(ids),trained_mean_mse=float(ne.mean()),pod_mean_mse=float(pe.mean()),
+                       trained_median_squared_error=float(np.median(ne)),pod_median_squared_error=float(np.median(pe)),trained_worst_squared_error=float(ne.max()),pod_worst_squared_error=float(pe.max())))
+    artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],base=architecture[1],training_reynolds=result['train_reynolds'],
+                  validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True)
+    with (out/'model.pkl').open('wb') as f:pickle.dump(artifact,f)
+    result.update(status='complete',elapsed_seconds=time.perf_counter()-start,validation_by_level=perlevel,model_sha256=C.sha(out/'model.pkl'),
+                  train_samples=int(train.sum()),validation_samples=int(val.sum()),parameter_count=sum(v.size for v in jax.tree_util.tree_leaves(selected)))
+    C.save(out/'result.json',result)
+if __name__=='__main__':main()

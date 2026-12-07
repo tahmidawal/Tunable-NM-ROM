@@ -56,8 +56,15 @@ def main():
  for v in times:
   final=v['attempts'][-1]
   checks=[check for case in final['checks'].values() for check in case.values()]
+  attempts_detail=[]
+  for i,t in enumerate(v['attempts']):
+   rejected=[dict(case=int(c),callable=k,inside_before=g['ratio'],end_before=g['end_ratio'])
+             for c,cc in t['sentinels'].items() for k,g in cc.items() if not g['passed']]
+   attempts_detail.append(dict(attempt=i+1,cases=len(t['cases']),gate_passed=t['gate_passed'],
+     agreement_passed=t['agreement_passed'],failed_stability_checks=rejected))
   timing_controls.append(dict(job_id=v['job_id'],mesh=v['config']['mesh'],intervals=v['config']['intervals'],
    group=v['config'].get('timing_group','all'),attempts=len(v['attempts']),callables=len(v['pooled']),
+   attempts_detail=attempts_detail,
    samples_per_callable=sorted({p['n'] for p in v['pooled'].values()}),
    gate_passed=v['gate_passed'],agreement_passed=v['agreement_passed'],
    same_job_error_gap_max=max(c['gap'] for c in checks)))
@@ -305,6 +312,13 @@ def main():
    '|---:|---:|---:|---|---:|---:|---|---|---|---:|']
  for c in timing_controls:
   lines.append(f'| {c["job_id"]} | {c["mesh"]} | {c["intervals"]} | {c["group"]} | {c["attempts"]} | {c["callables"]} | {", ".join(map(str,c["samples_per_callable"]))} | {c["gate_passed"]} | {c["agreement_passed"]} | {sci(c["same_job_error_gap_max"])} |')
+ rejected=[(c['job_id'],t['attempt'],v) for c in timing_controls for t in c['attempts_detail'] for v in t['failed_stability_checks']]
+ if rejected:
+  lines += ['', 'Registered stability checks that rejected timing attempts are listed below. Every repetition and sentinel measurement from those attempts remains in the raw summaries. The driver stops at the first passing attempt, or after the registered maximum; final qualification and speedups use the final retained attempt.','',
+    '| Job | Attempt | Timing case | Callable | Inside / before | End / before |',
+    '|---:|---:|---:|---|---:|---:|']
+  for job,attempt,v in rejected:
+   lines.append(f'| {job} | {attempt} | {v["case"]} | {v["callable"]} | {fmt(v["inside_before"],6)} | {fmt(v["end_before"],6)} |')
  lines += ['',
    '## Method and limits','',
    'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases and does not require the comparator to match the head’s worst case. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',

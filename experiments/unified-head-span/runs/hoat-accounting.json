@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 36718,
-  "reserved_gpu_seconds": 46120,
+  "allocated_gpu_seconds": 37187,
+  "reserved_gpu_seconds": 44483,
   "jobs": [
     {
       "job_id": "7945935",
@@ -691,9 +691,9 @@
       "job_id": "7947568",
       "run": "hoat-timing-n128-b20-core",
       "state": "RUNNING",
-      "elapsed_seconds": 446,
+      "elapsed_seconds": 690,
       "gpus": 1,
-      "allocated_gpu_seconds": 446,
+      "allocated_gpu_seconds": 690,
       "reserved_gpu_seconds": 3600,
       "resources": {
         "billing": "8",
@@ -709,11 +709,11 @@
     {
       "job_id": "7947688",
       "run": "hoat-timing-n64-b10-core",
-      "state": "RUNNING",
-      "elapsed_seconds": 52,
+      "state": "COMPLETED",
+      "elapsed_seconds": 163,
       "gpus": 1,
-      "allocated_gpu_seconds": 52,
-      "reserved_gpu_seconds": 1800,
+      "allocated_gpu_seconds": 163,
+      "reserved_gpu_seconds": 163,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -723,19 +723,25 @@
       },
       "node": "pax007",
       "start": "2026-12-06T21:43:11",
-      "end": "Unknown"
+      "end": "2026-12-06T21:45:54"
     },
     {
       "job_id": "7947697",
       "run": "hoat-timing-n96-b10-core",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 114,
+      "gpus": 1,
+      "allocated_gpu_seconds": 114,
       "reserved_gpu_seconds": 1800,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax007",
+      "start": "2026-12-06T21:46:13",
       "end": "Unknown"
     },
     {

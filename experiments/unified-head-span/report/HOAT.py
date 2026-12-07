@@ -130,6 +130,11 @@ def main():
     rr=[r for r in records if (scope!='table' or r['table_row']) and r['intervals']==b and r['stat']==stat]
     ranges[f'{scope}_b{b}_{stat}']=dict(qualified=rng(r['speedup'] for r in rr if r['qualified']),all_measured=rng(r['speedup'] for r in rr),unqualified_count=sum(not r['qualified'] for r in rr))
  control_index={(r['seed'],r['mesh'],r['arm']):r for r in records if r['intervals']==5 and r['stat']=='worst'}
+ mesh_ranges={}
+ for n in (64,96,128):
+  for b in (5,10,20):
+   for stat in ('worst','median'):
+    mesh_ranges[f'n{n}_b{b}_{stat}']=rng(r['speedup'] for r in records if r['mesh']==n and r['intervals']==b and r['stat']==stat and r['qualified'])
  control_speedups=[]
  for c in controls:
   r=control_index.get((c['seed'],c['mesh'],c['arm'])); published=c['published_speedup']
@@ -174,7 +179,7 @@ def main():
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,timing_controls=timing_controls,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,mesh_ranges=mesh_ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,timing_controls=timing_controls,
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
@@ -220,6 +225,13 @@ def main():
     if rr['all_measured'] and not completed:value+='; **provisional: scope incomplete**'
     lines.append(f'| {scope} | {stat} | {b} | {value} | {rr["unqualified_count"]} |')
  lines += ['', 'The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.','',
+   'The mesh breakdown below uses all requested settings with qualified measurements. '+('These ranges remain **provisional because width-64 timing coverage is incomplete**.' if missing_timed_arm_grids else ''),'',
+   '| Mesh | Matching statistic | Output times | Every 0.01 | Every 0.02 |',
+   '|---:|---|---|---|---|']
+ for n in (64,96,128):
+  for stat in ('worst','median'):
+   lines.append(f'| {n} | {stat} | '+' | '.join(rangefmt(mesh_ranges[f'n{n}_b{b}_{stat}']) for b in (5,20,10))+' |')
+ lines += ['',
    '## Per-setting results','',
    'Speedups below include gate-failed measurements explicitly marked `unqualified`; those do not enter qualified ranges. Error columns are percentages. The dense grid is dictated by the frozen head step count.','',
    '| Mesh | Seed | Head | Dense Δt | Output worst % | Dense worst % | Output worst-match × | Dense worst-match × | Output median-match × | Dense median-match × | Timing qualification |',

@@ -2,7 +2,7 @@
 
 Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
 
-**Incomplete scope:** 6 head-accuracy settings and 20 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 168 rows are currently available.
+**Incomplete scope:** 6 head-accuracy settings and 19 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 174 rows are currently available.
 
 | Missing model seed | Evaluation mesh | Missing head settings |
 |---:|---:|---|
@@ -20,8 +20,8 @@ Qualified ranges use only timing blocks passing the registered stability and out
 |---|---|---|---|---|
 | table | worst | 3.310–12.313× (45 rows); **provisional: scope incomplete** | 1.848–6.623× (30 rows); **provisional: scope incomplete** | unavailable |
 | table | median | 2.571–9.790× (45 rows); **provisional: scope incomplete** | 0.541–2.160× (30 rows); **provisional: scope incomplete** | unavailable |
-| all_requested | worst | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 1.848–6.623× (30 rows); **provisional: scope incomplete** | unavailable |
-| all_requested | median | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0.541–2.160× (30 rows); **provisional: scope incomplete** | unavailable |
+| all_requested | worst | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 1.848–6.623× (30 rows); **provisional: scope incomplete** | 8.213–8.213× (3 rows); **provisional: scope incomplete** |
+| all_requested | median | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0.541–2.160× (30 rows); **provisional: scope incomplete** | 2.997–2.997× (3 rows); **provisional: scope incomplete** |
 
 All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.
 
@@ -35,12 +35,23 @@ All measured ranges are retained below, including measurements that failed a reg
 | table | median | 10 | unavailable | 0 |
 | all_requested | worst | 5 | 3.310–14.652× (54 rows); **provisional: scope incomplete** | 0 |
 | all_requested | worst | 20 | 1.848–6.623× (30 rows); **provisional: scope incomplete** | 0 |
-| all_requested | worst | 10 | unavailable | 0 |
+| all_requested | worst | 10 | 8.213–8.213× (3 rows); **provisional: scope incomplete** | 0 |
 | all_requested | median | 5 | 1.815–9.790× (54 rows); **provisional: scope incomplete** | 0 |
 | all_requested | median | 20 | 0.541–2.160× (30 rows); **provisional: scope incomplete** | 0 |
-| all_requested | median | 10 | unavailable | 0 |
+| all_requested | median | 10 | 2.997–2.997× (3 rows); **provisional: scope incomplete** | 0 |
 
 The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
+
+The mesh breakdown below uses all requested settings with qualified measurements. These ranges remain **provisional because width-64 timing coverage is incomplete**.
+
+| Mesh | Matching statistic | Output times | Every 0.01 | Every 0.02 |
+|---:|---|---|---|---|
+| 64 | worst | 3.993–14.652× (18 rows) | 2.871–6.623× (15 rows) | 8.213–8.213× (3 rows) |
+| 64 | median | 3.585–9.790× (18 rows) | 1.092–2.160× (15 rows) | 2.997–2.997× (3 rows) |
+| 96 | worst | 5.138–10.969× (18 rows) | 1.848–3.477× (15 rows) | unavailable |
+| 96 | median | 3.341–6.185× (18 rows) | 0.541–0.956× (15 rows) | unavailable |
+| 128 | worst | 3.310–7.008× (18 rows) | unavailable | unavailable |
+| 128 | median | 1.815–3.681× (18 rows) | unavailable | unavailable |
 
 ## Per-setting results
 
@@ -49,7 +60,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | Mesh | Seed | Head | Dense Δt | Output worst % | Dense worst % | Output worst-match × | Dense worst-match × | Output median-match × | Dense median-match × | Timing qualification |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
 | 64 | 0 | r96_head | 0.01 | 0.5769 | 1.2275 | 12.313 | 4.753 | 6.865 | 1.768 | qualified |
-| 64 | 0 | r96_head_fast | 0.02 | 0.9557 | 1.1720 | 14.652 | pending | 6.124 | pending | unqualified/pending |
+| 64 | 0 | r96_head_fast | 0.02 | 0.9557 | 1.1720 | 14.652 | 8.213 | 6.124 | 2.997 | qualified |
 | 64 | 0 | r128_head | 0.01 | 0.4392 | 1.0740 | 6.685 | 2.959 | 6.002 | 1.092 | qualified |
 | 64 | 0 | r128_head_fast | 0.01 | 0.5164 | 1.0791 | 10.904 | 4.164 | 8.840 | 1.536 | qualified |
 | 64 | 0 | r192_head | 0.01 | 0.2830 | 0.7455 | 6.005 | 2.871 | 3.585 | 1.237 | qualified |
@@ -69,7 +80,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 64 | 1 | r64_head | 0.01 | 1.1710 | 1.3761 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 1 | r64_head_fast | 0.02 | 1.3802 | 1.5496 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 1 | r96_head | 0.01 | 0.6825 | 1.2104 | 11.307 | 4.753 | 6.865 | 1.768 | qualified |
-| 64 | 1 | r96_head_fast | 0.02 | 0.9887 | 1.1727 | 14.652 | pending | 6.124 | pending | unqualified/pending |
+| 64 | 1 | r96_head_fast | 0.02 | 0.9887 | 1.1727 | 14.652 | 8.213 | 6.124 | 2.997 | qualified |
 | 64 | 1 | r128_head | 0.01 | 0.4151 | 0.9762 | 6.836 | 4.707 | 6.138 | 1.092 | qualified |
 | 64 | 1 | r128_head_fast | 0.01 | 0.4867 | 0.9755 | 10.904 | 6.623 | 9.790 | 1.536 | qualified |
 | 64 | 1 | r192_head | 0.01 | 0.3442 | 0.7095 | 4.866 | 2.871 | 3.585 | 1.237 | qualified |
@@ -93,7 +104,7 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 64 | 2 | r64_head | 0.01 | 1.3562 | 1.4950 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 2 | r64_head_fast | 0.02 | 1.7041 | 1.7780 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 2 | r96_head | 0.01 | 0.7466 | 1.1955 | 9.983 | 4.753 | 6.865 | 1.768 | qualified |
-| 64 | 2 | r96_head_fast | 0.02 | 1.0579 | 1.1966 | 10.076 | pending | 6.124 | pending | unqualified/pending |
+| 64 | 2 | r96_head_fast | 0.02 | 1.0579 | 1.1966 | 10.076 | 8.213 | 6.124 | 2.997 | qualified |
 | 64 | 2 | r128_head | 0.01 | 0.5995 | 1.0899 | 6.685 | 2.959 | 6.002 | 1.092 | qualified |
 | 64 | 2 | r128_head_fast | 0.01 | 0.6675 | 1.0950 | 10.013 | 4.164 | 8.840 | 1.536 | qualified |
 | 64 | 2 | r192_head | 0.01 | 0.3867 | 0.7606 | 3.993 | 2.871 | 3.585 | 1.237 | qualified |
@@ -145,8 +156,8 @@ Classical configurations excluded by the registered stability filter are retaine
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 36 of 36 available summaries passed.
-- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 5 timing blocks.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 37 of 37 available summaries passed.
+- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 6 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -231,6 +242,7 @@ Dense calibration control: 2 complete allocations; 1413 of 1413 stable configura
 | Timing job | Mesh | Grid intervals | Group | Retained attempts | Callables | Samples per callable | Stability gate | Output agreement | Same-job error gap |
 |---:|---:|---:|---|---:|---:|---|---|---|---:|
 | 7947138 | 128 | 5 | core | 1 | 45 | 72 | True | True | 0 |
+| 7947688 | 64 | 10 | core | 1 | 10 | 72 | True | True | 0 |
 | 7947566 | 64 | 20 | core | 1 | 21 | 72 | True | True | 0 |
 | 7947136 | 64 | 5 | core | 1 | 32 | 72 | True | True | 0 |
 | 7947567 | 96 | 20 | core | 1 | 28 | 72 | True | True | 0 |
@@ -260,7 +272,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 36718 GPU-seconds (10.199444 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 37187 GPU-seconds (10.329722 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -300,9 +312,9 @@ Allocated total: 36718 GPU-seconds (10.199444 GPU-hours); budget 144000 GPU-seco
 | hoat-timing-n128-b5-core | 7947138 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 1246 |
 | hoat-timing-n64-b20-core | 7947566 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | COMPLETED | 352 |
 | hoat-timing-n96-b20-core | 7947567 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | COMPLETED | 672 |
-| hoat-timing-n128-b20-core | 7947568 | not recorded | RUNNING | 446 |
-| hoat-timing-n64-b10-core | 7947688 | not recorded | RUNNING | 52 |
-| hoat-timing-n96-b10-core | 7947697 | not recorded | PENDING | 0 |
+| hoat-timing-n128-b20-core | 7947568 | not recorded | RUNNING | 690 |
+| hoat-timing-n64-b10-core | 7947688 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 163 |
+| hoat-timing-n96-b10-core | 7947697 | not recorded | RUNNING | 114 |
 | hoat-timing-n128-b10-core | 7947698 | not recorded | PENDING | 0 |
 
 ## Glossary

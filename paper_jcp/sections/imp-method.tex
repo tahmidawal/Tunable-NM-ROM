@@ -169,10 +169,10 @@ A query then solves in one of two ways,
 \end{equation}
 where $\widehat G_{R'}$ holds the first $R'\le R$ columns. The span is a linear space with $R'$ unknowns and is our default; the head is a nonlinear
 manifold with $k$ unknowns, which we use where the span is not accurate enough
-(\S\ref{sec:ns:rule}). On the periodic Navier--Stokes problems the bank is evaluated in a moving
-frame whose shift is an unknown (\ref{app:method:ns}), so there the trial set of the span is itself a
-nonlinear manifold, the union of the shifted spans; and the reduced equations are nonlinear
-wherever the PDE is. The width $R'$ is the accuracy knob. The columns are nested, so a
+(\S\ref{sec:ns:rule}). At a fixed frame shift the span is linear in its coefficients; on the periodic
+Navier--Stokes problems the shift is an unknown (\ref{app:method:ns}), which gives a nonlinear
+parameterization of the translated spans, and the reduced equations are nonlinear wherever the PDE
+is. The width $R'$ is the accuracy knob. The columns are nested, so a
 narrower span needs no retraining and is cheaper to solve and to convert back to a field.
 
 \subsection{Projecting the PDE onto the manifold}

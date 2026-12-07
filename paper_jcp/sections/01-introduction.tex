@@ -77,8 +77,10 @@ from $256^2$ to $4096^2$ points. Projecting the input and forming the output fie
 the mesh (\S\ref{sec:mesh}).
 \item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
 \numBenchHardAll{} times faster than the matched solver, with errors compared at six output times.
-Re-measured on the same \numHoatCases{} held-out cases, seeds and meshes, the speedup is \numHoatOut{} with
-errors at the output times and \numHoatAll{} with errors at every 0.01 (\S\ref{sec:ns:rule}). On the
+Re-measured on the same \numHoatCases{} held-out cases, seeds and meshes, the speedup, matched by the largest error over the cases, is
+\numHoatOut{} with errors at the output times and \numHoatAll{} with errors at every 0.01 for the
+settings that return a field every 0.01; matched by the median error it is \numHoatAllMed{} at every
+0.01 (\S\ref{sec:ns:rule}). On the
 cylinder a rollout is
 \numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
 targets. On the original benchmarks the fast setting is faster than the matched configuration of

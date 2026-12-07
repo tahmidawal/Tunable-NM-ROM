@@ -256,14 +256,16 @@ That comparison set a span on the new bank against a head trained for the old on
 trained heads of the same architecture and recipe on the coefficients, at every 0.01, of the 512
 head-training trajectories in the new bank, chose their settings on the development cases by the
 rule of \ref{app:method:nshard}, and ran them once on 64 further held-out cases, with criteria fixed
-before the run. Over all 21 times the new head has \numDheadAllFrozenA{} (width 96) and
-\numDheadAllFrozenB{} (width 128) times the error of the paper's head in the median over cases, and
-ratios of the largest errors of \numDheadAllFrozenWorstA{} and \numDheadAllFrozenWorstB; at the
-output times its median ratios are \numDheadOutFrozenA{} and \numDheadOutFrozenB. Against the span
-on the same bank its median ratios are \numDheadAllSpanA{} and \numDheadAllSpanB{} over all times
-and \numDheadOutSpanA{} and \numDheadOutSpanB{} at the output times, so on this bank the span is
-the more accurate of the two. The new head takes \numDheadTimeA{} and \numDheadTimeB{} times the
-time of the paper's head.
+before the run. At $64^3$, for one training seed and the selected settings, the median over cases of
+the ratio of the new head's error to that of the paper's head, over the 20 sampled times after
+$t=0$, is \numDheadAllFrozenA{} (width 96) and \numDheadAllFrozenB{} (width 128), and the ratios of
+the largest errors are \numDheadAllFrozenWorstA{} and \numDheadAllFrozenWorstB; at the output times
+the median ratios are \numDheadOutFrozenA{} and \numDheadOutFrozenB. Against the span on the same bank
+the median ratios are \numDheadAllSpanA{} and \numDheadAllSpanB{} over all sampled times and
+\numDheadOutSpanA{} and \numDheadOutSpanB{} at the output times, so with the selected settings the
+span is the more accurate; the two differ in settings as well as in the trial set. For calls returning
+the six output fields the new head takes \numDheadTimeA{} and \numDheadTimeB{} times the time of the
+paper's head.
 
 \paragraph{Speed at equal accuracy over all times}
 The speedups of \S\ref{sec:results:ns} compare errors at the six output times. We repeated that
@@ -271,9 +273,11 @@ comparison on the same \numHoatCases{} held-out cases, with the three trained mo
 the three meshes and the same 450-entry solver ladder, regenerating the references with output every
 0.01 and timing every configuration and model in the same way. Matched by the largest error over the
 cases, the head settings of Table~\ref{tab:g1} are \numHoatOut{} times faster than the matched solver
-at the output times, which reproduces the published range (seed-0 entries within \numHoatCtlLo{} to
-+\numHoatCtlHi\,\%), and \numHoatAll{} times faster with errors at every 0.01. The settings with ten
-steps cannot return a field every 0.01; with errors every 0.02 they are \numHoatTwo{} times faster.
+at the output times, close to the published 3.3--11.7 (the errors reproduce the published evaluations;
+timings use the seed-0 models, and seed-0 entries differ from the published ones by about
+\numHoatCtlLo{} to +\numHoatCtlHi\,\%), and \numHoatAll{} times faster with errors at every 0.01, for
+the settings that return a field every 0.01. The settings with ten steps cannot; matched by the
+largest error at every 0.02 they are \numHoatTwo{} times faster.
 Matched by the median error instead, the speedup at every 0.01 is \numHoatAllMed, so for some
 settings a matched solver is faster in the median. The span on the bank built from every 0.01 was not
 part of this held-out timing; in an earlier development comparison (\numAllSpeedCases{} cases at

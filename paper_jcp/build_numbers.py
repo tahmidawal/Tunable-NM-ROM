@@ -633,7 +633,11 @@ def main():
     m["CostHoHeadErrPct"] = f"{100 * min(err(h) for h in heads):.3f}--{100 * max(err(h) for h in heads):.3f}"
     m["CostHoSameMeshMs"] = f"{med(sm['comparator']):.0f}"
     m["CostHoSameMeshRatio"], m["CostHoAnyRatio"], m["CostHoAnyFrozenRatio"] = f"{sm['comparator_over_target']:.2f}", f"{an['comparator_over_target']:.2f}", f"{af['observed_ratio']:.2f}"
-    m["CostHoControlLo"], m["CostHoControlHi"] = f"{ch['control_summary']['time_ratio_min']:.2f}", f"{ch['control_summary']['time_ratio_max']:.2f}"
+    m["CostHoControlLo"], m["CostHoControlHi"] = f"{ch['control_summary']['time_ratio_min']:.3f}", f"{ch['control_summary']['time_ratio_max']:.3f}"
+    for h_ in heads:                                                                              # every head comparison failed a timing-drift gate
+        assert all(not ho["comparisons"][h_][g]["all_drift_gates_pass"] and not ho["comparisons"][h_][g]["qualified"] for g in ho["comparisons"][h_])
+        assert ho["comparisons"][h_]["same_mesh_classical"]["within_confirmation_drift"][h_] > 1.1
+    assert not af["accuracy_eligible"]                                                            # the frozen coarse comparator does not match on held-out cases
     assert min(hm) > 10 * med("span_rule_c")                                                     # "more than ten times slower" (conclusions)
     # held-out matched-solver speedup at the output times and every 0.01 (reports/2026-12-06-harder-ns-heldout-alltimes-speedup.md)
     hh = load("harder-heldout-alltimes.json"); rec = [r for r in hh["records"] if r["table_row"]]
@@ -646,9 +650,12 @@ def main():
         m[f"Hoat{tag}"] = f"{min(xs):.1f}--{max(xs):.1f}"
     m["HoatAllMedLo"] = f"{min(rng(20, 'median')):.2f}"
     assert min(rng(20, "worst")) > 1 and min(rng(20, "median")) < 1                                 # faster by worst case; not always by median
-    m["HoatCases"] = "128"; m["HoatSettings"] = str(len({(r["seed"], r["mesh"], r["arm"]) for r in rec}))
+    ncase = {len(r["matched_solver_stats"]["per_case_worst"]) for r in hh["records"]}; assert len(ncase) == 1
+    assert hh["coverage"]["models"] == 9 and hh["coverage"]["ladder_configurations"] == 450 and hh["coverage"]["matched_rows"] == hh["coverage"]["expected_matched_rows"]
+    assert {(r["seed"], r["mesh"]) for r in hh["records"]} == {(s_, n_) for s_ in (0, 1, 2) for n_ in (64, 96, 128)}
+    m["HoatCases"] = str(ncase.pop()); m["HoatSettings"] = str(len({(r["seed"], r["mesh"], r["arm"]) for r in rec}))
     cs = hh["control_speedup_summary"]["seed0_table"]
-    m["HoatCtlLo"], m["HoatCtlHi"] = f"{cs['percentage_change_min']:.0f}", f"{cs['percentage_change_max']:.0f}"
+    m["HoatCtlLo"], m["HoatCtlHi"] = f"{cs['percentage_change_min']:.1f}", f"{cs['percentage_change_max']:.1f}"
     # blends of head and span (round 1): never better than the better variant
     nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
     blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
@@ -686,7 +693,7 @@ def main():
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
-         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; {m['HoatAll']}$\\times$ with errors at every 0.01 on the same held-out cases. On a cylinder, "
+         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; {m['HoatAll']}$\\times$ with errors at every 0.01 on the same held-out cases (matched by the largest error; {m['HoatAllMed']}$\\times$ by the median error). On a cylinder, "
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smoother problems a coarse-mesh or transform solver removes or "
          "reduces the advantage.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",
@@ -696,7 +703,7 @@ def main():
         ["Where does the span suffice once the tests see the bank?",
          f"On the smoother Navier--Stokes family, where the median ratio of its error to that of the head is "
          f"{m['UniNsHoMedian']} and {m['UniNsHoBMedian']} on held-out cases, and on Burgers, where its error is no higher than with the earlier tests. On the harder family "
-         f"(development cases) the head is {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate at the six output times, from which its bank was built; with a bank built from every 0.01 the span has {m['DenseHoAllMedB']}--{m['DenseHoAllMedA']}$\\times$ the head's error over all times in the median (held-out), and {m['DenseHoOutWorstB']}--{m['DenseHoOutWorstA']}$\\times$ its largest error at the output times.", "\\S\\ref{sec:ns:rule}"],
+         f"(development cases) the head is {m['UniHardARatio']} to {m['UniHardBRatio']}$\\times$ more accurate at the six output times, from which its bank was built; with a bank built from every 0.01 the span has {m['DenseHoAllMedB']}--{m['DenseHoAllMedA']}$\\times$ the frozen head's error over all times in the median (held-out), and {m['DenseHoOutWorstB']}--{m['DenseHoOutWorstA']}$\\times$ its largest error at the output times.", "\\S\\ref{sec:ns:rule}"],
         ["How should the width be raised?",
          f"Together with the tests: the largest Burgers error falls from {m['WidthNarrowWorstPct']}\\,\\% to "
          f"{m['WidthWideWorstPct']}\\,\\% (held-out: {m['FreshWidthNarrowWorstPct']}\\,\\% to "
@@ -706,7 +713,7 @@ def main():
          "512. Not time at small width.", "\\S\\ref{sec:quad}"],
         ["What does a complete query cost?",
          f"On the smoother Navier--Stokes family: head {m['CostHeadMs']}\\,ms, POD with a head {m['CostPodMs']}\\,ms, "
-         f"classical solver on a coarser mesh {m['CostCoarseMs']}\\,ms, on the output mesh {m['CostSameMeshMs']}\\,ms (development, original fit). Held-out, corrected fit: span with the test rule {m['CostHoSpanMs']}\\,ms, {m['CostHoSameMeshRatio']}$\\times$ faster than the solver on the output mesh; head {m['CostHoHeadMs']}\\,ms.",
+         f"classical solver on a coarser mesh {m['CostCoarseMs']}\\,ms, on the output mesh {m['CostSameMeshMs']}\\,ms (development, original fit). Held-out, corrected fit: span with the test rule {m['CostHoSpanMs']}\\,ms, {m['CostHoSameMeshRatio']}$\\times$ faster than the solver on the output mesh (ratio of medians); head {m['CostHoHeadMs']}\\,ms, descriptive (timing check failed).",
          "\\S\\ref{sec:cost}"],
     ]
     body = ["\\begin{table}[t]", "\\centering\\small",

@@ -143,7 +143,8 @@ mesh and seed and 5.1--10.2$\times$ faster than the matched solver, which
 needs meshes of $100^3$ to $120^3$.
 Across all settings the head is 3.3--11.7$\times$ faster than its matched solver. These errors are
 maxima over the evolved output times; with errors at every 0.01 on the same cases the speedup is
-\numHoatAll{}$\times$ (\S\ref{sec:ns:rule}). Under these separately selected benchmark settings the head has a far lower error at the evolved
+\numHoatAll{}$\times$ when matched by the largest error and \numHoatAllMed{}$\times$ when matched by the median
+error (\S\ref{sec:ns:rule}). Under these separately selected benchmark settings the head has a far lower error at the evolved
 output times than the span of the same bank, whose error grows as the bank widens, and the span is slower than its
 matched solver. These runs do not isolate the effect of the trial set from that of the numerical
 settings; \S\ref{sec:ns} does so on the original family. Median errors differ by less than 0.03 percentage points between

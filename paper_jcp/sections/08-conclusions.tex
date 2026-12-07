@@ -14,11 +14,12 @@ assembling the reduced operators offline are the parts that grow with the mesh.
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
 online solve on the harder Navier--Stokes family, with the head and errors compared at six output
-times, and by \numHoatAll{} on the same held-out cases with errors compared at every 0.01,
+times, and by \numHoatAll{} on the same held-out cases with errors compared at every 0.01 and solvers
+matched by the largest error (\numHoatAllMed{} when matched by the median error),
 and of \numBenchCylFast{} for a rollout on
 the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
-problems, and the complete-query comparison on the original Navier--Stokes family favours the
-coarse-mesh solver.
+problems, and the complete-query comparison on the development cases of the original Navier--Stokes
+family, with the original initial fit, favours the coarse-mesh solver.
 
 For the original Navier--Stokes family with the original \numUniTestsPaperNs{} tests, restricting the 64-function span of the bank to an
 eight-coordinate head reduced the trajectory error. The median ratio of span error to head
@@ -52,10 +53,12 @@ order of magnitude less storage than the tensor.
 \paragraph{Limitations}
 The method was not faster than a coarse-mesh classical solver on the problem where we measured
 the complete cost, and its query time was close to that of POD with a head of the same size. On
-held-out cases with the corrected initial fit, the span with the test rule is
-\numCostHoSameMeshRatio{} times faster than the matching solver on the output mesh but not faster
-than the coarse-mesh solver chosen on development cases, and the corrected fit makes a query with
-the head more than ten times slower than one with the span in our implementation. Quadrature did
+held-out cases with the corrected initial fit, the ratio of the median query times of the matching
+solver on the output mesh and the span with the test rule is \numCostHoSameMeshRatio. The coarse-mesh
+solver chosen on development cases is slightly faster than the span but does not match its accuracy
+on the held-out cases; a coarse-mesh solver selected to match it on those cases takes
+\numCostHoAnyRatio{} times as long, a descriptive comparison. The observed query times of the heads,
+\numCostHoHeadMs\,ms, failed the timing-stability check and are not compared. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the
@@ -89,10 +92,9 @@ compared with a classical solver that is allowed a coarser mesh.
 \paragraph{Open questions}
 A quadrature rule for the wide Burgers model that meets the conditions of
 \S\ref{sec:quad:sparse} would show whether the accuracy of \S\ref{sec:burgers} can be obtained
-at reduced cost. A faster implementation of the corrected initial fit of the head is needed before
-its complete-query time can be compared. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
+at reduced cost. Stable timings of the head with the corrected initial fit are needed to qualify its
+complete-query comparison. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
-persist under the accounting of \S\ref{sec:cost}. A head trained on the bank built from every
-0.01, and held-out timings at all meshes with errors at every time step, would complete the
-comparison on the harder Navier--Stokes family. A lower bound on the visibility along reduced trajectories, with control
+persist under the accounting of \S\ref{sec:cost}. Further training seeds and meshes for the head on
+the bank built from every 0.01, and held-out timings of the span on that bank, remain open. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

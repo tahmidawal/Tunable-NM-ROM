@@ -53,8 +53,10 @@ mesh. In the fast forms of the model the reduced solve does not depend on the me
 reading the input and writing the output grow with it. The second is the comparison with a
 conventional solver of the same accuracy. The model is faster on a Navier--Stokes problem with
 sharp vortices, by a factor of \numBenchHardAll{} in the solve with the head, with errors compared
-at six output times; on the same held-out cases with errors compared at every 0.01, the speedup is
-\numHoatAll. It is also faster on
+at six output times. On the same held-out cases with errors compared at every 0.01, it is
+\numHoatAll{} times faster when each setting is matched to a solver by the largest error over the
+cases, and \numHoatAllMed{} times when matched by the median error, so not uniformly faster. It is
+also faster on
 flow past a cylinder, by a factor of \numBenchCylFast{} before the output fields are written. On
 smoother problems the advantage is small or absent, because a conventional solver on a coarse
 mesh does as well. The third is the accuracy of the span. With the test functions against which

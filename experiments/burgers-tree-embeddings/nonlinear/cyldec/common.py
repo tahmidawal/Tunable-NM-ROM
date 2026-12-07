@@ -26,4 +26,4 @@ def metadata():
     return dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),jax=jax.__version__,backend=jax.default_backend(),gpu=gpu,
                 commit=os.environ.get('SOURCE_COMMIT',subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()),
                 job=os.environ.get('SLURM_JOB_ID','local'),x64=True,matmul_precision='highest',seed=2026120701,
-                sources={str(p.relative_to(LANE)):sha(p) for p in sorted(HERE.glob('*.py'))})
+                sources={str(p.relative_to(LANE)):sha(p) for p in sorted(HERE.glob('*.py'))+sorted((LANE/'release/adaptive-patch-tree/atree').glob('*.py'))+[LANE/'release/adaptive-patch-tree/bench/cylinder_case.py']})

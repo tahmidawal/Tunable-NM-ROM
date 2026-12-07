@@ -5329,8 +5329,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-06T16:22:24.723886+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 26126,
+    "state": "COMPLETED",
+    "elapsed_seconds": 32284,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5345,6 +5345,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-06T23:39:19.057081+00:00"
+    "submitted_utc": "2026-12-06T23:39:19.057081+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 3697,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cypilot01",
+    "id": 7971999,
+    "reserved_minutes": 45,
+    "commit": "708098737e433fc1b0635c4c14978e69d1d9284d",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cypilot01",
+    "driver": "nonlinear/cyldec/job_poly.py",
+    "args": "--plan 3:.01:2;3:.01:3 --end .2 --sample .002 --regrid-time .025",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-07T18:16:48.068592+00:00"
   }
 ]

@@ -1,0 +1,42 @@
+# Incompressible velocity projection on the cylinder tree
+
+Implementation note for the polynomial pilot. Cylinder forces and learned-leaf performance are not yet qualified.
+
+Velocity uses tensor Legendre polynomials of degree $p$ on each leaf. Pressure tests use degree $p-1$. Let $M$ be the diagonal velocity mass matrix and $D$ the integrated weak divergence. Interior faces use the average normal velocity, integrated on the finer subface. Inflow and wall normal velocities are prescribed; the outlet uses the interior trace. Thus the discrete constraint is
+
+$$D u+b=0,$$
+
+where $b$ is the time-independent inflow load. The momentum rate $r(u)$ includes conservative velocity fluxes, local discontinuous Galerkin diffusion, the Brinkman force $-\chi u/\eta$, and a mild outlet relaxation toward the parabolic channel profile. Pressure and the corrected rate satisfy
+
+$$
+A p=-D r(u),\qquad A=D M^{-1}D^T,\qquad
+\dot u=r(u)+M^{-1}D^T p.
+$$
+
+The physical gradient has the opposite sign to this mass adjoint. A linear pressure fixture checks the sign and boundary terms. The outlet sets the natural zero-pressure convention; inflow and walls impose pressure's corresponding natural derivative through the projected velocity equations. The instantaneous projection after initial fitting or regridding uses the same matrix. The constraint is discrete: lower-degree pressure tests do not imply pointwise zero divergence.
+
+The symmetric positive pressure system uses warm-started conjugate gradients and a geometric multilevel cycle. Each level coarsens complete sibling groups; prolongation exactly restricts parent polynomial shapes to children. Coarse operators are Galerkin products, local block Jacobi smoothing is symmetric, and only the root pressure system is densely inverted. Fine operators remain sparse on the tree. Every setup and solve is charged online.
+
+The pilot advances the projected rate with two-stage SSP Runge–Kutta. Viscosity and Brinkman damping are currently explicit. This differs from the initial implementation plan's implicit damping: the explicit pilot makes the projection operator constant between regrids, providing a simpler first verification. Its potentially restrictive step bound will be measured before considering an implicit variant. At each regrid, velocity is transferred by exact polynomial child restriction or parent $L^2$ projection, then reprojected to the new discrete divergence constraint.
+
+The cylinder mask and force integral are imported conceptually from the released solver: a smoothed indicator inset into the body, with the surface leaves forced to the deepest level. Drag and lift are the integrated penalization force; pressure is evaluated at the benchmark's front and back probes. Initial projection, pressure residual and force transients must all be assessed before those statistics support a physical claim.
+
+## Glossary
+
+Velocity coefficients: independent time-evolved Legendre weights. Pressure tests: polynomial functions used to measure divergence. Mass matrix: cell-area weights in the velocity inner product. Mass adjoint: transpose with those weights accounted for. SSP Runge–Kutta: a two-stage explicit time integrator. Brinkman force: damping that approximates the immersed stationary cylinder. Galerkin product: the fine pressure operator restricted to a smaller nested space. Block Jacobi: independent local approximate solves used for smoothing. Warm start: the previous pressure supplied as an iterative initial guess. Discrete constraint: divergence tested only against the declared pressure space.
+
+## Implicit polynomial variant
+
+The second polynomial variant uses the identical LDG diffusion operator assembled as a sparse symmetric positive stiffness matrix $K$. A direct fixture checks its complete affine action, including inflow, walls, immersed damping and outlet sponge, against the explicit kernel. With variable step ratio $r=\Delta t_n/\Delta t_{n-1}$, define $\alpha=(1+2r)/(1+r)$. A velocity solve treats viscosity and damping implicitly and extrapolates the conservative transport rate. The subsequent incremental pressure projection is
+
+$$
+A\phi=-\frac{\alpha}{\Delta t_n}(D v+b),\qquad
+u^{n+1}=v+\frac{\Delta t_n}{\alpha}M^{-1}D^T\phi,\qquad
+p^{n+1}=p^n+\phi.
+$$
+
+Here $v$ is the tentative velocity, $u^{n+1}$ is the final velocity and $\nu$ denotes viscosity. The first step and each mesh-change restart use backward Euler. The previous pressure is transferred on mesh changes. Velocity conjugate gradients use cell-block preconditioning; pressure retains the geometric multilevel cycle. Both actual residuals and iteration counts are retained. Force is reported from the final velocity; the difference from the implicitly damped tentative velocity is retained as a splitting diagnostic. Time-step checks must resolve this discrepancy before forces qualify.
+
+## Prospective trained complement
+
+The candidate architecture augments independent low polynomial velocity coefficients with a trained nonlinear map into an orthonormal divergence-free complement. This complement consists of curls of polynomial streamfunctions that vanish on the leaf faces, with all components overlapping the low velocity space removed. Consequently the added velocity has zero normal trace and is orthogonal to the low space. The pressure constraint and its adjoint then act on the low coordinates, while the trained complement carries interior structure. The polynomial constraints are fixed physical structure, not training; learned nonlinear and POD maps must be fitted on the same independent flow snapshots. The current complement fixture establishes only those invariants, not representational usefulness or a learned-leaf result.

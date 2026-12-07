@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:27:14.934350+00:00",
+    "jax": "0.10.1",
+    "backend": "gpu",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6",
+    "commit": "2069beec96d944c8b4ae19fc309a04218f5ec79b",
+    "job": "local",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "8abb07952174043a9567a3ffa370d136be0f42aa7262c96e70b9b5772f406604",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/job_poly.py": "19b5049fb97ee7c8fabde6126de1e02a61332e0c25c4578e426212dc5b6f0517",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/submit.py": "2ad88f6057fc27d9f7112f25e3b9298210de0e34f1bfd53e1cf94446fb72ea14",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3"
+    }
+  },
+  "config": {
+    "out": "nonlinear/cyldec/out/implicit_smoke",
+    "plan": "3:.01:2",
+    "end": 0.004,
+    "re": 100.0,
+    "eta": 5e-05,
+    "smooth": 0.15,
+    "inset": 2.0,
+    "dt_factor": 0.8,
+    "poisson_tol": 1e-08,
+    "regrid_time": 0.025,
+    "sample": 0.002,
+    "window": 2.0,
+    "repeat": 1,
+    "no_body": false,
+    "pressure_degree": null,
+    "scheme": "implicit"
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "p3_tol.01_L2_rep0",
+      "setting": "3:.01:2",
+      "repeat": 0,
+      "status": "ok",
+      "statistics": {},
+      "errors": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "seconds_per_time": 833.4947167313658,
+      "wall_seconds": 3.333978866925463,
+      "initial_seconds": 1.2745796209201217,
+      "steps": 17,
+      "cg_iterations": 212,
+      "velocity_iterations": 93,
+      "poisson_residual_max": 8.620029076070341e-09,
+      "velocity_residual_max": 8.24592811807703e-11,
+      "mean_leaves": 135.0,
+      "mean_unknowns": 4320.0,
+      "regrids": 0,
+      "intervals": [
+        [
+          0.0,
+          0.002,
+          1.8173840739764273,
+          7,
+          91,
+          43
+        ],
+        [
+          0.002,
+          0.004,
+          0.05905385606456548,
+          10,
+          121,
+          50
+        ]
+      ],
+      "changes": [],
+      "implicit_force_gaps": [
+        [
+          0.002,
+          15.743582266370327,
+          -0.04834031650584025
+        ],
+        [
+          0.004,
+          -0.6133499523305375,
+          0.04942720824841611
+        ]
+      ],
+      "pressure_coefficients": 1215,
+      "pressure_auxiliary_padded": 1296,
+      "coarse_coefficients": 432,
+      "sparse_nonzeros": 89829,
+      "levels": 3
+    }
+  ]
+}

@@ -13,3 +13,9 @@ No results or performance claims yet. Local GPU work is restricted to short fixt
 ### Compatible projection fixtures
 
 Uniform and mixed-level tests pass; numerical evidence is in `evidence/check_projection.json`. The no-cylinder Poiseuille run is retained in `evidence/poiseuille.json`. These are local correctness fixtures, not comparative timings. Local accounting conservatively charges one minute per fixture, including initialization. The first cylinder pilot will measure levels 2 and 3 with polynomial degree 3 and unchanged released mask parameters. Full developed statistics are not yet available.
+
+### First cluster pilot and next cost lever
+
+`cypilot01`, job 7971999, source `708098737`, A100, submitted through the owned wrapper and immediately recorded in `2069beec9`. The degree-three level-two startup pilot reaches time 0.2, with mean CG iterations near six per pressure solve. This is not developed flow and supports no force claim. The explicit penalty limits steps even on coarse meshes; the retained pilot will remain a control while an implicit-viscosity/penalty projection is implemented and checked against the identical weak spatial operator. No timing comparison across jobs will be made.
+
+A divergence-free polynomial complement for the prospective learned leaves passes volume divergence, zero-normal-trace and mixed-face weak-divergence checks (`evidence/complement.json`). It is an architectural constraint only. There is no trained model yet. A syntax typo in the fixture was fixed before it ran; no numerical result was discarded.

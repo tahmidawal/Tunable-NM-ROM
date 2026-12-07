@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:22:05.932513+00:00",
+    "jax": "0.10.1",
+    "backend": "gpu",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6",
+    "commit": "2069beec96d944c8b4ae19fc309a04218f5ec79b",
+    "job": "local",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "8abb07952174043a9567a3ffa370d136be0f42aa7262c96e70b9b5772f406604",
+      "nonlinear/cyldec/job_poly.py": "2d74150e1a48476c36b1ec5e8de9d0edd4747ec232b25a1d0a6dcfe6fac7ca1f",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/submit.py": "2ad88f6057fc27d9f7112f25e3b9298210de0e34f1bfd53e1cf94446fb72ea14"
+    }
+  },
+  "checks": [
+    {
+      "output_order": 8,
+      "base_order": 3,
+      "bubble_count": 36,
+      "low_constraint_rank": 8,
+      "complement_dimension": 28,
+      "low_overlap": 1.3320010084823994e-15,
+      "orthogonality": 2.220446049250313e-15,
+      "pointwise_divergence_max": 9.887202168101794e-12,
+      "normal_trace_max": 3.1864731964401544e-14,
+      "mixed_weak_divergence_max": 3.390863226189274e-15
+    },
+    {
+      "output_order": 8,
+      "base_order": 4,
+      "bubble_count": 36,
+      "low_constraint_rank": 15,
+      "complement_dimension": 21,
+      "low_overlap": 5.142320811323229e-16,
+      "orthogonality": 1.6653345369377348e-15,
+      "pointwise_divergence_max": 9.724887561901596e-12,
+      "normal_trace_max": 2.575717417130363e-14,
+      "mixed_weak_divergence_max": 6.1556918113716005e-15
+    }
+  ],
+  "note": "Architectural polynomial constraints only. No training or flow result."
+}

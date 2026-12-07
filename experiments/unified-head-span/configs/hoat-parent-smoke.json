@@ -1,0 +1,25 @@
+{
+  "mode": "smoke",
+  "smoke": true,
+  "cohort_seed": 2026111112,
+  "cases": 1,
+  "references": "/cluster/tufts/paralab/tawal01/hard-hoat-20261206/smoke-parent-references",
+  "fom_meshes": [
+    64
+  ],
+  "cn_steps": [
+    80
+  ],
+  "rk_steps": [
+    20
+  ],
+  "eval_meshes": [
+    64
+  ],
+  "mesh": 64,
+  "model_seed": 0,
+  "arms": [
+    "r64_head"
+  ],
+  "allow_parent_models": true
+}

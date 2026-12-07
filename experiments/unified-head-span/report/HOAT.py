@@ -13,6 +13,11 @@ def rng(xs):
  return dict(min=min(xs),max=max(xs),count=len(xs)) if xs else None
 
 def fmt(x,d=3):return '—' if x is None or not math.isfinite(x) else f'{x:.{d}f}'
+def sci(x):
+ if x is None or not math.isfinite(x):return '—'
+ if x==0:return '0'
+ mantissa,exponent=f'{x:.6e}'.split('e')
+ return f'${mantissa}\\times10^{{{int(exponent)}}}$'
 def rangefmt(r):return 'unavailable' if not r else f'{r["min"]:.3f}–{r["max"]:.3f}× ({r["count"]} rows)'
 
 def main():
@@ -200,8 +205,8 @@ def main():
  for r in ladder_stability:
   lines.append('| '+' | '.join(str(r[k]) for k in ('mesh','intervals','compatible_configurations','stable_configurations','nonfinite_configurations','finite_above_one_configurations'))+' |')
  lines += ['', '## Reproduction controls','',
-   f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
-   f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check on the {len(controls)} available settings: {agg["published_errors_reproduced"]}.',
+   f'- Maximum dense-reference reproduction gap: {sci(refgap)} (required below $10^{{-8}}$).',
+   f'- Maximum head error-value discrepancy from the published output-time evaluations: {sci(agg["published_error_gap_max"])}. Reproduction check on the {len(controls)} available settings: {agg["published_errors_reproduced"]}.',
    f'- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
    f'- Completed coverage: {len(models)} seed/mesh model panels, {len(ladder)} classical configurations, {len(times)} timing blocks.','',
    '| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |','|---:|---:|---|---:|---:|---:|---|']
@@ -209,8 +214,8 @@ def main():
   r=idx.get((c['seed'],c['mesh'],c['arm'],5,'worst'));v=r['speedup'] if r else None;p=c['published_speedup']
   lines.append(f'| {c["mesh"]} | {c["seed"]} | {c["arm"]} | {fmt(p)} | {fmt(v)} | {fmt(v/p if v is not None and p else None)} | {c["published_gate"]} |')
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
- lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {fmt(max(stablegaps) if stablegaps else None,12)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
-   f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {fmt(max((v["gap"] for v in calibration_controls),default=None),12)}.','',
+ lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {sci(max(stablegaps) if stablegaps else None)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
+   f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {sci(max((v["gap"] for v in calibration_controls),default=None))}.','',
    '## Method and limits','',
    'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',

@@ -24,6 +24,8 @@ Pulled-job total: 10693 GPU-seconds (2.970278 GPU-hours). Budget: 144000 GPU-sec
 
 ## Training and controls
 
+Every staged cluster input is retained locally with matching SHA256: True. The input retention manifest is `../runs/dhead-inputs/INPUT-RETENTION.json`.
+
 Family B, mesh $64^3$, training-pool seed 2026111111. The head has 8 latent coordinates, hidden width 256, and a linear skip. The fixed training seed is 20260931; 512 trajectories supply 9408 fitting snapshots and 1344 validation snapshots. The full recipe is in the protocol. Regenerated shard hashes match the inputs consumed by training: True.
 
 Validation fits independently reconstruct the withheld training snapshots, before time integration.

@@ -106,6 +106,9 @@ def main():
     agg['allocated_gpu_seconds']=sum(x['allocated_gpu_seconds'] or 0 for x in agg['jobs'])
     agg['allocated_gpu_hours']=agg['allocated_gpu_seconds']/3600
     agg['budget_gpu_seconds']=144000
+    for key,filename in [('input_retention','INPUT-RETENTION.json'),('closeout','CLOSEOUT.json')]:
+        path=ROOT/'runs/dhead-inputs'/filename
+        if path.exists(): agg[key]=json.loads(path.read_text())
     control=reports['control']
     if control:
         agg['controls']['training_reproduction']={r:v.get('control') for r,v in control.get('ranks',{}).items()}
@@ -178,6 +181,10 @@ def main():
     for j in agg['jobs']:
         lines.append(f"| {j['run']} | {j['job_id']} | {(j['gpu'] or 'pending').split(',')[0]} | {j['state']} | {j['allocated_gpu_seconds'] if j['allocated_gpu_seconds'] is not None else 'pending'} |")
     lines+=['',f"Pulled-job total: {agg['allocated_gpu_seconds']} GPU-seconds ({agg['allocated_gpu_hours']:.6f} GPU-hours). Budget: {agg['budget_gpu_seconds']} GPU-seconds. Pending jobs are not counted until accounting is pulled.",'','## Training and controls','']
+    if 'input_retention' in agg:
+        lines += [f"Every staged cluster input is retained locally with matching SHA256: {agg['input_retention']['all_input_bytes_retained']}. The input retention manifest is `../runs/dhead-inputs/INPUT-RETENTION.json`.",'']
+    if 'closeout' in agg:
+        lines += [f"Owned cluster namespace deleted after verified result pulls: {agg['closeout']['namespace_deleted']}. No owned jobs remained queued or running at cleanup: {agg['closeout']['no_owned_jobs_queued']}.",'']
     if 'training' in agg:
         recipe=training['recipe']; split=training['split']
         lines+=[f"Family {training['config']['family']}, mesh ${training['config']['mesh']}^3$, training-pool seed {cohort_seed(training)}. The head has {recipe['k']} latent coordinates, hidden width {recipe['width']}, and a linear skip. The fixed training seed is {recipe['actual_seed']}; {split['cases']} trajectories supply {split['train_states']} fitting snapshots and {split['val_states']} validation snapshots. The full recipe is in the protocol. Regenerated shard hashes match the inputs consumed by training: {agg['controls']['regenerated_shards_match_training']}.",

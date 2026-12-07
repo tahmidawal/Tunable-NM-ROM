@@ -47,6 +47,6 @@ if [ "$TREE" = "$(git rev-parse "$PARENT^{tree}")" ]; then
   exit 0
 fi
 MSG="mirror of $(git rev-parse --short HEAD): $(git log -1 --format=%s HEAD)"
-NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG" -m 'Co-Authored-By: Codex (gpt-6-astra) <noreply@openai.com>')
 git push -q origin "$NEW:refs/heads/$MIRROR"
 echo "pushed origin/$MIRROR -> ${NEW:0:9} ($MSG)"

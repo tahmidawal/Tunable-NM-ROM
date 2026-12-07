@@ -143,7 +143,7 @@ def main():
  lines+=['',f"Total allocated GPU time: {total} seconds ({f(total/3600)} hours).",'',
  f"Independent CPU evidence replay passed: {bool(integrity.get('passed'))}. Raw invocations checked: {integrity.get('raw_invocations','pending')}; retained initializer audit files checked: {integrity.get('retained_initializer_files','pending')}. No timing repetition is discarded.",'',
  '## Comparison outcomes','',
- '| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed development ceilings also pass |',
+ '| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed-ceiling contract passes |',
  '|---|---:|---:|---:|---:|---:|---:|']
  for kind,q in agg['comparison_summary'].items():
   lines.append(f"| {kind} | {q['comparisons']} | {q['numerical_pass']} | {q['accuracy_eligible']} | {q['all_drift_gates_pass']} | {q['qualified']} | {q['qualified_fixed_threshold']} |")
@@ -189,7 +189,8 @@ def main():
   for g,e in groups.items():
    flags=e.get('frozen_threshold_eligibility',{});c=e.get('comparator')
    lines.append(f"| {n} | {g} | {pct(th.get('median_case_evolved_max_error'))} / {pct(th.get('worst_evolved_error'))} | {flags.get(n,False)} | {flags.get(c,False)} | {e.get('qualified_fixed_threshold',False)} |")
- lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
+ lines+=['','The fixed-ceiling contract requires numerical and timing checks plus both methods meeting the development target’s absolute error ceilings. This is a separate test from matching the target’s observed held-out errors.','',
+ 'Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
  '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at primary tolerance {f(h.get('config',{}).get('rom',{}).get('fit_gtol'))} and {audits['secondary_stationarity_pass']} pairs at secondary tolerance {f(h.get('config',{}).get('fit_check_gtol'))}.",'',
  f"Largest ordinary/anchored normalized gradients: primary {f(audits['max_primary_gradient'])}, secondary {f(audits['max_secondary_gradient'])}. Ordinary direct-objective guard flags: {audits['ordinary_direct_guard_flags']}; independent higher-precision objective-audit failures: {audits['independent_arithmetic_failures']}. The ordinary guard is retained as a cancellation diagnostic; qualification follows the frozen API’s independent audit.",'',
  f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
@@ -230,6 +231,7 @@ def main():
  '- **M / time step / weak residual:** scalar smooth-test count; time between evolution steps; and equation error projected onto smooth tests.',
  '- **Classical / mesh / CNAB2 / RK4:** full-order spectral solver; points in each spatial direction; second-order Crank–Nicolson/Adams–Bashforth; fourth-order Runge–Kutta.',
  '- **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.',
+ '- **p04 / c6:** the historical original-fit development cost campaigns; c6 adds the span with the bank-energy test rule.',
  '- **Median / largest / initial error:** middle or largest casewise maximum error at evolved output times, or error at the starting output; percentages are normalized by the original initial-field norm.',
  '- **Selection / confirmation / sentinel / block:** repetitions used to choose comparators; fresh reported repetitions; before/after timing checks; and a group of repetitions.',
  '- **Fixed development ceiling:** the corrected-fit development target’s median and largest errors, used to test transfer of an absolute accuracy contract.',

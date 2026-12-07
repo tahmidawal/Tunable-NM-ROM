@@ -26,7 +26,7 @@ Independent CPU evidence replay passed: False. Raw invocations checked: pending;
 
 ## Comparison outcomes
 
-| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed development ceilings also pass |
+| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed-ceiling contract passes |
 |---|---:|---:|---:|---:|---:|---:|
 | comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
 | descriptive_comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -69,6 +69,8 @@ Each timing ratio must be at most 1.1. A missing value fails qualification.
 
 | Target | Group | Development median / largest error ceiling (%) | Target meets ceiling | Comparator meets ceiling | Numerics, drift and both ceilings pass |
 |---|---|---|---|---|---|
+
+The fixed-ceiling contract requires numerical and timing checks plus both methods meeting the development target’s absolute error ceilings. This is a separate test from matching the target’s observed held-out errors.
 
 Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.
 
@@ -150,6 +152,7 @@ Activation, compilation and first query in an already initialized runtime; one i
 - **M / time step / weak residual:** scalar smooth-test count; time between evolution steps; and equation error projected onto smooth tests.
 - **Classical / mesh / CNAB2 / RK4:** full-order spectral solver; points in each spatial direction; second-order Crank–Nicolson/Adams–Bashforth; fourth-order Runge–Kutta.
 - **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.
+- **p04 / c6:** the historical original-fit development cost campaigns; c6 adds the span with the bank-energy test rule.
 - **Median / largest / initial error:** middle or largest casewise maximum error at evolved output times, or error at the starting output; percentages are normalized by the original initial-field norm.
 - **Selection / confirmation / sentinel / block:** repetitions used to choose comparators; fresh reported repetitions; before/after timing checks; and a group of repetitions.
 - **Fixed development ceiling:** the corrected-fit development target’s median and largest errors, used to test transfer of an absolute accuracy contract.

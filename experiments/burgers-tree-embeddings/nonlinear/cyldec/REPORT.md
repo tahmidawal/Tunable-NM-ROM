@@ -28,6 +28,19 @@ Startup times below are descriptive and are not matched-accuracy benchmark resul
 | 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 78.6582 | 393.291 | 0 |
 | 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 1 | ok | 0.2 | 10104 | 34.5837 | 172.918 | 0 |
 
+## Force and stationarity evidence
+
+Each row comes from the same invocation as its cost above. Force admission is preliminary until the independent step, pressure, space and mask checks are complete. Errors are absolute relative percentages. Native-sample quadratic extrema are used when an assessed history is present, with the released estimator retained beside them. [Analytic estimator fixture](evidence/cycle-sampling-v2.json).
+
+| Job / invocation | Drag error | Lift error | Strouhal error | Pressure error | Period spread | Amplitude spread | Force tier admitted |
+|---|---:|---:|---:|---:|---:|---:|---|
+| cypilot01 /  p3_tol.01_L2_rep0 | — | — | — | — | — | — | False |
+| cypilot01 /  p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
+| cyscheme02 /  explicit_p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
+| cyscheme02 /  explicit_p3_tol.01_L3_rep1 | — | — | — | — | — | — | False |
+| cyscheme02 /  implicit_p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
+| cyscheme02 /  implicit_p3_tol.01_L3_rep1 | — | — | — | — | — | — | False |
+
 ## Verification evidence
 
 Local fixtures check the divergence/gradient adjoint identity, uniform and mixed-tree projection, a linear pressure gradient, channel Poiseuille equilibrium, and equality of explicit and assembled implicit weak diffusion. The candidate polynomial complement checks pointwise divergence, normal traces and mixed-tree weak divergence; those constraints are not a trained model. All local timing is excluded from solver comparisons.
@@ -75,15 +88,15 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 1.40111 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T19:14:43.140713+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 2.46139 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T19:42:58.913004+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
 | cypilot01 / 7971999 | COMPLETED | 214 | `708098737e433fc1b0635c4c14978e69d1d9284d` |
-| cypoly02 / 7972431 | RUNNING | 1961 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
+| cypoly02 / 7972431 | RUNNING | 3656 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
 | cyscheme02 / 7972451 | COMPLETED | 340 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
-| cypoly03 / 7972812 | RUNNING | 1689 | `02b187fac71454fc01cae4483c272efee88e7705` |
-| cysteps04 / 7973632 | PENDING | 0 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
+| cypoly03 / 7972812 | RUNNING | 3384 | `02b187fac71454fc01cae4483c272efee88e7705` |
+| cysteps04 / 7973632 | RUNNING | 367 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
 
 ## Open work and verdict
 

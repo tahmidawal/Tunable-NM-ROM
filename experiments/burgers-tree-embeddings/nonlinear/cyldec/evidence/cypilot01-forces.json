@@ -53,8 +53,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.016004477679055374,
-            0.13086684250385555
+            0.016017910716221523,
+            0.13086688070456567
           ]
         ]
       },
@@ -845,6 +845,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 145962,
       "levels": 3,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -875,8 +879,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.03292312189558588,
-            0.11761004179921375
+            0.03269248758234369,
+            0.11761251755765412
           ]
         ]
       },
@@ -1672,6 +1676,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 261063,
       "levels": 4,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -1687,6 +1695,16 @@
       "raw_sample_count": 104
     }
   ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "source_commit": "708098737e433fc1b0635c4c14978e69d1d9284d",
+    "stdout_sha256": "a7150a8a819a21633b4cb7bb91882c6348bb8161a5954dbbbafabab0bd7e39cb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "e1603502c18efd955a08e9f112a14e62a62607306d55276c55d9179ce4af855c"
+  },
   "derived_from": {
     "job": "cypilot01",
     "result_sha256": "e2bff948c964f7a9d016b3dbe81fe5f7003b89cab0b93b8f74d7e913efe0c25d",
@@ -1696,7 +1714,8 @@
     {
       "method": "unknown",
       "setting": "3:.01:2",
-      "dt_factor": null,
+      "dt_factor": 0.8,
+      "panel": null,
       "warm_count": 0,
       "warm": null,
       "qualified_warm_count": 0,
@@ -1705,7 +1724,8 @@
     {
       "method": "unknown",
       "setting": "3:.01:3",
-      "dt_factor": null,
+      "dt_factor": 0.8,
+      "panel": null,
       "warm_count": 0,
       "warm": null,
       "qualified_warm_count": 0,

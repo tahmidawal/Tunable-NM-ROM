@@ -1,0 +1,62 @@
+[
+  {
+    "name": "fine_fast",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--dt-factor",
+      "6.4",
+      "--poisson-tol",
+      "1e-7"
+    ]
+  },
+  {
+    "name": "fine_half_step",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--dt-factor",
+      "3.2",
+      "--poisson-tol",
+      "1e-7"
+    ]
+  },
+  {
+    "name": "fine_tight_pressure",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "3:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--dt-factor",
+      "6.4",
+      "--poisson-tol",
+      "1e-8"
+    ]
+  }
+]

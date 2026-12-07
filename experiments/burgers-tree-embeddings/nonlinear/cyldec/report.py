@@ -9,7 +9,11 @@ def main():
     retained=[]
     for job in accounting['jobs']:
         file=C.HERE/'out/cluster'/job['name']/'output/result.json'
-        if file.exists():retained.append((job,json.loads(file.read_text())))
+        if file.exists():
+            derived=C.HERE/'evidence'/f"{job['name']}-forces.json"
+            data=json.loads(derived.read_text()) if derived.exists() else json.loads(file.read_text())
+            if derived.exists():assert data['derived_from']['result_sha256']==C.sha(file)
+            retained.append((job,data))
     lines=['# Incompressible cylinder leaves: experiment in progress','',
            'Provisional implementation and measured startup pilots. No developed-flow comparison or trained-leaf win has been established.',
            '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. Trained and POD leaves remain pending polynomial force verification.','',
@@ -29,7 +33,18 @@ def main():
     for job,result in retained:
         for row in result['rows']:
             mode=row.get('scheme',result['config'].get('scheme','explicit'))
-            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / {row['repeat']} | {row['status']} | {fmt(result['config']['end'])} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
+            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / {row['repeat']} | {row['status']} | {fmt(row.get('invocation_config',result['config']).get('end'))} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
+    lines.extend(['','## Force and stationarity evidence','',
+        'Each row comes from the same invocation as its cost above. Force admission is preliminary until the independent step, pressure, space and mask checks are complete. Errors are absolute relative percentages. Native-sample quadratic extrema are used when an assessed history is present, with the released estimator retained beside them. [Analytic estimator fixture](evidence/cycle-sampling-v2.json).','',
+        '| Job / invocation | Drag error | Lift error | Strouhal error | Pressure error | Period spread | Amplitude spread | Force tier admitted |',
+        '|---|---:|---:|---:|---:|---:|---:|---|'])
+    def percent(x):return '—' if x is None else f'{100*x:.4g}%'
+    for job,result in retained:
+        for row in result['rows']:
+            errors=row.get('errors') or {};stats=row.get('statistics',{})
+            values=[percent(errors.get(k)) for k in ('CD_max','CL_max','St','dp')]
+            values.extend([percent(stats.get('period_spread')),percent(stats.get('cycle_amplitude_spread'))])
+            lines.append(f"| {job['name']} / {row.get('panel','')} {row['key']} | "+' | '.join(values)+f" | {bool(row.get('force_admitted'))} |")
     lines+=['','## Verification evidence','',
             'Local fixtures check the divergence/gradient adjoint identity, uniform and mixed-tree projection, a linear pressure gradient, channel Poiseuille equilibrium, and equality of explicit and assembled implicit weak diffusion. The candidate polynomial complement checks pointwise divergence, normal traces and mixed-tree weak divergence; those constraints are not a trained model. All local timing is excluded from solver comparisons.','',
             '| Fixture | Evidence |','|---|---|']

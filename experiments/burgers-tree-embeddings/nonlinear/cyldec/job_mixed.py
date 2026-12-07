@@ -3,13 +3,14 @@ import common as C
 import argparse,json,pickle,time,traceback
 from pathlib import Path
 import numpy as np
+import jax
 from mixed import Solver
 from bench import cylinder_case as CY
 from job_poly import burn
 from measure import Observer,assess
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
     ap.add_argument('--tolerances',default='.03,.01,.003,.001');ap.add_argument('--lmax',type=int,default=5);ap.add_argument('--reduced-max-level',type=int,default=2)
     ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--regrid-time',type=float,default=.05)
@@ -38,6 +39,7 @@ def main():
             for rep in range(a.repeat):
                 key=f'{kind}_tol{tol:g}_rep{rep}';row=dict(key=key,kind=kind,setting=f'{sv.ref.p}:{tol:g}:{a.lmax}',repeat=rep,status='running')
                 result['rows'].append(row);C.save(out/'result.json',result)
+                observer=None
                 try:
                     last=[0.]
                     def checkpoint(t,lev,idx,u,p):
@@ -46,6 +48,7 @@ def main():
                         last[0]=t;tmp=out/f'{key}_checkpoint.tmp.npz';np.savez_compressed(tmp,t=t,lev=lev,idx=idx,u=u,p=p);tmp.replace(out/f'{key}_checkpoint.npz')
                         observer.checkpoint(out/f'{key}_partial_history.npz')
                         row['progress_time']=t;C.save(out/'result.json',result)
+                    if a.clear_cache and rep==0:jax.clear_caches()
                     burn();observer=Observer(configuration_seconds if first else 0.);first=False;unwatch=observer.watch(sv);state,info=sv.run(a.end,.002,log=key,snapshot=checkpoint)
                     hist=np.asarray(info.pop('history'));np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                     np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3]);np.savez_compressed(out/f'{key}_coordinates.npz',**sv.last_coordinates)
@@ -56,6 +59,8 @@ def main():
                                mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
                 except Exception as exc:
                     traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+                    if observer is not None and observer.history:
+                        observer.checkpoint(out/f'{key}_partial_history.npz');row['last_observed_time']=observer.history[-1][0]
                 if 'unwatch' in locals():unwatch();del unwatch
                 C.save(out/'result.json',result)
     result['status']='complete';C.save(out/'result.json',result)

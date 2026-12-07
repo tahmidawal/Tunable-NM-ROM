@@ -9,6 +9,7 @@ from job_poly import burn
 
 def admission(path):
     path=Path(path);r=json.loads(path.read_text());assert r['config']['re']==100.
+    assert r.get('evidence_audit',{}).get('accepted'), 'admission requires provenance, GPU log and retained/cleaned evidence audit'
     eligible=[x for x in r['rows'] if x['status']=='ok' and x.get('statistics',{}).get('cycles',0)>=4
               and x['statistics'].get('period_spread',1)<.005 and x['statistics'].get('cycle_amplitude_spread',1)<.005 and x.get('force_admitted',False) and set(x.get('errors',{}))=={'CD_max','CL_max','St','dp'}
               and all(v is not None and v<=.02 for v in x['errors'].values())]

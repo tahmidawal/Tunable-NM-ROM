@@ -67,8 +67,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.03292312189561416,
-            0.11761004179923343
+            0.032692487582456534,
+            0.11761251755767248
           ]
         ]
       },
@@ -864,6 +864,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 261063,
       "levels": 4,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -895,8 +899,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.03292312189561117,
-            0.11761004179922188
+            0.0326924875824447,
+            0.11761251755766092
           ]
         ]
       },
@@ -1692,6 +1696,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 261063,
       "levels": 4,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -1723,8 +1731,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.03287692898885309,
-            0.11774114899809632
+            0.03250771595541238,
+            0.11774743068634111
           ]
         ]
       },
@@ -3148,6 +3156,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 261063,
       "levels": 4,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -3183,8 +3195,8 @@
         "complete_cycles": [],
         "lift_peaks": [
           [
-            0.032876928989915614,
-            0.1177411489984264
+            0.032507715959662245,
+            0.11774743068658354
           ]
         ]
       },
@@ -4608,6 +4620,10 @@
       "coarse_coefficients": 432,
       "sparse_nonzeros": 261063,
       "levels": 4,
+      "legacy_statistics": {
+        "cycles": 0
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
       "force_admitted": false,
       "force_admission_reasons": [
         "fewer than four cycles",
@@ -4627,6 +4643,16 @@
       "raw_sample_count": 104
     }
   ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "source_commit": "98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7",
+    "stdout_sha256": "b39eb67b636eaef16062d882baeeb704a9e91be92ac1681ce1cb35b834608630",
+    "stderr_sha256": "23e941048ecadc37ae25760d05dd954eb725aa58dd5601784784fc550673c358",
+    "retention_manifest_sha256": "486b00baf7c5d6aefc205bbe7ffc044e0e76f9f4fc8043fb4782a58185c7c01e"
+  },
   "derived_from": {
     "job": "cyscheme02",
     "result_sha256": "f773b80295cc2641542a900a0ba6eccbb0570cd11e61b3a7ba946bab105fdaf0",
@@ -4636,7 +4662,8 @@
     {
       "method": "explicit",
       "setting": "3:.01:3",
-      "dt_factor": null,
+      "dt_factor": 0.8,
+      "panel": null,
       "warm_count": 1,
       "warm": {
         "values": [
@@ -4654,7 +4681,8 @@
     {
       "method": "implicit",
       "setting": "3:.01:3",
-      "dt_factor": null,
+      "dt_factor": 0.8,
+      "panel": null,
       "warm_count": 1,
       "warm": {
         "values": [

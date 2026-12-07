@@ -15,7 +15,7 @@ def burn(seconds=2.):
     while time.perf_counter()<end:a=f(a);a.block_until_ready()
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
     ap.add_argument('--re',type=float,default=100.);ap.add_argument('--eta',type=float,default=5e-5);ap.add_argument('--smooth',type=float,default=.15)
     ap.add_argument('--inset',type=float,default=2.);ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-8)
     ap.add_argument('--regrid-time',type=float,default=.025);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--window',type=float,default=2.)
@@ -34,6 +34,7 @@ def main():
         for rep in range(a.repeat):
             key=f'{scheme}_p{p}_tol{tol}_L{lmax}_rep{rep}';rec=dict(key=key,scheme=scheme,setting=spec,repeat=rep,status='running')
             result['rows'].append(rec);C.save(out/'result.json',result)
+            observer=None
             try:
                 last_checkpoint=[0.]
                 def checkpoint(t,lev,idx,u,pressure):
@@ -43,6 +44,7 @@ def main():
                     np.savez_compressed(out/f'{key}_checkpoint.npz',t=t,lev=lev,idx=idx,u=u,p=pressure)
                     observer.checkpoint(out/f'{key}_partial_history.npz')
                     rec['progress_time']=t;C.save(out/'result.json',result)
+                if a.clear_cache and rep==0:jax.clear_caches()
                 burn();observer=Observer(configuration_seconds if rep==0 else 0.);unwatch=observer.watch(sv);state,info=sv.run(a.end,a.sample,log=key,snapshot=checkpoint);hist=np.asarray(info.pop('history'))
                 np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                 np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3])
@@ -57,6 +59,8 @@ def main():
                 print(key,rec.get('statistics'),rec.get('seconds_per_time'),flush=True)
             except Exception as exc:
                 traceback.print_exc();rec.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+                if observer is not None and observer.history:
+                    observer.checkpoint(out/f'{key}_partial_history.npz');rec['last_observed_time']=observer.history[-1][0]
             if 'unwatch' in locals():unwatch();del unwatch
             C.save(out/'result.json',result)
     result['status']='complete';C.save(out/'result.json',result)

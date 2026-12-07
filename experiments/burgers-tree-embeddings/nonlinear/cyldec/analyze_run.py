@@ -1,16 +1,36 @@
 """Derive force qualification from explicitly named retained raw histories."""
 import common as C
-import argparse,json,re
+import argparse,json,re,hashlib,subprocess
 from pathlib import Path
 import numpy as np
 from measure import assess,repetition_summary
 from bench import cylinder_case as CY
 
 
+def audit(name,result):
+    manifest=C.LANE/'manifests'/f'retention-{name}.json';retention=json.loads(manifest.read_text())
+    root=C.HERE/'out/cluster'/name;job=str(result['meta']['job'])
+    stdout=(root/'logs'/f'{job}.out').read_text();stderr=(root/'logs'/f'{job}.err').read_text()
+    findings=[]
+    if 'jax_backend=gpu' not in stdout:findings.append('GPU preflight marker absent')
+    if not result['meta'].get('x64') or result['meta'].get('matmul_precision')!='highest':findings.append('numeric precision not established')
+    if not retention.get('local_and_remote_verified') or not retention.get('remote_removed'):findings.append('retention or remote cleanup incomplete')
+    bad=re.findall(r'(?im)^.*(?:captured.large.constant|out.of.memory|RESOURCE_EXHAUSTED|no space left on device|disk quota exceeded).*$','\n'.join([stdout,stderr]))
+    if bad:findings.append('prohibited warning/error in log')
+    mismatches=[]
+    for path,expected in result['meta']['sources'].items():
+        raw=subprocess.check_output(['git','show',result['meta']['commit']+':experiments/burgers-tree-embeddings/'+path])
+        if hashlib.sha256(raw).hexdigest()!=expected:mismatches.append(path)
+    if mismatches:findings.append('runtime content differs from recorded git source')
+    return dict(accepted=not findings,findings=findings,source_mismatches=mismatches,log_flags=bad,
+                source_commit=result['meta']['commit'],stdout_sha256=C.sha(root/'logs'/f'{job}.out'),
+                stderr_sha256=C.sha(root/'logs'/f'{job}.err'),retention_manifest_sha256=C.sha(manifest))
+
 def analyze(name):
     assert re.fullmatch(r'cy[A-Za-z0-9]+',name),name
     directory=C.HERE/'out/cluster'/name/'output';source=directory/'result.json'
     original=json.loads(source.read_text());derived=json.loads(source.read_text())
+    derived['evidence_audit']=audit(name,original)
     derived['derived_from']=dict(job=name,result_sha256=C.sha(source),retained_path=str(source.relative_to(C.HERE)))
     for row in derived['rows']:
         config=row.get('invocation_config',original['config'])

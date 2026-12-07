@@ -1,15 +1,15 @@
 # Incompressible cylinder leaves: experiment in progress
 
-Provisional implementation and measured startup pilots. No developed-flow comparison or trained-leaf win has been established.
+Provisional developed polynomial force results and retained startup failures. Numerical sensitivity checks and trained-leaf comparisons are still pending.
 
-The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. Trained and POD leaves remain pending polynomial force verification.
+The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. A polynomial setting meets the preliminary four-force tier; independent step and pressure checks are pending. Real decoder training and POD comparisons have not yet run.
 
 ## Required comparison
 
 | Method | Force qualification | Evolved unknowns | Cold / warm seconds per simulated time unit |
 |---|---|---:|---|
 | Trained incompressible leaves | Not trained or measured | — | — |
-| Polynomial incompressible leaves | Startup pilots only; not admitted | See complete pilot table | No qualified timing |
+| Polynomial incompressible leaves | Preliminary force tier passed; numerical sensitivity pending | See complete invocation table | Provisional cold timing only |
 | Same-size POD leaves | Not trained or measured | — | — |
 | Released weakly compressible tree | Cited below; retained A100 results | Cited below | Includes compilation; different allocation |
 | Basilisk and finite elements | Cited below; CPU hardware | Cited below | Different hardware and protocols |
@@ -17,16 +17,18 @@ The polynomial solver uses weak DG momentum equations and a compatible tree pres
 
 ## Every retained solver invocation
 
-Startup times below are descriptive and are not matched-accuracy benchmark results. Do not form wall-time ratios across allocations.
+All times below remain provisional for the final comparison. Startup rows cannot qualify forces; force-admitted rows still require numerical sensitivity checks and warm repetitions. Do not form wall-time ratios across allocations.
 
 | Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |
 |---|---|---|---:|---:|---:|---:|---:|
 | 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:2 / 0 | ok | 0.2 | 6228 | 62.1897 | 310.948 | 0 |
 | 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 124.967 | 624.835 | 0 |
+| 7972431 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | ok | 8 | 34158.6 | 4692.65 | 586.581 | 5 |
 | 7972451 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 128.814 | 644.071 | 0 |
 | 7972451 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 1 | ok | 0.2 | 10104 | 76.6285 | 383.142 | 0 |
 | 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 78.6582 | 393.291 | 0 |
 | 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 1 | ok | 0.2 | 10104 | 34.5837 | 172.918 | 0 |
+| 7972812 / NVIDIA A100 80GB PCIe | implicit / 2:.01:5 / 0 | ok | 8 | 56848.8 | 4425.54 | 553.192 | 5 |
 | 7973632 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | ok | 0.3 | 15520 | 231.692 | 772.306 | 0 |
 | 7973632 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | ok | 0.3 | 15520 | 135.728 | 452.427 | 0 |
 | 7973632 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | ok | 0.3 | 15520 | 87.8535 | 292.845 | 0 |
@@ -40,10 +42,12 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 |---|---:|---:|---:|---:|---:|---:|---|
 | cypilot01 /  p3_tol.01_L2_rep0 | — | — | — | — | — | — | False |
 | cypilot01 /  p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
+| cypoly02 /  implicit_p3_tol.01_L4_rep0 | 1.595% | 6.072% | 0.2483% | 0.03265% | 0.01352% | 0.02597% | False |
 | cyscheme02 /  explicit_p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
 | cyscheme02 /  explicit_p3_tol.01_L3_rep1 | — | — | — | — | — | — | False |
 | cyscheme02 /  implicit_p3_tol.01_L3_rep0 | — | — | — | — | — | — | False |
 | cyscheme02 /  implicit_p3_tol.01_L3_rep1 | — | — | — | — | — | — | False |
+| cypoly03 /  implicit_p2_tol.01_L5_rep0 | 0.2163% | 0.5942% | 0.1863% | 0.5455% | 0.04053% | 0.03298% | True |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
@@ -96,20 +100,20 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 2.99722 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T19:56:51.384908+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 3.32611 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T20:07:42.502069+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
 | cypilot01 / 7971999 | COMPLETED | 214 | `708098737e433fc1b0635c4c14978e69d1d9284d` |
-| cypoly02 / 7972431 | RUNNING | 4489 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
+| cypoly02 / 7972431 | COMPLETED | 4710 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
 | cyscheme02 / 7972451 | COMPLETED | 340 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
-| cypoly03 / 7972812 | RUNNING | 4217 | `02b187fac71454fc01cae4483c272efee88e7705` |
+| cypoly03 / 7972812 | COMPLETED | 4469 | `02b187fac71454fc01cae4483c272efee88e7705` |
 | cysteps04 / 7973632 | COMPLETED | 484 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
-| cyfine05 / 7974423 | RUNNING | 86 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
+| cyfine05 / 7974423 | RUNNING | 737 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
 
 ## Open work and verdict
 
-Polynomial developed forces, space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
+Polynomial space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
 
 ## Glossary
 

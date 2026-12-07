@@ -1,0 +1,42 @@
+[
+  {
+    "name": "quadratic_half",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "2:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--dt-factor",
+      ".4",
+      "--poisson-tol",
+      "1e-7"
+    ]
+  },
+  {
+    "name": "quadratic_tight_pressure",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "2:.01:5",
+      "--end",
+      "8",
+      "--sample",
+      ".002",
+      "--regrid-time",
+      ".05",
+      "--dt-factor",
+      ".8",
+      "--poisson-tol",
+      "1e-8"
+    ]
+  }
+]

@@ -15,19 +15,19 @@ def main():
             if derived.exists():assert data['derived_from']['result_sha256']==C.sha(file)
             retained.append((job,data))
     lines=['# Incompressible cylinder leaves: experiment in progress','',
-           'Provisional implementation and measured startup pilots. No developed-flow comparison or trained-leaf win has been established.',
-           '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. Trained and POD leaves remain pending polynomial force verification.','',
+           'Provisional developed polynomial force results and retained startup failures. Numerical sensitivity checks and trained-leaf comparisons are still pending.',
+           '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. A polynomial setting meets the preliminary four-force tier; independent step and pressure checks are pending. Real decoder training and POD comparisons have not yet run.','',
            '## Required comparison','',
            '| Method | Force qualification | Evolved unknowns | Cold / warm seconds per simulated time unit |',
            '|---|---|---:|---|',
            '| Trained incompressible leaves | Not trained or measured | — | — |',
-           '| Polynomial incompressible leaves | Startup pilots only; not admitted | See complete pilot table | No qualified timing |',
+           '| Polynomial incompressible leaves | Preliminary force tier passed; numerical sensitivity pending | See complete invocation table | Provisional cold timing only |',
            '| Same-size POD leaves | Not trained or measured | — | — |',
            '| Released weakly compressible tree | Cited below; retained A100 results | Cited below | Includes compilation; different allocation |',
            '| Basilisk and finite elements | Cited below; CPU hardware | Cited below | Different hardware and protocols |',
            '| Earlier global reduced models | Cited below; different training/scoring protocol | Cited below | Rollout after training |','',
            '## Every retained solver invocation','',
-           'Startup times below are descriptive and are not matched-accuracy benchmark results. Do not form wall-time ratios across allocations.','',
+           'All times below remain provisional for the final comparison. Startup rows cannot qualify forces; force-admitted rows still require numerical sensitivity checks and warm repetitions. Do not form wall-time ratios across allocations.','',
            '| Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |',
            '|---|---|---|---:|---:|---:|---:|---:|']
     for job,result in retained:
@@ -63,7 +63,7 @@ def main():
             '| Job | State | Allocated seconds so far | Source |','|---|---|---:|---|']
     for r in accounting['jobs']:lines.append(f"| {r['name']} / {r['id']} | {r.get('state','unknown')} | {r.get('elapsed_seconds',0)} | `{r['commit']}` |")
     lines+=['','## Open work and verdict','',
-            'Polynomial developed forces, space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.','',
+            'Polynomial space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.','',
             '## Glossary','',
             'DG: discontinuous Galerkin coupling through weak volume and face integrals. Projection: pressure correction enforcing discrete divergence constraints. Leaf: one active rectangle in the quadtree. POD: linear modes learned from snapshot covariance. Decoder: nonlinear map trained from independent flow data. Evolved unknowns: independent time-integrated coordinates; pressure and solver work arrays are auxiliary. Cold: first invocation including compilation. Warm: a fresh complete solve after compilation. Whole-run: initialization and startup included. Cycle: one developed vortex-shedding period. Drag/lift: force along/across the channel. Strouhal: dimensionless shedding frequency. Pressure difference: front-minus-back cylinder probe pressure half a period after a lift maximum. Tolerance: refinement or iterative-solver threshold, as labeled. Inset: displacement of the smoothed immersed mask into the solid. Mach: velocity relative to artificial sound speed in the released solver. Relative error: difference divided by the reference magnitude. Absolute lift error: difference without that division. Rollout: time evolution after a global reduced model has been trained. A100: the cluster GPU used for new timings. Admission: the numerical checks required before a result supports a comparison.']
     text='\n'.join(lines)+'\n';(C.HERE/'REPORT.md').write_text(text);(C.HERE/'SUMMARY.md').write_text(text)

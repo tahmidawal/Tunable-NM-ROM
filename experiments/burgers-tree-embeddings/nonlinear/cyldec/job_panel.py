@@ -13,7 +13,7 @@ def main():
     ap.add_argument('--model',help='Optional staged artifact substituted for {model} in arguments')
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);plan_path=Path(a.plan)
     plan=json.loads(plan_path.read_text());assert isinstance(plan,list)
-    allowed={'poly':'job_poly','mixed':'job_mixed'}
+    allowed={'poly':'job_poly','mixed':'job_mixed','released':'job_released'}
     result=dict(meta=C.metadata(),config=dict(plan=plan,plan_sha256=C.sha(plan_path)),status='running',rows=[],panels=[])
     C.save(out/'result.json',result);names=set()
     for entry in plan:

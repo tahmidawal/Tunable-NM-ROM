@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:42:12.991190+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c",
+    "commit": "1edd0baa73726c151e9dc81f5e99c392f20cf876",
+    "job": "7972431",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "ec58b302fc28a250a3895e8437ba0ec56bcc1e6d32dbdf6636ac3ee18f7c09e7",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/job_poly.py": "261771b6c92a39aedf91dd39fbd901cb1f4ec3bd7c44ae49de896961ecc9f271",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/submit.py": "2ad88f6057fc27d9f7112f25e3b9298210de0e34f1bfd53e1cf94446fb72ea14",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cypoly02/output",
+    "plan": "3:.01:4",
+    "end": 8.0,
+    "re": 100.0,
+    "eta": 5e-05,
+    "smooth": 0.15,
+    "inset": 2.0,
+    "dt_factor": 0.8,
+    "poisson_tol": 1e-07,
+    "regrid_time": 0.05,
+    "sample": 0.002,
+    "window": 2.0,
+    "repeat": 1,
+    "no_body": false,
+    "pressure_degree": null,
+    "scheme": "implicit"
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "implicit_p3_tol.01_L4_rep0",
+      "scheme": "implicit",
+      "setting": "3:.01:4",
+      "repeat": 0,
+      "status": "ok",
+      "progress_time": 7.99999999999934,
+      "statistics": {
+        "cycles": 5,
+        "period": 0.33212615466437667,
+        "St": 0.3010904097602701,
+        "period_spread": 0.00013520378732438906,
+        "CD_max": 3.278883550993646,
+        "CD_min": 3.207672765866225,
+        "CL_max": 1.0465042386069503,
+        "CL_min": -1.0736327932464427,
+        "dp": 2.484010753333768,
+        "cycle_amplitude_spread": 0.00025965514509964987,
+        "cycle_spreads": {
+          "CD_max": 9.569975925547253e-05,
+          "CL_max": 0.00025965514509964987,
+          "dp": 0.00010353487750812251
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.161586782132557,
+            "end": 6.493717036481169,
+            "period": 0.33213025434861265,
+            "CD_max": 3.2786237269019893,
+            "CL_max": 1.0464840843730263,
+            "CL_min": -1.0734850181695241,
+            "dp": 2.4837725186159987
+          },
+          {
+            "begin": 6.493717036481169,
+            "end": 6.825835002368962,
+            "period": 0.3321179658877922,
+            "CD_max": 3.2788732331911445,
+            "CL_max": 1.046604587580064,
+            "CL_min": -1.0737208986216467,
+            "dp": 2.484005707858485
+          },
+          {
+            "begin": 6.825835002368962,
+            "end": 7.157989251260333,
+            "period": 0.3321542488913716,
+            "CD_max": 3.2786031629599193,
+            "CL_max": 1.0465700887318878,
+            "CL_min": -1.0733349710507636,
+            "dp": 2.483779631878225
+          },
+          {
+            "begin": 7.157989251260333,
+            "end": 7.4901082112770485,
+            "period": 0.33211896001671537,
+            "CD_max": 3.278569779169883,
+            "CL_max": 1.0463328610587281,
+            "CL_min": -1.0732906887304687,
+            "dp": 2.4837485416158307
+          },
+          {
+            "begin": 7.4901082112770485,
+            "end": 7.82221755545444,
+            "period": 0.33210934417739146,
+            "CD_max": 3.278883550993646,
+            "CL_max": 1.0464585427159365,
+            "CL_min": -1.0736327932464427,
+            "dp": 2.4839985165841343
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.161586782132557,
+            1.0464665618831388
+          ],
+          [
+            6.493717036481169,
+            1.046501606862914
+          ],
+          [
+            6.825835002368962,
+            1.046707568297214
+          ],
+          [
+            7.157989251260333,
+            1.0464326091665617
+          ],
+          [
+            7.4901082112770485,
+            1.0462331129508946
+          ],
+          [
+            7.82221755545444,
+            1.0466839724809784
+          ]
+        ]
+      },
+      "errors": {
+        "CD_max": 0.015952020509898412,
+        "CL_max": 0.06071785790284845,
+        "St": 0.002483402596507811,
+        "dp": 0.0003264953824773098
+      },
+      "seconds_per_time": 586.5810113234911,
+      "wall_seconds": 4692.648090587929,
+      "initial_seconds": 3.895148327574134,
+      "steps": 130603,
+      "cg_iterations": 1387904,
+      "velocity_iterations": 655012,
+      "poisson_residual_max": 9.999981835104601e-08,
+      "velocity_residual_max": 9.999651112599504e-11,
+      "mean_leaves": 1067.4562499998995,
+      "mean_unknowns": 34158.59999999678,
+      "regrids": 160,
+      "pressure_coefficients": 10422,
+      "pressure_auxiliary_padded": 10701,
+      "coarse_coefficients": 432,
+      "sparse_nonzeros": 855846,
+      "levels": 5,
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33203153866602764,
+        "St": 0.30117620874740014,
+        "CD_max": 3.27887648057962,
+        "CD_min": 3.207695865341501,
+        "CL_max": 1.046496191512291,
+        "CL_min": -1.0736121217056576,
+        "dp": 2.4838237258095175,
+        "period_spread": 3.381057871500859e-05
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "one or more force errors exceed tier"
+      ],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "history_sha256": "9e1b9a5e545996b29624c63197521c07fd11079bb29ccdbd9396c19152fe1b36",
+      "weak_divergence_max": 4.540050750278801e-12,
+      "history_path": "out/cluster/cypoly02/output/implicit_p3_tol.01_L4_rep0_history.npz",
+      "developed_tentative_force_gap_max": {
+        "CD": 6.24966276205896e-05,
+        "CL": 0.0008375033129660869
+      },
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "implicit_force_gaps"
+      ]
+    }
+  ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "source_commit": "1edd0baa73726c151e9dc81f5e99c392f20cf876",
+    "stdout_sha256": "f53f0bf5fb6c6808d4218b5bcb7dee52388a6de178d563af216eb3e13f81753d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "1e5e2d500d4abc313ad67217b85498ac6194e113da625bc81cfe12f2438b2668"
+  },
+  "derived_from": {
+    "job": "cypoly02",
+    "result_sha256": "bc3edb22c1d40a1add234d5f212696e703493d8ce5bbda0d72c0db486d796e14",
+    "retained_path": "out/cluster/cypoly02/output/result.json"
+  },
+  "repetition_summaries": [
+    {
+      "method": "implicit",
+      "setting": "3:.01:4",
+      "dt_factor": 0.8,
+      "panel": null,
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 586.5810113234911
+    }
+  ]
+}

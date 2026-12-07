@@ -37,9 +37,11 @@ def analyze(name):
         reference=CY.REFERENCE if config.get('re')==100. else row.get('reference',original.get('reference'))
         child=directory/row.get('subdirectory','');file=child/f"{row['key']}_history.npz"
         if file.is_file():
-            with np.load(file) as v:h=np.column_stack([v[k] for k in ('t','cd','cl','dp','leaves','divergence')])
+            with np.load(file) as v:
+                keys=['t','cd','cl','dp','leaves']+(['divergence'] if 'divergence' in v else [])
+                h=np.column_stack([v[k] for k in keys])
             row.update(assess(h,reference,config.get('window',2.)))
-            row['history_sha256']=C.sha(file);row['weak_divergence_max']=float(h[:,5].max())
+            row['history_sha256']=C.sha(file);row['weak_divergence_max']=float(h[:,5].max()) if h.shape[1]>5 else None
             row['history_path']=str(file.relative_to(C.HERE))
             if 'implicit_force_gaps' in row:
                 gaps=np.asarray(row['implicit_force_gaps']);late=gaps[gaps[:,0]>=h[-1,0]-2.]

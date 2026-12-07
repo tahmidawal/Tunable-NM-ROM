@@ -2,12 +2,10 @@
 
 Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
 
-**Incomplete scope:** 6 head-accuracy settings and 12 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 216 rows are currently available.
+**Incomplete scope:** 2 head-accuracy settings and 12 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 216 rows are currently available.
 
 | Missing model seed | Evaluation mesh | Missing head settings |
 |---:|---:|---|
-| 0 | 64 | r64_head, r64_head_fast |
-| 0 | 96 | r64_head, r64_head_fast |
 | 0 | 128 | r64_head, r64_head_fast |
 
 ## Results
@@ -82,12 +80,16 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 64 | 0 | r128_head_fast | 0.01 | 0.5164 | 1.0791 | 10.904 | 4.164 | 8.840 | 1.536 | qualified |
 | 64 | 0 | r192_head | 0.01 | 0.2830 | 0.7455 | 6.005 | 2.871 | 3.585 | 1.237 | qualified |
 | 64 | 0 | r192_head_fast | 0.01 | 0.3526 | 0.8052 | 10.480 | 5.011 | 7.723 | 2.160 | qualified |
+| 64 | 0 | r64_head | 0.01 | 1.3107 | 1.4167 | pending | pending | pending | pending | unqualified/pending |
+| 64 | 0 | r64_head_fast | 0.02 | 1.4758 | 1.5579 | pending | pending | pending | pending | unqualified/pending |
 | 96 | 0 | r96_head | 0.01 | 0.6384 | 1.1982 | 9.458 | 3.477 | 4.255 | 0.809 | qualified |
 | 96 | 0 | r96_head_fast | 0.02 | 1.0154 | 1.1293 | 7.813 | 5.551 | 3.341 | 1.387 | qualified |
 | 96 | 0 | r128_head | 0.01 | 0.5001 | 0.9994 | 6.884 | 2.324 | 4.223 | 0.541 | qualified |
 | 96 | 0 | r128_head_fast | 0.01 | 0.5639 | 1.0518 | 10.969 | 2.957 | 6.068 | 0.688 | qualified |
 | 96 | 0 | r192_head | 0.01 | 0.3468 | 0.7722 | 6.132 | 2.199 | 4.555 | 0.720 | qualified |
 | 96 | 0 | r192_head_fast | 0.01 | 0.3854 | 0.7947 | 9.958 | 2.456 | 5.157 | 0.956 | qualified |
+| 96 | 0 | r64_head | 0.02 | 1.4731 | 1.5615 | pending | pending | pending | pending | unqualified/pending |
+| 96 | 0 | r64_head_fast | 0.02 | 1.5330 | 1.6032 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 0 | r96_head | 0.01 | 0.6160 | 1.1990 | 7.008 | 1.755 | 2.622 | 0.430 | qualified |
 | 128 | 0 | r96_head_fast | 0.02 | 0.9213 | 1.1110 | 5.337 | 2.831 | 1.815 | 0.750 | qualified |
 | 128 | 0 | r128_head | 0.01 | 0.5249 | 1.0755 | 5.430 | 1.326 | 3.267 | 0.325 | qualified |
@@ -151,9 +153,9 @@ Error ranges below span the available head settings. Each median or worst error 
 
 | Grid intervals | Head settings | Median error range % | Worst error range % | Nonfinite pairs | Above-one pairs |
 |---:|---:|---|---|---:|---:|
-| 5 | 66 | 0.0642–0.5492 | 0.2830–2.0753 | 0 | 0 |
-| 20 | 47 | 0.4370–0.9884 | 0.7068–1.4950 | 0 | 0 |
-| 10 | 19 | 0.7432–1.1137 | 1.1110–2.0753 | 0 | 0 |
+| 5 | 70 | 0.0642–0.5628 | 0.2830–2.0753 | 0 | 0 |
+| 20 | 48 | 0.4370–0.9884 | 0.7068–1.4950 | 0 | 0 |
+| 10 | 22 | 0.7432–1.1137 | 1.1110–2.0753 | 0 | 0 |
 
 Classical configurations excluded by the registered stability filter are retained in the raw results. These exclusions are numerical solver failures, separate from technical job failures.
 
@@ -172,8 +174,8 @@ Classical configurations excluded by the registered stability filter are retaine
 ## Reproduction controls
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
-- Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 41 of 41 available summaries passed.
+- Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 70 available settings: True.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 43 of 43 available summaries passed.
 - Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 9 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
@@ -184,12 +186,16 @@ Classical configurations excluded by the registered stability filter are retaine
 | 64 | 0 | r128_head_fast | 10.441 | 10.904 | 1.044 | True |
 | 64 | 0 | r192_head | 5.928 | 6.005 | 1.013 | True |
 | 64 | 0 | r192_head_fast | 10.164 | 10.480 | 1.031 | True |
+| 64 | 0 | r64_head | 6.930 | — | — | True |
+| 64 | 0 | r64_head_fast | 11.948 | — | — | True |
 | 96 | 0 | r96_head | 9.537 | 9.458 | 0.992 | True |
 | 96 | 0 | r96_head_fast | 7.677 | 7.813 | 1.018 | True |
 | 96 | 0 | r128_head | 6.980 | 6.884 | 0.986 | True |
 | 96 | 0 | r128_head_fast | 10.910 | 10.969 | 1.005 | True |
 | 96 | 0 | r192_head | 6.164 | 6.132 | 0.995 | True |
 | 96 | 0 | r192_head_fast | 10.008 | 9.958 | 0.995 | True |
+| 96 | 0 | r64_head | 6.392 | — | — | True |
+| 96 | 0 | r64_head_fast | 6.496 | — | — | True |
 | 128 | 0 | r96_head | 6.928 | 7.008 | 1.011 | True |
 | 128 | 0 | r96_head_fast | 5.246 | 5.337 | 1.017 | True |
 | 128 | 0 | r128_head | 5.345 | 5.430 | 1.016 | True |
@@ -294,7 +300,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 37898 GPU-seconds (10.527222 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 38344 GPU-seconds (10.651111 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -339,6 +345,9 @@ Allocated total: 37898 GPU-seconds (10.527222 GPU-hours); budget 144000 GPU-seco
 | hoat-timing-n96-b10-core | 7947697 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 252 |
 | hoat-timing-n128-b10-core | 7947698 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 408 |
 | hoat-parent-smoke | 7948393 | NVIDIA A100 80GB PCIe, GPU-ef0906da-ee15-780e-c19b-39842e183c5c | COMPLETED | 75 |
+| hoat-rom-s0-n64-parent | 7948470 | NVIDIA A100-PCIE-40GB, GPU-5fdc5e40-0e0d-7891-eceb-5c9038e8e20d | COMPLETED | 209 |
+| hoat-rom-s0-n96-parent | 7948471 | NVIDIA A100-PCIE-40GB, GPU-5fdc5e40-0e0d-7891-eceb-5c9038e8e20d | COMPLETED | 163 |
+| hoat-rom-s0-n128-parent | 7948472 | not recorded | RUNNING | 74 |
 
 ## Remaining work and cluster storage
 

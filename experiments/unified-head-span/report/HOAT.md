@@ -41,6 +41,8 @@ Reference, input hashes, frozen settings, scoring grids and deterministic matchi
 
 Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.
 
+Changes between the output and dense columns combine denser error sampling, the temporal-compatibility filter on the ladder, and the cost of returning more states. They do not isolate the effect of error sampling alone.
+
 The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.
 
 ## Failures and retained evidence
@@ -53,12 +55,14 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 131 GPU-seconds (0.036389 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 438 GPU-seconds (0.121667 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
 | hoat-smoke | 7945935 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | FAILED | 39 |
 | hoat-smoke-retry1 | 7946081 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 92 |
+| hoat-timing-smoke | 7946272 | not recorded | PENDING | 0 |
+| hoat-references | 7946273 | not recorded | RUNNING | 307 |
 
 ## Glossary
 

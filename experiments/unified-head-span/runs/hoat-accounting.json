@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 33196,
-  "reserved_gpu_seconds": 56561,
+  "allocated_gpu_seconds": 33963,
+  "reserved_gpu_seconds": 54394,
   "jobs": [
     {
       "job_id": "7945935",
@@ -557,11 +557,11 @@
     {
       "job_id": "7947029",
       "run": "hoat-preliminary-b10",
-      "state": "RUNNING",
-      "elapsed_seconds": 3097,
+      "state": "COMPLETED",
+      "elapsed_seconds": 3233,
       "gpus": 1,
-      "allocated_gpu_seconds": 3097,
-      "reserved_gpu_seconds": 5400,
+      "allocated_gpu_seconds": 3233,
+      "reserved_gpu_seconds": 3233,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -571,7 +571,7 @@
       },
       "node": "pax050",
       "start": "2026-12-06T20:32:19",
-      "end": "Unknown"
+      "end": "2026-12-06T21:26:12"
     },
     {
       "job_id": "7947030",
@@ -615,9 +615,9 @@
       "job_id": "7947137",
       "run": "hoat-timing-n96-b5-core",
       "state": "RUNNING",
-      "elapsed_seconds": 420,
+      "elapsed_seconds": 682,
       "gpus": 1,
-      "allocated_gpu_seconds": 420,
+      "allocated_gpu_seconds": 682,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -634,9 +634,9 @@
       "job_id": "7947138",
       "run": "hoat-timing-n128-b5-core",
       "state": "RUNNING",
-      "elapsed_seconds": 118,
+      "elapsed_seconds": 380,
       "gpus": 1,
-      "allocated_gpu_seconds": 118,
+      "allocated_gpu_seconds": 380,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -652,14 +652,20 @@
     {
       "job_id": "7947566",
       "run": "hoat-timing-n64-b20-core",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 107,
+      "gpus": 1,
+      "allocated_gpu_seconds": 107,
       "reserved_gpu_seconds": 3600,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax050",
+      "start": "2026-12-06T21:26:31",
       "end": "Unknown"
     },
     {

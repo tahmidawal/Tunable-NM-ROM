@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 36120,
-  "reserved_gpu_seconds": 53202,
+  "allocated_gpu_seconds": 36718,
+  "reserved_gpu_seconds": 46120,
   "jobs": [
     {
       "job_id": "7945935",
@@ -633,11 +633,11 @@
     {
       "job_id": "7947138",
       "run": "hoat-timing-n128-b5-core",
-      "state": "RUNNING",
-      "elapsed_seconds": 1111,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1246,
       "gpus": 1,
-      "allocated_gpu_seconds": 1111,
-      "reserved_gpu_seconds": 5400,
+      "allocated_gpu_seconds": 1246,
+      "reserved_gpu_seconds": 1246,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -647,7 +647,7 @@
       },
       "node": "pax007",
       "start": "2026-12-06T21:21:58",
-      "end": "Unknown"
+      "end": "2026-12-06T21:42:44"
     },
     {
       "job_id": "7947566",
@@ -671,11 +671,11 @@
     {
       "job_id": "7947567",
       "run": "hoat-timing-n96-b20-core",
-      "state": "RUNNING",
-      "elapsed_seconds": 475,
+      "state": "COMPLETED",
+      "elapsed_seconds": 672,
       "gpus": 1,
-      "allocated_gpu_seconds": 475,
-      "reserved_gpu_seconds": 3600,
+      "allocated_gpu_seconds": 672,
+      "reserved_gpu_seconds": 672,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -685,15 +685,15 @@
       },
       "node": "pax050",
       "start": "2026-12-06T21:32:34",
-      "end": "Unknown"
+      "end": "2026-12-06T21:43:46"
     },
     {
       "job_id": "7947568",
       "run": "hoat-timing-n128-b20-core",
       "state": "RUNNING",
-      "elapsed_seconds": 232,
+      "elapsed_seconds": 446,
       "gpus": 1,
-      "allocated_gpu_seconds": 232,
+      "allocated_gpu_seconds": 446,
       "reserved_gpu_seconds": 3600,
       "resources": {
         "billing": "8",
@@ -709,14 +709,20 @@
     {
       "job_id": "7947688",
       "run": "hoat-timing-n64-b10-core",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 52,
+      "gpus": 1,
+      "allocated_gpu_seconds": 52,
       "reserved_gpu_seconds": 1800,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax007",
+      "start": "2026-12-06T21:43:11",
       "end": "Unknown"
     },
     {

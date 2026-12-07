@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 39430,
-  "reserved_gpu_seconds": 44034,
+  "allocated_gpu_seconds": 39640,
+  "reserved_gpu_seconds": 43062,
   "jobs": [
     {
       "job_id": "7945935",
@@ -918,11 +918,11 @@
     {
       "job_id": "7948632",
       "run": "hoat-timing-n96-b10-parent",
-      "state": "RUNNING",
-      "elapsed_seconds": 143,
+      "state": "COMPLETED",
+      "elapsed_seconds": 228,
       "gpus": 1,
-      "allocated_gpu_seconds": 143,
-      "reserved_gpu_seconds": 1200,
+      "allocated_gpu_seconds": 228,
+      "reserved_gpu_seconds": 228,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -932,15 +932,15 @@
       },
       "node": "pax003",
       "start": "2026-12-06T22:32:13",
-      "end": "Unknown"
+      "end": "2026-12-06T22:36:01"
     },
     {
       "job_id": "7948633",
       "run": "hoat-timing-n128-b5-parent",
       "state": "RUNNING",
-      "elapsed_seconds": 53,
+      "elapsed_seconds": 178,
       "gpus": 1,
-      "allocated_gpu_seconds": 53,
+      "allocated_gpu_seconds": 178,
       "reserved_gpu_seconds": 1800,
       "resources": {
         "billing": "8",

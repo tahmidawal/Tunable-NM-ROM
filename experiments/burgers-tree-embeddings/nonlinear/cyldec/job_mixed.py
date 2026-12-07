@@ -1,0 +1,55 @@
+"""Complete-run threshold ladder for trained, POD and matched polynomial leaves."""
+import common as C
+import argparse,json,pickle,time,traceback
+from pathlib import Path
+import numpy as np
+from mixed import Solver
+from bench import cylinder_case as CY
+from job_poly import burn
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
+    ap.add_argument('--tolerances',default='.03,.01,.003,.001');ap.add_argument('--lmax',type=int,default=5);ap.add_argument('--reduced-max-level',type=int,default=2)
+    ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
+    ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--regrid-time',type=float,default=.05)
+    ap.add_argument('--reference-statistics');a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    artifact=None;model_hash=None
+    if a.model:
+        model_path=Path(a.model);assert not model_path.name.lower().startswith('test')
+        with model_path.open('rb') as f:artifact=pickle.load(f)
+        assert artifact.get('training_reynolds') and not set(artifact['training_reynolds'])&{95.,100.};model_hash=C.sha(model_path)
+    assert artifact is not None or a.kinds=='poly','trained and POD rows require an independently trained artifact'
+    reference=CY.REFERENCE if a.re==100. else None;reference_hash=None
+    if a.reference_statistics:
+        assert a.re!=100.,'Re100 always uses the fixed published benchmark'
+        file=Path(a.reference_statistics);r=json.loads(file.read_text());assert r['reynolds']==a.re and r['qualified_reference']
+        reference=r['statistics'];reference_hash=C.sha(file)
+    result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,reference=reference,reference_sha256=reference_hash,status='running',rows=[])
+    C.save(out/'result.json',result)
+    for kind in a.kinds.split(','):
+        assert kind in ('poly','trained','pod')
+        sv=Solver(artifact=artifact,kind=kind,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
+                  regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level)
+        for tol in map(float,a.tolerances.split(',')):
+            sv.tol=tol
+            for rep in range(a.repeat):
+                key=f'{kind}_tol{tol:g}_rep{rep}';row=dict(key=key,kind=kind,setting=f'{sv.ref.p}:{tol:g}:{a.lmax}',repeat=rep,status='running')
+                result['rows'].append(row);C.save(out/'result.json',result)
+                try:
+                    last=[0.]
+                    def checkpoint(t,lev,idx,u,p):
+                        if t-last[0]<.5-1e-12:return
+                        last[0]=t;tmp=out/f'{key}_checkpoint.tmp.npz';np.savez_compressed(tmp,t=t,lev=lev,idx=idx,u=u,p=p);tmp.replace(out/f'{key}_checkpoint.npz')
+                        row['progress_time']=t;C.save(out/'result.json',result)
+                    burn();state,info=sv.run(a.end,.002,log=key,snapshot=checkpoint)
+                    hist=np.asarray(info.pop('history'));np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
+                    np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3]);np.savez_compressed(out/f'{key}_coordinates.npz',**sv.last_coordinates)
+                    stats=CY.cycle_statistics(hist[:,0],hist[:,1],hist[:,2],hist[:,3],min(2.,a.end-.001)) if a.end>.01 else {}
+                    errors={k:abs(stats[k]/v-1) if k in stats else None for k,v in reference.items()} if reference else None
+                    row.update(status='ok',statistics=stats,errors=errors,seconds_per_time=info['wall_seconds']/a.end,
+                               trained_flow_model=kind=='trained',mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
+                except Exception as exc:
+                    traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
+                C.save(out/'result.json',result)
+    result['status']='complete';C.save(out/'result.json',result)
+if __name__=='__main__':main()

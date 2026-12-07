@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "utc": "2026-12-07T18:59:33.648943+00:00",
+    "jax": "0.10.1",
+    "backend": "gpu",
+    "gpu": "NVIDIA GB10, GPU-369273b6-d476-ed02-cc10-385a1b3059b6",
+    "commit": "999657e42f636f542e9c16f3b2e417dac8b2b227",
+    "job": "local",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "a77d9559b88faf79fd13170a8e1ee283218c7f733cbdf1597288a63fb12ac150",
+      "nonlinear/cyldec/adapt.py": "6cf8948dbcec40b5a88713004ae7a687a785612326a398aa143dd0268eadecc1",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_mixed.py": "e28ba2d2ad4c3b17d298e82d44cb06e65ae54fbfcc070601710ee39249bcbdbf",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "ec58b302fc28a250a3895e8437ba0ec56bcc1e6d32dbdf6636ac3ee18f7c09e7",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "cda0523ce6ad9bec630e48852ea68722490876107c658970e29071fe7fc99d11",
+      "nonlinear/cyldec/job_poly.py": "d8710824319b53a10b1ac2bb8ba0dc0886b514423c52547f1ef9e584377b7051",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "5050656273e0b86268b843e46f17266c03797e13fe0399aa59cbeb76d6332891",
+      "nonlinear/cyldec/mixed.py": "8683b6a843f0df017c5dd75009238fb7bffc001f7b60bf2bb193f56cf9661990",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/report.py": "c661574cfcd526722e3b403e19bffc6a2e1a97e10a5be912645e1d43a623e778",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "f42e358e9a3864161f6a6785a1510fb7d4ebdd3bd111ba73fe21a4053375c7a9",
+      "nonlinear/cyldec/submit.py": "2ad88f6057fc27d9f7112f25e3b9298210de0e34f1bfd53e1cf94446fb72ea14",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "poiseuille_coefficient_max_error": 1.81895761598716e-07,
+  "passed": false,
+  "info": {
+    "wall_seconds": 4.810561071964912,
+    "initial_seconds": 1.2988877600291744,
+    "steps": 4,
+    "cg_iterations": 4,
+    "velocity_iterations": 18,
+    "poisson_residual_max": 3.9953431353031016e-11,
+    "velocity_residual_max": 7.830832024940611e-11,
+    "mean_leaves": 48.0,
+    "mean_reduced_leaves": 0.0,
+    "mean_unknowns": 1536.0,
+    "regrids": 0,
+    "fit_count": 0,
+    "history": [
+      [
+        0.002,
+        0.0,
+        0.0,
+        0.007139252593694356,
+        48,
+        4.2757569478265277e-16
+      ],
+      [
+        0.004,
+        0.0,
+        0.0,
+        0.007138564485084514,
+        48,
+        4.638638933173493e-16
+      ]
+    ],
+    "intervals": [
+      [
+        0.0,
+        0.002,
+        1.8797995920758694,
+        2,
+        2,
+        10
+      ],
+      [
+        0.002,
+        0.004,
+        0.003099665977060795,
+        2,
+        2,
+        8
+      ]
+    ],
+    "changes": [
+      [
+        0.002,
+        48,
+        0,
+        0.917053809040226
+      ],
+      [
+        0.004,
+        48,
+        0,
+        0.003044674056582153
+      ]
+    ],
+    "pressure_coefficients": 432,
+    "pressure_auxiliary_padded": 576,
+    "coarse_coefficients": 432,
+    "sparse_nonzeros": 25758,
+    "levels": 1
+  }
+}

@@ -23,6 +23,10 @@ Startup times below are descriptive and are not matched-accuracy benchmark resul
 |---|---|---|---:|---:|---:|---:|---:|
 | 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:2 / 0 | ok | 0.2 | 6228 | 62.1897 | 310.948 | 0 |
 | 7971999 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 124.967 | 624.835 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 128.814 | 644.071 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | explicit / 3:.01:3 / 1 | ok | 0.2 | 10104 | 76.6285 | 383.142 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 0 | ok | 0.2 | 10104 | 78.6582 | 393.291 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | implicit / 3:.01:3 / 1 | ok | 0.2 | 10104 | 34.5837 | 172.918 | 0 |
 
 ## Verification evidence
 
@@ -69,13 +73,14 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 0.159444 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T18:41:53.204227+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 0.918333 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T19:01:44.175765+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
 | cypilot01 / 7971999 | COMPLETED | 214 | `708098737e433fc1b0635c4c14978e69d1d9284d` |
-| cypoly02 / 7972431 | PENDING | 0 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
-| cyscheme02 / 7972451 | PENDING | 0 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
+| cypoly02 / 7972431 | RUNNING | 1182 | `1edd0baa73726c151e9dc81f5e99c392f20cf876` |
+| cyscheme02 / 7972451 | COMPLETED | 340 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
+| cypoly03 / 7972812 | RUNNING | 910 | `02b187fac71454fc01cae4483c272efee88e7705` |
 
 ## Open work and verdict
 

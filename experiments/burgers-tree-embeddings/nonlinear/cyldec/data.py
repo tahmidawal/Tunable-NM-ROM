@@ -18,16 +18,16 @@ nonuniform covering. No interpolation grid is used.
     p=coef.shape[-1];assert p<=q and coef.shape[-2]==p
     x,w=L.leggauss(2*q);x=(x+1)/2;w=w/2;B=table(x,q)
     child=[(B*w[:,None]).T@table((side+x)/2,q) for side in (0,1)]
-    carry_i=np.zeros((0,2),int);carry_c=np.zeros((0,2,q,q));out=[]
+    nc=coef.shape[1];carry_i=np.zeros((0,2),int);carry_c=np.zeros((0,nc,q,q));out=[]
     for level in range(int(np.max(lev)),-1,-1):
-        take=lev==level;local=np.zeros((np.sum(take),2,q,q));local[:,:,:p,:p]=coef[take]
+        take=lev==level;local=np.zeros((np.sum(take),nc,q,q));local[:,:,:p,:p]=coef[take]
         ids=np.concatenate([idx[take],carry_i]);cs=np.concatenate([local,carry_c])
         if not len(ids):continue
         # Adaptive leaves and accumulated strict descendants must not overlap.
         unique=np.unique(ids,axis=0);assert len(unique)==len(ids)
         out.append((np.full(len(ids),level,int),ids.copy(),cs.copy()))
         if level:
-            parent,inv=np.unique(ids//2,axis=0,return_inverse=True);sums=np.zeros((len(parent),2,q,q))
+            parent,inv=np.unique(ids//2,axis=0,return_inverse=True);sums=np.zeros((len(parent),nc,q,q))
             for ax in (0,1):
                 for ay in (0,1):
                     sel=(ids[:,0]%2==ax)&(ids[:,1]%2==ay)

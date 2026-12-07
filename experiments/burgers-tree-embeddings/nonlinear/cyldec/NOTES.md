@@ -152,3 +152,21 @@ Re95 mixed scoring now requires an explicit frozen configuration list and artifa
 The optional direct backend also matches tight CG on a nonzero q6/base3/k4 mixed step with both synthetic nonlinear and POD maps (`evidence/direct_mixed.json`). These are arithmetic fixtures with untrained weights, not flow performance. Nineteen local GPU invocations are conservatively charged. Source `4c353b5f1` was mirrored as `d37bd4591`; the later prospective training/pressure plans still require the next source commit and mirror before submission.
 
 Next cluster action after an owned slot becomes free: submit `job_panel.py --plan nonlinear/cyldec/plans/pressure08.json` as a new `cy` job, after commit/mirror, then immediately commit its sbatch and ledger. The three existing jobs remain running. Collect/audit/delete `cyfine05` when terminal; then derive its force and spatial-order differences. Retain `cyverify07` half-step and tighter-Poisson checks and compare to `cypoly03`. When `cydata06` completes, retain the explicit Re90/110/80 training files and run `job_training_panel.py` with staged inputs. Do not select a decoder from Re100/Re95 scores. Re95 scoring requires a frozen protocol and independent numerical reference.
+
+### Owner priority clarification
+
+The owner explicitly requires remaining with live cluster jobs, polling until they complete and continuing through the full trained/POD/polynomial comparison. Trained leaves take priority over further polynomial optimization. The optional pressure08 panel is therefore deferred; only submit it if measured learned-path costs make it necessary. Use the next available allocation for independent Re95 reference/control work or real training/comparison as inputs become available. No additional polynomial polishing is authorized merely to improve the scaffold.
+
+### Wake topology and training diagnostics
+
+The final admitted scaffold has most interior wake leaves at level three (`evidence/wake-topology.json`). Reduced candidates at level two can replace their children, while their explicit high-order diffusion bound is less restrictive than a comparable level-three reduced leaf. The declared eligible levels remain zero through two. Training now reports the actual absolute, level-scaled representation error and gate fractions on Re80 validation, alongside normalized complement errors and tangent conditioning. Those snapshot gates do not establish trajectory accuracy or online acceptance.
+
+### Prospective decoder selection rule
+
+Before either candidate is trained or any reduced scored trajectory runs, `select_model.py` fixes the choice: use the smallest output order and latent size within 95% of the best average level-two Re80 representation-gate fraction over the full declared threshold ladder, requiring p99 tangent condition below one million. The exact selected artifact is copied unchanged; both candidate diagnostics remain retained. This cost-aware donor-validation choice cannot establish a learned win and will not be revised from Re100/Re95 scores.
+
+### Prospective primary comparison plan
+
+`plans/compare100.json` declares all four thresholds for polynomial, trained and equal-size POD leaves in the same allocation and solver. It uses the selected independent artifact, maximum reduced level two, and the declared startup cap/ramp to factor 1.6. A failed ramp will remain in evidence and trigger a conservative common setting, with half-step checks still required. Larger-step performance is not assumed. This plan avoids spending a separate allocation on optional polynomial pressure optimization. Learned-path configuration now records actual artifact orders and auxiliary neural/POD parameter counts.
+
+The primary ladder is split before submission into `compare100tol03`, `01`, `003`, and `001` plans, each containing all three methods in one bounded allocation. `compare100.json` is the index, not a panel driver input. This avoids a twelve-trajectory allocation exceeding the ten-hour job limit. Cross-threshold wall-time ratios will use a final common-allocation matched-setting panel, not different jobs.

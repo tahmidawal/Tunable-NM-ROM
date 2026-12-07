@@ -67,11 +67,21 @@ def main():
         for start_i in range(0,len(ids),512):
             chunk=ids[start_i:start_i+512];ne.extend(np.asarray(evaluate(selected,jnp.asarray(X[chunk]),M.feature(level[chunk]))).tolist())
         ne=np.asarray(ne);physical_trained=np.sqrt((floor[ids]+ne*norm[ids]**2)/np.maximum(field_norm[ids],1e-30));physical_pod=np.sqrt((floor[ids]+pe*norm[ids]**2)/np.maximum(field_norm[ids],1e-30))
+        # The online selector uses an absolute, level-scaled coefficient error.
+        # Report that same representation gate on validation snapshots; this is
+        # descriptive and cannot replace full trajectory forces or stability.
+        scale=2.**(3-int(l))/1.5
+        trained_indicator=np.sqrt(floor[ids]+ne*norm[ids]**2)*scale
+        pod_indicator=np.sqrt(floor[ids]+pe*norm[ids]**2)*scale
+        representation_gates=[dict(threshold=tol,trained_fraction=float(np.mean(trained_indicator<=.8*tol)),
+                                   pod_fraction=float(np.mean(pod_indicator<=.8*tol))) for tol in (.03,.01,.003,.001)]
         perlevel.append(dict(level=int(l),samples=len(ids),trained_mean_mse=float(ne.mean()),pod_mean_mse=float(pe.mean()),
                        trained_median_squared_error=float(np.median(ne)),pod_median_squared_error=float(np.median(pe)),trained_worst_squared_error=float(ne.max()),pod_worst_squared_error=float(pe.max()),
                        full_field_trained_median_relative_error=float(np.median(physical_trained)),full_field_pod_median_relative_error=float(np.median(physical_pod)),
                        full_field_trained_p95_relative_error=float(np.quantile(physical_trained,.95)),full_field_pod_p95_relative_error=float(np.quantile(physical_pod,.95)),
-                       constrained_space_median_relative_floor=float(np.median(np.sqrt(floor[ids]/np.maximum(field_norm[ids],1e-30))))))
+                       constrained_space_median_relative_floor=float(np.median(np.sqrt(floor[ids]/np.maximum(field_norm[ids],1e-30)))),
+                       trained_indicator_median=float(np.median(trained_indicator)),pod_indicator_median=float(np.median(pod_indicator)),
+                       representation_gates=representation_gates))
     tangent=[]
     for l in np.unique(level[val]):
         ids=np.flatnonzero(val&(level==l))[:512]

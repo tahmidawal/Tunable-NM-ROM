@@ -27,6 +27,7 @@ def main():
         model_path=Path(a.model);assert not model_path.name.lower().startswith('test')
         with model_path.open('rb') as f:artifact=pickle.load(f)
         assert artifact.get('training_reynolds') and not set(artifact['training_reynolds'])&{95.,100.};model_hash=C.sha(model_path)
+        a.q=int(artifact['q']);a.base=int(artifact['base'])
     model_seconds=time.perf_counter()-model_started
     assert artifact is not None or a.kinds=='poly','trained and POD rows require an independently trained artifact'
     reference=CY.REFERENCE if a.re==100. else None;reference_hash=None
@@ -35,7 +36,12 @@ def main():
         file=Path(a.reference_statistics);r=json.loads(file.read_text());assert r['reynolds']==a.re and r['qualified_reference']
         reference=r['statistics'];reference_hash=C.sha(file)
     freeze_hash=freeze.validate(vars(a),model_hash)
-    result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,reference=reference,reference_sha256=reference_hash,frozen_protocol_sha256=freeze_hash,status='running',rows=[])
+    storage=None if artifact is None else dict(
+        trained_parameters=sum(v.size for v in jax.tree_util.tree_leaves(artifact['params'])),
+        pod_parameters=sum(v.size for v in artifact['pod'].values()),
+        scalar_bytes=8,latent_dimension=int(artifact['k']),
+        note='Stored model parameters are auxiliary; polynomial controls load the artifact only to use the identical representation orders.')
+    result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,model_storage=storage,reference=reference,reference_sha256=reference_hash,frozen_protocol_sha256=freeze_hash,status='running',rows=[])
     C.save(out/'result.json',result)
     for kind in a.kinds.split(','):
         assert kind in ('poly','trained','pod')
@@ -64,7 +70,9 @@ def main():
                     info['solve_wall_seconds']=info.pop('wall_seconds');measured=observer.finish(a.end)
                     info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
                     row.update(status='ok',time_step_schedule=schedule.events,**assessment,**measured,trained_flow_model=kind=='trained',
-                               mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,**info)
+                               mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,
+                               mean_latent_unknowns=sv.space.k*info['mean_reduced_leaves'],
+                               mean_low_velocity_unknowns=2*sv.ref.P**2*info['mean_leaves'],**info)
                 except Exception as exc:
                     traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
                     if observer is not None and observer.history:

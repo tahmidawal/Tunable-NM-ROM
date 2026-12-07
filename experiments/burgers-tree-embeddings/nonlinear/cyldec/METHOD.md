@@ -40,3 +40,33 @@ Here $v$ is the tentative velocity, $u^{n+1}$ is the final velocity and $\nu$ de
 ## Prospective trained complement
 
 The candidate architecture augments independent low polynomial velocity coefficients with a trained nonlinear map into an orthonormal divergence-free complement. This complement consists of curls of polynomial streamfunctions that vanish on the leaf faces, with all components overlapping the low velocity space removed. Consequently the added velocity has zero normal trace and is orthogonal to the low space. The pressure constraint and its adjoint then act on the low coordinates, while the trained complement carries interior structure. The polynomial constraints are fixed physical structure, not training; learned nonlinear and POD maps must be fitted on the same independent flow snapshots. The current complement fixture establishes only those invariants, not representational usefulness or a learned-leaf result.
+
+## Mixed implicit/explicit prototype
+
+The implemented mixed prototype writes velocity coefficients as
+
+$$a=I_B b+E D_\theta(z,c),$$
+
+where $b$ are independent low polynomial coefficients, $E$ is the orthonormal constrained polynomial complement, and $D_\theta$ is a trained nonlinear map with the known physical leaf size encoded in $c$. For POD, the same term is a fitted linear map with the same coordinate count. The low and complement spaces are orthogonal; the complement is divergence-free with zero normal trace, so the tree divergence constraint acts only on $b$. The shared decoder uses a fitted linear skip and a homogeneous learned angular correction, with a small radial regularizer. A fitted one-pass encoder initializes new leaf coordinates.
+
+Let $R(a)$ be the complete degree-aware weak momentum rate. Its complement projection advances the nonlinear coordinates through
+
+$$\dot z=(J^TJ+\Lambda)^{-1}J^T E^TR(a),\qquad J=\partial_z D_\theta.$$
+
+The low implicit block $K_{BB}$ is assembled from the same LDG auxiliary-gradient spaces as the full weak action: low-order gradients on polynomial leaves and richer gradients on reduced leaves. Its equality to the low rows of the full action is tested. Define
+
+$$F_B(a)=R_B(a)+M_B^{-1}K_{BB}b.$$
+
+Variable-step BDF2 advances the low velocity with $K_{BB}$ implicit and $F_B$ extrapolated. Variable-step Adams–Bashforth advances the complement explicitly:
+
+$$
+z^{n+1}=z^n+\Delta t_n\left[(1+r/2)\dot z^n-(r/2)\dot z^{n-1}\right].
+$$
+
+The usual low-space pressure correction follows the implicit low solve. Body leaves remain polynomial, so body damping is implicit everywhere it acts. The complement retains an explicit high-order viscosity limit; each measured step bound uses the actual leaf width and type. The first step after initialization or a mesh/type change restarts at first order. Sensitivity checks, rather than a presumed order claim, must qualify the complete adaptive trajectory.
+
+A top-down selector forms exact parent moments from the current state and a short weak-rate predictor. Smooth candidates keep the low polynomial. A reduced leaf may avoid refinement only if its fitted current and predicted fields meet the threshold, including the high-order output tail. Geometry forces surface refinement. Stricter coarsening, separate reduced entry/exit thresholds and exact reuse of unchanged latent coordinates provide hysteresis. Balancing closes the tree, with newly required children rechecked. These operations use the solver's own fields; scored references are excluded.
+
+Neural/POD evaluation gathers only the active reduced leaves into padded batches and scatters their reconstructed coefficients and coordinate rates back. Its value and tangent projections match the original full padded evaluation exactly in the arithmetic fixture. Full weak quadrature remains auxiliary computation and is charged; this is not a claim of per-leaf hyper-reduction.
+
+Additional glossary: $I_B$ embeds low velocity coefficients; $E$ spans the admissible higher polynomial corrections; $J$ is the decoder tangent; $\Lambda$ regularizes its small mass solve; $K_{BB}$ is the low velocity block of implicit viscosity/damping; Adams–Bashforth is an explicit history-based time step; hysteresis uses different thresholds to enter and leave a representation; output tail is the highest-order coefficient shell used to detect unresolved shape. These are implementation descriptions, not trained-flow performance results.

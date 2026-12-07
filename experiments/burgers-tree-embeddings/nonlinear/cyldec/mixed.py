@@ -50,26 +50,28 @@ class Solver(Base):
         x,it,res=self.psolve(rhs,jnp.zeros_like(rhs),g);b=b-(g['imass']*(g['DT']@x)).reshape(b.shape)
         p=jnp.zeros_like(rhs)
         active=self.space.active(rr)
+        ids=np.flatnonzero(reduced);size=1 if not len(ids) else 32*int(np.ceil(len(ids)/32))
+        sparse=dict(ids=jnp.asarray(np.pad(ids,(0,size-len(ids)),constant_values=mesh.Lp-1),dtype=jnp.int32),valid=jnp.asarray(np.arange(size)<len(ids),dtype=jnp.float64))
         if pstart is not None:p=p.at[:pstart.size].set(pstart.ravel())
         else:
             # Consistent initial pressure preserves steady channel equilibria;
             # zero pressure otherwise creates a small projection startup layer.
-            field=self.space.decode(b,zz,level,rr)
+            field=self.space.decode_sparse(b,zz,level,sparse)
             rate=self.fullrhs(field,mesh.invh,mesh.geo,mesh.chi,active)[:,:,:self.ref.P,:self.ref.P]
             p,_,_=self.psolve(-(g['D']@rate.ravel()),p,g)
         b.block_until_ready()
-        return mesh,pref,g,vg,info,b,zz,rr,level,p,active
+        return mesh,pref,g,vg,info,b,zz,rr,level,p,active,sparse
     def make_advance_mixed(self):
         space=self.space;rhs=self.fullrhs;vsolve=self.vsolve;psolve=self.psolve;P=self.ref.P
         def pack(u):return u.transpose(0,2,3,1).reshape(-1,2)
         def unpack(u):return u.reshape(-1,P,P,2).transpose(0,3,1,2)
         @jax.jit
-        def advance(base,z,old,forcing_old,dz_old,p,phi,dtold,level,reduced,active,invh,geo,chi,g,vg,dt,n):
+        def advance(base,z,old,forcing_old,dz_old,p,phi,dtold,level,reduced,active,sparse,invh,geo,chi,g,vg,dt,n):
             def step(i,state):
                 base,z,old,forcing_old,dz_old,p,phi,dtold,pcg,vcg,ep,ev=state
                 r=jnp.where(dtold>0,dt/jnp.maximum(dtold,1e-30),0.);alpha=(1+2*r)/(1+r)
-                full=space._decode(base,z,level,reduced);R=rhs(full,invh,geo,chi,active)
-                low,dz=space._rate(R,z,level,reduced)
+                full=space._decode_sparse(base,z,level,sparse);R=rhs(full,invh,geo,chi,active)
+                low,dz=space._rate_sparse(R,z,level,sparse)
                 forcing=pack(low)+(vg['K']@pack(base))/vg['mass'][:,None]
                 ext=(1+r)*forcing-r*forcing_old
                 hist=(1+r)*base-r*r/(1+r)*old
@@ -100,25 +102,25 @@ class Solver(Base):
         start=time.perf_counter();l,ii,b=self.initial() if state is None else state
         z=np.zeros((len(l),self.space.k));reduced=np.zeros(len(l),bool)
         setup=self.setup_mixed(l,ii,b,z,reduced)
-        mesh,pref,g,vg,info,b,z,rr,level,p,active=setup
+        mesh,pref,g,vg,info,b,z,rr,level,p,active,sparse=setup
         old=b;fo=jnp.zeros((mesh.Lp*self.ref.P**2,2));dzo=jnp.zeros_like(z);phi=jnp.zeros_like(p);dto=jnp.array(0.)
         initial=time.perf_counter()-start;t=0.;next_adapt=self.regrid_time
         history=[];intervals=[];changes=[];steps=pcg=vcg=regrids=fits=0;epmax=evmax=0.;weighted=weight_r=0.
         while t<end-1e-12:
-            full=np.asarray(self.space.decode(b,z,level,rr))[:len(l)]
+            full=np.asarray(self.space.decode_sparse(b,z,level,sparse))[:len(l)]
             target=min(end,t+sample,next_adapt);dtmax=self.timestep_mixed(mesh,full,reduced)
             n=max(1,int(np.ceil((target-t)/dtmax)));dt=(target-t)/n;before=t;st=time.perf_counter()
-            b,z,old,fo,dzo,p,phi,dto,ip,iv,ep,ev=self.advance_mixed(b,z,old,fo,dzo,p,phi,dto,level,rr,active,mesh.invh,mesh.geo,mesh.chi,g,vg,dt,n)
+            b,z,old,fo,dzo,p,phi,dto,ip,iv,ep,ev=self.advance_mixed(b,z,old,fo,dzo,p,phi,dto,level,rr,active,sparse,mesh.invh,mesh.geo,mesh.chi,g,vg,dt,n)
             b.block_until_ready();elapsed=time.perf_counter()-st;t=target;steps+=n;pcg+=int(ip);vcg+=int(iv)
             epmax=max(epmax,float(ep));evmax=max(evmax,float(ev));weighted+=(t-before)*len(l);weight_r+=(t-before)*int(np.sum(reduced))
-            full=np.asarray(self.space.decode(b,z,level,rr))[:len(l)]
+            full=np.asarray(self.space.decode_sparse(b,z,level,sparse))[:len(l)]
             if not np.isfinite(full).all() or abs(full).max()>100:raise FloatingPointError(f'mixed instability at {t}')
             if not np.isfinite(float(ep)+float(ev)) or float(ep)>1e-5 or float(ev)>1e-7:raise FloatingPointError(f'linear residuals at {t}: {float(ep)}, {float(ev)}')
             history.append(self.diagnostics_mixed(t,l,ii,full,b,p,pref,mesh,g));intervals.append([before,t,elapsed,n,int(ip),int(iv)])
             if snapshot is not None:snapshot(t,l,ii,full,np.asarray(p)[:len(l)*pref.P**2].reshape(len(l),pref.P,pref.P))
             if t>=next_adapt-1e-12:
                 if adapt:
-                    ta=time.perf_counter();fp=self.space.decode(b,z,level,rr);rate=self.fullrhs(fp,mesh.invh,mesh.geo,mesh.chi,active)
+                    ta=time.perf_counter();fp=self.space.decode_sparse(b,z,level,sparse);rate=self.fullrhs(fp,mesh.invh,mesh.geo,mesh.chi,active)
                     correction=(g['imass']*(g['DT']@p)).reshape(b.shape)
                     rate=rate.at[:,:,:self.ref.P,:self.ref.P].add(correction)
                     tau=.05*mesh.h.min(1)/2.
@@ -128,13 +130,13 @@ class Solver(Base):
                     if changed:
                         pp=np.asarray(p)[:len(l)*pref.P**2].reshape(len(l),1,pref.P,pref.P);pm=Moments(pref,l,ii,pp);newp=pm.batch(nl,ni)
                         l,ii,reduced=nl,ni,nr
-                        mesh,pref,g,vg,info,b,z,rr,level,p,active=self.setup_mixed(l,ii,nb,nz,nr,newp)
+                        mesh,pref,g,vg,info,b,z,rr,level,p,active,sparse=self.setup_mixed(l,ii,nb,nz,nr,newp)
                         old=b;fo=jnp.zeros((mesh.Lp*self.ref.P**2,2));dzo=jnp.zeros_like(z);phi=jnp.zeros_like(p);dto=jnp.array(0.);regrids+=1
                     changes.append([t,len(l),int(np.sum(reduced)),time.perf_counter()-ta])
                 next_adapt+=self.regrid_time
             if log and (len(history)%50==0 or t>=end-1e-12):
                 print(log,'t',round(t,4),'leaves',len(l),'reduced',int(np.sum(reduced)),'steps',steps,'sec',round(time.perf_counter()-start,1),flush=True)
-        full=np.asarray(self.space.decode(b,z,level,rr))[:len(l)]
+        full=np.asarray(self.space.decode_sparse(b,z,level,sparse))[:len(l)]
         self.last_coordinates=dict(base=np.asarray(b)[:len(l)].copy(),latent=np.asarray(z)[:len(l)].copy(),reduced=reduced.copy(),lev=l.copy(),idx=ii.copy())
         return (l,ii,full,np.asarray(p)[:len(l)*pref.P**2].reshape(len(l),pref.P,pref.P)),dict(
             wall_seconds=time.perf_counter()-start,initial_seconds=initial,steps=steps,cg_iterations=pcg,velocity_iterations=vcg,

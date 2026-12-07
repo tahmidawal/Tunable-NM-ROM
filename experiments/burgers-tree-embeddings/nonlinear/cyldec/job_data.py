@@ -33,7 +33,7 @@ def main():
         for level in np.unique(v['level']):
             take=(v['level']==level)&(v['high_norm']>1e-7)
             if not take.any():continue
-            rec=dict(x=v['complement'][take],level=v['level'][take],idx=v['idx'][take],floor=v['floor'][take],high_norm=v['high_norm'][take],
+            rec=dict(x=v['complement'][take],coefficients=v['coefficients'][take],level=v['level'][take],idx=v['idx'][take],floor=v['floor'][take],high_norm=v['high_norm'][take],
                      reynolds=v['reynolds'][take],t=np.full(take.sum(),t),priority=rng.random(take.sum()))
             seen[int(level)]=seen.get(int(level),0)+int(take.sum())
             if int(level) in reservoirs:

@@ -6,19 +6,24 @@ import numpy as np
 import jax,jax.numpy as jnp
 import optax
 import model as M
+from solenoidal import complement
 from data import FORBIDDEN_REYNOLDS
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--datasets',nargs='+',required=True)
     ap.add_argument('--k',type=int,default=8);ap.add_argument('--width',type=int,default=32);ap.add_argument('--steps',type=int,default=12000)
     ap.add_argument('--batch',type=int,default=512);ap.add_argument('--validation-re',type=float,default=80.)
+    ap.add_argument('--base',type=int,help='Optional low-order space; derives its complement from the retained full moments')
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);records=[];xs=[];levels=[];res=[];architecture=None
     for name in a.datasets:
         path=Path(name);assert not path.name.lower().startswith('test')
         with np.load(path) as v:
             assert not np.isin(v['reynolds'],FORBIDDEN_REYNOLDS).any()
-            arch=(int(v['q']),int(v['base']));assert architecture in (None,arch);architecture=arch
-            xs.append(v['x'].copy());levels.append(v['level'].copy());res.append(v['reynolds'].copy())
+            arch=(int(v['q']),a.base or int(v['base']));assert architecture in (None,arch);architecture=arch
+            if a.base is not None:
+                E,_=complement(*arch);xx=v['coefficients'].reshape(len(v['coefficients']),-1)@E
+            else:xx=v['x'].copy()
+            xs.append(xx);levels.append(v['level'].copy());res.append(v['reynolds'].copy())
         records.append(dict(path=str(path),sha256=C.sha(path),reynolds=np.unique(res[-1]).tolist()))
     X=np.concatenate(xs);level=np.concatenate(levels);re=np.concatenate(res);norm=np.linalg.norm(X,axis=1)
     valid=norm>1e-9;X=X[valid]/norm[valid,None];level=level[valid];re=re[valid]

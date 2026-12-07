@@ -66,6 +66,17 @@
   "controls": [],
   "ladder_controls": [],
   "run_integrity": {
+    "hoat-references": {
+      "checks": {
+        "source_commit": true,
+        "job_id": true,
+        "gpu_preflight": true,
+        "precision": true,
+        "matmul_precision": true,
+        "backend": true
+      },
+      "passed": true
+    },
     "hoat-smoke": {
       "checks": {
         "source_commit": true,
@@ -934,7 +945,7 @@
       }
     }
   },
-  "reproduction_gap_max": null,
+  "reproduction_gap_max": 0.0,
   "published_error_gap_max": null,
   "published_errors_reproduced": false,
   "failures": [
@@ -944,8 +955,8 @@
   ],
   "accounting": {
     "budget_gpu_seconds": 144000,
-    "allocated_gpu_seconds": 1783,
-    "reserved_gpu_seconds": 89271,
+    "allocated_gpu_seconds": 2793,
+    "reserved_gpu_seconds": 86411,
     "jobs": [
       {
         "job_id": "7945935",
@@ -1007,11 +1018,11 @@
       {
         "job_id": "7946273",
         "run": "hoat-references",
-        "state": "RUNNING",
-        "elapsed_seconds": 1612,
+        "state": "COMPLETED",
+        "elapsed_seconds": 2540,
         "gpus": 1,
-        "allocated_gpu_seconds": 1612,
-        "reserved_gpu_seconds": 5400,
+        "allocated_gpu_seconds": 2540,
+        "reserved_gpu_seconds": 2540,
         "resources": {
           "billing": "8",
           "cpu": "8",
@@ -1021,32 +1032,44 @@
         },
         "node": "pax144",
         "start": "2026-12-06T19:12:34",
-        "end": "Unknown"
+        "end": "2026-12-06T19:54:54"
       },
       {
         "job_id": "7946347",
         "run": "hoat-ladder-m32",
-        "state": "PENDING",
-        "elapsed_seconds": 0,
-        "gpus": 0,
-        "allocated_gpu_seconds": 0,
+        "state": "RUNNING",
+        "elapsed_seconds": 56,
+        "gpus": 1,
+        "allocated_gpu_seconds": 56,
         "reserved_gpu_seconds": 2700,
-        "resources": {},
-        "node": "None assigned",
-        "start": "Unknown",
+        "resources": {
+          "billing": "8",
+          "cpu": "8",
+          "gres/gpu": "1",
+          "mem": "96G",
+          "node": "1"
+        },
+        "node": "pax144",
+        "start": "2026-12-06T19:55:01",
         "end": "Unknown"
       },
       {
         "job_id": "7946348",
         "run": "hoat-ladder-m40",
-        "state": "PENDING",
-        "elapsed_seconds": 0,
-        "gpus": 0,
-        "allocated_gpu_seconds": 0,
+        "state": "RUNNING",
+        "elapsed_seconds": 26,
+        "gpus": 1,
+        "allocated_gpu_seconds": 26,
         "reserved_gpu_seconds": 2700,
-        "resources": {},
-        "node": "None assigned",
-        "start": "Unknown",
+        "resources": {
+          "billing": "8",
+          "cpu": "8",
+          "gres/gpu": "1",
+          "mem": "96G",
+          "node": "1"
+        },
+        "node": "pax011",
+        "start": "2026-12-06T19:55:31",
         "end": "Unknown"
       },
       {
@@ -1338,6 +1361,13 @@
     ]
   },
   "jobs": {
+    "hoat-references": {
+      "job_id": "7946273",
+      "gpu": "NVIDIA A100-PCIE-40GB, GPU-8a572221-60c1-d410-3f70-9d1d435abe8b",
+      "source_commit": "ce3d8105e20a5b5b40af205b15cefd16b72af73e",
+      "mode": "references",
+      "complete": true
+    },
     "hoat-smoke": {
       "job_id": "7945935",
       "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d",
@@ -1367,11 +1397,375 @@
     "expected_head_settings": 72,
     "timing_blocks": 0,
     "ladder_configurations": 0,
-    "references": 0
+    "references": 1
   },
+  "missing_head_settings": [
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 64,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 64,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 64,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 96,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 96,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 96,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 0,
+      "mesh": 128,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 1,
+      "mesh": 128,
+      "arm": "r96_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r128_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r128_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r192_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r192_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r64_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r64_head_fast"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r96_head"
+    },
+    {
+      "seed": 2,
+      "mesh": 128,
+      "arm": "r96_head_fast"
+    }
+  ],
   "source_sha256": {
+    "runs/hoat-references/output/summary.json": "cebd8658877025c8590504b8e8e6086e0efb15e3a49b7261592311c5a2558d86",
     "runs/hoat-smoke/output/summary.json": "4d805816ce17898b326c1582e2db3c2bd23255e0181e8aae605b1404a9a18882",
     "runs/hoat-smoke-retry1/output/summary.json": "a90376da9522890af030aea3de88ee1072d84a95b8b0c156311510228f8c78a8",
-    "runs/hoat-timing-smoke/output/summary.json": "32cfaf31060a722a40b304e727e9477c4252bb1764e68e5ec8fc8b3f91fc9bdc"
+    "runs/hoat-timing-smoke/output/summary.json": "32cfaf31060a722a40b304e727e9477c4252bb1764e68e5ec8fc8b3f91fc9bdc",
+    "runs/hoat-references/REFERENCE-MANIFEST.json": "123cd5b08a234fa6ff298a0e7ae084553365d076dac1818f8f14f3ee30907305"
   }
 }

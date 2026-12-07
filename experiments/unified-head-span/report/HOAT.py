@@ -20,6 +20,9 @@ def main():
  complete={k:v for k,v in docs.items() if v.get('complete') and not v['config'].get('smoke')}
  meta={k:dict(job_id=v.get('job_id'),gpu=v.get('gpu'),source_commit=v.get('source_commit'),mode=v['config']['mode'],complete=v.get('complete',False)) for k,v in docs.items()}
  source_hashes={str(p.relative_to(LANE)):digest(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
+ reference_manifest=RUNS/'hoat-references/REFERENCE-MANIFEST.json'
+ reference_manifest_sha256=digest(reference_manifest) if reference_manifest.exists() else None
+ if reference_manifest.exists():source_hashes[str(reference_manifest.relative_to(LANE))]=reference_manifest_sha256
  integrity={}
  for name,v in docs.items():
   folder=RUNS/name; log=(folder/'job.log').read_text() if (folder/'job.log').exists() else ''
@@ -27,6 +30,8 @@ def main():
    job_id=str(v.get('job_id'))==(folder/'JOB_ID.txt').read_text().strip(),
    gpu_preflight='jax_backend=gpu' in log,precision=v.get('precision')=='float64',
    matmul_precision=v.get('matmul_precision')=='highest',backend=v.get('backend')=='gpu')
+  if v['config']['mode'] not in ('references','smoke') and not v['config'].get('smoke'):
+   checks['reference_manifest']=reference_manifest_sha256 is not None and v.get('reference_manifest_sha256')==reference_manifest_sha256
   integrity[name]=dict(checks=checks,passed=all(checks.values()))
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
@@ -90,13 +95,19 @@ def main():
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
  expected_heads=sum(sum(v['kind']=='head' for v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].values()) for n in (64,96,128))*3
  measured_heads=sum(len(v['arms']) for v in models.values())
+ missing_heads=[]
+ for n in (64,96,128):
+  expected={k for k,v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].items() if v['kind']=='head'}
+  for seed in (0,1,2):
+   for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
+    missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(times)==9 and len(ladder)==450 and len(references)==1
  agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
-    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),source_sha256=source_hashes)
+    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),missing_head_settings=missing_heads,source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
  lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
    f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',
@@ -156,6 +167,7 @@ def main():
    '- **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.',
    '- **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.',
    '- **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.',
+   '- **Grid intervals:** the number of equal intervals across the full time horizon; every scored grid also includes its initial frame.',
    '- **Worst / median error:** respectively the largest or median across cases of each case’s maximum error over the scored times. Percent columns multiply relative errors by one hundred.',
    '- **Ladder / configuration / matched:** the candidate classical solvers; one choice of solver mesh, integrator and step count; the fastest shortlisted candidate at least as accurate by the named statistic.',
    '- **CNAB2 / RK4:** the semi-implicit second-order and explicit fourth-order time integrators in the classical ladder.',

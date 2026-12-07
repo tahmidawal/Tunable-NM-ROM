@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 1783,
-  "reserved_gpu_seconds": 89271,
+  "allocated_gpu_seconds": 2793,
+  "reserved_gpu_seconds": 86411,
   "jobs": [
     {
       "job_id": "7945935",
@@ -63,11 +63,11 @@
     {
       "job_id": "7946273",
       "run": "hoat-references",
-      "state": "RUNNING",
-      "elapsed_seconds": 1612,
+      "state": "COMPLETED",
+      "elapsed_seconds": 2540,
       "gpus": 1,
-      "allocated_gpu_seconds": 1612,
-      "reserved_gpu_seconds": 5400,
+      "allocated_gpu_seconds": 2540,
+      "reserved_gpu_seconds": 2540,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -77,32 +77,44 @@
       },
       "node": "pax144",
       "start": "2026-12-06T19:12:34",
-      "end": "Unknown"
+      "end": "2026-12-06T19:54:54"
     },
     {
       "job_id": "7946347",
       "run": "hoat-ladder-m32",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 56,
+      "gpus": 1,
+      "allocated_gpu_seconds": 56,
       "reserved_gpu_seconds": 2700,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax144",
+      "start": "2026-12-06T19:55:01",
       "end": "Unknown"
     },
     {
       "job_id": "7946348",
       "run": "hoat-ladder-m40",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 26,
+      "gpus": 1,
+      "allocated_gpu_seconds": 26,
       "reserved_gpu_seconds": 2700,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax011",
+      "start": "2026-12-06T19:55:31",
       "end": "Unknown"
     },
     {

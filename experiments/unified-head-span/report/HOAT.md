@@ -43,9 +43,9 @@ The aggregates file retains each selected solver, target error, eligible count, 
 
 ## Reproduction controls
 
-- Maximum dense-reference reproduction gap: — (required below $10^{-8}$).
+- Maximum dense-reference reproduction gap: 0.000000000000 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: —. Reproduction check: False.
-- Run source-commit, job-id, GPU-preflight and precision checks: 3 of 3 available summaries passed.
+- Run source-commit, job-id, GPU-preflight and precision checks: 4 of 4 available summaries passed.
 - Completed coverage: 0 seed/mesh model panels, 0 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
@@ -73,16 +73,16 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 1783 GPU-seconds (0.495278 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 2793 GPU-seconds (0.775833 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
 | hoat-smoke | 7945935 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | FAILED | 39 |
 | hoat-smoke-retry1 | 7946081 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 92 |
 | hoat-timing-smoke | 7946272 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 40 |
-| hoat-references | 7946273 | not recorded | RUNNING | 1612 |
-| hoat-ladder-m32 | 7946347 | not recorded | PENDING | 0 |
-| hoat-ladder-m40 | 7946348 | not recorded | PENDING | 0 |
+| hoat-references | 7946273 | NVIDIA A100-PCIE-40GB, GPU-8a572221-60c1-d410-3f70-9d1d435abe8b | COMPLETED | 2540 |
+| hoat-ladder-m32 | 7946347 | not recorded | RUNNING | 56 |
+| hoat-ladder-m40 | 7946348 | not recorded | RUNNING | 26 |
 | hoat-ladder-m48 | 7946349 | not recorded | PENDING | 0 |
 | hoat-ladder-m56 | 7946350 | not recorded | PENDING | 0 |
 | hoat-ladder-m64 | 7946351 | not recorded | PENDING | 0 |
@@ -112,6 +112,7 @@ Allocated total: 1783 GPU-seconds (0.495278 GPU-hours); budget 144000 GPU-second
 - **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.
 - **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.
 - **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.
+- **Grid intervals:** the number of equal intervals across the full time horizon; every scored grid also includes its initial frame.
 - **Worst / median error:** respectively the largest or median across cases of each case’s maximum error over the scored times. Percent columns multiply relative errors by one hundred.
 - **Ladder / configuration / matched:** the candidate classical solvers; one choice of solver mesh, integrator and step count; the fastest shortlisted candidate at least as accurate by the named statistic.
 - **CNAB2 / RK4:** the semi-implicit second-order and explicit fourth-order time integrators in the classical ladder.

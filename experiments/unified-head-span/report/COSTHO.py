@@ -77,6 +77,7 @@ def load(p):
   completed=read(p/'output/completion.json',{}).get('completed',False),accounting=accounting,
   gpu_preflight='jax_backend=gpu' in log,run_exit='RUN_EXIT=0' in log,log_issues=issues,
   parity=read(p/'output/implementation_parity.json',[]),cold=read(p/'output/cold_deployment.json',[]),
+  offline_setup=read(p/'output/offline_setup.json',[]),
   failures=dict(Counter(r.get('reason','') for r in rr if r['status']!='ok')),raw_sha256=sha(raw) if raw.exists() else None)
 
 def main():
@@ -146,6 +147,13 @@ def main():
  '|---|---:|---:|---:|---:|---:|---:|']
  for kind,q in agg['comparison_summary'].items():
   lines.append(f"| {kind} | {q['comparisons']} | {q['numerical_pass']} | {q['accuracy_eligible']} | {q['all_drift_gates_pass']} | {q['qualified']} | {q['qualified_fixed_threshold']} |")
+ lines+=['','## Target configurations','',
+  '| Target | Representation | Smooth tests before compression | Compressed residual rows | Time step |',
+  '|---|---|---:|---:|---:|']
+ rule=next((x for x in h.get('offline_setup',[]) if 'M_rule' in x),{})
+ for t in h.get('config',{}).get('targets',[]):
+  is_rule=t['kind']=='span_c'
+  lines.append(f"| {t['name']} | {t['kind']} | {rule.get('M_rule','pending') if is_rule else t['rows']} | {rule.get('compressed_rows','pending') if is_rule else 'uncompressed'} | {f(t['dt'])} |")
  lines+=['',
  '## Held-out targets','',
  '| Target | Median ms | Median error (%) | Largest error (%) | Largest initial error (%) | Failed timed calls | Outliers | Complete numerical pass |',
@@ -217,6 +225,8 @@ def main():
  '- **Head / learned head:** a trained nonlinear map from a small code to bank coefficients; the starting code is fitted for each call.',
  '- **POD:** a basis derived from training snapshots. Its head has the same architecture with separately trained weights.',
  '- **Span / rank / bank:** linear combinations of the indicated number of stored basis functions. `span_rule_c` chooses smooth tests using the bank-energy rule and compresses the residual offline.',
+ '- **Target names:** `learned_head` without a suffix uses the finest time step among the three learned targets; the configuration table gives every setting. `learned_span64` uses the full learned bank with the original test set. `span_c` is `span_rule_c` with its bank-energy test selection and offline residual compression.',
+ '- **Compressed residual rows:** equations retained by the offline singular-value decomposition of the weak residual operator; uncompressed targets retain their original scalar test equations.',
  '- **M / time step / weak residual:** scalar smooth-test count; time between evolution steps; and equation error projected onto smooth tests.',
  '- **Classical / mesh / CNAB2 / RK4:** full-order spectral solver; points in each spatial direction; second-order Crank–Nicolson/Adams–Bashforth; fourth-order Runge–Kutta.',
  '- **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.',

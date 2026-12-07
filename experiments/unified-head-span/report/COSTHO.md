@@ -31,6 +31,16 @@ Independent CPU evidence replay passed: False. Raw invocations checked: pending;
 | comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
 | descriptive_comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
 
+## Target configurations
+
+| Target | Representation | Smooth tests before compression | Compressed residual rows | Time step |
+|---|---|---:|---:|---:|
+| learned_head_m292_dt0.02 | head | 292 | uncompressed | 0.02 |
+| learned_head_m584_dt0.02 | head | 584 | uncompressed | 0.02 |
+| learned_head | head | 584 | uncompressed | 0.01 |
+| learned_span64 | span | 584 | uncompressed | 0.01 |
+| span_rule_c | span_c | pending | pending | 0.01 |
+
 ## Held-out targets
 
 | Target | Median ms | Median error (%) | Largest error (%) | Largest initial error (%) | Failed timed calls | Outliers | Complete numerical pass |
@@ -135,6 +145,8 @@ Activation, compilation and first query in an already initialized runtime; one i
 - **Head / learned head:** a trained nonlinear map from a small code to bank coefficients; the starting code is fitted for each call.
 - **POD:** a basis derived from training snapshots. Its head has the same architecture with separately trained weights.
 - **Span / rank / bank:** linear combinations of the indicated number of stored basis functions. `span_rule_c` chooses smooth tests using the bank-energy rule and compresses the residual offline.
+- **Target names:** `learned_head` without a suffix uses the finest time step among the three learned targets; the configuration table gives every setting. `learned_span64` uses the full learned bank with the original test set. `span_c` is `span_rule_c` with its bank-energy test selection and offline residual compression.
+- **Compressed residual rows:** equations retained by the offline singular-value decomposition of the weak residual operator; uncompressed targets retain their original scalar test equations.
 - **M / time step / weak residual:** scalar smooth-test count; time between evolution steps; and equation error projected onto smooth tests.
 - **Classical / mesh / CNAB2 / RK4:** full-order spectral solver; points in each spatial direction; second-order Crank–Nicolson/Adams–Bashforth; fourth-order Runge–Kutta.
 - **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.

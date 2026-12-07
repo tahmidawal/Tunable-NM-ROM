@@ -71,7 +71,7 @@ def main():
      rms=pool[arm]['median_ms']; fms=pool['SOLVE|'+best]['median_ms'] if best else None
      final=tim['attempts'][-1]
      per_case=[float(np.median(cc['SOLVE|'+best]))/float(np.median(cc[arm])) for cc in final['cases'].values()] if best else []
-     records.append(dict(seed=seed,mesh=n,arm=arm,table_row=arm in TABLE,intervals=b,dt=.2/b,stat=stat,
+     records.append(dict(seed=seed,timing_model_seed=0,mesh=n,arm=arm,table_row=arm in TABLE,intervals=b,dt=.2/b,stat=stat,
        error=target['target'],head_ms=rms,solver_ms=fms,speedup=fms/rms if best else None,matched=best,
        matched_solver_stats=ladder[best]['stats'][str(n)][str(b)] if best else None,
        eligible_count=target['eligible_count'],shortlist=candidates,gate_passed=tim['gate_passed'],agreement_passed=tim['agreement_passed'],
@@ -140,8 +140,13 @@ def main():
     nonfinite_configurations=sum(v['nonfinite_cases']>0 for v in ss),
     finite_above_one_configurations=sum(v['nonfinite_cases']==0 and v['worst']>1 for v in ss)))
  missing_heads=[]
+ missing_timed_arm_grids=[]
  for n in (64,96,128):
-  expected={k for k,v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].items() if v['kind']=='head'}
+  frozen=read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms']
+  expected={k for k,v in frozen.items() if v['kind']=='head'}
+  for name in sorted(expected):
+   for b in (5,math.gcd(frozen[name]['steps'],20)):
+    if (n,b,name) not in timed_arms:missing_timed_arm_grids.append(dict(mesh=n,arm=name,intervals=b))
   for seed in (0,1,2):
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
@@ -153,13 +158,25 @@ def main():
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
-    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references),dense_calibration_jobs=len(calibrations)),missing_head_settings=missing_heads,source_sha256=source_hashes)
+    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references),dense_calibration_jobs=len(calibrations)),missing_head_settings=missing_heads,missing_timed_arm_grids=missing_timed_arm_grids,source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
  lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
    f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',
    '## Results','',
    'Qualified ranges use only timing blocks passing the registered stability and output-agreement checks. Every-0.02 and every-0.01 rows are separate; these sample the trajectory and do not bound its continuous-time error.','',
    '| Scope | Error statistic | Output times | Every 0.01 | Every 0.02 |','|---|---|---|---|---|']
+ if not completed:
+  pending=[f'**Incomplete scope:** {len(missing_heads)} head-accuracy settings and {len(missing_timed_arm_grids)} head/grid timing combinations remain unmeasured. The full request requires {expected_heads} head settings and {4*expected_heads} matched-statistic rows; {len(records)} rows are currently available.','']
+  if missing_heads:
+   pending += ['| Missing model seed | Evaluation mesh | Missing head settings |','|---:|---:|---|']
+   for seed,n in sorted({(v['seed'],v['mesh']) for v in missing_heads}):
+    names=[v['arm'] for v in missing_heads if v['seed']==seed and v['mesh']==n]
+    pending.append(f'| {seed} | {n} | '+', '.join(names)+' |')
+   pending += ['']
+  parent_allowed=all(read(LANE/'configs'/f'hoat-rom-s0-n{n}-parent.json').get('allow_parent_models') is True for n in (64,96,128))
+  if not parent_allowed:
+   pending += ['Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT.','']
+  lines[4:4]=pending
  for scope in ('table','all_requested'):
   for stat in ('worst','median'):
    vals=[]

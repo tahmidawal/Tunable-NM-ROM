@@ -2,6 +2,16 @@
 
 Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
 
+**Incomplete scope:** 6 head-accuracy settings and 48 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 0 rows are currently available.
+
+| Missing model seed | Evaluation mesh | Missing head settings |
+|---:|---:|---|
+| 0 | 64 | r64_head, r64_head_fast |
+| 0 | 96 | r64_head, r64_head_fast |
+| 0 | 128 | r64_head, r64_head_fast |
+
+Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT.
+
 ## Results
 
 Qualified ranges use only timing blocks passing the registered stability and output-agreement checks. Every-0.02 and every-0.01 rows are separate; these sample the trajectory and do not bound its continuous-time error.

@@ -103,9 +103,11 @@ def main():
   max_tolerance_gap=max((r['tolerance_pair_field_gap'] for r in init),default=None),
   max_original_compiled_gap=max((r['original_compiled_initial_field_gap'] for r in init),default=None),
   max_original_host_gap=max((r[t]['old_new_initial_field_gap'] for r in init for t in ['primary','secondary']),default=None))
+ control_summary={'comparisons':len(controls),'all_time_pass':bool(controls) and all(x['timing_pass'] for x in controls),'all_error_pass':bool(controls) and all(x['error_pass'] for x in controls),
+  'max_absolute_error_difference':max((x['max_absolute_error_difference'] for x in controls),default=None),'time_ratio_min':min((x['time_ratio'] for x in controls),default=None),'time_ratio_max':max((x['time_ratio'] for x in controls),default=None)}
  total=sum(a['allocated_gpu_seconds'] for r in runs.values() for a in r['accounting'])
  agg=dict(status='final' if h.get('completed') and all(r['accounting'] for r in runs.values()) else 'provisional; incomplete',
-  allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,initializer_checks=audits,numerical_failures=failed)
+  allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,control_summary=control_summary,initializer_checks=audits,numerical_failures=failed)
  (O/'COSTHO-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
  manifests={str(p.relative_to(L)):read(p) for p in (L/'runs').glob('costho-*/output/deployed_assets/**/MANIFEST.json')}
  (O/'COSTHO-array-manifest.json').write_text(json.dumps(manifests,indent=2)+'\n')
@@ -113,6 +115,7 @@ def main():
  def pct(x):return f(None if x is None else 100*x)
  lines=['# COSTHO: complete-query cost on held-out Navier–Stokes cases','',f"Status: {agg['status']}. This report measures the frozen corrected fit inside the paper’s complete host-to-host query.",'',
  '## Scope','',
+ f"Registered held-out cohort: original family, seed {read(L/'configs/costho-heldout.json')['eval_seed']}, {len(read(L/'configs/costho-heldout.json')['case_ids'])} cases, output mesh ${read(L/'configs/costho-heldout.json')['n']}^3$.",'',
  'Warm times include input transfer, frame, projection or fit, evolution, six reconstructed fields, output transfer and diagnostics. The corrected fit API, including its original-fit controls and arithmetic audits, runs anew inside every timed head query. Assembly and compilation are offline. Errors use the same-mesh discrete reference and exclude the initial output from the main metric. All current speed ratios compare methods within one allocation. Historical times are used only for reproduction diagnostics.','',
  'The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corrected-fit development cases. The held-out run tests those choices and their development error ceilings. A separate descriptive table finds matches on the published held-out cohort using the predeclared rule and independent confirmation repetitions; every candidate is confirmed, and these secondary choices do not imply development-to-held-out transfer.','',
  '## Runs and integrity','',
@@ -178,6 +181,7 @@ def main():
  '- **Held-out / development:** the published evaluation cohort and the cases allowed for implementation choices and reproduction checks.',
  '- **Median / largest / initial error:** middle or largest casewise maximum error at evolved output times, or error at the starting output; percentages are normalized by the original initial-field norm.',
  '- **Selection / confirmation / sentinel / block:** repetitions used to choose comparators; fresh reported repetitions; before/after timing checks; and a group of repetitions.',
+ '- **Fixed development ceiling:** the corrected-fit development target’s median and largest errors, used to test transfer of an absolute accuracy contract.',
  '- **Matched / eligible / same mesh / any mesh:** median and largest errors no worse than the target with successful cases; the output grid only, or any candidate grid with timed transforms.',
  '- **Stationarity / tolerance / anchored arithmetic:** normalized gradient at the returned fit; its bound; and equivalent arithmetic designed to reduce cancellation.',
  '- **Numerical pass / drift pass / qualified:** solver, equality and reference checks; timing stability checks; and their conjunction with matching.',

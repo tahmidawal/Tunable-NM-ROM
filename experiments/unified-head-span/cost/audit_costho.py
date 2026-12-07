@@ -55,13 +55,20 @@ def main():
  assert all(set(cases)==set(map(str,cfg['case_ids'])) for cases in q.values())
  paired=sum('initializer' in x for cases in q.values() for x in cases.values())
  audit_paths=list((out/'initializer_audits').iterdir());assert len(audit_paths)==paired*5
- checked=0
+ checked=0;gradients=[]
  for path in (out/'initializer_audits').glob('*_primary.json'):
   for p in [path,path.with_name(path.name.replace('_primary.json','_secondary.json'))]:
    d=read(p);arrays=p.parent/d['audit_arrays'];assert sha(arrays)==d['audit_array_sha256']
    with np.load(arrays) as z:
     assert np.array_equal(z['returned_code'],np.asarray(d['code']))
     assert all(z[k].dtype==np.float64 for k in z.files)
+    for prefix,key in [('', 'direct_returned_check'),('anchored_','anchored_returned_check')]:
+     r=z[f'returned_{prefix}residual'];j=z[f'returned_{prefix}jacobian']
+     gradient=float(np.max(np.abs(j.T@r)/(np.maximum(np.linalg.norm(j,axis=0),1e-30)*np.maximum(np.linalg.norm(r),1e-30))))
+     reported=d['fit'][key]['gradient']
+     assert abs(gradient-reported)<=64*np.finfo(np.float64).eps
+     if d['qualified']:assert gradient<=d['gtol']
+     gradients.append({'gradient':gradient,'reported':reported,'gtol':d['gtol']})
    checked+=1
  for row in rows:
   assert row['elapsed_ms']>0 and row['status'] in ['ok','failed']
@@ -80,6 +87,9 @@ def main():
   'initializer_case_setting_pairs':paired,'retained_initializer_files':len(audit_paths),'verified_npz_json_pairs':checked,
   'raw_sha256':sha(out/'paired/invocations.jsonl'),'configuration_sha256':prov['config_sha256'],
   'source_files_matched_to_committed_content':len(source_checks),'cohort_registration_and_nonoverlap_passed':True,
+  'cpu_stationarity_records_replayed':len(gradients),
+  'cpu_stationarity_records_within_tolerance':sum(x['gradient']<=x['gtol'] for x in gradients),
+  'largest_cpu_vs_gpu_gradient_difference':max(abs(x['gradient']-x['reported']) for x in gradients),
   'ordinary_numpy_overflow_warning_lines':[x for x in log.splitlines() if 'RuntimeWarning: overflow' in x],
   'qualification_and_comparator_summaries_recomputed_exactly':True,'no_repetitions_discarded':True}
  P.write_json(L/'report/COSTHO-integrity.json',result_audit);print(json.dumps(result_audit,indent=2))

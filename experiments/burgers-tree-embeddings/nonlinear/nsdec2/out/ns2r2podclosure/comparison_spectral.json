@@ -1,0 +1,539 @@
+{
+  "meta": {
+    "job": "7946088",
+    "commit": "d0c16ee8d2ce6674c929af45fa156eb3a26202bd",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2podclosure/output",
+    "model": "r2a7solver64",
+    "cases": "nsB_thin",
+    "modes": "poly",
+    "repeats": 6,
+    "specs": "uniformgal:108:2:0",
+    "grid": 256,
+    "lmax": 6,
+    "fit_iters": 5,
+    "end": 1.2,
+    "base_p": 0,
+    "leaf_policy": "economical",
+    "elliptic_check": false,
+    "predictor": 0.025,
+    "half": true,
+    "poisson_tol": 1e-08
+  },
+  "model_sha256": "b16caa57fae3696e6820138f3375bdb1c27160c15f0ec121a36a69f05ac43f69",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniformgal",
+      "method": "spectral",
+      "setting": "uniformgal:108:2:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 2.528976568952203,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 2.528976568952203,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606225.2528172,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606227.2933927,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606227.8093772,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": false
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": false
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": false
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": false
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.20517384819686413
+        },
+        {
+          "cold": false,
+          "seconds": 0.11150940507650375,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 0.11150940507650375,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606229.0443766,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606229.183375,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": true
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": true
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": true
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03127673268318176
+        },
+        {
+          "cold": false,
+          "seconds": 0.11074117571115494,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 0.11074117571115494,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606230.2484002,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606230.3863943,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": true
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": true
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": true
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031102143228054047
+        },
+        {
+          "cold": false,
+          "seconds": 0.11578397825360298,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 0.11578397825360298,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606231.4346232,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606231.578405,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": true
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": true
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": true
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03212894685566425
+        },
+        {
+          "cold": false,
+          "seconds": 0.11229380592703819,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 0.11229380592703819,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606232.641387,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606232.7813756,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": true
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": true
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": true
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03144553489983082
+        },
+        {
+          "cold": false,
+          "seconds": 0.11328422464430332,
+          "errors": [
+            0.003800505695563315,
+            0.0009590747652101696,
+            0.0034053622601088324,
+            0.015812205912275334,
+            0.023482115110178017
+          ],
+          "worst_evolved": 0.023482115110178017,
+          "mean_unknowns": 5041,
+          "info": {
+            "wall_seconds": 0.11328422464430332,
+            "mean_unknowns": 5041,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 156,
+            "dt": 0.007692307692307692,
+            "fft_grid": 108,
+            "grid_storage_values": 11664,
+            "active_fourier_real_unknowns": 5041,
+            "active_state_real_storage": 5112,
+            "initial_projection_grid": 1024,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796606233.8423862,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796606233.9833739,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "d1c556ac86155dcb13c71ea8b3c6b11442146133923dbc13a07e7dee1c6894ab",
+              "reused": true
+            },
+            {
+              "state_sha256": "2c3890e42c8c88cc46af29fa008f138d6c88a77c8630b0b2f974828779b46c35",
+              "reused": true
+            },
+            {
+              "state_sha256": "e346f9aea94aa96883d8f083a46df8488c6edfc52df0aaef91afc37a6e0032aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "771d31331a9bf0344271421bb93c4c86b9925f70ddae55e08d324bd77673a764",
+              "reused": true
+            },
+            {
+              "state_sha256": "aab53735ef7cd0b83c6b47baa4eff85ff874edf291cc8e146f850fe690bce0c2",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03730500675737858
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.11150940507650375,
+        0.11074117571115494,
+        0.11578397825360298,
+        0.11229380592703819,
+        0.11328422464430332
+      ],
+      "warm_seconds_median": 0.11229380592703819,
+      "mean_unknowns": 5041,
+      "worst_evolved": 0.023482115110178017,
+      "max_repeat_error": 0.023482115110178017,
+      "representative_repeat": 4,
+      "timing_outliers": 0,
+      "field_check_repeat": 4,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          0.003800505695563315,
+          0.0009590757006416355,
+          0.0034243463212835406,
+          0.01593514144448218,
+          0.023674890250945498
+        ],
+        "gaps": [
+          0.0,
+          7.440342473057531e-08,
+          5.860191354495051e-05,
+          0.000691281763837049,
+          0.0006650667812383999
+        ],
+        "info": {
+          "wall_seconds": 0.6194824893027544,
+          "mean_unknowns": 5041,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 312,
+          "dt": 0.003846153846153846,
+          "fft_grid": 108,
+          "grid_storage_values": 11664,
+          "active_fourier_real_unknowns": 5041,
+          "active_state_real_storage": 5112,
+          "initial_projection_grid": 1024,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796606235.0438027,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796606235.6799424,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 12.307211397215724
+    }
+  ],
+  "output_times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "initial_field_evaluation_timed": true,
+  "score_cache_policy": "within-configuration field rendering only; identical complete output-state bytes; every solve recomputed",
+  "kernel_cache_scope": "per case and leaf family across threshold/step sweep; every state and iterative guess reset by run"
+}

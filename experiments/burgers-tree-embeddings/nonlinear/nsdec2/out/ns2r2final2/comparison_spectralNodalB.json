@@ -1,0 +1,5171 @@
+{
+  "meta": {
+    "job": "7942828",
+    "commit": "faf2fd899a74d835645f237e96beefb92f9290c7",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2final2/output",
+    "model": "h9q8r25w128",
+    "cases": "nsB_thin",
+    "modes": "poly",
+    "repeats": 6,
+    "specs": "uniform:48:1:0;uniform:48:2:0;uniform:64:1:0;uniform:64:2:0;uniform:96:1:0;uniform:96:2:0;uniform:128:1:0;uniform:128:2:0;uniform:160:1:0;uniform:160:2:0;uniform:192:1:0;uniform:192:2:0;uniform:256:1:0;uniform:256:2:0",
+    "grid": 256,
+    "lmax": 6,
+    "fit_iters": 5,
+    "end": 1.2,
+    "base_p": 0,
+    "leaf_policy": "economical",
+    "elliptic_check": false,
+    "predictor": 0.025,
+    "half": true,
+    "poisson_tol": 1e-08
+  },
+  "model_sha256": "db0248b81a2bf58a9ce1294e1475dd063790291621f84ca447d9bfc1501df659",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:48:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.5124839856289327,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.5124839856289327,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574894.5138583,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574895.0410376,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": false
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": false
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": false
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": false
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.20526483608409762
+        },
+        {
+          "cold": false,
+          "seconds": 0.06434725411236286,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.06434725411236286,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574896.2647488,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574896.341828,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": true
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": true
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": true
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03170070890337229
+        },
+        {
+          "cold": false,
+          "seconds": 0.06411357503384352,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.06411357503384352,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574897.3899174,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574897.4665613,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": true
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": true
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": true
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030879818834364414
+        },
+        {
+          "cold": false,
+          "seconds": 0.06436379300430417,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.06436379300430417,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574898.513682,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574898.5914662,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": true
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": true
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": true
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03195447567850351
+        },
+        {
+          "cold": false,
+          "seconds": 0.06426433194428682,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.06426433194428682,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574899.6387722,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574899.7154784,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": true
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": true
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": true
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03158610966056585
+        },
+        {
+          "cold": false,
+          "seconds": 0.06392263108864427,
+          "errors": [
+            0.07252129735479712,
+            0.09272015110081272,
+            0.2186181202327484,
+            0.35470061255180185,
+            0.5386209054128893
+          ],
+          "worst_evolved": 0.5386209054128893,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.06392263108864427,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574900.7631576,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574900.8395557,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "db8ea13bd15dd5f1de669ea05af2bfd51b53ecf6a05cdc235d559566773edfa3",
+              "reused": true
+            },
+            {
+              "state_sha256": "265c4bb2348256432e03c57ced6b4cbd91baab183160be824828e32c01d9cc13",
+              "reused": true
+            },
+            {
+              "state_sha256": "2993c4d1cc5cf4e4e926b7ec9590245bc9cc6e62019894138694ac0a36506647",
+              "reused": true
+            },
+            {
+              "state_sha256": "9c22a33a7d59bc0d05e2d6370389612db08117378a71779640d55d788e8c24e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030900395940989256
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.06434725411236286,
+        0.06411357503384352,
+        0.06436379300430417,
+        0.06426433194428682,
+        0.06392263108864427
+      ],
+      "warm_seconds_median": 0.06426433194428682,
+      "mean_unknowns": 2304,
+      "worst_evolved": 0.5386209054128893,
+      "max_repeat_error": 0.5386209054128893,
+      "representative_repeat": 4,
+      "timing_outliers": 0,
+      "field_check_repeat": 4,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          0.07252129735479712,
+          0.09272015694689403,
+          0.2186196889449727,
+          0.3547330369080572,
+          0.5386812215056507
+        ],
+        "gaps": [
+          0.0,
+          3.91875661441034e-08,
+          2.2685965681687918e-05,
+          0.0008620982274233415,
+          0.00233389229838602
+        ],
+        "info": {
+          "wall_seconds": 0.4908081768080592,
+          "mean_unknowns": 2304,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 280,
+          "dt": 0.004285714285714286,
+          "fft_grid": 48,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574901.888741,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574902.39399,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 9.846014611888677
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:48:2:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.399699451867491,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.399699451867491,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574903.6349432,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574904.0485494,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": false
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": false
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": false
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": false
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.17889890307560563
+        },
+        {
+          "cold": false,
+          "seconds": 0.03283244930207729,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.03283244930207729,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574905.244316,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574905.2912624,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": true
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": true
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": true
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.029567555990070105
+        },
+        {
+          "cold": false,
+          "seconds": 0.03299303911626339,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.03299303911626339,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574906.3375967,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574906.3846958,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": true
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": true
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": true
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.02955326298251748
+        },
+        {
+          "cold": false,
+          "seconds": 0.03282965114340186,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.03282965114340186,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574907.430873,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574907.4761033,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": true
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": true
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": true
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.029443879146128893
+        },
+        {
+          "cold": false,
+          "seconds": 0.03288137726485729,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.03288137726485729,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574908.521264,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574908.567593,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": true
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": true
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": true
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.029769746121019125
+        },
+        {
+          "cold": false,
+          "seconds": 0.03412247681990266,
+          "errors": [
+            0.07252129735479712,
+            0.09272007167193327,
+            0.21858410516165364,
+            0.3541581987670863,
+            0.5382910827489857
+          ],
+          "worst_evolved": 0.5382910827489857,
+          "mean_unknowns": 2304,
+          "info": {
+            "wall_seconds": 0.03412247681990266,
+            "mean_unknowns": 2304,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 72,
+            "dt": 0.016666666666666666,
+            "fft_grid": 48,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574909.6138575,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574909.6617506,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "68de916217b43dd997d8b04b05935f623537293d31667cfee4010eebdbd7bfe6",
+              "reused": true
+            },
+            {
+              "state_sha256": "031a40e2be8d86a02230553b0bf0320c07267ed3adcd13d34db2b6ea0def7a7a",
+              "reused": true
+            },
+            {
+              "state_sha256": "1ce255688480d8df69aed526383eaae0a66fbcf96c6304f86c32bd58b4c85870",
+              "reused": true
+            },
+            {
+              "state_sha256": "f5173925f09416cd5739050bc53bff2697c0dda8f5b9f5e4e62e866d52873b9f",
+              "reused": true
+            },
+            {
+              "state_sha256": "16d9ac97235818a1276eb20703c5ea7ba8450b7871df53a1202f1aa0bcbed366",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.02968581486493349
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.03283244930207729,
+        0.03299303911626339,
+        0.03282965114340186,
+        0.03288137726485729,
+        0.03412247681990266
+      ],
+      "warm_seconds_median": 0.03288137726485729,
+      "mean_unknowns": 2304,
+      "worst_evolved": 0.5382910827489857,
+      "max_repeat_error": 0.5382910827489857,
+      "representative_repeat": 4,
+      "timing_outliers": 0,
+      "field_check_repeat": 4,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          0.07252129735479712,
+          0.09272015110081272,
+          0.2186181202327484,
+          0.35470061255180185,
+          0.5386209054128893
+        ],
+        "gaps": [
+          0.0,
+          5.294801333874881e-07,
+          0.00030931971573429964,
+          0.0065954841068857194,
+          0.014243989566104103
+        ],
+        "info": {
+          "wall_seconds": 0.4496394111774862,
+          "mean_unknowns": 2304,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 140,
+          "dt": 0.008571428571428572,
+          "fft_grid": 48,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574910.7122192,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574911.1755326,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 8.747287489939481
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:64:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.505274232942611,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.505274232942611,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574913.0568185,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574913.5767257,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": false
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": false
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": false
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": false
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.16341408481821418
+        },
+        {
+          "cold": false,
+          "seconds": 0.08215880393981934,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.08215880393981934,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574914.755429,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574914.851709,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": true
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": true
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03035715501755476
+        },
+        {
+          "cold": false,
+          "seconds": 0.08237050054594874,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.08237050054594874,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574915.898462,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574915.9948945,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": true
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": true
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030430905055254698
+        },
+        {
+          "cold": false,
+          "seconds": 0.08244144497439265,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.08244144497439265,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574917.0417864,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574917.1385248,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": true
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": true
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03040434792637825
+        },
+        {
+          "cold": false,
+          "seconds": 0.08273132797330618,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.08273132797330618,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574918.1860476,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574918.2822158,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": true
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": true
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030356761068105698
+        },
+        {
+          "cold": false,
+          "seconds": 0.08273487072438002,
+          "errors": [
+            0.016309809125289575,
+            0.025199376210440542,
+            0.06624416556949429,
+            0.17875971545407907,
+            0.2487481555794379
+          ],
+          "worst_evolved": 0.2487481555794379,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.08273487072438002,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574919.3289692,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574919.425735,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "9341c1040fc0bbfa961a64aedf961bad3bb8dbebe55254691a8b5ba13ce2dcac",
+              "reused": true
+            },
+            {
+              "state_sha256": "f75a5ec7b9e70fec9c9ba5ba50b186e8a4e6af2546495b541fb17a69876eee9b",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf1b700d3de3bcb88823d6e9c82f2ee251ae1592d69c460fec273717642d230d",
+              "reused": true
+            },
+            {
+              "state_sha256": "4f4d8ac22eb74c5b9c4740fff46771b2e3f8b1c96f23488c71d998789396d87d",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030301679857075214
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.08215880393981934,
+        0.08237050054594874,
+        0.08244144497439265,
+        0.08273132797330618,
+        0.08273487072438002
+      ],
+      "warm_seconds_median": 0.08244144497439265,
+      "mean_unknowns": 4096,
+      "worst_evolved": 0.2487481555794379,
+      "max_repeat_error": 0.2487481555794379,
+      "representative_repeat": 3,
+      "timing_outliers": 0,
+      "field_check_repeat": 3,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          0.016309809125289575,
+          0.025199378393639577,
+          0.06624523367675722,
+          0.17877673473008043,
+          0.24877126671133706
+        ],
+        "gaps": [
+          0.0,
+          2.431273585307626e-08,
+          1.3541736310867849e-05,
+          0.0005345604263210972,
+          0.0009028733564948183
+        ],
+        "info": {
+          "wall_seconds": 0.524675477296114,
+          "mean_unknowns": 4096,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 372,
+          "dt": 0.0032258064516129032,
+          "fft_grid": 64,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574920.4780624,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574921.0176094,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 9.824845643248409
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:64:2:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.4134018183685839,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.4134018183685839,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574922.2261498,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574922.6538312,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": false
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": false
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": false
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": false
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.15967705007642508
+        },
+        {
+          "cold": false,
+          "seconds": 0.04425755189731717,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.04425755189731717,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574923.8305748,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574923.8883502,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": true
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": true
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03045315109193325
+        },
+        {
+          "cold": false,
+          "seconds": 0.04364778567105532,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.04364778567105532,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574924.9347503,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574924.9918995,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": true
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": true
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.034850819036364555
+        },
+        {
+          "cold": false,
+          "seconds": 0.0435793986544013,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.0435793986544013,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574926.0419297,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574926.0995536,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": true
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": true
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030356063041836023
+        },
+        {
+          "cold": false,
+          "seconds": 0.043779721949249506,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.043779721949249506,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574927.1470613,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574927.2049775,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": true
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": true
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030448209960013628
+        },
+        {
+          "cold": false,
+          "seconds": 0.043936656787991524,
+          "errors": [
+            0.016309809125289575,
+            0.025199343774159774,
+            0.06622336783668932,
+            0.1785220919047111,
+            0.24839218770769428
+          ],
+          "worst_evolved": 0.24839218770769428,
+          "mean_unknowns": 4096,
+          "info": {
+            "wall_seconds": 0.043936656787991524,
+            "mean_unknowns": 4096,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 96,
+            "dt": 0.012499999999999999,
+            "fft_grid": 64,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574928.2513194,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574928.3086684,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "3af183593dc8c201bcdba140bccb342ab67c2c2ecd2c11d995bde8f2c24e0985",
+              "reused": true
+            },
+            {
+              "state_sha256": "e43c7e21a1e4ffc93c67caab325f8100fe522dbea7950ef768fb4232356414ca",
+              "reused": true
+            },
+            {
+              "state_sha256": "cf79c97f74c466e73df11d5962ea8a1a4d8846fda8b3615dcf16fa78d8f938b3",
+              "reused": true
+            },
+            {
+              "state_sha256": "c67e2905ee772280ad003e963c3f14a0ae7245f9f51624810d2822ef66e2d477",
+              "reused": true
+            },
+            {
+              "state_sha256": "f7fbad58d3ec28ee92522191a0645e51cc5f1015bb372fe381dbe95f6ff6a0ec",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030438711866736412
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.04425755189731717,
+        0.04364778567105532,
+        0.0435793986544013,
+        0.043779721949249506,
+        0.043936656787991524
+      ],
+      "warm_seconds_median": 0.043779721949249506,
+      "mean_unknowns": 4096,
+      "worst_evolved": 0.24839218770769428,
+      "max_repeat_error": 0.24839218770769428,
+      "representative_repeat": 4,
+      "timing_outliers": 0,
+      "field_check_repeat": 4,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          0.016309809125289575,
+          0.025199376210440542,
+          0.06624416556949429,
+          0.17875971545407907,
+          0.2487481555794379
+        ],
+        "gaps": [
+          0.0,
+          3.4314943831200276e-07,
+          0.0001919040844065097,
+          0.0034790829864930367,
+          0.005807861077025242
+        ],
+        "info": {
+          "wall_seconds": 0.4990754262544215,
+          "mean_unknowns": 4096,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 188,
+          "dt": 0.006382978723404255,
+          "fft_grid": 64,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574929.361695,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574929.8752074,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 8.86154621699825
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:96:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.5645436835475266,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.5645436835475266,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574931.7254567,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574932.304436,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": false
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": false
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": false
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": false
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.17328471736982465
+        },
+        {
+          "cold": false,
+          "seconds": 0.13925543799996376,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.13925543799996376,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574933.4937403,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574933.6468303,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": true
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.0322625357657671
+        },
+        {
+          "cold": false,
+          "seconds": 0.13927330309525132,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.13927330309525132,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574934.6949103,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574934.8478825,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": true
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.032467403914779425
+        },
+        {
+          "cold": false,
+          "seconds": 0.13922501914203167,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.13922501914203167,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574935.895929,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574936.047865,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": true
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.032308587804436684
+        },
+        {
+          "cold": false,
+          "seconds": 0.13913299422711134,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.13913299422711134,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574937.0959468,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574937.247892,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": true
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03226507781073451
+        },
+        {
+          "cold": false,
+          "seconds": 0.13902654591947794,
+          "errors": [
+            0.001424493441874879,
+            0.003978537961206371,
+            0.02324963306376407,
+            0.09088925850966083,
+            0.15278430923832975
+          ],
+          "worst_evolved": 0.15278430923832975,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.13902654591947794,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 280,
+            "dt": 0.004285714285714286,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574938.2964194,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574938.4489305,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "a352e25cae6794a6f029dd4d14076aca14900deca67859e8e4d314be2797a0aa",
+              "reused": true
+            },
+            {
+              "state_sha256": "9a0e569e0b2c7e1ebb5282bf95589cbf2fea227120e9f1f659eb54f6b0b635a2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6c11e47ef9e3db2a7330a796d449ec6e5786786d3929d67f7e94b2a61486839e",
+              "reused": true
+            },
+            {
+              "state_sha256": "50ef6dd6c3f47429544df7b039f1eb0847a9aedcd9d335a289e66ed7bf6ccad9",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03233074117451906
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.13925543799996376,
+        0.13927330309525132,
+        0.13922501914203167,
+        0.13913299422711134,
+        0.13902654591947794
+      ],
+      "warm_seconds_median": 0.13922501914203167,
+      "mean_unknowns": 9216,
+      "worst_evolved": 0.15278430923832975,
+      "max_repeat_error": 0.15278430923832975,
+      "representative_repeat": 3,
+      "timing_outliers": 0,
+      "field_check_repeat": 3,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          0.001424493441874879,
+          0.0039785378705392465,
+          0.023249765460294253,
+          0.09089242449534131,
+          0.15278708939938315
+        ],
+        "gaps": [
+          0.0,
+          5.1706930714330746e-09,
+          5.157941700651578e-06,
+          0.00012695868982529044,
+          0.0001384532960281504
+        ],
+        "info": {
+          "wall_seconds": 0.6450258530676365,
+          "mean_unknowns": 9216,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 556,
+          "dt": 0.002158273381294964,
+          "fft_grid": 96,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574939.5034683,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574940.162941,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 10.303187370765954
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:96:2:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.42622616700828075,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.42622616700828075,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574941.4055696,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574941.8456736,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": false
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": false
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": false
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": false
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.16605922766029835
+        },
+        {
+          "cold": false,
+          "seconds": 0.07143477397039533,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.07143477397039533,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574943.0285275,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574943.1130755,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": true
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": true
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03586833318695426
+        },
+        {
+          "cold": false,
+          "seconds": 0.07119624875485897,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.07119624875485897,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574944.1659615,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574944.2505043,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": true
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": true
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03165150433778763
+        },
+        {
+          "cold": false,
+          "seconds": 0.0714302328415215,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.0714302328415215,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574945.2970457,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574945.38176,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": true
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": true
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031574889086186886
+        },
+        {
+          "cold": false,
+          "seconds": 0.07125894678756595,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.07125894678756595,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574946.4303327,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574946.5147817,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": true
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": true
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031612686812877655
+        },
+        {
+          "cold": false,
+          "seconds": 0.0715650082565844,
+          "errors": [
+            0.001424493441874879,
+            0.003978539613518785,
+            0.023245958145560765,
+            0.09083939606984665,
+            0.15272875471029457
+          ],
+          "worst_evolved": 0.15272875471029457,
+          "mean_unknowns": 9216,
+          "info": {
+            "wall_seconds": 0.0715650082565844,
+            "mean_unknowns": 9216,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 140,
+            "dt": 0.008571428571428572,
+            "fft_grid": 96,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574947.5624073,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574947.6484053,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "24200aefcb6ece93fee663df63515ad16c2c0d3143b36d849b790fd7e3691581",
+              "reused": true
+            },
+            {
+              "state_sha256": "27e3b406adc0cb3e1533fd57cefafea7295a5c83a2e3d796d7b29691de2f83bb",
+              "reused": true
+            },
+            {
+              "state_sha256": "75590a6b083a0578c3845de499a212b208e10cf02d55daa715df4d4623f590f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "84fb436d070b5dfdd0fa36e36e8617d275f17d0609c12b3a118fc3ee4cc48833",
+              "reused": true
+            },
+            {
+              "state_sha256": "b2074096b16312a274d5508c98a0fc3f257b4fa96a6920dfd2d4db04700653ad",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.032208690885454416
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.07143477397039533,
+        0.07119624875485897,
+        0.0714302328415215,
+        0.07125894678756595,
+        0.0715650082565844
+      ],
+      "warm_seconds_median": 0.0714302328415215,
+      "mean_unknowns": 9216,
+      "worst_evolved": 0.15272875471029457,
+      "max_repeat_error": 0.15272875471029457,
+      "representative_repeat": 3,
+      "timing_outliers": 0,
+      "field_check_repeat": 3,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          0.001424493441874879,
+          0.003978537961206371,
+          0.02324963306376407,
+          0.09088925850966083,
+          0.15278430923832975
+        ],
+        "gaps": [
+          0.0,
+          8.14673388122179e-08,
+          7.887962334699434e-05,
+          0.0010735546723062794,
+          0.0012451976691481468
+        ],
+        "info": {
+          "wall_seconds": 0.5000647329725325,
+          "mean_unknowns": 9216,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 280,
+          "dt": 0.004285714285714286,
+          "fft_grid": 96,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574948.7047944,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574949.2193658,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 9.030933898873627
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:128:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.5888392738997936,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.5888392738997936,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574951.1074948,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574951.7107499,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": false
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": false
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": false
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": false
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.17744011199101806
+        },
+        {
+          "cold": false,
+          "seconds": 0.16809930419549346,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.16809930419549346,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574952.9041855,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574953.0855088,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": true
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": true
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030873400159180164
+        },
+        {
+          "cold": false,
+          "seconds": 0.16788347018882632,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.16788347018882632,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574954.1324334,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574954.3136225,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": true
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": true
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030908194836229086
+        },
+        {
+          "cold": false,
+          "seconds": 0.1681867758743465,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.1681867758743465,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574955.3602133,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574955.5411081,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": true
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": true
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030906052328646183
+        },
+        {
+          "cold": false,
+          "seconds": 0.1679794816300273,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.1679794816300273,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574956.590261,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574956.7714725,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": true
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": true
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030912375077605247
+        },
+        {
+          "cold": false,
+          "seconds": 0.1679643578827381,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204277538376254,
+            0.0038998606432894163,
+            0.017403657653602776,
+            0.02642299703022601
+          ],
+          "worst_evolved": 0.02642299703022601,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.1679643578827381,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 372,
+            "dt": 0.0032258064516129032,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574957.8177722,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574957.9989502,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "5875c9c4180c0477c84170bc5da845864ec9bd0d58c614bd83ef8b95384fd3fe",
+              "reused": true
+            },
+            {
+              "state_sha256": "3a81971675f6c13762f007256a9bd8b14a0c0671c069d76509944af3e60b03f2",
+              "reused": true
+            },
+            {
+              "state_sha256": "6d2957fded40b97094a0897b12d65dbdd45739eca0b4cbfe07e538b17a924503",
+              "reused": true
+            },
+            {
+              "state_sha256": "76d32af9b2502c2c388b7ba6261e02b7155cfd9455c9750f2eef31a2f7c47d39",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030940044205635786
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.16809930419549346,
+        0.16788347018882632,
+        0.1681867758743465,
+        0.1679794816300273,
+        0.1679643578827381
+      ],
+      "warm_seconds_median": 0.1679794816300273,
+      "mean_unknowns": 16384,
+      "worst_evolved": 0.02642299703022601,
+      "max_repeat_error": 0.02642299703022601,
+      "representative_repeat": 4,
+      "timing_outliers": 0,
+      "field_check_repeat": 4,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          0.0001844768867920205,
+          0.0005204275943128045,
+          0.0038999678655696484,
+          0.01740471555050141,
+          0.026424033366231513
+        ],
+        "gaps": [
+          0.0,
+          2.1680016138867045e-09,
+          1.974164795776213e-06,
+          3.1027782702314114e-05,
+          1.923072611143033e-05
+        ],
+        "info": {
+          "wall_seconds": 0.7069079480133951,
+          "mean_unknowns": 16384,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 740,
+          "dt": 0.0016216216216216215,
+          "fft_grid": 128,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574959.052949,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574959.7742586,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 10.561849841848016
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:128:2:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.46924199210479856,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.46924199210479856,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574961.0178924,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574961.5014236,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": false
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": false
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": false
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": false
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.17188900196924806
+        },
+        {
+          "cold": false,
+          "seconds": 0.08682345505803823,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.08682345505803823,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574962.6902547,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574962.7905116,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": true
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": true
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": true
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030521248001605272
+        },
+        {
+          "cold": false,
+          "seconds": 0.08676458476111293,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.08676458476111293,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574963.8382208,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574963.937374,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": true
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": true
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": true
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030571098905056715
+        },
+        {
+          "cold": false,
+          "seconds": 0.08693776419386268,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.08693776419386268,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574964.98369,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574965.0836449,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": true
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": true
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": true
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03050966514274478
+        },
+        {
+          "cold": false,
+          "seconds": 0.08661624602973461,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.08661624602973461,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574966.130287,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574966.2293835,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": true
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": true
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": true
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03066190704703331
+        },
+        {
+          "cold": false,
+          "seconds": 0.08671170100569725,
+          "errors": [
+            0.0001844768867920205,
+            0.0005204302941067179,
+            0.0038973790129401666,
+            0.017386193826952084,
+            0.02640345320789318
+          ],
+          "worst_evolved": 0.02640345320789318,
+          "mean_unknowns": 16384,
+          "info": {
+            "wall_seconds": 0.08671170100569725,
+            "mean_unknowns": 16384,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 188,
+            "dt": 0.006382978723404255,
+            "fft_grid": 128,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574967.27523,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574967.37458,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "e3e4b3ea8e2cba8012c63c2c012a92b8a74366847566e34f3cb58f855900a9f6",
+              "reused": true
+            },
+            {
+              "state_sha256": "906433b1644f1ea6607f029d1decd3934a556561a4e279973a07c5d4876f9e75",
+              "reused": true
+            },
+            {
+              "state_sha256": "ddc03495fa4746890f355b8ca9fc0c48a9177dd2cccf15730754ff801a25cd51",
+              "reused": true
+            },
+            {
+              "state_sha256": "f2a72b2750c88be117ea8c7078064bd9d9a1c66fa9f37a68276884e1b1bd49d4",
+              "reused": true
+            },
+            {
+              "state_sha256": "b525b8d8a2b35fb1789d181819ed6a0139a3d5888188aa0cb0f7d2c195fad300",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.030517147853970528
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.08682345505803823,
+        0.08676458476111293,
+        0.08693776419386268,
+        0.08661624602973461,
+        0.08671170100569725
+      ],
+      "warm_seconds_median": 0.08676458476111293,
+      "mean_unknowns": 16384,
+      "worst_evolved": 0.02640345320789318,
+      "max_repeat_error": 0.02640345320789318,
+      "representative_repeat": 2,
+      "timing_outliers": 0,
+      "field_check_repeat": 2,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          0.0001844768867920205,
+          0.0005204277538376254,
+          0.0038998606432894163,
+          0.017403657653602776,
+          0.02642299703022601
+        ],
+        "gaps": [
+          0.0,
+          3.276215144881277e-08,
+          2.8874343428753946e-05,
+          0.00027938214957839855,
+          0.00017971057712534572
+        ],
+        "info": {
+          "wall_seconds": 0.5451786960475147,
+          "mean_unknowns": 16384,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 372,
+          "dt": 0.0032258064516129032,
+          "fft_grid": 128,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574968.427708,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574968.987529,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 9.193575777113438
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:160:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.6628980510868132,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.6628980510868132,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574970.8843887,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574971.5610826,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": false
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": false
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": false
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": false
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.17253253096714616
+        },
+        {
+          "cold": false,
+          "seconds": 0.2273105951026082,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.2273105951026082,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574972.7505686,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574972.9913697,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": true
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": true
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": true
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": true
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03115819487720728
+        },
+        {
+          "cold": false,
+          "seconds": 0.22757299104705453,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.22757299104705453,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574974.0388777,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574974.2802737,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": true
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": true
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": true
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": true
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.033385870046913624
+        },
+        {
+          "cold": false,
+          "seconds": 0.22685664612799883,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.22685664612799883,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574975.3292668,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574975.5688224,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": true
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": true
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": true
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": true
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031190948095172644
+        },
+        {
+          "cold": false,
+          "seconds": 0.22718512918800116,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.22718512918800116,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574976.6162891,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574976.8569214,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": true
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": true
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": true
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": true
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031106033828109503
+        },
+        {
+          "cold": false,
+          "seconds": 0.22723920410498977,
+          "errors": [
+            2.5093614849263335e-05,
+            5.07371934146106e-05,
+            0.000429163374421757,
+            0.0016643292554223892,
+            0.0020322615587542395
+          ],
+          "worst_evolved": 0.0020322615587542395,
+          "mean_unknowns": 25600,
+          "info": {
+            "wall_seconds": 0.22723920410498977,
+            "mean_unknowns": 25600,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 464,
+            "dt": 0.002586206896551724,
+            "fft_grid": 160,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574977.9032989,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574978.1438193,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "5484e08f82c85178dbaf26d2ea7f569c19a1f9e78d3b9c017f8706e45068ba6b",
+              "reused": true
+            },
+            {
+              "state_sha256": "574c09f4bcdfd22d16dabf35225a0be0c4411c89a9d522ae8ddcb92dd1958bed",
+              "reused": true
+            },
+            {
+              "state_sha256": "e992b01264e638e5c65f9aafc0cef4c163e756af72e1f8a44a538b370d018ded",
+              "reused": true
+            },
+            {
+              "state_sha256": "7537a687a3b6ae35364750c8fd77c08ba67f903777cf16739a2d373a9eb227ed",
+              "reused": true
+            },
+            {
+              "state_sha256": "12d517ea5753663f2d1e49eea8f36577e0e24942dccffbd9450c92285521d465",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031211962923407555
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.2273105951026082,
+        0.22757299104705453,
+        0.22685664612799883,
+        0.22718512918800116,
+        0.22723920410498977
+      ],
+      "warm_seconds_median": 0.22723920410498977,
+      "mean_unknowns": 25600,
+      "worst_evolved": 0.0020322615587542395,
+      "max_repeat_error": 0.0020322615587542395,
+      "representative_repeat": 5,
+      "timing_outliers": 0,
+      "field_check_repeat": 5,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          2.5093614849263335e-05,
+          5.073717951394329e-05,
+          0.00042928825273037694,
+          0.001664830942068662,
+          0.0020325476510551265
+        ],
+        "gaps": [
+          0.0,
+          1.0227646165096165e-09,
+          7.409809134561051e-07,
+          6.5672881570638594e-06,
+          2.8202883051354822e-06
+        ],
+        "info": {
+          "wall_seconds": 0.8756354958750308,
+          "mean_unknowns": 25600,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 924,
+          "dt": 0.0012987012987012987,
+          "fft_grid": 160,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574979.1991472,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574980.088929,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 11.103304863907397
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:160:2:0",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "failed",
+      "exception": "AssertionError()",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2final2/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 169, in main\n    assert np.isfinite(errors).all()\n           ~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n",
+      "total_elapsed_seconds": 1.7031773556955159
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:192:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.7114108297973871,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.7114108297973871,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574983.698251,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574984.4236972,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": false
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": false
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": false
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": false
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.20860374113544822
+        },
+        {
+          "cold": false,
+          "seconds": 0.2848628549836576,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.2848628549836576,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574985.6484015,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574985.947139,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": true
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": true
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": true
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": true
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03134619211778045
+        },
+        {
+          "cold": false,
+          "seconds": 0.2851169556379318,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.2851169556379318,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574986.9943101,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574987.2938108,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": true
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": true
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": true
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": true
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.031560370698571205
+        },
+        {
+          "cold": false,
+          "seconds": 0.28539078403264284,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.28539078403264284,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574988.3405561,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574988.638877,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": true
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": true
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": true
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": true
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03159899218007922
+        },
+        {
+          "cold": false,
+          "seconds": 0.28480546176433563,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.28480546176433563,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574989.6864324,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574989.984573,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": true
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": true
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": true
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": true
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03134174877777696
+        },
+        {
+          "cold": false,
+          "seconds": 0.28507790388539433,
+          "errors": [
+            3.4443227516378584e-06,
+            6.530248333527071e-06,
+            9.93551006270842e-05,
+            0.00040148714517866245,
+            0.0003074247022181542
+          ],
+          "worst_evolved": 0.00040148714517866245,
+          "mean_unknowns": 36864,
+          "info": {
+            "wall_seconds": 0.28507790388539433,
+            "mean_unknowns": 36864,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 556,
+            "dt": 0.002158273381294964,
+            "fft_grid": 192,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574991.0317607,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574991.330319,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "dad861f05d6f693e8ce1aae35b201c7f2e3d9621f6686d5ae0e0702808e4c0dd",
+              "reused": true
+            },
+            {
+              "state_sha256": "008305ce1ec8b693e0bb87a28b256220d1bd9dd3d7e37d22020b0eb8d0bc841a",
+              "reused": true
+            },
+            {
+              "state_sha256": "61a08726f469a097e2c40ee2718db4edac5f8ad5f921384ea7428b54660e7c7e",
+              "reused": true
+            },
+            {
+              "state_sha256": "dcc98b1fce97ee9588d11e63d783aca712ed9513707b1738c697953efa851cab",
+              "reused": true
+            },
+            {
+              "state_sha256": "dac348e684e790455f4299be4bf1efa5259ee832f68a11e28a178b1826e2c2e1",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03131371410563588
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.2848628549836576,
+        0.2851169556379318,
+        0.28539078403264284,
+        0.28480546176433563,
+        0.28507790388539433
+      ],
+      "warm_seconds_median": 0.28507790388539433,
+      "mean_unknowns": 36864,
+      "worst_evolved": 0.00040148714517866245,
+      "max_repeat_error": 0.00040148714517866245,
+      "representative_repeat": 5,
+      "timing_outliers": 0,
+      "field_check_repeat": 5,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          3.4443227516378584e-06,
+          6.530230320766217e-06,
+          9.939998559766479e-05,
+          0.0004016068650774255,
+          0.00030748031013041116
+        ],
+        "gaps": [
+          0.0,
+          4.935192513606199e-10,
+          3.261917334980976e-07,
+          1.3187549680564606e-06,
+          5.183414609545806e-07
+        ],
+        "info": {
+          "wall_seconds": 0.9302905239164829,
+          "mean_unknowns": 36864,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 1108,
+          "dt": 0.0010830324909747292,
+          "fft_grid": 192,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796574992.3857992,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796574993.330403,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 11.512810570187867
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:192:2:0",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "failed",
+      "exception": "AssertionError()",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2final2/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 169, in main\n    assert np.isfinite(errors).all()\n           ~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n",
+      "total_elapsed_seconds": 1.7266907547600567
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:256:1:0",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 0.8302327352575958,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.8302327352575958,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574997.0172436,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574997.8622723,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": false
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": false
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": false
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": false
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 0.20603172620758414
+        },
+        {
+          "cold": false,
+          "seconds": 0.3623826359398663,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.3623826359398663,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796574999.0836678,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796574999.4607298,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": true
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": true
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": true
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": true
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03261756291612983
+        },
+        {
+          "cold": false,
+          "seconds": 0.3623214988037944,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.3623214988037944,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796575000.5087588,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796575000.8849308,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": true
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": true
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": true
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": true
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03383467625826597
+        },
+        {
+          "cold": false,
+          "seconds": 0.36230071634054184,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.36230071634054184,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796575001.9344935,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796575002.3105943,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": true
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": true
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": true
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": true
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03739010915160179
+        },
+        {
+          "cold": false,
+          "seconds": 0.36228710412979126,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.36228710412979126,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796575003.36381,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796575003.738992,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": true
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": true
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": true
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": true
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03401509113609791
+        },
+        {
+          "cold": false,
+          "seconds": 0.3626185283064842,
+          "errors": [
+            6.555252428066458e-08,
+            1.339554490078086e-07,
+            7.484117801359729e-06,
+            4.244640804058086e-05,
+            1.0771349014669134e-05
+          ],
+          "worst_evolved": 4.244640804058086e-05,
+          "mean_unknowns": 65536,
+          "info": {
+            "wall_seconds": 0.3626185283064842,
+            "mean_unknowns": 65536,
+            "mean_decoder_leaves": 0,
+            "mean_leaves": 1,
+            "projection_seconds": 0.0,
+            "steps": 740,
+            "dt": 0.0016216216216216215,
+            "fft_grid": 256,
+            "new_kernel_shapes": 1
+          },
+          "contention": [
+            {
+              "time": 1796575004.7882426,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796575005.164488,
+              "own_gpu": [
+                "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [],
+          "score_cache_records": [
+            {
+              "state_sha256": "c74370e57a4351325709079108bdb8090018b722d430c5245bd8afc8de6d4076",
+              "reused": true
+            },
+            {
+              "state_sha256": "25084e25449f95989ed7794e71d0a19f1e1a048cd0e956e9249fbd51eaf0c7b8",
+              "reused": true
+            },
+            {
+              "state_sha256": "4c4b06306e24f0ae8ea1514303173f59d305798ca1cdf2e5986a3f221f386e6d",
+              "reused": true
+            },
+            {
+              "state_sha256": "2bf2614e37494cf43d46eadcd5a97de6d07cb2ecc2bfd8aab1bc8f5d0924a357",
+              "reused": true
+            },
+            {
+              "state_sha256": "badae271dc2a056e956858fd16df7514b74179ff1399864efc4bc8bfe7e2f0b0",
+              "reused": true
+            }
+          ],
+          "untimed_scoring_seconds": 0.03264157194644213
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        0.3623826359398663,
+        0.3623214988037944,
+        0.36230071634054184,
+        0.36228710412979126,
+        0.3626185283064842
+      ],
+      "warm_seconds_median": 0.3623214988037944,
+      "mean_unknowns": 65536,
+      "worst_evolved": 4.244640804058086e-05,
+      "max_repeat_error": 4.244640804058086e-05,
+      "representative_repeat": 2,
+      "timing_outliers": 0,
+      "field_check_repeat": 2,
+      "step_check": {
+        "factor": 0.5,
+        "errors": [
+          6.555252428066458e-08,
+          1.339547695366207e-07,
+          7.487910749907749e-06,
+          4.24551230134961e-05,
+          1.0775525023735658e-05
+        ],
+        "gaps": [
+          0.0,
+          1.5866404807667086e-10,
+          9.985031273592278e-08,
+          1.0816484983254802e-07,
+          8.498190274339e-08
+        ],
+        "info": {
+          "wall_seconds": 1.1449257261119783,
+          "mean_unknowns": 65536,
+          "mean_decoder_leaves": 0,
+          "mean_leaves": 1,
+          "projection_seconds": 0.0,
+          "steps": 1476,
+          "dt": 0.0008130081300813008,
+          "fft_grid": 256,
+          "new_kernel_shapes": 1
+        },
+        "contention": [
+          {
+            "time": 1796575006.219578,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796575007.3787096,
+            "own_gpu": [
+              "GPU-c5306a2f-78c3-a94a-601d-88b481116295"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "total_elapsed_seconds": 12.300198132637888
+    },
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "uniform",
+      "method": "spectral",
+      "setting": "uniform:256:2:0",
+      "repetitions": [],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "failed",
+      "exception": "AssertionError()",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2final2/experiments/burgers-tree-embeddings/nonlinear/nsdec2/job_round2.py\", line 169, in main\n    assert np.isfinite(errors).all()\n           ~~~~~~~~~~~~~~~~~~~~~~~^^\nAssertionError\n",
+      "total_elapsed_seconds": 1.8148887138813734
+    }
+  ],
+  "output_times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "initial_field_evaluation_timed": true,
+  "score_cache_policy": "within-configuration field rendering only; identical complete output-state bytes; every solve recomputed",
+  "kernel_cache_scope": "per case and leaf family across threshold/step sweep; every state and iterative guess reset by run"
+}

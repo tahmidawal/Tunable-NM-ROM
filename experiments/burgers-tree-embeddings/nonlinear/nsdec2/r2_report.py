@@ -121,7 +121,7 @@ def main():
             lines+=['','| Against closure control | Count ratio to smallest | Time ratio to fastest |','|---|---:|---:|']
             for c in closure['comparison']['controls']:
                 if c['available'] and 'time_ratio' in c:lines.append(f"| {'polynomial' if 'poly' in c['methods'] else 'matched POD'} | {c['count_ratio']:.7g} | {c['time_ratio']:.7g} |")
-            lines+=['',f"The short REPORT.md uses this separately identified native thin-case panel; its other panels use the original complete allocation. All {closure['configurations']} closure settings, including any failures, remain in the raw tables below.",'']
+            lines+=['',f"The short REPORT.md additionally displays this separately identified native thin-case control panel, alongside all original complete-sweep panels. All {closure['configurations']} closure settings, including any failures, remain in the raw tables below.",'']
         lines+=['','| Case / coupling | Against control | Coordinate ratio to smallest | Time ratio to fastest |','|---|---|---:|---:|']
         for p in final['comparisons']:
             for c in p['controls']:

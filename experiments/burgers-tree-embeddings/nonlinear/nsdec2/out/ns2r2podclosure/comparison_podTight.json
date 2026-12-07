@@ -1,0 +1,4768 @@
+{
+  "meta": {
+    "job": "7946088",
+    "commit": "d0c16ee8d2ce6674c929af45fa156eb3a26202bd",
+    "device": "cuda:0",
+    "jax": "0.10.2",
+    "f64": true,
+    "matmul_precision": "highest",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/ns2r2podclosure/output",
+    "model": "r2a7solver64",
+    "cases": "nsB_thin",
+    "modes": "pod",
+    "repeats": 6,
+    "specs": "tree4p6:0.002:2:0.1",
+    "grid": 256,
+    "lmax": 6,
+    "fit_iters": 5,
+    "end": 1.2,
+    "base_p": 0,
+    "leaf_policy": "economical",
+    "elliptic_check": true,
+    "predictor": 0.025,
+    "half": true,
+    "poisson_tol": 1e-05
+  },
+  "model_sha256": "b16caa57fae3696e6820138f3375bdb1c27160c15f0ec121a36a69f05ac43f69",
+  "status": "complete",
+  "rows": [
+    {
+      "case": "nsB_thin",
+      "case_parameters": {
+        "case": "nsB_thin",
+        "rho": 80.0,
+        "delta": 0.05,
+        "nu": 0.0001
+      },
+      "backend": "tree4p6",
+      "method": "pod",
+      "setting": "tree4p6:0.002:2:0.1",
+      "repetitions": [
+        {
+          "cold": true,
+          "seconds": 142.07822071760893,
+          "errors": [
+            6.644552271744957e-05,
+            0.00111663566109277,
+            0.007944301034076234,
+            0.01739807707996056,
+            0.022082032157749787
+          ],
+          "worst_evolved": 0.022082032157749787,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 142.07822071760893,
+            "projection_seconds": 7.020922282710671,
+            "setup_seconds": 17.502772057428956,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228720,
+            "max_poisson_residual": 9.999695515492847e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796602955.3072066,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602957.4032776,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602959.4209104,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602961.4397557,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602963.455289,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602965.4699428,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602967.484422,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602969.500063,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602971.515201,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602973.5340347,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602975.5493402,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602977.5649743,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602979.5809739,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602981.5971434,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602983.6141336,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602985.6536732,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602987.6695833,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602989.6850173,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602991.7012584,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602993.7167366,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602995.7368991,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602997.7522988,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796602999.7688527,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603001.7844858,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603003.7987676,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603005.8142684,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603007.8295286,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603009.8460429,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603011.8621433,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603013.877364,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603015.8927987,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603017.9080162,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603019.9230497,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603021.9438756,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603023.9597778,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603025.9749389,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603027.9900777,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603030.0058649,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603032.0547307,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603034.0785592,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603036.0970595,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603038.1155825,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603040.1349006,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603042.1540816,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603044.1735566,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603046.191716,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603048.209654,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603050.2275844,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603052.246173,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603054.2646785,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603056.2815454,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603058.3003776,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603060.3187997,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603062.337415,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603064.3552945,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603066.3729973,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603068.4090714,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603070.4272397,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603072.451098,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603074.470148,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603076.4894845,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603078.5082946,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603080.5276015,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603082.5481946,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603084.5943627,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603086.6120923,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603088.6306937,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603090.6524312,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603092.6711755,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603094.689828,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603096.7085276,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603097.4049878,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "a94012259c0520e5a7ae2bb2b6f1dabfc79ce49e9293575350b17ec240bb02fb",
+              "reused": false
+            },
+            {
+              "state_sha256": "9dddab252d1676e88c204e24c482897b7d636753743fff259210b89fd8a51d8c",
+              "reused": false
+            },
+            {
+              "state_sha256": "a21fe4cdd9a028a5364978aa192817fdfd8703ccefad1181971416d5ade8d2d5",
+              "reused": false
+            },
+            {
+              "state_sha256": "ff15c86ec515ee2d65a6ed34817a82443c4319652821202b22dd7eb5f8401592",
+              "reused": false
+            },
+            {
+              "state_sha256": "bd7b863da9a99beb427b8fdfbf1a08cd7e94d9b2abef67282e2b96d32000d262",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 10.331397395581007
+        },
+        {
+          "cold": false,
+          "seconds": 85.20507390424609,
+          "errors": [
+            6.644552642048444e-05,
+            0.0011166371577868161,
+            0.007944298313144952,
+            0.01739811076014683,
+            0.022082051747572672
+          ],
+          "worst_evolved": 0.022082051747572672,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 85.20507390424609,
+            "projection_seconds": 1.1322326082736254,
+            "setup_seconds": 12.93301522359252,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228758,
+            "max_poisson_residual": 9.999942681304623e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796603108.7598298,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603110.7786841,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603112.7967355,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603114.8147466,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603116.8325822,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603118.8531768,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603120.8709776,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603122.8895056,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603124.9076724,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603126.9255662,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603128.9433556,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603130.9614043,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603132.979916,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603134.9979582,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603137.0159338,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603139.0340278,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603141.0548708,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603143.0863934,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603145.1050782,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603147.1232386,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603149.141295,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603151.1619372,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603153.1803122,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603155.1987362,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603157.2175853,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603159.2355778,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603161.259195,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603163.2786026,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603165.2972798,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603167.3157659,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603169.3365366,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603171.3552556,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603173.3738782,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603175.3922935,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603177.4106932,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603179.429261,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603181.4478922,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603183.4657907,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603185.4830115,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603187.5018847,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603189.5205524,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603191.539388,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603193.5593417,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603193.9839444,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "9747640c19cc199664f3e11f02e52e5a3f002f5b41a7dc949a936cd14ac38ede",
+              "reused": false
+            },
+            {
+              "state_sha256": "212d04d63d39f1c73335b762c884346b947c60216fec16f6a8e47eb6477aaea3",
+              "reused": false
+            },
+            {
+              "state_sha256": "b55aa2aa68455fe4b14255b24de43ddb03cc9e8e0bc211425717f9be71e995e6",
+              "reused": false
+            },
+            {
+              "state_sha256": "8cee028beb9a1f4737e0df4a527c15fb6d5b547969857b1e987ae2519ca6d100",
+              "reused": false
+            },
+            {
+              "state_sha256": "8a9865c292b6679d45c484c62e447ecab9f7c7109ecf3b8edbde93c4eff8e765",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 9.986370781436563
+        },
+        {
+          "cold": false,
+          "seconds": 84.57066178880632,
+          "errors": [
+            6.64455264740509e-05,
+            0.0011166373628740246,
+            0.007944286946896598,
+            0.01739808823737495,
+            0.02208204330549469
+          ],
+          "worst_evolved": 0.02208204330549469,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 84.57066178880632,
+            "projection_seconds": 1.0919389389455318,
+            "setup_seconds": 12.700114529579878,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228736,
+            "max_poisson_residual": 9.999669002620854e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796603204.9929707,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603207.0118802,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603209.0606554,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603211.0789554,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603213.0980544,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603215.1164377,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603217.134347,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603219.1525123,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603221.1707287,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603223.189134,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603225.2071507,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603227.2252924,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603229.2437646,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603231.2683544,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603233.2877128,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603235.3063512,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603237.324871,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603239.3430452,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603241.3628833,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603243.3814335,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603245.399404,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603247.417962,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603249.4362278,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603251.4542973,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603253.4728093,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603255.4875407,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603257.502934,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603259.5192688,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603261.5352342,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603263.550405,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603265.571674,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603267.5869954,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603269.6059446,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603271.624828,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603273.644237,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603275.6663415,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603277.685294,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603279.703716,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603281.718972,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603283.7351613,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603285.7512314,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603287.7685843,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603289.5792794,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "2f3e77267c2f63333ea6f033a1e05000791d8fb07d6d000fdc3accad5de2fee5",
+              "reused": false
+            },
+            {
+              "state_sha256": "ab4ccc2c6af8ae4465002da756a147fc1e88563c11d90558799be9c5718f119a",
+              "reused": false
+            },
+            {
+              "state_sha256": "b35b3f2305def18ed6c61e58ffa657ba80f101c6743e751b0503dec9dee82d65",
+              "reused": false
+            },
+            {
+              "state_sha256": "53c59be89d3a5c5b9c8b62ab5ff76e2403b48ed2118981c080d5898d3ce0e3c2",
+              "reused": false
+            },
+            {
+              "state_sha256": "761596c35566575e9252c479affbcc01f392eebc3049a3c5fde25ca50acee6a9",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 3.350818818435073
+        },
+        {
+          "cold": false,
+          "seconds": 81.40516068413854,
+          "errors": [
+            6.644552606709526e-05,
+            0.0011166368307277776,
+            0.007944288234522203,
+            0.017398068022039165,
+            0.022082026845797367
+          ],
+          "worst_evolved": 0.022082026845797367,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 81.40516068413854,
+            "projection_seconds": 1.0782436523586512,
+            "setup_seconds": 9.73000113107264,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228673,
+            "max_poisson_residual": 9.99999889497612e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796603293.949701,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603295.96709,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603297.982169,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603299.9979498,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603302.0135903,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603304.0292885,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603306.0446675,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603308.0597878,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603310.0754356,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603312.091273,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603314.106758,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603316.122278,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603318.1377318,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603320.1534605,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603322.171131,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603324.1874435,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603326.204506,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603328.2203066,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603330.2364767,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603332.2516649,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603334.2720022,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603336.2878344,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603338.3028445,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603340.3185356,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603342.334148,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603344.352445,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603346.370773,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603348.3860931,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603350.4021025,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603352.4178848,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603354.435803,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603356.451661,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603358.47299,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603360.4891922,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603362.5049958,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603364.5209608,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603366.5638747,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603368.5813677,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603370.5967662,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603372.6120403,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603374.6274314,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603375.372922,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "4dea64325bd43a031bf641e51d2a38e38fe6c6f721f80fecd3f85c2651224451",
+              "reused": false
+            },
+            {
+              "state_sha256": "4ce68ad5b56417a13a60b816dd314f03620f8250033f531a95d313ba27697730",
+              "reused": false
+            },
+            {
+              "state_sha256": "71f63f0108d04b494f332c278890b2607c21be32c99abc1e4a86f43c0d78bd29",
+              "reused": false
+            },
+            {
+              "state_sha256": "8742b7de451c45837813002a31dbec5b2699cbe6c3307ee15264302507b8b234",
+              "reused": false
+            },
+            {
+              "state_sha256": "5204406952f0b57367e749640cd7636cbf0d1086402b7db8b183106cc8ce9034",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 3.307819401845336
+        },
+        {
+          "cold": false,
+          "seconds": 81.44754238799214,
+          "errors": [
+            6.64455264296064e-05,
+            0.0011166370669338603,
+            0.007944297886146815,
+            0.01739808489026657,
+            0.022082026826972804
+          ],
+          "worst_evolved": 0.022082026826972804,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 81.44754238799214,
+            "projection_seconds": 1.0629528481513262,
+            "setup_seconds": 9.766154805198312,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228677,
+            "max_poisson_residual": 9.999965326970085e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796603379.6971397,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603381.7129867,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603383.7278674,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603385.7433045,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603387.7603688,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603389.7800176,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603391.7954016,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603393.8110328,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603395.8271542,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603397.8426862,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603399.858131,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603401.8957298,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603403.9114258,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603405.926501,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603407.9425824,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603409.9578414,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603411.9757397,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603413.9913487,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603416.0096495,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603418.0248287,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603420.0404696,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603422.0561876,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603424.0775597,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603426.0935755,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603428.1087992,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603430.1247594,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603432.1407044,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603434.1559393,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603436.1717105,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603438.187069,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603440.2022786,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603442.2178118,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603444.233824,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603446.2492025,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603448.2663388,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603450.2875743,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603452.3169897,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603454.3323925,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603456.3490617,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603458.364403,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603460.3816617,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603461.1601913,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "cced0794e01d010c0915ea62bc0cbbc001e4f47f70343f472f97f79d8f3a6e91",
+              "reused": false
+            },
+            {
+              "state_sha256": "8dde67971ead4853b7cafc940aac42e7b1b938db8e17e16e6989c27f9eb7c93b",
+              "reused": false
+            },
+            {
+              "state_sha256": "bec3ace7f2bc88a4cc4ba97b59481f081659a1416eabb479f6f5ca48d1e9e388",
+              "reused": false
+            },
+            {
+              "state_sha256": "be36bbde2089ed473bdaaffb7e882bbe97bfa25b2ec858632768018d33c11337",
+              "reused": false
+            },
+            {
+              "state_sha256": "1ac6352a507bc83567fd7f6924f05bf97338c20776c9369d14b32754b7faf074",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 6.619989283382893
+        },
+        {
+          "cold": false,
+          "seconds": 83.72197496332228,
+          "errors": [
+            6.644552646663154e-05,
+            0.0011166377404787902,
+            0.00794429967812849,
+            0.01739810295592966,
+            0.022082045330072443
+          ],
+          "worst_evolved": 0.022082045330072443,
+          "mean_unknowns": 12843.333333333334,
+          "info": {
+            "wall_seconds": 83.72197496332228,
+            "projection_seconds": 1.0763199739158154,
+            "setup_seconds": 11.978305304422975,
+            "mean_unknowns": 12843.333333333334,
+            "mean_leaves": 989.2500000000001,
+            "mean_decoder_leaves": 0.0,
+            "history": [
+              {
+                "t": 0.0,
+                "interval": 0.1,
+                "unknowns": 9984,
+                "leaves": 736,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.1,
+                "interval": 0.1,
+                "unknowns": 7312,
+                "leaves": 592,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.2,
+                "interval": 0.09999999999999998,
+                "unknowns": 6896,
+                "leaves": 568,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.3,
+                "interval": 0.1,
+                "unknowns": 7568,
+                "leaves": 616,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.4,
+                "interval": 0.1,
+                "unknowns": 7088,
+                "leaves": 631,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.5,
+                "interval": 0.09999999999999998,
+                "unknowns": 9648,
+                "leaves": 772,
+                "decoder_leaves": 0,
+                "steps": 112
+              },
+              {
+                "t": 0.6,
+                "interval": 0.1,
+                "unknowns": 12376,
+                "leaves": 976,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7,
+                "interval": 0.1,
+                "unknowns": 14736,
+                "leaves": 1114,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.7999999999999999,
+                "interval": 0.1,
+                "unknowns": 18856,
+                "leaves": 1402,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.8999999999999999,
+                "interval": 0.1,
+                "unknowns": 19920,
+                "leaves": 1456,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 0.9999999999999999,
+                "interval": 0.1,
+                "unknowns": 21384,
+                "leaves": 1585,
+                "decoder_leaves": 0,
+                "steps": 113
+              },
+              {
+                "t": 1.0999999999999999,
+                "interval": 0.1,
+                "unknowns": 18352,
+                "leaves": 1423,
+                "decoder_leaves": 0,
+                "steps": 113
+              }
+            ],
+            "steps": 1354,
+            "cg_iterations": 228779,
+            "max_poisson_residual": 9.99980244103052e-06,
+            "fits": 0,
+            "tree_changes": 11,
+            "new_kernel_shapes": 10,
+            "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+            "reduced_leaf_dimension": 8,
+            "vorticity_order": 4,
+            "polynomial_order": 4,
+            "streamfunction_order": 6,
+            "preconditioner": "symmetric two-level DG V-cycle",
+            "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+            "time_step_rule": "global cubic conservative bound"
+          },
+          "contention": [
+            {
+              "time": 1796603468.797673,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603470.8132198,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603472.8291187,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603474.8441522,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603476.8620822,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603478.8822296,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603480.8969781,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603482.9120421,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603484.9271402,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603486.9454074,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603488.9635417,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603490.9839394,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603493.0020769,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603495.020158,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603497.0382423,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603499.056188,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603501.0720823,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603503.093122,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603505.1115315,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603507.12988,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603509.1466904,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603511.1653452,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603513.1856413,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603515.2016973,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603517.2303877,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603519.2583816,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603521.2863805,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603523.3143835,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603525.3423853,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603527.369385,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603529.3993864,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603531.4440968,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603533.47239,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603535.4951897,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603537.525393,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603539.553383,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603541.5813844,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603543.626387,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603545.6543837,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603547.6813848,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603549.7093835,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603551.737389,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            },
+            {
+              "time": 1796603552.539356,
+              "own_gpu": [
+                "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+              ],
+              "foreign": []
+            }
+          ],
+          "output_layouts": [
+            {
+              "L3_0": 0,
+              "L3_2": 32,
+              "L4_0": 0,
+              "L4_2": 64,
+              "L5_0": 0,
+              "L5_2": 128,
+              "L6_0": 512,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 24,
+              "L4_0": 0,
+              "L4_2": 88,
+              "L5_0": 42,
+              "L5_2": 174,
+              "L6_0": 288,
+              "L6_2": 0
+            },
+            {
+              "L3_0": 0,
+              "L3_2": 6,
+              "L4_0": 0,
+              "L4_2": 122,
+              "L5_0": 27,
+              "L5_2": 277,
+              "L6_0": 544,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 4,
+              "L4_2": 96,
+              "L5_0": 54,
+              "L5_2": 326,
+              "L6_0": 976,
+              "L6_2": 0
+            },
+            {
+              "L4_0": 0,
+              "L4_2": 54,
+              "L5_0": 123,
+              "L5_2": 498,
+              "L6_0": 748,
+              "L6_2": 0
+            }
+          ],
+          "score_cache_records": [
+            {
+              "state_sha256": "674ade172f1b6fd5f08b237a06b474d2aedb0e77b3374dcae9bccc0467841b1a",
+              "reused": false
+            },
+            {
+              "state_sha256": "02b965d255b1b057bf9993917aab168c9052663617ee3443825b9ffb694ec972",
+              "reused": false
+            },
+            {
+              "state_sha256": "d43d240af4b85d855c702925fe32bc1eebbdf878083593e597e193ccf4bd238f",
+              "reused": false
+            },
+            {
+              "state_sha256": "76b86d2a1e00c59646fc8ee768a5ef01e472d07d00835d1e5407e96f1548f2da",
+              "reused": false
+            },
+            {
+              "state_sha256": "f5cef03b8ee4cd5013cecae2aa65854ad7268f284f033cf504ec427d971c1594",
+              "reused": false
+            }
+          ],
+          "untimed_scoring_seconds": 9.83139169588685
+        }
+      ],
+      "reference_sha256": "c9224e6d4a46290649c8d938e0c5d82b917c625c208285b7e1d956a38875e6e6",
+      "preexisting_step_kernel_variants": 0,
+      "status": "ok",
+      "warm_seconds": [
+        85.20507390424609,
+        84.57066178880632,
+        81.40516068413854,
+        81.44754238799214,
+        83.72197496332228
+      ],
+      "warm_seconds_median": 83.72197496332228,
+      "mean_unknowns": 12843.333333333334,
+      "worst_evolved": 0.022082045330072443,
+      "max_repeat_error": 0.022082051747572672,
+      "representative_repeat": 5,
+      "timing_outliers": 0,
+      "field_check_repeat": 5,
+      "step_check": {
+        "factor": 1.0,
+        "errors": [
+          6.644552644452913e-05,
+          0.0011165967512465345,
+          0.007944322070874817,
+          0.017397992142452596,
+          0.022081442076206163
+        ],
+        "gaps": [
+          1.753165301761234e-10,
+          3.259390477415639e-07,
+          1.4239320327197063e-06,
+          5.214009714960898e-06,
+          6.130771506939241e-06
+        ],
+        "info": {
+          "wall_seconds": 131.82402338832617,
+          "projection_seconds": 1.0689169336110353,
+          "setup_seconds": 11.410368328914046,
+          "mean_unknowns": 12843.333333333334,
+          "mean_leaves": 989.2500000000001,
+          "mean_decoder_leaves": 0.0,
+          "history": [
+            {
+              "t": 0.0,
+              "interval": 0.1,
+              "unknowns": 9984,
+              "leaves": 736,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.1,
+              "interval": 0.1,
+              "unknowns": 7312,
+              "leaves": 592,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.2,
+              "interval": 0.09999999999999998,
+              "unknowns": 6896,
+              "leaves": 568,
+              "decoder_leaves": 0,
+              "steps": 224
+            },
+            {
+              "t": 0.3,
+              "interval": 0.1,
+              "unknowns": 7568,
+              "leaves": 616,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.4,
+              "interval": 0.1,
+              "unknowns": 7088,
+              "leaves": 631,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.5,
+              "interval": 0.09999999999999998,
+              "unknowns": 9648,
+              "leaves": 772,
+              "decoder_leaves": 0,
+              "steps": 224
+            },
+            {
+              "t": 0.6,
+              "interval": 0.1,
+              "unknowns": 12376,
+              "leaves": 976,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.7,
+              "interval": 0.1,
+              "unknowns": 14736,
+              "leaves": 1114,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.7999999999999999,
+              "interval": 0.1,
+              "unknowns": 18856,
+              "leaves": 1402,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.8999999999999999,
+              "interval": 0.1,
+              "unknowns": 19920,
+              "leaves": 1456,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 0.9999999999999999,
+              "interval": 0.1,
+              "unknowns": 21384,
+              "leaves": 1585,
+              "decoder_leaves": 0,
+              "steps": 225
+            },
+            {
+              "t": 1.0999999999999999,
+              "interval": 0.1,
+              "unknowns": 18352,
+              "leaves": 1423,
+              "decoder_leaves": 0,
+              "steps": 225
+            }
+          ],
+          "steps": 2698,
+          "cg_iterations": 381752,
+          "max_poisson_residual": 9.99988716363745e-06,
+          "fits": 0,
+          "tree_changes": 11,
+          "new_kernel_shapes": 10,
+          "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+          "reduced_leaf_dimension": 8,
+          "vorticity_order": 4,
+          "polynomial_order": 4,
+          "streamfunction_order": 6,
+          "preconditioner": "symmetric two-level DG V-cycle",
+          "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+          "time_step_rule": "global cubic conservative bound"
+        },
+        "contention": [
+          {
+            "time": 1796603563.3965013,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603565.4118927,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603567.4301064,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603569.4593923,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603571.4784162,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603573.4972167,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603575.515128,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603577.5335386,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603579.551651,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603581.5693986,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603583.5918148,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603585.6097996,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603587.627957,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603589.646283,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603591.664437,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603593.6825192,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603595.700685,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603597.7208664,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603599.7393126,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603601.757523,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603603.7756493,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603605.798276,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603607.8165941,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603609.8313649,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603611.8470123,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603613.862492,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603615.8776214,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603617.8952758,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603619.9105027,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603621.929418,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603623.94551,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603625.9608045,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603627.9765635,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603629.9965963,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603632.012292,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603634.0282502,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603636.0441766,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603638.0599413,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603640.0748982,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603642.10839,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603644.1266024,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603646.1446924,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603648.162982,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603650.181545,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603652.2046835,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603654.2232676,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603656.2393928,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603658.2603376,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603660.2767801,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603662.2986932,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603664.3177109,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603666.3341348,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603668.349571,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603670.3656595,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603672.3814902,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603674.3993561,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603676.4152896,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603678.4315758,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603680.4475126,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603682.4628816,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603684.4784932,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603686.499375,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603688.5151627,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603690.5326593,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603692.550158,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603694.5656757,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603695.23645,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          }
+        ],
+        "initial_state": "fresh initial field/tree and zero iterative-Poisson guess where applicable; cached kernels may be reused"
+      },
+      "elliptic_check": {
+        "tolerance": 1e-07,
+        "errors": [
+          6.64419702621902e-05,
+          0.0011165463295840813,
+          0.007941749535599632,
+          0.017402556628215403,
+          0.02208740216375804
+        ],
+        "gaps": [
+          8.719165996203248e-08,
+          8.090239358432094e-07,
+          9.644481315026132e-06,
+          4.1423210703761594e-05,
+          4.8225097013493626e-05
+        ],
+        "info": {
+          "wall_seconds": 200.86525673232973,
+          "projection_seconds": 6.5263622254133224,
+          "setup_seconds": 14.960635747760534,
+          "mean_unknowns": 12843.333333333334,
+          "mean_leaves": 989.2500000000001,
+          "mean_decoder_leaves": 0.0,
+          "history": [
+            {
+              "t": 0.0,
+              "interval": 0.1,
+              "unknowns": 9984,
+              "leaves": 736,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.1,
+              "interval": 0.1,
+              "unknowns": 7312,
+              "leaves": 592,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.2,
+              "interval": 0.09999999999999998,
+              "unknowns": 6896,
+              "leaves": 568,
+              "decoder_leaves": 0,
+              "steps": 112
+            },
+            {
+              "t": 0.3,
+              "interval": 0.1,
+              "unknowns": 7568,
+              "leaves": 616,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.4,
+              "interval": 0.1,
+              "unknowns": 7088,
+              "leaves": 631,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.5,
+              "interval": 0.09999999999999998,
+              "unknowns": 9648,
+              "leaves": 772,
+              "decoder_leaves": 0,
+              "steps": 112
+            },
+            {
+              "t": 0.6,
+              "interval": 0.1,
+              "unknowns": 12376,
+              "leaves": 976,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.7,
+              "interval": 0.1,
+              "unknowns": 14736,
+              "leaves": 1114,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.7999999999999999,
+              "interval": 0.1,
+              "unknowns": 18856,
+              "leaves": 1402,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.8999999999999999,
+              "interval": 0.1,
+              "unknowns": 19920,
+              "leaves": 1456,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 0.9999999999999999,
+              "interval": 0.1,
+              "unknowns": 21384,
+              "leaves": 1585,
+              "decoder_leaves": 0,
+              "steps": 113
+            },
+            {
+              "t": 1.0999999999999999,
+              "interval": 0.1,
+              "unknowns": 18352,
+              "leaves": 1423,
+              "decoder_leaves": 0,
+              "steps": 113
+            }
+          ],
+          "steps": 1354,
+          "cg_iterations": 459116,
+          "max_poisson_residual": 9.99995444290169e-08,
+          "fits": 0,
+          "tree_changes": 11,
+          "new_kernel_shapes": 10,
+          "auxiliary": "tree SIP streamfunction coefficients; no FFT/grid",
+          "reduced_leaf_dimension": 8,
+          "vorticity_order": 4,
+          "polynomial_order": 4,
+          "streamfunction_order": 6,
+          "preconditioner": "symmetric two-level DG V-cycle",
+          "poisson_diagnostics_scope": "all RK, setup, predictor solves",
+          "time_step_rule": "global cubic conservative bound"
+        },
+        "contention": [
+          {
+            "time": 1796603699.646038,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603701.6614678,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603703.6766505,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603705.6917975,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603707.7094235,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603709.7249112,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603711.7403536,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603713.7558084,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603715.7710335,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603717.7869697,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603719.8082864,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603721.8231215,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603723.837655,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603725.8530335,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603727.8686888,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603729.8836443,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603731.9032114,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603733.9181163,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603735.9338799,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603737.9496253,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603739.9643965,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603741.9793134,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603744.0153966,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603746.0305488,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603748.0460062,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603750.0607605,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603752.0781431,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603754.0932696,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603756.1135538,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603758.1292417,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603760.1461587,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603762.1619718,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603764.177697,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603766.193096,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603768.2110648,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603770.2264497,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603772.2423484,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603774.258057,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603776.273247,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603778.2885592,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603780.30783,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603782.3225467,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603784.3387747,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603786.3539524,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603788.3726642,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603790.3913221,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603792.4075916,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603794.4237008,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603796.4388309,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603798.4548407,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603800.4711018,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603802.4892025,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603804.5068119,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603806.5220752,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603808.5381484,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603810.554229,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603812.571851,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603814.587278,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603816.607795,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603818.623891,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603820.6405542,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603822.6564622,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603824.6716585,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603826.6901572,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603828.7088494,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603830.725212,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603832.7415226,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603834.757034,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603836.7728865,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603838.7884812,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603840.810469,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603842.8262236,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603844.8422546,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603846.858581,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603848.8748596,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603850.890339,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603853.008841,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603855.0241575,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603857.040448,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603859.0559266,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603861.071381,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603863.0876539,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603865.1034036,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603867.1224518,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603869.1414218,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603871.1578462,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603873.1787338,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603875.1949399,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603877.2138314,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603879.2326133,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603881.2491012,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603883.2663734,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603885.283123,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603887.2994058,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603889.3303902,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603891.3469605,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603893.363282,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603895.3795862,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603897.3958902,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603899.4160507,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          },
+          {
+            "time": 1796603900.5266361,
+            "own_gpu": [
+              "GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d"
+            ],
+            "foreign": []
+          }
+        ]
+      },
+      "total_elapsed_seconds": 955.3110937979072
+    }
+  ],
+  "output_times": [
+    0.0,
+    0.3,
+    0.6,
+    0.9,
+    1.2
+  ],
+  "initial_field_evaluation_timed": true,
+  "score_cache_policy": "within-configuration field rendering only; identical complete output-state bytes; every solve recomputed",
+  "kernel_cache_scope": "per case and leaf family across threshold/step sweep; every state and iterative guess reset by run"
+}

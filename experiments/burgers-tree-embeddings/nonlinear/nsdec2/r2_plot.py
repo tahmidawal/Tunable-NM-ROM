@@ -3,6 +3,7 @@ import argparse,json
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import numpy as np
 import common as C
 from r2_report import read_comparisons,caps,qualification
@@ -35,15 +36,15 @@ def main():
                     ax.errorbar(x,y,yerr=[[y-lo],[hi-y]],fmt='none',ecolor=color,alpha=.3,lw=.7)
                 artist=ax.scatter(x,y,c=color,marker=markers[form],s=36 if qualified else 22,
                                   alpha=.9 if qualified else .4,edgecolor='white',linewidth=.3,zorder=3)
-                labels[label]=artist
+                labels.setdefault(label,Line2D([],[],linestyle='none',marker=markers[form],markerfacecolor=color,markeredgecolor='white',markersize=6))
             ax.axvline(100*cap,color='#cc3377',ls='--',lw=1.2,label='frozen error ceiling')
             ax.set(xscale='log',yscale='log',xlabel='Worst output velocity error (%)',
                    ylabel='Mean evolved real coordinates' if col==0 else 'Warm solve seconds',
                    title=f"{case}: {'state size' if col==0 else 'runtime'}",xlim=(1e-4,100))
             ax.text(.02,.98,f'{outside} finite points outside error view',transform=ax.transAxes,va='top',fontsize=8)
     fig.suptitle('Complete same-A100 sweep: Fourier coupling, native tree, and classical controls',fontsize=14)
-    fig.legend(list(labels.values()),list(labels),loc='outside lower center',ncols=5,frameon=False)
-    fig.text(.01,.005,'Brighter: qualified field checks. Whiskers: all five warm times. Full values outside the displayed error range remain in SUMMARY.md.\n'+ '; '.join(failed),fontsize=8)
+    fig.legend(list(labels.values()),list(labels),loc='outside lower center',ncols=5,frameon=False,
+        title='Brighter: qualified field checks. Whiskers: five warm times. Full sweeps in SUMMARY.md.\n'+'; '.join(failed),title_fontsize=8)
     path=C.HERE/'out/r2_tradeoffs.png';fig.savefig(path,bbox_inches='tight');plt.close(fig)
     C.save(C.HERE/'out/r2_plot_source.json',dict(job=a.job,files=sorted({i['file'] for i in rows}),
         source_sha256={f:C.sha(C.HERE/f) for f in sorted({i['file'] for i in rows})},

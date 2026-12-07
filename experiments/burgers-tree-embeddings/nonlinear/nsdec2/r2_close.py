@@ -214,35 +214,41 @@ def main():
     panels=[]
     for case in caps():
         for form in ('fft','tree'):
-            if closure and case=='nsB_thin' and form=='tree':
-                values={s['label']:s['value'] for s in closure['selection']}
-                proof=closure['comparison'];panel_job=closure['slurm']
-            else:
-                values={s['label']:s['value'] for s in selected if s['case']==case and s['form']==form}
-                values['uniform spectral']=next(s['value'] for s in selected if s['case']==case and s['form']=='spectral')
-                values['released P3']=next(s['value'] for s in selected if s['case']==case and s['form']=='released')
-                proof=next(p for p in comparison if p['case']==case and p['form']==form);panel_job=result['slurm']
+            values={s['label']:s['value'] for s in selected if s['case']==case and s['form']==form}
+            values['uniform spectral']=next(s['value'] for s in selected if s['case']==case and s['form']=='spectral')
+            values['released P3']=next(s['value'] for s in selected if s['case']==case and s['form']=='released')
+            proof=next(p for p in comparison if p['case']==case and p['form']==form);panel_job=result['slurm']
             assert all(q is None or q['slurm']==panel_job for q in values.values()),'cross-allocation panel value'
             assert all(not c['available'] or (c['fastest']['slurm']==panel_job and c['fewest']['slurm']==panel_job) for c in proof['controls']),'cross-allocation control'
-            panels.append(dict(case=case,form=form,slurm=panel_job,values=values,comparison=proof))
+            native_pool=[i for i in rows if i['row']['case']==case and i['row']['backend'].startswith('tree') and qualification(i,True)=='qualified']
+            native_fewest=short(min(native_pool,key=lambda i:i['row']['mean_unknowns'])) if native_pool and form=='tree' else None
+            panels.append(dict(case=case,form=form,scope='full sweep',slurm=panel_job,values=values,comparison=proof,spectral_fewest=classical_frontier[case]['fewest'],native_fewest=native_fewest))
+    if closure:
+        values={s['label']:s['value'] for s in closure['selection']};panel_job=closure['slurm'];proof=closure['comparison']
+        assert all(q is None or q['slurm']==panel_job for q in values.values()),'cross-allocation closure value'
+        assert all(not c['available'] or (c['fastest']['slurm']==panel_job and c['fewest']['slurm']==panel_job) for c in proof['controls']),'cross-allocation closure control'
+        native_values=[values.get(k) for k in ('trained','polynomial','POD')];native_values=[v for v in native_values if v is not None]
+        panels.append(dict(case='nsB_thin',form='tree',scope='precision closure',slurm=panel_job,values=values,comparison=proof,spectral_fewest=values['uniform spectral'],native_fewest=min(native_values,key=lambda q:q['unknowns']) if native_values else None))
     result['comparative_panels']=panels
     C.save(C.HERE/'out/r2_final_selection.json',result)
     winning_forms=[form for form,yes in result['learned_win_by_form'].items() if yes]
     verdict='Strict learned-leaf goal met for '+', '.join(winning_forms)+'.' if winning_forms else 'The strict learned-leaf goal is not met.'
     lines=['# Trained vorticity leaves: final Round 2 verdict','',verdict,'',
-        'Final periodic double-shear Navier–Stokes results. Every row shares one uncontended A100 allocation; each setting has one preparatory and five warm solves. Each error/count/time triple belongs to the median-time invocation.','',
+        'Periodic double-shear Navier–Stokes results. Every row shares one uncontended A100 allocation; each setting has one preparatory and five warm solves. Each error/count/time triple belongs to the median-time invocation.','',
         'FFT and native versions evolve vorticity. Native uses local DG fluxes and warm-started, two-level-preconditioned tree Poisson solves. Released polynomial retains weak compressibility. Decoders and equal-size POD bases use independent training flows.','',
-        '| Case / coupling / allocation | Trained | Polynomial | POD | Uniform spectral | Released |',
+        '| Case/coupling/job | Trained | Polynomial | POD | Uniform spectral | Released |',
         '|---|---:|---:|---:|---:|---:|']
     for panel in panels:
         cells=[]
         for label in ('trained','polynomial','POD','uniform spectral','released P3'):
             q=panel['values'].get(label)
             prefix=('P7: ' if q['method']=='poly7' else 'P3: ') if q is not None and label=='polynomial' else ''
-            cells.append('unqualified' if q is None else prefix+f"{100*q['error']:.5g} / {q['unknowns']:.7g} / {q['seconds']:.5g}")
-        lines.append('| '+f"{panel['case']} / {panel['form']} / {panel['slurm']}"+' | '+' | '.join(cells)+' |')
-    lines+=['','Cells: worst error % / mean evolved unknowns / warm seconds. Frozen ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). New-method rows pass half-step field checks; native rows pass tight Poisson checks; polynomial corrections pass resolved small-step references. Full sweeps, failures, repeats, auxiliary storage and models appear in SUMMARY.md.','']
-    if closure:lines.append('The separate thin native panel tightens POD Poisson precision and repeats its comparators; no wall-time comparisons cross allocations.')
+            cells.append('unqualified' if q is None else prefix+f"{100*q['error']:.5g}/{q['unknowns']:.7g}/{q['seconds']:.5g}")
+        lines.append('| '+f"{panel['case']} {panel['form']}{' check' if panel['scope']=='precision closure' else ''} ({panel['slurm']})"+' | '+' | '.join(cells)+' |')
+    lines+=['','Cells contain error (%), unknowns, seconds. Frozen ceilings: '+', '.join(f"{100*e:.6g}%" for e in caps().values())+' (A/B). New-method rows pass half-step field checks; native rows pass tight Poisson checks; polynomial corrections pass resolved small-step references. Full sweeps, failures, repeats, auxiliary storage and models appear in SUMMARY.md.','']
+    spectral_counts=', '.join(f"{classical_frontier[case]['fewest']['unknowns']:.7g}" for case in caps())
+    lines.append(f'Fastest qualified sweep points are shown; smallest spectral states are {spectral_counts} (A/B).')
+    if closure:lines.append('The separate thin native check repeats preselected comparators and tightens POD Poisson precision; no wall-time comparisons cross allocations.')
     lines.append('Ratios below use smallest qualified control states and fastest qualified control times within each panel:')
     for panel in panels:
         p=panel['comparison']
@@ -253,7 +259,7 @@ def main():
             for c in p['controls']:
                 name='polynomial' if 'poly' in c['methods'] else 'POD'
                 parts.append(f"{c['count_ratio']:.3g}× unknowns / {c['time_ratio']:.3g}× time versus {name}" if c['available'] else f"no qualified {name}")
-            lines.append(f"{p['case']} {p['form']}: "+'; '.join(parts)+'.')
+            lines.append(f"{p['case']} {p['form']}{' check' if panel['scope']=='precision closure' else ''}: "+'; '.join(parts)+'.')
     coarse_wins=[form for form,models in result['coarse_shared_winning_models'].items() if models]
     lines.append('Original coarse-ceiling sweeps: '+('shared-decoder wins for '+', '.join(coarse_wins) if coarse_wins else 'no shared-decoder win')+'.')
     lines+=['','Tree versus spectral, within native panels:']
@@ -262,16 +268,17 @@ def main():
         native=[panel['values'].get(k) for k in ('trained','polynomial','POD')];native=[v for v in native if v is not None]
         spec=panel['values']['uniform spectral']
         if native and spec:
-            fast=min(native,key=lambda q:q['seconds']);few=min(native,key=lambda q:q['unknowns'])
-            lines.append(f"{panel['case']}: fastest native costs {fast['seconds']/spec['seconds']:.3g}× spectral time; smallest native uses {few['unknowns']/spec['unknowns']:.3g}× spectral unknowns.")
+            fast=min(native,key=lambda q:q['seconds']);few=panel['native_fewest'];spec_few=panel['spectral_fewest']
+            assert few['slurm']==panel['slurm'] and spec_few['slurm']==panel['slurm']
+            lines.append(f"{panel['case']}{' check' if panel['scope']=='precision closure' else ''}: fastest native costs {fast['seconds']/spec['seconds']:.3g}× spectral time; smallest native uses {few['unknowns']/spec_few['unknowns']:.3g}× smallest spectral state.")
         else:lines.append(f"{panel['case']}: incomplete equal-error qualification.")
     revisions=', '.join(f'`{c[:9]}`' for c in training_commits)
     sources=' / '.join('`'+c[:9]+'`' for c in [result['source_commit']]+([closure['source_commit']] if closure else []))
     lines+=['',f"GPU use: {result['round2_gpu_hours']:.6g} additional / {result['total_gpu_hours']:.6g} total hours, including training/failures/local checks. Sources {sources}; training {revisions}. Sealed cases and nonperiodic generalization remain untested.",'',
-        'Glossary: vorticity measures rotation; streamfunction derivatives give velocity. Decoder is a trained nonlinear map; POD is a linear fitted basis. DG joins cells through face fluxes; Poisson recovers streamfunction; preconditioning accelerates its iterative solve. FFT transforms Fourier modes; spectral evolves them directly. P3/P7 mean cubic/seventh-degree polynomials. Error is maximum relative output velocity error. Unknowns are time-weighted evolving coordinates, excluding weights and auxiliary work arrays. Warm time includes all online work.']
+        'Glossary: a leaf is an active square cell; vorticity measures rotation; streamfunction derivatives give velocity. Decoder is a trained nonlinear map; POD is a linear fitted basis. DG joins cells through face fluxes; Poisson recovers streamfunction; preconditioning accelerates its iterative solve. FFT transforms Fourier modes; spectral evolves them directly. P3/P7 mean cubic/seventh-degree polynomials. Weak compressibility allows density changes. Error is maximum relative output velocity error. Unknowns are time-weighted evolving coordinates, excluding weights and auxiliary work arrays. Warm time includes all online work.']
     report='\n'.join(lines)+'\n'
-    words=sum(bool(re.search(r'\w',word)) for word in report.split())
-    assert words<500,('report word limit excluding Markdown punctuation',words)
+    words=len(report.split())
+    assert words<500,('report word limit including Markdown punctuation',words)
     (C.HERE/'REPORT.md').write_text(report)
     notes=C.HERE/'NOTES.md';current=notes.read_text();marker='\n<!-- generated-final-round2 -->\n'
     current=current.split(marker)[0]

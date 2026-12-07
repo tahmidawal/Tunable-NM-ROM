@@ -21,7 +21,9 @@ last=next((line[:1000] for line in reversed(text.splitlines()) if line.startswit
 print(json.dumps(dict(rows=len(rows),ok=sum(r['status']=='ok' for r in rows),failed=sum(r['status']!='ok' for r in rows),stages=stages,last_stage=last,gpu_preflight='jax_backend=gpu' in text,last_row=None if not rows else {k:rows[-1].get(k) for k in ('case','backend','method','setting','status','warm_seconds_median','worst_evolved')})))
 '''.replace('REMOTE',repr(remote)).replace('JOB',str(job))
 cmd='/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python -c '+shlex.quote(program)
-queue=subprocess.check_output(['ssh','tufts-login',f'squeue -j {job} -h -o "%i %T %M %R"'],text=True).strip()
+probe=subprocess.run(['ssh','tufts-login',f'squeue -j {job} -h -o "%i %T %M %R"'],text=True,capture_output=True)
+assert probe.returncode==0 or 'Invalid job id specified' in probe.stderr,probe.stderr
+queue=probe.stdout.strip()
 progress=json.loads(subprocess.check_output(['ssh','tufts-login',cmd],text=True));progress.update(queue=queue,name=args.name)
 if not queue:
  progress['accounting']=subprocess.check_output(['ssh','tufts-login',f'sacct -j {job} -X -n -P --format=JobID,State,ElapsedRaw,ExitCode'],text=True).strip()

@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib,json,math
 import numpy as np
+from hoat_plan import collect_models
 LANE=Path(__file__).resolve().parents[1]; RUNS=LANE/'runs'; OUT=LANE/'report'
 TABLE={'r64_head','r96_head','r128_head','r128_head_fast','r192_head','r192_head_fast'}
 
@@ -21,7 +22,7 @@ def main():
  source_hashes={str(p.relative_to(LANE)):digest(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
- models={(v['config']['model_seed'],v['config']['mesh']):v for v in complete.values() if v['config']['mode']=='rom'}
+ models=collect_models(docs)
  times={(v['config']['mesh'],v['config']['intervals']):v for v in complete.values() if v['config']['mode']=='timing'}
  records=[]; controls=[]; failures=[]
  for (seed,n),model in sorted(models.items()):
@@ -78,13 +79,15 @@ def main():
  accounting=read(RUNS/'hoat-accounting.json') if (RUNS/'hoat-accounting.json').exists() else {}
  for r in accounting.get('jobs',[]):
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
- completed=len(models)==9 and len(times)==9 and len(ladder)==450 and len(references)==1
+ expected_heads=sum(sum(v['kind']=='head' for v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].values()) for n in (64,96,128))*3
+ measured_heads=sum(len(v['arms']) for v in models.values())
+ completed=len(models)==9 and measured_heads==expected_heads and len(times)==9 and len(ladder)==450 and len(references)==1
  agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
-    coverage=dict(models=len(models),timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),source_sha256=source_hashes)
+    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
  lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
    f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',

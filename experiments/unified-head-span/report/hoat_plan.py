@@ -24,14 +24,36 @@ def summary(name):
  p=LANE/'runs'/name/'output/summary.json'; j=json.loads(p.read_text()); assert j['complete'],p
  return j
 
+def collect_models(docs,require_full=False):
+ panels={}
+ for name,v in docs.items():
+  cfg=v['config']
+  if cfg['mode']!='rom' or cfg.get('smoke') or not v.get('complete'):continue
+  key=(cfg['model_seed'],cfg['mesh'])
+  if key not in panels:
+   panels[key]=dict(config=cfg,arms={},source_runs=[],reference_manifest_sha256=v.get('reference_manifest_sha256'))
+  panel=panels[key]
+  assert panel['reference_manifest_sha256']==v.get('reference_manifest_sha256'),key
+  assert not (panel['arms'].keys() & v['arms'].keys()),f'duplicate completed arms in {name}'
+  panel['arms'].update(v['arms']);panel['source_runs'].append(name)
+ if require_full:
+  assert len(panels)==9,'model panels still missing'
+  for (seed,n),panel in panels.items():
+   frozen=json.loads((LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json').read_text())['arms']
+   expected={k for k,v in frozen.items() if v['kind']=='head'}
+   assert set(panel['arms'])==expected,f'model seed {seed}, mesh {n}: missing {expected-set(panel["arms"])}'
+ return panels
+
 def timing():
  ladder={k:v for m in MESHES for k,v in summary(f'hoat-ladder-m{m}')['ladder'].items()}
  assert len(ladder)==450
+ docs={p.parent.parent.name:json.loads(p.read_text()) for p in (LANE/'runs').glob('hoat-*/output/summary.json')}
+ panels=collect_models(docs,require_full=True)
  oldladder=json.loads((INPUT/'fomF_0.json').read_text())['rows']
  oldtime={f'{r["scheme"]}|{r["n"]}|{r["steps"]}':r['seconds_median']*1000 for r in oldladder}
  original=[json.loads((INPUT/(x+'.json')).read_text()) for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  for n in (64,96,128):
-  models=[summary(f'hoat-rom-s{s}-n{n}')['arms'] for s in (0,1,2)]
+  models=[panels[s,n]['arms'] for s in (0,1,2)]
   for b in (5,10,20):
    names=[k for k,v in models[0].items() if b==5 or v['intervals']==b]
    if not names:continue

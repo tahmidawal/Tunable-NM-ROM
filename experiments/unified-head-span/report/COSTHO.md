@@ -91,7 +91,7 @@ The initial smoke attempts failed at an offline import collision, which was fixe
 
 Memory adjustment arrived after start. Slurm RESIZING parent incorrectly starts at submission; completed batch/extern interval is the actual allocation, independently confirmed by recorded StartTime before resizing.
 
-Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.
+Historical claims remain unchanged. These are costs of the existing audited, host-orchestrated fit API; no optimized compiled anchored initializer is measured. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.
 
 ## All candidate observations
 

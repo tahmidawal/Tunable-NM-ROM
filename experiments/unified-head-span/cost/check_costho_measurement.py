@@ -9,7 +9,7 @@ cases=[P.Case(i,truth[0].copy(),.1,truth.copy()) for i in range(2)]
 query=lambda u,nu:np.repeat(u[None],6,axis=0)
 subjects=[P.Subject(n,f,2,query) for n,f in [('target','target'),('pod','pod'),('classical_a','classical'),('classical_b','classical')]]
 freeze={'target':{g:{'selected':n,'eligible':[n]} for g,n in [('pod','pod'),('same_mesh_classical','classical_b'),('any_mesh_classical','classical_b')]}}
-with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'runs') as tmp:
  out=Path(tmp)
  result=P.run_suite(subjects,cases,target_names=['target'],scoring_mesh=2,out=out,burn=lambda:None,
   selection_repetitions=3,confirmation_repetitions=5,metadata={'config':{'frozen_comparators':freeze,'confirm_all_subjects':True}})

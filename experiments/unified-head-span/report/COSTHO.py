@@ -162,7 +162,7 @@ def main():
  for r in runs.values():
   for a in r['accounting']:
    if a.get('accounting_note'):lines+=['',a['accounting_note']]
- lines+=['','Historical claims remain unchanged. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.','',
+ lines+=['','Historical claims remain unchanged. These are costs of the existing audited, host-orchestrated fit API; no optimized compiled anchored initializer is measured. This finite ladder and published cohort do not establish continuum accuracy, accuracy between requested outputs, or optimality outside the registered methods. Cold activation/compilation records are retained separately; their runtime was already initialized.','',
  '## All candidate observations','',
  '| Subject | Block | Cases | Median ms | Median error (%) | Largest error (%) | Failed calls | Outliers |',
  '|---|---|---:|---:|---:|---:|---:|---:|']

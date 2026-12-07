@@ -50,7 +50,7 @@ def main():
     assert not P.eligible(summary["bad_worst"], summary["target"])
     assert not P.eligible(summary["bad_median"], summary["target"])
 
-    with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as temporary:
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]/'runs') as temporary:
         out = Path(temporary) / "fixture"
         subjects = [exact, P.Subject("same", "classical", 2, exact.query)]
         result = P.run_suite(subjects, [case], target_names=["exact"], scoring_mesh=2,

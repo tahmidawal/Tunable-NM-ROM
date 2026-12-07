@@ -15,11 +15,12 @@ The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corr
 | Run | Job | GPU | State | Allocated GPU-seconds | GPU preflight | Normal exit |
 |---|---|---|---|---:|---|---|
 | costho-control | 7946143 | NVIDIA L40S | COMPLETED | 533 | True | True |
+| costho-devfreeze | 7946226 | NVIDIA L40S | COMPLETED | 2005 | True | True |
 | costho-smoke | 7945927 | NVIDIA L40S | FAILED | 35 | True | False |
 | costho-smoke2 | 7946030 | NVIDIA L40S | FAILED | 37 | True | False |
 | costho-smoke3 | 7946084 | NVIDIA L40S | COMPLETED | 258 | True | True |
 
-Total allocated GPU time: 863 seconds (0.239722 hours).
+Total allocated GPU time: 2868 seconds (0.796667 hours).
 
 ## Held-out targets
 
@@ -48,6 +49,8 @@ Ratios are comparator time divided by target time; above one favors the target. 
 ## Initial-fit checks
 
 Passed case–head-setting pairs: 0/0. Ordinary and anchored stationarity pass for 0 pairs at the primary tolerance and 0 pairs at the secondary tolerance.
+
+Largest ordinary/anchored normalized gradients: primary —, secondary —. Ordinary direct-objective guard flags: 0; independent higher-precision objective-audit failures: 0. The ordinary guard is retained as a cancellation diagnostic; qualification follows the frozen API’s independent audit.
 
 Largest normalized initial-field gaps: between tolerances —; versus the original compiled query —; versus the original host fit —.
 
@@ -88,7 +91,6 @@ Held-out pre-timing method/case numerical failures: 0. Detailed failed checks an
 |---|---:|---:|---:|---:|---:|---:|
 
 Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.
-- costho-devfreeze: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].
 

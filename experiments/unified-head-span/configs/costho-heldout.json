@@ -607,5 +607,281 @@
     "fraction_of_error": 0.01
   },
   "confirm_all_subjects": true,
-  "require_development_freeze": true
+  "require_development_freeze": true,
+  "frozen_comparators": {
+    "learned_head_m292_dt0.02": {
+      "pod": {
+        "selected": "pod_head_m584_dt0.02",
+        "eligible": [
+          "pod_head_m1168_dt0.01",
+          "pod_head_m1168_dt0.02",
+          "pod_head_m292_dt0.01",
+          "pod_head_m292_dt0.02",
+          "pod_head_m584_dt0.01",
+          "pod_head_m584_dt0.02"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_cnab2_s50",
+        "eligible": [
+          "fom_m40_cnab2_s50",
+          "fom_m40_cnab2_s60",
+          "fom_m40_cnab2_s80",
+          "fom_m42_cnab2_s50",
+          "fom_m42_cnab2_s60",
+          "fom_m42_cnab2_s80",
+          "fom_m44_cnab2_s40",
+          "fom_m44_cnab2_s50",
+          "fom_m44_cnab2_s60",
+          "fom_m44_cnab2_s80",
+          "fom_m46_cnab2_s40",
+          "fom_m46_cnab2_s50",
+          "fom_m46_cnab2_s60",
+          "fom_m46_cnab2_s80",
+          "fom_m48_cnab2_s40",
+          "fom_m48_cnab2_s50",
+          "fom_m48_cnab2_s60",
+          "fom_m48_cnab2_s80",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      }
+    },
+    "learned_head_m584_dt0.02": {
+      "pod": {
+        "selected": "pod_head_m584_dt0.02",
+        "eligible": [
+          "pod_head_m1168_dt0.01",
+          "pod_head_m1168_dt0.02",
+          "pod_head_m292_dt0.01",
+          "pod_head_m292_dt0.02",
+          "pod_head_m584_dt0.01",
+          "pod_head_m584_dt0.02"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_cnab2_s50",
+        "eligible": [
+          "fom_m40_cnab2_s50",
+          "fom_m40_cnab2_s60",
+          "fom_m40_cnab2_s80",
+          "fom_m42_cnab2_s50",
+          "fom_m42_cnab2_s60",
+          "fom_m42_cnab2_s80",
+          "fom_m44_cnab2_s40",
+          "fom_m44_cnab2_s50",
+          "fom_m44_cnab2_s60",
+          "fom_m44_cnab2_s80",
+          "fom_m46_cnab2_s40",
+          "fom_m46_cnab2_s50",
+          "fom_m46_cnab2_s60",
+          "fom_m46_cnab2_s80",
+          "fom_m48_cnab2_s40",
+          "fom_m48_cnab2_s50",
+          "fom_m48_cnab2_s60",
+          "fom_m48_cnab2_s80",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      }
+    },
+    "learned_head": {
+      "pod": {
+        "selected": "pod_head_m584_dt0.01",
+        "eligible": [
+          "pod_head_m1168_dt0.01",
+          "pod_head_m292_dt0.01",
+          "pod_head_m584_dt0.01"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_cnab2_s60",
+        "eligible": [
+          "fom_m40_cnab2_s60",
+          "fom_m40_cnab2_s80",
+          "fom_m42_cnab2_s60",
+          "fom_m42_cnab2_s80",
+          "fom_m44_cnab2_s50",
+          "fom_m44_cnab2_s60",
+          "fom_m44_cnab2_s80",
+          "fom_m46_cnab2_s50",
+          "fom_m46_cnab2_s60",
+          "fom_m46_cnab2_s80",
+          "fom_m48_cnab2_s50",
+          "fom_m48_cnab2_s60",
+          "fom_m48_cnab2_s80",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      }
+    },
+    "learned_span64": {
+      "pod": {
+        "selected": "pod_span32",
+        "eligible": [
+          "pod_head_m1168_dt0.01",
+          "pod_head_m1168_dt0.02",
+          "pod_head_m292_dt0.01",
+          "pod_head_m292_dt0.02",
+          "pod_head_m584_dt0.01",
+          "pod_head_m584_dt0.02",
+          "pod_span32",
+          "pod_span64"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s40",
+        "eligible": [
+          "fom_m64_cnab2_s40",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m32_cnab2_s20",
+        "eligible": [
+          "fom_m28_cnab2_s20",
+          "fom_m28_cnab2_s25",
+          "fom_m28_cnab2_s40",
+          "fom_m28_cnab2_s50",
+          "fom_m28_cnab2_s60",
+          "fom_m28_cnab2_s80",
+          "fom_m28_rk4_s10",
+          "fom_m28_rk4_s15",
+          "fom_m28_rk4_s20",
+          "fom_m32_cnab2_s20",
+          "fom_m32_cnab2_s25",
+          "fom_m32_cnab2_s40",
+          "fom_m32_cnab2_s50",
+          "fom_m32_cnab2_s60",
+          "fom_m32_cnab2_s80",
+          "fom_m32_rk4_s10",
+          "fom_m32_rk4_s15",
+          "fom_m32_rk4_s20",
+          "fom_m40_cnab2_s25",
+          "fom_m40_cnab2_s40",
+          "fom_m40_cnab2_s50",
+          "fom_m40_cnab2_s60",
+          "fom_m40_cnab2_s80",
+          "fom_m42_cnab2_s25",
+          "fom_m42_cnab2_s40",
+          "fom_m42_cnab2_s50",
+          "fom_m42_cnab2_s60",
+          "fom_m42_cnab2_s80",
+          "fom_m44_cnab2_s40",
+          "fom_m44_cnab2_s50",
+          "fom_m44_cnab2_s60",
+          "fom_m44_cnab2_s80",
+          "fom_m46_cnab2_s40",
+          "fom_m46_cnab2_s50",
+          "fom_m46_cnab2_s60",
+          "fom_m46_cnab2_s80",
+          "fom_m48_cnab2_s40",
+          "fom_m48_cnab2_s50",
+          "fom_m48_cnab2_s60",
+          "fom_m48_cnab2_s80",
+          "fom_m64_cnab2_s40",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      }
+    },
+    "span_rule_c": {
+      "pod": {
+        "selected": "pod_head_m584_dt0.01",
+        "eligible": [
+          "pod_head_m1168_dt0.01",
+          "pod_head_m292_dt0.01",
+          "pod_head_m292_dt0.02",
+          "pod_head_m584_dt0.01"
+        ]
+      },
+      "same_mesh_classical": {
+        "selected": "fom_m64_cnab2_s50",
+        "eligible": [
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      },
+      "any_mesh_classical": {
+        "selected": "fom_m40_cnab2_s50",
+        "eligible": [
+          "fom_m40_cnab2_s50",
+          "fom_m40_cnab2_s60",
+          "fom_m40_cnab2_s80",
+          "fom_m42_cnab2_s50",
+          "fom_m42_cnab2_s60",
+          "fom_m42_cnab2_s80",
+          "fom_m44_cnab2_s40",
+          "fom_m44_cnab2_s50",
+          "fom_m44_cnab2_s60",
+          "fom_m44_cnab2_s80",
+          "fom_m46_cnab2_s40",
+          "fom_m46_cnab2_s50",
+          "fom_m46_cnab2_s60",
+          "fom_m46_cnab2_s80",
+          "fom_m48_cnab2_s40",
+          "fom_m48_cnab2_s50",
+          "fom_m48_cnab2_s60",
+          "fom_m48_cnab2_s80",
+          "fom_m64_cnab2_s50",
+          "fom_m64_cnab2_s60",
+          "fom_m64_cnab2_s80"
+        ]
+      }
+    }
+  },
+  "frozen_thresholds": {
+    "learned_head_m292_dt0.02": {
+      "median_case_evolved_max_error": 0.0011330844928167773,
+      "worst_evolved_error": 0.0019560039665109624
+    },
+    "learned_head_m584_dt0.02": {
+      "median_case_evolved_max_error": 0.0012468111065033417,
+      "worst_evolved_error": 0.0020047373147105037
+    },
+    "learned_head": {
+      "median_case_evolved_max_error": 0.0008586647111745766,
+      "worst_evolved_error": 0.0018563258091520553
+    },
+    "learned_span64": {
+      "median_case_evolved_max_error": 0.006733837145383056,
+      "worst_evolved_error": 0.012642615324079991
+    },
+    "span_rule_c": {
+      "median_case_evolved_max_error": 0.0009864767529745556,
+      "worst_evolved_error": 0.0019836674356916014
+    }
+  },
+  "development_freeze_sha256": "690cda948a32923bd6461735f1fd3eeac6c11d2197a49739309f227cdac64ab3"
 }

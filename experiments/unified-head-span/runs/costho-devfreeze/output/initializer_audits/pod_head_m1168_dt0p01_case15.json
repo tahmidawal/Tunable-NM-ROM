@@ -1,0 +1,210 @@
+{
+  "primary": {
+    "qualified": true,
+    "gtol": 1e-09,
+    "qualification": {
+      "core_direct_and_anchored": true,
+      "independent_objective_arithmetic": true,
+      "increment_consistency": true,
+      "activation_range": true,
+      "old_new_initial_field": true
+    },
+    "direct_gradient": 1.6454940190195651e-12,
+    "anchored_gradient": 3.704003325024958e-12,
+    "global_objective_quality": true,
+    "ordinary_direct_objective_guard": true,
+    "old_new_initial_field_gap": 0.0,
+    "query_initial_output_parity": 2.7274121911520044e-16,
+    "returned_code": [
+      -0.3802573384190795,
+      -0.6404718325811469,
+      -0.06760720924861002,
+      0.10219748458574184,
+      0.2184617214800446,
+      0.027324976886958927,
+      0.06757271641911694,
+      0.011737366918286576
+    ],
+    "seed_indices": [
+      3465,
+      2877,
+      6342,
+      2142
+    ]
+  },
+  "secondary": {
+    "qualified": true,
+    "gtol": 1e-11,
+    "qualification": {
+      "core_direct_and_anchored": true,
+      "independent_objective_arithmetic": true,
+      "increment_consistency": true,
+      "activation_range": true,
+      "old_new_initial_field": true
+    },
+    "direct_gradient": 1.6454940190195651e-12,
+    "anchored_gradient": 3.704003325024958e-12,
+    "global_objective_quality": true,
+    "ordinary_direct_objective_guard": true,
+    "old_new_initial_field_gap": 0.0,
+    "query_initial_output_parity": null,
+    "returned_code": [
+      -0.3802573384190795,
+      -0.6404718325811469,
+      -0.06760720924861002,
+      0.10219748458574184,
+      0.2184617214800446,
+      0.027324976886958927,
+      0.06757271641911694,
+      0.011737366918286576
+    ],
+    "seed_indices": [
+      3465,
+      2877,
+      6342,
+      2142
+    ]
+  },
+  "tolerance_pair_field_gap": 2.7274121911520044e-16,
+  "original_compiled_initial_field_gap": 3.3473787243858607e-16,
+  "original_compiled_diagnostics": {
+    "step_reasons": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "step_gradients": [
+      3.344578675529583e-08,
+      1.7821493384697946e-10,
+      3.0321277182389905e-11,
+      3.11686658920704e-11,
+      2.7607391678909217e-11,
+      3.221993841989451e-11,
+      2.4928356692331134e-11,
+      2.1111400297502495e-11,
+      1.7558347898326315e-11,
+      1.5035684183774103e-11,
+      1.3748259176219696e-11,
+      1.5260422909521094e-11,
+      9.868801153222444e-12,
+      5.922857780642411e-12,
+      5.850322640649162e-12,
+      6.527498508301331e-12,
+      1.1462970655351917e-11,
+      2.4658811573292872e-11,
+      3.9498847166472114e-11,
+      3.597757479547501e-11
+    ],
+    "step_iterations": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "step_roundoff_acceptances": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "initial_fit_reason": 1,
+    "initial_fit_gradient": 1.0176259418208996e-12,
+    "initial_fit_iterations": 4,
+    "initial_fit_raw_winner": 3,
+    "initial_fit_selected": 3,
+    "initial_fit_tie_band": 1.0791683014479271e-18,
+    "initial_fit_raw_selected_coefficient_gap": 0.0,
+    "initial_fit_all_starts": [
+      [
+        1.0,
+        3.2490112723854465e-12,
+        4.746232383077374e-06,
+        5.0,
+        4.0,
+        1.0
+      ],
+      [
+        1.0,
+        6.860786430043858e-13,
+        4.746232383077394e-06,
+        4.0,
+        4.0,
+        0.0
+      ],
+      [
+        1.0,
+        6.030801383282302e-13,
+        4.746232383077236e-06,
+        4.0,
+        4.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0176259418208996e-12,
+        4.746232383077086e-06,
+        4.0,
+        4.0,
+        0.0
+      ]
+    ],
+    "initial_fit_all_starts_columns": [
+      "reason",
+      "gradient",
+      "cost",
+      "iterations",
+      "accepted",
+      "roundoff_acceptances"
+    ]
+  },
+  "passed": true
+}

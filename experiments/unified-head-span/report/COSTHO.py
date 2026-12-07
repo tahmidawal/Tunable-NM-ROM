@@ -105,6 +105,10 @@ def main():
    'solver_refinement_failures':sum(not q.get('solver_refinement',{'passed':True})['passed'] for q in cases.values()),
    'reference_or_nonfinite_failures':sum(not q['reference']['passed'] for q in cases.values())}
  audits=dict(pairs=len(init),passed=sum(r['passed'] for r in init),
+  max_primary_gradient=max((max(r['primary']['direct_gradient'],r['primary']['anchored_gradient']) for r in init),default=None),
+  max_secondary_gradient=max((max(r['secondary']['direct_gradient'],r['secondary']['anchored_gradient']) for r in init),default=None),
+  ordinary_direct_guard_flags=sum(not r[t]['ordinary_direct_objective_guard'] for r in init for t in ['primary','secondary']),
+  independent_arithmetic_failures=sum(not r[t]['qualification']['independent_objective_arithmetic'] for r in init for t in ['primary','secondary']),
   primary_stationarity_pass=sum(r['primary']['direct_gradient']<=r['primary']['gtol'] and r['primary']['anchored_gradient']<=r['primary']['gtol'] for r in init),
   secondary_stationarity_pass=sum(r['secondary']['direct_gradient']<=r['secondary']['gtol'] and r['secondary']['anchored_gradient']<=r['secondary']['gtol'] for r in init),
   max_tolerance_gap=max((r['tolerance_pair_field_gap'] for r in init),default=None),
@@ -155,6 +159,7 @@ def main():
    lines.append(f"| {n} | {g} | {pct(th.get('median_case_evolved_max_error'))} / {pct(th.get('worst_evolved_error'))} | {flags.get(n,False)} | {flags.get(c,False)} | {e.get('qualified_fixed_threshold',False)} |")
  lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
  '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at the primary tolerance and {audits['secondary_stationarity_pass']} pairs at the secondary tolerance.",'',
+ f"Largest ordinary/anchored normalized gradients: primary {f(audits['max_primary_gradient'])}, secondary {f(audits['max_secondary_gradient'])}. Ordinary direct-objective guard flags: {audits['ordinary_direct_guard_flags']}; independent higher-precision objective-audit failures: {audits['independent_arithmetic_failures']}. The ordinary guard is retained as a cancellation diagnostic; qualification follows the frozen API’s independent audit.",'',
  f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
  '## Original-fit development controls','',
  '| Historical run | Subject | Cases | Current block | Current ms | Historical subset ms | Time ratio | Max error difference | Time pass | Error pass |',

@@ -1,0 +1,142 @@
+source_commit=8030a1b85ba9fe9508c6a18f101d88963e8a0008 job=7946226 host=pax021
+NVIDIA L40S, GPU-52d6b981-35ff-871c-8599-2f325eb1df8c, 46068 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.36:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+building learned-bank weak operators
+compile and numerical check: learned_head_m292_dt0.02
+compile and numerical check: learned_head_m584_dt0.02
+compile and numerical check: learned_head
+compile and numerical check: learned_span64
+compile and numerical check: span_rule_c
+regenerating original POD bank from training seed
+generated 1/128 dt=0.001
+generated 32/128 dt=0.001
+generated 64/128 dt=0.001
+generated 96/128 dt=0.001
+generated 128/128 dt=0.001
+gram rows 64/768
+gram rows 128/768
+gram rows 192/768
+gram rows 256/768
+gram rows 320/768
+gram rows 384/768
+gram rows 448/768
+gram rows 512/768
+gram rows 576/768
+gram rows 640/768
+gram rows 704/768
+gram rows 768/768
+eigh dimension 768
+pod rank=64 orth=2.338e-09 energy_tail=1.413e-08
+generated 1/4 dt=0.001
+generated 4/4 dt=0.001
+compile and numerical check: pod_head_m292_dt0.02
+compile and numerical check: pod_head_m292_dt0.01
+compile and numerical check: pod_head_m292_dt0.005
+compile and numerical check: pod_head_m584_dt0.02
+compile and numerical check: pod_head_m584_dt0.01
+compile and numerical check: pod_head_m584_dt0.005
+compile and numerical check: pod_head_m1168_dt0.02
+compile and numerical check: pod_head_m1168_dt0.01
+compile and numerical check: pod_head_m1168_dt0.005
+compile and numerical check: pod_span8
+compile and numerical check: pod_span16
+compile and numerical check: pod_span32
+compile and numerical check: pod_span64
+compile and numerical check: fom_m24_cnab2_s20
+compile and numerical check: fom_m24_cnab2_s25
+compile and numerical check: fom_m24_cnab2_s40
+compile and numerical check: fom_m24_cnab2_s50
+compile and numerical check: fom_m24_cnab2_s60
+compile and numerical check: fom_m24_cnab2_s80
+compile and numerical check: fom_m24_rk4_s5
+compile and numerical check: fom_m24_rk4_s10
+compile and numerical check: fom_m24_rk4_s15
+compile and numerical check: fom_m24_rk4_s20
+compile and numerical check: fom_m28_cnab2_s20
+compile and numerical check: fom_m28_cnab2_s25
+compile and numerical check: fom_m28_cnab2_s40
+compile and numerical check: fom_m28_cnab2_s50
+compile and numerical check: fom_m28_cnab2_s60
+compile and numerical check: fom_m28_cnab2_s80
+compile and numerical check: fom_m28_rk4_s5
+compile and numerical check: fom_m28_rk4_s10
+compile and numerical check: fom_m28_rk4_s15
+compile and numerical check: fom_m28_rk4_s20
+compile and numerical check: fom_m32_cnab2_s20
+compile and numerical check: fom_m32_cnab2_s25
+compile and numerical check: fom_m32_cnab2_s40
+compile and numerical check: fom_m32_cnab2_s50
+compile and numerical check: fom_m32_cnab2_s60
+compile and numerical check: fom_m32_cnab2_s80
+compile and numerical check: fom_m32_rk4_s5
+compile and numerical check: fom_m32_rk4_s10
+compile and numerical check: fom_m32_rk4_s15
+compile and numerical check: fom_m32_rk4_s20
+compile and numerical check: fom_m40_cnab2_s20
+compile and numerical check: fom_m40_cnab2_s25
+compile and numerical check: fom_m40_cnab2_s40
+compile and numerical check: fom_m40_cnab2_s50
+compile and numerical check: fom_m40_cnab2_s60
+compile and numerical check: fom_m40_cnab2_s80
+compile and numerical check: fom_m40_rk4_s5
+compile and numerical check: fom_m40_rk4_s10
+compile and numerical check: fom_m40_rk4_s15
+compile and numerical check: fom_m40_rk4_s20
+compile and numerical check: fom_m48_cnab2_s20
+compile and numerical check: fom_m48_cnab2_s25
+compile and numerical check: fom_m48_cnab2_s40
+compile and numerical check: fom_m48_cnab2_s50
+compile and numerical check: fom_m48_cnab2_s60
+compile and numerical check: fom_m48_cnab2_s80
+compile and numerical check: fom_m48_rk4_s5
+compile and numerical check: fom_m48_rk4_s10
+compile and numerical check: fom_m48_rk4_s15
+compile and numerical check: fom_m48_rk4_s20
+compile and numerical check: fom_m64_cnab2_s20
+compile and numerical check: fom_m64_cnab2_s25
+compile and numerical check: fom_m64_cnab2_s40
+compile and numerical check: fom_m64_cnab2_s50
+compile and numerical check: fom_m64_cnab2_s60
+compile and numerical check: fom_m64_cnab2_s80
+compile and numerical check: fom_m64_rk4_s5
+/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2803: RuntimeWarning: overflow encountered in multiply
+  s = (x.conj() * x).real
+/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2804: RuntimeWarning: overflow encountered in reduce
+  return sqrt(add.reduce(s, axis=axis, keepdims=keepdims))
+compile and numerical check: fom_m64_rk4_s10
+compile and numerical check: fom_m64_rk4_s15
+compile and numerical check: fom_m64_rk4_s20
+compile and numerical check: fom_m42_cnab2_s20
+compile and numerical check: fom_m42_cnab2_s25
+compile and numerical check: fom_m42_cnab2_s40
+compile and numerical check: fom_m42_cnab2_s50
+compile and numerical check: fom_m42_cnab2_s60
+compile and numerical check: fom_m42_cnab2_s80
+compile and numerical check: fom_m42_rk4_s5
+compile and numerical check: fom_m42_rk4_s10
+compile and numerical check: fom_m42_rk4_s15
+compile and numerical check: fom_m42_rk4_s20
+compile and numerical check: fom_m44_cnab2_s20
+compile and numerical check: fom_m44_cnab2_s25
+compile and numerical check: fom_m44_cnab2_s40
+compile and numerical check: fom_m44_cnab2_s50
+compile and numerical check: fom_m44_cnab2_s60
+compile and numerical check: fom_m44_cnab2_s80
+compile and numerical check: fom_m44_rk4_s5
+compile and numerical check: fom_m44_rk4_s10
+compile and numerical check: fom_m44_rk4_s15
+compile and numerical check: fom_m44_rk4_s20
+compile and numerical check: fom_m46_cnab2_s20
+compile and numerical check: fom_m46_cnab2_s25
+compile and numerical check: fom_m46_cnab2_s40
+compile and numerical check: fom_m46_cnab2_s50
+compile and numerical check: fom_m46_cnab2_s60
+compile and numerical check: fom_m46_cnab2_s80
+compile and numerical check: fom_m46_rk4_s5
+compile and numerical check: fom_m46_rk4_s10
+compile and numerical check: fom_m46_rk4_s15
+compile and numerical check: fom_m46_rk4_s20
+COSTHO complete; all raw failures retained
+RUN_EXIT=0

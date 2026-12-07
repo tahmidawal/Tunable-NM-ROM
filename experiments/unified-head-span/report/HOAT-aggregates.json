@@ -955,7 +955,7 @@
   ],
   "accounting": {
     "budget_gpu_seconds": 144000,
-    "allocated_gpu_seconds": 2793,
+    "allocated_gpu_seconds": 3004,
     "reserved_gpu_seconds": 86411,
     "jobs": [
       {
@@ -1038,9 +1038,9 @@
         "job_id": "7946347",
         "run": "hoat-ladder-m32",
         "state": "RUNNING",
-        "elapsed_seconds": 56,
+        "elapsed_seconds": 138,
         "gpus": 1,
-        "allocated_gpu_seconds": 56,
+        "allocated_gpu_seconds": 138,
         "reserved_gpu_seconds": 2700,
         "resources": {
           "billing": "8",
@@ -1057,9 +1057,9 @@
         "job_id": "7946348",
         "run": "hoat-ladder-m40",
         "state": "RUNNING",
-        "elapsed_seconds": 26,
+        "elapsed_seconds": 108,
         "gpus": 1,
-        "allocated_gpu_seconds": 26,
+        "allocated_gpu_seconds": 108,
         "reserved_gpu_seconds": 2700,
         "resources": {
           "billing": "8",
@@ -1075,14 +1075,20 @@
       {
         "job_id": "7946349",
         "run": "hoat-ladder-m48",
-        "state": "PENDING",
-        "elapsed_seconds": 0,
-        "gpus": 0,
-        "allocated_gpu_seconds": 0,
+        "state": "RUNNING",
+        "elapsed_seconds": 47,
+        "gpus": 1,
+        "allocated_gpu_seconds": 47,
         "reserved_gpu_seconds": 2700,
-        "resources": {},
-        "node": "None assigned",
-        "start": "Unknown",
+        "resources": {
+          "billing": "8",
+          "cpu": "8",
+          "gres/gpu": "1",
+          "mem": "96G",
+          "node": "1"
+        },
+        "node": "pax051",
+        "start": "2026-12-06T19:56:32",
         "end": "Unknown"
       },
       {

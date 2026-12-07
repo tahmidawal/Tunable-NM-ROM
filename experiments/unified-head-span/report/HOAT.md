@@ -73,7 +73,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 2793 GPU-seconds (0.775833 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 3004 GPU-seconds (0.834444 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -81,9 +81,9 @@ Allocated total: 2793 GPU-seconds (0.775833 GPU-hours); budget 144000 GPU-second
 | hoat-smoke-retry1 | 7946081 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 92 |
 | hoat-timing-smoke | 7946272 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 40 |
 | hoat-references | 7946273 | NVIDIA A100-PCIE-40GB, GPU-8a572221-60c1-d410-3f70-9d1d435abe8b | COMPLETED | 2540 |
-| hoat-ladder-m32 | 7946347 | not recorded | RUNNING | 56 |
-| hoat-ladder-m40 | 7946348 | not recorded | RUNNING | 26 |
-| hoat-ladder-m48 | 7946349 | not recorded | PENDING | 0 |
+| hoat-ladder-m32 | 7946347 | not recorded | RUNNING | 138 |
+| hoat-ladder-m40 | 7946348 | not recorded | RUNNING | 108 |
+| hoat-ladder-m48 | 7946349 | not recorded | RUNNING | 47 |
 | hoat-ladder-m56 | 7946350 | not recorded | PENDING | 0 |
 | hoat-ladder-m64 | 7946351 | not recorded | PENDING | 0 |
 | hoat-ladder-m72 | 7946352 | not recorded | PENDING | 0 |

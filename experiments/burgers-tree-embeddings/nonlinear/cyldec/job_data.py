@@ -10,7 +10,7 @@ from job_poly import burn
 def admission(path):
     path=Path(path);r=json.loads(path.read_text());assert r['config']['re']==100.
     eligible=[x for x in r['rows'] if x['status']=='ok' and x.get('statistics',{}).get('cycles',0)>=4
-              and x['statistics'].get('period_spread',1)<.005 and set(x.get('errors',{}))=={'CD_max','CL_max','St','dp'}
+              and x['statistics'].get('period_spread',1)<.005 and x['statistics'].get('cycle_amplitude_spread',1)<.005 and x.get('force_admitted',False) and set(x.get('errors',{}))=={'CD_max','CL_max','St','dp'}
               and all(v is not None and v<=.02 for v in x['errors'].values())]
     assert eligible,'No developed polynomial row meets all four 2% force targets; do not train yet'
     for name in ('solver.py','pressure.py','viscous.py','implicit.py'):

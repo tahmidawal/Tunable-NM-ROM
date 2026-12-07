@@ -5422,7 +5422,7 @@
   {
     "name": "cysteps04",
     "id": 7973632,
-    "reserved_minutes": 35,
+    "reserved_minutes": 15,
     "commit": "332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b",
     "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cysteps04",
     "driver": "nonlinear/cyldec/job_steps.py",
@@ -5430,6 +5430,14 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-07T19:03:30.369077+00:00"
+    "submitted_utc": "2026-12-07T19:03:30.369077+00:00",
+    "allocation_amendments": [
+      {
+        "utc": "2026-12-07T19:18:08.308280+00:00",
+        "previous_minutes": 35,
+        "minutes": 15,
+        "reason": "Shorten pending startup step ladder for backfill; polynomial end .3 observed 129 seconds at factor .8; original submitted script retained."
+      }
+    ]
   }
 ]

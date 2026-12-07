@@ -85,7 +85,7 @@ Charged compute so far: 1.40111 GPU-hours, including a conservative local-fixtur
 
 ## Open work and verdict
 
-Polynomial developed forces, space/time and pressure-tolerance checks, independent training trajectories, trained/POD integration, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
+Polynomial developed forces, space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
 
 ## Glossary
 

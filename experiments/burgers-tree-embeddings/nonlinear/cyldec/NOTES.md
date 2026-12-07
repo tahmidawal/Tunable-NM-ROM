@@ -78,3 +78,13 @@ Gathered neural/POD value and tangent work now excludes polynomial leaves; the s
 Nonzero reduced coordinates evolve through the mixed integrator in both synthetic nonlinear and POD fixtures, retaining the pressure constraint (`evidence/reduced_step.json`). This is not training or a force test. Source `0b7e081d5` was mirrored as `5a313fafe`. Developed polynomial jobs continue; the step ladder is still queued.
 
 Future drivers now retain complete sample wall-clock traces, including host diagnostics/adaptation and final state retention, developed-window cost, per-cycle amplitudes and explicit force-admission reasons. Earlier rows retain their original timing definition and are not silently upgraded. Polynomial physics files are unchanged. Admission still requires independent numerical sensitivity checks even when the four force errors pass.
+
+The pending owned step ladder `cysteps04` time limit was reduced from 35 to 15 minutes using its verified numeric job ID, to improve backfill eligibility. The original submitted script remains retained; the explicit allocation amendment is in its ledger row. The same-setting startup pilot took approximately two minutes; the four-factor panel should fit, with all partial outputs retained if it does not. No other job was changed.
+
+### Prospective donor allocation and diagnostic snapshots
+
+To keep the complete threshold and sensitivity comparisons inside the compute ceiling, begin with Re90 and Re110 training donors and Re80 validation. Re60, Re120 and Re150 remain optional augmentation, decided from donor-validation reconstruction and tangent behavior before scored reduced runs. Both scored Reynolds numbers remain excluded. This replaces the earlier implicit assumption that every listed donor must be generated immediately; it does not remove any scored threshold.
+
+Checksum-verified live polynomial snapshots were rendered and checked with pure NumPy. The wake has alternating shed vortices and finite pressure/velocity. Snapshot diagnostics are retained under `out/live/cypoly02/t3.5` and `out/live/cypoly03/t2.5`; these isolated forces are not cycle maxima or admitted results. The coarser cubic snapshot already has lift above the benchmark maximum, so spatial refinement may be necessary even if drag looks close. Wait for full histories before deciding.
+
+`analyze_run.py` derives force and cycle qualification from named retained raw histories, preserving their hashes and original result provenance. Donor admission now also requires the explicit cycle-amplitude check; it cannot consume an unassessed startup or incomplete history.

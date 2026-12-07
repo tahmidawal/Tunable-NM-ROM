@@ -120,6 +120,20 @@ def main():
    for stat in ('worst','median'):
     rr=[r for r in records if (scope!='table' or r['table_row']) and r['intervals']==b and r['stat']==stat]
     ranges[f'{scope}_b{b}_{stat}']=dict(qualified=rng(r['speedup'] for r in rr if r['qualified']),all_measured=rng(r['speedup'] for r in rr),unqualified_count=sum(not r['qualified'] for r in rr))
+ control_index={(r['seed'],r['mesh'],r['arm']):r for r in records if r['intervals']==5 and r['stat']=='worst'}
+ control_speedups=[]
+ for c in controls:
+  r=control_index.get((c['seed'],c['mesh'],c['arm'])); published=c['published_speedup']
+  if not r or r['speedup'] is None or not published:continue
+  ratio=r['speedup']/published
+  control_speedups.append(dict(seed=c['seed'],mesh=c['mesh'],arm=c['arm'],table_row=c['arm'] in TABLE,
+   current_speedup=r['speedup'],published_speedup=published,current_over_published=ratio,
+   percentage_change=100*(ratio-1),qualified=r['qualified'],published_gate=c['published_gate']))
+ control_speedup_summary={}
+ for label,seeds in (('seed0_table',(0,)),('paper_seeds_table',(0,2))):
+  selected=[v for v in control_speedups if v['table_row'] and v['seed'] in seeds and v['qualified'] and v['published_gate']]
+  ratios=[v['current_over_published'] for v in selected]; rr=rng(ratios)
+  control_speedup_summary[label]=(rr|dict(median=float(np.median(ratios)),percentage_change_min=100*(rr['min']-1),percentage_change_max=100*(rr['max']-1))) if rr else None
  accounting=read(RUNS/'hoat-accounting.json') if (RUNS/'hoat-accounting.json').exists() else {}
  for r in accounting.get('jobs',[]):
   if r['state'] not in ('COMPLETED','PENDING','RUNNING','CONFIGURING','COMPLETING'):failures.append(f'{r["run"]}: scheduler {r["state"]}')
@@ -151,7 +165,7 @@ def main():
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,calibration_controls=calibration_controls,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
@@ -230,6 +244,11 @@ def main():
  for c in controls:
   r=idx.get((c['seed'],c['mesh'],c['arm'],5,'worst'));v=r['speedup'] if r else None;p=c['published_speedup']
   lines.append(f'| {c["mesh"]} | {c["seed"]} | {c["arm"]} | {fmt(p)} | {fmt(v)} | {fmt(v/p if v is not None and p else None)} | {c["published_gate"]} |')
+ lines += ['', 'The comparison below uses available qualified printed-table rows. Seed 0 is the direct timing control; the paper-seed set additionally includes seed 2, whose new timing uses the seed-0 head as requested. These are descriptive ratios, with no reproduction pass/fail bar for speedup.','',
+   '| Control subset | Available rows | Minimum current / published | Median current / published | Maximum current / published |',
+   '|---|---:|---:|---:|---:|']
+ for label,r in control_speedup_summary.items():
+  if r:lines.append(f'| {label} | {r["count"]} | {fmt(r["min"])} | {fmt(r["median"])} | {fmt(r["max"])} |')
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
  lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {sci(max(stablegaps) if stablegaps else None)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
    f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {sci(max((v["gap"] for v in calibration_controls),default=None))}.','',

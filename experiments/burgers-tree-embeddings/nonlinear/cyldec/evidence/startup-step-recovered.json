@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "consistent_initial_pressure": false,
+      "dt_factor": 3.2,
+      "status": "unstable",
+      "reached": 0.006,
+      "steps": 29,
+      "max_coefficient": 4.546773525611904e+17,
+      "poisson_residual": 6.552604473449084e-09,
+      "velocity_residual": 8.981813429240158e-11
+    },
+    {
+      "consistent_initial_pressure": true,
+      "dt_factor": 3.2,
+      "status": "ok",
+      "reached": 0.012,
+      "steps": 1255,
+      "max_coefficient": 2.5526231265813335,
+      "poisson_residual": 9.57807283737566e-09,
+      "velocity_residual": 8.729262884367675e-11
+    },
+    {
+      "consistent_initial_pressure": true,
+      "dt_factor": 1.6,
+      "status": "ok",
+      "reached": 0.012,
+      "steps": 112,
+      "max_coefficient": 2.555436119604737,
+      "poisson_residual": 6.457056131081754e-09,
+      "velocity_residual": 8.827138333718606e-11
+    },
+    {
+      "consistent_initial_pressure": true,
+      "dt_factor": 6.4,
+      "status": "unstable",
+      "reached": 0.004,
+      "steps": 18,
+      "max_coefficient": 9.647586564505045e+93,
+      "poisson_residual": 5.703457358088471e-08,
+      "velocity_residual": null
+    }
+  ],
+  "source_sha256": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+  "note": "Recovered verbatim numeric output from the tool transcript after the JSON writer rejected NaN. No timing or complete metadata record survived; this cannot qualify a result. Null velocity residual represents NaN. Status ok means the fixture reached its endpoint, not that its transient or step size is admitted."
+}

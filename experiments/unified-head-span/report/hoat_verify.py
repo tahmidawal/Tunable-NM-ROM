@@ -1,5 +1,6 @@
 """CPU-only final audit of retained HOAT measurements and generated aggregates."""
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import subprocess
@@ -17,7 +18,7 @@ def git(*args):
     return subprocess.run(['git', *args], check=True, capture_output=True).stdout.decode()
 
 
-def main():
+def main(pre_cleanup=False):
     aggregate = LANE / 'report/HOAT-aggregates.json'
     a = read(aggregate)
     checks = {}
@@ -58,8 +59,9 @@ def main():
     checks['jobs_terminal'] = all(
         j['state'] in ('COMPLETED', 'FAILED') for j in a['accounting']['jobs'])
     checks['budget'] = a['accounting']['allocated_gpu_seconds'] <= a['accounting']['budget_gpu_seconds']
-    checks['namespace_deleted'] = bool(
-        a['storage']['namespace_removed'] and not a['storage']['namespace_exists_after'])
+    if not pre_cleanup:
+        checks['namespace_deleted'] = bool(
+            a['storage']['namespace_removed'] and not a['storage']['namespace_exists_after'])
     exact_samples = True
     for p in (LANE / 'runs').glob('hoat-timing-*/output/summary.json'):
         v = read(p)
@@ -99,11 +101,15 @@ def main():
     checks['new_or_modified_file_size_limit'] = not oversized
     output = dict(checks=checks, all_passed=all(checks.values()),
                   aggregate_sha256=hashlib.sha256(aggregate.read_bytes()).hexdigest(),
-                  scope='Full HOAT measurement coverage, all widths and applicable grids.')
-    (LANE / 'runs/hoat-validation.json').write_text(json.dumps(output, indent=2) + '\n')
+                  scope='Full HOAT measurement coverage, all widths and applicable grids.',
+                  stage='before namespace cleanup' if pre_cleanup else 'final after namespace cleanup')
+    destination = 'hoat-precleanup-validation.json' if pre_cleanup else 'hoat-validation.json'
+    (LANE / 'runs' / destination).write_text(json.dumps(output, indent=2) + '\n')
     print(json.dumps(output, indent=2))
     assert output['all_passed'], checks
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--pre-cleanup', action='store_true')
+    main(parser.parse_args().pre_cleanup)

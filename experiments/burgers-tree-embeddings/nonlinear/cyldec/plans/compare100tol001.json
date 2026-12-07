@@ -1,0 +1,31 @@
+[
+  {
+    "name": "threshold_001",
+    "driver": "mixed",
+    "args": [
+      "--model",
+      "{model}",
+      "--kinds",
+      "poly,trained,pod",
+      "--tolerances",
+      ".001",
+      "--lmax",
+      "5",
+      "--reduced-max-level",
+      "2",
+      "--end",
+      "8",
+      "--dt-factor",
+      "1.6",
+      "--startup-factor",
+      ".8",
+      "--startup-until",
+      ".5",
+      "--poisson-tol",
+      "1e-7",
+      "--regrid-time",
+      ".05",
+      "--clear-cache"
+    ]
+  }
+]

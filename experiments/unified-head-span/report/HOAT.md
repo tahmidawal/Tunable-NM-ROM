@@ -145,7 +145,7 @@ Classical configurations excluded by the registered stability filter are retaine
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 29 of 29 available summaries passed.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 30 of 30 available summaries passed.
 - Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
@@ -219,7 +219,7 @@ Classical configurations excluded by the registered stability filter are retaine
 
 Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is $1.064245\times10^{-11}$. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
 
-Dense calibration control: 0 complete allocations; 0 of 0 stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is —.
+Dense calibration control: 1 complete allocations; 618 of 618 stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is $1.504030\times10^{-8}$.
 
 ## Method and limits
 
@@ -245,7 +245,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 30424 GPU-seconds (8.451111 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 32243 GPU-seconds (8.956389 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -278,8 +278,11 @@ Allocated total: 30424 GPU-seconds (8.451111 GPU-hours); budget 144000 GPU-secon
 | hoat-rom-s1-n128 | 7946372 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 164 |
 | hoat-rom-s2-n128 | 7946373 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 325 |
 | hoat-preliminary-smoke | 7946856 | NVIDIA A100-PCIE-40GB, GPU-2fc936dd-00cf-5e71-6e66-7ab04fc8ac30 | COMPLETED | 16 |
-| hoat-preliminary-b10 | 7947029 | not recorded | RUNNING | 2113 |
-| hoat-preliminary-b20 | 7947030 | not recorded | RUNNING | 1963 |
+| hoat-preliminary-b10 | 7947029 | not recorded | RUNNING | 2778 |
+| hoat-preliminary-b20 | 7947030 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 2524 |
+| hoat-timing-n64-b5-core | 7947136 | not recorded | RUNNING | 492 |
+| hoat-timing-n96-b5-core | 7947137 | not recorded | RUNNING | 101 |
+| hoat-timing-n128-b5-core | 7947138 | not recorded | PENDING | 0 |
 
 ## Glossary
 

@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 30424,
-  "reserved_gpu_seconds": 37148,
+  "allocated_gpu_seconds": 32243,
+  "reserved_gpu_seconds": 48672,
   "jobs": [
     {
       "job_id": "7945935",
@@ -558,9 +558,9 @@
       "job_id": "7947029",
       "run": "hoat-preliminary-b10",
       "state": "RUNNING",
-      "elapsed_seconds": 2113,
+      "elapsed_seconds": 2778,
       "gpus": 1,
-      "allocated_gpu_seconds": 2113,
+      "allocated_gpu_seconds": 2778,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -576,11 +576,11 @@
     {
       "job_id": "7947030",
       "run": "hoat-preliminary-b20",
-      "state": "RUNNING",
-      "elapsed_seconds": 1963,
+      "state": "COMPLETED",
+      "elapsed_seconds": 2524,
       "gpus": 1,
-      "allocated_gpu_seconds": 1963,
-      "reserved_gpu_seconds": 5400,
+      "allocated_gpu_seconds": 2524,
+      "reserved_gpu_seconds": 2524,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -590,6 +590,57 @@
       },
       "node": "pax049",
       "start": "2026-12-06T20:34:49",
+      "end": "2026-12-06T21:16:53"
+    },
+    {
+      "job_id": "7947136",
+      "run": "hoat-timing-n64-b5-core",
+      "state": "RUNNING",
+      "elapsed_seconds": 492,
+      "gpus": 1,
+      "allocated_gpu_seconds": 492,
+      "reserved_gpu_seconds": 3600,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax007",
+      "start": "2026-12-06T21:10:25",
+      "end": "Unknown"
+    },
+    {
+      "job_id": "7947137",
+      "run": "hoat-timing-n96-b5-core",
+      "state": "RUNNING",
+      "elapsed_seconds": 101,
+      "gpus": 1,
+      "allocated_gpu_seconds": 101,
+      "reserved_gpu_seconds": 5400,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax049",
+      "start": "2026-12-06T21:16:56",
+      "end": "Unknown"
+    },
+    {
+      "job_id": "7947138",
+      "run": "hoat-timing-n128-b5-core",
+      "state": "PENDING",
+      "elapsed_seconds": 0,
+      "gpus": 0,
+      "allocated_gpu_seconds": 0,
+      "reserved_gpu_seconds": 5400,
+      "resources": {},
+      "node": "None assigned",
+      "start": "Unknown",
       "end": "Unknown"
     }
   ]

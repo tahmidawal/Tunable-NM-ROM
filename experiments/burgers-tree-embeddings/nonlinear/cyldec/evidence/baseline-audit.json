@@ -1,0 +1,58 @@
+{
+  "source_commit": "e8c6b9872089e15999513524ec1e4cb44d0eb94e",
+  "source_path": "experiments/cylinder-unsteady-rom/artifacts/r5-heldout01/results/timing/R5-TIMING.json",
+  "source_sha256": "d19f411860fc007dc3559867216d53560c9e81557c8c2c5e71c6b97d94356c29",
+  "release_source": "release/adaptive-patch-tree/results/RESULTS.md",
+  "release_sha256": "ec8c81fb11e6b01d39d05fc7f6fdb656dbbc782d6bad5b95dfe19154151314e0",
+  "reported_fe_seconds_per_unit": 381.0,
+  "release_stated_fe_window": 1.7,
+  "actual_timing_workload": {
+    "window_s": 0.1,
+    "dt": 0.0003125,
+    "steps": 320,
+    "save_every_steps": 8,
+    "start_time": 17.45000000000225,
+    "case": "re105",
+    "warmup_steps": 20,
+    "output_contract": "reaction forces + probes every step; state at every 1/400 save"
+  },
+  "threads": 16,
+  "normalized_rows": [
+    {
+      "method": "FE production reference",
+      "cold_seconds_per_unit": 6492.807578574866,
+      "warm_seconds_per_unit": 6471.997443828732
+    },
+    {
+      "method": "pod_r8",
+      "cold_seconds_per_unit": 85.1466878503561,
+      "warm_seconds_per_unit": 1.4590526651591063,
+      "reconstruction_seconds_per_unit": 34.51162764802575
+    },
+    {
+      "method": "pod_r16",
+      "cold_seconds_per_unit": 201.26089598052204,
+      "warm_seconds_per_unit": 2.7732121758162975,
+      "reconstruction_seconds_per_unit": 42.55360871553421
+    },
+    {
+      "method": "pod_r24",
+      "cold_seconds_per_unit": 356.37665789574385,
+      "warm_seconds_per_unit": 5.388541910797358,
+      "reconstruction_seconds_per_unit": 51.846116585657
+    },
+    {
+      "method": "frozen_bank_r4",
+      "cold_seconds_per_unit": 40.510191675275564,
+      "warm_seconds_per_unit": 0.7936262153089046,
+      "reconstruction_seconds_per_unit": 32.119639022275805
+    },
+    {
+      "method": "bank_r16",
+      "cold_seconds_per_unit": 184.76823758333921,
+      "warm_seconds_per_unit": 2.816746085882187,
+      "reconstruction_seconds_per_unit": 42.52826642245054
+    }
+  ],
+  "conclusion": "The release used the recorded accuracy-window duration to normalize a different short timing workload. Its FE per-unit time is not supported by the retained timing JSON. Timings are Re105 on CPU, while release force errors use Re100; keep these separate contextual facts, not a matched cost/accuracy claim."
+}

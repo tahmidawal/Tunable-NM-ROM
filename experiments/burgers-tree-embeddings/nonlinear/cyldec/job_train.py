@@ -13,20 +13,25 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--datasets',nargs='+',required=True)
     ap.add_argument('--k',type=int,default=8);ap.add_argument('--width',type=int,default=32);ap.add_argument('--steps',type=int,default=12000)
     ap.add_argument('--batch',type=int,default=512);ap.add_argument('--validation-re',type=float,default=80.)
+    ap.add_argument('--q',type=int,help='Optional smaller decoder polynomial order, projected from retained full moments')
     ap.add_argument('--base',type=int,help='Optional low-order space; derives its complement from the retained full moments')
-    a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);records=[];xs=[];levels=[];res=[];architecture=None
+    a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);records=[];xs=[];levels=[];res=[];floors=[];field_norms=[];architecture=None
     for name in a.datasets:
         path=Path(name);assert not path.name.lower().startswith('test')
         with np.load(path) as v:
             assert not np.isin(v['reynolds'],FORBIDDEN_REYNOLDS).any()
-            arch=(int(v['q']),a.base or int(v['base']));assert architecture in (None,arch);architecture=arch
-            if a.base is not None:
-                E,_=complement(*arch);xx=v['coefficients'].reshape(len(v['coefficients']),-1)@E
-            else:xx=v['x'].copy()
-            xs.append(xx);levels.append(v['level'].copy());res.append(v['reynolds'].copy())
+            arch=(a.q or int(v['q']),a.base or int(v['base']));assert arch[0]<=int(v['q']);assert architecture in (None,arch);architecture=arch
+            E,_=complement(*arch);full=v['coefficients'].copy();q,b=arch
+            xx=full[:,:,:q,:q].reshape(len(full),-1)@E
+            low=full.copy();low[:,:,:b,:b]=0
+            floor=np.maximum(np.sum(low**2,axis=(1,2,3))-np.sum(xx**2,axis=1),0.)
+            xs.append(xx);floors.append(floor);field_norms.append(np.sum(full**2,axis=(1,2,3)))
+            levels.append(v['level'].copy());res.append(v['reynolds'].copy())
         records.append(dict(path=str(path),sha256=C.sha(path),reynolds=np.unique(res[-1]).tolist()))
     X=np.concatenate(xs);level=np.concatenate(levels);re=np.concatenate(res);norm=np.linalg.norm(X,axis=1)
-    valid=norm>1e-9;X=X[valid]/norm[valid,None];level=level[valid];re=re[valid]
+    assert 0<a.k<X.shape[1],('latent size must be below complement dimension',a.k,X.shape[1])
+    floor=np.concatenate(floors);field_norm=np.concatenate(field_norms)
+    valid=norm>1e-9;X=X[valid]/norm[valid,None];level=level[valid];re=re[valid];floor=floor[valid];field_norm=field_norm[valid];norm=norm[valid]
     train=re!=a.validation_re;val=~train;assert train.any() and val.any()
     cov=X[train].T@X[train];ev,basis=np.linalg.eigh(cov);basis=basis[:,np.argsort(ev)[::-1][:a.k]]
     pod={}
@@ -60,8 +65,12 @@ def main():
         ne=[]
         for start_i in range(0,len(ids),512):
             chunk=ids[start_i:start_i+512];ne.extend(np.asarray(evaluate(selected,jnp.asarray(X[chunk]),M.feature(level[chunk]))).tolist())
-        ne=np.asarray(ne);perlevel.append(dict(level=int(l),samples=len(ids),trained_mean_mse=float(ne.mean()),pod_mean_mse=float(pe.mean()),
-                       trained_median_squared_error=float(np.median(ne)),pod_median_squared_error=float(np.median(pe)),trained_worst_squared_error=float(ne.max()),pod_worst_squared_error=float(pe.max())))
+        ne=np.asarray(ne);physical_trained=np.sqrt((floor[ids]+ne*norm[ids]**2)/np.maximum(field_norm[ids],1e-30));physical_pod=np.sqrt((floor[ids]+pe*norm[ids]**2)/np.maximum(field_norm[ids],1e-30))
+        perlevel.append(dict(level=int(l),samples=len(ids),trained_mean_mse=float(ne.mean()),pod_mean_mse=float(pe.mean()),
+                       trained_median_squared_error=float(np.median(ne)),pod_median_squared_error=float(np.median(pe)),trained_worst_squared_error=float(ne.max()),pod_worst_squared_error=float(pe.max()),
+                       full_field_trained_median_relative_error=float(np.median(physical_trained)),full_field_pod_median_relative_error=float(np.median(physical_pod)),
+                       full_field_trained_p95_relative_error=float(np.quantile(physical_trained,.95)),full_field_pod_p95_relative_error=float(np.quantile(physical_pod,.95)),
+                       constrained_space_median_relative_floor=float(np.median(np.sqrt(floor[ids]/np.maximum(field_norm[ids],1e-30))))))
     artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],base=architecture[1],training_reynolds=result['train_reynolds'],
                   validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True)
     with (out/'model.pkl').open('wb') as f:pickle.dump(artifact,f)

@@ -75,24 +75,24 @@ Development results select settings; they do not establish held-out claims. Sele
 | 128 | dense_span_output | 1.072863 | 0.912197 | 18 | 0 | False |
 | 128 | dense_span_dense | 1.072863 | 0.912197 | 16 | 0 | False |
 
-| Width | Timed call | Median ms | Ratio to frozen head | Timing outliers |
-|---|---|---:|---:|---:|
-| 96 | new_head_output | 13.135420 | 0.829329 | 0 |
-| 96 | new_head_dense | 21.368086 | 0.910942 | 0 |
-| 96 | frozen_head_output | 15.838609 | 1.000000 | 0 |
-| 96 | frozen_head_dense | 23.457133 | 1.000000 | 0 |
-| 96 | dense_span_dense | 34.983503 | 1.491380 | 0 |
-| 96 | dense_span_output | 27.503014 | 1.736454 | 0 |
-| 96 | old_span_dense | 23.450514 | 0.999718 | 0 |
-| 96 | old_span_output | 15.906008 | 1.004255 | 0 |
-| 128 | new_head_output | 16.327181 | 0.552496 | 0 |
-| 128 | new_head_dense | 25.915098 | 0.668349 | 0 |
-| 128 | frozen_head_output | 29.551662 | 1.000000 | 0 |
-| 128 | frozen_head_dense | 38.774774 | 1.000000 | 0 |
-| 128 | dense_span_dense | 46.778089 | 1.206405 | 0 |
-| 128 | dense_span_output | 37.092320 | 1.255169 | 0 |
-| 128 | old_span_dense | 30.815306 | 0.794726 | 0 |
-| 128 | old_span_output | 21.550719 | 0.729256 | 0 |
+| Width | Timed call | Median ms | Maximum ms | Ratio to frozen head | Timing outliers |
+|---|---|---:|---:|---:|---:|
+| 96 | new_head_output | 13.135420 | 13.583412 | 0.829329 | 0 |
+| 96 | new_head_dense | 21.368086 | 21.630452 | 0.910942 | 0 |
+| 96 | frozen_head_output | 15.838609 | 16.055948 | 1.000000 | 0 |
+| 96 | frozen_head_dense | 23.457133 | 24.371248 | 1.000000 | 0 |
+| 96 | dense_span_dense | 34.983503 | 35.261408 | 1.491380 | 0 |
+| 96 | dense_span_output | 27.503014 | 27.671943 | 1.736454 | 0 |
+| 96 | old_span_dense | 23.450514 | 23.867035 | 0.999718 | 0 |
+| 96 | old_span_output | 15.906008 | 16.204084 | 1.004255 | 0 |
+| 128 | new_head_output | 16.327181 | 16.837480 | 0.552496 | 0 |
+| 128 | new_head_dense | 25.915098 | 26.272626 | 0.668349 | 0 |
+| 128 | frozen_head_output | 29.551662 | 30.078193 | 1.000000 | 0 |
+| 128 | frozen_head_dense | 38.774774 | 39.043107 | 1.000000 | 0 |
+| 128 | dense_span_dense | 46.778089 | 47.138485 | 1.206405 | 0 |
+| 128 | dense_span_output | 37.092320 | 37.680992 | 1.255169 | 0 |
+| 128 | old_span_dense | 30.815306 | 31.020838 | 0.794726 | 0 |
+| 128 | old_span_output | 21.550719 | 21.734173 | 0.729256 | 0 |
 
 Width 96: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
 
@@ -132,7 +132,8 @@ No result has been retracted. This is a fixed training recipe and one bank, at o
 | Frozen | A model or setting fixed before held-out evaluation. |
 | Control ratio | Retrained validation error divided by the stored original validation error. |
 | GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |
-| Median ms / timing outlier | Middle warm-call runtime in milliseconds / a repetition exceeding twice its case median. |
+| Median ms / maximum ms | Median across the case-level median warm-call runtimes / largest individual repetition, in milliseconds. |
+| Timing outlier | A repetition exceeding twice its case median. |
 | Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |
 | SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |
 | f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |

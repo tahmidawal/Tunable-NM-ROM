@@ -221,10 +221,10 @@ def main():
         for r,rr in agg[stage]['ranks'].items():
             for name,v in rr['comparisons'].items():
                 lines.append(f"| {r} | {name} | {fmt(v['paired_median_ratio'])} | {fmt(v['largest_error_ratio'])} | {v['cases_better']} | {v['ratios_above_two']} | {v['passed']} |")
-        lines+=['','| Width | Timed call | Median ms | Ratio to frozen head | Timing outliers |','|---|---|---:|---:|---:|']
+        lines+=['','| Width | Timed call | Median ms | Maximum ms | Ratio to frozen head | Timing outliers |','|---|---|---:|---:|---:|---:|']
         for r,rr in agg[stage]['ranks'].items():
             for name,v in rr['timing'].items():
-                lines.append(f"| {r} | {name} | {v['median_ms']:.6f} | {v['ratio_to_frozen_head']:.6f} | {v['outliers_above_2x_case_median']} |")
+                lines.append(f"| {r} | {name} | {v['median_ms']:.6f} | {v['max_ms']:.6f} | {v['ratio_to_frozen_head']:.6f} | {v['outliers_above_2x_case_median']} |")
         for r,rr in agg[stage]['ranks'].items():
             lines+=['',f"Width {r}: selected new-head setting `{rr['settings'].get('new_head')}`. Maximum relative discrepancy between timed-call and cohort errors: {rr['timed_accuracy_max_relative_gap']}.",'']
     lines+=['','## Failures, retractions and limits','']
@@ -253,7 +253,8 @@ def main():
             '| Frozen | A model or setting fixed before held-out evaluation. |',
             '| Control ratio | Retrained validation error divided by the stored original validation error. |',
             '| GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |',
-            '| Median ms / timing outlier | Middle warm-call runtime in milliseconds / a repetition exceeding twice its case median. |',
+            '| Median ms / maximum ms | Median across the case-level median warm-call runtimes / largest individual repetition, in milliseconds. |',
+            '| Timing outlier | A repetition exceeding twice its case median. |',
             '| Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |',
             '| SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |',
             '| f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |']

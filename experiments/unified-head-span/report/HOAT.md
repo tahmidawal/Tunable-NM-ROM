@@ -55,22 +55,22 @@ Classical configurations excluded by the registered stability filter are retaine
 
 | Evaluation mesh | Grid intervals | Compatible configurations | Stable configurations | Nonfinite configurations | Finite but worst error above one |
 |---:|---:|---:|---:|---:|---:|
-| 64 | 5 | 60 | 53 | 1 | 6 |
-| 64 | 20 | 34 | 33 | 0 | 1 |
-| 64 | 10 | 50 | 47 | 0 | 3 |
-| 96 | 5 | 60 | 53 | 1 | 6 |
-| 96 | 20 | 34 | 33 | 0 | 1 |
-| 96 | 10 | 50 | 47 | 0 | 3 |
-| 128 | 5 | 60 | 53 | 1 | 6 |
-| 128 | 20 | 34 | 33 | 0 | 1 |
-| 128 | 10 | 50 | 47 | 0 | 3 |
+| 64 | 5 | 90 | 78 | 2 | 10 |
+| 64 | 20 | 51 | 49 | 0 | 2 |
+| 64 | 10 | 75 | 70 | 0 | 5 |
+| 96 | 5 | 90 | 78 | 2 | 10 |
+| 96 | 20 | 51 | 49 | 0 | 2 |
+| 96 | 10 | 75 | 70 | 0 | 5 |
+| 128 | 5 | 90 | 78 | 2 | 10 |
+| 128 | 20 | 51 | 49 | 0 | 2 |
+| 128 | 10 | 75 | 70 | 0 | 5 |
 
 ## Reproduction controls
 
 - Maximum dense-reference reproduction gap: 0.000000000000 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: —. Reproduction check: False.
-- Run source-commit, job-id, GPU-preflight and precision checks: 6 of 6 available summaries passed.
-- Completed coverage: 0 seed/mesh model panels, 60 classical configurations, 0 timing blocks.
+- Run source-commit, job-id, GPU-preflight and precision checks: 7 of 7 available summaries passed.
+- Completed coverage: 0 seed/mesh model panels, 90 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -99,7 +99,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 5500 GPU-seconds (1.527778 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 8431 GPU-seconds (2.341944 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -109,15 +109,15 @@ Allocated total: 5500 GPU-seconds (1.527778 GPU-hours); budget 144000 GPU-second
 | hoat-references | 7946273 | NVIDIA A100-PCIE-40GB, GPU-8a572221-60c1-d410-3f70-9d1d435abe8b | COMPLETED | 2540 |
 | hoat-ladder-m32 | 7946347 | NVIDIA A100-PCIE-40GB, GPU-fadb6298-2f35-eafe-4e6a-27c8b618b26a | COMPLETED | 569 |
 | hoat-ladder-m40 | 7946348 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 517 |
-| hoat-ladder-m48 | 7946349 | not recorded | RUNNING | 522 |
-| hoat-ladder-m56 | 7946350 | not recorded | RUNNING | 400 |
-| hoat-ladder-m64 | 7946351 | not recorded | RUNNING | 309 |
-| hoat-ladder-m72 | 7946352 | not recorded | RUNNING | 248 |
-| hoat-ladder-m80 | 7946353 | not recorded | RUNNING | 188 |
-| hoat-ladder-m88 | 7946354 | not recorded | RUNNING | 36 |
-| hoat-ladder-m96 | 7946355 | not recorded | PENDING | 0 |
-| hoat-ladder-m100 | 7946356 | not recorded | PENDING | 0 |
-| hoat-ladder-m104 | 7946357 | not recorded | PENDING | 0 |
+| hoat-ladder-m48 | 7946349 | NVIDIA A100-PCIE-40GB, GPU-739363f0-b3e6-5b3d-e38a-0e650e0cb013 | COMPLETED | 757 |
+| hoat-ladder-m56 | 7946350 | not recorded | RUNNING | 792 |
+| hoat-ladder-m64 | 7946351 | not recorded | RUNNING | 701 |
+| hoat-ladder-m72 | 7946352 | not recorded | RUNNING | 640 |
+| hoat-ladder-m80 | 7946353 | not recorded | RUNNING | 580 |
+| hoat-ladder-m88 | 7946354 | not recorded | RUNNING | 428 |
+| hoat-ladder-m96 | 7946355 | not recorded | RUNNING | 276 |
+| hoat-ladder-m100 | 7946356 | not recorded | RUNNING | 245 |
+| hoat-ladder-m104 | 7946357 | not recorded | RUNNING | 215 |
 | hoat-ladder-m108 | 7946359 | not recorded | PENDING | 0 |
 | hoat-ladder-m112 | 7946360 | not recorded | PENDING | 0 |
 | hoat-ladder-m120 | 7946362 | not recorded | PENDING | 0 |

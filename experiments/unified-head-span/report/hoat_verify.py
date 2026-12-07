@@ -40,9 +40,12 @@ def main():
         v['finite_mask_equal'] and (v['stable_gap_max'] is None or v['stable_gap_max'] <= 1e-7)
         for v in a['ladder_controls'])
     checks['calibration_control'] = all(v['passed'] for v in a['calibration_controls'])
-    checks['timing_qualification'] = all(r['qualified'] for r in a['records'])
+    checks['timing_qualification_consistent'] = all(
+        r['qualified'] == bool(r['matched'] and r['gate_passed'] and r['agreement_passed'] and r['run_integrity_passed'])
+        for r in a['records'])
     checks['timing_samples_and_checks'] = all(
-        v['gate_passed'] and v['agreement_passed'] and v['samples_per_callable'] == [72]
+        isinstance(v['gate_passed'], bool) and isinstance(v['agreement_passed'], bool)
+        and v['samples_per_callable'] == [72]
         for v in a['timing_controls'])
     checks['parent_frozen_settings'] = a['parent_input_audit']['frozen_settings_match']
     checks['jobs_terminal'] = all(

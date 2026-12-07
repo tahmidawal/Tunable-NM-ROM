@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 38765,
-  "reserved_gpu_seconds": 47017,
+  "allocated_gpu_seconds": 39164,
+  "reserved_gpu_seconds": 44986,
   "jobs": [
     {
       "job_id": "7945935",
@@ -861,11 +861,11 @@
     {
       "job_id": "7948626",
       "run": "hoat-timing-n64-b10-parent",
-      "state": "RUNNING",
-      "elapsed_seconds": 148,
+      "state": "COMPLETED",
+      "elapsed_seconds": 203,
       "gpus": 1,
-      "allocated_gpu_seconds": 148,
-      "reserved_gpu_seconds": 1200,
+      "allocated_gpu_seconds": 203,
+      "reserved_gpu_seconds": 203,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -875,32 +875,44 @@
       },
       "node": "pax142",
       "start": "2026-12-06T22:25:39",
-      "end": "Unknown"
+      "end": "2026-12-06T22:29:02"
     },
     {
       "job_id": "7948629",
       "run": "hoat-timing-n64-b20-parent",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
-      "reserved_gpu_seconds": 1200,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
-      "end": "Unknown"
+      "state": "COMPLETED",
+      "elapsed_seconds": 166,
+      "gpus": 1,
+      "allocated_gpu_seconds": 166,
+      "reserved_gpu_seconds": 166,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax003",
+      "start": "2026-12-06T22:29:11",
+      "end": "2026-12-06T22:31:57"
     },
     {
       "job_id": "7948631",
       "run": "hoat-timing-n96-b5-parent",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 178,
+      "gpus": 1,
+      "allocated_gpu_seconds": 178,
       "reserved_gpu_seconds": 1200,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax142",
+      "start": "2026-12-06T22:29:11",
       "end": "Unknown"
     },
     {

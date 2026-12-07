@@ -6,7 +6,7 @@ Status: provisional; incomplete. This report measures the frozen corrected fit i
 
 Warm times include input transfer, frame, projection or fit, evolution, six reconstructed fields, output transfer and diagnostics. The corrected fit API, including its original-fit controls and arithmetic audits, runs anew inside every timed head query. Assembly and compilation are offline. Errors use the same-mesh discrete reference and exclude the initial output from the main metric. All current speed ratios compare methods within one allocation. Historical times are used only for reproduction diagnostics.
 
-The [protocol](../COSTHO-PROTOCOL.md) fixes cohorts, settings and matching before evaluation. Matching uses median and largest error on this published held-out cohort, then fresh timing repetitions; it does not assert transfer of a development-selected comparator.
+The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corrected-fit development cases. The held-out run tests those choices and their development error ceilings. A separate descriptive table finds matches on the published held-out cohort using the predeclared rule and independent confirmation repetitions; every candidate is confirmed, and these secondary choices do not imply development-to-held-out transfer.
 
 ## Runs and integrity
 
@@ -25,10 +25,20 @@ Total allocated GPU time: 330 seconds (0.0916667 hours).
 
 Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.
 
-## Matched comparators
+## Primary comparators frozen on development
 
-| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified |
+| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |
 |---|---|---|---:|---|---:|---|---:|---|---|---|
+
+## Secondary descriptive matches on held-out cases
+
+| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |
+|---|---|---|---:|---|---:|---|---:|---|---|---|
+
+## Fixed development error ceilings
+
+| Target | Group | Development median / largest error ceiling (%) | Target meets ceiling | Comparator meets ceiling | Numerics, drift and both ceilings pass |
+|---|---|---|---|---|---|
 
 Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.
 
@@ -49,6 +59,7 @@ Stored-state field parity: 0/0 control records passed.
 
 Held-out pre-timing method/case numerical failures: 0. Detailed failed checks and raw invocations are retained.
 - costho-control: completion=False; log issues=[].
+- costho-devfreeze: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].
 

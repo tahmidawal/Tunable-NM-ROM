@@ -37,18 +37,25 @@ def load(p):
  for n in sorted(set(r['subject'] for r in rr)):
   block='confirmation' if any(r['subject']==n and r['block']=='confirmation' for r in rr) else 'selection'
   obs[n]={'block':block,**observed([r for r in rr if r['subject']==n and r['block']==block],cfg['case_ids'])}
- qual=read(p/'output/numerical_qualification.json',{});comparisons={}
- for n,groups in res.get('comparisons',{}).items():
-  comparisons[n]={}
-  for g,e in groups.items():
-   e=dict(e);c=e.get('comparator')
-   if c and obs[c]['median_ms'] and obs[n]['median_ms']:
-    ratios=[obs[c]['cases'][ci]['median_ms']/v['median_ms'] for ci,v in obs[n]['cases'].items() if ci in obs[c]['cases']]
-    e.update(observed_ratio=obs[c]['median_ms']/obs[n]['median_ms'],paired_ratio_median=float(np.median(ratios)),
-     paired_ratio_min=min(ratios),paired_ratio_max=max(ratios),target_faster_cases=sum(x>1 for x in ratios),paired_cases=len(ratios),
-     numerical_pass=all(v['passed'] for arm in [n,c] for v in qual.get(arm,{}).values()) and obs[n]['complete'] and obs[c]['complete'])
-    e['qualified']=bool(e['qualified'] and e['numerical_pass'])
-   comparisons[n][g]=e
+ qual=read(p/'output/numerical_qualification.json',{});comparison_sets={}
+ for kind in ['comparisons','descriptive_comparisons']:
+  comparisons={}
+  for n,groups in res.get(kind,{}).items():
+   comparisons[n]={}
+   for g,e in groups.items():
+    e=dict(e);c=e.get('comparator')
+    if c and obs[c]['median_ms'] and obs[n]['median_ms']:
+     ratios=[obs[c]['cases'][ci]['median_ms']/v['median_ms'] for ci,v in obs[n]['cases'].items() if ci in obs[c]['cases']]
+     e.update(observed_ratio=obs[c]['median_ms']/obs[n]['median_ms'],paired_ratio_median=float(np.median(ratios)),
+      paired_ratio_min=min(ratios),paired_ratio_max=max(ratios),target_faster_cases=sum(x>1 for x in ratios),paired_cases=len(ratios),
+      numerical_pass=all(v['passed'] for arm in [n,c] for v in qual.get(arm,{}).values()) and obs[n]['complete'] and obs[c]['complete'])
+     e['qualified']=bool(e['qualified'] and e['numerical_pass'])
+     threshold=cfg.get('frozen_thresholds',{}).get(n)
+     if threshold:
+      flags={arm:bool(obs[arm]['complete'] and obs[arm]['median_error']<=threshold['median_case_evolved_max_error'] and obs[arm]['worst_error']<=threshold['worst_evolved_error']) for arm in [n,c]}
+      e.update(frozen_threshold_eligibility=flags,qualified_fixed_threshold=bool(all(flags.values()) and e['numerical_pass'] and e.get('all_drift_gates_pass',False)))
+    comparisons[n][g]=e
+  comparison_sets[kind]=comparisons
  log=(p/'job.log').read_text(errors='replace') if (p/'job.log').exists() else ''
  issues=[x for x in log.splitlines() if any(t in x.lower() for t in ['captured constant','large constant','out of memory','out-of-memory','no space left','traceback'])]
  accounting=[]
@@ -66,7 +73,7 @@ def load(p):
    final['accounting_note']='Memory adjustment arrived after start. Slurm RESIZING parent incorrectly starts at submission; completed batch/extern interval is the actual allocation, independently confirmed by recorded StartTime before resizing.'
    final['ElapsedRaw']=batch[0]['ElapsedRaw'];final['allocated_gpu_seconds']=int(batch[0]['ElapsedRaw'])
    accounting=[final]
- return dict(name=p.name,config=cfg,provenance=prov,result=res,observed=obs,comparisons=comparisons,qualification=qual,
+ return dict(name=p.name,config=cfg,provenance=prov,result=res,observed=obs,comparisons=comparison_sets['comparisons'],descriptive_comparisons=comparison_sets['descriptive_comparisons'],qualification=qual,
   completed=read(p/'output/completion.json',{}).get('completed',False),accounting=accounting,
   gpu_preflight='jax_backend=gpu' in log,run_exit='RUN_EXIT=0' in log,log_issues=issues,
   parity=read(p/'output/implementation_parity.json',[]),cold=read(p/'output/cold_deployment.json',[]),
@@ -107,7 +114,7 @@ def main():
  lines=['# COSTHO: complete-query cost on held-out Navier–Stokes cases','',f"Status: {agg['status']}. This report measures the frozen corrected fit inside the paper’s complete host-to-host query.",'',
  '## Scope','',
  'Warm times include input transfer, frame, projection or fit, evolution, six reconstructed fields, output transfer and diagnostics. The corrected fit API, including its original-fit controls and arithmetic audits, runs anew inside every timed head query. Assembly and compilation are offline. Errors use the same-mesh discrete reference and exclude the initial output from the main metric. All current speed ratios compare methods within one allocation. Historical times are used only for reproduction diagnostics.','',
- 'The [protocol](../COSTHO-PROTOCOL.md) fixes cohorts, settings and matching before evaluation. Matching uses median and largest error on this published held-out cohort, then fresh timing repetitions; it does not assert transfer of a development-selected comparator.','',
+ 'The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corrected-fit development cases. The held-out run tests those choices and their development error ceilings. A separate descriptive table finds matches on the published held-out cohort using the predeclared rule and independent confirmation repetitions; every candidate is confirmed, and these secondary choices do not imply development-to-held-out transfer.','',
  '## Runs and integrity','',
  '| Run | Job | GPU | State | Allocated GPU-seconds | GPU preflight | Normal exit |','|---|---|---|---|---:|---|---|']
  for r in runs.values():
@@ -119,14 +126,23 @@ def main():
  for t in h.get('config',{}).get('targets',[]):
   n=t['name'];d=h.get('observed',{}).get(n)
   if d:lines.append(f"| {n} | {f(d['median_ms'])} | {pct(d['median_error'])} | {pct(d['worst_error'])} | {pct(d['worst_initial_error'])} | {d['failures']} | {d['outliers']} | {d['complete']} |")
- lines+=['','Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.','',
- '## Matched comparators','',
- '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified |',
- '|---|---|---|---:|---|---:|---|---:|---|---|---|']
+ lines+=['','Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.']
+ for kind,title in [('comparisons','Primary comparators frozen on development'),('descriptive_comparisons','Secondary descriptive matches on held-out cases')]:
+  lines+=['',f'## {title}','',
+   '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |',
+   '|---|---|---|---:|---|---:|---|---:|---|---|---|']
+  for n,groups in h.get(kind,{}).items():
+   for g,e in groups.items():
+    c=e.get('comparator');d=h.get('observed',{}).get(c,{})
+    lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {f(e.get('paired_ratio_min'))}–{f(e.get('paired_ratio_max'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+ lines+=['','## Fixed development error ceilings','',
+  '| Target | Group | Development median / largest error ceiling (%) | Target meets ceiling | Comparator meets ceiling | Numerics, drift and both ceilings pass |',
+  '|---|---|---|---|---|---|']
  for n,groups in h.get('comparisons',{}).items():
+  th=h.get('config',{}).get('frozen_thresholds',{}).get(n,{})
   for g,e in groups.items():
-   c=e.get('comparator');d=h.get('observed',{}).get(c,{})
-   lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {f(e.get('paired_ratio_min'))}–{f(e.get('paired_ratio_max'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+   flags=e.get('frozen_threshold_eligibility',{});c=e.get('comparator')
+   lines.append(f"| {n} | {g} | {pct(th.get('median_case_evolved_max_error'))} / {pct(th.get('worst_evolved_error'))} | {flags.get(n,False)} | {flags.get(c,False)} | {e.get('qualified_fixed_threshold',False)} |")
  lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
  '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at the primary tolerance and {audits['secondary_stationarity_pass']} pairs at the secondary tolerance.",'',
  f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
@@ -134,7 +150,7 @@ def main():
  '| Historical run | Subject | Cases | Current block | Current ms | Historical subset ms | Time ratio | Max error difference | Time pass | Error pass |',
  '|---|---|---:|---|---:|---:|---:|---:|---|---|']
  for c in controls:lines.append(f"| {c['historical']} | {c['subject']} | {c['cases']} | {c['block']} | {f(c['current_ms'])} | {f(c['historical_ms'])} | {f(c['time_ratio'])} | {f(c['max_absolute_error_difference'])} | {c['timing_pass']} | {c['error_pass']} |")
- parity=ctrl.get('parity',[])
+ parity=[x for x in ctrl.get('parity',[]) if 'pinned_reference' in x]
  lines+=['',f"Stored-state field parity: {sum(x['passed'] for x in parity)}/{len(parity)} control records passed.",'',
  '## Failures, retractions and limits','',f"Held-out pre-timing method/case numerical failures: {len(failed)}. Detailed failed checks and raw invocations are retained."]
  for r in runs.values():

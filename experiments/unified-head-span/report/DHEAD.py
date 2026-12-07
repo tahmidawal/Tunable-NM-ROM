@@ -106,7 +106,7 @@ def main():
     agg['allocated_gpu_seconds']=sum(x['allocated_gpu_seconds'] or 0 for x in agg['jobs'])
     agg['allocated_gpu_hours']=agg['allocated_gpu_seconds']/3600
     agg['budget_gpu_seconds']=144000
-    for key,filename in [('input_retention','INPUT-RETENTION.json'),('closeout','CLOSEOUT.json')]:
+    for key,filename in [('input_retention','INPUT-RETENTION.json'),('final_audit','FINAL-AUDIT.json'),('closeout','CLOSEOUT.json')]:
         path=ROOT/'runs/dhead-inputs'/filename
         if path.exists(): agg[key]=json.loads(path.read_text())
     control=reports['control']
@@ -172,7 +172,13 @@ def main():
            '', '## Runs and accounting','',
            '| Run | Job | GPU | State | Allocated GPU-seconds |','|---|---|---|---|---:|']
     if 'registered_conclusions' in agg:
-        conclusion=['## Registered held-out conclusions','',
+        labels={'frozen_head_output':'the frozen head at output times','frozen_head_dense':'the frozen head over all sampled times',
+                'dense_span_output':'the dense-bank span at output times','dense_span_dense':'the dense-bank span over all sampled times'}
+        passing=[labels[k] for k,v in agg['registered_conclusions'].items() if v]
+        failing=[labels[k] for k,v in agg['registered_conclusions'].items() if not v]
+        narrative=('The new head meets the registered better-than criterion at both widths against '+', '.join(passing)+'.') if passing else 'No registered comparison meets the better-than criterion at both widths.'
+        if failing: narrative+=' It does not establish an advantage at both widths against '+', '.join(failing)+'.'
+        conclusion=['## Registered held-out conclusions','',narrative,'',
                     '| Comparator | Time measure | New head meets the better-than criterion at both widths |','|---|---|---|']
         for key,passed in agg['registered_conclusions'].items():
             comparator,measure=key.rsplit('_',1)
@@ -209,7 +215,7 @@ def main():
         lines+=['',f"Fresh held-out seed {cohort_seed(reports['heldout'])}: {sum(agg['seed_check']['coincidences'].values())} coincident parameter rows across the registered known cohorts."]
     for stage in ('development','heldout'):
         if stage not in agg: continue
-        lines+=['',f'## {stage.capitalize()}','']
+        lines+=['',f"## {'Held-out' if stage=='heldout' else 'Development'}",'']
         if stage=='development': lines+=['Development results select settings; they do not establish held-out claims. Selection uses the original rank selector’s cost order: steps times sweeps, then the test count.','']
         lines+=['| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % | Cases above 1%, output/dense | Nonfinite cases, output/dense |','|---|---|---:|---:|---:|---:|---:|---:|']
         for r,rr in agg[stage]['ranks'].items():
@@ -236,6 +242,9 @@ def main():
             '| Bank / POD | Fixed spatial functions obtained by principal-component decomposition of centred training fields. |',
             '| Width | Number of spatial functions retained from the bank. |',
             '| Head / latent code | Network mapping a small set of unknown coordinates into bank coefficients. |',
+            '| new_head / frozen_head | Head trained on the finer-time bank in this task / unchanged paper head trained for the original bank. |',
+            '| dense_span / old_span | Linear-span solver using the finer-time bank / original output-time bank. |',
+            '| Family B / seed | The harder Navier–Stokes parameter family / the random-generator starting value that reproduces its sampled cases. |',
             '| Centring | Translating a field to place its energy-weighted spatial centre at the same reference location. |',
             '| Hidden width / linear skip | Number of network units in each hidden layer / a direct linear connection from the latent code to the output coefficients. |',
             '| Span | All linear combinations of the bank functions; the solver finds all coefficients. |',
@@ -253,10 +262,12 @@ def main():
             '| Frozen | A model or setting fixed before held-out evaluation. |',
             '| Control ratio | Retrained validation error divided by the stored original validation error. |',
             '| GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |',
+            '| GPU / CPU affinity | Processor used for accelerated numerical computation / host-thread placement, which emitted nonfatal diagnostics in some jobs. |',
             '| Median ms / maximum ms | Median across the case-level median warm-call runtimes / largest individual repetition, in milliseconds. |',
             '| Timing outlier | A repetition exceeding twice its case median. |',
             '| Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |',
             '| SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |',
+            '| JSON / source JSONs | Structured data files / the original run records used to generate these tables. |',
             '| f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |']
     (HERE/'DHEAD.md').write_text('\n'.join(lines)+'\n')
     print(json.dumps(dict(status=agg['status'],gpu_seconds=agg['allocated_gpu_seconds'],jobs=len(agg['jobs']))))

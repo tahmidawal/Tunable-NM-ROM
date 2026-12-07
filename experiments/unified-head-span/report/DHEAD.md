@@ -1,8 +1,19 @@
 # DHEAD: a head trained on the dense-time harder Navier–Stokes bank
 
-Provisional: required runs or accounting are still incomplete.
+Final for the registered runs.
 
 This report compares the new head with the frozen paper head and both bank spans. All result numbers below are generated from retained run JSONs and Slurm accounting. The registered protocol is `../DHEAD-PROTOCOL.md`.
+
+## Registered held-out conclusions
+
+The new head meets the registered better-than criterion at both widths against the frozen head over all sampled times. It does not establish an advantage at both widths against the frozen head at output times, the dense-bank span at output times, the dense-bank span over all sampled times.
+
+| Comparator | Time measure | New head meets the better-than criterion at both widths |
+|---|---|---|
+| frozen_head | output | No |
+| frozen_head | dense | Yes |
+| dense_span | output | No |
+| dense_span | dense | No |
 
 ## Runs and accounting
 
@@ -18,13 +29,15 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
 | dh21-train-dense | 7946334 | NVIDIA A100-PCIE-40GB | COMPLETED | 248 |
 | dh30-development | 7946380 | NVIDIA A100 80GB PCIe | COMPLETED | 1571 |
-| dh40-heldout | 7946812 | pending | NOT_YET_PULLED | pending |
+| dh40-heldout | 7946812 | NVIDIA A100-SXM4-40GB | COMPLETED | 1598 |
 
-Pulled-job total: 10693 GPU-seconds (2.970278 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 12291 GPU-seconds (3.414167 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 
 Every staged cluster input is retained locally with matching SHA256: True. The input retention manifest is `../runs/dhead-inputs/INPUT-RETENTION.json`.
+
+Owned cluster namespace deleted after verified result pulls: True. No owned jobs remained queued or running at cleanup: True.
 
 Family B, mesh $64^3$, training-pool seed 2026111111. The head has 8 latent coordinates, hidden width 256, and a linear skip. The fixed training seed is 20260931; 512 trajectories supply 9408 fitting snapshots and 1344 validation snapshots. The full recipe is in the protocol. Regenerated shard hashes match the inputs consumed by training: True.
 
@@ -48,6 +61,8 @@ Regenerated development references agree with the stored output frames: True; la
 |---|---|---:|
 | 96 | True | 7.718357e-13 |
 | 128 | True | 1.542497e-12 |
+
+Fresh held-out seed 2026120622: 0 coincident parameter rows across the registered known cohorts.
 
 ## Development
 
@@ -100,6 +115,55 @@ Width 96: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maxim
 Width 128: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
 
 
+## Held-out
+
+| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % | Cases above 1%, output/dense | Nonfinite cases, output/dense |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 96 | new_head | 0.226233 | 1.030565 | 0.226233 | 1.030565 | 1/1 | 0/0 |
+| 96 | frozen_head | 0.186024 | 0.589600 | 0.865379 | 1.242442 | 0/12 | 0/0 |
+| 96 | dense_span | 0.210473 | 0.699768 | 0.210473 | 0.699768 | 0/0 | 0/0 |
+| 96 | old_span | 0.387502 | 0.815699 | 0.766536 | 1.094050 | 0/3 | 0/0 |
+| 128 | new_head | 0.142061 | 0.517005 | 0.143891 | 0.517005 | 0/0 | 0/0 |
+| 128 | frozen_head | 0.121766 | 0.339156 | 0.752659 | 1.087848 | 0/3 | 0/0 |
+| 128 | dense_span | 0.126050 | 0.467209 | 0.126050 | 0.467209 | 0/0 | 0/0 |
+| 128 | old_span | 0.362215 | 0.784159 | 0.727001 | 1.010836 | 0/2 | 0/0 |
+
+| Width | New head compared with / time measure | Paired median ratio | Largest-error ratio | Cases better | Ratios above two | Criterion passed |
+|---|---|---:|---:|---:|---:|---|
+| 96 | frozen_head_output | 1.252355 | 1.747906 | 5 | 0 | False |
+| 96 | frozen_head_dense | 0.259984 | 0.829467 | 62 | 0 | True |
+| 96 | dense_span_output | 1.111105 | 1.472724 | 14 | 1 | False |
+| 96 | dense_span_dense | 1.116987 | 1.472724 | 13 | 1 | False |
+| 128 | frozen_head_output | 1.163390 | 1.524386 | 14 | 1 | False |
+| 128 | frozen_head_dense | 0.202386 | 0.475255 | 64 | 0 | True |
+| 128 | dense_span_output | 1.147544 | 1.106582 | 11 | 0 | False |
+| 128 | dense_span_dense | 1.130349 | 1.106582 | 9 | 0 | False |
+
+| Width | Timed call | Median ms | Maximum ms | Ratio to frozen head | Timing outliers |
+|---|---|---:|---:|---:|---:|
+| 96 | new_head_output | 14.152116 | 14.887912 | 0.831553 | 0 |
+| 96 | new_head_dense | 23.875965 | 24.748580 | 0.919345 | 0 |
+| 96 | frozen_head_output | 17.018889 | 17.808467 | 1.000000 | 0 |
+| 96 | frozen_head_dense | 25.970618 | 26.867547 | 1.000000 | 0 |
+| 96 | dense_span_dense | 37.667369 | 38.046883 | 1.450384 | 0 |
+| 96 | dense_span_output | 28.649475 | 29.193836 | 1.683393 | 0 |
+| 96 | old_span_dense | 25.574330 | 25.932922 | 0.984741 | 0 |
+| 96 | old_span_output | 16.641391 | 17.028335 | 0.977819 | 0 |
+| 128 | new_head_output | 17.618195 | 17.922783 | 0.549694 | 0 |
+| 128 | new_head_dense | 28.819818 | 29.140052 | 0.670837 | 0 |
+| 128 | frozen_head_output | 32.050938 | 32.212577 | 1.000000 | 0 |
+| 128 | frozen_head_dense | 42.961005 | 43.270789 | 1.000000 | 0 |
+| 128 | dense_span_dense | 50.777869 | 50.937970 | 1.181953 | 0 |
+| 128 | dense_span_output | 39.522460 | 39.702446 | 1.233114 | 0 |
+| 128 | old_span_dense | 33.860939 | 34.008939 | 0.788178 | 0 |
+| 128 | old_span_output | 22.832484 | 23.018654 | 0.712381 | 0 |
+
+Width 96: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
+
+
+Width 128: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
+
+
 ## Failures, retractions and limits
 
 No failure has been recorded in the pulled runs.
@@ -115,6 +179,9 @@ No result has been retracted. This is a fixed training recipe and one bank, at o
 | Bank / POD | Fixed spatial functions obtained by principal-component decomposition of centred training fields. |
 | Width | Number of spatial functions retained from the bank. |
 | Head / latent code | Network mapping a small set of unknown coordinates into bank coefficients. |
+| new_head / frozen_head | Head trained on the finer-time bank in this task / unchanged paper head trained for the original bank. |
+| dense_span / old_span | Linear-span solver using the finer-time bank / original output-time bank. |
+| Family B / seed | The harder Navier–Stokes parameter family / the random-generator starting value that reproduces its sampled cases. |
 | Centring | Translating a field to place its energy-weighted spatial centre at the same reference location. |
 | Hidden width / linear skip | Number of network units in each hidden layer / a direct linear connection from the latent code to the output coefficients. |
 | Span | All linear combinations of the bank functions; the solver finds all coefficients. |
@@ -132,8 +199,10 @@ No result has been retracted. This is a fixed training recipe and one bank, at o
 | Frozen | A model or setting fixed before held-out evaluation. |
 | Control ratio | Retrained validation error divided by the stored original validation error. |
 | GPU-seconds | Allocated elapsed seconds multiplied by allocated GPU count, including failures. |
+| GPU / CPU affinity | Processor used for accelerated numerical computation / host-thread placement, which emitted nonfatal diagnostics in some jobs. |
 | Median ms / maximum ms | Median across the case-level median warm-call runtimes / largest individual repetition, in milliseconds. |
 | Timing outlier | A repetition exceeding twice its case median. |
 | Warm call | A complete solver call after compilation, repeated warm-ups, and sustained device work to stabilise GPU clocks. |
 | SHA256 / checksum | Content fingerprint used to detect changed or corrupted files. |
+| JSON / source JSONs | Structured data files / the original run records used to generate these tables. |
 | f64 / highest | Double-precision arithmetic and the required matrix-multiplication precision setting. |

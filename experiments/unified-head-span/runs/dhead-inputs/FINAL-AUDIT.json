@@ -1,0 +1,90 @@
+{
+  "all_passed": true,
+  "jobs": {
+    "dh00-data-smoke": {
+      "job_id": "7945929",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh01-train-smoke": {
+      "job_id": "7945930",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 7,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh02-eval-smoke": {
+      "job_id": "7946002",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh10-data-0": {
+      "job_id": "7946059",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh10-data-1": {
+      "job_id": "7946060",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh10-data-2": {
+      "job_id": "7946062",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh10-data-3": {
+      "job_id": "7946063",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh20-control": {
+      "job_id": "7946071",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 7,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh21-train-dense": {
+      "job_id": "7946334",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 7,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh30-development": {
+      "job_id": "7946380",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 6,
+      "f64_highest_gpu_clean_exit": true
+    },
+    "dh40-heldout": {
+      "job_id": "7946812",
+      "source_config_verified": true,
+      "all_manifest_files_verified": true,
+      "manifest_entries": 5,
+      "f64_highest_gpu_clean_exit": true
+    }
+  },
+  "heldout_freeze_sha256": "eaafecbda90ec501cc8e6e1124e327cd078abd1a696dbe6b95b1a70a11fc4caa",
+  "heldout_cases_unique": 64,
+  "heldout_parameter_collisions": 0,
+  "heldout_all_raw_errors_finite": true,
+  "heldout_timed_invocations_with_errors": 640,
+  "heldout_timed_accuracy_exact_match": true,
+  "allocated_gpu_seconds": 12291,
+  "budget_gpu_seconds": 144000
+}

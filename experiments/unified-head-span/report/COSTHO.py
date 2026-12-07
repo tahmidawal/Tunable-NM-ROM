@@ -117,8 +117,14 @@ def main():
  control_summary={'comparisons':len(controls),'all_time_pass':bool(controls) and all(x['timing_pass'] for x in controls),'all_error_pass':bool(controls) and all(x['error_pass'] for x in controls),
   'max_absolute_error_difference':max((x['max_absolute_error_difference'] for x in controls),default=None),'time_ratio_min':min((x['time_ratio'] for x in controls),default=None),'time_ratio_max':max((x['time_ratio'] for x in controls),default=None)}
  total=sum(a['allocated_gpu_seconds'] for r in runs.values() for a in r['accounting'])
- agg=dict(status='final' if h.get('completed') and all(r['accounting'] for r in runs.values()) else 'provisional; incomplete',
+ integrity=read(O/'COSTHO-integrity.json',{})
+ agg=dict(status='final' if h.get('completed') and all(r['accounting'] for r in runs.values()) and integrity.get('passed') else 'provisional; incomplete',
   allocated_gpu_seconds=total,allocated_gpu_hours=total/3600,runs=runs,controls=controls,control_summary=control_summary,initializer_checks=audits,numerical_failures=failed,numerical_summary=numerical_summary)
+ agg['integrity']=integrity
+ agg['comparison_summary']={kind:{'comparisons':sum(len(g) for g in h.get(kind,{}).values()),
+   **{flag:sum(bool(e.get(flag)) for groups in h.get(kind,{}).values() for e in groups.values())
+      for flag in ['numerical_pass','accuracy_eligible','all_drift_gates_pass','qualified','qualified_fixed_threshold']}}
+   for kind in ['comparisons','descriptive_comparisons']}
  (O/'COSTHO-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
  manifests={str(p.relative_to(L)):read(p) for p in (L/'runs').glob('costho-*/output/deployed_assets/**/MANIFEST.json')}
  (O/'COSTHO-array-manifest.json').write_text(json.dumps(manifests,indent=2)+'\n')
@@ -134,6 +140,13 @@ def main():
  for r in runs.values():
   for a in r['accounting']:lines.append(f"| {r['name']} | {a['JobIDRaw']} | {r['provenance'].get('gpu','unknown').split(',')[0]} | {a['State']} | {a['allocated_gpu_seconds']} | {r['gpu_preflight']} | {r['run_exit']} |")
  lines+=['',f"Total allocated GPU time: {total} seconds ({f(total/3600)} hours).",'',
+ f"Independent CPU evidence replay passed: {bool(integrity.get('passed'))}. Raw invocations checked: {integrity.get('raw_invocations','pending')}; retained initializer audit files checked: {integrity.get('retained_initializer_files','pending')}. No timing repetition is discarded.",'',
+ '## Comparison outcomes','',
+ '| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed development ceilings also pass |',
+ '|---|---:|---:|---:|---:|---:|---:|']
+ for kind,q in agg['comparison_summary'].items():
+  lines.append(f"| {kind} | {q['comparisons']} | {q['numerical_pass']} | {q['accuracy_eligible']} | {q['all_drift_gates_pass']} | {q['qualified']} | {q['qualified_fixed_threshold']} |")
+ lines+=['',
  '## Held-out targets','',
  '| Target | Median ms | Median error (%) | Largest error (%) | Largest initial error (%) | Failed timed calls | Outliers | Complete numerical pass |',
  '|---|---:|---:|---:|---:|---:|---:|---|']
@@ -143,12 +156,23 @@ def main():
  lines+=['','Finite failed invocations retain descriptive errors and times. Their values do not support a qualified claim.']
  for kind,title in [('comparisons','Primary comparators frozen on development'),('descriptive_comparisons','Secondary descriptive matches on held-out cases')]:
   lines+=['',f'## {title}','',
-   '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |',
-   '|---|---|---|---:|---|---:|---|---:|---|---|---|']
+   '| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Accuracy match | Drift pass | Qualified match |',
+   '|---|---|---|---:|---|---:|---|---:|---|---|---|---|']
   for n,groups in h.get(kind,{}).items():
    for g,e in groups.items():
     c=e.get('comparator');d=h.get('observed',{}).get(c,{})
-    lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {f(e.get('paired_ratio_min'))}–{f(e.get('paired_ratio_max'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+    lines.append(f"| {n} | {g} | {c or 'none eligible'} | {f(d.get('median_ms'))} | {pct(d.get('median_error'))} / {pct(d.get('worst_error'))} | {f(e.get('observed_ratio'))} | {f(e.get('paired_ratio_min'))}–{f(e.get('paired_ratio_max'))} | {e.get('target_faster_cases','—')}/{e.get('paired_cases','—')} | {e.get('numerical_pass',False)} | {e.get('accuracy_eligible',False)} | {e.get('all_drift_gates_pass',False)} | {e['qualified']} |")
+ lines+=['','## Timing stability of compared methods','',
+  '| Method | Largest within-confirmation half ratio | Before/after sentinel ratio | Selection/confirmation ratio |',
+  '|---|---:|---:|---:|']
+ drift={}
+ for kind in ['comparisons','descriptive_comparisons']:
+  for groups in h.get(kind,{}).values():
+   for e in groups.values():
+    for arm in e.get('within_confirmation_drift',{}):
+     drift[arm]=[e[key][arm] for key in ['within_confirmation_drift','sentinel_start_end_drift','selection_confirmation_drift']]
+ for arm,values in sorted(drift.items()):lines.append(f"| {arm} | {' | '.join(f(x) for x in values)} |")
+ lines+=['',f"Each timing ratio must be at most {f(h.get('config',{}).get('drift_gate_ratio'))}. A missing value fails qualification."]
  lines+=['','## Fixed development error ceilings','',
   '| Target | Group | Development median / largest error ceiling (%) | Target meets ceiling | Comparator meets ceiling | Numerics, drift and both ceilings pass |',
   '|---|---|---|---|---|---|']
@@ -158,7 +182,7 @@ def main():
    flags=e.get('frozen_threshold_eligibility',{});c=e.get('comparator')
    lines.append(f"| {n} | {g} | {pct(th.get('median_case_evolved_max_error'))} / {pct(th.get('worst_evolved_error'))} | {flags.get(n,False)} | {flags.get(c,False)} | {e.get('qualified_fixed_threshold',False)} |")
  lines+=['','Ratios are comparator time divided by target time; above one favors the target. Unqualified ratios are descriptive only. Per-case ratio ranges and all drift values are retained in the aggregates.','',
- '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at the primary tolerance and {audits['secondary_stationarity_pass']} pairs at the secondary tolerance.",'',
+ '## Initial-fit checks','',f"Passed case–head-setting pairs: {audits['passed']}/{audits['pairs']}. Ordinary and anchored stationarity pass for {audits['primary_stationarity_pass']} pairs at primary tolerance {f(h.get('config',{}).get('rom',{}).get('fit_gtol'))} and {audits['secondary_stationarity_pass']} pairs at secondary tolerance {f(h.get('config',{}).get('fit_check_gtol'))}.",'',
  f"Largest ordinary/anchored normalized gradients: primary {f(audits['max_primary_gradient'])}, secondary {f(audits['max_secondary_gradient'])}. Ordinary direct-objective guard flags: {audits['ordinary_direct_guard_flags']}; independent higher-precision objective-audit failures: {audits['independent_arithmetic_failures']}. The ordinary guard is retained as a cancellation diagnostic; qualification follows the frozen API’s independent audit.",'',
  f"Largest normalized initial-field gaps: between tolerances {f(audits['max_tolerance_gap'])}; versus the original compiled query {f(audits['max_original_compiled_gap'])}; versus the original host fit {f(audits['max_original_host_gap'])}.",'',
  '## Original-fit development controls','',
@@ -202,6 +226,8 @@ def main():
  '- **Matched / eligible / same mesh / any mesh:** median and largest errors no worse than the target with successful cases; the output grid only, or any candidate grid with timed transforms.',
  '- **Stationarity / tolerance / anchored arithmetic:** normalized gradient at the returned fit; its bound; and equivalent arithmetic designed to reduce cancellation.',
  '- **Numerical pass / drift pass / qualified:** solver, equality and reference checks; timing stability checks; and their conjunction with matching.',
+ '- **Within-confirmation / sentinel / selection ratio:** the larger reciprocal ratio of timing medians between halves of the confirmation repetitions, before and after the experiment, or between selection and confirmation. All are tested against the registered bound.',
+ '- **Ordinary guard / independent arithmetic audit:** an objective check in ordinary arithmetic that can flag cancellation, and a separate higher-precision evaluation used by the frozen fit API to qualify the result.',
  '- **Outliers / failed calls:** repetitions beyond casewise Tukey fences, all retained; invocations that fail explicit output or numerical checks.',
  '- **GPU-seconds / cold / warm:** allocated GPU count times elapsed scheduler seconds; first activation and compilation; and repeated compiled execution.',
  '- **SHA256 / manifest:** a content checksum and the list of checksums for retained or regenerable files.','']

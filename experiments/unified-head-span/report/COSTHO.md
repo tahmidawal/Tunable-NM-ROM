@@ -22,6 +22,15 @@ The [protocol](../COSTHO-PROTOCOL.md) freezes primary comparator choices on corr
 
 Total allocated GPU time: 2868 seconds (0.796667 hours).
 
+Independent CPU evidence replay passed: False. Raw invocations checked: pending; retained initializer audit files checked: pending. No timing repetition is discarded.
+
+## Comparison outcomes
+
+| Comparison set | Total | Numerical pass | Accuracy match | Timing stability pass | Qualified match | Fixed development ceilings also pass |
+|---|---:|---:|---:|---:|---:|---:|
+| comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
+| descriptive_comparisons | 0 | 0 | 0 | 0 | 0 | 0 |
+
 ## Held-out targets
 
 | Target | Median ms | Median error (%) | Largest error (%) | Largest initial error (%) | Failed timed calls | Outliers | Complete numerical pass |
@@ -31,13 +40,20 @@ Finite failed invocations retain descriptive errors and times. Their values do n
 
 ## Primary comparators frozen on development
 
-| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |
-|---|---|---|---:|---|---:|---|---:|---|---|---|
+| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Accuracy match | Drift pass | Qualified match |
+|---|---|---|---:|---|---:|---|---:|---|---|---|---|
 
 ## Secondary descriptive matches on held-out cases
 
-| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Drift pass | Qualified match |
-|---|---|---|---:|---|---:|---|---:|---|---|---|
+| Target | Group | Comparator | Median ms | Median / largest error (%) | Observed ratio | Paired ratio range | Target faster cases | Numerical pass | Accuracy match | Drift pass | Qualified match |
+|---|---|---|---:|---|---:|---|---:|---|---|---|---|
+
+## Timing stability of compared methods
+
+| Method | Largest within-confirmation half ratio | Before/after sentinel ratio | Selection/confirmation ratio |
+|---|---:|---:|---:|
+
+Each timing ratio must be at most 1.1. A missing value fails qualification.
 
 ## Fixed development error ceilings
 
@@ -48,7 +64,7 @@ Ratios are comparator time divided by target time; above one favors the target. 
 
 ## Initial-fit checks
 
-Passed case–head-setting pairs: 0/0. Ordinary and anchored stationarity pass for 0 pairs at the primary tolerance and 0 pairs at the secondary tolerance.
+Passed case–head-setting pairs: 0/0. Ordinary and anchored stationarity pass for 0 pairs at primary tolerance 1e-09 and 0 pairs at secondary tolerance 1e-11.
 
 Largest ordinary/anchored normalized gradients: primary —, secondary —. Ordinary direct-objective guard flags: 0; independent higher-precision objective-audit failures: 0. The ordinary guard is retained as a cancellation diagnostic; qualification follows the frozen API’s independent audit.
 
@@ -91,6 +107,7 @@ Held-out pre-timing method/case numerical failures: 0. Detailed failed checks an
 |---|---:|---:|---:|---:|---:|---:|
 
 Failure categories can overlap on a case. The reference column also rejects nonfinite physical errors.
+- costho-heldout: completion=False; log issues=[].
 - costho-smoke: completion=False; log issues=['Traceback (most recent call last):'].
 - costho-smoke2: completion=False; log issues=['Traceback (most recent call last):'].
 
@@ -127,6 +144,8 @@ Activation, compilation and first query in an already initialized runtime; one i
 - **Matched / eligible / same mesh / any mesh:** median and largest errors no worse than the target with successful cases; the output grid only, or any candidate grid with timed transforms.
 - **Stationarity / tolerance / anchored arithmetic:** normalized gradient at the returned fit; its bound; and equivalent arithmetic designed to reduce cancellation.
 - **Numerical pass / drift pass / qualified:** solver, equality and reference checks; timing stability checks; and their conjunction with matching.
+- **Within-confirmation / sentinel / selection ratio:** the larger reciprocal ratio of timing medians between halves of the confirmation repetitions, before and after the experiment, or between selection and confirmation. All are tested against the registered bound.
+- **Ordinary guard / independent arithmetic audit:** an objective check in ordinary arithmetic that can flag cancellation, and a separate higher-precision evaluation used by the frozen fit API to qualify the result.
 - **Outliers / failed calls:** repetitions beyond casewise Tukey fences, all retained; invocations that fail explicit output or numerical checks.
 - **GPU-seconds / cold / warm:** allocated GPU count times elapsed scheduler seconds; first activation and compilation; and repeated compiled execution.
 - **SHA256 / manifest:** a content checksum and the list of checksums for retained or regenerable files.

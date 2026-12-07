@@ -47,10 +47,15 @@ split it off as its own PDF at submission. To change imported text, add a substi
 
 ## Experiments that would strengthen the paper (none are run here)
 
-1. Complete-query cost with the modified initial fit on held-out cases (Section 7 is on development
-   cases with the original fit).
-2. A quadrature rule for the wide Burgers model that passes the Section 6.4 conditions.
-3. (Done 2026-12-03, Sections 4.3, 5.4 and the last appendix: the span with a bank-energy test count; combinations of
-   head and span gave no improvement.) Open: a bank or tests for which the span matches the head on the harder
-   Navier--Stokes family. Tests that see the whole bank were tried on 2026-12-04 and do not close the gap
-   (`reports/2026-12-04-harder-ns-wide-tests.md` on main); the cause is open.
+Done (reports on main, numbers in the paper through `data/` and `build_numbers.py`):
+- 2026-12-06: complete-query cost on held-out cases with the corrected initial fit (§7.4,
+  `reports/2026-12-06-ns-cost-heldout.md`); the head's timings there failed the stability check.
+- 2026-12-05/06: the harder family's bank misses the states between output times; a 21-frame bank, a head
+  trained on it, and the held-out speedup at every 0.01 (§4.3; `reports/2026-12-05-harder-ns-dense-bank.md`,
+  `2026-12-06-harder-ns-dense-head.md`, `2026-12-06-harder-ns-heldout-alltimes-speedup.md`).
+- 2026-12-03: the span with a bank-energy test count (§4.3, §5.4, last appendix).
+
+Open:
+1. Stable complete-query timings of the head with the corrected initial fit (a faster implementation of the fit).
+2. Held-out timing of the span on the 21-frame bank; further training seeds and meshes for the head on that bank.
+3. A quadrature rule for the wide Burgers model that passes the Section 6.4 conditions.

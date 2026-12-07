@@ -2,7 +2,7 @@
 
 Status: **provisional/incomplete**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.
 
-**Incomplete scope:** 6 head-accuracy settings and 42 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 36 rows are currently available.
+**Incomplete scope:** 6 head-accuracy settings and 31 head/grid timing combinations remain unmeasured. The full request requires 72 head settings and 288 matched-statistic rows; 102 rows are currently available.
 
 | Missing model seed | Evaluation mesh | Missing head settings |
 |---:|---:|---|
@@ -18,26 +18,26 @@ Qualified ranges use only timing blocks passing the registered stability and out
 
 | Scope | Error statistic | Output times | Every 0.01 | Every 0.02 |
 |---|---|---|---|---|
-| table | worst | 3.993–12.313× (15 rows); **provisional: scope incomplete** | unavailable | unavailable |
-| table | median | 3.585–9.790× (15 rows); **provisional: scope incomplete** | unavailable | unavailable |
-| all_requested | worst | 3.993–14.652× (18 rows); **provisional: scope incomplete** | unavailable | unavailable |
-| all_requested | median | 3.585–9.790× (18 rows); **provisional: scope incomplete** | unavailable | unavailable |
+| table | worst | 3.993–12.313× (30 rows); **provisional: scope incomplete** | 2.871–6.623× (15 rows); **provisional: scope incomplete** | unavailable |
+| table | median | 3.585–9.790× (30 rows); **provisional: scope incomplete** | 1.092–2.160× (15 rows); **provisional: scope incomplete** | unavailable |
+| all_requested | worst | 3.993–14.652× (36 rows); **provisional: scope incomplete** | 2.871–6.623× (15 rows); **provisional: scope incomplete** | unavailable |
+| all_requested | median | 3.341–9.790× (36 rows); **provisional: scope incomplete** | 1.092–2.160× (15 rows); **provisional: scope incomplete** | unavailable |
 
 All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.
 
 | Scope | Error statistic | Grid intervals | All measured speedups | Unqualified rows |
 |---|---|---:|---|---:|
-| table | worst | 5 | 3.993–12.313× (15 rows); **provisional: scope incomplete** | 0 |
-| table | worst | 20 | unavailable | 0 |
+| table | worst | 5 | 3.993–12.313× (30 rows); **provisional: scope incomplete** | 0 |
+| table | worst | 20 | 2.871–6.623× (15 rows); **provisional: scope incomplete** | 0 |
 | table | worst | 10 | unavailable | 0 |
-| table | median | 5 | 3.585–9.790× (15 rows); **provisional: scope incomplete** | 0 |
-| table | median | 20 | unavailable | 0 |
+| table | median | 5 | 3.585–9.790× (30 rows); **provisional: scope incomplete** | 0 |
+| table | median | 20 | 1.092–2.160× (15 rows); **provisional: scope incomplete** | 0 |
 | table | median | 10 | unavailable | 0 |
-| all_requested | worst | 5 | 3.993–14.652× (18 rows); **provisional: scope incomplete** | 0 |
-| all_requested | worst | 20 | unavailable | 0 |
+| all_requested | worst | 5 | 3.993–14.652× (36 rows); **provisional: scope incomplete** | 0 |
+| all_requested | worst | 20 | 2.871–6.623× (15 rows); **provisional: scope incomplete** | 0 |
 | all_requested | worst | 10 | unavailable | 0 |
-| all_requested | median | 5 | 3.585–9.790× (18 rows); **provisional: scope incomplete** | 0 |
-| all_requested | median | 20 | unavailable | 0 |
+| all_requested | median | 5 | 3.341–9.790× (36 rows); **provisional: scope incomplete** | 0 |
+| all_requested | median | 20 | 1.092–2.160× (15 rows); **provisional: scope incomplete** | 0 |
 | all_requested | median | 10 | unavailable | 0 |
 
 The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
@@ -48,18 +48,18 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 
 | Mesh | Seed | Head | Dense Δt | Output worst % | Dense worst % | Output worst-match × | Dense worst-match × | Output median-match × | Dense median-match × | Timing qualification |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
-| 64 | 0 | r96_head | 0.01 | 0.5769 | 1.2275 | 12.313 | pending | 6.865 | pending | unqualified/pending |
+| 64 | 0 | r96_head | 0.01 | 0.5769 | 1.2275 | 12.313 | 4.753 | 6.865 | 1.768 | qualified |
 | 64 | 0 | r96_head_fast | 0.02 | 0.9557 | 1.1720 | 14.652 | pending | 6.124 | pending | unqualified/pending |
-| 64 | 0 | r128_head | 0.01 | 0.4392 | 1.0740 | 6.685 | pending | 6.002 | pending | unqualified/pending |
-| 64 | 0 | r128_head_fast | 0.01 | 0.5164 | 1.0791 | 10.904 | pending | 8.840 | pending | unqualified/pending |
-| 64 | 0 | r192_head | 0.01 | 0.2830 | 0.7455 | 6.005 | pending | 3.585 | pending | unqualified/pending |
-| 64 | 0 | r192_head_fast | 0.01 | 0.3526 | 0.8052 | 10.480 | pending | 7.723 | pending | unqualified/pending |
-| 96 | 0 | r96_head | 0.01 | 0.6384 | 1.1982 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 0 | r96_head_fast | 0.02 | 1.0154 | 1.1293 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 0 | r128_head | 0.01 | 0.5001 | 0.9994 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 0 | r128_head_fast | 0.01 | 0.5639 | 1.0518 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 0 | r192_head | 0.01 | 0.3468 | 0.7722 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 0 | r192_head_fast | 0.01 | 0.3854 | 0.7947 | pending | pending | pending | pending | unqualified/pending |
+| 64 | 0 | r128_head | 0.01 | 0.4392 | 1.0740 | 6.685 | 2.959 | 6.002 | 1.092 | qualified |
+| 64 | 0 | r128_head_fast | 0.01 | 0.5164 | 1.0791 | 10.904 | 4.164 | 8.840 | 1.536 | qualified |
+| 64 | 0 | r192_head | 0.01 | 0.2830 | 0.7455 | 6.005 | 2.871 | 3.585 | 1.237 | qualified |
+| 64 | 0 | r192_head_fast | 0.01 | 0.3526 | 0.8052 | 10.480 | 5.011 | 7.723 | 2.160 | qualified |
+| 96 | 0 | r96_head | 0.01 | 0.6384 | 1.1982 | 9.458 | pending | 4.255 | pending | unqualified/pending |
+| 96 | 0 | r96_head_fast | 0.02 | 1.0154 | 1.1293 | 7.813 | pending | 3.341 | pending | unqualified/pending |
+| 96 | 0 | r128_head | 0.01 | 0.5001 | 0.9994 | 6.884 | pending | 4.223 | pending | unqualified/pending |
+| 96 | 0 | r128_head_fast | 0.01 | 0.5639 | 1.0518 | 10.969 | pending | 6.068 | pending | unqualified/pending |
+| 96 | 0 | r192_head | 0.01 | 0.3468 | 0.7722 | 6.132 | pending | 4.555 | pending | unqualified/pending |
+| 96 | 0 | r192_head_fast | 0.01 | 0.3854 | 0.7947 | 9.958 | pending | 5.157 | pending | unqualified/pending |
 | 128 | 0 | r96_head | 0.01 | 0.6160 | 1.1990 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 0 | r96_head_fast | 0.02 | 0.9213 | 1.1110 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 0 | r128_head | 0.01 | 0.5249 | 1.0755 | pending | pending | pending | pending | unqualified/pending |
@@ -68,20 +68,20 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 128 | 0 | r192_head_fast | 0.01 | 0.4549 | 0.7879 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 1 | r64_head | 0.01 | 1.1710 | 1.3761 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 1 | r64_head_fast | 0.02 | 1.3802 | 1.5496 | pending | pending | pending | pending | unqualified/pending |
-| 64 | 1 | r96_head | 0.01 | 0.6825 | 1.2104 | 11.307 | pending | 6.865 | pending | unqualified/pending |
+| 64 | 1 | r96_head | 0.01 | 0.6825 | 1.2104 | 11.307 | 4.753 | 6.865 | 1.768 | qualified |
 | 64 | 1 | r96_head_fast | 0.02 | 0.9887 | 1.1727 | 14.652 | pending | 6.124 | pending | unqualified/pending |
-| 64 | 1 | r128_head | 0.01 | 0.4151 | 0.9762 | 6.836 | pending | 6.138 | pending | unqualified/pending |
-| 64 | 1 | r128_head_fast | 0.01 | 0.4867 | 0.9755 | 10.904 | pending | 9.790 | pending | unqualified/pending |
-| 64 | 1 | r192_head | 0.01 | 0.3442 | 0.7095 | 4.866 | pending | 3.585 | pending | unqualified/pending |
-| 64 | 1 | r192_head_fast | 0.01 | 0.3954 | 0.7068 | 8.600 | pending | 7.723 | pending | unqualified/pending |
+| 64 | 1 | r128_head | 0.01 | 0.4151 | 0.9762 | 6.836 | 4.707 | 6.138 | 1.092 | qualified |
+| 64 | 1 | r128_head_fast | 0.01 | 0.4867 | 0.9755 | 10.904 | 6.623 | 9.790 | 1.536 | qualified |
+| 64 | 1 | r192_head | 0.01 | 0.3442 | 0.7095 | 4.866 | 2.871 | 3.585 | 1.237 | qualified |
+| 64 | 1 | r192_head_fast | 0.01 | 0.3954 | 0.7068 | 8.600 | 5.011 | 7.723 | 2.160 | qualified |
 | 96 | 1 | r64_head | 0.02 | 1.4516 | 1.5772 | pending | pending | pending | pending | unqualified/pending |
 | 96 | 1 | r64_head_fast | 0.02 | 1.5405 | 1.6024 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r96_head | 0.01 | 0.6487 | 1.2185 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r96_head_fast | 0.02 | 0.9931 | 1.2708 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r128_head | 0.01 | 0.4340 | 0.9780 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r128_head_fast | 0.01 | 0.5186 | 1.0222 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r192_head | 0.01 | 0.3768 | 0.7397 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 1 | r192_head_fast | 0.01 | 0.4199 | 0.7502 | pending | pending | pending | pending | unqualified/pending |
+| 96 | 1 | r96_head | 0.01 | 0.6487 | 1.2185 | 9.458 | pending | 6.185 | pending | unqualified/pending |
+| 96 | 1 | r96_head_fast | 0.02 | 0.9931 | 1.2708 | 8.653 | pending | 3.827 | pending | unqualified/pending |
+| 96 | 1 | r128_head | 0.01 | 0.4340 | 0.9780 | 8.154 | pending | 4.223 | pending | unqualified/pending |
+| 96 | 1 | r128_head_fast | 0.01 | 0.5186 | 1.0222 | 10.969 | pending | 6.068 | pending | unqualified/pending |
+| 96 | 1 | r192_head | 0.01 | 0.3768 | 0.7397 | 5.843 | pending | 4.555 | pending | unqualified/pending |
+| 96 | 1 | r192_head_fast | 0.01 | 0.4199 | 0.7502 | 9.958 | pending | 5.157 | pending | unqualified/pending |
 | 128 | 1 | r64_head | 0.02 | 1.4258 | 1.5168 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 1 | r64_head_fast | 0.02 | 1.5107 | 1.5337 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 1 | r96_head | 0.01 | 0.6826 | 1.2430 | pending | pending | pending | pending | unqualified/pending |
@@ -92,20 +92,20 @@ Speedups below include gate-failed measurements explicitly marked `unqualified`;
 | 128 | 1 | r192_head_fast | 0.01 | 0.4333 | 0.7348 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 2 | r64_head | 0.01 | 1.3562 | 1.4950 | pending | pending | pending | pending | unqualified/pending |
 | 64 | 2 | r64_head_fast | 0.02 | 1.7041 | 1.7780 | pending | pending | pending | pending | unqualified/pending |
-| 64 | 2 | r96_head | 0.01 | 0.7466 | 1.1955 | 9.983 | pending | 6.865 | pending | unqualified/pending |
+| 64 | 2 | r96_head | 0.01 | 0.7466 | 1.1955 | 9.983 | 4.753 | 6.865 | 1.768 | qualified |
 | 64 | 2 | r96_head_fast | 0.02 | 1.0579 | 1.1966 | 10.076 | pending | 6.124 | pending | unqualified/pending |
-| 64 | 2 | r128_head | 0.01 | 0.5995 | 1.0899 | 6.685 | pending | 6.002 | pending | unqualified/pending |
-| 64 | 2 | r128_head_fast | 0.01 | 0.6675 | 1.0950 | 10.013 | pending | 8.840 | pending | unqualified/pending |
-| 64 | 2 | r192_head | 0.01 | 0.3867 | 0.7606 | 3.993 | pending | 3.585 | pending | unqualified/pending |
-| 64 | 2 | r192_head_fast | 0.01 | 0.4792 | 0.7693 | 8.410 | pending | 7.723 | pending | unqualified/pending |
+| 64 | 2 | r128_head | 0.01 | 0.5995 | 1.0899 | 6.685 | 2.959 | 6.002 | 1.092 | qualified |
+| 64 | 2 | r128_head_fast | 0.01 | 0.6675 | 1.0950 | 10.013 | 4.164 | 8.840 | 1.536 | qualified |
+| 64 | 2 | r192_head | 0.01 | 0.3867 | 0.7606 | 3.993 | 2.871 | 3.585 | 1.237 | qualified |
+| 64 | 2 | r192_head_fast | 0.01 | 0.4792 | 0.7693 | 8.410 | 5.011 | 7.723 | 2.160 | qualified |
 | 96 | 2 | r64_head | 0.02 | 1.6116 | 1.6145 | pending | pending | pending | pending | unqualified/pending |
 | 96 | 2 | r64_head_fast | 0.02 | 1.7484 | 1.7484 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r96_head | 0.01 | 0.7847 | 1.2065 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r96_head_fast | 0.02 | 1.0382 | 1.2074 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r128_head | 0.01 | 0.6214 | 1.0543 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r128_head_fast | 0.01 | 0.6766 | 1.0785 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r192_head | 0.01 | 0.4143 | 0.7810 | pending | pending | pending | pending | unqualified/pending |
-| 96 | 2 | r192_head_fast | 0.01 | 0.4659 | 0.8026 | pending | pending | pending | pending | unqualified/pending |
+| 96 | 2 | r96_head | 0.01 | 0.7847 | 1.2065 | 7.601 | pending | 4.255 | pending | unqualified/pending |
+| 96 | 2 | r96_head_fast | 0.02 | 1.0382 | 1.2074 | 7.813 | pending | 3.341 | pending | unqualified/pending |
+| 96 | 2 | r128_head | 0.01 | 0.6214 | 1.0543 | 5.138 | pending | 4.223 | pending | unqualified/pending |
+| 96 | 2 | r128_head_fast | 0.01 | 0.6766 | 1.0785 | 8.187 | pending | 6.068 | pending | unqualified/pending |
+| 96 | 2 | r192_head | 0.01 | 0.4143 | 0.7810 | 5.843 | pending | 4.555 | pending | unqualified/pending |
+| 96 | 2 | r192_head_fast | 0.01 | 0.4659 | 0.8026 | 8.407 | pending | 5.157 | pending | unqualified/pending |
 | 128 | 2 | r64_head | 0.02 | 1.6941 | 1.6941 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 2 | r64_head_fast | 0.02 | 2.0753 | 2.0753 | pending | pending | pending | pending | unqualified/pending |
 | 128 | 2 | r96_head | 0.01 | 0.8189 | 1.2051 | pending | pending | pending | pending | unqualified/pending |
@@ -145,8 +145,8 @@ Classical configurations excluded by the registered stability filter are retaine
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 32 of 32 available summaries passed.
-- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 1 timing blocks.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 34 of 34 available summaries passed.
+- Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 3 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
 |---:|---:|---|---:|---:|---:|---|
@@ -156,12 +156,12 @@ Classical configurations excluded by the registered stability filter are retaine
 | 64 | 0 | r128_head_fast | 10.441 | 10.904 | 1.044 | True |
 | 64 | 0 | r192_head | 5.928 | 6.005 | 1.013 | True |
 | 64 | 0 | r192_head_fast | 10.164 | 10.480 | 1.031 | True |
-| 96 | 0 | r96_head | 9.537 | — | — | True |
-| 96 | 0 | r96_head_fast | 7.677 | — | — | True |
-| 96 | 0 | r128_head | 6.980 | — | — | True |
-| 96 | 0 | r128_head_fast | 10.910 | — | — | True |
-| 96 | 0 | r192_head | 6.164 | — | — | True |
-| 96 | 0 | r192_head_fast | 10.008 | — | — | True |
+| 96 | 0 | r96_head | 9.537 | 9.458 | 0.992 | True |
+| 96 | 0 | r96_head_fast | 7.677 | 7.813 | 1.018 | True |
+| 96 | 0 | r128_head | 6.980 | 6.884 | 0.986 | True |
+| 96 | 0 | r128_head_fast | 10.910 | 10.969 | 1.005 | True |
+| 96 | 0 | r192_head | 6.164 | 6.132 | 0.995 | True |
+| 96 | 0 | r192_head_fast | 10.008 | 9.958 | 0.995 | True |
 | 128 | 0 | r96_head | 6.928 | — | — | True |
 | 128 | 0 | r96_head_fast | 5.246 | — | — | True |
 | 128 | 0 | r128_head | 5.345 | — | — | True |
@@ -178,12 +178,12 @@ Classical configurations excluded by the registered stability filter are retaine
 | 64 | 1 | r192_head_fast | 8.005 | 8.600 | 1.074 | False |
 | 96 | 1 | r64_head | 6.286 | — | — | False |
 | 96 | 1 | r64_head_fast | 6.375 | — | — | False |
-| 96 | 1 | r96_head | 9.147 | — | — | False |
-| 96 | 1 | r96_head_fast | 8.311 | — | — | False |
-| 96 | 1 | r128_head | 8.109 | — | — | False |
-| 96 | 1 | r128_head_fast | 10.642 | — | — | False |
-| 96 | 1 | r192_head | 5.835 | — | — | False |
-| 96 | 1 | r192_head_fast | 9.786 | — | — | False |
+| 96 | 1 | r96_head | 9.147 | 9.458 | 1.034 | False |
+| 96 | 1 | r96_head_fast | 8.311 | 8.653 | 1.041 | False |
+| 96 | 1 | r128_head | 8.109 | 8.154 | 1.006 | False |
+| 96 | 1 | r128_head_fast | 10.642 | 10.969 | 1.031 | False |
+| 96 | 1 | r192_head | 5.835 | 5.843 | 1.001 | False |
+| 96 | 1 | r192_head_fast | 9.786 | 9.958 | 1.018 | False |
 | 128 | 1 | r64_head | 3.737 | — | — | True |
 | 128 | 1 | r64_head_fast | 3.758 | — | — | True |
 | 128 | 1 | r96_head | 5.744 | — | — | True |
@@ -202,12 +202,12 @@ Classical configurations excluded by the registered stability filter are retaine
 | 64 | 2 | r192_head_fast | 7.993 | 8.410 | 1.052 | True |
 | 96 | 2 | r64_head | 6.537 | — | — | True |
 | 96 | 2 | r64_head_fast | 6.605 | — | — | True |
-| 96 | 2 | r96_head | 7.558 | — | — | True |
-| 96 | 2 | r96_head_fast | 7.761 | — | — | True |
-| 96 | 2 | r128_head | 5.155 | — | — | True |
-| 96 | 2 | r128_head_fast | 8.041 | — | — | True |
-| 96 | 2 | r192_head | 5.857 | — | — | True |
-| 96 | 2 | r192_head_fast | 8.336 | — | — | True |
+| 96 | 2 | r96_head | 7.558 | 7.601 | 1.006 | True |
+| 96 | 2 | r96_head_fast | 7.761 | 7.813 | 1.007 | True |
+| 96 | 2 | r128_head | 5.155 | 5.138 | 0.997 | True |
+| 96 | 2 | r128_head_fast | 8.041 | 8.187 | 1.018 | True |
+| 96 | 2 | r192_head | 5.857 | 5.843 | 0.998 | True |
+| 96 | 2 | r192_head_fast | 8.336 | 8.407 | 1.009 | True |
 | 128 | 2 | r64_head | 3.711 | — | — | True |
 | 128 | 2 | r64_head_fast | 2.328 | — | — | True |
 | 128 | 2 | r96_head | 4.652 | — | — | True |
@@ -221,16 +221,22 @@ The comparison below uses available qualified printed-table rows. Seed 0 is the 
 
 | Control subset | Available rows | Minimum current / published | Median current / published | Maximum current / published |
 |---|---:|---:|---:|---:|
-| seed0_table | 5 | 1.013 | 1.031 | 1.051 |
-| paper_seeds_table | 10 | 1.013 | 1.048 | 1.069 |
+| seed0_table | 10 | 0.986 | 1.009 | 1.051 |
+| paper_seeds_table | 20 | 0.986 | 1.016 | 1.069 |
 
 Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is $1.064245\times10^{-11}$. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
 
 Dense calibration control: 2 complete allocations; 1413 of 1413 stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is $1.504030\times10^{-8}$.
 
+| Timing job | Mesh | Grid intervals | Group | Retained attempts | Callables | Samples per callable | Stability gate | Output agreement | Same-job error gap |
+|---:|---:|---:|---|---:|---:|---|---|---|---:|
+| 7947566 | 64 | 20 | core | 1 | 21 | 72 | True | True | 0 |
+| 7947136 | 64 | 5 | core | 1 | 32 | 72 | True | True | 0 |
+| 7947137 | 96 | 5 | core | 1 | 44 | 72 | True | True | 0 |
+
 ## Method and limits
 
-Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.
+Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases and does not require the comparator to match the head’s worst case. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.
 
 Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.
 
@@ -252,7 +258,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 33963 GPU-seconds (9.434167 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 36120 GPU-seconds (10.033333 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -288,16 +294,21 @@ Allocated total: 33963 GPU-seconds (9.434167 GPU-hours); budget 144000 GPU-secon
 | hoat-preliminary-b10 | 7947029 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | COMPLETED | 3233 |
 | hoat-preliminary-b20 | 7947030 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 2524 |
 | hoat-timing-n64-b5-core | 7947136 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 689 |
-| hoat-timing-n96-b5-core | 7947137 | not recorded | RUNNING | 682 |
-| hoat-timing-n128-b5-core | 7947138 | not recorded | RUNNING | 380 |
-| hoat-timing-n64-b20-core | 7947566 | not recorded | RUNNING | 107 |
-| hoat-timing-n96-b20-core | 7947567 | not recorded | PENDING | 0 |
-| hoat-timing-n128-b20-core | 7947568 | not recorded | PENDING | 0 |
+| hoat-timing-n96-b5-core | 7947137 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 1156 |
+| hoat-timing-n128-b5-core | 7947138 | not recorded | RUNNING | 1111 |
+| hoat-timing-n64-b20-core | 7947566 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | COMPLETED | 352 |
+| hoat-timing-n96-b20-core | 7947567 | not recorded | RUNNING | 475 |
+| hoat-timing-n128-b20-core | 7947568 | not recorded | RUNNING | 232 |
+| hoat-timing-n64-b10-core | 7947688 | not recorded | PENDING | 0 |
+| hoat-timing-n96-b10-core | 7947697 | not recorded | PENDING | 0 |
+| hoat-timing-n128-b10-core | 7947698 | not recorded | PENDING | 0 |
 
 ## Glossary
 
 - **Head / width / seed:** the trained nonlinear coefficient map, its POD bank size, and the independently redrawn training replicate. Fast means the separate development-frozen setting with fewer steps or tests.
 - **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.
+- **Reference / relative field error:** the finely resolved numerical trajectory used as the comparison target; the Euclidean norm of the difference in fields divided by the initial reference norm.
+- **Classical / reduced / frozen:** a solver evolving the full spatial grid, a model evolving a small coefficient vector, and a setting selected earlier on development cases and left unchanged here.
 - **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.
 - **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.
 - **Grid intervals:** the number of equal intervals across the full time horizon; every scored grid also includes its initial frame.
@@ -308,6 +319,9 @@ Allocated total: 33963 GPU-seconds (9.434167 GPU-hours); budget 144000 GPU-secon
 - **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.
 - **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.
 - **Calibration:** preliminary classical runtime measurements covering a compatible ladder on one GPU, used only to select candidates for final joint timing.
+- **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.
+- **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.
+- **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.
 - **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.
 - **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.
 - **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.

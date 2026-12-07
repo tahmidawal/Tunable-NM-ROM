@@ -47,6 +47,15 @@ def main():
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
  models=collect_models(docs)
  times=[v for v in complete.values() if v['config']['mode']=='timing']
+ timing_controls=[]
+ for v in times:
+  final=v['attempts'][-1]
+  checks=[check for case in final['checks'].values() for check in case.values()]
+  timing_controls.append(dict(job_id=v['job_id'],mesh=v['config']['mesh'],intervals=v['config']['intervals'],
+   group=v['config'].get('timing_group','all'),attempts=len(v['attempts']),callables=len(v['pooled']),
+   samples_per_callable=sorted({p['n'] for p in v['pooled'].values()}),
+   gate_passed=v['gate_passed'],agreement_passed=v['agreement_passed'],
+   same_job_error_gap_max=max(c['gap'] for c in checks)))
  timed_arms={}
  for v in times:
   for arm in v['config']['arms']:
@@ -165,7 +174,7 @@ def main():
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,timing_controls=timing_controls,
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
@@ -252,8 +261,13 @@ def main():
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
  lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {sci(max(stablegaps) if stablegaps else None)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
    f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {sci(max((v["gap"] for v in calibration_controls),default=None))}.','',
+   '| Timing job | Mesh | Grid intervals | Group | Retained attempts | Callables | Samples per callable | Stability gate | Output agreement | Same-job error gap |',
+   '|---:|---:|---:|---|---:|---:|---|---|---|---:|']
+ for c in timing_controls:
+  lines.append(f'| {c["job_id"]} | {c["mesh"]} | {c["intervals"]} | {c["group"]} | {c["attempts"]} | {c["callables"]} | {", ".join(map(str,c["samples_per_callable"]))} | {c["gate_passed"]} | {c["agreement_passed"]} | {sci(c["same_job_error_gap_max"])} |')
+ lines += ['',
    '## Method and limits','',
-   'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
+   'Reference, input hashes, frozen settings, scoring grids and deterministic matching are specified in [the protocol](../HOAT-PROTOCOL.md). The error for each case is the largest relative field error over scored evolved times, normalised by the initial reference norm. Worst matching compares maxima over cases; median matching compares medians over cases and does not require the comparator to match the head’s worst case. Every timing callable returns the complete trajectory at the scored times, with solve-only output left on its native mesh.','',
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
    'Changes between the output and dense columns combine denser error sampling, the temporal-compatibility filter on the ladder, and the cost of returning more states. They do not isolate the effect of error sampling alone.','',
    'The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.','',
@@ -270,6 +284,8 @@ def main():
  lines += ['', '## Glossary','',
    '- **Head / width / seed:** the trained nonlinear coefficient map, its POD bank size, and the independently redrawn training replicate. Fast means the separate development-frozen setting with fewer steps or tests.',
    '- **POD bank:** a fixed collection of spatial basis fields. Mesh is the number of grid points per side of the three-dimensional periodic cube.',
+   '- **Reference / relative field error:** the finely resolved numerical trajectory used as the comparison target; the Euclidean norm of the difference in fields divided by the initial reference norm.',
+   '- **Classical / reduced / frozen:** a solver evolving the full spatial grid, a model evolving a small coefficient vector, and a setting selected earlier on development cases and left unchanged here.',
    '- **Held-out cohort:** the published collection of cases not used to fit or choose these heads; it is reused here for descriptive remeasurement.',
    '- **Output times / dense Δt:** the benchmark’s original evolved output times, or the spacing between the more frequently sampled states. Initial time is excluded from matching.',
    '- **Grid intervals:** the number of equal intervals across the full time horizon; every scored grid also includes its initial frame.',
@@ -280,6 +296,9 @@ def main():
    '- **Timing gate / sentinel / qualified:** a stability check, a callable timed before and after an interleaved block, and a result passing stability plus timed-output agreement.',
    '- **Interleaved / pooled median:** randomly alternating callables in each repetition; taking the median over all recorded timing cases and repetitions.',
    '- **Calibration:** preliminary classical runtime measurements covering a compatible ladder on one GPU, used only to select candidates for final joint timing.',
+   '- **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.',
+   '- **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.',
+   '- **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.',
    '- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.',
    '- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.',
    '- **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.',

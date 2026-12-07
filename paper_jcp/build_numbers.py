@@ -607,6 +607,34 @@ def main():
     m["AllSpeedHeadAll"] = f"{min(sa):.1f}--{max(sa):.1f}"
     m["AllSpeedSpanAll"] = f"{min(ss):.1f}--{max(ss):.1f}"
     m["AllSpeedLadder"] = str(ha["ladder_size"])
+    # a head trained on the 21-frame bank (reports/2026-12-06-harder-ns-dense-head.md)
+    dh_ = load("harder-dense-head.json")
+    assert dh_["complete"] and dh_["registered_conclusions"] == {"frozen_head_output": False, "frozen_head_dense": True, "dense_span_output": False, "dense_span_dense": False}
+    assert dh_["seed_check"] and len(dh_["heldout"]["ranks"]) == 2
+    for tag, key in (("A", "96"), ("B", "128")):
+        cmp_ = dh_["heldout"]["ranks"][key]["comparisons"]
+        m[f"DheadAllFrozen{tag}"], m[f"DheadAllFrozenWorst{tag}"] = f"{cmp_['frozen_head_dense']['paired_median_ratio']:.2f}", f"{cmp_['frozen_head_dense']['largest_error_ratio']:.2f}"
+        m[f"DheadOutFrozen{tag}"] = f"{cmp_['frozen_head_output']['paired_median_ratio']:.2f}"
+        m[f"DheadAllSpan{tag}"], m[f"DheadOutSpan{tag}"] = f"{cmp_['dense_span_dense']['paired_median_ratio']:.2f}", f"{cmp_['dense_span_output']['paired_median_ratio']:.2f}"
+        m[f"DheadTime{tag}"] = f"{dh_['heldout']['ranks'][key]['timing']['new_head_output']['ratio_to_frozen_head']:.2f}"
+        assert cmp_["frozen_head_dense"]["paired_median_ratio"] < 1 and cmp_["dense_span_dense"]["paired_median_ratio"] > 1 and cmp_["frozen_head_output"]["paired_median_ratio"] > 1
+    # complete-query cost on held-out cases with the corrected initial fit (reports/2026-12-06-ns-cost-heldout.md)
+    ch = load("ns-cost-heldout.json"); ho = ch["runs"]["costho-heldout"]
+    assert ch["control_summary"]["all_time_pass"] and ch["control_summary"]["all_error_pass"]
+    med = lambda name: st.median(v["median_ms"] for v in ho["observed"][name]["cases"].values())
+    err = lambda name: st.median(v["error"] for v in ho["observed"][name]["cases"].values())
+    heads = ("learned_head_m292_dt0.02", "learned_head_m584_dt0.02", "learned_head")
+    sm, an, af = ho["comparisons"]["span_rule_c"]["same_mesh_classical"], ho["descriptive_comparisons"]["span_rule_c"]["any_mesh_classical"], ho["comparisons"]["span_rule_c"]["any_mesh_classical"]
+    assert sm["qualified"] and an["qualified"] and not af["qualified"] and sm["target_faster_cases"] == sm["paired_cases"] == len(ho["observed"]["span_rule_c"]["cases"])
+    hm = [med(h) for h in heads]
+    m["CostHoCases"] = str(len(ho["observed"]["span_rule_c"]["cases"]))
+    m["CostHoSpanMs"], m["CostHoSpanErrPct"] = f"{med('span_rule_c'):.0f}", pct(err("span_rule_c"), 3)
+    m["CostHoHeadMs"] = f"{min(hm):.0f}--{max(hm):.0f}"
+    m["CostHoHeadErrPct"] = f"{100 * min(err(h) for h in heads):.3f}--{100 * max(err(h) for h in heads):.3f}"
+    m["CostHoSameMeshMs"] = f"{med(sm['comparator']):.0f}"
+    m["CostHoSameMeshRatio"], m["CostHoAnyRatio"], m["CostHoAnyFrozenRatio"] = f"{sm['comparator_over_target']:.2f}", f"{an['comparator_over_target']:.2f}", f"{af['observed_ratio']:.2f}"
+    m["CostHoControlLo"], m["CostHoControlHi"] = f"{ch['control_summary']['time_ratio_min']:.2f}", f"{ch['control_summary']['time_ratio_max']:.2f}"
+    assert min(hm) > 10 * med("span_rule_c")                                                     # "more than ten times slower" (conclusions)
     # blends of head and span (round 1): never better than the better variant
     nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
     blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
@@ -664,7 +692,7 @@ def main():
          "512. Not time at small width.", "\\S\\ref{sec:quad}"],
         ["What does a complete query cost?",
          f"On the smoother Navier--Stokes family: head {m['CostHeadMs']}\\,ms, POD with a head {m['CostPodMs']}\\,ms, "
-         f"classical solver on a coarser mesh {m['CostCoarseMs']}\\,ms, on the output mesh {m['CostSameMeshMs']}\\,ms.",
+         f"classical solver on a coarser mesh {m['CostCoarseMs']}\\,ms, on the output mesh {m['CostSameMeshMs']}\\,ms (development, original fit). Held-out, corrected fit: span with the test rule {m['CostHoSpanMs']}\\,ms, {m['CostHoSameMeshRatio']}$\\times$ faster than the solver on the output mesh; head {m['CostHoHeadMs']}\\,ms.",
          "\\S\\ref{sec:cost}"],
     ]
     body = ["\\begin{table}[t]", "\\centering\\small",

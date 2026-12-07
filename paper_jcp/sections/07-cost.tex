@@ -8,8 +8,9 @@ its mesh was \numBenchNsCoarsen{} on meshes from $32^3$ to $96^3$ (\S\ref{sec:re
 Here we examine that case more strictly and measure the time of a complete query, from host
 memory to host memory, for the coordinate-network models of \S\ref{sec:ns}, for POD models, and for classical
 solvers whose resolution is chosen to meet the same accuracy.
-All timings in this section were made on development cases with the original initial fit, before
-the change described in \S\ref{sec:method:init}. The timed reduced steps use
+The timings of \S\S\ref{sec:cost:protocol}--\ref{sec:cost:results} were made on development cases with
+the original initial fit, before the change described in \S\ref{sec:method:init};
+\S\ref{sec:cost:heldout} repeats the comparison on held-out cases with the corrected fit. The timed reduced steps use
 $\varepsilon_{\mathrm g}=10^{-7}$ with at most 250 iterations, and the initial fit of the head
 uses $10^{-9}$. Each span query starts from its own projection of the input field. Errors are
 evaluated at the five returned times after $t=0$, whereas \S\ref{sec:ns} uses every reduced
@@ -110,16 +111,36 @@ The first call of a method, which includes loading its arrays and compilation, t
 runtime and GPU context were already initialised and with operating-system file caches warm. At the measured query times, further queries do not amortise the training cost relative to
 the selected coarse-mesh solver.
 
+\subsection{Held-out cases with the corrected initial fit}\label{sec:cost:heldout}
+
+We repeated the protocol on the \numCostHoCases{} held-out cases of \S\ref{sec:ns:matched}, on the same
+type of GPU, with the corrected initial fit of \S\ref{sec:method:init} inside every timed head query
+and the span of \S\ref{sec:ns:rule} as an additional target. The comparators were selected on the
+development cases with the corrected fit and then held fixed. As a control, the same harness with the
+original fit reproduced the development timings of \S\ref{sec:cost:results} to within a factor of
+\numCostHoControlLo--\numCostHoControlHi{} and their errors to round-off.
+
+The span with the test rule takes \numCostHoSpanMs\,ms per query with a median error of
+\numCostHoSpanErrPct\,\%. The matching classical solver on the output mesh takes
+\numCostHoSameMeshMs\,ms, so the span is \numCostHoSameMeshRatio{} times faster, in every case; this
+comparison passed all numerical and timing checks. Against the coarse-mesh solver selected on the
+development cases the span is not faster (ratio \numCostHoAnyFrozenRatio, and that solver does not
+match its accuracy on the held-out cases), while the fastest coarse-mesh solver that matches its
+accuracy on the held-out cases takes \numCostHoAnyRatio{} times as long, a comparison selected on
+those cases and therefore descriptive. The head configurations take \numCostHoHeadMs\,ms, with
+median errors of \numCostHoHeadErrPct\,\%: the corrected fit, which runs several solves from each
+starting code and checks them on the host in our implementation, dominates their query time, and
+their times did not pass the timing-stability check. The span needs no initial fit. A faster
+implementation of the corrected fit was not attempted.
+
 \subsection{Limits of the cost evidence}\label{sec:cost:limits}
 
 The measurements use development cases. We repeated the comparison on 16 new cases with the
 same comparators and the original initial fit, and no comparison there met the numerical
 checks. The initial fit of the head missed its tolerance on one case, every method exceeded the
 largest error recorded on the development cases, and the coarse solver failed a reference check
-on five cases (\ref{app:more}). That run does not validate the timing comparison on new cases. The initial fit of
-\S\ref{sec:method:init} performs additional solves from each starting code, for the learned
-bank and for the POD model with a head alike, and its effect on the time of a complete query
-has not been measured. The timed models use the stored tensor, which was faster than the tested off-mesh rules in the
+on five cases (\ref{app:more}). That run does not validate the timing comparison on new cases;
+\S\ref{sec:cost:heldout} does, with the corrected fit. The timed models use the stored tensor, which was faster than the tested off-mesh rules in the
 earlier $R=64$ implementation (\S\ref{sec:quad:cost}), and these timings do not assess wide
 models.
 

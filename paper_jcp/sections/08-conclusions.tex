@@ -52,9 +52,11 @@ order of magnitude less storage than the tensor.
 
 \paragraph{Limitations}
 The method was not faster than a coarse-mesh classical solver on the problem where we measured
-the complete cost, and its query time was close to that of POD with a head of the same size. These timings
-used the original initial fit on development cases; the cost with the modified fit is
-unmeasured. Quadrature did
+the complete cost, and its query time was close to that of POD with a head of the same size. On
+held-out cases with the corrected initial fit, the span with the test rule is
+\numCostHoSameMeshRatio{} times faster than the matching solver on the output mesh but not faster
+than the coarse-mesh solver chosen on development cases, and the corrected fit makes a query with
+the head more than ten times slower than one with the span in our implementation. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
 made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the
@@ -88,8 +90,8 @@ compared with a classical solver that is allowed a coarser mesh.
 \paragraph{Open questions}
 A quadrature rule for the wide Burgers model that meets the conditions of
 \S\ref{sec:quad:sparse} would show whether the accuracy of \S\ref{sec:burgers} can be obtained
-at reduced cost. Complete-query timings with the modified initial fit are needed on held-out
-cases. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
+at reduced cost. A faster implementation of the corrected initial fit of the head is needed before
+its complete-query time can be compared. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
 persist under the accounting of \S\ref{sec:cost}. A head trained on the bank built from every
 0.01, and held-out timings at all meshes with errors at every time step, would complete the

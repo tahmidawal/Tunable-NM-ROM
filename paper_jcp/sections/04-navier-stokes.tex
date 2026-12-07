@@ -251,6 +251,20 @@ two models differ in tests, steps and compression as well as in the trial set. E
 the 20 sampled times after $t=0$, not over the continuous trajectory, against the five evolved
 output times of the benchmark.
 
+\paragraph{A head on the bank built from every 0.01}
+That comparison set a span on the new bank against a head trained for the old one. We therefore
+trained heads of the same architecture and recipe on the coefficients, at every 0.01, of the 512
+head-training trajectories in the new bank, chose their settings on the development cases by the
+rule of \ref{app:method:nshard}, and ran them once on 64 further held-out cases, with criteria fixed
+before the run. Over all 21 times the new head has \numDheadAllFrozenA{} (width 96) and
+\numDheadAllFrozenB{} (width 128) times the error of the paper's head in the median over cases, and
+ratios of the largest errors of \numDheadAllFrozenWorstA{} and \numDheadAllFrozenWorstB; at the
+output times its median ratios are \numDheadOutFrozenA{} and \numDheadOutFrozenB. Against the span
+on the same bank its median ratios are \numDheadAllSpanA{} and \numDheadAllSpanB{} over all times
+and \numDheadOutSpanA{} and \numDheadOutSpanB{} at the output times, so on this bank the span is
+the more accurate of the two. The new head takes \numDheadTimeA{} and \numDheadTimeB{} times the
+time of the paper's head.
+
 \paragraph{Speed at equal accuracy over all times}
 The speedups of \S\ref{sec:results:ns} compare errors at the six output times. On \numAllSpeedCases{}
 development cases at $\numAllSpeedMesh^3$ we repeated that comparison with the same solver and an

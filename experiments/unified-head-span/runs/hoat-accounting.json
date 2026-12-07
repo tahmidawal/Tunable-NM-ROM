@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 16221,
-  "reserved_gpu_seconds": 61388,
+  "allocated_gpu_seconds": 19044,
+  "reserved_gpu_seconds": 47262,
   "jobs": [
     {
       "job_id": "7945935",
@@ -234,11 +234,11 @@
     {
       "job_id": "7946355",
       "run": "hoat-ladder-m96",
-      "state": "RUNNING",
-      "elapsed_seconds": 1133,
+      "state": "COMPLETED",
+      "elapsed_seconds": 1421,
       "gpus": 1,
-      "allocated_gpu_seconds": 1133,
-      "reserved_gpu_seconds": 5400,
+      "allocated_gpu_seconds": 1421,
+      "reserved_gpu_seconds": 1421,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -248,15 +248,15 @@
       },
       "node": "pax063",
       "start": "2026-12-06T20:07:10",
-      "end": "Unknown"
+      "end": "2026-12-06T20:30:51"
     },
     {
       "job_id": "7946356",
       "run": "hoat-ladder-m100",
       "state": "RUNNING",
-      "elapsed_seconds": 1102,
+      "elapsed_seconds": 1406,
       "gpus": 1,
-      "allocated_gpu_seconds": 1102,
+      "allocated_gpu_seconds": 1406,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -273,9 +273,9 @@
       "job_id": "7946357",
       "run": "hoat-ladder-m104",
       "state": "RUNNING",
-      "elapsed_seconds": 1072,
+      "elapsed_seconds": 1376,
       "gpus": 1,
-      "allocated_gpu_seconds": 1072,
+      "allocated_gpu_seconds": 1376,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -292,9 +292,9 @@
       "job_id": "7946359",
       "run": "hoat-ladder-m108",
       "state": "RUNNING",
-      "elapsed_seconds": 799,
+      "elapsed_seconds": 1103,
       "gpus": 1,
-      "allocated_gpu_seconds": 799,
+      "allocated_gpu_seconds": 1103,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -311,9 +311,9 @@
       "job_id": "7946360",
       "run": "hoat-ladder-m112",
       "state": "RUNNING",
-      "elapsed_seconds": 739,
+      "elapsed_seconds": 1043,
       "gpus": 1,
-      "allocated_gpu_seconds": 739,
+      "allocated_gpu_seconds": 1043,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -330,9 +330,9 @@
       "job_id": "7946362",
       "run": "hoat-ladder-m120",
       "state": "RUNNING",
-      "elapsed_seconds": 709,
+      "elapsed_seconds": 1013,
       "gpus": 1,
-      "allocated_gpu_seconds": 709,
+      "allocated_gpu_seconds": 1013,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -349,9 +349,9 @@
       "job_id": "7946363",
       "run": "hoat-ladder-m128",
       "state": "RUNNING",
-      "elapsed_seconds": 528,
+      "elapsed_seconds": 832,
       "gpus": 1,
-      "allocated_gpu_seconds": 528,
+      "allocated_gpu_seconds": 832,
       "reserved_gpu_seconds": 5400,
       "resources": {
         "billing": "8",
@@ -443,11 +443,11 @@
     {
       "job_id": "7946369",
       "run": "hoat-rom-s1-n96",
-      "state": "RUNNING",
-      "elapsed_seconds": 137,
+      "state": "COMPLETED",
+      "elapsed_seconds": 313,
       "gpus": 1,
-      "allocated_gpu_seconds": 137,
-      "reserved_gpu_seconds": 2700,
+      "allocated_gpu_seconds": 313,
+      "reserved_gpu_seconds": 313,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -457,16 +457,16 @@
       },
       "node": "pax003",
       "start": "2026-12-06T20:23:46",
-      "end": "Unknown"
+      "end": "2026-12-06T20:28:59"
     },
     {
       "job_id": "7946370",
       "run": "hoat-rom-s2-n96",
-      "state": "RUNNING",
-      "elapsed_seconds": 107,
+      "state": "COMPLETED",
+      "elapsed_seconds": 131,
       "gpus": 1,
-      "allocated_gpu_seconds": 107,
-      "reserved_gpu_seconds": 2700,
+      "allocated_gpu_seconds": 131,
+      "reserved_gpu_seconds": 131,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -476,16 +476,16 @@
       },
       "node": "pax011",
       "start": "2026-12-06T20:24:16",
-      "end": "Unknown"
+      "end": "2026-12-06T20:26:27"
     },
     {
       "job_id": "7946371",
       "run": "hoat-rom-s0-n128-core",
-      "state": "RUNNING",
-      "elapsed_seconds": 107,
+      "state": "COMPLETED",
+      "elapsed_seconds": 329,
       "gpus": 1,
-      "allocated_gpu_seconds": 107,
-      "reserved_gpu_seconds": 2700,
+      "allocated_gpu_seconds": 329,
+      "reserved_gpu_seconds": 329,
       "resources": {
         "billing": "8",
         "cpu": "8",
@@ -495,46 +495,64 @@
       },
       "node": "pax050",
       "start": "2026-12-06T20:24:16",
-      "end": "Unknown"
+      "end": "2026-12-06T20:29:45"
     },
     {
       "job_id": "7946372",
       "run": "hoat-rom-s1-n128",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
-      "reserved_gpu_seconds": 2700,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
-      "end": "Unknown"
+      "state": "COMPLETED",
+      "elapsed_seconds": 164,
+      "gpus": 1,
+      "allocated_gpu_seconds": 164,
+      "reserved_gpu_seconds": 164,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax011",
+      "start": "2026-12-06T20:26:47",
+      "end": "2026-12-06T20:29:31"
     },
     {
       "job_id": "7946373",
       "run": "hoat-rom-s2-n128",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
+      "state": "RUNNING",
+      "elapsed_seconds": 109,
+      "gpus": 1,
+      "allocated_gpu_seconds": 109,
       "reserved_gpu_seconds": 2700,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax049",
+      "start": "2026-12-06T20:29:18",
       "end": "Unknown"
     },
     {
       "job_id": "7946856",
       "run": "hoat-preliminary-smoke",
-      "state": "PENDING",
-      "elapsed_seconds": 0,
-      "gpus": 0,
-      "allocated_gpu_seconds": 0,
-      "reserved_gpu_seconds": 300,
-      "resources": {},
-      "node": "None assigned",
-      "start": "Unknown",
-      "end": "Unknown"
+      "state": "COMPLETED",
+      "elapsed_seconds": 16,
+      "gpus": 1,
+      "allocated_gpu_seconds": 16,
+      "reserved_gpu_seconds": 16,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax003",
+      "start": "2026-12-06T20:29:18",
+      "end": "2026-12-06T20:29:34"
     }
   ]
 }

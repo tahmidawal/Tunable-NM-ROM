@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "scope": "CPU replay of complete held-out raw evidence; no additional solver invocations",
+  "job_id": "7946393",
+  "source_commit": "6215a73d6f9d73ff820a6bb2608b52f273183b26",
+  "subjects": 108,
+  "raw_invocations": 28296,
+  "block_counts": {
+    "sentinel_before": 324,
+    "selection": 10368,
+    "confirmation": 17280,
+    "sentinel_after": 324
+  },
+  "unique_invocation_keys": 28296,
+  "initializer_case_setting_pairs": 384,
+  "retained_initializer_files": 1920,
+  "verified_npz_json_pairs": 768,
+  "raw_sha256": "69b3076bc9c346d2f964e5b8c55d15131691e5e990fe3f06bc5c9ec81735e0d4",
+  "configuration_sha256": "b32c38d06c101afe3ed8bfdb9423638788520190d72a267ac66db1064dd75fb2",
+  "source_files_matched_to_committed_content": 43,
+  "cohort_registration_and_nonoverlap_passed": true,
+  "cpu_stationarity_records_replayed": 1536,
+  "cpu_stationarity_records_within_tolerance": 1536,
+  "largest_cpu_vs_gpu_gradient_difference": 4.969676180723122e-17,
+  "ordinary_numpy_overflow_warning_lines": [
+    "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/numpy/linalg/_linalg.py:2803: RuntimeWarning: overflow encountered in multiply"
+  ],
+  "qualification_and_comparator_summaries_recomputed_exactly": true,
+  "no_repetitions_discarded": true
+}

@@ -36,7 +36,13 @@ def main():
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
  models=collect_models(docs)
- times={(v['config']['mesh'],v['config']['intervals']):v for v in complete.values() if v['config']['mode']=='timing'}
+ times=[v for v in complete.values() if v['config']['mode']=='timing']
+ timed_arms={}
+ for v in times:
+  for arm in v['config']['arms']:
+   key=(v['config']['mesh'],v['config']['intervals'],arm)
+   assert key not in timed_arms,f'overlapping completed timing arms: {key}'
+   timed_arms[key]=v
  records=[]; controls=[]; failures=[]
  for (seed,n),model in sorted(models.items()):
   for arm,row in model['arms'].items():
@@ -46,8 +52,8 @@ def main():
        published_speedup=pub['any_mesh_solve']['ratio'] if pub.get('any_mesh_solve') else None,
        published_gate=original[seed]['meshes'][str(n)]['timing']['gate_passed']))
    for b in (5,row['intervals']):
-    if (n,b) not in times:continue
-    tim=times[n,b]; cfg=tim['config']
+    if (n,b,arm) not in timed_arms:continue
+    tim=timed_arms[n,b,arm]; cfg=tim['config']
     for stat in ('worst','median'):
      key=f'{seed}|{arm}|{stat}'; target=cfg['targets'][key]
      candidates=target['shortlist']; pool=tim['pooled']
@@ -115,14 +121,14 @@ def main():
   for seed in (0,1,2):
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
- completed=len(models)==9 and measured_heads==expected_heads and len(times)==9 and len(ladder)==450 and len(references)==1
+ completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
  agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
     model_outliers=[dict(seed=s,mesh=n,arm=k,stats=v['stats']) for (s,n),mo in models.items() for k,v in mo['arms'].items()],
-    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),ladder_configurations=len(ladder),references=len(references)),missing_head_settings=missing_heads,source_sha256=source_hashes)
+    coverage=dict(models=len(models),head_settings=measured_heads,expected_head_settings=expected_heads,timing_blocks=len(times),timed_arm_grids=len(timed_arms),expected_timed_arm_grids=2*expected_heads//3,matched_rows=len(records),expected_matched_rows=4*expected_heads,ladder_configurations=len(ladder),references=len(references)),missing_head_settings=missing_heads,source_sha256=source_hashes)
  (OUT/'HOAT-aggregates.json').write_text(json.dumps(agg,indent=2)+'\n')
  lines=['# HOAT: held-out harder-family Navier–Stokes speed at dense times','',
    f'Status: **{agg["status"]}**. This report compares the frozen heads with accuracy-matched classical solvers on the published held-out cohort; every result below is generated from retained run JSONs.','',
@@ -182,6 +188,7 @@ def main():
    'Dense-time matching restricts the published step counts to those that hit the requested times exactly. It does not interpolate or retune a solver. The full output-time ladder is retained. As in the paper, a preliminary timing shortlist precedes the final interleaved measurement; therefore “fastest” refers to the measured registered shortlist, not an exhaustive same-job timing of every eligible configuration. Preliminary times never enter the final ratios.','',
    'Changes between the output and dense columns combine denser error sampling, the temporal-compatibility filter on the ladder, and the cost of returning more states. They do not isolate the effect of error sampling alone.','',
    'The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.','',
+   'Amendment 3 permits disjoint core and parent timing groups while access to the original seed-0 width-64 inputs is pending. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.','',
    '## Failures and retained evidence','']
  lines += ['- '+f for f in failures] or ['No recorded technical failure in the available run records.']
  lines += ['', 'No scientific result has been retracted by this lane. Incomplete or gate-failed results are not promoted to qualified findings.','', '## GPU accounting','',

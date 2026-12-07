@@ -44,18 +44,22 @@ def collect_models(docs,require_full=False):
    assert set(panel['arms'])==expected,f'model seed {seed}, mesh {n}: missing {expected-set(panel["arms"])}'
  return panels
 
-def timing():
+def timing(group='all'):
  ladder={k:v for m in MESHES for k,v in summary(f'hoat-ladder-m{m}')['ladder'].items()}
  assert len(ladder)==450
  docs={p.parent.parent.name:json.loads(p.read_text()) for p in (LANE/'runs').glob('hoat-*/output/summary.json')}
- panels=collect_models(docs,require_full=True)
+ panels=collect_models(docs,require_full=group=='all')
  oldladder=json.loads((INPUT/'fomF_0.json').read_text())['rows']
  oldtime={f'{r["scheme"]}|{r["n"]}|{r["steps"]}':r['seconds_median']*1000 for r in oldladder}
  original=[json.loads((INPUT/(x+'.json')).read_text()) for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  for n in (64,96,128):
+  frozen=json.loads((LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json').read_text())['arms']
+  requested={k for k,v in frozen.items() if v['kind']=='head' and (group=='all' or (v['rank']==64)==(group=='parent'))}
+  for seed in (0,1,2):
+   assert (seed,n) in panels and requested<=panels[seed,n]['arms'].keys(),f'missing {group} accuracy seed {seed} mesh {n}'
   models=[panels[s,n]['arms'] for s in (0,1,2)]
   for b in (5,10,20):
-   names=[k for k,v in models[0].items() if b==5 or v['intervals']==b]
+   names=[k for k,v in models[0].items() if k in requested and (b==5 or v['intervals']==b)]
    if not names:continue
    order={k:oldtime[k] if b==5 else v['preliminary_median_ms'] for k,v in ladder.items() if v['intervals']%b==0}
    targets={}; union=set()
@@ -80,11 +84,14 @@ def timing():
    expected_solver={k:{str(c):ladder[k]['errors'][str(n)][c][::ladder[k]['intervals']//b] for c in range(0,128,16)} for k in candidates}
    expected_rom={k:{str(c):models[0][k]['errors'][c][::models[0][k]['intervals']//b] for c in range(0,128,16)} for k in names}
    retained_bytes=8*3*(b+1)*(len(names)*n**3+sum(ladder[k]['mesh']**3 for k in candidates))
-   cfg=BASE|dict(mode='timing',mesh=n,intervals=b,arms=names,candidates=candidates,retained_trajectory_bytes=retained_bytes,
+   parent_allowed=all(json.loads((LANE/'configs'/f'hoat-rom-s0-n{nn}-parent.json').read_text()).get('allow_parent_models') is True for nn in (64,96,128))
+   if any(frozen[k]['rank']==64 for k in names):assert parent_allowed,'parent-model read authorization is still pending'
+   cfg=BASE|dict(mode='timing',timing_group=group,allow_parent_models=parent_allowed,mesh=n,intervals=b,arms=names,candidates=candidates,retained_trajectory_bytes=retained_bytes,
     preliminary_ms={k:order[k] for k in candidates},targets=targets,
     expected_solver_errors=expected_solver,expected_rom_errors=expected_rom,timing_cases=list(range(0,128,16)),reps=9)
-   write(f'hoat-timing-n{n}-b{b}',cfg)
+   write(f'hoat-timing-n{n}-b{b}'+('' if group=='all' else '-'+group),cfg)
 
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['initial','timing']);a=ap.parse_args()
- globals()[a.mode]()
+ ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['initial','timing']);ap.add_argument('--group',choices=['all','core','parent'],default='all');a=ap.parse_args()
+ if a.mode=='timing':timing(a.group)
+ else:initial()

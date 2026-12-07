@@ -87,6 +87,8 @@ Changes between the output and dense columns combine denser error sampling, the 
 
 The published block additionally contained span controls and end-to-end transfer calls. HOAT times heads and solve-only classical calls. Changes in block composition, seed-0 timing for all accuracy seeds, GPU type and current timing variation can change the output-time speedup control even when errors reproduce. Timings across different jobs are never divided. No new held-out cohort is claimed, no model is retrained, and this descriptive test does not establish physical-reference convergence beyond the given discrete reference.
 
+Amendment 3 permits disjoint core and parent timing groups while access to the original seed-0 width-64 inputs is pending. Each arm and its candidate solvers remain in the same timing allocation. This further changes timing-block composition; all groups and job ids are retained, and missing arms cannot produce a complete coverage status.
+
 ## Failures and retained evidence
 
 - hoat-smoke: incomplete driver output

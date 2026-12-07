@@ -74,3 +74,9 @@ Additional glossary: $I_B$ embeds low velocity coefficients; $E$ spans the admis
 ## Force sampling
 
 The new assessment fits parabolic extrema directly to three neighboring native time samples and keeps well-separated positive lift maxima. Complete cycles provide period and amplitude spreads. The benchmark pressure probe uses the half-period phase; drag extrema are refined on the same native samples. The older released resampling estimator is retained beside the new statistics for traceability. An exactly periodic analytic fixture demonstrates that refining extrema after piecewise-linear resampling introduces spurious period variation; fitting the native samples removes that artifact without changing admission thresholds. This correction was fixed before either full polynomial force history completed.
+
+## Optional tree pressure factorization
+
+A second backend factors the same sparse compatible pressure matrix with SuperLU on the host and reuses its factors until the topology changes. A synchronous callback includes host solves and GPU transfers in the online path; regridding includes factorization. The actual pressure residual is evaluated on the GPU. The cache holds at most four recent factors, and each result records the active factor nonzeros and construction time. This remains a tree operator without uniform-grid rendering. No iterative tolerance is meaningful for this backend: qualification compares its backward residual and complete flow against the tight iterative solver. The local algebra and trajectory equivalence fixture establishes correctness only; runtime must be measured in a common allocation.
+
+Additional glossary: sparse LU is a factorization that solves a sparse linear system directly; a backward residual measures how closely the computed pressure satisfies that system; a callback transfers control and data between the GPU program and the host CPU.

@@ -9,13 +9,19 @@ from mixed import Solver
 from bench import cylinder_case as CY
 from job_poly import burn
 from measure import Observer,assess
+import freeze
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--pressure-backend',choices=['cg','direct'],default='cg');ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--model');ap.add_argument('--kinds',default='poly,trained,pod')
     ap.add_argument('--tolerances',default='.03,.01,.003,.001');ap.add_argument('--lmax',type=int,default=5);ap.add_argument('--reduced-max-level',type=int,default=2)
     ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--regrid-time',type=float,default=.05)
-    ap.add_argument('--reference-statistics');a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    ap.add_argument('--reference-statistics');ap.add_argument('--frozen-protocol')
+    ap.add_argument('--q',type=int,default=8);ap.add_argument('--base',type=int,default=4)
+    a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
+    if a.pressure_backend=='direct':
+        from direct_mixed import Solver as FlowSolver
+    else:FlowSolver=Solver
     model_started=time.perf_counter();artifact=None;model_hash=None
     if a.model:
         model_path=Path(a.model);assert not model_path.name.lower().startswith('test')
@@ -28,11 +34,12 @@ def main():
         assert a.re!=100.,'Re100 always uses the fixed published benchmark'
         file=Path(a.reference_statistics);r=json.loads(file.read_text());assert r['reynolds']==a.re and r['qualified_reference']
         reference=r['statistics'];reference_hash=C.sha(file)
-    result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,reference=reference,reference_sha256=reference_hash,status='running',rows=[])
+    freeze_hash=freeze.validate(vars(a),model_hash)
+    result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,reference=reference,reference_sha256=reference_hash,frozen_protocol_sha256=freeze_hash,status='running',rows=[])
     C.save(out/'result.json',result)
     for kind in a.kinds.split(','):
         assert kind in ('poly','trained','pod')
-        constructed=time.perf_counter();sv=Solver(artifact=artifact,kind=kind,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
+        constructed=time.perf_counter();sv=FlowSolver(artifact=artifact,kind=kind,q=a.q,base=a.base,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
                   regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level)
         configuration_seconds=time.perf_counter()-constructed+model_seconds;first=True
         for tol in map(float,a.tolerances.split(',')):

@@ -11,7 +11,7 @@ from data import FORBIDDEN_REYNOLDS
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--datasets',nargs='+',required=True)
-    ap.add_argument('--k',type=int,default=8);ap.add_argument('--width',type=int,default=32);ap.add_argument('--steps',type=int,default=12000)
+    ap.add_argument('--k',type=int,default=8);ap.add_argument('--levels',default='0,1,2',help='Train only the declared eligible coarse wake levels');ap.add_argument('--width',type=int,default=32);ap.add_argument('--steps',type=int,default=12000)
     ap.add_argument('--batch',type=int,default=512);ap.add_argument('--validation-re',type=float,default=80.)
     ap.add_argument('--q',type=int,help='Optional smaller decoder polynomial order, projected from retained full moments')
     ap.add_argument('--base',type=int,help='Optional low-order space; derives its complement from the retained full moments')
@@ -31,7 +31,8 @@ def main():
     X=np.concatenate(xs);level=np.concatenate(levels);re=np.concatenate(res);norm=np.linalg.norm(X,axis=1)
     assert 0<a.k<X.shape[1],('latent size must be below complement dimension',a.k,X.shape[1])
     floor=np.concatenate(floors);field_norm=np.concatenate(field_norms)
-    valid=norm>1e-9;X=X[valid]/norm[valid,None];level=level[valid];re=re[valid];floor=floor[valid];field_norm=field_norm[valid];norm=norm[valid]
+    allowed_levels=list(map(int,a.levels.split(',')))
+    valid=(norm>1e-9)&np.isin(level,allowed_levels);X=X[valid]/norm[valid,None];level=level[valid];re=re[valid];floor=floor[valid];field_norm=field_norm[valid];norm=norm[valid]
     train=re!=a.validation_re;val=~train;assert train.any() and val.any()
     cov=X[train].T@X[train];ev,basis=np.linalg.eigh(cov);basis=basis[:,np.argsort(ev)[::-1][:a.k]]
     pod={}
@@ -71,10 +72,19 @@ def main():
                        full_field_trained_median_relative_error=float(np.median(physical_trained)),full_field_pod_median_relative_error=float(np.median(physical_pod)),
                        full_field_trained_p95_relative_error=float(np.quantile(physical_trained,.95)),full_field_pod_p95_relative_error=float(np.quantile(physical_pod,.95)),
                        constrained_space_median_relative_floor=float(np.median(np.sqrt(floor[ids]/np.maximum(field_norm[ids],1e-30))))))
+    tangent=[]
+    for l in np.unique(level[val]):
+        ids=np.flatnonzero(val&(level==l))[:512]
+        z=M.encode(selected,jnp.asarray(X[ids]),M.feature(level[ids]))
+        _,jac=M.value_jacobian(selected,z,M.feature(level[ids]));jac=np.asarray(jac)
+        singular=np.linalg.svd(jac,compute_uv=False);condition=singular[:,0]/np.maximum(singular[:,-1],1e-300)
+        tangent.append(dict(level=int(l),samples=len(ids),smallest_singular_value=float(singular[:,-1].min()),
+                            median_condition=float(np.median(condition)),p99_condition=float(np.quantile(condition,.99)),
+                            maximum_condition=float(condition.max())))
     artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],base=architecture[1],training_reynolds=result['train_reynolds'],
-                  validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True)
+                  validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True,validation_tangent=tangent)
     with (out/'model.pkl').open('wb') as f:pickle.dump(artifact,f)
     result.update(status='complete',elapsed_seconds=time.perf_counter()-start,validation_by_level=perlevel,model_sha256=C.sha(out/'model.pkl'),
-                  train_samples=int(train.sum()),validation_samples=int(val.sum()),parameter_count=sum(v.size for v in jax.tree_util.tree_leaves(selected)))
+                  train_samples=int(train.sum()),validation_samples=int(val.sum()),validation_tangent=tangent,parameter_count=sum(v.size for v in jax.tree_util.tree_leaves(selected)))
     C.save(out/'result.json',result)
 if __name__=='__main__':main()

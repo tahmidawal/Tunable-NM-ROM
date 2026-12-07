@@ -27,6 +27,7 @@ class Solver(Base):
             artifact=dict(q=q,base=base,k=k,params={'basis':basis},pod={l:basis for l in range(8)})
         else:
             assert allow_synthetic or ('training_reynolds' in artifact and not set(artifact['training_reynolds'])&{95.,100.})
+        self.pressure_geometry=PR.geometry
         self.space=Space(artifact,kind);self.fullref=dg.Ref(self.space.q-1,2*self.space.q)
         super().__init__(p=self.space.base-1,**kw)
         self.ref=dg.Ref(self.space.base-1,self.fullref.G)
@@ -40,7 +41,7 @@ class Solver(Base):
         self.vsolve=V.make_solve(1e-10);self.advance_mixed=self.make_advance_mixed()
     def setup_mixed(self,l,ii,base,z,reduced,pstart=None):
         mesh=dg.Mesh(self.fullref,l,ii,2,False,self.roots,self.lengths,self.bc,self.mask,2)
-        pref,g,info=PR.geometry(self.ref,l,ii,self.roots,self.lengths,CY.inflow,self.pressure_degree)
+        pref,g,info=self.pressure_geometry(self.ref,l,ii,self.roots,self.lengths,CY.inflow,self.pressure_degree)
         if np.any(reduced):K,f,m=MV.assemble(self.ref,self.fullref,l,ii,reduced,self.roots,self.lengths,self.bc,self.mask,self.nu,self.eta)
         else:K,f,m=V.assemble(self.ref,l,ii,self.roots,self.lengths,self.bc,self.mask,self.nu,self.eta)
         vg=V.device(K,f,m,self.ref.P**2);n=len(l)

@@ -16,7 +16,7 @@ def burn(seconds=2.):
     while time.perf_counter()<end:a=f(a);a.block_until_ready()
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--pressure-backend',choices=['cg','direct'],default='cg');ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=0.);ap.add_argument('--clear-cache',action='store_true',help='Clear JAX caches before each setting first repeat; retain fresh warm repeats afterwards');ap.add_argument('--plan',default='3:.01:3');ap.add_argument('--end',type=float,default=1.)
     ap.add_argument('--re',type=float,default=100.);ap.add_argument('--eta',type=float,default=5e-5);ap.add_argument('--smooth',type=float,default=.15)
     ap.add_argument('--inset',type=float,default=2.);ap.add_argument('--dt-factor',type=float,default=.8);ap.add_argument('--poisson-tol',type=float,default=1e-8)
     ap.add_argument('--regrid-time',type=float,default=.025);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--window',type=float,default=2.)
@@ -27,8 +27,10 @@ def main():
     schemes=['explicit','implicit'] if a.scheme=='both' else [a.scheme]
     for scheme,spec in itertools.product(schemes,a.plan.split(';')):
         if scheme=='implicit':
-            from implicit import Solver as FlowSolver
-        else:FlowSolver=Solver
+            if a.pressure_backend=='direct':from direct_implicit import Solver as FlowSolver
+            else:from implicit import Solver as FlowSolver
+        else:
+            assert a.pressure_backend=='cg';FlowSolver=Solver
         p,tol,lmax=spec.split(':');constructed=time.perf_counter();sv=FlowSolver(p=int(p),tol=float(tol),lmax=int(lmax),re=a.re,eta=a.eta,smooth=a.smooth,inset=a.inset,
             dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,regrid_time=a.regrid_time,body=not a.no_body,pressure_degree=a.pressure_degree)
         configuration_seconds=time.perf_counter()-constructed

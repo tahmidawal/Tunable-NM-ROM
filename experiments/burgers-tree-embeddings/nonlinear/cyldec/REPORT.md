@@ -53,6 +53,10 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 
+![Phase-aligned polynomial force cycles, provisional](figures/polynomial-forces.png)
+
+The curves align each last complete cycle at its positive lift maximum. Dashed levels show benchmark maxima; the pressure marker applies only at half a period. This is a force-history inspection, not a timing comparison.
+
 ## Verification evidence
 
 Local fixtures check the divergence/gradient adjoint identity, uniform and mixed-tree projection, a linear pressure gradient, channel Poiseuille equilibrium, and equality of explicit and assembled implicit weak diffusion. The candidate polynomial complement checks pointwise divergence, normal traces and mixed-tree weak divergence; those constraints are not a trained model. All local timing is excluded from solver comparisons.
@@ -100,7 +104,7 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 3.32611 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T20:07:42.502069+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 3.57222 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T20:15:09.890417+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -109,7 +113,9 @@ Charged compute so far: 3.32611 GPU-hours, including a conservative local-fixtur
 | cyscheme02 / 7972451 | COMPLETED | 340 | `98f9bdbba1f269993d655f5a6ea9a5a797e6ccd7` |
 | cypoly03 / 7972812 | COMPLETED | 4469 | `02b187fac71454fc01cae4483c272efee88e7705` |
 | cysteps04 / 7973632 | COMPLETED | 484 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
-| cyfine05 / 7974423 | RUNNING | 737 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
+| cyfine05 / 7974423 | RUNNING | 1184 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
+| cydata06 / 7974727 | RUNNING | 280 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
+| cyverify07 / 7974793 | RUNNING | 159 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
 
 ## Open work and verdict
 

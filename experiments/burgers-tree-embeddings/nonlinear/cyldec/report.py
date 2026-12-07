@@ -45,6 +45,9 @@ def main():
             values=[percent(errors.get(k)) for k in ('CD_max','CL_max','St','dp')]
             values.extend([percent(stats.get('period_spread')),percent(stats.get('cycle_amplitude_spread'))])
             lines.append(f"| {job['name']} / {row.get('panel','')} {row['key']} | "+' | '.join(values)+f" | {bool(row.get('force_admitted'))} |")
+    if (C.HERE/'figures/polynomial-forces.png').exists():
+        lines.extend(['','![Phase-aligned polynomial force cycles, provisional](figures/polynomial-forces.png)','',
+                      'The curves align each last complete cycle at its positive lift maximum. Dashed levels show benchmark maxima; the pressure marker applies only at half a period. This is a force-history inspection, not a timing comparison.'])
     lines+=['','## Verification evidence','',
             'Local fixtures check the divergence/gradient adjoint identity, uniform and mixed-tree projection, a linear pressure gradient, channel Poiseuille equilibrium, and equality of explicit and assembled implicit weak diffusion. The candidate polynomial complement checks pointwise divergence, normal traces and mixed-tree weak divergence; those constraints are not a trained model. All local timing is excluded from solver comparisons.','',
             '| Fixture | Evidence |','|---|---|']

@@ -5380,8 +5380,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-07T18:30:48.307769+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 4299,
+    "state": "COMPLETED",
+    "elapsed_seconds": 4710,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5414,8 +5414,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-07T18:45:23.128409+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 4027,
+    "state": "COMPLETED",
+    "elapsed_seconds": 4469,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5455,6 +5455,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-07T19:54:17.787052+00:00"
+    "submitted_utc": "2026-12-07T19:54:17.787052+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 816,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cydata06",
+    "id": 7974727,
+    "reserved_minutes": 360,
+    "commit": "76b16ce3bd2f049e01daf35fb55d687b939ca6c1",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cydata06",
+    "driver": "nonlinear/cyldec/job_donors.py",
+    "args": "--admission nonlinear/cyldec/evidence/cypoly03-forces.json --reynolds 90,110,80 --plan 2:.01:5 --end 8 --dt-factor .8 --q 8 --base 3",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-07T20:09:34.108236+00:00"
   }
 ]

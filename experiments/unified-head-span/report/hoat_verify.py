@@ -48,6 +48,13 @@ def main():
         and v['samples_per_callable'] == [72]
         for v in a['timing_controls'])
     checks['parent_frozen_settings'] = a['parent_input_audit']['frozen_settings_match']
+    input_hashes = {}
+    hashes_consistent = True
+    for p in (LANE / 'runs').glob('hoat-*/output/summary.json'):
+        for source, sha in read(p).get('input_sha256', {}).items():
+            hashes_consistent &= source not in input_hashes or input_hashes[source] == sha
+            input_hashes[source] = sha
+    checks['shared_model_inputs_unchanged_between_jobs'] = bool(hashes_consistent)
     checks['jobs_terminal'] = all(
         j['state'] in ('COMPLETED', 'FAILED') for j in a['accounting']['jobs'])
     checks['budget'] = a['accounting']['allocated_gpu_seconds'] <= a['accounting']['budget_gpu_seconds']

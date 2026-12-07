@@ -156,12 +156,22 @@ def main():
     control_ok=bool(control and control.get('complete') and all(v['control']['pass_approximate'] for v in control['ranks'].values()))
     agg['controls']['training_reproduction_passed']=control_ok
     agg['complete']=bool(complete and not pending)
+    if agg.get('heldout',{}).get('complete') and set(agg['heldout']['ranks'])=={'96','128'}:
+        agg['registered_conclusions']={key:all(rr['comparisons'].get(key,{}).get('passed',False) for rr in agg['heldout']['ranks'].values())
+                                       for key in ('frozen_head_output','frozen_head_dense','dense_span_output','dense_span_dense')}
     agg=safe(agg)
     (HERE/'DHEAD-aggregates.json').write_text(json.dumps(agg,indent=2,allow_nan=False)+'\n')
     lines=['# DHEAD: a head trained on the dense-time harder Navier–Stokes bank','',agg['status'],
            '', 'This report compares the new head with the frozen paper head and both bank spans. All result numbers below are generated from retained run JSONs and Slurm accounting. The registered protocol is `../DHEAD-PROTOCOL.md`.',
            '', '## Runs and accounting','',
            '| Run | Job | GPU | State | Allocated GPU-seconds |','|---|---|---|---|---:|']
+    if 'registered_conclusions' in agg:
+        conclusion=['## Registered held-out conclusions','',
+                    '| Comparator | Time measure | New head meets the better-than criterion at both widths |','|---|---|---|']
+        for key,passed in agg['registered_conclusions'].items():
+            comparator,measure=key.rsplit('_',1)
+            conclusion.append(f"| {comparator} | {measure} | {'Yes' if passed else 'No'} |")
+        lines[6:6]=conclusion+['']
     for j in agg['jobs']:
         lines.append(f"| {j['run']} | {j['job_id']} | {(j['gpu'] or 'pending').split(',')[0]} | {j['state']} | {j['allocated_gpu_seconds'] if j['allocated_gpu_seconds'] is not None else 'pending'} |")
     lines+=['',f"Pulled-job total: {agg['allocated_gpu_seconds']} GPU-seconds ({agg['allocated_gpu_hours']:.6f} GPU-hours). Budget: {agg['budget_gpu_seconds']} GPU-seconds. Pending jobs are not counted until accounting is pulled.",'','## Training and controls','']

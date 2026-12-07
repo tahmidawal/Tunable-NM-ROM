@@ -158,10 +158,23 @@
     {
       "run": "dh10-data-3",
       "job_id": "7946063",
-      "state": "NOT_YET_PULLED",
-      "allocated_gpu_seconds": null,
-      "gpu": null,
-      "complete": false
+      "state": "COMPLETED",
+      "allocated_gpu_seconds": 2737,
+      "gpu": "NVIDIA A100-PCIE-40GB, GPU-6d5c239f-5fc4-b04c-9ac7-2e6d590c5b4f",
+      "complete": true,
+      "cohort_seed": 2026111111,
+      "family": "B",
+      "mesh": 64,
+      "source_commit": "cf67ec92ca37f57ef4de30c737a04077de79e284",
+      "allocated_gpus": 1,
+      "elapsed_seconds": 2737,
+      "node": "pax052",
+      "exit_code": "0:0",
+      "gpu_preflight": true,
+      "clean_exit": true,
+      "warning_lines": [],
+      "affinity_notes": [],
+      "checksum_verified": true
     },
     {
       "run": "dh20-control",
@@ -21779,8 +21792,8 @@
   "ranks": {},
   "failures": [],
   "retractions": [],
-  "allocated_gpu_seconds": 6137,
-  "allocated_gpu_hours": 1.7047222222222222,
+  "allocated_gpu_seconds": 8874,
+  "allocated_gpu_hours": 2.465,
   "budget_gpu_seconds": 144000,
   "status": "Provisional: required runs or accounting are still incomplete.",
   "complete": false

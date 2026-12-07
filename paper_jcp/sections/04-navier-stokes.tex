@@ -266,19 +266,19 @@ the more accurate of the two. The new head takes \numDheadTimeA{} and \numDheadT
 time of the paper's head.
 
 \paragraph{Speed at equal accuracy over all times}
-The speedups of \S\ref{sec:results:ns} compare errors at the six output times. On \numAllSpeedCases{}
-development cases at $\numAllSpeedMesh^3$ we repeated that comparison with the same solver and an
-\numAllSpeedLadder-entry ladder of meshes, schemes and step counts, every configuration and model
-returning all 21 frames and timed the same way. Matched by the largest error over the cases, the
-seed-0 heads whose step counts give all 21 frames are \numAllSpeedHeadOut{} times faster than the
-matched solver at the output times and \numAllSpeedHeadAll{} times faster over all times. The span
-on the bank built from every 0.01 is \numAllSpeedSpanAll{} times faster on either measure: for these
-configurations the largest errors over the output times and over all times coincide. The ranges
-cover the three head configurations listed (one of them the fast setting) and four span
-configurations (widths 96 and 128, 20 and 40 steps); the held-out accuracy comparison above concerns
-the 40-step spans. These are development measurements at one mesh and one seed with an
-\numAllSpeedLadder-entry ladder; they do not re-estimate the published range, which is on held-out
-cases with three seeds, meshes up to $128^3$ and a 450-entry ladder.
+The speedups of \S\ref{sec:results:ns} compare errors at the six output times. We repeated that
+comparison on the same \numHoatCases{} held-out cases, with the three trained models of each width,
+the three meshes and the same 450-entry solver ladder, regenerating the references with output every
+0.01 and timing every configuration and model in the same way. Matched by the largest error over the
+cases, the head settings of Table~\ref{tab:g1} are \numHoatOut{} times faster than the matched solver
+at the output times, which reproduces the published range (seed-0 entries within \numHoatCtlLo{} to
++\numHoatCtlHi\,\%), and \numHoatAll{} times faster with errors at every 0.01. The settings with ten
+steps cannot return a field every 0.01; with errors every 0.02 they are \numHoatTwo{} times faster.
+Matched by the median error instead, the speedup at every 0.01 is \numHoatAllMed, so for some
+settings a matched solver is faster in the median. The span on the bank built from every 0.01 was not
+part of this held-out timing; in an earlier development comparison (\numAllSpeedCases{} cases at
+$\numAllSpeedMesh^3$, one seed, an \numAllSpeedLadder-entry ladder) it was \numAllSpeedSpanAll{} times
+faster than the matched solver, with the same value at the output times and at every 0.01.
 
 \subsection{Scope}\label{sec:ns:scope}
 

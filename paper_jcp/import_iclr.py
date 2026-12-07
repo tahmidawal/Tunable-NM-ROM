@@ -168,7 +168,7 @@ WSUBS = [  # matched up to whitespace; each must occur exactly once (consistency
     ("is built from centred training snapshots and evaluated in the moving frame of",
      "is built from the centred snapshots of 128 training trajectories at the six output times\nand evaluated in the moving frame of"),
     ("Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver.",
-     "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver. These errors are\nmaxima over the evolved output times; in a separate development comparison at $64^3$ the same heads\nare \\numAllSpeedHeadOut{}$\\times$ faster at the output times and \\numAllSpeedHeadAll{}$\\times$ with\nerrors at every 0.01 (\\S\\ref{sec:ns:rule})."),
+     "Across all settings the head is 3.3--11.7$\\times$ faster than its matched solver. These errors are\nmaxima over the evolved output times; with errors at every 0.01 on the same cases the speedup is\n\\numHoatAll{}$\\times$ (\\S\\ref{sec:ns:rule})."),
     ("is trained per mesh as an auto-decoder on 512 training trajectories (448 training, 64 validation).",
      "is trained per mesh as an auto-decoder on the bank coefficients of 512 training trajectories at\nevery 0.01 (448 training, 64 validation)."),
 ]

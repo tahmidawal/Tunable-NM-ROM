@@ -14,8 +14,7 @@ assembling the reduced operators offline are the parts that grow with the mesh.
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
 fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
 online solve on the harder Navier--Stokes family, with the head and errors compared at six output
-times; in a separate development comparison at $64^3$ the same heads are \numAllSpeedHeadOut{}
-times faster at the output times and \numAllSpeedHeadAll{} times faster with errors at every 0.01,
+times, and by \numHoatAll{} on the same held-out cases with errors compared at every 0.01,
 and of \numBenchCylFast{} for a rollout on
 the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
 problems, and the complete-query comparison on the original Navier--Stokes family favours the

@@ -635,6 +635,20 @@ def main():
     m["CostHoSameMeshRatio"], m["CostHoAnyRatio"], m["CostHoAnyFrozenRatio"] = f"{sm['comparator_over_target']:.2f}", f"{an['comparator_over_target']:.2f}", f"{af['observed_ratio']:.2f}"
     m["CostHoControlLo"], m["CostHoControlHi"] = f"{ch['control_summary']['time_ratio_min']:.2f}", f"{ch['control_summary']['time_ratio_max']:.2f}"
     assert min(hm) > 10 * med("span_rule_c")                                                     # "more than ten times slower" (conclusions)
+    # held-out matched-solver speedup at the output times and every 0.01 (reports/2026-12-06-harder-ns-heldout-alltimes-speedup.md)
+    hh = load("harder-heldout-alltimes.json"); rec = [r for r in hh["records"] if r["table_row"]]
+    assert all(r["qualified"] for r in hh["records"]) and hh["reproduction_gap_max"] < 1e-8 and hh["published_errors_reproduced"]
+    rng = lambda iv, stt: [r["speedup"] for r in rec if r["intervals"] == iv and r["stat"] == stt]
+    assert all(abs(r["speedup"] - r["solver_ms"] / r["head_ms"]) < 1e-9 * r["speedup"] for r in rec)
+    pt = hh["published_table_range"]; assert abs(pt["min"] - 3.26) < 0.01 and abs(pt["max"] - 11.72) < 0.01   # the published 3.3--11.7
+    for tag, iv, stt in (("Out", 5, "worst"), ("All", 20, "worst"), ("AllMed", 20, "median"), ("Two", 10, "worst")):
+        xs = rng(iv, stt); assert xs
+        m[f"Hoat{tag}"] = f"{min(xs):.1f}--{max(xs):.1f}"
+    m["HoatAllMedLo"] = f"{min(rng(20, 'median')):.2f}"
+    assert min(rng(20, "worst")) > 1 and min(rng(20, "median")) < 1                                 # faster by worst case; not always by median
+    m["HoatCases"] = "128"; m["HoatSettings"] = str(len({(r["seed"], r["mesh"], r["arm"]) for r in rec}))
+    cs = hh["control_speedup_summary"]["seed0_table"]
+    m["HoatCtlLo"], m["HoatCtlHi"] = f"{cs['percentage_change_min']:.0f}", f"{cs['percentage_change_max']:.0f}"
     # blends of head and span (round 1): never better than the better variant
     nb, bb = ub["ns_dev"]["rows"], ub["burgers_dev"]["rows"]
     blends = lambda rows: [r for r in rows.values() if r["arm"]["method"] in ("A", "Aw", "B", "C")]
@@ -672,7 +686,7 @@ def main():
          f"$256^2$ to $4096^2$, its time changes by at most {m['ScaleEvolveChange']}\\,\\% and its iteration count by at "
          f"most {m['MeshIterSpread']} per query. Only input and output grow.", "\\S\\ref{sec:mesh}"],
         ["Is it faster than a solver of the same accuracy?",
-         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; in a separate development comparison at $64^3$, {m['AllSpeedHeadOut']}$\\times$ at the output times and {m['AllSpeedHeadAll']}$\\times$ with errors at every 0.01. On a cylinder, "
+         f"On a hard Navier--Stokes family, with the head, {m['BenchHardAll']}$\\times$ in the online solve with errors at six output times; {m['HoatAll']}$\\times$ with errors at every 0.01 on the same held-out cases. On a cylinder, "
          f"{m['BenchCylFast']}$\\times$ for a rollout. On smoother problems a coarse-mesh or transform solver removes or "
          "reduces the advantage.", "\\S\\ref{sec:results}"],
         ["Is the head more accurate than the span that contains it?",

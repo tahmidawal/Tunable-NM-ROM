@@ -1,7 +1,7 @@
 {
   "budget_gpu_seconds": 144000,
-  "allocated_gpu_seconds": 37823,
-  "reserved_gpu_seconds": 37823,
+  "allocated_gpu_seconds": 37898,
+  "reserved_gpu_seconds": 37898,
   "jobs": [
     {
       "job_id": "7945935",
@@ -762,6 +762,25 @@
       "node": "pax049",
       "start": "2026-12-06T21:49:46",
       "end": "2026-12-06T21:56:34"
+    },
+    {
+      "job_id": "7948393",
+      "run": "hoat-parent-smoke",
+      "state": "COMPLETED",
+      "elapsed_seconds": 75,
+      "gpus": 1,
+      "allocated_gpu_seconds": 75,
+      "reserved_gpu_seconds": 75,
+      "resources": {
+        "billing": "8",
+        "cpu": "8",
+        "gres/gpu": "1",
+        "mem": "96G",
+        "node": "1"
+      },
+      "node": "pax007",
+      "start": "2026-12-06T22:04:26",
+      "end": "2026-12-06T22:05:41"
     }
   ]
 }

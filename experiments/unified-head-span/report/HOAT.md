@@ -10,8 +10,6 @@ Status: **provisional/incomplete**. This report compares the frozen heads with a
 | 0 | 96 | r64_head, r64_head_fast |
 | 0 | 128 | r64_head, r64_head_fast |
 
-Read-only authorization is still pending for the original seed-0 width-64 models: `/cluster/tufts/paralab/tawal01/rebuttal-ns3d-hard/bankB` and `romdevB_64`, `romdevB_96`, `romdevB_128` under that same parent namespace. These inputs have not been read by HOAT. The missing seed-0 heads also block width-64 timing for the other error seeds, because every timing block must use the seed-0 model.
-
 ## Results
 
 Qualified ranges use only timing blocks passing the registered stability and output-agreement checks. Every-0.02 and every-0.01 rows are separate; these sample the trajectory and do not bound its continuous-time error.
@@ -41,6 +39,25 @@ All measured ranges are retained below, including measurements that failed a reg
 | all_requested | median | 10 | 0.750–2.997× (9 rows); **provisional: scope incomplete** | 0 |
 
 The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
+
+## Width breakdown
+
+The following ranges separate width sixty-four from the larger widths, and give their union. Counts refer to seed–mesh–head rows. **Provisional: measurement coverage is incomplete.**
+
+| Scope | Width subset | Matching statistic | Output times | Every 0.01 | Every 0.02 |
+|---|---|---|---|---|---|
+| table | width64 | worst | unavailable | unavailable | unavailable |
+| table | width64 | median | unavailable | unavailable | unavailable |
+| table | without_width64 | worst | 3.310–12.313× (45 rows) | 1.130–6.623× (45 rows) | unavailable |
+| table | without_width64 | median | 2.571–9.790× (45 rows) | 0.325–2.160× (45 rows) | unavailable |
+| table | all_widths | worst | 3.310–12.313× (45 rows) | 1.130–6.623× (45 rows) | unavailable |
+| table | all_widths | median | 2.571–9.790× (45 rows) | 0.325–2.160× (45 rows) | unavailable |
+| all_requested | width64 | worst | unavailable | unavailable | unavailable |
+| all_requested | width64 | median | unavailable | unavailable | unavailable |
+| all_requested | without_width64 | worst | 3.310–14.652× (54 rows) | 1.130–6.623× (45 rows) | 1.948–8.213× (9 rows) |
+| all_requested | without_width64 | median | 1.815–9.790× (54 rows) | 0.325–2.160× (45 rows) | 0.750–2.997× (9 rows) |
+| all_requested | all_widths | worst | 3.310–14.652× (54 rows) | 1.130–6.623× (45 rows) | 1.948–8.213× (9 rows) |
+| all_requested | all_widths | median | 1.815–9.790× (54 rows) | 0.325–2.160× (45 rows) | 0.750–2.997× (9 rows) |
 
 The mesh breakdown below uses all requested settings with qualified measurements. These ranges remain **provisional because width-64 timing coverage is incomplete**.
 
@@ -156,7 +173,7 @@ Classical configurations excluded by the registered stability filter are retaine
 
 - Maximum dense-reference reproduction gap: 0 (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: $3.843714\times10^{-15}$. Reproduction check on the 66 available settings: True.
-- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 40 of 40 available summaries passed.
+- Run provenance, GPU/precision, reference-manifest, normal-exit and warning checks: 41 of 41 available summaries passed.
 - Completed coverage: 9 seed/mesh model panels, 450 classical configurations, 9 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
@@ -235,6 +252,8 @@ The comparison below uses available qualified printed-table rows. Seed 0 is the 
 | seed0_table | 15 | 0.986 | 1.011 | 1.051 |
 | paper_seeds_table | 30 | 0.986 | 1.014 | 1.069 |
 
+Published printed-row worst-matched range from the retained original comparison JSONs: 3.264–11.716× (30 rows). The corresponding current range, including all requested error seeds and using seed-zero timing, is 3.310–12.313× (45 rows). **Provisional: current scope incomplete.**
+
 Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is $1.064245\times10^{-11}$. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.
 
 Dense calibration control: 2 complete allocations; 1413 of 1413 stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is $1.504030\times10^{-8}$.
@@ -275,7 +294,7 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 37823 GPU-seconds (10.506389 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 37898 GPU-seconds (10.527222 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
@@ -319,6 +338,7 @@ Allocated total: 37823 GPU-seconds (10.506389 GPU-hours); budget 144000 GPU-seco
 | hoat-timing-n64-b10-core | 7947688 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 163 |
 | hoat-timing-n96-b10-core | 7947697 | NVIDIA A100 80GB PCIe, GPU-50cc6423-f085-be7f-74d2-8465ab478990 | COMPLETED | 252 |
 | hoat-timing-n128-b10-core | 7947698 | NVIDIA A100 80GB PCIe, GPU-eb7290b8-220f-9aa0-5ebb-01d7b49f2bb5 | COMPLETED | 408 |
+| hoat-parent-smoke | 7948393 | NVIDIA A100 80GB PCIe, GPU-ef0906da-ee15-780e-c19b-39842e183c5c | COMPLETED | 75 |
 
 ## Remaining work and cluster storage
 
@@ -347,6 +367,7 @@ To complete the request after access is authorized, run the pending seed-zero wi
 - **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.
 - **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.
 - **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.
+- **Width64 / without_width64 / all_widths:** only the width-sixty-four heads, only the widths above sixty-four, and the union of both groups. Dense-time subsets differ because some settings have only ten time steps.
 - **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.
 - **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.
 - **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.

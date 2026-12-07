@@ -129,6 +129,16 @@ def main():
    for stat in ('worst','median'):
     rr=[r for r in records if (scope!='table' or r['table_row']) and r['intervals']==b and r['stat']==stat]
     ranges[f'{scope}_b{b}_{stat}']=dict(qualified=rng(r['speedup'] for r in rr if r['qualified']),all_measured=rng(r['speedup'] for r in rr),unqualified_count=sum(not r['qualified'] for r in rr))
+ width_ranges={}
+ for scope in ('table','all_requested'):
+  for widths in ('width64','without_width64','all_widths'):
+   for b in (5,10,20):
+    for stat in ('worst','median'):
+     rr=[r for r in records if (scope!='table' or r['table_row']) and r['intervals']==b and r['stat']==stat
+         and (widths=='all_widths' or (r['arm'].startswith('r64_'))==(widths=='width64'))]
+     width_ranges[f'{scope}_{widths}_b{b}_{stat}']=dict(qualified=rng(r['speedup'] for r in rr if r['qualified']),
+       all_measured=rng(r['speedup'] for r in rr),unqualified_count=sum(not r['qualified'] for r in rr),
+       qualified_below_one=sum(r['qualified'] and r['speedup']<1 for r in rr))
  control_index={(r['seed'],r['mesh'],r['arm']):r for r in records if r['intervals']==5 and r['stat']=='worst'}
  mesh_ranges={}
  for n in (64,96,128):
@@ -148,6 +158,7 @@ def main():
   selected=[v for v in control_speedups if v['table_row'] and v['seed'] in seeds and v['qualified'] and v['published_gate']]
   ratios=[v['current_over_published'] for v in selected]; rr=rng(ratios)
   control_speedup_summary[label]=(rr|dict(median=float(np.median(ratios)),percentage_change_min=100*(rr['min']-1),percentage_change_max=100*(rr['max']-1))) if rr else None
+ published_table_range=rng(v['published_speedup'] for v in control_speedups if v['table_row'] and v['seed'] in (0,2) and v['published_gate'])
  accounting=read(RUNS/'hoat-accounting.json') if (RUNS/'hoat-accounting.json').exists() else {}
  storage=read(RUNS/'hoat-storage.json') if (RUNS/'hoat-storage.json').exists() else None
  if storage:source_hashes[str((RUNS/'hoat-storage.json').relative_to(LANE))]=digest(RUNS/'hoat-storage.json')
@@ -181,9 +192,9 @@ def main():
    for name in sorted(expected-models.get((seed,n),{}).get('arms',{}).keys()):
     missing_heads.append(dict(seed=seed,mesh=n,arm=name))
  completed=len(models)==9 and measured_heads==expected_heads and len(records)==4*expected_heads and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,mesh_ranges=mesh_ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,ladder_controls=laddercontrols,calibration_controls=calibration_controls,timing_controls=timing_controls,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,width_ranges=width_ranges,mesh_ranges=mesh_ranges,controls=controls,control_speedups=control_speedups,control_speedup_summary=control_speedup_summary,published_table_range=published_table_range,ladder_controls=laddercontrols,calibration_controls=calibration_controls,timing_controls=timing_controls,
     calibration_jobs=[dict(job_id=v['job_id'],gpu=v['gpu'],intervals=v['config']['intervals'],configurations=len(v['preliminary'])) for v in calibrations],run_integrity=integrity,
-    input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
+    input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),parent_input_audit=read(LANE/'hard/hoat-inputs/PARENT-MODEL-AUDIT.json') if (LANE/'hard/hoat-inputs/PARENT-MODEL-AUDIT.json').exists() else None,
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,storage=storage,jobs=meta,
     accuracy_overview=accuracy_overview,ladder_stability=ladder_stability,
@@ -227,6 +238,15 @@ def main():
     if rr['all_measured'] and not completed:value+='; **provisional: scope incomplete**'
     lines.append(f'| {scope} | {stat} | {b} | {value} | {rr["unqualified_count"]} |')
  lines += ['', 'The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.','',
+   '## Width breakdown','',
+   'The following ranges separate width sixty-four from the larger widths, and give their union. Counts refer to seed–mesh–head rows. '+('**Provisional: measurement coverage is incomplete.**' if not completed else ''),'',
+   '| Scope | Width subset | Matching statistic | Output times | Every 0.01 | Every 0.02 |',
+   '|---|---|---|---|---|---|']
+ for scope in ('table','all_requested'):
+  for widths in ('width64','without_width64','all_widths'):
+   for stat in ('worst','median'):
+    lines.append(f'| {scope} | {widths} | {stat} | '+' | '.join(rangefmt(width_ranges[f'{scope}_{widths}_b{b}_{stat}']['qualified']) for b in (5,20,10))+' |')
+ lines += ['',
    'The mesh breakdown below uses all requested settings with qualified measurements. '+('These ranges remain **provisional because width-64 timing coverage is incomplete**.' if missing_timed_arm_grids else ''),'',
    '| Mesh | Matching statistic | Output times | Every 0.01 | Every 0.02 |',
    '|---:|---|---|---|---|']
@@ -272,6 +292,7 @@ def main():
    '|---|---:|---:|---:|---:|']
  for label,r in control_speedup_summary.items():
   if r:lines.append(f'| {label} | {r["count"]} | {fmt(r["min"])} | {fmt(r["median"])} | {fmt(r["max"])} |')
+ lines += ['',f'Published printed-row worst-matched range from the retained original comparison JSONs: {rangefmt(published_table_range)}. The corresponding current range, including all requested error seeds and using seed-zero timing, is {rangefmt(ranges["table_b5_worst"]["qualified"])}. '+('**Provisional: current scope incomplete.**' if not completed else '')]
  stablegaps=[r['stable_gap_max'] for r in laddercontrols if r['stable_gap_max'] is not None]
  lines += ['',f'Classical output-time control: maximum error-value gap on jointly finite cases with error at most one is {sci(max(stablegaps) if stablegaps else None)}. Unstable/nonfinite configurations are retained in the aggregates rather than treated as matching candidates.','',
    f'Dense calibration control: {len(calibrations)} complete allocations; {sum(v["passed"] for v in calibration_controls)} of {len(calibration_controls)} stable configuration/evaluation-mesh checks passed. Maximum timed-output error-value discrepancy is {sci(max((v["gap"] for v in calibration_controls),default=None))}.','',
@@ -319,6 +340,7 @@ def main():
    '- **Callable / sample / retained attempt:** one head or classical solve being timed, one recorded runtime, and one complete timing block preserved whether its stability check passed or failed.',
    '- **Core / parent group:** disjoint timing groups for widths above sixty-four and for width sixty-four, whose original seed-zero inputs require additional read-only access.',
    '- **Table / all_requested / seed0_table / paper_seeds_table:** the printed head rows, all requested accurate and fast settings, the printed rows using the original seed-zero timing control, and the printed rows for the seeds whose original timing blocks passed.',
+   '- **Width64 / without_width64 / all_widths:** only the width-sixty-four heads, only the widths above sixty-four, and the union of both groups. Dense-time subsets differ because some settings have only ten time steps.',
    '- **Reproduction gap / error-value discrepancy:** difference between regenerated and stored reference fields, or between recomputed and published numerical errors.',
    '- **Nonfinite / above-one case:** an error that is infinite or undefined, or a relative error exceeding one. Such failures remain visible.',
    '- **Case–head pair / compatible / stable configuration:** one held-out case evaluated by one head; a solver whose step count hits every requested time; and a solver with finite errors on every case and worst relative error at most one.',

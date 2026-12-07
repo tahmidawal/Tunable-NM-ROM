@@ -212,6 +212,9 @@ def main():
         assert cfg['initial_fit'] == 'corrected' and not cfg.get('smoke')
         assert cfg['require_development_freeze'] and cfg.get('frozen_comparators')
         assert cfg.get('development_freeze_sha256') and cfg['confirm_all_subjects']
+        freeze_path = HERE/'COSTHO-DEVELOPMENT-FREEZE.json'
+        assert sha(freeze_path) == cfg['development_freeze_sha256']
+        assert json.loads(freeze_path.read_text())['comparators'] == cfg['frozen_comparators']
     else:
         assert cfg['eval_seed'] == 202609202 and cfg['case_ids'] in ([0], list(range(4)), list(range(16)))
     classical_keys = [(x["mesh"], x["scheme"], x["steps"]) for x in cfg["classical_candidates"]]

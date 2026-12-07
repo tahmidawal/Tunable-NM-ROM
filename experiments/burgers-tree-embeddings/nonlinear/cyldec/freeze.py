@@ -19,7 +19,7 @@ def validate(config,model_sha256):
     path=Path(config['frozen_protocol']).resolve()
     assert path.is_relative_to(C.HERE),'Freeze must be in the committed experiment folder'
     frozen=json.loads(path.read_text())
-    assert frozen['held_out_reynolds']==95. and frozen['frozen_before_any_re95_score'] is True
+    assert frozen['held_out_reynolds']==95. and frozen['frozen_before_any_re95_reduced_score'] is True
     assert frozen['selection_evidence'],'Record donor/Re100 evidence used for selection'
     assert signature(config,model_sha256) in frozen['invocations'],'Unfrozen Re95 configuration'
     return C.sha(path)

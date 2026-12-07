@@ -1,0 +1,64 @@
+{
+  "plan_sha256": "15d6b2d7959e0ede87e0e6a47930a085d439ea35575798220874a5304b46e264",
+  "reference": {
+    "CD_max": 3.2274,
+    "CL_max": 0.9866,
+    "St": 0.30184,
+    "dp": 2.4832
+  },
+  "checks": [
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "nonlinear/cyldec/evidence/cypoly03-forces.json",
+        "sha256": "b2f445177c89a74bf2fab2487c7d8909142838523d3736dbf18308e66f43821f",
+        "key": "implicit_p2_tol.01_L5_rep0",
+        "panel": null
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cyverify07-forces.json",
+        "sha256": "c894a040ea28f10d626a78c5477d2cfc74addc33237a7e232ad94202f2e37da4",
+        "key": "implicit_p2_tol.01_L5_rep0",
+        "panel": "quadratic_half"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 1.1598009892131766e-06,
+        "CL_max": 1.0592567557822115e-05,
+        "St": 7.400147290822251e-07,
+        "dp": 1.2717444607782438e-05
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "poisson",
+      "base": {
+        "file": "nonlinear/cyldec/evidence/cypoly03-forces.json",
+        "sha256": "b2f445177c89a74bf2fab2487c7d8909142838523d3736dbf18308e66f43821f",
+        "key": "implicit_p2_tol.01_L5_rep0",
+        "panel": null
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cyverify07-forces.json",
+        "sha256": "c894a040ea28f10d626a78c5477d2cfc74addc33237a7e232ad94202f2e37da4",
+        "key": "implicit_p2_tol.01_L5_rep0",
+        "panel": "quadratic_tight_pressure"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 2.5579780662801834e-13,
+        "CL_max": 7.673997482699427e-12,
+        "St": 1.3416175729923995e-11,
+        "dp": 6.366613994306631e-14
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    }
+  ],
+  "all_requested_checks_qualified": true
+}

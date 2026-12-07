@@ -34,6 +34,8 @@ All times below remain provisional for the final comparison. Startup rows cannot
 | 7973632 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | ok | 0.3 | 15520 | 87.8535 | 292.845 | 0 |
 | 7973632 / NVIDIA A100 80GB PCIe | implicit / 3:.01:4 / 0 | failed | 0.3 | — | — | — | — |
 | 7974423 / NVIDIA A100 80GB PCIe | implicit / 3:.01:5 / 0 | ok | 8 | 44442 | 6204.66 | 775.583 | 5 |
+| 7974793 / NVIDIA A100 80GB PCIe | implicit / 2:.01:5 / 0 | ok | 8 | 56848.5 | 7578.21 | 947.276 | 5 |
+| 7974793 / NVIDIA A100 80GB PCIe | implicit / 2:.01:5 / 0 | ok | 8 | 56848.8 | 5012.59 | 626.573 | 5 |
 
 ## Force and stationarity evidence
 
@@ -54,6 +56,8 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cyfine05 /  implicit_p3_tol.01_L5_rep0 | 0.6513% | 0.02005% | 0.4339% | 0.846% | 0.01218% | 0.01684% | True |
+| cyverify07 / quadratic_half implicit_p2_tol.01_L5_rep0 | 0.2164% | 0.5953% | 0.1862% | 0.5442% | 0.04046% | 0.03294% | True |
+| cyverify07 / quadratic_tight_pressure implicit_p2_tol.01_L5_rep0 | 0.2163% | 0.5942% | 0.1863% | 0.5455% | 0.04053% | 0.03298% | True |
 
 ![Phase-aligned polynomial force cycles, provisional](figures/polynomial-forces.png)
 
@@ -106,7 +110,7 @@ The following tables are parsed verbatim from the [released cylinder results](..
 
 ## Allocation and source record
 
-Charged compute so far: 7.86278 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T21:40:53.722376+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 13.8872 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-07T23:45:05.127448+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -116,8 +120,9 @@ Charged compute so far: 7.86278 GPU-hours, including a conservative local-fixtur
 | cypoly03 / 7972812 | COMPLETED | 4469 | `02b187fac71454fc01cae4483c272efee88e7705` |
 | cysteps04 / 7973632 | COMPLETED | 484 | `332733f4bb2d788bd8a6ab34ea6ec4699e8ff79b` |
 | cyfine05 / 7974423 | COMPLETED | 6222 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
-| cydata06 / 7974727 | RUNNING | 5424 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
-| cyverify07 / 7974793 | RUNNING | 5303 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
+| cydata06 / 7974727 | RUNNING | 12876 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
+| cyverify07 / 7974793 | COMPLETED | 12611 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
+| cyref9508 / 7978165 | RUNNING | 6928 | `fda25ad225edc9c381a1b34cbd4ccfe3a90d3c64` |
 
 ## Open work and verdict
 

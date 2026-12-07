@@ -37,9 +37,13 @@ Validation fits independently reconstruct the withheld training snapshots, befor
 | 96 | 1.00009087 | 0.99999942 | True |
 | 128 | 1.00015592 | 1.00000213 | True |
 
+GPU preflight, clean exits, checksum transfers and fatal-warning checks passed for all pulled jobs: True.
+
 ## Failures, retractions and limits
 
 No failure has been recorded in the pulled runs.
+
+An early mirror-script invocation failed during an overlapping script edit. The pinned-revision, serialized backup script repaired the backup; the retained diagnostic is `../runs/dhead-inputs/MIRROR-RETRY.txt`. Nonfatal CPU-affinity diagnostics are retained in the job logs and aggregates. The evaluation smoke used a mismatched-bank placeholder head solely to exercise code paths; its errors support no scientific claim.
 
 No result has been retracted. This is a fixed training recipe and one bank, at one evaluation mesh. Errors are maxima over sampled times, not over continuous time. Initial errors, per-case arrays, nonfinite counts, error outliers, timing samples, and the individual decisions are retained in the aggregates and source JSONs. The two head systems differ in banks; the span and head systems also differ in test counts and numerical settings. Timing compares arms only within one job and GPU. Unfinished work remains provisional.
 

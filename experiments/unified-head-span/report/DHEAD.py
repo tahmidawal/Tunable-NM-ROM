@@ -109,6 +109,9 @@ def main():
     control=reports['control']
     if control:
         agg['controls']['training_reproduction']={r:v.get('control') for r,v in control.get('ranks',{}).items()}
+    agg['controls']['pulled_job_integrity_passed']=all(
+        j.get('gpu_preflight') and j.get('clean_exit') and j.get('checksum_verified') and not j.get('warning_lines')
+        for j in agg['jobs'] if j['state']!='NOT_YET_PULLED')
     training=reports['training']
     if training:
         agg['training']={r:dict(fit=v['fit'],checkpoint_sha256=v['checkpoint_sha256'],steps=v['steps']) for r,v in training.get('ranks',{}).items()}
@@ -186,6 +189,17 @@ def main():
         for r,v in control.get('ranks',{}).items():
             c=v['control']; lines.append(f"| {r} | {c['val_ratios']['median']:.8f} | {c['val_ratios']['worst']:.8f} | {c['pass_approximate']} |")
     else: lines+=['The full training reproduction control is pending.']
+    lines+=['',f"GPU preflight, clean exits, checksum transfers and fatal-warning checks passed for all pulled jobs: {agg['controls']['pulled_job_integrity_passed']}."]
+    dev=agg.get('development')
+    if dev:
+        ref=dev['reference_control']
+        lines+=['',f"Regenerated development references agree with the stored output frames: {ref['passed']}; largest relative gap {ref['max_gap']:.6e}.",
+                '', '| Width | Frozen-head error reproduction passed | Largest relative gap |','|---|---|---:|']
+        for r,rr in dev['ranks'].items():
+            check=rr['frozen_error_control']
+            if check: lines.append(f"| {r} | {check['passed']} | {check['max_relative_gap']:.6e} |")
+    if 'seed_check' in agg:
+        lines+=['',f"Fresh held-out seed {cohort_seed(reports['heldout'])}: {sum(agg['seed_check']['coincidences'].values())} coincident parameter rows across the registered known cohorts."]
     for stage in ('development','heldout'):
         if stage not in agg: continue
         lines+=['',f'## {stage.capitalize()}','']
@@ -204,9 +218,11 @@ def main():
         for r,rr in agg[stage]['ranks'].items():
             for name,v in rr['timing'].items():
                 lines.append(f"| {r} | {name} | {v['median_ms']:.6f} | {v['ratio_to_frozen_head']:.6f} | {v['outliers_above_2x_case_median']} |")
+        for r,rr in agg[stage]['ranks'].items():
             lines+=['',f"Width {r}: selected new-head setting `{rr['settings'].get('new_head')}`. Maximum relative discrepancy between timed-call and cohort errors: {rr['timed_accuracy_max_relative_gap']}.",'']
     lines+=['','## Failures, retractions and limits','']
     lines+=([f"- `{f['run']}`: {f['state']}; retained diagnostics: `{f['warnings']}`." for f in agg['failures']] or ['No failure has been recorded in the pulled runs.'])
+    lines+=['', 'An early mirror-script invocation failed during an overlapping script edit. The pinned-revision, serialized backup script repaired the backup; the retained diagnostic is `../runs/dhead-inputs/MIRROR-RETRY.txt`. Nonfatal CPU-affinity diagnostics are retained in the job logs and aggregates. The evaluation smoke used a mismatched-bank placeholder head solely to exercise code paths; its errors support no scientific claim.']
     lines+=['','No result has been retracted. This is a fixed training recipe and one bank, at one evaluation mesh. Errors are maxima over sampled times, not over continuous time. Initial errors, per-case arrays, nonfinite counts, error outliers, timing samples, and the individual decisions are retained in the aggregates and source JSONs. The two head systems differ in banks; the span and head systems also differ in test counts and numerical settings. Timing compares arms only within one job and GPU. Unfinished work remains provisional.','',
             '## Glossary','',
             '| Term or column | Plain-language meaning |','|---|---|',

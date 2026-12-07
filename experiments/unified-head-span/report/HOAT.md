@@ -53,11 +53,12 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 39 GPU-seconds (0.010833 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 131 GPU-seconds (0.036389 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
 | hoat-smoke | 7945935 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | FAILED | 39 |
+| hoat-smoke-retry1 | 7946081 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 92 |
 
 ## Glossary
 

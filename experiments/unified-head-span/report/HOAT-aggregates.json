@@ -909,8 +909,8 @@
   ],
   "accounting": {
     "budget_gpu_seconds": 144000,
-    "allocated_gpu_seconds": 39,
-    "reserved_gpu_seconds": 39,
+    "allocated_gpu_seconds": 131,
+    "reserved_gpu_seconds": 131,
     "jobs": [
       {
         "job_id": "7945935",
@@ -930,6 +930,25 @@
         "node": "pax050",
         "start": "2026-12-06T18:34:03",
         "end": "2026-12-06T18:34:42"
+      },
+      {
+        "job_id": "7946081",
+        "run": "hoat-smoke-retry1",
+        "state": "COMPLETED",
+        "elapsed_seconds": 92,
+        "gpus": 1,
+        "allocated_gpu_seconds": 92,
+        "reserved_gpu_seconds": 92,
+        "resources": {
+          "billing": "8",
+          "cpu": "8",
+          "gres/gpu": "1",
+          "mem": "96G",
+          "node": "1"
+        },
+        "node": "pax063",
+        "start": "2026-12-06T18:58:53",
+        "end": "2026-12-06T19:00:25"
       }
     ]
   },
@@ -940,6 +959,13 @@
       "source_commit": "8b4db817140234e6d67ca5389bc1010552f17cc2",
       "mode": "smoke",
       "complete": false
+    },
+    "hoat-smoke-retry1": {
+      "job_id": "7946081",
+      "gpu": "NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903",
+      "source_commit": "76f1250bba4d1c22665bca507d16f3310e6e4223",
+      "mode": "smoke",
+      "complete": true
     }
   },
   "model_outliers": [],
@@ -950,6 +976,7 @@
     "references": 0
   },
   "source_sha256": {
-    "runs/hoat-smoke/output/summary.json": "4d805816ce17898b326c1582e2db3c2bd23255e0181e8aae605b1404a9a18882"
+    "runs/hoat-smoke/output/summary.json": "4d805816ce17898b326c1582e2db3c2bd23255e0181e8aae605b1404a9a18882",
+    "runs/hoat-smoke-retry1/output/summary.json": "a90376da9522890af030aea3de88ee1072d84a95b8b0c156311510228f8c78a8"
   }
 }

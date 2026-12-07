@@ -13,6 +13,23 @@ Qualified ranges use only timing blocks passing the registered stability and out
 | all_requested | worst | unavailable | unavailable | unavailable |
 | all_requested | median | unavailable | unavailable | unavailable |
 
+All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.
+
+| Scope | Error statistic | Grid intervals | All measured speedups | Unqualified rows |
+|---|---|---:|---|---:|
+| table | worst | 5 | unavailable | 0 |
+| table | worst | 20 | unavailable | 0 |
+| table | worst | 10 | unavailable | 0 |
+| table | median | 5 | unavailable | 0 |
+| table | median | 20 | unavailable | 0 |
+| table | median | 10 | unavailable | 0 |
+| all_requested | worst | 5 | unavailable | 0 |
+| all_requested | worst | 20 | unavailable | 0 |
+| all_requested | worst | 10 | unavailable | 0 |
+| all_requested | median | 5 | unavailable | 0 |
+| all_requested | median | 20 | unavailable | 0 |
+| all_requested | median | 10 | unavailable | 0 |
+
 The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.
 
 ## Per-setting results
@@ -28,6 +45,7 @@ The aggregates file retains each selected solver, target error, eligible count, 
 
 - Maximum dense-reference reproduction gap: — (required below $10^{-8}$).
 - Maximum head error-value discrepancy from the published output-time evaluations: —. Reproduction check: False.
+- Run source-commit, job-id, GPU-preflight and precision checks: 3 of 3 available summaries passed.
 - Completed coverage: 0 seed/mesh model panels, 0 classical configurations, 0 timing blocks.
 
 | Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |
@@ -55,14 +73,38 @@ No scientific result has been retracted by this lane. Incomplete or gate-failed 
 
 ## GPU accounting
 
-Allocated total: 438 GPU-seconds (0.121667 GPU-hours); budget 144000 GPU-seconds.
+Allocated total: 1783 GPU-seconds (0.495278 GPU-hours); budget 144000 GPU-seconds.
 
 | Run | Job | GPU | State | Allocated GPU-seconds |
 |---|---:|---|---|---:|
 | hoat-smoke | 7945935 | NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d | FAILED | 39 |
 | hoat-smoke-retry1 | 7946081 | NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903 | COMPLETED | 92 |
-| hoat-timing-smoke | 7946272 | not recorded | PENDING | 0 |
-| hoat-references | 7946273 | not recorded | RUNNING | 307 |
+| hoat-timing-smoke | 7946272 | NVIDIA H200, GPU-93cde72e-530a-28e4-b459-8d7c676b7427 | COMPLETED | 40 |
+| hoat-references | 7946273 | not recorded | RUNNING | 1612 |
+| hoat-ladder-m32 | 7946347 | not recorded | PENDING | 0 |
+| hoat-ladder-m40 | 7946348 | not recorded | PENDING | 0 |
+| hoat-ladder-m48 | 7946349 | not recorded | PENDING | 0 |
+| hoat-ladder-m56 | 7946350 | not recorded | PENDING | 0 |
+| hoat-ladder-m64 | 7946351 | not recorded | PENDING | 0 |
+| hoat-ladder-m72 | 7946352 | not recorded | PENDING | 0 |
+| hoat-ladder-m80 | 7946353 | not recorded | PENDING | 0 |
+| hoat-ladder-m88 | 7946354 | not recorded | PENDING | 0 |
+| hoat-ladder-m96 | 7946355 | not recorded | PENDING | 0 |
+| hoat-ladder-m100 | 7946356 | not recorded | PENDING | 0 |
+| hoat-ladder-m104 | 7946357 | not recorded | PENDING | 0 |
+| hoat-ladder-m108 | 7946359 | not recorded | PENDING | 0 |
+| hoat-ladder-m112 | 7946360 | not recorded | PENDING | 0 |
+| hoat-ladder-m120 | 7946362 | not recorded | PENDING | 0 |
+| hoat-ladder-m128 | 7946363 | not recorded | PENDING | 0 |
+| hoat-rom-s0-n64-core | 7946364 | not recorded | PENDING | 0 |
+| hoat-rom-s1-n64 | 7946365 | not recorded | PENDING | 0 |
+| hoat-rom-s2-n64 | 7946366 | not recorded | PENDING | 0 |
+| hoat-rom-s0-n96-core | 7946367 | not recorded | PENDING | 0 |
+| hoat-rom-s1-n96 | 7946369 | not recorded | PENDING | 0 |
+| hoat-rom-s2-n96 | 7946370 | not recorded | PENDING | 0 |
+| hoat-rom-s0-n128-core | 7946371 | not recorded | PENDING | 0 |
+| hoat-rom-s1-n128 | 7946372 | not recorded | PENDING | 0 |
+| hoat-rom-s2-n128 | 7946373 | not recorded | PENDING | 0 |
 
 ## Glossary
 

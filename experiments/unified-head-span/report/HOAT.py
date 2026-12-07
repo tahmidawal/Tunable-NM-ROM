@@ -20,6 +20,14 @@ def main():
  complete={k:v for k,v in docs.items() if v.get('complete') and not v['config'].get('smoke')}
  meta={k:dict(job_id=v.get('job_id'),gpu=v.get('gpu'),source_commit=v.get('source_commit'),mode=v['config']['mode'],complete=v.get('complete',False)) for k,v in docs.items()}
  source_hashes={str(p.relative_to(LANE)):digest(p) for p in sorted(RUNS.glob('hoat-*/output/summary.json'))}
+ integrity={}
+ for name,v in docs.items():
+  folder=RUNS/name; log=(folder/'job.log').read_text() if (folder/'job.log').exists() else ''
+  checks=dict(source_commit=v.get('source_commit')==(folder/'COMMIT.txt').read_text().strip(),
+   job_id=str(v.get('job_id'))==(folder/'JOB_ID.txt').read_text().strip(),
+   gpu_preflight='jax_backend=gpu' in log,precision=v.get('precision')=='float64',
+   matmul_precision=v.get('matmul_precision')=='highest',backend=v.get('backend')=='gpu')
+  integrity[name]=dict(checks=checks,passed=all(checks.values()))
  original=[read(LANE/'hard/hoat-inputs'/f'{x}.json') for x in ('fresh_s0b','fresh_s1b','fresh_s2')]
  ladder={key:row for v in complete.values() if v['config']['mode']=='ladder' for key,row in v['ladder'].items()}
  models=collect_models(docs)
@@ -48,6 +56,7 @@ def main():
        eligible_count=target['eligible_count'],shortlist=candidates,gate_passed=tim['gate_passed'],agreement_passed=tim['agreement_passed'],
        qualified=bool(best and tim['gate_passed'] and tim['agreement_passed']),per_case_speedups=per_case,timing_job=tim['job_id']))
  for name,v in docs.items():
+  if not integrity[name]['passed']:failures.append(f'{name}: run provenance or precision integrity check failed')
   if not v.get('complete'):failures.append(f'{name}: incomplete driver output')
   if v['config']['mode']=='timing' and v.get('complete'):
    if not v['gate_passed']:failures.append(f'{name}: timing stability gate failed after all retained attempts')
@@ -82,7 +91,7 @@ def main():
  expected_heads=sum(sum(v['kind']=='head' for v in read(LANE/'hard/ns3d-hard/frozen_rank'/f'frozen_{n}.json')['arms'].values()) for n in (64,96,128))*3
  measured_heads=sum(len(v['arms']) for v in models.values())
  completed=len(models)==9 and measured_heads==expected_heads and len(times)==9 and len(ladder)==450 and len(references)==1
- agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,
+ agg=dict(status='complete' if completed else 'provisional/incomplete',records=records,ranges=ranges,controls=controls,ladder_controls=laddercontrols,run_integrity=integrity,
     input_audit=read(LANE/'hard/hoat-inputs/MODEL-COHORT-AUDIT.json'),
     reproduction_gap_max=refgap,published_error_gap_max=max((v['error_gap'] for v in controls),default=None),
     published_errors_reproduced=bool(controls) and all(v['passed'] for v in controls),failures=failures,accounting=accounting,jobs=meta,
@@ -98,6 +107,14 @@ def main():
   for stat in ('worst','median'):
    vals=[rangefmt(ranges[f'{scope}_b{b}_{stat}']['qualified']) for b in (5,20,10)]
    lines.append(f'| {scope} | {stat} | '+ ' | '.join(vals)+' |')
+ lines += ['', 'All measured ranges are retained below, including measurements that failed a registered timing check. Such rows are descriptive evidence and are not qualified speedup claims.','',
+   '| Scope | Error statistic | Grid intervals | All measured speedups | Unqualified rows |',
+   '|---|---|---:|---|---:|']
+ for scope in ('table','all_requested'):
+  for stat in ('worst','median'):
+   for b in (5,20,10):
+    rr=ranges[f'{scope}_b{b}_{stat}']
+    lines.append(f'| {scope} | {stat} | {b} | {rangefmt(rr["all_measured"])} | {rr["unqualified_count"]} |')
  lines += ['', 'The table scope contains the six printed head rows. All requested settings also include fast width 64 and fast width 96. Accuracy comes from each model seed; timing always uses the seed-0 head on the same GPU as its comparator. Published speedup ranges instead used seed-specific timings for the two seeds passing all timing gates.','',
    '## Per-setting results','',
    'Speedups below include gate-failed measurements explicitly marked `unqualified`; those do not enter qualified ranges. Error columns are percentages. The dense grid is dictated by the frozen head step count.','',
@@ -113,6 +130,7 @@ def main():
  lines += ['', 'The aggregates file retains each selected solver, target error, eligible count, complete candidate shortlist, per-case ratios and timing job. Raw summaries retain every timing repetition, all timing attempts and each per-time error.','', '## Reproduction controls','',
    f'- Maximum dense-reference reproduction gap: {fmt(refgap,12)} (required below $10^{{-8}}$).',
    f'- Maximum head error-value discrepancy from the published output-time evaluations: {fmt(agg["published_error_gap_max"],12)}. Reproduction check: {agg["published_errors_reproduced"]}.',
+   f'- Run source-commit, job-id, GPU-preflight and precision checks: {sum(v["passed"] for v in integrity.values())} of {len(integrity)} available summaries passed.',
    f'- Completed coverage: {len(models)} seed/mesh model panels, {len(ladder)} classical configurations, {len(times)} timing blocks.','',
    '| Mesh | Seed | Head | Published speedup × | Current output speedup × | Current / published | Published timing gate |','|---:|---:|---|---:|---:|---:|---|']
  for c in controls:

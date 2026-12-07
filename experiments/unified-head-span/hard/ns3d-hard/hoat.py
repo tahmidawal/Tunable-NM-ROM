@@ -203,7 +203,7 @@ def timing(cfg,rep,save):
         scheme,m,s=key.split('|'); m,s=int(m),int(s); assert s%b==0
         solvers[key]=(F.make_solver(.2/s,s,s//b,scheme=scheme),F.geometry(m),m)
     for attempt in range(3):
-        tim=dict(cases={},sentinels={},checks={},gate_passed=True)
+        tim=dict(cases={},sentinels={},checks={},cross_job_checks={},gate_passed=True)
         rep['attempts'].append(tim)
         for c in cfg.get('timing_cases',TCASES):
             tr128=read_ref(cfg,c); th=F.fft(tr128[frame_indices(b)])
@@ -217,30 +217,38 @@ def timing(cfg,rep,save):
             order=sorted(candidates,key=lambda k:cfg['preliminary_ms'][k])
             if order:
                 for key in (order[0],order[-1]): sent['SOLVE|'+key]=cl['SOLVE|'+key]
-            def check(name,v):
+            def check(name,v,expected=None,tolerance=None):
                 if name.startswith('SOLVE|'):
                     e=spectral_error(v,th,n); old=np.asarray(cfg['expected_solver_errors'][name[6:]][str(c)])
                     tol=1e-7
                 else:
                     e=np.asarray(P.rel_err(v,tr[frame_indices(b)])); old=np.asarray(cfg['expected_rom_errors'][name][str(c)]); tol=1e-9
+                if expected is not None: old=np.asarray(expected)
+                if tolerance is not None: tol=tolerance
                 gap=float(np.max(np.abs(e-old)))
                 return dict(errors=e.tolist(),gap=gap,passed=bool(gap<=tol),tolerance=tol)
             # Compile every callable before burn-in; compilation can leave the GPU idle.
-            for fn in cl.values(): jax.block_until_ready(fn())
+            local_expected={}; cross_checks={}
+            for name,fn in cl.items():
+                probe=fn(); jax.block_until_ready(probe)
+                cross_checks[name]=check(name,probe,tolerance=1e-7)
+                local_expected[name]=cross_checks[name]['errors']
+                del probe
             burn(); s0,_=P.time_block2(sent,cfg.get('reps',9),2,1)
             samples,last=P.time_block2(cl,cfg.get('reps',9),2,1000+c)
             s1,_=P.time_block2(sent,cfg.get('reps',9),1,5)
-            checks={name:check(name,v) for name,v in last.items()}
+            checks={name:check(name,v,expected=local_expected[name]) for name,v in last.items()}
             gate={}
             for name in sent:
                 before,inside,end=[float(np.median(v[name])) for v in (s0,samples,s1)]
                 passed=1/1.1<=inside/before<=1.25 and 1/1.1<=end/before<=1.1
                 gate[name]=dict(before_ms=before,in_block_ms=inside,end_ms=end,ratio=inside/before,end_ratio=end/before,passed=bool(passed),before_reps=s0[name],end_reps=s1[name])
-            tim['cases'][str(c)]=samples; tim['sentinels'][str(c)]=gate; tim['checks'][str(c)]=checks
+            tim['cases'][str(c)]=samples; tim['sentinels'][str(c)]=gate; tim['checks'][str(c)]=checks; tim['cross_job_checks'][str(c)]=cross_checks
             tim['gate_passed']=tim['gate_passed'] and all(v['passed'] for v in gate.values())
             save(); log(f'timing n={n} intervals={b} attempt={attempt+1} case={c} gate={tim["gate_passed"]}')
             del cl,sent,last,initial,tr128,tr,th,u0; gc.collect()
-        tim['agreement_passed']=all(v['passed'] for cc in tim['checks'].values() for v in cc.values())
+        tim['cross_job_agreement_passed']=all(v['passed'] for cc in tim['cross_job_checks'].values() for v in cc.values())
+        tim['agreement_passed']=tim['cross_job_agreement_passed'] and all(v['passed'] for cc in tim['checks'].values() for v in cc.values())
         if tim['gate_passed']: break
     rep['gate_passed']=tim['gate_passed']; rep['agreement_passed']=tim['agreement_passed']
     rep['pooled']={name:P.tstat([v for cc in tim['cases'].values() for v in cc[name]]) for name in tim['cases'][str(cfg.get('timing_cases',TCASES)[0])]}

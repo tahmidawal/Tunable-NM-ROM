@@ -11,17 +11,21 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh00-data-smoke | 7945929 | NVIDIA A100 80GB PCIe | COMPLETED | 46 |
 | dh01-train-smoke | 7945930 | NVIDIA A100 80GB PCIe | COMPLETED | 43 |
 | dh02-eval-smoke | 7946002 | NVIDIA A100-SXM4-40GB | COMPLETED | 322 |
-| dh10-data-0 | 7946059 | pending | NOT_YET_PULLED | pending |
+| dh10-data-0 | 7946059 | NVIDIA A100 80GB PCIe | COMPLETED | 1579 |
 | dh10-data-1 | 7946060 | pending | NOT_YET_PULLED | pending |
 | dh10-data-2 | 7946062 | pending | NOT_YET_PULLED | pending |
 | dh10-data-3 | 7946063 | pending | NOT_YET_PULLED | pending |
-| dh20-control | 7946071 | pending | NOT_YET_PULLED | pending |
+| dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
 
-Pulled-job total: 411 GPU-seconds (0.114167 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 2200 GPU-seconds (0.611111 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 
-The full training reproduction control is pending.
+
+| Width | Control validation median ratio | Control validation maximum ratio | Within registered tolerance |
+|---|---:|---:|---|
+| 96 | 1.00009087 | 0.99999942 | True |
+| 128 | 1.00015592 | 1.00000213 | True |
 
 ## Failures, retractions and limits
 

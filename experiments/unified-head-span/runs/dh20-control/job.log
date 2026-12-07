@@ -1,0 +1,19 @@
+source_commit=cf67ec92ca37f57ef4de30c737a04077de79e284 job=7946071 host=pax050
+NVIDIA A100 80GB PCIe, GPU-fe5316fb-35a6-78ef-4c0b-da5c343c936d, 81920 MiB
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.31:/projects/paralab  4.6T  2.8T  1.8T  61% /cluster/tufts/paralab
+jax_backend=gpu
+  head step 20000/100000 weighted fit 5.3039e-04 (20s)
+  head step 40000/100000 weighted fit 1.4556e-04 (36s)
+  head step 60000/100000 weighted fit 8.7308e-05 (52s)
+  head step 80000/100000 weighted fit 4.9188e-05 (68s)
+  head step 100000/100000 weighted fit 3.8019e-05 (84s)
+DHEAD train old rank=96 fit={'train': {'median': 0.001495211786190903, 'worst': 0.010402360738431213, 'bank_only_median': 0.0014875430270379617, 'bank_only_worst': 0.010400941760924372}, 'val': {'median': 0.0013340449394850325, 'worst': 0.010083256064233583, 'bank_only_median': 0.0013228101585515389, 'bank_only_worst': 0.010082051068849011}}
+  head step 20000/100000 weighted fit 3.7368e-04 (19s)
+  head step 40000/100000 weighted fit 2.1731e-04 (35s)
+  head step 60000/100000 weighted fit 1.3069e-04 (51s)
+  head step 80000/100000 weighted fit 6.6747e-05 (67s)
+  head step 100000/100000 weighted fit 5.2055e-05 (83s)
+DHEAD train old rank=128 fit={'train': {'median': 0.0010006075269183312, 'worst': 0.009154806596918698, 'bank_only_median': 0.0009879531572460688, 'bank_only_worst': 0.009153109419953715}, 'val': {'median': 0.0008899918146018996, 'worst': 0.008856135578108566, 'bank_only_median': 0.0008691441403269576, 'bank_only_worst': 0.008854281914199293}}
+DHEAD complete
+RUN_EXIT=0

@@ -17,9 +17,9 @@ This report compares the new head with the frozen paper head and both bank spans
 | dh10-data-3 | 7946063 | NVIDIA A100-PCIE-40GB | COMPLETED | 2737 |
 | dh20-control | 7946071 | NVIDIA A100 80GB PCIe | COMPLETED | 210 |
 | dh21-train-dense | 7946334 | NVIDIA A100-PCIE-40GB | COMPLETED | 248 |
-| dh30-development | 7946380 | pending | NOT_YET_PULLED | pending |
+| dh30-development | 7946380 | NVIDIA A100 80GB PCIe | COMPLETED | 1571 |
 
-Pulled-job total: 9122 GPU-seconds (2.533889 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
+Pulled-job total: 10693 GPU-seconds (2.970278 GPU-hours). Budget: 144000 GPU-seconds. Pending jobs are not counted until accounting is pulled.
 
 ## Training and controls
 
@@ -38,6 +38,64 @@ Validation fits independently reconstruct the withheld training snapshots, befor
 | 128 | 1.00015592 | 1.00000213 | True |
 
 GPU preflight, clean exits, checksum transfers and fatal-warning checks passed for all pulled jobs: True.
+
+Regenerated development references agree with the stored output frames: True; largest relative gap 0.000000e+00.
+
+| Width | Frozen-head error reproduction passed | Largest relative gap |
+|---|---|---:|
+| 96 | True | 7.718357e-13 |
+| 128 | True | 1.542497e-12 |
+
+## Development
+
+Development results select settings; they do not establish held-out claims. Selection uses the original rank selector’s cost order: steps times sweeps, then the test count.
+
+| Width | Arm | Output median % | Output maximum % | Dense median % | Dense maximum % | Cases above 1%, output/dense | Nonfinite cases, output/dense |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 96 | new_head | 0.229112 | 1.098681 | 0.230294 | 1.098681 | 2/2 | 0/0 |
+| 96 | frozen_head | 0.187207 | 0.854155 | 0.793456 | 1.217960 | 0/18 | 0/0 |
+| 96 | dense_span | 0.208593 | 1.169623 | 0.208593 | 1.169623 | 2/2 | 0/0 |
+| 96 | old_span | 0.380636 | 1.067531 | 0.731711 | 1.087581 | 2/6 | 0/0 |
+| 128 | new_head | 0.148820 | 0.805816 | 0.150519 | 0.805816 | 0/0 | 0/0 |
+| 128 | frozen_head | 0.120354 | 0.671404 | 0.689480 | 1.066292 | 0/4 | 0/0 |
+| 128 | dense_span | 0.133863 | 0.883379 | 0.133863 | 0.883379 | 0/0 | 0/0 |
+| 128 | old_span | 0.351307 | 0.903396 | 0.683071 | 0.992578 | 0/0 | 0/0 |
+
+| Width | New head compared with / time measure | Paired median ratio | Largest-error ratio | Cases better | Ratios above two | Criterion passed |
+|---|---|---:|---:|---:|---:|---|
+| 96 | frozen_head_output | 1.228390 | 1.286279 | 5 | 0 | False |
+| 96 | frozen_head_dense | 0.300551 | 0.902067 | 63 | 0 | True |
+| 96 | dense_span_output | 1.088851 | 0.939346 | 17 | 0 | False |
+| 96 | dense_span_dense | 1.094186 | 0.939346 | 17 | 0 | False |
+| 128 | frozen_head_output | 1.246412 | 1.200195 | 10 | 1 | False |
+| 128 | frozen_head_dense | 0.216553 | 0.755717 | 64 | 0 | True |
+| 128 | dense_span_output | 1.072863 | 0.912197 | 18 | 0 | False |
+| 128 | dense_span_dense | 1.072863 | 0.912197 | 16 | 0 | False |
+
+| Width | Timed call | Median ms | Ratio to frozen head | Timing outliers |
+|---|---|---:|---:|---:|
+| 96 | new_head_output | 13.135420 | 0.829329 | 0 |
+| 96 | new_head_dense | 21.368086 | 0.910942 | 0 |
+| 96 | frozen_head_output | 15.838609 | 1.000000 | 0 |
+| 96 | frozen_head_dense | 23.457133 | 1.000000 | 0 |
+| 96 | dense_span_dense | 34.983503 | 1.491380 | 0 |
+| 96 | dense_span_output | 27.503014 | 1.736454 | 0 |
+| 96 | old_span_dense | 23.450514 | 0.999718 | 0 |
+| 96 | old_span_output | 15.906008 | 1.004255 | 0 |
+| 128 | new_head_output | 16.327181 | 0.552496 | 0 |
+| 128 | new_head_dense | 25.915098 | 0.668349 | 0 |
+| 128 | frozen_head_output | 29.551662 | 1.000000 | 0 |
+| 128 | frozen_head_dense | 38.774774 | 1.000000 | 0 |
+| 128 | dense_span_dense | 46.778089 | 1.206405 | 0 |
+| 128 | dense_span_output | 37.092320 | 1.255169 | 0 |
+| 128 | old_span_dense | 30.815306 | 0.794726 | 0 |
+| 128 | old_span_output | 21.550719 | 0.729256 | 0 |
+
+Width 96: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
+
+
+Width 128: selected new-head setting `{'M': 292, 'steps': 20, 'iters': 3}`. Maximum relative discrepancy between timed-call and cohort errors: 0.0.
+
 
 ## Failures, retractions and limits
 

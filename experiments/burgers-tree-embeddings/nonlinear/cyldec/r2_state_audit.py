@@ -24,8 +24,11 @@ def audit(row,model):
     assert ghost_fixed==ghost_native_latent==ghost_rank==0.
     assert np.all(rank[r]>a['fixed_count'][r]) and np.linalg.norm(latent[r])>0
     high=decoder(model['params'],latent[r],lev[r]);G=bank['G'][pat[r]]
+    skip=latent[r]@model['params']['basis'].T
     high-=np.einsum('ndr,nr->nd',G,np.einsum('ndr,nd->nr',G,high))
+    skip-=np.einsum('ndr,nr->nd',G,np.einsum('ndr,nd->nr',G,skip))
     learned=high@model['E'].T
+    skip_field=skip@model['E'].T;nonlinear_field=learned-skip_field
     rebuilt=np.zeros_like(field);rebuilt[~r,:,:3,:3]=fixed[~r].reshape(-1,2,3,3)
     low=np.einsum('nvd,nd->nv',bank['F'][pat[r]],fixed[r]);rebuilt[r]=(low+learned).reshape(-1,2,q,q)
     h=2.**-lev[:,None]*(np.array([2.2,.41])/np.array([16,3]))[None];vol=h.prod(1);lo=idx*h;hi=lo+h
@@ -37,6 +40,10 @@ def audit(row,model):
     wake_total=18*int((wake&~r).sum())+int(a['fixed_count'][r].sum())+int(rank[r].sum())
     energy=np.sum(field*field,axis=(1,2,3));nonmean=np.maximum(0.,energy-np.sum(field[:,:,0,0]**2,axis=1))
     learned_energy=float(np.sum(vol[r,None]*learned**2));wake_energy=float(np.sum(vol[wake]*energy[wake]));wake_nonmean=float(np.sum(vol[wake]*nonmean[wake]))
+    skip_energy=float(np.sum(vol[r,None]*skip_field**2))
+    nonlinear_energy=float(np.sum(vol[r,None]*nonlinear_field**2))
+    cross=float(np.sum(vol[r,None]*skip_field*nonlinear_field))
+    assert abs(skip_energy+nonlinear_energy+2*cross-learned_energy)<1e-12*max(learned_energy,1e-30)
     return dict(state_sha256=C.sha(state),coordinates_sha256=C.sha(coords),relative_field_replay_error=error,
         final_trained_leaves=int(r.sum()),final_learned_coordinates=int(rank[r].sum()),final_evolved_unknowns=total,
         final_learned_full_fraction=float(rank[r].sum()/total),final_learned_wake_fraction=float(rank[r].sum()/wake_total),
@@ -44,6 +51,10 @@ def audit(row,model):
         minimum_learned_minus_fixed=int(np.min(rank[r]-a['fixed_count'][r])),
         terminal_learned_fraction_of_total_wake_kinetic_energy=learned_energy/max(wake_energy,1e-30),
         terminal_learned_fraction_of_within_leaf_nonmean_wake_energy=learned_energy/max(wake_nonmean,1e-30),
+        linear_skip_relative_field_norm=float(np.sqrt(skip_energy/max(learned_energy,1e-30))),
+        nonlinear_branch_relative_field_norm=float(np.sqrt(nonlinear_energy/max(learned_energy,1e-30))),
+        twice_skip_branch_inner_product_over_learned_energy=2*cross/max(learned_energy,1e-30),
+        branch_scope='Volume-weighted norms after the actual interface projection. The stored linear skip and nonlinear residual need not be orthogonal; their squared norm ratios are not additive energy shares. This diagnostic does not select weights or qualify a learned win.',
         scope='Terminal post-regrid field only. Energy of the learned component is orthogonal to fixed directions. Within-leaf nonmean energy subtracts each leaf velocity mean and depends on the mesh; it is not a global turbulent fluctuation energy or a learned-win criterion.')
 
 def main():

@@ -12,7 +12,8 @@ COLORS=dict(trained='#b43b46',pod='#3d70a3',bubble='#b07928',poly='#4f8d6d',natu
 
 def main():
     destination=C.HERE/'figures';destination.mkdir(exist_ok=True)
-    index=json.loads((C.HERE/'evidence/r2-target-index.json').read_text());sources={};points={}
+    index_file=C.HERE/'evidence/r2-target-index.json'
+    index=json.loads(index_file.read_text());sources={'evidence/r2-target-index.json':C.sha(index_file)};points={};generated=[]
     for entry in index['jobs']:
         path=C.HERE/f"evidence/{entry['name']}-r2.json"
         if not path.exists():continue
@@ -36,16 +37,23 @@ def main():
         axes[0].plot(x,y,'-',color=color,alpha=.65,label=kind)
         for row,xx,yy in zip(rows,x,y):
             axes[0].scatter(xx,yy,color=color,facecolors=color if row.get('joint_force_admitted') else 'none',s=45)
-            axes[0].annotate(row['setting'].split(':')[1],(xx,yy),xytext=(4,4),textcoords='offset points',fontsize=8)
+            qualified=row.get('joint_force_admitted')
+            offset=({'trained':(0,20),'pod':(10,-10),'bubble':(38,-33),'poly':(8,8),'natural':(12,8)}[kind]
+                    if qualified else {'trained':(-35,-12),'pod':(8,10),'bubble':(10,-25)}.get(kind,(4,4)) if yy<1. else (4,4))
+            label=(kind+' ' if qualified else '')+row['setting'].split(':')[1]
+            axes[0].annotate(label,(xx,yy),xytext=offset,textcoords='offset points',fontsize=8,color=color,
+                arrowprops=dict(arrowstyle='-',color=color,lw=.6) if qualified else None)
         if kind=='trained':
             axes[1].plot(x,[100*r.get('learned_coordinate_fraction',0.) for r in rows],'o-',color=color,label='Full state')
-            axes[1].plot(x,[100*r.get('wake_reduced_coordinate_fraction',0.) for r in rows],'s--',color=color,label='Wake state')
+            axes[1].plot(x,[100*r.get('wake_reduced_coordinate_fraction',0.) for r in rows],'s--',color=color,label='Interior wake state')
     axes[0].axhline(1.,color='black',linestyle=':',label='1% tier');axes[0].set(yscale='log',xlabel='Mean evolved unknowns (thousands)',ylabel='Largest literal-period force error (%)',title='Re100 complete threshold observations')
-    axes[0].legend(fontsize=8);axes[0].grid(alpha=.2)
+    axes[0].scatter([],[],color='black',s=45,label='Joint force/cycle pass')
+    axes[0].scatter([],[],facecolors='none',edgecolors='black',s=45,label='Fails joint gate')
+    axes[0].margins(x=.1);axes[0].legend(fontsize=8);axes[0].grid(alpha=.2)
     axes[1].axhline(50.,color='black',linestyle=':');axes[1].set(xlabel='Mean evolved unknowns (thousands)',ylabel='Learned coordinate fraction (%)',ylim=(0,100),title='Counted trained state; all wake levels included')
     if axes[1].get_legend_handles_labels()[0]:axes[1].legend()
     axes[1].grid(alpha=.2)
-    fig.savefig(destination/'r2-frontier.png',dpi=180);plt.close(fig)
+    fig.savefig(destination/'r2-frontier.png',dpi=180);plt.close(fig);generated.append(destination/'r2-frontier.png')
     comp=C.HERE/'evidence/r2-comparison.json'
     if comp.exists():
         data=json.loads(comp.read_text());sources[str(comp.relative_to(C.HERE))]=C.sha(comp)
@@ -58,7 +66,7 @@ def main():
                     ax.scatter(np.full(len(warm['values']),i),warm['values'],color='black',s=18,zorder=3)
                 if cold['status']=='ok':ax.scatter(i,cold['seconds_per_time'],facecolors='none',edgecolors='black',s=55,zorder=4)
             ax.set(xticks=range(len(panel['methods'])),xticklabels=list(panel['methods']),ylabel='Whole-startup seconds / simulated unit',title=f"Re{panel['reynolds']:g}: {panel['job']}");ax.grid(axis='y',alpha=.2)
-        fig.savefig(destination/'r2-repeated-timings.png',dpi=180);plt.close(fig)
+        fig.savefig(destination/'r2-repeated-timings.png',dpi=180);plt.close(fig);generated.append(destination/'r2-repeated-timings.png')
         for panel in data['panels']:
             row=panel['methods']['trained']['cold']
             if row['status']!='ok':continue
@@ -84,8 +92,9 @@ def main():
                 ax.add_patch(plt.Circle((.2,.2),.05,color='black'));ax.set(xlim=(0,2.2),ylim=(0,.41),aspect='equal',xlabel='x',ylabel='y')
             axes[0].set_title(f"Re{panel['reynolds']:g} trained terminal post-regrid tree: red = trained leaf, grey = native")
             axes[1].set_title('Reconstructed terminal field; diagnostic only, no uniform-grid solve')
-            fig.savefig(destination/f"r2-tree-re{panel['reynolds']:g}.png",dpi=180);plt.close(fig)
+            picture_path=destination/f"r2-tree-re{panel['reynolds']:g}.png"
+            fig.savefig(picture_path,dpi=180);plt.close(fig);generated.append(picture_path)
     C.save(C.HERE/'evidence/r2-figure-inputs.json',dict(sources=sources,
-        outputs={str(p.relative_to(C.HERE)):C.sha(p) for p in sorted(destination.glob('r2-*.png'))},
+        outputs={str(p.relative_to(C.HERE)):C.sha(p) for p in generated},
         note='Static figures generated from retained JSON/history/final-state files. Open force markers fail at least one joint gate. Failed trajectories have no invented error/count point; they remain in the report tables. Terminal field is after its final regrid. Timing dots retain every warm observation; hollow circle is cold.'))
 if __name__=='__main__':main()

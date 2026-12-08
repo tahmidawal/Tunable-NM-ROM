@@ -1,6 +1,8 @@
 """Delete exactly one owned terminal remote job after retained checksum verification."""
 import argparse,json,subprocess,shlex,hashlib
 from pathlib import Path
+from cluster_access import enable
+enable()
 H=Path(__file__).resolve().parents[2]
 ap=argparse.ArgumentParser();ap.add_argument('name');a=ap.parse_args()
 assert a.name.startswith('cy') and a.name.isalnum()

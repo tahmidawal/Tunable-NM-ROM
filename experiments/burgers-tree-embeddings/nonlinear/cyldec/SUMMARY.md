@@ -4,7 +4,7 @@ Provisional: replacement leaves and independent donor validation are implemented
 
 No learned-leaf win is established.
 
-Charged compute: 48.4914 GPU-hours of 70, including conservative local fixtures.
+Charged compute: 52.2372 GPU-hours of 70, including conservative local fixtures.
 
 The cited Basilisk and FE rows use other hardware/protocols and do not establish an equal-accuracy speedup. Full immersed-geometry convergence remains unestablished.
 

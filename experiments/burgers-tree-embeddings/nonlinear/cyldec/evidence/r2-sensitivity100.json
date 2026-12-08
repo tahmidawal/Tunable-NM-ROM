@@ -1,0 +1,567 @@
+{
+  "sources": [
+    {
+      "file": "evidence/cyr2main28-r2.json",
+      "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f"
+    },
+    {
+      "file": "evidence/cyr2fine29-r2.json",
+      "sha256": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6"
+    },
+    {
+      "file": "evidence/cyr2front31-r2.json",
+      "sha256": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925"
+    },
+    {
+      "file": "evidence/cyr2nat30-r2.json",
+      "sha256": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f"
+    },
+    {
+      "file": "evidence/cyr2tcheck32-r2.json",
+      "sha256": "30c249b8306b95fa85527173a9bc7298fdb9f266a5ec04acc45c1cd648393393"
+    },
+    {
+      "file": "evidence/cyr2pcheck33-r2.json",
+      "sha256": "5d36664b4b2b4b605dcc5ad48bde41585a2edab1e503d41378cc7c47adf71986"
+    }
+  ],
+  "checks": [
+    {
+      "reynolds": 100.0,
+      "kind": "natural",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural",
+        "job": "cyr2main28"
+      },
+      "check_row": {
+        "file": "evidence/cyr2nat30-r2.json",
+        "sha256": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural_half",
+        "job": "cyr2nat30"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 9.185960872173224e-07,
+        "CL_max": 7.39300518669841e-05,
+        "St": 3.818765176452989e-06,
+        "dp": 4.133228901820272e-05
+      },
+      "literal_changes": {
+        "CD_max": 9.185960872173224e-07,
+        "CL_max": 7.3673428242343e-05,
+        "St": 3.4521143422047106e-06,
+        "dp": 4.130324516021256e-05
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "pressure_backend": "direct",
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "end": 8.0,
+          "re": 100.0,
+          "eta": 5e-05,
+          "smooth": 0.15,
+          "inset": 2.0,
+          "dt_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "window": 2.0,
+          "no_body": false,
+          "pressure_degree": null,
+          "scheme": "implicit"
+        },
+        "setting": [
+          2,
+          0.04,
+          5
+        ],
+        "kind": "natural",
+        "model_sha256": null,
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 6.00439556692712e-14,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999870104927959e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "natural",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2fine29-r2.json",
+        "sha256": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural",
+        "job": "cyr2fine29"
+      },
+      "check_row": {
+        "file": "evidence/cyr2nat30-r2.json",
+        "sha256": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural_half",
+        "job": "cyr2nat30"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 9.185960583213895e-07,
+        "CL_max": 7.393005173262303e-05,
+        "St": 3.818765138935513e-06,
+        "dp": 4.1332289089558874e-05
+      },
+      "literal_changes": {
+        "CD_max": 9.185960583213895e-07,
+        "CL_max": 7.367342827542688e-05,
+        "St": 3.4521132095079825e-06,
+        "dp": 4.1303245148766956e-05
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "pressure_backend": "direct",
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "end": 8.0,
+          "re": 100.0,
+          "eta": 5e-05,
+          "smooth": 0.15,
+          "inset": 2.0,
+          "dt_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "window": 2.0,
+          "no_body": false,
+          "pressure_degree": null,
+          "scheme": "implicit"
+        },
+        "setting": [
+          2,
+          0.04,
+          5
+        ],
+        "kind": "natural",
+        "model_sha256": null,
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 6.00439556692712e-14,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999870104927959e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "natural",
+      "check": "tight_cg",
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural",
+        "job": "cyr2main28"
+      },
+      "check_row": {
+        "file": "evidence/cyr2nat30-r2.json",
+        "sha256": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural_tight_cg",
+        "job": "cyr2nat30"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 4.733429019905235e-14,
+        "CL_max": 6.965619828126615e-14,
+        "St": 1.495181750298589e-13,
+        "dp": 5.114751692055328e-14
+      },
+      "literal_changes": {
+        "CD_max": 4.733429019905235e-14,
+        "CL_max": 1.388622757335742e-13,
+        "St": 1.1407887327308915e-12,
+        "dp": 2.3785383742774777e-14
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "pressure_backend": "direct",
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "end": 8.0,
+          "re": 100.0,
+          "eta": 5e-05,
+          "smooth": 0.15,
+          "inset": 2.0,
+          "dt_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "window": 2.0,
+          "no_body": false,
+          "pressure_degree": null,
+          "scheme": "implicit"
+        },
+        "setting": [
+          2,
+          0.04,
+          5
+        ],
+        "kind": "natural",
+        "model_sha256": null,
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 9.999953166930372e-11,
+      "requested_poisson_tolerance": 1e-10,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999922594994898e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "natural",
+      "check": "tight_cg",
+      "base": {
+        "file": "evidence/cyr2fine29-r2.json",
+        "sha256": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural",
+        "job": "cyr2fine29"
+      },
+      "check_row": {
+        "file": "evidence/cyr2nat30-r2.json",
+        "sha256": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural_tight_cg",
+        "job": "cyr2nat30"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 7.623022316940408e-14,
+        "CL_max": 6.470486916272704e-14,
+        "St": 1.1200069937661018e-13,
+        "dp": 2.0208634307771053e-14
+      },
+      "literal_changes": {
+        "CD_max": 7.623022316940408e-14,
+        "CL_max": 1.7194615666199465e-13,
+        "St": 8.092004552661491e-15,
+        "dp": 1.2339785550762854e-14
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "pressure_backend": "direct",
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "end": 8.0,
+          "re": 100.0,
+          "eta": 5e-05,
+          "smooth": 0.15,
+          "inset": 2.0,
+          "dt_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "window": 2.0,
+          "no_body": false,
+          "pressure_degree": null,
+          "scheme": "implicit"
+        },
+        "setting": [
+          2,
+          0.04,
+          5
+        ],
+        "kind": "natural",
+        "model_sha256": null,
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 9.999953166930372e-11,
+      "requested_poisson_tolerance": 1e-10,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999922594994898e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "trained",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained",
+        "job": "cyr2main28"
+      },
+      "check_row": {
+        "file": "evidence/cyr2tcheck32-r2.json",
+        "sha256": "30c249b8306b95fa85527173a9bc7298fdb9f266a5ec04acc45c1cd648393393",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_half",
+        "job": "cyr2tcheck32"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 7.662832988207933e-06,
+        "CL_max": 1.8961101262195532e-05,
+        "St": 2.3390043721040505e-06,
+        "dp": 3.943114936871542e-05
+      },
+      "literal_changes": {
+        "CD_max": 7.662832988207933e-06,
+        "CL_max": 1.7179738859405772e-05,
+        "St": 7.481955161662912e-07,
+        "dp": 3.912250147213469e-05
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 100.0,
+          "dt_factor": 3.2,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "trained",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 6.573004415151315e-14,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999973288217227e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "trained",
+      "check": "tight_cg",
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained",
+        "job": "cyr2main28"
+      },
+      "check_row": {
+        "file": "evidence/cyr2tcheck32-r2.json",
+        "sha256": "30c249b8306b95fa85527173a9bc7298fdb9f266a5ec04acc45c1cd648393393",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_tight_cg",
+        "job": "cyr2tcheck32"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 9.618217688702788e-14,
+        "CL_max": 1.1117984475265098e-13,
+        "St": 2.4533486530114613e-13,
+        "dp": 5.168402933580384e-14
+      },
+      "literal_changes": {
+        "CD_max": 9.618217688702788e-14,
+        "CL_max": 2.621953828680939e-13,
+        "St": 3.23496272912081e-13,
+        "dp": 4.345750563529527e-14
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 100.0,
+          "dt_factor": 3.2,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "trained",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 1.0000006980279215e-10,
+      "requested_poisson_tolerance": 1e-10,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999963522764222e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "pod",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2front31-r2.json",
+        "sha256": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925",
+        "key": "pod_tol0.01_rep0",
+        "panel": "conservative/pod_conservative",
+        "job": "cyr2front31"
+      },
+      "check_row": {
+        "file": "evidence/cyr2pcheck33-r2.json",
+        "sha256": "5d36664b4b2b4b605dcc5ad48bde41585a2edab1e503d41378cc7c47adf71986",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half",
+        "job": "cyr2pcheck33"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 1.8126427699032883e-06,
+        "CL_max": 8.195846439745833e-06,
+        "St": 6.326053611803e-07,
+        "dp": 9.692963557904289e-06
+      },
+      "literal_changes": {
+        "CD_max": 1.8126427699032883e-06,
+        "CL_max": 2.009810008240238e-06,
+        "St": 1.2243726794528774e-05,
+        "dp": 1.0817815843426343e-05
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 100.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 6.518397859849913e-14,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999999814480456e-11
+    },
+    {
+      "reynolds": 100.0,
+      "kind": "pod",
+      "check": "tight_cg",
+      "base": {
+        "file": "evidence/cyr2front31-r2.json",
+        "sha256": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925",
+        "key": "pod_tol0.01_rep0",
+        "panel": "conservative/pod_conservative",
+        "job": "cyr2front31"
+      },
+      "check_row": {
+        "file": "evidence/cyr2pcheck33-r2.json",
+        "sha256": "5d36664b4b2b4b605dcc5ad48bde41585a2edab1e503d41378cc7c47adf71986",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_tight_cg",
+        "job": "cyr2pcheck33"
+      },
+      "configuration_matched": true,
+      "complete": true,
+      "both_force_admitted": true,
+      "stationary_changes": {
+        "CD_max": 5.5039872324479476e-14,
+        "CL_max": 5.165136512294211e-14,
+        "St": 2.308060389452312e-13,
+        "dp": 2.61102708755272e-14
+      },
+      "literal_changes": {
+        "CD_max": 5.5039872324479476e-14,
+        "CL_max": 1.2974732894717267e-13,
+        "St": 9.386725281087329e-13,
+        "dp": 2.4500733629775523e-14
+      },
+      "threshold": 0.003,
+      "qualified": true,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 100.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": null,
+        "frozen_protocol_sha256": null
+      },
+      "check_poisson_residual_max": 1.0000008852475927e-10,
+      "requested_poisson_tolerance": 1e-10,
+      "actual_pressure_converged": true,
+      "check_velocity_residual_max": 9.999383835108568e-11
+    }
+  ],
+  "note": "Exact settings, frozen model/reference and current online-source hashes must match. Every complete and failed check is retained. Numerical agreement does not establish immersed-geometry convergence."
+}

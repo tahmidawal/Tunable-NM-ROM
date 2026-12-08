@@ -4,7 +4,7 @@ Provisional research record: trained replacement leaves are implemented and vali
 
 The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).
 
-On a replacement leaf, $u_\ell=F_{s_\ell}a_\ell+E P_{s_\ell}d_\theta(z_\ell,c_\ell)$. Actual coarse/fine pressure coupling satisfies $D_\ell E P_{s_\ell}=0$. Additional fixed subface directions count as evolved state. Inactive fixed and latent padding must stay exactly zero. Viscosity/body damping in the fixed/native space is implicit; learned coordinates use their weak tangent rate. Pressure factors, solves and host/device transfers are charged. Full fields are reconstructed for each weak flux evaluation; the current implementation is not hyper-reduced.
+On a replacement leaf, $u_\ell=F_{s_\ell}a_\ell+E P_{s_\ell}d_\theta(z_\ell,c_\ell)$. Actual coarse/fine pressure coupling satisfies $D_\ell E P_{s_\ell}=0$. Additional fixed subface directions count as evolved state. Inactive fixed and latent padding must stay exactly zero. Viscosity/body damping in the fixed/native space is implicit; learned coordinates use their weak tangent rate. Pressure factors, solves and host/device transfers are charged. Full fields are reconstructed for each weak flux evaluation; the current implementation is not hyper-reduced. The common-engine polynomial row inherits decoder-order quadrature, while the optimized natural-polynomial row uses native-order quadrature. They qualify against forces separately; their contrast does not isolate kernel cost at fixed quadrature.
 
 ## Scope and force references
 
@@ -77,6 +77,9 @@ Synthetic mixed-interface tests verify the actual weak operator and pressure ker
 | [Genuine nested-width candidate](evidence/r2-nested-trained-smoke.json) | passed | 0.000622461 | 7.95656e-14 | 1.88099e-16 | — |
 
 Independent NumPy decoder/constraint replay of the frozen model’s retained Re80 validation field has relative error 5.39611e-17. All inactive fixed/native-latent/rank coordinates are zero; the minimum active learned-minus-fixed dimension is 2. This is a reconstruction audit, not a target force or timing observation.
+
+The accepted selected primary Re100 terminal state independently replays in NumPy with relative field error 6.16051e-17; every inactive entry is zero and the minimum learned-minus-fixed dimension is 2. Its terminal learned coordinate fraction is 21.037% of the full state and 61.99% of the interior wake state. Learned energy is 0.90096% of total wake kinetic energy and 50.622% of within-leaf nonmean wake energy. These are post-regrid terminal observations, not time means or a warm timing row; the nonmean energy definition depends on the mesh. [Primary replay audit](evidence/r2-primary-state-replay100.json).
+After the actual interface projection, the nonlinear residual branch has 7.9271% of the complete learned field norm; the stored linear skip has 99.968%. These components overlap, so their squared norm ratios are not additive energy shares. This diagnostic changes no selection or learned-win criterion.
 
 ## Complete target observations
 
@@ -181,7 +184,15 @@ Its sampled median learned share of nonmean field energy on trained leaves is 50
 Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
 Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
 
-`cyr2pcheck33`: pending collection/analysis.
+### cyr2pcheck33: Selected stable POD full half-step and tight tree-CG checks: terminal, retained and qualified
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-aafad47a-9358-af08-cda9-1eacee35afea`; source `fb210e71570a92db2a46dfb0941fefd665712a55`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| pod / 2:0.01:5 / cold / 0.8 | ok | 0.30284% / 0.28831% / 0.30546% / 0.85957% | True | 0.24753% / 0.27012% | 31537 / 32985.4; 6408.37 | 0% / — | 2791.29 | 348.911 / 361.311 |
+| pod / 2:0.01:5 / cold / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 10651.8 | 1331.47 / 1374.09 |
+
 
 ### Complete retained natural-polynomial ladder
 
@@ -205,6 +216,8 @@ Complete retained natural-polynomial invocations with unchanged equations. Force
 | 100.0 / natural / tight_cg | True | 1.12e-11% | 1.7195e-11% | 9.99995e-11 / 1e-10 | True | True |
 | 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
 | 100.0 / trained / tight_cg | True | 2.4533e-11% | 3.235e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
+| 100.0 / pod / tight_cg | True | 2.3081e-11% | 9.3867e-11% | 1e-10 / 1e-10 | True | True |
 No learned-leaf win is established. Full target observations, selected checks and repeated same-allocation comparisons remain pending.
 
 The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.
@@ -271,7 +284,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 48.4914 GPU-hours of 70, snapshot 2026-12-08T17:51:16.659085+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 52.2372 GPU-hours of 70, snapshot 2026-12-08T21:54:32.126737+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -304,14 +317,15 @@ Charged allocation plus conservative local tests: 48.4914 GPU-hours of 70, snaps
 | cyr2nat30 / 8032429 | COMPLETED | 4421 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
 | cyr2front31 / 8033522 | COMPLETED | 17364 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
 | cyr2tcheck32 / 8041137 | COMPLETED | 8115 | `4b096a0f9ea60d75b23b3be76f946af9565030ec` |
+| cyr2pcheck33 / 8059686 | COMPLETED | 13485 | `fb210e71570a92db2a46dfb0941fefd665712a55` |
 
 ## Glossary
 
 Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Period spread: range of cycle lengths divided by their mean. Cycle-amplitude spread: largest range divided by mean magnitude among per-cycle peak drag, peak lift and midperiod pressure. Relative error: difference divided by reference magnitude. Absolute error: difference without division.
 
-Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. A setting p:t:L gives native polynomial degree, representation threshold and maximum tree level; the released setting adds Mach number. Modal count q is one greater than polynomial degree. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: the runtime supports several active coordinate counts; the selected model can use a single rank, and inactive entries are zero. POD: optimal linear modes from the same donors. Bubble: the full untrained admissible field control. Poly: polynomial leaves through the common replacement engine. Natural: the optimized native-polynomial implementation. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.
+Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. A setting p:t:L gives native polynomial degree, representation threshold and maximum tree level; the released setting adds Mach number. Modal count q is one greater than polynomial degree. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: the runtime supports several active coordinate counts; the selected model can use a single rank, and inactive entries are zero. POD: optimal linear modes from the same donors. Bubble: the full untrained admissible field control. Poly: polynomial leaves through the common replacement engine. Natural: the optimized native-polynomial implementation. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields. Linear skip: the decoder’s stored linear map from coordinates to its learned field. Nonlinear residual: the additional network branch. Field norm: volume-weighted magnitude; overlapping decoder components have a cross term in their energy.
 
-DG/LDG: weak face-coupled transport/diffusion discretizations. Weak form: integrated equations tested against basis functions. Projection/Poisson: pressure correction enforcing discrete divergence. Solenoidal/kernel: divergence-free fields or fields annihilated by a specified operator. Brinkman damping: friction representing the immersed solid. Mask/inset: the smoothed solid indicator and its inward shift. BDF/Adams–Bashforth: implicit/explicit multistep time formulas. CG/LU: iterative/direct sparse linear solves. Hyper-reduction: evaluating equations with fewer field samples.
+Quadrature: approximating an integral by weighted point values; its order sets the integration rule. Step factor: multiplier on the computed stability step bound. Frame: field-change directions associated with the current coordinates. Gram matrix: inner products between those directions. Geometric mean: averaging positive values on a logarithmic scale. DG/LDG: weak face-coupled transport/diffusion discretizations. Weak form: integrated equations tested against basis functions. Projection/Poisson: pressure correction enforcing discrete divergence. Solenoidal/kernel: divergence-free fields or fields annihilated by a specified operator. Brinkman damping: friction representing the immersed solid. Mask/inset: the smoothed solid indicator and its inward shift. BDF/Adams–Bashforth: implicit/explicit multistep time formulas. CG/LU: iterative/direct sparse linear solves. Hyper-reduction: evaluating equations with fewer field samples.
 
 Residual: remaining imbalance in the discrete equations. Tolerance: the requested relative linear-solve residual; direct LU has no iterative tolerance. Galerkin: projecting equations onto chosen basis functions. Normalization: dividing out field amplitude during fitting. Shedding: repeated release of vortices from the cylinder. Body-fitted: a mesh following the cylinder boundary. FE: finite elements, fields represented by mesh basis functions. Mach: maximum inflow speed divided by the artificial sound speed in the released compressible solver. PCIe: the accelerator-to-host interconnect type. Double precision: the arithmetic used in every accepted GPU run.
 

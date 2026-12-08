@@ -6,6 +6,8 @@ The task's write-only-here rule excludes its default LANE/results destination.
 """
 import sys
 from pathlib import Path
+from cluster_access import enable
+enable()
 HERE=Path(__file__).resolve().parent;LANE=HERE.parents[1]
 assert len(sys.argv)>1 and all(x.startswith('cy') and x.isalnum() for x in sys.argv[1:])
 path=LANE/'cluster/collect.py';source=path.read_text()

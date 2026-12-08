@@ -87,7 +87,12 @@ def main():
             checked.append(dict(plan=name,panel=entry['name']))
     # The full prospective set remains frozen even when the fixed compute
     # budget requires a staged execution. Missing runs stay explicitly absent.
-    C.save(C.HERE/'plans/r2-95-checks-primary.json',[e for e in plans['checks'] if e['name'].split('_')[0] in ('trained','pod','natural')])
+    primary_order={'trained':0,'natural':1,'pod':2}
+    primary=sorted([e for e in plans['checks'] if e['name'].split('_')[0] in primary_order],key=lambda e:primary_order[e['name'].split('_')[0]])
+    C.save(C.HERE/'plans/r2-95-checks-primary.json',primary)
+    C.save(C.HERE/'plans/r2-95-checks-trained-natural.json',[e for e in primary if e['name'].split('_')[0] in ('trained','natural')])
+    for kind in primary_order:
+        C.save(C.HERE/f'plans/r2-95-checks-{kind}.json',[e for e in primary if e['name'].split('_')[0]==kind])
     C.save(C.HERE/'plans/r2-95-checks-controls.json',[e for e in plans['checks'] if e['name'].split('_')[0] in ('bubble','poly')])
     for tag,methods in [('core',('trained','pod','bubble','natural')),('poly',('poly',))]:
         for resolution in ('coarse','fine'):

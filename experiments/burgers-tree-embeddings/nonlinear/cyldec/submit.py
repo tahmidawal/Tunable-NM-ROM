@@ -10,6 +10,8 @@ usage: /home/tahmid/Dev/.venv/bin/python nonlinear/cyldec/submit.py <the argumen
 """
 import sys, os, re, json, fcntl, importlib.util, subprocess, shlex, hashlib
 from pathlib import Path
+from cluster_access import enable
+enable()
 LANE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 spec = importlib.util.spec_from_file_location('lane_run', f'{LANE}/cluster/run.py'); run = importlib.util.module_from_spec(spec); spec.loader.exec_module(run)
 others = {r['name'] for r in json.load(open(f'{LANE}/cluster/ledger.json')) if not r['name'].startswith('cy')}; orig = subprocess.check_output

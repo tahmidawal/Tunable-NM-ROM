@@ -16,8 +16,8 @@
   ],
   "numerical_check_sources": [
     {
-      "file": "evidence/r2-trained-natural-sensitivity100.json",
-      "sha256": "69c2fb34fb09dabd45fb9e86a9d9a482e60354afb5a5f4087a48a5cb887589f3"
+      "file": "evidence/r2-sensitivity100.json",
+      "sha256": "5c895af10855ea3bf98da9778f5c2eb9e76dd88195965d5c0bbdc348f58fefcf"
     }
   ],
   "selection_rule": "Force/structural screens, reject every failed exact numerical certificate, then lowest complete-run evolved count; never cross-job timing or a Re95 score.",
@@ -77,7 +77,7 @@
       "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
       "force_candidate": true,
       "force_screen_passed": true,
-      "numerically_qualified": false,
+      "numerically_qualified": true,
       "numerical_rejections": [],
       "trained_majority_qualified": true,
       "config": {

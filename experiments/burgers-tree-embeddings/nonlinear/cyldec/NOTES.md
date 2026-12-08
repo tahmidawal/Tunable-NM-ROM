@@ -530,3 +530,55 @@ cyr2front31 completed normally, was checksum-retained, source/GPU-isolation audi
 Selected mean evolved counts from accepted evidence: trained=31407.45, pod=31542.4875, bubble=32276.525, poly=45580.3875, natural=28331.1.
 
 Charged compute snapshot: 48.4913888889 GPU-hours. Next submit cyr2pcheck33 through the committed/mirrored plan. Qualify this last primary control before freezing Re95; no replacement Re95 score exists. No cross-allocation time ratio is inferred.
+
+### Selected POD checks submitted; held-out checks can be staged within budget
+
+cyr2pcheck33 ID8059686 is queued from source fb210e715, mirrored as5701f7093, using plans/r2-check100-primary.json and the unchanged selected model. Its sbatch/ledger were immediately committed in f7d83cd59. Both full selected POD checks are required before final Re100 primary numerical selection. Keep polling, wait, collect and continue.
+
+The held-out freeze generator now emits both a complete primary-check plan and identical-signature trained/natural and POD subplans. Within primary checks it orders trained, natural, then POD, so the principal learned-versus-natural comparison can qualify first if the hard total budget forces staging. Every prospective physical signature remains registered; execution order changes no setting, gate or model. The held-out freeze still has not been executed and no replacement Re95 score exists.
+
+### Accepted primary trained target state independently replays
+
+CPU-only NumPy replay of the frozen model and actual selected Re100 primary coordinates matches its retained terminal field at relative error 6.16051432749e-17; all inactive entries are zero and minimum learned-minus-fixed dimension is 2. Learned coordinate fraction is 0.21036889332 full / 0.619904517077 interior wake. Its learned energy share is 0.00900964585782 of total wake kinetic energy and 0.506216373881 of within-leaf nonmean wake energy. The latter depends on mesh means; neither is a learned-win criterion. Evidence is terminal post-regrid, not a time mean or warm measurement. No GPU work, training or selection change is introduced.
+
+### POD qualification started; accepted frontier figure retained
+
+cyr2pcheck33 started on pax007 after waiting in Priority. Its log reports A10080GB PCIe and jax_backend=gpu. Transient login banner timeouts were bypassed with a fresh SSH connection using ControlMaster=no / ControlPath=none; no shared SSH master or cluster job was changed. The local monitor was restarted after it ended, and numeric-job polling continues.
+
+The complete accepted Re100 force/count frontier is generated with standard CPU plotting. Open markers retain failed joint force/cycle gates, qualified points are labeled by method, and the count-fraction panel names the interior wake. Figure provenance now pins the target index and only outputs generated in the current call; report embedding requires the matching comparison and complete required figure set. Regenerate final figures after the repeated/held-out results and final index are retained. No simulation, model or acceptance-rule change is introduced.
+
+### Linear-frame overhead attribution corrected
+
+The earlier source review correctly identified a shared frame/Gram call path and absence of an explicit constant-frame cache, but it did not establish executed per-step overhead. The compiler may hoist loop-invariant linear-frame work. R2_METHOD and the report generator now state that this has not been profiled and attribute no timing gap to it. This retracts the earlier implied mechanism, not any measured cost. No online code, model, state count, force metric or acceptance rule changes.
+
+### Common-engine and native quadrature distinction stated explicitly
+
+R2_METHOD and REPORT now explicitly distinguish decoder-order quadrature in the common replacement/polynomial engine from native-order quadrature in the optimized natural polynomial solver. Both remain retained and independently force-qualified controls. Their different force/count observations cannot be attributed only to kernel optimization, and no overall learned win is claimed against the common polynomial row alone. The full immersed-geometry convergence limitation remains. This is documentation of unchanged source, not a solver or setting change.
+
+### Optional verified login-pool route for owned bookkeeping
+
+One member of the current login DNS pool repeatedly stalls during banner exchange; the other observed members respond to read-only scheduler checks. cluster_access.py provides an opt-in CY_LOGIN_IP route for this folder’s submit/collect/cleanup/account wrappers. It verifies current alias DNS membership before connecting, preserves the tufts-login alias and original hostname key verification, and changes no shared SSH configuration. SSH, SCP and the original collector’s rsync remain the same tools; the lane submit/retention/budget rules are unchanged. An actual read-only accounting query succeeds through the responsive member, and an address outside the current pool is rejected before connection. No solver source or cluster job changes.
+
+### Continuation: selected POD verification remains running
+
+Accounting snapshot 2026-12-08T19:53:47.112892+00:00: 50.2761111111 allocated GPU-hours, including conservative local fixtures, of the owner-authorized ceiling 70. Only cyr2pcheck33 ID8059686 is live. Its half-step child is complete and its stationary preview passes; tight tree-CG is running. These previews are not accepted terminal evidence. Keep waiting and collect normally when terminal.
+
+The currently responsive member 10.246.224.32 is verified for read-only SSH, SCP and rsync. Use CY_LOGIN_IP=10.246.224.32 on this folder’s bookkeeping wrappers; each call verifies current membership in the original tufts-login DNS pool and preserves hostname key checks. No shared configuration is changed.
+
+After terminal: collect.py cyr2pcheck33, cleanup.py cyr2pcheck33, then r2_analyze.py cyr2pcheck33. Bind all original exact checks with r2_sensitivity.py using bases cyr2main28,cyr2fine29,cyr2front31 and checks cyr2nat30,cyr2tcheck32,cyr2pcheck33, writing evidence/r2-sensitivity100.json. Rerun r2_select_targets.py with only that Re100 certificate; do not use held-out evidence. Qualify or explicitly reject the exact POD setting before the held-out freeze.
+
+Then run r2_freeze95.py once, commit and mirror all frozen plans before any replacement Re95 score. Never rewrite the freeze, R2_PROTOCOL, selected100, pinned force JSONs or pinned Re100 numerical certificates afterwards. Prioritize complete same-allocation cold/three-warm five-method panels at Re100 and frozen Re95, then required held-out primary checks within actual remaining budget/reservations. All prospective missing settings stay explicit in the execution inventory. Do not stop with a queued/running owned job. Final comparison, independent state replay, figures, inventory, accounting, generated REPORT/SUMMARY and committed/mirrored evidence remain required. No learned win is established; the selected trained count already exceeds the qualified natural control.
+
+### Nonlinear branch activity measured independently
+
+The accepted primary terminal Re100 decoder replay now separates its stored linear skip and nonlinear residual after the actual interface projection. Relative to the complete learned field norm, skip=0.999681977737, nonlinear residual=0.0792707833023. Twice their inner product divided by learned energy is -0.00564791369712; the components are not orthogonal, so these are not additive energy shares. The learned-field energy observation includes both components. All prior reconstruction/zero-padding/constraint checks remain unchanged. This is CPU-only diagnosis of fixed weights, not model selection, training or a learned-win criterion.
+
+### Individual held-out primary-check subplans prepared before freeze
+
+The freeze generator also emits individual trained, natural and POD check subplans, copied without changing any registered physical signature. These permit conservative wall-time reservations and budget staging after paired-panel reservations are released. The complete primary and all-method plans remain present. This is execution grouping only, recorded before any replacement Re95 score; it cannot retune a frozen setting or erase a failed check.
+
+### Primary Re100 certificates accepted and Re95 prospectively frozen
+
+cyr2pcheck33 ID8059686 completed in 13485 seconds, checksum-retained, source/GPU/count audited, and its exact remote directory removed. Both POD half-step and tight-CG checks pass. The immutable Re100-only certificate is evidence/r2-sensitivity100.json; trained, POD and natural selected settings are numerically qualified. Bubble/common polynomial still lack their own sensitivity certificates.
+
+The held-out freeze was generated before any replacement Re95 score. Freeze SHA d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13; 49 exact prospective invocations validated. Model, source, selected100 and pinned Re100 certificate must not change. Accounting now 52.23722222222222 GPU-hours of 70. Prioritize paired five-method cold plus three-warm full-startup panels; any unexecuted frozen ladder/control checks stay visible.

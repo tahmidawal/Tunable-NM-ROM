@@ -1,6 +1,8 @@
 """Read-only scheduler accounting for this experiment, saved only in cyldec."""
 import common as C
 import json,subprocess,datetime
+from cluster_access import enable
+enable()
 rows=[r for r in json.loads((C.LANE/'cluster/ledger.json').read_text()) if r['name'].startswith('cy')]
 if rows:
     ids=','.join(str(r['id']) for r in rows)

@@ -1,6 +1,15 @@
 {
   "sources": {
+    "evidence/r2-target-index.json": "f5e4fc71f81f4c4427a50650af6bc45fa816beaefccf6284aed579596d5df936",
+    "evidence/cyr2main28-r2.json": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+    "evidence/cyr2fine29-r2.json": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6",
+    "evidence/cyr2nat30-r2.json": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+    "evidence/cyr2front31-r2.json": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925",
+    "evidence/cyr2tcheck32-r2.json": "30c249b8306b95fa85527173a9bc7298fdb9f266a5ec04acc45c1cd648393393",
     "evidence/r2-retained-native-sweep.json": "996828d26ccd585bca842d96939f864130183bc8979891317230b1bc07588f45"
   },
-  "note": "Static figures generated from retained JSON/history/final-state files. Open force markers fail at least one joint gate. Terminal field is after its final regrid. Timing dots retain every warm observation; hollow circle is cold."
+  "outputs": {
+    "figures/r2-frontier.png": "4a67934a977bea2e4cd87220115fb2df51acdcc495fc6c56af61ef6c5fa5d8b2"
+  },
+  "note": "Static figures generated from retained JSON/history/final-state files. Open force markers fail at least one joint gate. Failed trajectories have no invented error/count point; they remain in the report tables. Terminal field is after its final regrid. Timing dots retain every warm observation; hollow circle is cold."
 }

@@ -37,7 +37,18 @@ def panel(method,tol,re,variant,repeat):
                 args=arguments(method,tol,re,variant,repeat))
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--require-full',action='store_true');a=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--require-full',action='store_true')
+    ap.add_argument('--numerical-checks',action='append',default=[],help='Explicit Re100 sensitivity JSON; reject a configuration with any failed check, including duplicate observations')
+    a=ap.parse_args()
+    from verdict import signature,row_at
+    rejected=[];check_sources=[]
+    for name in a.numerical_checks:
+        path=Path(name);data=json.loads(path.read_text());check_sources.append(dict(file=str(path),sha256=C.sha(path)))
+        for check in data['checks']:
+            base=row_at(check['base']);row_at(check['check'])
+            assert base['invocation_config']['re']==100.,'Held-out evidence cannot select configurations'
+            if not check['qualified']:
+                rejected.append(dict(signature=signature(base),certificate=str(path),certificate_sha256=C.sha(path),kind=check['kind']))
     observations=[];sources=[];pending=[]
     for job in JOBS:
         path=C.HERE/'evidence'/f'{job}-forces.json'
@@ -46,18 +57,19 @@ def main():
         assert all(row['invocation_config']['re']==100. for row in data['rows'])
         sources.append(dict(file=str(path.relative_to(C.HERE)),sha256=C.sha(path)))
         for row in data['rows']:
-            observations.append(dict(method=kind(row),threshold=float(row['setting'].split(':')[1]),
+            failures=[{k:v for k,v in r.items() if k!='signature'} for r in rejected if r['signature']==signature(row)]
+            observations.append(dict(method=kind(row),threshold=float(row['setting'].split(':')[1]),numerical_rejections=failures,
                 force_admitted=bool(row.get('force_admitted') and row.get('single_cycle_force_admitted')),key=row['key'],panel=row['panel'],
                 file=str(path.relative_to(C.HERE)),errors=row.get('errors'),status=row['status']))
     assert all(any(r['threshold']==t for r in observations) for t in (.03,.01)), 'Retain both coarse panels first'
     if a.require_full:assert not pending,pending
     selected={}
     for method in METHODS:
-        eligible=[r for r in observations if r['method']==method and r['force_admitted']]
+        eligible=[r for r in observations if r['method']==method and r['force_admitted'] and not r['numerical_rejections']]
         assert eligible,('No force-qualified candidate',method)
         selected[method]=max(eligible,key=lambda r:r['threshold'])
     selection=dict(rule='Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence. Include every retained force-frontier refinement.',
-                   sources=sources,pending_sweeps=pending,selected=selected,observations=observations)
+                   sources=sources,numerical_check_sources=check_sources,pending_sweeps=pending,selected=selected,observations=observations)
     C.save(C.HERE/'evidence/re100-candidates.json',selection)
     for re in (100.,95.):
         checks=[panel(m,v['threshold'],re,variant,1) for variant in ('half_step','tight_cg') for m,v in selected.items() if m in PRIMARY]

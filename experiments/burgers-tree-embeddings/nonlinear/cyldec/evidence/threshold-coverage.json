@@ -1,0 +1,720 @@
+{
+  "primary_grid": [
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.03,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "trained",
+          "threshold": 0.03,
+          "status": "ok",
+          "force_admitted": false,
+          "key": "trained_tol0.03_rep0",
+          "panel": "threshold_03",
+          "file": "evidence/cycmp0311-forces.json",
+          "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.006804742703210298,
+            "CL_max": 0.035051378289718826,
+            "St": 0.003002283470114886,
+            "dp": 0.015305095521453538
+          },
+          "mean_unknowns": 22859.98749999867,
+          "seconds_per_time": 74.03314201440662,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.01,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "trained",
+          "threshold": 0.01,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "trained_tol0.01_rep0",
+          "panel": "threshold_01",
+          "file": "evidence/cycmp0110-forces.json",
+          "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.003153462311586863,
+            "CL_max": 0.0019302247898287384,
+            "St": 0.0017629390506292975,
+            "dp": 0.00871965612788661
+          },
+          "mean_unknowns": 36561.8624999961,
+          "seconds_per_time": 118.74062784924172,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.003,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "trained",
+          "threshold": 0.003,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "trained_tol0.003_rep0",
+          "panel": "threshold_003",
+          "file": "evidence/cycmp00312-forces.json",
+          "file_sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.0013212690873453115,
+            "CL_max": 0.015238086669234097,
+            "St": 0.002594941936336026,
+            "dp": 0.005361673943653611
+          },
+          "mean_unknowns": 85143.7624999916,
+          "seconds_per_time": 396.7714364826679,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.03,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "pod",
+          "threshold": 0.03,
+          "status": "ok",
+          "force_admitted": false,
+          "key": "pod_tol0.03_rep0",
+          "panel": "threshold_03",
+          "file": "evidence/cycmp0311-forces.json",
+          "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.007440462933055003,
+            "CL_max": 0.03834042856900999,
+            "St": 0.0024769676637655946,
+            "dp": 0.014692986002116215
+          },
+          "mean_unknowns": 22786.14999999824,
+          "seconds_per_time": 69.24087841203436,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.01,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "pod",
+          "threshold": 0.01,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "pod_tol0.01_rep0",
+          "panel": "threshold_01",
+          "file": "evidence/cycmp0110-forces.json",
+          "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.003154067642276881,
+            "CL_max": 0.0018954588998494337,
+            "St": 0.0017803338753696885,
+            "dp": 0.008750018746525146
+          },
+          "mean_unknowns": 36545.087499996196,
+          "seconds_per_time": 116.52072207233869,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.003,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "pod",
+          "threshold": 0.003,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "pod_tol0.003_rep0",
+          "panel": "threshold_003",
+          "file": "evidence/cycmp00312-forces.json",
+          "file_sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.001307429189406073,
+            "CL_max": 0.01531102864456324,
+            "St": 0.002610704432901567,
+            "dp": 0.005350485861790211
+          },
+          "mean_unknowns": 85177.06249999188,
+          "seconds_per_time": 396.06460887612775,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.03,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "native",
+          "threshold": 0.03,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "implicit_p2_tol.03_L5_rep0",
+          "panel": "native_polynomial",
+          "file": "evidence/cycmp0311-forces.json",
+          "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.003932310677645101,
+            "CL_max": 0.013163643415792348,
+            "St": 0.0021275974157164423,
+            "dp": 0.007793535819331288
+          },
+          "mean_unknowns": 32941.34999999709,
+          "seconds_per_time": 110.55968782678246,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.01,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "native",
+          "threshold": 0.01,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "implicit_p2_tol.01_L5_rep0",
+          "panel": "native_polynomial",
+          "file": "evidence/cycmp0110-forces.json",
+          "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.0021652673280313506,
+            "CL_max": 0.006429816753883211,
+            "St": 0.0016278975337356005,
+            "dp": 0.005483830993808669
+          },
+          "mean_unknowns": 56844.11249999449,
+          "seconds_per_time": 156.50486874580383,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.003,
+      "coverage": "complete",
+      "observations": [
+        {
+          "reynolds": 100.0,
+          "method": "native",
+          "threshold": 0.003,
+          "status": "ok",
+          "force_admitted": true,
+          "key": "implicit_p2_tol.003_L5_rep0",
+          "panel": "native_polynomial",
+          "file": "evidence/cycmpn00319-forces.json",
+          "file_sha256": "ab2518d5c6bd11e52b1ab0603dd5ff9c7531bd4111dd2b4d2859b3b1e7c03d56",
+          "observed_final_time": 7.99999999999934,
+          "errors": {
+            "CD_max": 0.0012433959170254916,
+            "CL_max": 0.016111730994430973,
+            "St": 0.0027665852248031086,
+            "dp": 0.005142215597023769
+          },
+          "mean_unknowns": 110690.5499999909,
+          "seconds_per_time": 477.52845206367783,
+          "gpu": "NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719"
+        }
+      ]
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    }
+  ],
+  "held_out_grid": [
+    {
+      "reynolds": 95.0,
+      "method": "trained",
+      "threshold": 0.03,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "trained",
+      "threshold": 0.01,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "trained",
+      "threshold": 0.003,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "trained",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "pod",
+      "threshold": 0.03,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "pod",
+      "threshold": 0.01,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "pod",
+      "threshold": 0.003,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "pod",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "native",
+      "threshold": 0.03,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "native",
+      "threshold": 0.01,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "native",
+      "threshold": 0.003,
+      "coverage": "unrun",
+      "observations": []
+    },
+    {
+      "reynolds": 95.0,
+      "method": "native",
+      "threshold": 0.001,
+      "coverage": "unrun",
+      "observations": []
+    }
+  ],
+  "all_observations": [
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.003,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "trained_tol0.003_rep0",
+      "panel": "threshold_003",
+      "file": "evidence/cycmp00312-forces.json",
+      "file_sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.0013212690873453115,
+        "CL_max": 0.015238086669234097,
+        "St": 0.002594941936336026,
+        "dp": 0.005361673943653611
+      },
+      "mean_unknowns": 85143.7624999916,
+      "seconds_per_time": 396.7714364826679,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.003,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "pod_tol0.003_rep0",
+      "panel": "threshold_003",
+      "file": "evidence/cycmp00312-forces.json",
+      "file_sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.001307429189406073,
+        "CL_max": 0.01531102864456324,
+        "St": 0.002610704432901567,
+        "dp": 0.005350485861790211
+      },
+      "mean_unknowns": 85177.06249999188,
+      "seconds_per_time": 396.06460887612775,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "bubble",
+      "threshold": 0.003,
+      "status": "interrupted",
+      "force_admitted": false,
+      "key": "bubble_tol0.003_rep0",
+      "panel": "threshold_003",
+      "file": "evidence/cycmp00312-forces.json",
+      "file_sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1",
+      "observed_final_time": null,
+      "errors": null,
+      "mean_unknowns": null,
+      "seconds_per_time": null,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.01,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "trained_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.003153462311586863,
+        "CL_max": 0.0019302247898287384,
+        "St": 0.0017629390506292975,
+        "dp": 0.00871965612788661
+      },
+      "mean_unknowns": 36561.8624999961,
+      "seconds_per_time": 118.74062784924172,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.01,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "pod_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.003154067642276881,
+        "CL_max": 0.0018954588998494337,
+        "St": 0.0017803338753696885,
+        "dp": 0.008750018746525146
+      },
+      "mean_unknowns": 36545.087499996196,
+      "seconds_per_time": 116.52072207233869,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "bubble",
+      "threshold": 0.01,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "bubble_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.003158080327793522,
+        "CL_max": 0.001991641777846276,
+        "St": 0.0017902862052094903,
+        "dp": 0.00875883497793739
+      },
+      "mean_unknowns": 37564.049999996576,
+      "seconds_per_time": 115.26923576765694,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "poly",
+      "threshold": 0.01,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "poly_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.0033956387936030508,
+        "CL_max": 0.0037842980058439,
+        "St": 0.0023499832606124205,
+        "dp": 0.00915365299741977
+      },
+      "mean_unknowns": 48442.72499999596,
+      "seconds_per_time": 218.87329002888873,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.01,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "implicit_p2_tol.01_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmp0110-forces.json",
+      "file_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.0021652673280313506,
+        "CL_max": 0.006429816753883211,
+        "St": 0.0016278975337356005,
+        "dp": 0.005483830993808669
+      },
+      "mean_unknowns": 56844.11249999449,
+      "seconds_per_time": 156.50486874580383,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "trained",
+      "threshold": 0.03,
+      "status": "ok",
+      "force_admitted": false,
+      "key": "trained_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.006804742703210298,
+        "CL_max": 0.035051378289718826,
+        "St": 0.003002283470114886,
+        "dp": 0.015305095521453538
+      },
+      "mean_unknowns": 22859.98749999867,
+      "seconds_per_time": 74.03314201440662,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "pod",
+      "threshold": 0.03,
+      "status": "ok",
+      "force_admitted": false,
+      "key": "pod_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.007440462933055003,
+        "CL_max": 0.03834042856900999,
+        "St": 0.0024769676637655946,
+        "dp": 0.014692986002116215
+      },
+      "mean_unknowns": 22786.14999999824,
+      "seconds_per_time": 69.24087841203436,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "bubble",
+      "threshold": 0.03,
+      "status": "ok",
+      "force_admitted": false,
+      "key": "bubble_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.006983922720802727,
+        "CL_max": 0.03466419395870468,
+        "St": 0.0028777245889561875,
+        "dp": 0.014681348232565283
+      },
+      "mean_unknowns": 23355.37499999798,
+      "seconds_per_time": 84.46451412024908,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "poly",
+      "threshold": 0.03,
+      "status": "ok",
+      "force_admitted": false,
+      "key": "poly_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.005021468568838117,
+        "CL_max": 0.016808495325005057,
+        "St": 0.0031425869056043165,
+        "dp": 0.016184997007838264
+      },
+      "mean_unknowns": 29008.12499999778,
+      "seconds_per_time": 102.51391947781667,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.03,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "implicit_p2_tol.03_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmp0311-forces.json",
+      "file_sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.003932310677645101,
+        "CL_max": 0.013163643415792348,
+        "St": 0.0021275974157164423,
+        "dp": 0.007793535819331288
+      },
+      "mean_unknowns": 32941.34999999709,
+      "seconds_per_time": 110.55968782678246,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee"
+    },
+    {
+      "reynolds": 100.0,
+      "method": "native",
+      "threshold": 0.003,
+      "status": "ok",
+      "force_admitted": true,
+      "key": "implicit_p2_tol.003_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmpn00319-forces.json",
+      "file_sha256": "ab2518d5c6bd11e52b1ab0603dd5ff9c7531bd4111dd2b4d2859b3b1e7c03d56",
+      "observed_final_time": 7.99999999999934,
+      "errors": {
+        "CD_max": 0.0012433959170254916,
+        "CL_max": 0.016111730994430973,
+        "St": 0.0027665852248031086,
+        "dp": 0.005142215597023769
+      },
+      "mean_unknowns": 110690.5499999909,
+      "seconds_per_time": 477.52845206367783,
+      "gpu": "NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719"
+    }
+  ],
+  "sources": [
+    {
+      "file": "evidence/cycmp00312-forces.json",
+      "sha256": "3de70a607ff570e654b85d9ebee0abefb17d8db17f83809f0b4a84ce57b913c1"
+    },
+    {
+      "file": "evidence/cycmp0110-forces.json",
+      "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077"
+    },
+    {
+      "file": "evidence/cycmp0311-forces.json",
+      "sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e"
+    },
+    {
+      "file": "evidence/cycmpn00319-forces.json",
+      "sha256": "ab2518d5c6bd11e52b1ab0603dd5ff9c7531bd4111dd2b4d2859b3b1e7c03d56"
+    },
+    {
+      "file": "evidence/cyfine05-forces.json",
+      "sha256": "8b8a0aef19e523a3220cdd6cfe80af617fe7b663e239ad6faa309a671a1598a3"
+    },
+    {
+      "file": "evidence/cypilot01-forces.json",
+      "sha256": "c840e4cdcf39f4e09091488ef9b2e417f7d4468e6ab3789887470ecd01f5eeb1"
+    },
+    {
+      "file": "evidence/cypoly02-forces.json",
+      "sha256": "940b0dfb22c26974e70ddfed855b8a5eda21dab3670dc01229e2dda14d724c82"
+    },
+    {
+      "file": "evidence/cypoly03-forces.json",
+      "sha256": "b2f445177c89a74bf2fab2487c7d8909142838523d3736dbf18308e66f43821f"
+    },
+    {
+      "file": "evidence/cyref9508-forces.json",
+      "sha256": "d5062e7593a373dcf3a2cc3490011a2acbdf479a8cfd8c853a7723a04945396b"
+    },
+    {
+      "file": "evidence/cyscheme02-forces.json",
+      "sha256": "9b5cd28a5c0784089af9321f1f221aedc8a567e9949c40cd8b83cf82698ddae9"
+    },
+    {
+      "file": "evidence/cysteps04-forces.json",
+      "sha256": "3d532e30dd37fa0f66956496ad5887267d38ed73dcd4283e3f0a4ca5e03ca7da"
+    },
+    {
+      "file": "evidence/cytrain09-forces.json",
+      "sha256": "87d78d93210bed93d6d7d0b3afcf059ab6b6a8acbd98b515ecb5df3766742e55"
+    },
+    {
+      "file": "evidence/cyverify07-forces.json",
+      "sha256": "c894a040ea28f10d626a78c5477d2cfc74addc33237a7e232ad94202f2e37da4"
+    }
+  ],
+  "all_primary_points_attempted": false,
+  "all_primary_points_completed": false,
+  "note": "Primary recipe: end8, low degree2/L5, direct pressure, factor1.6 with .8 startup until .5. Re100 primary coverage and prospective Re95 descriptive coverage are separate. Re95 outcomes cannot select configurations. Extra accuracy-frontier and optional format-control points remain visible. Different allocation times must not be ranked."
+}

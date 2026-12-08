@@ -31,9 +31,13 @@ Re100 uses the fixed DFG benchmark imported by each recorded invocation. Re95 us
 
 Re95 configurations and online source/weight hashes were frozen before any reduced held-out score. The original grid and its Re100-only frontier expansion are both retained. Re95 outcomes cannot choose weights, thresholds, steps or pressure backend. The reference only scores completed outputs; the online mesh uses the evolving solution. [Original freeze](plans/re95-freeze.json), [frontier expansion](plans/re95-frontier-freeze.json), [argument/source validation](evidence/frozen-plan-validation.json).
 
+## Limits of the geometry verification
+
+The force errors measure agreement with the published benchmark at the recorded immersed geometry. Full trajectories check time steps and pressure accuracy; the retained polynomial order comparison is an additional sensitivity observation. The finest surface level and the inset/smoothing prescription have not both been independently refined in this solver. The released solver's mask comparisons belong to a different formulation and cannot fill that gap. Thus the current force/time/pressure admission supports comparisons of these representations within the same implemented equations and geometry, while complete spatial and immersed-boundary convergence remains open. No fully geometry-converged physical-accuracy claim is made.
+
 ## Independent training and the actual leaf states
 
-The selected shared decoder has 6 coefficients per axis in its output (degree 5), 3 per axis in its low space (degree 2) and 4 learned coordinates. Each active trained leaf evolves 18 independent bulk velocity coefficients plus 4 trained coordinates, totaling 22. Same-size POD has the same total. The full untrained polynomial-complement control instead evolves 8 enrichment coordinates, totaling 26. Pressure, reconstructed quadrature fields, fixed constraint matrices and learned weights are auxiliary storage, not hidden evolved coordinates.
+The selected shared decoder has 6 coefficients per axis in its output (degree 5), 3 per axis in its low space (degree 2) and 4 learned coordinates. Each active trained leaf evolves 18 bulk velocity coefficients plus 4 trained coordinates, totaling 22. Same-size POD has the same total. The full untrained polynomial-complement control instead evolves 8 enrichment coordinates, totaling 26. Pressure, reconstructed quadrature fields, fixed constraint matrices and learned weights are auxiliary storage, not hidden evolved coordinates.
 
 The fixed complement preserves the declared divergence and normal-trace constraints. The nonlinear encoder/decoder and POD modes are fitted from independent flows; the complement itself is not learned. The full polynomial-complement control uses an identity map through that entire space and the same acceptance test, preventing enrichment or switching rules from being credited to training. [Model provenance](models/provenance.json), [small retained weights](models/selected.pkl).
 
@@ -82,25 +86,55 @@ Use direct pressure only if all donor startup repetitions complete, the field ga
 
 Selected `direct`. The CG/direct median ratio is 2.57529, the final relative velocity gap is 3.38505e-11, and the maximum direct pressure residual is 5.74224e-14. These comparisons are within the training allocation. They establish neither a developed-flow timing nor a trained-over-POD/polynomial advantage. Host factorization, solves and transfers remain online costs. A direct solve has no iterative tolerance; full force qualification uses an independent tight-CG cross-check.
 
-## Complete Re100 threshold sweep
+## Threshold sweeps and coverage
 
-Every completed primary threshold point is included, including failed force or stationarity gates; optional low-format controls are identified in the committed index. Force errors below use the literal last complete developed period. Admission also requires the unchanged stationary-cycle gate shown later. Costs, counts and force errors in each row come from that same full invocation. Timing comparisons are valid only among rows of the same job; selected settings will be remeasured together. Unknowns are physical-time means of independent evolving velocity coordinates. Pressure coefficients are auxiliary and listed separately. The enriched polynomial control is the full untrained complement; natural polynomial uses the original polynomial implementation with the same equations, pressure backend and step schedule.
+Every completed primary threshold point is included, including failed force or stationarity gates; optional low-format controls are identified in the committed index. Force errors below use the literal last complete period in the assessment window. Rows that fail stationarity have provisional window estimates. Admission also requires the unchanged stationary-cycle gate shown later. Costs, counts and force errors in each row come from that same full invocation. Timing comparisons are valid only among rows of the same job; selected settings will be remeasured together. Unknowns are physical-time means of active time-updated velocity and enrichment coefficients. Pressure coefficients are auxiliary and listed separately. The enriched polynomial control is the full untrained complement; natural polynomial uses the original polynomial implementation with the same equations, pressure backend and step schedule.
 
-| Job | Method | Status | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |
+| Reynolds | Primary method | Threshold | Coverage |
+|---:|---|---:|---|
+| 100 | trained | 0.03 | complete |
+| 100 | trained | 0.01 | complete |
+| 100 | trained | 0.003 | complete |
+| 100 | trained | 0.001 | unrun |
+| 100 | pod | 0.03 | complete |
+| 100 | pod | 0.01 | complete |
+| 100 | pod | 0.003 | complete |
+| 100 | pod | 0.001 | unrun |
+| 100 | native | 0.03 | complete |
+| 100 | native | 0.01 | complete |
+| 100 | native | 0.003 | complete |
+| 100 | native | 0.001 | unrun |
+| 95 | trained | 0.03 | unrun |
+| 95 | trained | 0.01 | unrun |
+| 95 | trained | 0.003 | unrun |
+| 95 | trained | 0.001 | unrun |
+| 95 | pod | 0.03 | unrun |
+| 95 | pod | 0.01 | unrun |
+| 95 | pod | 0.003 | unrun |
+| 95 | pod | 0.001 | unrun |
+| 95 | native | 0.03 | unrun |
+| 95 | native | 0.01 | unrun |
+| 95 | native | 0.003 | unrun |
+| 95 | native | 0.001 | unrun |
+
+Coverage records whether a full trajectory completed; force admission is shown separately. Unrun points, numerical failures and deliberately interrupted optional controls remain identified. Full details and every additional frontier point follow. [Generated coverage audit](evidence/threshold-coverage.json).
+
+| Job / Reynolds | Method | Status | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |
 |---|---|---|---:|---|---|---:|---:|---:|---|---:|
-| cycmp0110 | trained | ok | 0.01 | 0.31535% / 0.19302% / 0.17629% / 0.87197% | True | 36561.9 | 7891.42 | 262.612 | 118.741 / 102.102 | 949.925 |
-| cycmp0110 | pod | ok | 0.01 | 0.31541% / 0.18955% / 0.17803% / 0.875% | True | 36545.1 | 7888.42 | 261.794 | 116.521 / 101.392 | 932.166 |
-| cycmp0110 | bubble | ok | 0.01 | 0.31581% / 0.19916% / 0.17903% / 0.87588% | True | 37564 | 7882.8 | 261.431 | 115.269 / 101.186 | 922.154 |
-| cycmp0110 | poly | ok | 0.01 | 0.33956% / 0.37843% / 0.235% / 0.91537% | True | 48442.7 | 10765 | 0 | 218.873 / 228.633 | 1750.99 |
-| cycmp0110 | natural polynomial | ok | .01 | 0.21653% / 0.64298% / 0.16279% / 0.54838% | True | 56844.1 | 12632 | 0 | 156.505 / 146.73 | 1252.04 |
-| cycmp0311 | trained | ok | 0.03 | 0.68047% / 3.5051% / 0.30023% / 1.5305% | False | 22860 | 4955.62 | 139.919 | 74.0331 / 63.4462 | 592.265 |
-| cycmp0311 | pod | ok | 0.03 | 0.74405% / 3.834% / 0.2477% / 1.4693% | False | 22786.1 | 4938 | 141.287 | 69.2409 / 54.8945 | 553.927 |
-| cycmp0311 | bubble | ok | 0.03 | 0.69839% / 3.4664% / 0.28777% / 1.4681% | False | 23355.4 | 4939.95 | 140.7 | 84.4645 / 55.2104 | 675.716 |
-| cycmp0311 | poly | ok | 0.03 | 0.50215% / 1.6808% / 0.31426% / 1.6185% | False | 29008.1 | 6446.25 | 0 | 102.514 / 91.2069 | 820.111 |
-| cycmp0311 | natural polynomial | ok | .03 | 0.39323% / 1.3164% / 0.21276% / 0.77935% | True | 32941.3 | 7320.3 | 0 | 110.56 / 103.764 | 884.478 |
-| cycmp00312 | trained | ok | 0.003 | 0.13213% / 1.5238% / 0.25949% / 0.53617% | True | 85143.8 | 18730.6 | 214.044 | 396.771 / 406.263 | 3174.17 |
-| cycmp00312 | pod | ok | 0.003 | 0.13074% / 1.5311% / 0.26107% / 0.53505% | True | 85177.1 | 18738.2 | 213.762 | 396.065 / 408.98 | 3168.52 |
-| cycmp00312 | bubble | interrupted | 0.003 | — / — / — / — | False | — | — | 0 | — / — | — |
+| cycmp0110 / 100 | trained | ok | 0.01 | 0.31535% / 0.19302% / 0.17629% / 0.87197% | True | 36561.9 | 7891.42 | 262.612 | 118.741 / 102.102 | 949.925 |
+| cycmp0110 / 100 | pod | ok | 0.01 | 0.31541% / 0.18955% / 0.17803% / 0.875% | True | 36545.1 | 7888.42 | 261.794 | 116.521 / 101.392 | 932.166 |
+| cycmp0110 / 100 | bubble | ok | 0.01 | 0.31581% / 0.19916% / 0.17903% / 0.87588% | True | 37564 | 7882.8 | 261.431 | 115.269 / 101.186 | 922.154 |
+| cycmp0110 / 100 | poly | ok | 0.01 | 0.33956% / 0.37843% / 0.235% / 0.91537% | True | 48442.7 | 10765 | 0 | 218.873 / 228.633 | 1750.99 |
+| cycmp0110 / 100 | natural polynomial | ok | .01 | 0.21653% / 0.64298% / 0.16279% / 0.54838% | True | 56844.1 | 12632 | 0 | 156.505 / 146.73 | 1252.04 |
+| cycmp0311 / 100 | trained | ok | 0.03 | 0.68047% / 3.5051% / 0.30023% / 1.5305% | False | 22860 | 4955.62 | 139.919 | 74.0331 / 63.4462 | 592.265 |
+| cycmp0311 / 100 | pod | ok | 0.03 | 0.74405% / 3.834% / 0.2477% / 1.4693% | False | 22786.1 | 4938 | 141.287 | 69.2409 / 54.8945 | 553.927 |
+| cycmp0311 / 100 | bubble | ok | 0.03 | 0.69839% / 3.4664% / 0.28777% / 1.4681% | False | 23355.4 | 4939.95 | 140.7 | 84.4645 / 55.2104 | 675.716 |
+| cycmp0311 / 100 | poly | ok | 0.03 | 0.50215% / 1.6808% / 0.31426% / 1.6185% | False | 29008.1 | 6446.25 | 0 | 102.514 / 91.2069 | 820.111 |
+| cycmp0311 / 100 | natural polynomial | ok | .03 | 0.39323% / 1.3164% / 0.21276% / 0.77935% | True | 32941.3 | 7320.3 | 0 | 110.56 / 103.764 | 884.478 |
+| cycmp00312 / 100 | trained | ok | 0.003 | 0.13213% / 1.5238% / 0.25949% / 0.53617% | True | 85143.8 | 18730.6 | 214.044 | 396.771 / 406.263 | 3174.17 |
+| cycmp00312 / 100 | pod | ok | 0.003 | 0.13074% / 1.5311% / 0.26107% / 0.53505% | True | 85177.1 | 18738.2 | 213.762 | 396.065 / 408.98 | 3168.52 |
+| cycmp00312 / 100 | bubble | interrupted | 0.003 | — / — / — / — | False | — | — | 0 | — / — | — |
+| cycmpn00319 / 100 | natural polynomial | ok | .003 | 0.12434% / 1.6112% / 0.27666% / 0.51422% | True | 110691 | 24597.9 | 0 | 477.528 / 487.952 | 3820.23 |
 
 The full planned ladder is recorded in [the committed index](plans/compare100.json). A coarse row that misses lift cannot support a speed claim, even if its drag is accurate. Thresholds can differ for the final matched-accuracy comparison, according to the prospective coarsest-qualified rule.
 
@@ -116,7 +150,7 @@ This diagnostic uses every cold invocation of the original target-force panel, r
 | poly_tol0.01_rep0 | 78.512% | 17.899% | 3.3173% | 0.27234% | 0% | 0% |
 | implicit_p2_tol.01_L5_rep0 | 72.284% | 23.873% | 3.6508% | 0.19154% | 0% | 0% |
 
-Independent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of 1.05472e-13. This counts all independently evolving bulk and active enrichment coordinates. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).
+Independent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of 1.05472e-13. This counts every active time-updated bulk and enrichment coefficient. The incompressibility constraints are not subtracted from the bulk count. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).
 
 | Invocation | Whole-run mean evolved count | Developed-window mean evolved count | Whole / developed auxiliary pressure count |
 |---|---:|---:|---|
@@ -175,6 +209,7 @@ All times below remain provisional for the final comparison. Startup rows cannot
 | 8004581 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | ok | 8 | 85143.8 | 3174.17 | 396.771 | 5 |
 | 8004581 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | ok | 8 | 85177.1 | 3168.52 | 396.065 | 5 |
 | 8004581 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | interrupted | — | — | — | — | — |
+| 8012330 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.003:5 / dt 1.6 / repetition 0 | ok | 8 | 110691 | 3820.23 | 477.528 | 5 |
 
 ## Force and stationarity evidence
 
@@ -221,6 +256,7 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 | cycmp00312 / threshold_003 trained_tol0.003_rep0 | 0.1321% | 1.513% | 0.264% | 0.5366% | 0.0129% | 0.01728% | True |
 | cycmp00312 / threshold_003 pod_tol0.003_rep0 | 0.1307% | 1.515% | 0.2651% | 0.5354% | 0.01201% | 0.01882% | True |
 | cycmp00312 / threshold_003 bubble_tol0.003_rep0 | — | — | — | — | — | — | not scored |
+| cycmpn00319 / native_polynomial implicit_p2_tol.003_L5_rep0 | 0.1243% | 1.614% | 0.2766% | 0.5142% | 0.004877% | 0.03581% | True |
 
 ## Retained numerical sensitivity checks
 
@@ -315,7 +351,7 @@ These normalized times come from the retained 0.1-unit timing workload on 16 CPU
 
 ## Allocation and source record
 
-Charged compute so far: 26.1006 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T04:47:35.978022+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 30.2319 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T06:19:32.287819+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -332,16 +368,19 @@ Charged compute so far: 26.1006 GPU-hours, including a conservative local-fixtur
 | cycmp0110 / 7995537 | COMPLETED | 5848 | `544fed71708f15b567a46585668fecb9f53b35e5` |
 | cycmp0311 / 7995828 | COMPLETED | 3556 | `e69307406e12f72ab95c9b130a740d9049f7563b` |
 | cycmp00312 / 8004581 | CANCELLED by 34493 | 6458 | `82438b40450b70a159f4e855efc60450aff51541` |
-| cycheck10014 / 8009794 | RUNNING | 4323 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
-| cycmpfront17 / 8011692 | RUNNING | 2479 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
+| cycheck10014 / 8009794 | RUNNING | 9840 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
+| cycmpfront17 / 8011692 | RUNNING | 7996 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
+| cycmpn00319 / 8012330 | COMPLETED | 3839 | `9d794799b968e796d548874bf6ce03796e55855e` |
 
 ## Open work and verdict
 
 The polynomial half-step/pressure checks and independent training are complete. Full trained/POD/polynomial threshold ladders, selected sensitivities, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.
 
+The final repeated comparison and selected numerical checks are pending. No learned-leaf win is established.
+
 ## Glossary
 
-DG: discontinuous Galerkin coupling through weak volume and face integrals. Projection: pressure correction enforcing discrete divergence constraints. Leaf: one active rectangle in the quadtree. POD: linear modes learned from snapshot covariance. Decoder: nonlinear map trained from independent flow data. Evolved unknowns: independent time-integrated coordinates; pressure and solver work arrays are auxiliary. Cold: first invocation including compilation. Warm: a fresh complete solve after compilation. Whole-run: initialization and startup included. Cycle: one developed vortex-shedding period. Drag/lift: force along/across the channel. Strouhal: dimensionless shedding frequency. Pressure difference: front-minus-back cylinder probe pressure half a period after a lift maximum. Tolerance: refinement or iterative-solver threshold, as labeled. Inset: displacement of the smoothed immersed mask into the solid. Mach: velocity relative to artificial sound speed in the released solver. Relative error: difference divided by the reference magnitude. Absolute lift error: difference without that division. Rollout: time evolution after a global reduced model has been trained. A100: the cluster GPU used for new timings. Admission: the numerical checks required before a result supports a comparison.
+DG: discontinuous Galerkin coupling through weak volume and face integrals. Projection: pressure correction enforcing discrete divergence constraints. Leaf: one active rectangle in the quadtree. POD: linear modes learned from snapshot covariance. Decoder: nonlinear map trained from independent flow data. Evolved unknowns: active time-updated bulk and enrichment coefficients. All bulk coefficients are counted without discounting incompressibility constraints; pressure, padding, reconstructed fields and solver/history work arrays are auxiliary. Cold: first invocation including compilation. Warm: a fresh complete solve after compilation. Whole-run: initialization and startup included. Cycle: one developed vortex-shedding period. Drag/lift: force along/across the channel. Strouhal: dimensionless shedding frequency. Pressure difference: front-minus-back cylinder probe pressure half a period after a lift maximum. Tolerance: refinement or iterative-solver threshold, as labeled. Inset: displacement of the smoothed immersed mask into the solid. Mach: velocity relative to artificial sound speed in the released solver. Relative error: difference divided by the reference magnitude. Absolute lift error: difference without that division. Rollout: time evolution after a global reduced model has been trained. A100: the cluster GPU used for new timings. Admission: the numerical checks required before a result supports a comparison.
 
 Additional terms: bulk coordinates are low polynomial velocity weights. Enrichment adds local structure. Full polynomial complement evolves every admissible high-order polynomial coefficient without training. Representation floor is error outside that entire space. Complement MSE is squared error after normalizing the high-order vector. Additivity defect tests whether the decoder is nonlinear. LU is a direct sparse linear-system factorization; its host storage, setup, solves and transfers are charged. Tangent condition measures sensitivity of the coordinate-rate solve.
 

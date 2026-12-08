@@ -1,0 +1,31 @@
+# Round two: replacing the leaf state
+
+Prospective protocol recorded before round-two training or target-flow scores. The owner superseded the round-one completion plan and increased the total folder budget; round-one evidence remains retained.
+
+## State and pressure
+
+A reduced leaf replaces the quadratic velocity array with five affine, locally divergence-free moments and a trained coordinate vector. Candidate coordinate sizes are eight, twelve and sixteen. The decoder outputs the remaining full locally divergence-free polynomial velocity field at order six or eight. Its normal traces can vary with trained coordinates. The fixed moments are the two means and three trace-free affine velocity modes. They support pressure and conservation; they are not credited as learning. Save the actual orthonormal coefficient matrices in each artifact to avoid an implementation-dependent nullspace convention.
+
+Pressure must therefore act through the full decoder tangent. The old pressure correction, which touched only the fixed polynomial block, is invalid for these states. Use the compatible weak tree divergence and its adjoint, with the tangent mass metric, and measure the actual divergence and linear/nonlinear projection residuals. A cached tree factor may precondition the changing tangent pressure matrix; charge its assembly, host solves, transfers and refreshes. Native body/wall leaves retain the verified polynomial implicit viscosity and Brinkman treatment. Every active, time-updated fixed or learned coefficient counts; padded buffers, pressure and time-history work arrays are separate auxiliary storage.
+
+## Training and prospective selection
+
+Reuse only the retained independent Re90/110 donors for fitting and Re80 for validation. Re100 and Re95 remain excluded. Fit the six output-order/coordinate-size candidates, width sixty-four, thirty thousand updates, seeded sampling, and the same homogeneous encoder/decoder loss as round one. Each candidate retains equal-size level-conditioned POD, full-field errors including the local-divergence architecture floor, tangent conditioning, nonlinearity and parameter-change diagnostics. Include training levels zero through three.
+
+Select without either target flow. Reject a candidate with validation tangent p99 condition above ten thousand, relative parameter change below one thousandth, or median additivity defect below one ten-thousandth at any eligible level. Its score is the mean validation representation-gate acceptance fraction, equally averaged over levels one through three and thresholds 0.01, 0.003 and 0.001, divided by its actual evolved count (five plus the coordinate size). Among candidates within two percent of the best score, choose the smaller output order, then the smaller state. Save all scores and the ordered fallback list. Numerical rejection or fallback may use only independent Re80 fixtures before any target score; record every rejection. Reconstruction scores do not qualify forces or time.
+
+## Policy and comparison
+
+Try the trained/POD representation wherever its current-field and weak-predictor gates pass in the interior wake and shear layers, including a parent that would otherwise refine. Do not require that a quadratic leaf fail first. Use all supported levels through level three. Body, walls and outlet sponge stay polynomial. Use hysteresis and one-pass fitting; preserve coordinates for unchanged leaves. The full untrained solenoidal polynomial control has the same admissible full field, with an identity coordinate map. Give that control the cheaper native polynomial option whenever its gate passes, rather than forcing an unnecessarily rich state.
+
+Freeze the model, online equations, complete threshold ladder and selected-Re100-to-Re95 transfer rule before reduced Re95 scores. At the target flow, require all four force errors within one percent, both stationary-cycle and literal-period screens, adequate cycles and the unchanged stationarity limits. Selected rows need complete half-step and independent tight-pressure checks with statistic changes below the existing numerical-sensitivity threshold. Transfer the Re100-selected settings to Re95 unchanged, using the retained qualified numerical reference and disclosing its observed uncertainty. No Re95 tuning.
+
+Remeasure trained, equal-size POD, full untrained field and natural polynomial within one uncontended A100 allocation per Reynolds number. Retain cold and three fresh warm full-startup repetitions, every timing, medians, ranges and outliers, forces and evolved counts from each same invocation. Report learned-coordinate fractions of the total evolved state and of the wake, plus learned-leaf coverage in the wake. Claim a learned-leaf win only if trained beats every control in evolved count at the force target and its time is no worse than natural polynomial; distinguish cold and warm phases. Full geometry convergence remains unresolved unless independently measured; benchmark agreement alone does not resolve it.
+
+## Budget and retention
+
+The owner authorizes seventy GPU-hours total for this folder, including every round-one allocation and local fixture. Keep both running round-one panels, collect them when terminal, and stop optional round-one followups. At most three owned jobs, all original submission, precision, scope, retention, sealed-data and Git rules continue to apply. Prioritize full-state trained-leaf candidates and qualification over optional polynomial polishing.
+
+## Glossary
+
+Affine moments: constant and linear velocity components retained explicitly. Solenoidal: divergence free within a leaf. Normal trace: velocity crossing a leaf face. Tangent: the field change caused by changing coordinates. Mass metric: the inner product for coordinate-rate and pressure corrections. Architecture floor: error outside the full admissible output space. POD: linear modes fitted from the same snapshots. Gate: measured representation-error limit. Cold/warm: first solve including compilation/fresh complete solve after compilation. Qualification: force, stationarity and numerical-sensitivity requirements. Native polynomial: the unreduced polynomial solver. Identity control: an untrained map that evolves every admissible coefficient. Held out: excluded from training and configuration selection.

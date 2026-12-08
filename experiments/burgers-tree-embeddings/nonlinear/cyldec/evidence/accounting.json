@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-08T04:47:35.978022+00:00",
+  "utc": "2026-12-08T06:47:36.868775+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -228,7 +228,10 @@
       "state": "CANCELLED by 34493",
       "elapsed_seconds": 6458,
       "allocated_cpus": 8,
-      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1",
+      "resource_split_record": "nonlinear/cyldec/evidence/split-cycmp00312.json",
+      "resource_split_sha256": "b42426ce29b74d2fff26accd4bd253fb6228dd3138843353294c514fb64098a3",
+      "replacement_planned": "cycmpn00319"
     },
     {
       "name": "cycheck10014",
@@ -243,7 +246,7 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T03:34:41.079447+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 4323,
+      "elapsed_seconds": 11524,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -275,13 +278,31 @@
         }
       ],
       "state": "RUNNING",
-      "elapsed_seconds": 2479
+      "elapsed_seconds": 9680,
+      "allocated_cpus": 8,
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "cycmpn00319",
+      "id": 8012330,
+      "reserved_minutes": 180,
+      "commit": "9d794799b968e796d548874bf6ce03796e55855e",
+      "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmpn00319",
+      "driver": "nonlinear/cyldec/job_panel.py",
+      "args": "--plan nonlinear/cyldec/plans/native003.json",
+      "gpu": "a100",
+      "baselines": null,
+      "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+      "submitted_utc": "2026-12-08T04:54:20.051048+00:00",
+      "state": "COMPLETED",
+      "elapsed_seconds": 3839
     }
   ],
   "local": {
     "local_elapsed_seconds": 1200,
     "accounting": "Conservative one-minute charge for twenty local GPU invocations, including failures. The full polynomial-complement fixture is correctness only. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 93962,
-  "ceiling_gpu_hours": 50
+  "allocated_gpu_seconds": 112203,
+  "ceiling_gpu_hours": 70,
+  "budget_authority": "Owner's round-two instruction, 2026-12-08: up to 70 GPU-hours total for this folder; all prior expenditure included."
 }

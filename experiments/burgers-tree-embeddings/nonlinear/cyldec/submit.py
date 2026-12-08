@@ -84,7 +84,7 @@ with open(f'{LANE}/cluster/.submit.lock', 'w') as lock:
             charged+=elapsed if status.split()[0] in terminal else r['reserved_minutes']*60
         local_audit=f'{LANE}/nonlinear/cyldec/out/gpu_usage.json'
         if os.path.exists(local_audit):charged+=json.load(open(local_audit)).get('local_elapsed_seconds',0)
-        budget={'effective_ceiling_gpu_hours':50}
-        assert charged+60*minutes<=budget['effective_ceiling_gpu_hours']*3600,('cy cylinder budget including reservations',charged,minutes)
+        budget=json.load(open(f'{LANE}/nonlinear/cyldec/BUDGET.json'))
+        assert charged+60*minutes<=budget['ceiling_gpu_hours']*3600,('cy cylinder budget including reservations',charged,minutes)
         print('cy budget seconds including reservations',charged,'new reservation',60*minutes,flush=True)
     run.main()

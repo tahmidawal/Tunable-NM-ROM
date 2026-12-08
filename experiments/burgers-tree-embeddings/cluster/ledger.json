@@ -5596,7 +5596,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-08T03:34:41.079447+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 1198,
+    "elapsed_seconds": 4692,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5626,6 +5626,23 @@
         "stderr": "",
         "reason": "Pending job backfill: measured coarse/target rows support this bounded force-frontier panel with margin; prioritize its start before held-out scoring. Original submitted script remains retained."
       }
-    ]
+    ],
+    "state": "RUNNING",
+    "elapsed_seconds": 2848,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cycmpn00319",
+    "id": 8012330,
+    "reserved_minutes": 180,
+    "commit": "9d794799b968e796d548874bf6ce03796e55855e",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmpn00319",
+    "driver": "nonlinear/cyldec/job_panel.py",
+    "args": "--plan nonlinear/cyldec/plans/native003.json",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T04:54:20.051048+00:00"
   }
 ]

@@ -15,7 +15,7 @@ def method(row):
     return row.get('kind',row.get('scheme','unknown'))
 
 def compact(row):
-    keys=('key','panel','repeat','status','setting','force_admitted','force_admission_reasons',
+    keys=('key','panel','kind','scheme','repeat','status','setting','force_admitted','force_admission_reasons',
           'statistics','errors','single_cycle_statistics','single_cycle_errors','single_cycle_interval','single_cycle_force_admitted',
           'wall_seconds','seconds_per_time','developed_seconds_per_time',
           'mean_unknowns','mean_leaves','mean_reduced_leaves','mean_trained_leaves',
@@ -43,9 +43,12 @@ def summarize(name):
         if ok:
             times=[r['seconds_per_time'] for r in ok];s=repetition_summary(times)
             median_row=min(ok,key=lambda r:abs(r['seconds_per_time']-s['median']))
-            # The protocol uses three warm runs, so the median is observed.
-            assert abs(median_row['seconds_per_time']-s['median'])<1e-12
-            summary.update(warm=s,median_warm_invocation=compact(median_row),
+            # Three completed warm runs have an observed median. If a run
+            # failed, retain the partial distribution without inventing an
+            # accuracy/count observation at an unobserved averaged timing.
+            if abs(median_row['seconds_per_time']-s['median'])<1e-12:
+                summary['median_warm_invocation']=compact(median_row)
+            summary.update(warm=s,
                            warm_whole_seconds=repetition_summary([r['wall_seconds'] for r in ok]),
                            warm_developed_seconds_per_unit=repetition_summary([r['developed_seconds_per_time'] for r in ok]))
         summaries[m]=summary

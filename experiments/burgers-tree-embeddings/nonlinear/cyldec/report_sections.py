@@ -34,12 +34,12 @@ def comparison():
                     row=s[key];errors=row.get('single_cycle_errors') or {}
                     text=' / '.join(percent(errors.get(k)) for k in ('CD_max','CL_max','St','dp'))
                     lines.append(f"| {names.get(method,method)} / {phase} | {row['setting'].split(':')[1]} | {text} | {bool(row.get('single_cycle_force_admitted'))} | {number(row.get('mean_unknowns'))} | {number(row.get('mean_pressure_coefficients'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {number(row.get('wall_seconds'))} |")
-            lines+=['','| Method | Every warm seconds/unit | Median | Range | Outlier count | All repetitions force-admitted |',
-                    '|---|---|---:|---|---:|---|']
+            lines+=['','| Method | Every warm seconds/unit | Median | Range | Outlier count | Full repetition set complete | All repetitions force-admitted |',
+                    '|---|---|---:|---|---:|---|---|']
             for method,s in panel['methods'].items():
                 if 'warm' not in s:continue
                 v=s['warm'];values=', '.join(number(x) for x in v['values'])
-                lines.append(f"| {names.get(method,method)} | {values} | {number(v['median'])} | {number(v['minimum'])}–{number(v['maximum'])} | {v['outlier_count']} | {s['all_force_admitted']} |")
+                lines.append(f"| {names.get(method,method)} | {values} | {number(v['median'])} | {number(v['minimum'])}–{number(v['maximum'])} | {v['outlier_count']} | {s['complete']} | {s['all_force_admitted']} |")
             lines+=['','Outliers are descriptive: deviation above the larger of three scaled median absolute deviations or one tenth of the median. Every observation remains included. Numerical-check qualification is separate from the force gate.','']
         return lines
     candidate=C.HERE/'evidence/re100-candidates.json'
@@ -54,6 +54,34 @@ def comparison():
         errors=' / '.join(percent(row['single_cycle_errors'][k]) for k in ('CD_max','CL_max','St','dp'))
         lines.append(f"| {names[method]} | {d['derived_from']['job']} | {number(v['threshold'])} | {errors} | {number(row['mean_unknowns'])} | {number(row['seconds_per_time'])} | pending |")
     return lines+['','The full untrained polynomial-complement control and every completed threshold point are below. The released tree, Basilisk, finite-element and earlier global-ROM context retain their own hardware, timing and accuracy protocols in the cited section.','']
+
+def verdict():
+    file=C.HERE/'evidence/verdict.json'
+    if not file.exists():
+        return ['The final repeated comparison and selected numerical checks are pending. No learned-leaf win is established.']
+    data=json.loads(file.read_text())
+    assert data['comparison_sha256']==C.sha(C.HERE/'evidence/final-comparison.json')
+    lines=['The following ratios use actual cold or median-warm invocations on the same allocation. A ratio below one favors trained leaves. Both force screens, complete repetitions and exact configuration-matched time/pressure checks are required for a qualified comparison of the implemented geometry. Full finest-level and immersed-mask convergence has not been established; qualification here is not a certificate of continuum physical accuracy.','',
+           '| Reynolds | Control | Phase | Trained/control evolved count | Trained/control whole-run time | Trained/control developed time | Comparison qualified |',
+           '|---:|---|---|---:|---:|---:|---|']
+    for p in data['panels']:
+        for r in p['ratios']:
+            lines.append(f"| {number(p['reynolds'])} | {r['control']} | {r['phase']} | {number(r['trained_over_control_unknowns'])} | {number(r['trained_over_control_seconds_per_unit'])} | {number(r['trained_over_control_developed_seconds_per_unit'])} | {r['comparison_qualified']} |")
+    lines+=['','[Generated verdict audit](evidence/verdict.json). No wall-time ratio above mixes allocations.','']
+    for p in data['panels']:
+        qualified=all(v['qualified_for_comparison'] for v in p['methods'].values()) and len(p['methods'])==3
+        if not qualified:
+            lines.append(f"Reynolds {number(p['reynolds'])}: the primary comparison is not fully qualified; the audit identifies incomplete repetitions, failed force screens or missing/failed numerical checks. Those rows remain measurements, not a qualified speed claim.")
+        elif all(p['beats_both_primary_controls'].values()):
+            lines.append(f"Reynolds {number(p['reynolds'])}: trained leaves beat both primary controls in evolved count and whole-run time in both phases. A learned-leaf win still requires the full untrained-complement control.")
+        else:
+            lines.append(f"Reynolds {number(p['reynolds'])}: trained leaves do not beat both same-solver primary controls in evolved count and whole-run time in both phases. No learned-leaf win is established.")
+    lines+=['','The cited Basilisk rows use a different CPU and do not meet all four declared force targets. The cited finite-element timing workload is separate from its accuracy row. These sources do not establish a tree-versus-Basilisk/finite-element speedup at equal force accuracy. The retained weakly compressible A100 row is contextual unless explicitly rerun in the same allocation.']
+    return lines
+
+def geometry_limitations():
+    return ['## Limits of the geometry verification','',
+        'The force errors measure agreement with the published benchmark at the recorded immersed geometry. Full trajectories check time steps and pressure accuracy; the retained polynomial order comparison is an additional sensitivity observation. The finest surface level and the inset/smoothing prescription have not both been independently refined in this solver. The released solver\'s mask comparisons belong to a different formulation and cannot fill that gap. Thus the current force/time/pressure admission supports comparisons of these representations within the same implemented equations and geometry, while complete spatial and immersed-boundary convergence remains open. No fully geometry-converged physical-accuracy claim is made.','']
 
 def references():
     file=C.HERE/'evidence/reference95.json'
@@ -83,7 +111,7 @@ def diagnostics():
     for v in p['rows']:
         init=(v['initial_seconds']+v['configuration_seconds'])/v['whole_seconds']
         lines.append(f"| {v['key']} | {percent(v['advance_fraction'])} | {percent(v['adapt_fraction'])} | {percent(v['other_fraction'])} | {percent(init)} | {percent(v['active_leaf_fraction'])} | {percent(v['latent_fraction'])} |")
-    lines+=[f"\nIndependent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of {number(max(v['relative_difference_from_solver_count'] for v in c['rows']))}. This counts all independently evolving bulk and active enrichment coordinates. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).",'',
+    lines+=[f"\nIndependent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of {number(max(v['relative_difference_from_solver_count'] for v in c['rows']))}. This counts every active time-updated bulk and enrichment coefficient. The incompressibility constraints are not subtracted from the bulk count. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).",'',
             '| Invocation | Whole-run mean evolved count | Developed-window mean evolved count | Whole / developed auxiliary pressure count |',
             '|---|---:|---:|---|']
     for v in c['rows']:
@@ -103,7 +131,7 @@ def training():
     selected=p['selection']['selected'];q,b,k=selected['q'],selected['base'],selected['k']
     d=complement(q,b)[0].shape[1];low=2*b*b
     lines=['## Independent training and the actual leaf states','',
-        f"The selected shared decoder has {q} coefficients per axis in its output (degree {q-1}), {b} per axis in its low space (degree {b-1}) and {k} learned coordinates. Each active trained leaf evolves {low} independent bulk velocity coefficients plus {k} trained coordinates, totaling {low+k}. Same-size POD has the same total. The full untrained polynomial-complement control instead evolves {d} enrichment coordinates, totaling {low+d}. Pressure, reconstructed quadrature fields, fixed constraint matrices and learned weights are auxiliary storage, not hidden evolved coordinates.",'',
+        f"The selected shared decoder has {q} coefficients per axis in its output (degree {q-1}), {b} per axis in its low space (degree {b-1}) and {k} learned coordinates. Each active trained leaf evolves {low} bulk velocity coefficients plus {k} trained coordinates, totaling {low+k}. Same-size POD has the same total. The full untrained polynomial-complement control instead evolves {d} enrichment coordinates, totaling {low+d}. Pressure, reconstructed quadrature fields, fixed constraint matrices and learned weights are auxiliary storage, not hidden evolved coordinates.",'',
         'The fixed complement preserves the declared divergence and normal-trace constraints. The nonlinear encoder/decoder and POD modes are fitted from independent flows; the complement itself is not learned. The full polynomial-complement control uses an identity map through that entire space and the same acceptance test, preventing enrichment or switching rules from being credited to training. [Model provenance](models/provenance.json), [small retained weights](models/selected.pkl).','']
     donor_file=C.HERE/'evidence/cydata06-data.json'
     if donor_file.exists():
@@ -152,11 +180,19 @@ def training():
     return lines
 
 def sweeps(retained):
-    lines=['## Complete Re100 threshold sweep','',
-           'Every completed primary threshold point is included, including failed force or stationarity gates; optional low-format controls are identified in the committed index. Force errors below use the literal last complete developed period. Admission also requires the unchanged stationary-cycle gate shown later. Costs, counts and force errors in each row come from that same full invocation. Timing comparisons are valid only among rows of the same job; selected settings will be remeasured together. Unknowns are physical-time means of independent evolving velocity coordinates. Pressure coefficients are auxiliary and listed separately. The enriched polynomial control is the full untrained complement; natural polynomial uses the original polynomial implementation with the same equations, pressure backend and step schedule.','',
-           '| Job | Method | Status | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |',
+    lines=['## Threshold sweeps and coverage','',
+           'Every completed primary threshold point is included, including failed force or stationarity gates; optional low-format controls are identified in the committed index. Force errors below use the literal last complete period in the assessment window. Rows that fail stationarity have provisional window estimates. Admission also requires the unchanged stationary-cycle gate shown later. Costs, counts and force errors in each row come from that same full invocation. Timing comparisons are valid only among rows of the same job; selected settings will be remeasured together. Unknowns are physical-time means of active time-updated velocity and enrichment coefficients. Pressure coefficients are auxiliary and listed separately. The enriched polynomial control is the full untrained complement; natural polynomial uses the original polynomial implementation with the same equations, pressure backend and step schedule.','',
+           '| Job / Reynolds | Method | Status | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |',
            '|---|---|---|---:|---|---|---:|---:|---:|---|---:|']
     count=0
+    coverage=C.HERE/'evidence/threshold-coverage.json'
+    if coverage.exists():
+        data=json.loads(coverage.read_text())
+        index=next(i for i,v in enumerate(lines) if v.startswith('| Job / Reynolds'))
+        progress=['| Reynolds | Primary method | Threshold | Coverage |','|---:|---|---:|---|']
+        for v in data['primary_grid']+data.get('held_out_grid',[]):progress.append(f"| {number(v.get('reynolds',100.))} | {v['method']} | {number(v['threshold'])} | {v['coverage']} |")
+        progress+=['','Coverage records whether a full trajectory completed; force admission is shown separately. Unrun points, numerical failures and deliberately interrupted optional controls remain identified. Full details and every additional frontier point follow. [Generated coverage audit](evidence/threshold-coverage.json).','']
+        lines[index:index]=progress
     for job,data in retained:
         if not job['name'].startswith('cycmp'):continue
         assert data.get('evidence_audit',{}).get('accepted')
@@ -168,7 +204,8 @@ def sweeps(retained):
             pressure=row.get('mean_pressure_coefficients')
             if pressure is None and row.get('mean_leaves') is not None:
                 degree=int(row['setting'].split(':')[0]);pressure=row['mean_leaves']*degree**2
-            lines.append(f"| {job['name']} | {method} | {row['status']} | {tol} | {error} | {bool(row.get('single_cycle_force_admitted'))} | {number(row.get('mean_unknowns'))} | {number(pressure)} | {number(row.get('mean_reduced_leaves',0))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {number(row.get('wall_seconds'))} |")
+            re=row.get('invocation_config',data['config'])['re']
+            lines.append(f"| {job['name']} / {number(re)} | {method} | {row['status']} | {tol} | {error} | {bool(row.get('single_cycle_force_admitted'))} | {number(row.get('mean_unknowns'))} | {number(pressure)} | {number(row.get('mean_reduced_leaves',0))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {number(row.get('wall_seconds'))} |")
     if not count:lines.append('| Pending | — | — | — | — | — | — | — | — | — | — |')
     lines+=['','The full planned ladder is recorded in [the committed index](plans/compare100.json). A coarse row that misses lift cannot support a speed claim, even if its drag is accurate. Thresholds can differ for the final matched-accuracy comparison, according to the prospective coarsest-qualified rule.','']
     return lines

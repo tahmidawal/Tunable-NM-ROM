@@ -85,6 +85,14 @@ Additional glossary: sparse LU is a factorization that solves a sparse linear sy
 
 The stronger polynomial control evolves every coordinate of the same constrained complement. Its map is $D(z)=z$, so its tangent mass is the identity and no shape is fitted from data. It shares the richer quadrature, gradient space, top-down acceptance test and switching hysteresis with trained/POD leaves. This controls for the benefit of the representation format and its refinement test. The low polynomial and natural polynomial implementations remain additional controls. All independent bulk and enrichment coordinates are counted; the fixed complement, pressure and reconstructed quadrature fields are auxiliary storage.
 
+## Evolved state count
+
+Count convention: every active time-updated bulk velocity coefficient and active enrichment coordinate is charged. The incompressibility relations are not used to discount the bulk count. For low polynomial degree $p$, the stored evolving coefficient count is
+
+$$N_{\mathrm{evolved}}=2(p+1)^2N_{\mathrm{leaf}}+kN_{\mathrm{enriched}}.$$
+
+Pressure, reconstructed fields, padding and time-integrator history/work arrays are auxiliary storage, with their computation included in elapsed time. This is a computational state-count convention, not the dimension of a smallest parametrization of the global divergence-free constraint set.
+
 ## Glossary for the learned comparison
 
-Bulk coordinates: the independently evolved low polynomial velocity coefficients. Enrichment: extra local velocity structure beyond that low space. Constrained complement: higher polynomial velocity fields that preserve the declared divergence and normal-trace conditions. Full polynomial complement: all of those coefficients evolved directly, without training. Tangent mass: the small matrix converting a weak momentum load into coordinate rates. Additivity defect: a check that decoding the sum of two coordinate vectors differs from adding their decoded fields; a linear map has zero defect. Representation floor: field error that even the entire constrained complement cannot remove. Direct pressure: a sparse factorization of the actual tree pressure matrix. Tight CG: an independent iterative pressure solve used to check direct pressure.
+Bulk coordinates: the low polynomial velocity coefficients updated by the integrator. Enrichment: extra local velocity structure beyond that low space. Constrained complement: higher polynomial velocity fields that preserve the declared divergence and normal-trace conditions. Full polynomial complement: all of those coefficients evolved directly, without training. Tangent mass: the small matrix converting a weak momentum load into coordinate rates. Additivity defect: a check that decoding the sum of two coordinate vectors differs from adding their decoded fields; a linear map has zero defect. Representation floor: field error that even the entire constrained complement cannot remove. Direct pressure: a sparse factorization of the actual tree pressure matrix. Tight CG: an independent iterative pressure solve used to check direct pressure.

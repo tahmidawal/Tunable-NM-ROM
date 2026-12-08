@@ -2,23 +2,17 @@
 
 ## Current continuation state
 
-The goal remains active. Do not end the turn while owned cluster jobs are live: poll with a sleeping loop, collect checksum-verified terminal jobs, delete only their retained remote directories, and continue. The deliverable is the trained/POD/polynomial cylinder comparison and final generated report, not the scaffold alone.
+The goal remains active. Owner-directed round two supersedes the old final-panel and finest-sweep plan. Do not end while owned jobs are live. Poll actual Slurm state with a sleeping loop, collect terminal jobs with checksums, delete only retained owned remote directories, and continue.
 
-The independently trained q6/base3/k4 nonlinear model and same-size POD are retained in `models/selected.pkl`. Fit donors are Re90/110; validation is Re80. Re100 and Re95 never enter training or model/backend selection. The true decoder has nonzero learned parameters, nonlinear output and evolving active wake/shear-layer coordinates. `models/provenance.json` and the independent CPU replay audit its lineage and portability.
+Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: five fixed affine moments plus eight/twelve/sixteen trained coordinates producing the full locally solenoidal field, including normal traces. Pressure must act through the decoder tangent. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
 
-The Re100 panels at .03 and .01 are retained and audited. Trained/POD/enriched polynomial fail lift at .03, while natural polynomial passes. All .01 rows pass both force screens; POD has slightly lower evolved count and cold time than trained leaves. Literal last-complete-period metrics are retained alongside the unchanged stationary-cycle gate. Existing candidates are .01 trained/POD and .03 natural polynomial, with complete half-step/tight-CG checks running. Before final selection, run the declared accuracy-frontier panel (.025/.02/.015 for trained/POD/full complement; .05/.04/.03 for natural polynomial). Every point is retained. No learned-leaf win is established.
+Keep cycmpfront17 and cycheck10014 running until completion and collect them as round-one evidence; never cancel them for the priority change. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
 
-The committed `cycmpfront17` force-frontier panel is running; do not resubmit it. Immediate resource plan: once `cycmp00312` has saved both complete trained/POD fine trajectories, verify the exact owned ID, stop only that panel by numeric ID, retain/delete its remote directory through the normal checksum workflow, and recover its complete child rows. Run the required native fine point separately as `cycmpn00319` with `plans/native003.json`; optional polynomial-format fine studies are omitted. Timings across allocations cannot be ranked. The finest primary panel retains trained/POD/native only. Then finish selected verification and fresh cold/three-warm comparisons. Use `prepare_remaining_checks.py` for exact certificate reuse; preserve the pre-frontier candidate snapshot for `cycheck10014`.
+The requested force target is now one percent in every metric, with stationary and literal-period gates, step/pressure checks, cold/three-warm same-allocation timings and frozen Re95 transfer. Compare trained against equal-size POD, the full untrained field and natural polynomial. Learned coordinates must replace the old eighteen-coefficient fixed block and broadly carry the wake; report learned fractions explicitly.
 
-Transfer configurations unchanged to Re95 only after the Re100 frontier and selected checks are complete. Use `plans/re95-frontier-freeze.json`, which preserves and expands the original grid before any reduced Re95 score. The numerical Re95 reference is qualified, retained and immutable at `evidence/reference95.json`; report its separate observed half-step/order uncertainty. `prepare_comparison.py` uses Re100 evidence only, while `check_frozen_plans.py` checks signatures without generating a score. Include the released rerun if budget permits. A prospective positive nonlinear win also requires the stronger full-complement polynomial control; preserve all failures and use no held-out tuning.
+Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-The Re95 reference is a separate primary/half-step/order plan; only `reference95.py` can qualify it. Direct sparse pressure is the actual tree operator with host factors/solves/transfers charged. Direct has no iterative tolerance: qualification must compare complete selected trajectories against tight CG. The polynomial scaffold already passes half-step and tolerance checks. Spatial/mask uncertainty is measured separately and remains disclosed.
-
-The cited FE time/unit is incorrectly normalized in the release; use `evidence/baseline-audit.json`, not the quoted denominator, for the correction. The CPU reference timing and Re100 force errors are separate protocols. No cited Basilisk row passes all four two-percent targets. No sealed files were opened.
-
-Write only this folder and owned `cy*` bookkeeping. No subagents, new worktrees, canonical lab-log writes or sealed files. Commit owned code, mirror using the authorized script, submit through `submit.py`, then immediately commit owned sbatch/ledger. At most three owned jobs, one short local jaxrun, and the fixed GPU-hour ceiling. Never compare times across allocations.
-
-Accounting snapshot: 2026-12-08T04:13:56.108430+00:00; charged 24.4553 GPU-hours of 50. Local fixtures are conservatively charged in that total. Future reserved job time is not yet spent.
+Accounting snapshot: 2026-12-08T06:47:36.868775+00:00; charged 31.1675 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -34,9 +28,10 @@ Accounting snapshot: 2026-12-08T04:13:56.108430+00:00; charged 24.4553 GPU-hours
 | cytrain09 | 7992841 | COMPLETED | 861 | `5dda65c43` |
 | cycmp0110 | 7995537 | COMPLETED | 5848 | `544fed717` |
 | cycmp0311 | 7995828 | COMPLETED | 3556 | `e69307406` |
-| cycmp00312 | 8004581 | RUNNING | 4573 | `82438b404` |
-| cycheck10014 | 8009794 | RUNNING | 2304 | `ecb50b84f` |
-| cycmpfront17 | 8011692 | RUNNING | 460 | `b21fb3120` |
+| cycmp00312 | 8004581 | CANCELLED by 34493 | 6458 | `82438b404` |
+| cycheck10014 | 8009794 | RUNNING | 11524 | `ecb50b84f` |
+| cycmpfront17 | 8011692 | RUNNING | 9680 | `b21fb3120` |
+| cycmpn00319 | 8012330 | COMPLETED | 3839 | `9d794799b` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -326,3 +321,29 @@ Independent integration of retained leaf/type changes reproduces the original co
 After the child JSON confirmed both complete trained/POD trajectories, verify job name/account/ID and stop only owned numeric job `8004581`. The job was checksum-collected and deleted remotely. The analyzer recovered the exact complete child rows and explicitly marks the optional full-complement row as interrupted; raw root and child JSON are unchanged and hashed. GPU/precision/source/isolation audits pass. `evidence/cycmp00312-forces.json` contains both complete fine primary observations; `evidence/split-cycmp00312.json` records the pre-signal checks and reason. The ledger records actual allocation and the separate native replacement plan.
 
 Both fine primary force screens pass, but lift error increases relative to the original target threshold: the force curve is non-monotone. Preserve that observation and do not call refinement alone a guarantee of increasing force accuracy. The nonlinear mean count is slightly below POD here while its cold time is slightly above POD; all exact values are generated from the same invocations. The required native fine point is next through `plans/native003.json`; no fine cross-allocation timing ratio is permitted. Continue the complete frontier and selected numerical/repeated comparisons before the verdict.
+
+## 2026-12-08 — comparison continuation
+
+### Primary fine control queued; coverage made explicit
+
+`cycmpn00319` is submitted from source `9d794799b`, mirror `c6ebe9fce`; its sbatch and ledger were immediately committed in `5784c7502`. Continue waiting for it, the frontier panel and the original selected checks. The generated threshold-coverage audit distinguishes complete trajectories, numerical failures, resource interruptions and unrun points. Completion of an invocation does not imply force admission. The finest original primary threshold remains unrun and visible; do not describe the original ladder as complete until it is actually attempted and retained, or explicitly report the measured compute limitation.
+
+The model remains the independently trained, immutable shared decoder and equal-size POD. No reduced Re95 score has run. Finish Re100 force-frontier selection and numerical qualification before transferring settings. Prioritize the complete matched trained/POD/polynomial rows and held-out comparison; preserve the original full primary ladder within the remaining ceiling. Optional release rerun and extra format-control measurements use only compute remaining after those requirements.
+
+### Native fine control retained; core comparison stays first
+
+`cycmpn00319` completed in 3839 allocated seconds. Checksums, archived source hashes and GPU isolation pass, and its exact remote directory has been deleted. Both force screens pass. Literal-period relative errors are {"CD_max": 0.0012433959170254916, "CL_max": 0.016111730994430973, "St": 0.0027665852248031086, "dp": 0.005142215597023769}; mean evolved count 110690.55, cold seconds/unit 477.528452064, whole-run seconds 3820.22761651. These are one invocation, not a cross-job speed comparison. The three required methods now have complete primary points through threshold .003.
+
+Wait for the running frontier and complete selected numerical checks; prioritize the repeated Re100/Re95 comparison and held-out numerical checks before the remaining .001 endpoint. No optional model/rank/horizon optimization is scheduled. The actual cold frontier, every partial row and all failures remain retained. Current code adds only offline verdict, count/coverage and force-figure audits; the online equations and donor-selected weights stay frozen.
+
+### Retraction of the mask-verification wording
+
+The continuation block incorrectly said spatial/mask uncertainty was measured separately. The retained order comparisons exist, but this solver has no independent full finest-surface-level and inset/smoothing refinement pair. The released weakly compressible mask sweep cannot qualify the new incompressible solver. Retract that wording: force/time/pressure admission is conditional on the implemented geometry; full immersed-geometry convergence remains open. The generated report now states this beside the verification and comparison scope. This does not change any force observation, gate, equation, weight or selected configuration. Keep the authorized trained-leaf comparison ahead of further polynomial geometry polishing.
+
+## 2026-12-08 — owner-directed second round
+
+The owner superseded the round-one final-panel/finest-sweep plan. Preserve and collect the running `cycmpfront17` and `cycheck10014`; do not cancel either. The deliverable is now a replacement trained leaf whose learned coordinates dominate its enriched state and broadly cover the wake, with all four force errors within one percent and a comparison against equal-size POD, the untrained full-field control and natural polynomial. Total authorization is now seventy GPU-hours including all earlier use; `BUDGET.json` records it and the submit/account tools enforce it. No round-two target flow has been scored.
+
+The proposed full locally solenoidal output keeps only five affine moments and trains eight/twelve/sixteen coordinates, for output orders six/eight. Learned coordinates may carry normal traces, so the pressure correction must include their tangent. The previous eighteen-coefficient low block is not carried on a reduced leaf. This is a design under implementation, not a completed solver. The five-moment/full-solenoidal basis passes NumPy divergence and orthogonality checks. Donor-only architecture-floor measurements are saved in `evidence/r2-architecture-floor.json`.
+
+`R2_PROTOCOL.md` fixes the independent donor/validation roles, candidate set, model-selection rule, broad leaf policy, pressure requirements, stricter force tier, controls and timing protocol before round-two training/scoring. Train the six prospective candidates now; use the free third job slot while the two old panels finish. Preserve the old weights/freezes/results; new artifacts and online modules use round-two names. Stop optional round-one followups. No sealed data or new worktree is involved.

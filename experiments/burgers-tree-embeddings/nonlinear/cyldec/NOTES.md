@@ -2,22 +2,39 @@
 
 ## Current continuation state
 
-The goal remains active. Continue autonomously: the first polynomial force gate has passed, but trained leaves and the required final comparisons are not yet done.
+The goal remains active. Do not end the turn while owned cluster jobs are live: poll with a sleeping loop, collect checksum-verified terminal jobs, delete only their retained remote directories, and continue. The deliverable is the trained/POD/polynomial cylinder comparison and final generated report, not the scaffold alone.
 
-- `cypoly03` (7972812, quadratic velocity, L5, threshold .01, step factor .8) is completed, checksum-retained and remotely deleted. `evidence/cypoly03-forces.json` contains the audited native-sample force assessment. All four errors are below one percent; force and stationarity admission pass. Source physics hashes still match the current four polynomial physics files. This permits independent donor generation under the declared preliminary admission gate. The scaffold half-step and tight-pressure checks pass in `evidence/polynomial-sensitivity.json`; order/mask uncertainty remains disclosed.
-- `cypoly02` (7972431, cubic L4) is also retained/deleted; it fails the lift target. `cysteps04` (7973632) retained/deleted: factors .4/.8/1.6 completed startup; factor 3.2 failed at .006. Both failures remain in evidence.
-- `cyfine05` (7974423) is completed, retained and remotely deleted; it ran from source `ac27289e6`, cubic L5, threshold .01, constant factor 1.6, end8. It tests higher polynomial order on the same finest geometry.
-- Submitted: `cydata06` (7974727, source `76b16ce3b`, completed/retained/deleted) uses `job_donors.py`, Re90/110 training and Re80 validation, quadratic .01/L5/factor.8/end8, q8/base3 retained moments, admission `evidence/cypoly03-forces.json`. `cyverify07` (7974793, source `2c372bfe3`, completed/retained/deleted) uses `job_panel.py --plan nonlinear/cyldec/plans/verify07.json` for full quadratic half-step and tight-Poisson checks. Commit/mirror current code first, then immediately commit each submitted sbatch and ledger. At most three owned pending/running jobs.
-- `cyref9508` (7978165, source `fda25ad22`, mirror `19052f052`) is running with the committed Re95 primary/half-step/order reference plan. No reduced Re95 score has run.
-- `cytrain09` (7992841, source `5dda65c43`, mirror `0013c7df4`) is completed/retained/deleted: Re90/110 fit, Re80 validation, two candidate decoders and equal-size POD, followed by a real-trained Re80 pressure-backend pilot. All staged donor hashes pass.
-- Mixed code and synthetic active-leaf checks pass. The independently trained q6/base3/k4 model is retained in `models/selected.pkl`, with provenance and equal-size POD in the same artifact. Both committed candidates are trained; Re80 validation selected q6/base3/k4 before scored reduced runs. POD receives identical data and dimension. Every model must exclude Re95/Re100. Training code now reports full-field floors as well as complement errors.
-- `cycmp0110` (7995537, source `544fed717`, mirror `7f96cfa16`) and `cycmp0311` (7995828, source `e69307406`, mirror `2dec2c5fe`) are running complete five-method panels at thresholds 0.01 and 0.03. The first live trained 0.03 row fails lift; no online win is established.
-- The committed four-threshold primary ladder is indexed in `plans/compare100.json`; submit the four separate `compare100tol*.json` panels. Each contains polynomial/trained/POD together. Complete threshold ladders, matched/natural polynomial controls, >=3 warm repeats for final candidates, half steps/tight Poisson, geometry sensitivity and a frozen Re95 comparison are still required. The released solver rerun wrapper `job_released.py` is implemented and passes a short local smoke, for inclusion in the same final allocation. Auxiliary pressure/work storage must be disclosed beside evolved velocity coordinates.
-- `step_schedule.py` provides an optional declared startup cap and gradual factor increase, used only in drivers. `plans/fast06.json` is prospective and unrun. Do not infer large-step stability from the local restart: the full startup sweep disproved it. The production polynomial physics files are unchanged.
-- Force assessment now uses native-sample quadratic extrema; the released estimator is retained as `legacy_statistics`. Analytic fixtures established the correction before either full history completed. Gates were not relaxed. `analyze_run.py` audits GPU/precision logs, runtime source hashes against git and completed retention/cleanup, then derives force admission from raw histories.
-- The cited FE timing denominator is wrong in the released table: archival evidence uses a short Re105 timing workload, not the separate Re100 accuracy window. `evidence/baseline-audit.json` and the raw archived JSON document it. Do not use the cited per-unit FE number for a speedup; see the inline correction in the generated report. No cited Basilisk row meets every 2% force target either.
-- Local GPU accounting: twenty invocations conservatively charged one minute each, including failures. One startup probe's JSON write failed on NaN; its exact printed rows were recovered and explicitly marked, not used for admission. No local timing enters benchmark tables. Cluster accounting is in `evidence/accounting.json`; 50 GPU-hour ceiling.
-- Write only this folder and owned cluster bookkeeping. No subagents, new worktrees, canonical log writes, or sealed files. All final numbers and tables must be generated from retained JSON; current reports remain explicitly provisional.
+The independently trained q6/base3/k4 nonlinear model and same-size POD are retained in `models/selected.pkl`. Fit donors are Re90/110; validation is Re80. Re100 and Re95 never enter training or model/backend selection. The true decoder has nonzero learned parameters, nonlinear output and evolving active wake/shear-layer coordinates. `models/provenance.json` and the independent CPU replay audit its lineage and portability.
+
+The Re100 threshold panels at .03 and .01 are retained and audited. Trained/POD/enriched polynomial fail lift at .03, while natural polynomial passes. All .01 rows pass the force screens; POD has slightly lower evolved count and cold time than trained leaves. Literal last-complete-period metrics are retained alongside the unchanged stationary-cycle gate. Selected candidates are .01 trained/POD and .03 natural polynomial, subject to complete half-step/tight-CG checks. No learned-leaf win is established.
+
+Complete the four-threshold primary ladder, run selected half-step/tight-CG verification, and remeasure the three requested methods together with cold plus three fresh warm repetitions. The full untrained complement retains its cold ladder; the optional low wrapper is omitted from the unsubmitted finest panel to preserve compute for the required comparison. Include the released rerun if budget permits after core comparisons. Transfer selected settings unchanged to Re95 under `plans/re95-freeze.json`; describe its fixed ladder rather than tuning on it. `prepare_comparison.py` generates explicit follow-up plans from Re100 evidence only; `check_frozen_plans.py` validates their frozen signatures without generating a flow score.
+
+The Re95 reference is a separate primary/half-step/order plan; only `reference95.py` can qualify it. Direct sparse pressure is the actual tree operator with host factors/solves/transfers charged. Direct has no iterative tolerance: qualification must compare complete selected trajectories against tight CG. The polynomial scaffold already passes half-step and tolerance checks. Spatial/mask uncertainty is measured separately and remains disclosed.
+
+The cited FE time/unit is incorrectly normalized in the release; use `evidence/baseline-audit.json`, not the quoted denominator, for the correction. The CPU reference timing and Re100 force errors are separate protocols. No cited Basilisk row passes all four two-percent targets. No sealed files were opened.
+
+Write only this folder and owned `cy*` bookkeeping. No subagents, new worktrees, canonical lab-log writes or sealed files. Commit owned code, mirror using the authorized script, submit through `submit.py`, then immediately commit owned sbatch/ledger. At most three owned jobs, one short local jaxrun, and the fixed GPU-hour ceiling. Never compare times across allocations.
+
+Accounting snapshot: 2026-12-08T03:29:13.172431+00:00; charged 22.5333 GPU-hours of 50. Local fixtures are conservatively charged in that total. Future reserved job time is not yet spent.
+
+| Job | ID | State | Allocated seconds so far | Source |
+|---|---:|---|---:|---|
+| cypilot01 | 7971999 | COMPLETED | 214 | `708098737` |
+| cypoly02 | 7972431 | COMPLETED | 4710 | `1edd0baa7` |
+| cyscheme02 | 7972451 | COMPLETED | 340 | `98f9bdbba` |
+| cypoly03 | 7972812 | COMPLETED | 4469 | `02b187fac` |
+| cysteps04 | 7973632 | COMPLETED | 484 | `332733f4b` |
+| cyfine05 | 7974423 | COMPLETED | 6222 | `ac27289e6` |
+| cydata06 | 7974727 | COMPLETED | 18339 | `76b16ce3b` |
+| cyverify07 | 7974793 | COMPLETED | 12611 | `2c372bfe3` |
+| cyref9508 | 7978165 | RUNNING | 20376 | `fda25ad22` |
+| cytrain09 | 7992841 | COMPLETED | 861 | `5dda65c43` |
+| cycmp0110 | 7995537 | COMPLETED | 5848 | `544fed717` |
+| cycmp0311 | 7995828 | COMPLETED | 3556 | `e69307406` |
+| cycmp00312 | 8004581 | RUNNING | 1890 | `82438b404` |
+
+See the dated chronology below and the generated report for exact evidence links and all retractions.
 
 ## 2026-12-07 — start
 
@@ -257,3 +274,21 @@ The completed POD 0.01 child also passes all four one-percent force targets. In 
 `cycmp0311` completed, was checksum-collected, deleted remotely and passed the GPU/precision/source audit. All enriched coarse rows fail the lift target; the mixed low polynomial row also fails cycle stationarity. The natural polynomial row passes the force tier at this coarser threshold, so it must be eligible for the selected polynomial comparison rather than forcing every representation to use the same threshold. Full exact statistics, counts and times are generated in `evidence/cycmp0311-forces.json`.
 
 The independent NumPy replay of the saved checkpoint reproduces cluster validation on all levels without fitting, with absolute differences below the declared replay tolerance. It confirms the portable complement coefficient convention and computes per-snapshot architecture-floor shares (`evidence/validation-replay.json`). Most remaining full-field representation error lies outside the entire constrained complement; the modest nonlinear gain within that complement therefore changes admission very little. This is measured validation evidence, not a claim that a better learned architecture is impossible. Continue the four-threshold sweep and selected complete checks/repetitions.
+
+### Prioritize the required trained comparison within the ceiling
+
+The first fine trained trajectory shows substantially greater cost than the force-qualified coarser setting. Before submission, remove the extra low polynomial wrapper from the finest Re100 panel; it is a diagnostic implementation, not the required polynomial baseline. Preserve every threshold for the three primary methods and the full untrained polynomial-complement control. The already submitted finer panel remains unchanged and all completed optional wrapper observations remain retained. Prioritize selected half-step/tight-CG checks and repeated primary timings over further polynomial implementation studies. Final repeated panels use the three requested methods; the enriched untrained control keeps its cold threshold comparisons.
+
+The Re95 follow-up builder uses the individually frozen method invocations, excluding the optional low wrapper. This is a prospective resource amendment before any reduced Re95 score. The original freeze and its original plan hashes remain untouched for traceability; no weights, equations, scoring rules, thresholds or primary configuration grid change. Finish Re100 checks before choosing the transferred primary Re95 configuration. The optional released rerun competes only for compute remaining after the required comparison.
+
+### Literal developed-period reporting and interruption retention
+
+The brief asks for maxima over one developed shedding period. Keep the original stationary-cycle estimator/gates unchanged, but also derive literal last-complete-period drag/lift maxima, period and half-period pressure from each exact retained history. Primary candidates must satisfy both force screens; no gate is loosened. The coarser panel's accept/reject pattern is unchanged by this extra screen. Re95 reference generation will retain both definitions and their separate numerical sensitivity envelopes. This offline addition precedes selected follow-up jobs and any reduced Re95 score; it does not change frozen online physics or force-estimator code.
+
+The analyzer can now recover complete child invocations after a terminal outer-panel interruption, hashing the exact retained child index without editing any raw JSON. Incomplete trajectories remain interrupted and cannot pass force admission. This protects completed trained/POD evidence if a later optional control reaches the wall limit. No such interruption has occurred in the current full comparison panels.
+
+### Target-force panel retained and follow-ups prepared
+
+`cycmp0110` completed, checksum-collected/deleted remotely and passed source, precision, GPU and device-isolation audits. All five representations pass both the stationary-cycle and literal-period force screens. Their exact same-invocation errors, counts, whole/developed cost and online clock decomposition are in `evidence/cycmp0110-forces.json` and `evidence/target-profiles.json`; the trained target-flow state and active learned leaf boundaries are plotted in `figures/trained-target-leaves.png`. The equal-size POD uses slightly fewer evolved coordinates and less cold time than the nonlinear model. The full untrained complement uses more evolved coordinates and slightly less cold time. These observations do not establish a nonlinear-leaf win.
+
+The force-based candidate builder chooses the coarsest observed admitted threshold for each method; its remaining unobserved thresholds are finer and cannot change that choice. The selected half-step/tight-CG plans, full-run repeated timing plans and descriptive held-out ladder are generated from Re100 evidence only. All prospective held-out argument lists pass the existing frozen signatures and source hashes without generating or reading a reduced Re95 flow. Complete the Re100 numerical checks before transferring the final primary configurations.

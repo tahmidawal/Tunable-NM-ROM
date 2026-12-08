@@ -1,6 +1,6 @@
 # Incompressible velocity projection on the cylinder tree
 
-Implementation note for the polynomial pilot. Cylinder forces and learned-leaf performance are not yet qualified.
+Implementation note for the incompressible polynomial, trained nonlinear and POD leaf solvers. Developed-force qualification, independent training and measured comparisons are recorded in the generated report.
 
 Velocity uses tensor Legendre polynomials of degree $p$ on each leaf. Pressure tests use degree $p-1$. Let $M$ be the diagonal velocity mass matrix and $D$ the integrated weak divergence. Interior faces use the average normal velocity, integrated on the finer subface. Inflow and wall normal velocities are prescribed; the outlet uses the interior trace. Thus the discrete constraint is
 

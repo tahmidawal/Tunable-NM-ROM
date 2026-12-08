@@ -16,28 +16,20 @@ def main():
             if derived.exists():assert data['derived_from']['result_sha256']==C.sha(file)
             retained.append((job,data))
     lines=['# Incompressible cylinder leaves: experiment in progress','',
-           'Provisional developed polynomial force results and retained startup failures. Numerical sensitivity checks and trained-leaf comparisons are still pending.',
+           'Provisional developed trained/POD/polynomial force comparisons, independent training evidence and retained startup failures. Finer sweeps, selected numerical checks and repeated final timings remain pending.',
            '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. A polynomial setting passes the four-force, half-step and pressure-tolerance checks, with order/mask uncertainty still disclosed. The independent shared decoder and equal-size POD are trained and retained; full developed comparisons are running.','',
-           '## Required comparison','',
-           '| Method | Force qualification | Evolved unknowns | Cold / warm seconds per simulated time unit |',
-           '|---|---|---:|---|',
-           '| Trained incompressible leaves | Trained independently; developed-force comparisons pending | — | — |',
-           '| Polynomial incompressible leaves | Scaffold force, time and pressure checks passed; new controls pending | See complete invocation table | Provisional cold timing only |',
-           '| Same-size POD leaves | Same donor data and coordinate count; developed comparisons pending | — | — |',
-           '| Released weakly compressible tree | Cited below; retained A100 results | Cited below | Includes compilation; different allocation |',
-           '| Basilisk and finite elements | Cited below; CPU hardware | Cited below | Different hardware and protocols |',
-           '| Earlier global reduced models | Cited below; different training/scoring protocol | Cited below | Rollout after training |','',
            '## Every retained solver invocation','',
            'All times below remain provisional for the final comparison. Startup rows cannot qualify forces; force-admitted rows still require numerical sensitivity checks and warm repetitions. Do not form wall-time ratios across allocations.','',
            '| Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |',
            '|---|---|---|---:|---:|---:|---:|---:|']
-    i=lines.index('## Every retained solver invocation');lines[i:i]=report_sections.training()
+    i=lines.index('## Every retained solver invocation');lines[i:i]=report_sections.comparison()+report_sections.training()+report_sections.sweeps(retained)
     for job,result in retained:
         for row in result['rows']:
             mode=row.get('kind',row.get('scheme',result['config'].get('scheme','explicit')))
             config=row.get('invocation_config',result['config'])
             if mode!='weakly_compressible':mode+=' / '+config.get('pressure_backend','cg')
-            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / {row['repeat']} | {row['status']} | {fmt(row.get('invocation_config',result['config']).get('end'))} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
+            factor=row.get('dt_factor',config.get('dt_factor'))
+            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / dt {fmt(factor)} / repetition {row['repeat']} | {row['status']} | {fmt(row.get('invocation_config',result['config']).get('end'))} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
     lines.extend(['','## Force and stationarity evidence','',
         'Each row comes from the same invocation as its cost above. Force admission is preliminary until the independent step, pressure, space and mask checks are complete. Errors are absolute relative percentages. Native-sample quadratic extrema are used when an assessed history is present, with the released estimator retained beside them. [Analytic estimator fixture](evidence/cycle-sampling-v2.json).','',
         '| Job / invocation | Drag error | Lift error | Strouhal error | Pressure error | Period spread | Amplitude spread | Force tier admitted |',

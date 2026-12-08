@@ -1,0 +1,133 @@
+{
+  "accepted": true,
+  "freeze_sha256": "541414f16d52a01b06808190cd1bf0e0e40ed1a3a1b7ebc937c223a63149617a",
+  "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+  "checked": [
+    {
+      "plan": "checks95.json",
+      "panel": "trained_half_step",
+      "driver": "mixed"
+    },
+    {
+      "plan": "checks95.json",
+      "panel": "pod_half_step",
+      "driver": "mixed"
+    },
+    {
+      "plan": "checks95.json",
+      "panel": "native_half_step",
+      "driver": "poly"
+    },
+    {
+      "plan": "checks95.json",
+      "panel": "trained_tight_cg",
+      "driver": "mixed"
+    },
+    {
+      "plan": "checks95.json",
+      "panel": "pod_tight_cg",
+      "driver": "mixed"
+    },
+    {
+      "plan": "checks95.json",
+      "panel": "native_tight_cg",
+      "driver": "poly"
+    },
+    {
+      "plan": "final95.json",
+      "panel": "trained_primary",
+      "driver": "mixed"
+    },
+    {
+      "plan": "final95.json",
+      "panel": "pod_primary",
+      "driver": "mixed"
+    },
+    {
+      "plan": "final95.json",
+      "panel": "native_primary",
+      "driver": "poly"
+    },
+    {
+      "plan": "compare95tol03.json",
+      "panel": "trained_threshold_03",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol03.json",
+      "panel": "pod_threshold_03",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol03.json",
+      "panel": "bubble_threshold_03",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol03.json",
+      "panel": "native_primary",
+      "driver": "poly"
+    },
+    {
+      "plan": "compare95tol01.json",
+      "panel": "trained_threshold_01",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol01.json",
+      "panel": "pod_threshold_01",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol01.json",
+      "panel": "bubble_threshold_01",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol01.json",
+      "panel": "native_primary",
+      "driver": "poly"
+    },
+    {
+      "plan": "compare95tol003.json",
+      "panel": "trained_threshold_003",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol003.json",
+      "panel": "pod_threshold_003",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol003.json",
+      "panel": "bubble_threshold_003",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol003.json",
+      "panel": "native_primary",
+      "driver": "poly"
+    },
+    {
+      "plan": "compare95tol001.json",
+      "panel": "trained_threshold_001",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol001.json",
+      "panel": "pod_threshold_001",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol001.json",
+      "panel": "bubble_threshold_001",
+      "driver": "mixed"
+    },
+    {
+      "plan": "compare95tol001.json",
+      "panel": "native_primary",
+      "driver": "poly"
+    }
+  ],
+  "note": "Argument/signature and online-source check only; no Re95 state or force was generated or inspected."
+}

@@ -1,0 +1,1521 @@
+{
+  "meta": {
+    "utc": "2026-12-08T01:51:33.017379+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0",
+    "commit": "544fed71708f15b567a46585668fecb9f53b35e5",
+    "job": "7995537",
+    "pid": 3607594,
+    "gpu_processes": "3607594, GPU-10ba5789-de43-27ff-bc59-837e30b7d4d0, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "a77d9559b88faf79fd13170a8e1ee283218c7f733cbdf1597288a63fb12ac150",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "f202ea3b8db8888cecd4e1edd00c2b78cee333a7d74cc6c1f9deeb6423333fb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "4ac642fb21de92e79c41889c3d66f850ae26a6acd27e5d94ce103cc3ffb28bed",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/freeze.py": "d6371ae5e88421751c8a8f177432cb17e9485446f92f641e289f241dfa9bf66e",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "37b2de2b99f3116086ec0e53ad10f113056718198055f45f263b5918d92e8edd",
+      "nonlinear/cyldec/job_poly.py": "4e8b4c31a26fd4f83c10895cec6cb8735db71778e03208a985753f18f65a5ea2",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/reference95.py": "8dc4dc94668c8a3373ed4592ea3abf96a44847740498d83b928cbc185f88c054",
+      "nonlinear/cyldec/report.py": "2adc83fda7dd63ca19d26098bf8ba12019ebcf8c6ea99acd171ac31bfd38502c",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "468d745a0fee130820d308cdf04fd99ccf8260d1e2757419e2468f513e6b2d09",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "6f487ef608f0e6e26b65b1fd773b214bce9df0c04b83661c0cead49f9fd9ef95",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "config": {
+    "plan": [
+      {
+        "name": "threshold_01",
+        "driver": "mixed",
+        "args": [
+          "--model",
+          "{model}",
+          "--kinds",
+          "trained,pod,bubble,poly",
+          "--tolerances",
+          ".01",
+          "--lmax",
+          "5",
+          "--reduced-max-level",
+          "2",
+          "--end",
+          "8",
+          "--dt-factor",
+          "1.6",
+          "--startup-factor",
+          ".8",
+          "--startup-until",
+          ".5",
+          "--poisson-tol",
+          "1e-7",
+          "--regrid-time",
+          ".05",
+          "--clear-cache",
+          "--pressure-backend",
+          "direct"
+        ]
+      },
+      {
+        "name": "native_polynomial",
+        "driver": "poly",
+        "args": [
+          "--scheme",
+          "implicit",
+          "--plan",
+          "2:.01:5",
+          "--pressure-backend",
+          "direct",
+          "--end",
+          "8",
+          "--dt-factor",
+          "1.6",
+          "--startup-factor",
+          ".8",
+          "--startup-until",
+          ".5",
+          "--poisson-tol",
+          "1e-7",
+          "--regrid-time",
+          ".05",
+          "--sample",
+          ".002",
+          "--clear-cache"
+        ]
+      }
+    ],
+    "plan_sha256": "2f52472c06af09e88e36bc6172351b8b9d5b8adfe46b2ea6f8ac551341a2683f"
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "trained_tol0.01_rep0",
+      "kind": "trained",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "trained",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3307824873232265,
+        "St": 0.3023134652902113,
+        "period_spread": 0.0004322303473862708,
+        "CD_max": 3.2172225157355845,
+        "CD_min": 3.1537721774396608,
+        "CL_max": 0.9847993641246499,
+        "CL_min": -1.0113179010505473,
+        "dp": 2.4615946475865846,
+        "cycle_amplitude_spread": 0.002965197077364597,
+        "cycle_spreads": {
+          "CD_max": 0.00030021814905036373,
+          "CL_max": 0.0005213220710671729,
+          "dp": 0.002965197077364597
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.13519867694786,
+            "end": 6.465962947589597,
+            "period": 0.33076427064173686,
+            "CD_max": 3.2168866136159373,
+            "CL_max": 0.9847277549205993,
+            "CL_min": -1.012115150810865,
+            "dp": 2.45858872447449
+          },
+          {
+            "begin": 6.465962947589597,
+            "end": 6.7968242372954055,
+            "period": 0.3308612897058083,
+            "CD_max": 3.2174404395615674,
+            "CL_max": 0.9849517488877386,
+            "CL_min": -1.0112650176177675,
+            "dp": 2.46296428279654
+          },
+          {
+            "begin": 6.7968242372954055,
+            "end": 7.127599633348592,
+            "period": 0.33077539605318673,
+            "CD_max": 3.2178525190723133,
+            "CL_max": 0.9850918783213016,
+            "CL_min": -1.0118385439935447,
+            "dp": 2.4658881939280684
+          },
+          {
+            "begin": 7.127599633348592,
+            "end": 7.45839279808759,
+            "period": 0.33079316473899745,
+            "CD_max": 3.2173245045155743,
+            "CL_max": 0.9848536190128732,
+            "CL_min": -1.011835628738376,
+            "dp": 2.459585319586244
+          },
+          {
+            "begin": 7.45839279808759,
+            "end": 7.789111113563993,
+            "period": 0.3307183154764033,
+            "CD_max": 3.2172225157355845,
+            "CL_max": 0.9845784591320483,
+            "CL_min": -1.0113179010505473,
+            "dp": 2.461547349903232
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.13519867694786,
+            0.9847241709049332
+          ],
+          [
+            6.465962947589597,
+            0.9847313389362652
+          ],
+          [
+            6.7968242372954055,
+            0.9851721588392119
+          ],
+          [
+            7.127599633348592,
+            0.9850115978033912
+          ],
+          [
+            7.45839279808759,
+            0.984695640222355
+          ],
+          [
+            7.789111113563993,
+            0.9844612780417417
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33079562183063815,
+        "St": 0.3023014616898356,
+        "CD_max": 3.217205028033904,
+        "CD_min": 3.1537827008508867,
+        "CL_max": 0.9847443064933782,
+        "CL_min": -1.011316887367473,
+        "dp": 2.461170062211593,
+        "period_spread": 0.00454292999423232
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.003153462311586863,
+        "CL_max": 0.0018250921096191197,
+        "St": 0.0015685969063454763,
+        "dp": 0.008700609058237552
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 1.0436005424708128,
+      "wall_seconds": 949.9250227939337,
+      "seconds_per_time": 118.74062784924172,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 204.20321144502464,
+      "developed_seconds_per_time": 102.10160572251232,
+      "trained_flow_model": true,
+      "mean_trained_leaves": 262.6124999999744,
+      "mean_latent_unknowns": 1050.4499999998975,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 35511.41249999621,
+      "initial_seconds": 5.400400971993804,
+      "steps": 79049,
+      "cg_iterations": 79049,
+      "velocity_iterations": 511467,
+      "poisson_residual_max": 5.774946787859062e-14,
+      "velocity_residual_max": 9.999972842420563e-11,
+      "mean_leaves": 1972.8562499997893,
+      "mean_reduced_leaves": 262.6124999999744,
+      "mean_unknowns": 36561.8624999961,
+      "regrids": 160,
+      "fit_count": 274702,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 8124,
+      "pressure_auxiliary_padded": 10456,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 302480,
+      "levels": 0,
+      "direct_factor_nonzeros": 1761067,
+      "direct_factorization_seconds": 0.07745014876127243,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 948.8070000186563,
+      "mean_pressure_coefficients": 7891.424999999157,
+      "panel": "threshold_01",
+      "subdirectory": "threshold_01",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/threshold_01",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "observed_final_time": 7.99999999999934,
+      "single_cycle_statistics": {
+        "CD_max": 3.2172225157355845,
+        "CL_max": 0.984695640222355,
+        "St": 0.30237212552304193,
+        "dp": 2.461547349903232
+      },
+      "single_cycle_interval": [
+        7.45839279808759,
+        7.789111113563993
+      ],
+      "single_cycle_errors": {
+        "CD_max": 0.003153462311586863,
+        "CL_max": 0.0019302247898287384,
+        "St": 0.0017629390506292975,
+        "dp": 0.00871965612788661
+      },
+      "single_cycle_force_admitted": true,
+      "single_cycle_note": "Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.",
+      "history_sha256": "6b205e8e9a492b19023de5314fc1c8243e86a5d5ac80dc51104bc7695e8fdbd4",
+      "weak_divergence_max": 4.681206915065927e-16,
+      "history_path": "out/cluster/cycmp0110/output/threshold_01/trained_tol0.01_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "pod_tol0.01_rep0",
+      "kind": "pod",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "pod",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.33077863110171946,
+        "St": 0.3023169896644517,
+        "period_spread": 0.00043908578064191827,
+        "CD_max": 3.2172205620913155,
+        "CD_min": 3.1537732573605077,
+        "CL_max": 0.984942935820337,
+        "CL_min": -1.0113345017330424,
+        "dp": 2.4615203079937347,
+        "cycle_amplitude_spread": 0.0028915127828227564,
+        "cycle_spreads": {
+          "CD_max": 0.000273167092191231,
+          "CL_max": 0.0005733080066153973,
+          "dp": 0.0028915127828227564
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.134844065862066,
+            "end": 6.465601171739687,
+            "period": 0.33075710587762064,
+            "CD_max": 3.2170191285694725,
+            "CL_max": 0.9850089653663028,
+            "CL_min": -1.0123346059094662,
+            "dp": 2.458844528930173
+          },
+          {
+            "begin": 6.465601171739687,
+            "end": 6.796458984846091,
+            "period": 0.3308578131064044,
+            "CD_max": 3.2174938662016297,
+            "CL_max": 0.9851240000818866,
+            "CL_min": -1.0114297567153008,
+            "dp": 2.46291423868692
+          },
+          {
+            "begin": 6.796458984846091,
+            "end": 7.127222111747585,
+            "period": 0.3307631269014939,
+            "CD_max": 3.217898016166831,
+            "CL_max": 0.9851922658419849,
+            "CL_min": -1.0119135570019486,
+            "dp": 2.46596277035709
+          },
+          {
+            "begin": 7.127222111747585,
+            "end": 7.458024648457716,
+            "period": 0.3308025367101308,
+            "CD_max": 3.2173646736337447,
+            "CL_max": 0.98488325567053,
+            "CL_min": -1.0118708088485218,
+            "dp": 2.459659973108446
+          },
+          {
+            "begin": 7.458024648457716,
+            "end": 7.788737221370663,
+            "period": 0.3307125729129474,
+            "CD_max": 3.2172205620913155,
+            "CL_max": 0.9846275762527232,
+            "CL_min": -1.0113345017330424,
+            "dp": 2.461471953448629
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.134844065862066,
+            0.985117891161151
+          ],
+          [
+            6.465601171739687,
+            0.9849000395714546
+          ],
+          [
+            6.796458984846091,
+            0.9853479605923187
+          ],
+          [
+            7.127222111747585,
+            0.9850365710916513
+          ],
+          [
+            7.458024648457716,
+            0.9847299402494086
+          ],
+          [
+            7.788737221370663,
+            0.9845252122560378
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33079465777538014,
+        "St": 0.30230234270561623,
+        "CD_max": 3.2172148800095823,
+        "CD_min": 3.1537939216697892,
+        "CL_max": 0.9848923828120256,
+        "CL_min": -1.0112967103438928,
+        "dp": 2.4615049755265646,
+        "period_spread": 0.004572741611165191
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.003154067642276881,
+        "CL_max": 0.0016795704233357744,
+        "St": 0.0015802732058431967,
+        "dp": 0.008730546072110767
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.3195342570543289,
+      "wall_seconds": 932.1657765787095,
+      "seconds_per_time": 116.52072207233869,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 202.78332439589565,
+      "developed_seconds_per_time": 101.39166219794782,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 1047.174999999907,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 35497.91249999629,
+      "initial_seconds": 4.427214454859495,
+      "steps": 79046,
+      "cg_iterations": 79046,
+      "velocity_iterations": 511635,
+      "poisson_residual_max": 5.830176748176852e-14,
+      "velocity_residual_max": 9.999956896390311e-11,
+      "mean_leaves": 1972.1062499997938,
+      "mean_reduced_leaves": 261.79374999997674,
+      "mean_unknowns": 36545.087499996196,
+      "regrids": 160,
+      "fit_count": 273460,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 8064,
+      "pressure_auxiliary_padded": 10456,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 300000,
+      "levels": 0,
+      "direct_factor_nonzeros": 1739711,
+      "direct_factorization_seconds": 0.07432215847074986,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 931.7678904421628,
+      "mean_pressure_coefficients": 7888.424999999175,
+      "panel": "threshold_01",
+      "subdirectory": "threshold_01",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/threshold_01",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "observed_final_time": 7.99999999999934,
+      "single_cycle_statistics": {
+        "CD_max": 3.2172205620913155,
+        "CL_max": 0.9847299402494086,
+        "St": 0.3023773759769416,
+        "dp": 2.461471953448629
+      },
+      "single_cycle_interval": [
+        7.458024648457716,
+        7.788737221370663
+      ],
+      "single_cycle_errors": {
+        "CD_max": 0.003154067642276881,
+        "CL_max": 0.0018954588998494337,
+        "St": 0.0017803338753696885,
+        "dp": 0.008750018746525146
+      },
+      "single_cycle_force_admitted": true,
+      "single_cycle_note": "Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.",
+      "history_sha256": "da4ad6c9e0426d493a2caf693f0c4d8ebd6862649f5fd5cd1721637958b8abf3",
+      "weak_divergence_max": 4.1681372104308704e-16,
+      "history_path": "out/cluster/cycmp0110/output/threshold_01/pod_tol0.01_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "bubble_tol0.01_rep0",
+      "kind": "bubble",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 8,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "Full untrained polynomial solenoidal complement",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3307726077588871,
+        "St": 0.3023224948327458,
+        "period_spread": 0.00043880672186750905,
+        "CD_max": 3.217207611550079,
+        "CD_min": 3.153770163375753,
+        "CL_max": 0.9847995653062488,
+        "CL_min": -1.011247956974571,
+        "dp": 2.4614963475510776,
+        "cycle_amplitude_spread": 0.0028874556118366037,
+        "cycle_spreads": {
+          "CD_max": 0.00027693204580099074,
+          "CL_max": 0.0005457622382398448,
+          "dp": 0.0028874556118366037
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.134806647652511,
+            "end": 6.46555042208935,
+            "period": 0.3307437744368382,
+            "CD_max": 3.216985917766865,
+            "CL_max": 0.9848046575579756,
+            "CL_min": -1.0121309971619181,
+            "dp": 2.4588434890267896
+          },
+          {
+            "begin": 6.46555042208935,
+            "end": 6.796404854767331,
+            "period": 0.330854432677981,
+            "CD_max": 3.217436213299891,
+            "CL_max": 0.9849340644107785,
+            "CL_min": -1.0112360473886046,
+            "dp": 2.4628696674530093
+          },
+          {
+            "begin": 6.796404854767331,
+            "end": 7.127163535675315,
+            "period": 0.33075868090798455,
+            "CD_max": 3.217876911359933,
+            "CL_max": 0.9850657593010245,
+            "CL_min": -1.0117962428352067,
+            "dp": 2.4659516998018263
+          },
+          {
+            "begin": 7.127163535675315,
+            "end": 7.45796039901266,
+            "period": 0.33079686333734504,
+            "CD_max": 3.2173566501741386,
+            "CL_max": 0.9847917358214313,
+            "CL_min": -1.0117644379395507,
+            "dp": 2.4596643863858714
+          },
+          {
+            "begin": 7.45796039901266,
+            "end": 7.788669686446947,
+            "period": 0.33070928743428674,
+            "CD_max": 3.217207611550079,
+            "CL_max": 0.9845282790597463,
+            "CL_min": -1.011247956974571,
+            "dp": 2.461450060982786
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.134806647652511,
+            0.9849242794755578
+          ],
+          [
+            6.46555042208935,
+            0.9846850356403934
+          ],
+          [
+            6.796404854767331,
+            0.9851830931811634
+          ],
+          [
+            7.127163535675315,
+            0.9849484254208856
+          ],
+          [
+            7.45796039901266,
+            0.984635046221977
+          ],
+          [
+            7.788669686446947,
+            0.9844215118975155
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33079315193966624,
+        "St": 0.30230371884554347,
+        "CD_max": 3.217203416042284,
+        "CD_min": 3.1537879746748576,
+        "CL_max": 0.984750497317244,
+        "CL_min": -1.011198160191604,
+        "dp": 2.461554787084893,
+        "period_spread": 0.004571885357303863
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.003158080327793522,
+        "CL_max": 0.0018248881955719165,
+        "St": 0.0015985119028154582,
+        "dp": 0.008740195090577663
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.3316605780273676,
+      "wall_seconds": 922.1538861412555,
+      "seconds_per_time": 115.26923576765694,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 202.37280287186684,
+      "developed_seconds_per_time": 101.18640143593342,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 0,
+      "mean_polynomial_bubble_unknowns": 2091.4499999997884,
+      "mean_low_velocity_unknowns": 35472.59999999679,
+      "initial_seconds": 4.501324797049165,
+      "steps": 79044,
+      "cg_iterations": 79044,
+      "velocity_iterations": 511387,
+      "poisson_residual_max": 5.791126992948771e-14,
+      "velocity_residual_max": 9.999996914991225e-11,
+      "mean_leaves": 1970.6999999998216,
+      "mean_reduced_leaves": 261.43124999997355,
+      "mean_unknowns": 37564.049999996576,
+      "regrids": 160,
+      "fit_count": 274154,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 8076,
+      "pressure_auxiliary_padded": 10456,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 300720,
+      "levels": 0,
+      "direct_factor_nonzeros": 1764507,
+      "direct_factorization_seconds": 0.06922082230448723,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 921.658266024664,
+      "mean_pressure_coefficients": 7882.799999999286,
+      "panel": "threshold_01",
+      "subdirectory": "threshold_01",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/threshold_01",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "observed_final_time": 7.99999999999934,
+      "single_cycle_statistics": {
+        "CD_max": 3.217207611550079,
+        "CL_max": 0.984635046221977,
+        "St": 0.3023803799881804,
+        "dp": 2.461450060982786
+      },
+      "single_cycle_interval": [
+        7.45796039901266,
+        7.788669686446947
+      ],
+      "single_cycle_errors": {
+        "CD_max": 0.003158080327793522,
+        "CL_max": 0.001991641777846276,
+        "St": 0.0017902862052094903,
+        "dp": 0.00875883497793739
+      },
+      "single_cycle_force_admitted": true,
+      "single_cycle_note": "Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.",
+      "history_sha256": "71d64d9e25edd2b864034a62cce540f3510970a14556fa9a3b3e50d03a9a6ff3",
+      "weak_divergence_max": 4.3703297707916606e-16,
+      "history_path": "out/cluster/cycmp0110/output/threshold_01/bubble_tol0.01_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "poly_tol0.01_rep0",
+      "kind": "poly",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "poly",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3307278527408057,
+        "St": 0.3023634059583451,
+        "period_spread": 0.0011461769771257313,
+        "CD_max": 3.2164409153575253,
+        "CD_min": 3.153363543201357,
+        "CL_max": 0.9825955744570442,
+        "CL_min": -1.0095964716100485,
+        "dp": 2.4606145616466417,
+        "cycle_amplitude_spread": 0.00293418734586845,
+        "cycle_spreads": {
+          "CD_max": 0.0003359133045197626,
+          "CL_max": 0.000275839939379925,
+          "dp": 0.00293418734586845
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.132307650896023,
+            "end": 6.463007854222386,
+            "period": 0.3307002033263631,
+            "CD_max": 3.2160602099399878,
+            "CL_max": 0.9824719350115625,
+            "CL_min": -1.009628848592107,
+            "dp": 2.458340526211539
+          },
+          {
+            "begin": 6.463007854222386,
+            "end": 6.793797214572743,
+            "period": 0.3307893603503569,
+            "CD_max": 3.2164351347388163,
+            "CL_max": 0.9827211934192948,
+            "CL_min": -1.0091598664305326,
+            "dp": 2.4620110656003082
+          },
+          {
+            "begin": 6.793797214572743,
+            "end": 7.124518593199519,
+            "period": 0.33072137862677575,
+            "CD_max": 3.21714066256734,
+            "CL_max": 0.9827429889381405,
+            "CL_min": -1.0097312756574681,
+            "dp": 2.465562105389629
+          },
+          {
+            "begin": 7.124518593199519,
+            "end": 7.455422290225038,
+            "period": 0.33090369702551925,
+            "CD_max": 3.2162367698700933,
+            "CL_max": 0.9827386418355355,
+            "CL_min": -1.0096151904371606,
+            "dp": 2.459543861089255
+          },
+          {
+            "begin": 7.455422290225038,
+            "end": 7.785946914600052,
+            "period": 0.3305246243750135,
+            "CD_max": 3.2164409153575253,
+            "CL_max": 0.9825717994214292,
+            "CL_min": -1.0095964716100485,
+            "dp": 2.460469648876807
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.132307650896023,
+            0.9823765889771803
+          ],
+          [
+            6.463007854222386,
+            0.9825672810459447
+          ],
+          [
+            6.793797214572743,
+            0.9828751057926447
+          ],
+          [
+            7.124518593199519,
+            0.9826108720836364
+          ],
+          [
+            7.455422290225038,
+            0.9828664115874345
+          ],
+          [
+            7.785946914600052,
+            0.982277187255424
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.3307819631850867,
+        "St": 0.3023139443188011,
+        "CD_max": 3.2164404514414806,
+        "CD_min": 3.153364604330038,
+        "CL_max": 0.9825560540648065,
+        "CL_min": -1.0094908870591255,
+        "dp": 2.4612710525798094,
+        "period_spread": 0.004821206533176901
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.0033956387936030508,
+        "CL_max": 0.0040588136458097335,
+        "St": 0.0017340510149255195,
+        "dp": 0.009095295728639763
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.35053378343582153,
+      "wall_seconds": 1750.9863202311099,
+      "seconds_per_time": 218.87329002888873,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 457.26530582596934,
+      "developed_seconds_per_time": 228.63265291298467,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 0,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 48442.72499999596,
+      "initial_seconds": 4.418040061369538,
+      "steps": 79036,
+      "cg_iterations": 79036,
+      "velocity_iterations": 515831,
+      "poisson_residual_max": 6.041562408645204e-14,
+      "velocity_residual_max": 9.99998515501292e-11,
+      "mean_leaves": 2691.2624999997756,
+      "mean_reduced_leaves": 0.0,
+      "mean_unknowns": 48442.72499999596,
+      "regrids": 160,
+      "fit_count": 0,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 11052,
+      "pressure_auxiliary_padded": 13596,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 414224,
+      "levels": 0,
+      "direct_factor_nonzeros": 2663579,
+      "direct_factorization_seconds": 0.12464608252048492,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 1750.5572179239243,
+      "mean_pressure_coefficients": 10765.049999999103,
+      "panel": "threshold_01",
+      "subdirectory": "threshold_01",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/threshold_01",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "observed_final_time": 7.99999999999934,
+      "single_cycle_statistics": {
+        "CD_max": 3.2164409153575253,
+        "CL_max": 0.9828664115874345,
+        "St": 0.30254931894738324,
+        "dp": 2.460469648876807
+      },
+      "single_cycle_interval": [
+        7.455422290225038,
+        7.785946914600052
+      ],
+      "single_cycle_errors": {
+        "CD_max": 0.0033956387936030508,
+        "CL_max": 0.0037842980058439,
+        "St": 0.0023499832606124205,
+        "dp": 0.00915365299741977
+      },
+      "single_cycle_force_admitted": true,
+      "single_cycle_note": "Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.",
+      "history_sha256": "0944b1bc2b09f9a65e19ecdbd68a0646d48b4cef5f403a99753cc5600106c51d",
+      "weak_divergence_max": 3.8905510432348763e-16,
+      "history_path": "out/cluster/cycmp0110/output/threshold_01/poly_tol0.01_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "implicit_p2_tol.01_L5_rep0",
+      "scheme": "implicit",
+      "setting": "2:.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.33068502206797473,
+        "St": 0.30240256838558677,
+        "period_spread": 0.0004379047462751208,
+        "CD_max": 3.2204118162255115,
+        "CD_min": 3.156679902820916,
+        "CL_max": 0.9923841417790408,
+        "CL_min": -1.0189391269918944,
+        "dp": 2.46953020881724,
+        "cycle_amplitude_spread": 0.0003216273617167597,
+        "cycle_spreads": {
+          "CD_max": 6.858673900224621e-05,
+          "CL_max": 0.0003216273617167597,
+          "dp": 0.00011033372680135008
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.13215029552378,
+            "end": 6.462836327629543,
+            "period": 0.3306860321057634,
+            "CD_max": 3.220290421655129,
+            "CL_max": 0.9923913148436372,
+            "CL_min": -1.0179143593934892,
+            "dp": 2.46944556390068
+          },
+          {
+            "begin": 6.462836327629543,
+            "end": 6.7935180878851416,
+            "period": 0.33068176025559826,
+            "CD_max": 3.220248299406748,
+            "CL_max": 0.9921918226036193,
+            "CL_min": -1.0180179650008052,
+            "dp": 2.469378355063674
+          },
+          {
+            "begin": 6.7935180878851416,
+            "end": 7.1241944072153345,
+            "period": 0.3306763193301929,
+            "CD_max": 3.220469172242186,
+            "CL_max": 0.992250130109229,
+            "CL_min": -1.018597761398858,
+            "dp": 2.4696508244758757
+          },
+          {
+            "begin": 7.1241944072153345,
+            "end": 7.454812502269151,
+            "period": 0.3306180950538167,
+            "CD_max": 3.2202960631491298,
+            "CL_max": 0.992263790204932,
+            "CL_min": -1.018097789800094,
+            "dp": 2.469455116480346
+          },
+          {
+            "begin": 7.454812502269151,
+            "end": 7.7855754058636535,
+            "period": 0.33076290359450233,
+            "CD_max": 3.2204118162255115,
+            "CL_max": 0.9925109803842556,
+            "CL_min": -1.0189391269918944,
+            "dp": 2.4695825508761744
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.13215029552378,
+            0.9924499678477596
+          ],
+          [
+            6.462836327629543,
+            0.9923326618395146
+          ],
+          [
+            6.7935180878851416,
+            0.9920509833677239
+          ],
+          [
+            7.1241944072153345,
+            0.9924492768507343
+          ],
+          [
+            7.454812502269151,
+            0.9920783035591298
+          ],
+          [
+            7.7855754058636535,
+            0.9929436572093813
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.3307712555168457,
+        "St": 0.30232373077202634,
+        "CD_max": 3.220411365157883,
+        "CD_min": 3.1566949708869676,
+        "CL_max": 0.9923427666143553,
+        "CL_min": -1.0188996816690326,
+        "dp": 2.4687441296375487,
+        "period_spread": 0.004644303604682894
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.0021652673280313506,
+        "CL_max": 0.005862701985648533,
+        "St": 0.0018637966657393257,
+        "dp": 0.005504909464706831
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.12098983116447926,
+      "wall_seconds": 1252.0389499664307,
+      "seconds_per_time": 156.50486874580383,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 293.45902655036946,
+      "developed_seconds_per_time": 146.72951327518473,
+      "initial_seconds": 2.2771803606301546,
+      "steps": 79000,
+      "cg_iterations": 79000,
+      "velocity_iterations": 522240,
+      "poisson_residual_max": 5.966296831433684e-14,
+      "velocity_residual_max": 9.999892885487147e-11,
+      "mean_leaves": 3158.006249999694,
+      "mean_unknowns": 56844.11249999449,
+      "regrids": 160,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 13356,
+      "pressure_auxiliary_padded": 13596,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 489766,
+      "levels": 0,
+      "direct_factor_nonzeros": 3592624,
+      "direct_factorization_seconds": 0.17636808194220066,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 1251.8595957439393,
+      "mean_pressure_coefficients": 12632.024999998775,
+      "panel": "native_polynomial",
+      "subdirectory": "native_polynomial",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/native_polynomial",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "plan": "2:.01:5",
+        "end": 8.0,
+        "re": 100.0,
+        "eta": 5e-05,
+        "smooth": 0.15,
+        "inset": 2.0,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "window": 2.0,
+        "repeat": 1,
+        "no_body": false,
+        "pressure_degree": null,
+        "scheme": "implicit"
+      },
+      "observed_final_time": 7.99999999999934,
+      "single_cycle_statistics": {
+        "CD_max": 3.2204118162255115,
+        "CL_max": 0.9929436572093813,
+        "St": 0.3023313645915827,
+        "dp": 2.4695825508761744
+      },
+      "single_cycle_interval": [
+        7.454812502269151,
+        7.7855754058636535
+      ],
+      "single_cycle_errors": {
+        "CD_max": 0.0021652673280313506,
+        "CL_max": 0.006429816753883211,
+        "St": 0.0016278975337356005,
+        "dp": 0.005483830993808669
+      },
+      "single_cycle_force_admitted": true,
+      "single_cycle_note": "Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.",
+      "history_sha256": "1002b50d21fbdedb6d875464d9acd0167d2faacdf6322b88de5ec3f878d0e5a4",
+      "weak_divergence_max": 3.7840124299315084e-16,
+      "history_path": "out/cluster/cycmp0110/output/native_polynomial/implicit_p2_tol.01_L5_rep0_history.npz",
+      "developed_tentative_force_gap_max": {
+        "CD": 0.00017976018774579217,
+        "CL": 0.0026829820024764084
+      },
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "implicit_force_gaps",
+        "sample_wall_trace"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "name": "threshold_01",
+      "driver": "job_mixed",
+      "args": [
+        "--model",
+        "nonlinear/cyldec/models/selected.pkl",
+        "--kinds",
+        "trained,pod,bubble,poly",
+        "--tolerances",
+        ".01",
+        "--lmax",
+        "5",
+        "--reduced-max-level",
+        "2",
+        "--end",
+        "8",
+        "--dt-factor",
+        "1.6",
+        "--startup-factor",
+        ".8",
+        "--startup-until",
+        ".5",
+        "--poisson-tol",
+        "1e-7",
+        "--regrid-time",
+        ".05",
+        "--clear-cache",
+        "--pressure-backend",
+        "direct"
+      ],
+      "status": "complete",
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/threshold_01",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "result_sha256": "beb2961e5bdc3730a0f5425e5d91dc34af69fea398d340e5e36c9259c9743416"
+    },
+    {
+      "name": "native_polynomial",
+      "driver": "job_poly",
+      "args": [
+        "--scheme",
+        "implicit",
+        "--plan",
+        "2:.01:5",
+        "--pressure-backend",
+        "direct",
+        "--end",
+        "8",
+        "--dt-factor",
+        "1.6",
+        "--startup-factor",
+        ".8",
+        "--startup-until",
+        ".5",
+        "--poisson-tol",
+        "1e-7",
+        "--regrid-time",
+        ".05",
+        "--sample",
+        ".002",
+        "--clear-cache"
+      ],
+      "status": "complete",
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0110/output/native_polynomial",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "plan": "2:.01:5",
+        "end": 8.0,
+        "re": 100.0,
+        "eta": 5e-05,
+        "smooth": 0.15,
+        "inset": 2.0,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "window": 2.0,
+        "repeat": 1,
+        "no_body": false,
+        "pressure_degree": null,
+        "scheme": "implicit"
+      },
+      "result_sha256": "4e44937201c26ead112461779cd9afefe841ac643e00aba891d8fd429a398ea4"
+    }
+  ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "timing_isolation_verified": true,
+    "other_same_device_processes": [],
+    "source_commit": "544fed71708f15b567a46585668fecb9f53b35e5",
+    "stdout_sha256": "31e40e5a63bc998b3d6c09731329bb19f708272d28b803b5608aae065671993c",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "f8829806be890738d132bac9db0404d8f1babda897616849ca7bab0219c45599"
+  },
+  "derived_from": {
+    "job": "cycmp0110",
+    "result_sha256": "13f8712b69dd4a69a0db4ed7fb5a3f922ebc9b9f83bed75897d4d0beb51f4ac8",
+    "retained_path": "out/cluster/cycmp0110/output/result.json",
+    "recovered_child_indices": []
+  },
+  "repetition_summaries": [
+    {
+      "method": "trained",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_01",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 118.74062784924172
+    },
+    {
+      "method": "pod",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_01",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 116.52072207233869
+    },
+    {
+      "method": "bubble",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_01",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 115.26923576765694
+    },
+    {
+      "method": "poly",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_01",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 218.87329002888873
+    },
+    {
+      "method": "implicit",
+      "setting": "2:.01:5",
+      "dt_factor": 1.6,
+      "panel": "native_polynomial",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 156.50486874580383
+    }
+  ]
+}

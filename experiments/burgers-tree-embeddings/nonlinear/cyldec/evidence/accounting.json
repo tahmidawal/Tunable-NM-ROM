@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-08T02:55:13.586496+00:00",
+  "utc": "2026-12-08T03:29:13.172431+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -158,7 +158,7 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-07T21:42:50.341066+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 18336,
+      "elapsed_seconds": 20376,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -191,8 +191,8 @@
       "baselines": null,
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T01:50:08.414811+00:00",
-      "state": "RUNNING",
-      "elapsed_seconds": 3839,
+      "state": "COMPLETED",
+      "elapsed_seconds": 5848,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -209,13 +209,30 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T01:52:08.353498+00:00",
       "state": "COMPLETED",
-      "elapsed_seconds": 3556
+      "elapsed_seconds": 3556,
+      "allocated_cpus": 8,
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "cycmp00312",
+      "id": 8004581,
+      "reserved_minutes": 300,
+      "commit": "82438b40450b70a159f4e855efc60450aff51541",
+      "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp00312",
+      "driver": "nonlinear/cyldec/job_panel.py",
+      "args": "--plan nonlinear/cyldec/plans/compare100tol003.json --model nonlinear/cyldec/models/selected.pkl",
+      "gpu": "a100",
+      "baselines": null,
+      "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+      "submitted_utc": "2026-12-08T02:57:04.978856+00:00",
+      "state": "RUNNING",
+      "elapsed_seconds": 1890
     }
   ],
   "local": {
     "local_elapsed_seconds": 1200,
     "accounting": "Conservative one-minute charge for twenty local GPU invocations, including failures. The full polynomial-complement fixture is correctness only. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 75181,
+  "allocated_gpu_seconds": 81120,
   "ceiling_gpu_hours": 50
 }

@@ -3,7 +3,7 @@ import common as C
 import argparse,json,re,hashlib,subprocess
 from pathlib import Path
 import numpy as np
-from measure import assess,repetition_summary
+from measure import assess,repetition_summary,interval_maximum
 from bench import cylinder_case as CY
 
 
@@ -22,7 +22,16 @@ def audit(name,result):
         raw=subprocess.check_output(['git','show',result['meta']['commit']+':experiments/burgers-tree-embeddings/'+path])
         if hashlib.sha256(raw).hexdigest()!=expected:mismatches.append(path)
     if mismatches:findings.append('runtime content differs from recorded git source')
+    devices=set(re.findall(r'GPU-[0-9a-f-]+',result['meta'].get('gpu','')))
+    processes=[]
+    for line in result['meta'].get('gpu_processes','').splitlines():
+        fields=[v.strip() for v in line.split(',')]
+        if len(fields)>=2 and fields[0].isdigit() and fields[1] in devices:
+            processes.append(int(fields[0]))
+    other=[pid for pid in processes if pid!=result['meta'].get('pid')]
+    isolation=bool(devices and processes and not other)
     return dict(accepted=not findings,findings=findings,source_mismatches=mismatches,log_flags=bad,
+                timing_isolation_verified=isolation,other_same_device_processes=other,
                 source_commit=result['meta']['commit'],stdout_sha256=C.sha(root/'logs'/f'{job}.out'),
                 stderr_sha256=C.sha(root/'logs'/f'{job}.err'),retention_manifest_sha256=C.sha(manifest))
 
@@ -32,6 +41,26 @@ def analyze(name):
     original=json.loads(source.read_text());derived=json.loads(source.read_text())
     derived['evidence_audit']=audit(name,original)
     derived['derived_from']=dict(job=name,result_sha256=C.sha(source),retained_path=str(source.relative_to(C.HERE)))
+    # A terminal Slurm interruption may occur after complete child invocations
+    # but before job_panel copies their index. Recover only exact retained child
+    # rows, keeping the raw root/child JSON unchanged and hashed. An incomplete
+    # trajectory never becomes an admitted full solve.
+    recovered=[];seen={(r.get('panel'),r['key']) for r in derived['rows']}
+    for panel in original.get('panels',[]):
+        childfile=directory/panel['name']/'result.json'
+        if not childfile.exists():continue
+        child=json.loads(childfile.read_text())
+        assert child['meta']['commit']==original['meta']['commit'] and child['meta']['sources']==original['meta']['sources']
+        added=0
+        for row in child.get('rows',[]):
+            if (panel['name'],row['key']) in seen:continue
+            row.update(panel=panel['name'],subdirectory=panel['name'],invocation_config=child['config'])
+            for key in ('reference','reference_sha256','model_sha256','frozen_protocol_sha256','model_storage'):
+                if key in child:row[key]=child[key]
+            if row['status']=='running':row.update(original_status='running',status='interrupted')
+            derived['rows'].append(row);seen.add((panel['name'],row['key']));added+=1
+        if added:recovered.append(dict(file=str(childfile.relative_to(C.HERE)),sha256=C.sha(childfile),rows=added))
+    derived['derived_from']['recovered_child_indices']=recovered
     for row in derived['rows']:
         config=row.get('invocation_config',original['config'])
         reference=CY.REFERENCE if config.get('re')==100. else row.get('reference',original.get('reference'))
@@ -41,6 +70,26 @@ def analyze(name):
                 keys=['t','cd','cl','dp','leaves']+(['divergence'] if 'divergence' in v else [])
                 h=np.column_stack([v[k] for k in keys])
             row.update(assess(h,reference,config.get('window',2.)))
+            row['observed_final_time']=float(h[-1,0])
+            if row['status']=='ok':assert abs(h[-1,0]-config['end'])<1e-10,'Incomplete trajectory labeled ok'
+            else:
+                row['force_admitted']=False;row['force_admission_reasons'].append('trajectory did not complete')
+            cycles=row['statistics']['complete_cycles']
+            if cycles:
+                cycle=cycles[-1];begin,end=cycle['begin'],cycle['end'];period=end-begin
+                single=dict(CD_max=interval_maximum(h[:,0],h[:,1],begin,end),
+                            CL_max=interval_maximum(h[:,0],h[:,2],begin,end),
+                            St=CY.DIAMETER/(period*CY.UMEAN),
+                            dp=float(np.interp((begin+end)/2,h[:,0],h[:,3])))
+                single_ref=reference
+                if config.get('re')!=100. and config.get('reference_statistics'):
+                    reference_file=Path(config['reference_statistics'])
+                    assert C.sha(reference_file)==row.get('reference_sha256',original.get('reference_sha256'))
+                    single_ref=json.loads(reference_file.read_text())['single_cycle_statistics']
+                errors={k:abs(single[k]/v-1) for k,v in single_ref.items()} if single_ref else None
+                row.update(single_cycle_statistics=single,single_cycle_interval=[begin,end],single_cycle_errors=errors,
+                           single_cycle_force_admitted=bool(row['force_admitted'] and errors and all(v<=.02 for v in errors.values())),
+                           single_cycle_note='Literal last complete developed period. Added diagnostic and stricter force screen; original stationary-cycle estimator/gates remain unchanged.')
             row['history_sha256']=C.sha(file);row['weak_divergence_max']=float(h[:,5].max()) if h.shape[1]>5 else None
             row['history_path']=str(file.relative_to(C.HERE))
             if 'implicit_force_gaps' in row:

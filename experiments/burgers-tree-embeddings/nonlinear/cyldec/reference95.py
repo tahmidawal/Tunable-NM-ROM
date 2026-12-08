@@ -20,10 +20,17 @@ def main():
     statistics={key:primary['statistics'][key] for key in KEYS}
     time={key:abs(half['statistics'][key]-statistics[key])/abs(statistics[key]) for key in KEYS}
     space={key:abs(order['statistics'][key]-statistics[key])/abs(statistics[key]) for key in KEYS}
+    single=primary['single_cycle_statistics']
+    single_time={key:abs(half['single_cycle_statistics'][key]-single[key])/abs(single[key]) for key in KEYS}
+    single_space={key:abs(order['single_cycle_statistics'][key]-single[key])/abs(single[key]) for key in KEYS}
     if max(time.values())>=.003:reasons.append('half-step change at least 0.3%')
     if max(space.values())>=.01:reasons.append('order check change at least 1%')
+    if max(single_time.values())>=.003:reasons.append('single-cycle half-step change at least 0.3%')
+    if max(single_space.values())>=.01:reasons.append('single-cycle order change at least 1%')
     C.save(a.out,dict(reynolds=95.,qualified_reference=not reasons,qualification_reasons=reasons,
            statistics=statistics,relative_half_step_changes=time,relative_order_changes=space,
+           single_cycle_statistics=single,single_cycle_interval=primary['single_cycle_interval'],
+           single_cycle_relative_half_step_changes=single_time,single_cycle_relative_order_changes=single_space,
            source_evidence_sha256=C.sha(file),source_evidence=str(file),
            note='Numerical reference, not external truth. Order check uses the same finest immersed geometry and a different polynomial degree/step factor; observed differences are a sensitivity envelope, not rigorous error bounds. Report them next to all Re95 errors. Pressure uses tight CG in all three trajectories; independent Re100 tolerance evidence is reported separately.'))
     print('qualified_reference',not reasons,'time',time,'order',space,'reasons',reasons)

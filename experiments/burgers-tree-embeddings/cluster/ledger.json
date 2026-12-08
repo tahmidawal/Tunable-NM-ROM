@@ -5508,7 +5508,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-07T21:42:50.341066+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 14515,
+    "elapsed_seconds": 18411,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5542,7 +5542,7 @@
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-08T01:50:08.414811+00:00",
     "state": "RUNNING",
-    "elapsed_seconds": 18,
+    "elapsed_seconds": 3914,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5557,6 +5557,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T01:52:08.353498+00:00"
+    "submitted_utc": "2026-12-08T01:52:08.353498+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 3556,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cycmp00312",
+    "id": 8004581,
+    "reserved_minutes": 300,
+    "commit": "82438b40450b70a159f4e855efc60450aff51541",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp00312",
+    "driver": "nonlinear/cyldec/job_panel.py",
+    "args": "--plan nonlinear/cyldec/plans/compare100tol003.json --model nonlinear/cyldec/models/selected.pkl",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T02:57:04.978856+00:00"
   }
 ]

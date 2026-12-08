@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-08T12:31:53.333891+00:00",
+  "utc": "2026-12-08T12:43:38.644292+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -448,7 +448,7 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T10:53:44.650457+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 5449,
+      "elapsed_seconds": 6154,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -465,7 +465,7 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T10:59:12.707823+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 5388,
+      "elapsed_seconds": 6093,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -481,15 +481,15 @@
       "baselines": null,
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T11:17:38.571053+00:00",
-      "state": "RUNNING",
-      "elapsed_seconds": 3786
+      "state": "COMPLETED",
+      "elapsed_seconds": 4421
     }
   ],
   "local": {
     "local_elapsed_seconds": 1860,
     "accounting": "Conservative one-minute charge for thirty-one local GPU invocations, including failed and validation-only diagnostics. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 136663,
+  "allocated_gpu_seconds": 138708,
   "ceiling_gpu_hours": 70,
   "budget_authority": "Owner's round-two instruction, 2026-12-08: up to 70 GPU-hours total for this folder; all prior expenditure included."
 }

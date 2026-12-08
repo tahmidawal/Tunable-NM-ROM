@@ -9,6 +9,7 @@ jax.config.update('jax_enable_x64',True)
 from solver import Solver
 from bench import cylinder_case as CY
 from measure import Observer,assess
+import freeze,json
 
 def burn(seconds=2.):
     a=jnp.ones((512,512),dtype=jnp.float64);f=jax.jit(lambda x:jnp.sin(x@x/512))
@@ -22,8 +23,15 @@ def main():
     ap.add_argument('--regrid-time',type=float,default=.025);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--window',type=float,default=2.)
     ap.add_argument('--repeat',type=int,default=1);ap.add_argument('--no-body',action='store_true');ap.add_argument('--pressure-degree',type=int)
     ap.add_argument('--scheme',choices=['explicit','implicit','both'],default='explicit')
+    ap.add_argument('--reference-statistics');ap.add_argument('--frozen-protocol')
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
-    result=dict(meta=C.metadata(),config=vars(a),status='running',rows=[]);C.save(out/'result.json',result)
+    reference=CY.REFERENCE if a.re==100. else None;reference_hash=None;freeze_hash=None
+    if a.reference_statistics:
+        assert a.re!=100.;file=Path(a.reference_statistics);value=json.loads(file.read_text())
+        assert value['reynolds']==a.re and value['qualified_reference'];reference=value['statistics'];reference_hash=C.sha(file)
+        freeze_hash=freeze.validate(vars(a),None)
+    result=dict(meta=C.metadata(),config=vars(a),reference=reference,reference_sha256=reference_hash,
+                frozen_protocol_sha256=freeze_hash,status='running',rows=[]);C.save(out/'result.json',result)
     schemes=['explicit','implicit'] if a.scheme=='both' else [a.scheme]
     for scheme,spec in itertools.product(schemes,a.plan.split(';')):
         if scheme=='implicit':
@@ -51,7 +59,7 @@ def main():
                 burn();observer=Observer(configuration_seconds if rep==0 else 0.);unwatch=observer.watch(sv);state,info=sv.run(a.end,a.sample,log=key,snapshot=checkpoint);hist=np.asarray(info.pop('history'))
                 np.savez_compressed(out/f'{key}_history.npz',t=hist[:,0],cd=hist[:,1],cl=hist[:,2],dp=hist[:,3],leaves=hist[:,4],divergence=hist[:,5])
                 np.savez_compressed(out/f'{key}_state.npz',lev=state[0],idx=state[1],u=state[2],p=state[3])
-                assessment=assess(hist,CY.REFERENCE if a.re==100. else None,a.window)
+                assessment=assess(hist,reference,a.window)
                 info['solve_wall_seconds']=info.pop('wall_seconds')
                 measured=observer.finish(a.end,a.window)
                 info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2

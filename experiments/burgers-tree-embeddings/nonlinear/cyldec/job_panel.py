@@ -26,7 +26,7 @@ def main():
             child=json.loads((target/'result.json').read_text());record.update(status='complete',config=child['config'],result_sha256=C.sha(target/'result.json'))
             for row in child['rows']:
                 row.update(panel=name,subdirectory=name,invocation_config=child['config'])
-                for key in ('reference','reference_sha256','model_sha256'):
+                for key in ('reference','reference_sha256','model_sha256','frozen_protocol_sha256','model_storage'):
                     if key in child:row[key]=child[key]
                 result['rows'].append(row)
         except Exception as exc:

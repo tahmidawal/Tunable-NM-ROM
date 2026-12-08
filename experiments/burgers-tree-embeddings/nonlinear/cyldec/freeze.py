@@ -21,5 +21,8 @@ def validate(config,model_sha256):
     frozen=json.loads(path.read_text())
     assert frozen['held_out_reynolds']==95. and frozen['frozen_before_any_re95_reduced_score'] is True
     assert frozen['selection_evidence'],'Record donor/Re100 evidence used for selection'
+    assert frozen['physics_sha256'],'Pin the online equations and force estimator'
+    for name,expected in frozen['physics_sha256'].items():assert C.sha(C.HERE/name)==expected,('Changed held-out physics',name)
+    for name,expected in frozen['dependency_sha256'].items():assert C.sha(C.LANE/name)==expected,('Changed held-out dependency',name)
     assert signature(config,model_sha256) in frozen['invocations'],'Unfrozen Re95 configuration'
     return C.sha(path)

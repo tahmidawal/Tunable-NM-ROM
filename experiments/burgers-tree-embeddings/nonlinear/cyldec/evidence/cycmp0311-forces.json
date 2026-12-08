@@ -1,0 +1,1432 @@
+{
+  "meta": {
+    "utc": "2026-12-08T01:54:26.357615+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee",
+    "commit": "e69307406e12f72ab95c9b130a740d9049f7563b",
+    "job": "7995828",
+    "pid": 3884370,
+    "gpu_processes": "3884370, GPU-a9dcc2dc-2ba8-5c5c-ed4c-ff7b876e8fee, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "a77d9559b88faf79fd13170a8e1ee283218c7f733cbdf1597288a63fb12ac150",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "f202ea3b8db8888cecd4e1edd00c2b78cee333a7d74cc6c1f9deeb6423333fb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "4ac642fb21de92e79c41889c3d66f850ae26a6acd27e5d94ce103cc3ffb28bed",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/freeze.py": "d6371ae5e88421751c8a8f177432cb17e9485446f92f641e289f241dfa9bf66e",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "37b2de2b99f3116086ec0e53ad10f113056718198055f45f263b5918d92e8edd",
+      "nonlinear/cyldec/job_poly.py": "4e8b4c31a26fd4f83c10895cec6cb8735db71778e03208a985753f18f65a5ea2",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/reference95.py": "8dc4dc94668c8a3373ed4592ea3abf96a44847740498d83b928cbc185f88c054",
+      "nonlinear/cyldec/report.py": "dcbda745f21ad1bc767a1f2fd127285d200759218b07e6b09976ab64775e46e9",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "468d745a0fee130820d308cdf04fd99ccf8260d1e2757419e2468f513e6b2d09",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "6f487ef608f0e6e26b65b1fd773b214bce9df0c04b83661c0cead49f9fd9ef95",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "config": {
+    "plan": [
+      {
+        "name": "threshold_03",
+        "driver": "mixed",
+        "args": [
+          "--model",
+          "{model}",
+          "--kinds",
+          "trained,pod,bubble,poly",
+          "--tolerances",
+          ".03",
+          "--lmax",
+          "5",
+          "--reduced-max-level",
+          "2",
+          "--end",
+          "8",
+          "--dt-factor",
+          "1.6",
+          "--startup-factor",
+          ".8",
+          "--startup-until",
+          ".5",
+          "--poisson-tol",
+          "1e-7",
+          "--regrid-time",
+          ".05",
+          "--clear-cache",
+          "--pressure-backend",
+          "direct"
+        ]
+      },
+      {
+        "name": "native_polynomial",
+        "driver": "poly",
+        "args": [
+          "--scheme",
+          "implicit",
+          "--plan",
+          "2:.03:5",
+          "--pressure-backend",
+          "direct",
+          "--end",
+          "8",
+          "--dt-factor",
+          "1.6",
+          "--startup-factor",
+          ".8",
+          "--startup-until",
+          ".5",
+          "--poisson-tol",
+          "1e-7",
+          "--regrid-time",
+          ".05",
+          "--sample",
+          ".002",
+          "--clear-cache"
+        ]
+      }
+    ],
+    "plan_sha256": "5837849a2ca6e913e3e1e1cdedf594401d01233f630dfe5abfc5c04d9712c347"
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "trained_tol0.03_rep0",
+      "kind": "trained",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "trained",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3322704202957599,
+        "St": 0.30095968190905525,
+        "period_spread": 0.0007674663520494142,
+        "CD_max": 3.2054383733996588,
+        "CD_min": 3.1420063287371534,
+        "CL_max": 0.9511430067784198,
+        "CL_min": -0.9834348116856662,
+        "dp": 2.4451815559616796,
+        "cycle_amplitude_spread": 0.0029558691759977804,
+        "cycle_spreads": {
+          "CD_max": 0.000535583602130509,
+          "CL_max": 0.0017439853009570876,
+          "dp": 0.0029558691759977804
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.161093107751555,
+            "end": 6.493266277770739,
+            "period": 0.3321731700191837,
+            "CD_max": 3.2038245548412734,
+            "CL_max": 0.9518260899797751,
+            "CL_min": -0.9833127302237983,
+            "dp": 2.4451447673891717
+          },
+          {
+            "begin": 6.493266277770739,
+            "end": 6.825617639112277,
+            "period": 0.3323513613415381,
+            "CD_max": 3.204616862706195,
+            "CL_max": 0.9522638574963112,
+            "CL_min": -0.9847734738082028,
+            "dp": 2.439053695534957
+          },
+          {
+            "begin": 6.825617639112277,
+            "end": 7.158009423591521,
+            "period": 0.33239178447924367,
+            "CD_max": 3.2042644297377136,
+            "CL_max": 0.9509982500694327,
+            "CL_min": -0.9842269674341075,
+            "dp": 2.446277956263192
+          },
+          {
+            "begin": 7.158009423591521,
+            "end": 7.490146201703406,
+            "period": 0.33213677811188536,
+            "CD_max": 3.203722163617467,
+            "CL_max": 0.951162610999411,
+            "CL_min": -0.9820602523066572,
+            "dp": 2.444526195450704
+          },
+          {
+            "begin": 7.490146201703406,
+            "end": 7.822445209230355,
+            "period": 0.33229900752694874,
+            "CD_max": 3.2054383733996588,
+            "CL_max": 0.9506046802860515,
+            "CL_min": -0.9834348116856662,
+            "dp": 2.4451943868011266
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.161093107751555,
+            0.9508140532863348
+          ],
+          [
+            6.493266277770739,
+            0.9528381266732154
+          ],
+          [
+            6.825617639112277,
+            0.951689588319407
+          ],
+          [
+            7.158009423591521,
+            0.9503069118194586
+          ],
+          [
+            7.490146201703406,
+            0.9520183101793634
+          ],
+          [
+            7.822445209230355,
+            0.9491910503927397
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33206760507391114,
+        "St": 0.3011434975047992,
+        "CD_max": 3.2054375221953757,
+        "CD_min": 3.142019927861485,
+        "CL_max": 0.9511053711363945,
+        "CL_min": -0.9832827470566617,
+        "dp": 2.4449920963595666,
+        "period_spread": 0.00019198377354585192
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.006804742703210298,
+        "CL_max": 0.035938570060389474,
+        "St": 0.0029165057346433043,
+        "dp": 0.015310262579864897
+      },
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "one or more force errors exceed tier"
+      ],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.584987536072731,
+      "wall_seconds": 592.265136115253,
+      "seconds_per_time": 74.03314201440662,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 126.89249950627055,
+      "developed_seconds_per_time": 63.44624975313528,
+      "trained_flow_model": true,
+      "mean_trained_leaves": 139.9187499999877,
+      "mean_latent_unknowns": 559.6749999999508,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 22300.31249999872,
+      "initial_seconds": 5.562143472954631,
+      "steps": 78972,
+      "cg_iterations": 78972,
+      "velocity_iterations": 499487,
+      "poisson_residual_max": 6.214418523754513e-14,
+      "velocity_residual_max": 9.999850655632273e-11,
+      "mean_leaves": 1238.9062499999288,
+      "mean_reduced_leaves": 139.9187499999877,
+      "mean_unknowns": 22859.98749999867,
+      "regrids": 160,
+      "fit_count": 130576,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 4980,
+      "pressure_auxiliary_padded": 6184,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 183216,
+      "levels": 0,
+      "direct_factor_nonzeros": 1063812,
+      "direct_factorization_seconds": 0.04711104743182659,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 591.6080194599926,
+      "mean_pressure_coefficients": 4955.624999999715,
+      "panel": "threshold_03",
+      "subdirectory": "threshold_03",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/threshold_03",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".03",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "history_sha256": "4fd2f93327839b59d8f8515bfe263f4767caed99fe1538aeb7d01123a8af3fc4",
+      "weak_divergence_max": 4.1692328815412477e-16,
+      "history_path": "out/cluster/cycmp0311/output/threshold_03/trained_tol0.03_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "pod_tol0.03_rep0",
+      "kind": "pod",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "pod",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.33214032602010307,
+        "St": 0.3010775632042567,
+        "period_spread": 0.0009752749235468316,
+        "CD_max": 3.203386649929858,
+        "CD_min": 3.141667506073098,
+        "CL_max": 0.9474043755202298,
+        "CL_min": -0.9815726578502771,
+        "dp": 2.446723682467557,
+        "cycle_amplitude_spread": 0.0020908908437266864,
+        "cycle_spreads": {
+          "CD_max": 0.0004026126356714819,
+          "CL_max": 0.0015915113196880099,
+          "dp": 0.0020908908437266864
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.155312225921702,
+            "end": 6.487396356498169,
+            "period": 0.332084130576467,
+            "CD_max": 3.202530336094534,
+            "CL_max": 0.9468647483614349,
+            "CL_min": -0.9776400470443668,
+            "dp": 2.442728355732763
+          },
+          {
+            "begin": 6.487396356498169,
+            "end": 6.819598643402517,
+            "period": 0.33220228690434794,
+            "CD_max": 3.20381994229117,
+            "CL_max": 0.9471169106145167,
+            "CL_min": -0.9792689585377419,
+            "dp": 2.4449438614539987
+          },
+          {
+            "begin": 6.819598643402517,
+            "end": 7.151582279572851,
+            "period": 0.33198363617033433,
+            "CD_max": 3.202897834703385,
+            "CL_max": 0.9469758664705243,
+            "CL_min": -0.9799408913419833,
+            "dp": 2.444917727394878
+          },
+          {
+            "begin": 7.151582279572851,
+            "end": 7.483889843874252,
+            "period": 0.3323075643014004,
+            "CD_max": 3.2028362179836396,
+            "CL_max": 0.9475617104467462,
+            "CL_min": -0.9780914073080438,
+            "dp": 2.4416038601556345
+          },
+          {
+            "begin": 7.483889843874252,
+            "end": 7.816013856022217,
+            "period": 0.3321240121479656,
+            "CD_max": 3.203386649929858,
+            "CL_max": 0.9483725117287303,
+            "CL_min": -0.9815726578502771,
+            "dp": 2.446714377159545
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.155312225921702,
+            0.9462956778250384
+          ],
+          [
+            6.487396356498169,
+            0.9474338188978313
+          ],
+          [
+            6.819598643402517,
+            0.9468000023312021
+          ],
+          [
+            7.151582279572851,
+            0.9471517306098467
+          ],
+          [
+            7.483889843874252,
+            0.9479716902836457
+          ],
+          [
+            7.816013856022217,
+            0.9487733331738147
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33203508150494604,
+        "St": 0.30117299517494023,
+        "CD_max": 3.2033863023914617,
+        "CD_min": 3.1417780064180425,
+        "CL_max": 0.9473792879766253,
+        "CL_min": -0.9814894500141997,
+        "dp": 2.4467579001178454,
+        "period_spread": 0.000243896014059788
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.007440462933055003,
+        "CL_max": 0.03972797940378092,
+        "St": 0.00252596341022826,
+        "dp": 0.014689238697021212
+      },
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "one or more force errors exceed tier"
+      ],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.3137435968965292,
+      "wall_seconds": 553.9270272962749,
+      "seconds_per_time": 69.24087841203436,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 109.78901651103723,
+      "developed_seconds_per_time": 54.894508255518616,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 565.1499999999482,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 22220.999999998294,
+      "initial_seconds": 4.8554105423390865,
+      "steps": 78959,
+      "cg_iterations": 78959,
+      "velocity_iterations": 499124,
+      "poisson_residual_max": 6.248469054733722e-14,
+      "velocity_residual_max": 9.999961668283156e-11,
+      "mean_leaves": 1234.4999999999052,
+      "mean_reduced_leaves": 141.28749999998706,
+      "mean_unknowns": 22786.14999999824,
+      "regrids": 160,
+      "fit_count": 130208,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 4944,
+      "pressure_auxiliary_padded": 6184,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 182400,
+      "levels": 0,
+      "direct_factor_nonzeros": 1045008,
+      "direct_factorization_seconds": 0.04196521081030369,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 553.4985544420779,
+      "mean_pressure_coefficients": 4937.999999999621,
+      "panel": "threshold_03",
+      "subdirectory": "threshold_03",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/threshold_03",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".03",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "history_sha256": "755f1c5c48703d6fbbc4c2245126305a088de247511d4cb5f4b5774d56fef436",
+      "weak_divergence_max": 4.5225725111363275e-16,
+      "history_path": "out/cluster/cycmp0311/output/threshold_03/pod_tol0.03_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "bubble_tol0.03_rep0",
+      "kind": "bubble",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 8,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "Full untrained polynomial solenoidal complement",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3322542712263246,
+        "St": 0.3009743099190503,
+        "period_spread": 0.00035555374053198284,
+        "CD_max": 3.2048600878108813,
+        "CD_min": 3.1424038033767645,
+        "CL_max": 0.9516166933290454,
+        "CL_min": -0.9846118294754147,
+        "dp": 2.4467420279399703,
+        "cycle_amplitude_spread": 0.0015723704633170796,
+        "cycle_spreads": {
+          "CD_max": 0.0006337218064075552,
+          "CL_max": 0.0015723704633170796,
+          "dp": 0.0014234225347671864
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.1567209558144524,
+            "end": 6.488918616236562,
+            "period": 0.33219766042210974,
+            "CD_max": 3.20363924656142,
+            "CL_max": 0.9517907021399752,
+            "CL_min": -0.9824757348689169,
+            "dp": 2.444371041529171
+          },
+          {
+            "begin": 6.488918616236562,
+            "end": 6.821200541140489,
+            "period": 0.33228192490392683,
+            "CD_max": 3.2056699532362907,
+            "CL_max": 0.9519677364497567,
+            "CL_min": -0.9843712250124291,
+            "dp": 2.445495927115865
+          },
+          {
+            "begin": 6.821200541140489,
+            "end": 7.153516335811541,
+            "period": 0.332315794671052,
+            "CD_max": 3.203964114357553,
+            "CL_max": 0.95078149104216,
+            "CL_min": -0.9835877697876207,
+            "dp": 2.445967922667875
+          },
+          {
+            "begin": 7.153516335811541,
+            "end": 7.485734814666775,
+            "period": 0.3322184788552338,
+            "CD_max": 3.2039338074792374,
+            "CL_max": 0.9515893075559199,
+            "CL_min": -0.98231482572913,
+            "dp": 2.4432627685699515
+          },
+          {
+            "begin": 7.485734814666775,
+            "end": 7.8179923119460755,
+            "period": 0.33225749727930065,
+            "CD_max": 3.2048600878108813,
+            "CL_max": 0.9522778868050008,
+            "CL_min": -0.9846118294754147,
+            "dp": 2.446743276068894
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.1567209558144524,
+            0.9501857657225771
+          ],
+          [
+            6.488918616236562,
+            0.9533956385573733
+          ],
+          [
+            6.821200541140489,
+            0.9505398343421402
+          ],
+          [
+            7.153516335811541,
+            0.9510231477421799
+          ],
+          [
+            7.485734814666775,
+            0.9521554673696597
+          ],
+          [
+            7.8179923119460755,
+            0.952400306240342
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33236356780645837,
+        "St": 0.30087533558501184,
+        "CD_max": 3.2048208320892706,
+        "CD_min": 3.1425781595073397,
+        "CL_max": 0.9515664125224426,
+        "CL_min": -0.9845587091492384,
+        "dp": 2.4469861301060076,
+        "period_spread": 0.004576512792786168
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.006983922720802727,
+        "CL_max": 0.035458449899609334,
+        "St": 0.002868042939801585,
+        "dp": 0.01468185086180318
+      },
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "one or more force errors exceed tier"
+      ],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.30220338329672813,
+      "wall_seconds": 675.7161129619926,
+      "seconds_per_time": 84.46451412024908,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 110.42071785196254,
+      "developed_seconds_per_time": 55.21035892598127,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 0,
+      "mean_polynomial_bubble_unknowns": 1125.599999999901,
+      "mean_low_velocity_unknowns": 22229.77499999808,
+      "initial_seconds": 14.786650417372584,
+      "steps": 78974,
+      "cg_iterations": 78974,
+      "velocity_iterations": 499389,
+      "poisson_residual_max": 6.075205653155871e-14,
+      "velocity_residual_max": 9.999961106522255e-11,
+      "mean_leaves": 1234.9874999998933,
+      "mean_reduced_leaves": 140.69999999998763,
+      "mean_unknowns": 23355.37499999798,
+      "regrids": 160,
+      "fit_count": 129908,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 4944,
+      "pressure_auxiliary_padded": 6184,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 182112,
+      "levels": 0,
+      "direct_factor_nonzeros": 1046096,
+      "direct_factorization_seconds": 0.04244956187903881,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 675.2801754698157,
+      "mean_pressure_coefficients": 4939.949999999573,
+      "panel": "threshold_03",
+      "subdirectory": "threshold_03",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/threshold_03",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".03",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "history_sha256": "914ca2faaf0688d7214461c649ddeed1b4a61df79707670ec90e9c54a5fd6c5b",
+      "weak_divergence_max": 4.559049911582822e-16,
+      "history_path": "out/cluster/cycmp0311/output/threshold_03/bubble_tol0.03_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "poly_tol0.03_rep0",
+      "kind": "poly",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "leaf_enrichment_dimension": 4,
+      "leaf_low_velocity_coefficients": 18,
+      "leaf_output_order": 6,
+      "enrichment_description": "poly",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.33026530532505144,
+        "St": 0.30278687584691555,
+        "period_spread": 0.00437953477686634,
+        "CD_max": 3.2111937123409318,
+        "CD_min": 3.146832011028499,
+        "CL_max": 0.9621641635316515,
+        "CL_min": -0.9858353119864542,
+        "dp": 2.443010846016928,
+        "cycle_amplitude_spread": 0.010623579513963127,
+        "cycle_spreads": {
+          "CD_max": 0.000407786783301898,
+          "CL_max": 0.010623579513963127,
+          "dp": 0.004613721372497422
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.123176325376804,
+            "end": 6.452488814520305,
+            "period": 0.32931248914350153,
+            "CD_max": 3.210439392378318,
+            "CL_max": 0.95723649442655,
+            "CL_min": -0.9855591535420468,
+            "dp": 2.4543173503442692
+          },
+          {
+            "begin": 6.452488814520305,
+            "end": 6.783164088963656,
+            "period": 0.330675274443351,
+            "CD_max": 3.2117488016854687,
+            "CL_max": 0.9649857917700708,
+            "CL_min": -0.9946293075569808,
+            "dp": 2.4514782973957887
+          },
+          {
+            "begin": 6.783164088963656,
+            "end": 7.113922986497421,
+            "period": 0.330758897533765,
+            "CD_max": 3.2106583424408734,
+            "CL_max": 0.9672324192562136,
+            "CL_min": -0.9944315028716516,
+            "dp": 2.4533092204268443
+          },
+          {
+            "begin": 7.113922986497421,
+            "end": 7.444239381948934,
+            "period": 0.33031639545151315,
+            "CD_max": 3.2110326565144236,
+            "CL_max": 0.9674754019544447,
+            "CL_min": -0.9921979751331553,
+            "dp": 2.4525647500570433
+          },
+          {
+            "begin": 7.444239381948934,
+            "end": 7.774502852002061,
+            "period": 0.3302634700531266,
+            "CD_max": 3.2111937123409318,
+            "CL_max": 0.9620235769121913,
+            "CL_min": -0.9858353119864542,
+            "dp": 2.443009415430136
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.123176325376804,
+            0.9540321784288462
+          ],
+          [
+            6.452488814520305,
+            0.9604408104242538
+          ],
+          [
+            6.783164088963656,
+            0.9695307731158878
+          ],
+          [
+            7.113922986497421,
+            0.9649340653965394
+          ],
+          [
+            7.444239381948934,
+            0.97001673851235
+          ],
+          [
+            7.774502852002061,
+            0.9540304153120326
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.33006632633123567,
+        "St": 0.30296940954723667,
+        "CD_max": 3.2111936448597747,
+        "CD_min": 3.1471209618317233,
+        "CL_max": 0.9621220054308536,
+        "CL_min": -0.9858173700521113,
+        "dp": 2.4425758468796612,
+        "period_spread": 0.010121287928818525
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.005021468568838117,
+        "CL_max": 0.02476772396954041,
+        "St": 0.003137012479842216,
+        "dp": 0.016184420901688146
+      },
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "cycle amplitude spread absent or at least 0.5%",
+        "one or more force errors exceed tier"
+      ],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.29993873834609985,
+      "wall_seconds": 820.1113558225334,
+      "seconds_per_time": 102.51391947781667,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 182.4137371587376,
+      "developed_seconds_per_time": 91.2068685793688,
+      "trained_flow_model": false,
+      "mean_trained_leaves": 0,
+      "mean_latent_unknowns": 0,
+      "mean_polynomial_bubble_unknowns": 0,
+      "mean_low_velocity_unknowns": 29008.12499999778,
+      "initial_seconds": 8.211945872753859,
+      "steps": 79077,
+      "cg_iterations": 79077,
+      "velocity_iterations": 495141,
+      "poisson_residual_max": 5.936720182035493e-14,
+      "velocity_residual_max": 9.999979498071958e-11,
+      "mean_leaves": 1611.5624999998768,
+      "mean_reduced_leaves": 0.0,
+      "mean_unknowns": 29008.12499999778,
+      "regrids": 160,
+      "fit_count": 0,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 6552,
+      "pressure_auxiliary_padded": 8040,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 241696,
+      "levels": 0,
+      "direct_factor_nonzeros": 1417687,
+      "direct_factorization_seconds": 0.06090087629854679,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 819.7149377502501,
+      "mean_pressure_coefficients": 6446.249999999507,
+      "panel": "threshold_03",
+      "subdirectory": "threshold_03",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/threshold_03",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".03",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "reference": {
+        "CD_max": 3.2274,
+        "CL_max": 0.9866,
+        "St": 0.30184,
+        "dp": 2.4832
+      },
+      "reference_sha256": null,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "history_sha256": "ae61a9da51695afcbabbeb15e36d690318408a59bb0fc4f284611ab519bbaf7a",
+      "weak_divergence_max": 3.9099262808983e-16,
+      "history_path": "out/cluster/cycmp0311/output/threshold_03/poly_tol0.03_rep0_history.npz",
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ]
+    },
+    {
+      "key": "implicit_p2_tol.03_L5_rep0",
+      "scheme": "implicit",
+      "setting": "2:.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "progress_time": 7.99999999999934,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 5,
+        "period": 0.3307272936380219,
+        "St": 0.3023639171112655,
+        "period_spread": 0.0016937779990281825,
+        "CD_max": 3.214708860518968,
+        "CD_min": 3.15153884693801,
+        "CL_max": 0.9716233028762885,
+        "CL_min": -1.0011745320520091,
+        "dp": 2.4639288417975274,
+        "cycle_amplitude_spread": 0.003128500797902582,
+        "cycle_spreads": {
+          "CD_max": 0.0008162561841065735,
+          "CL_max": 0.003128500797902582,
+          "dp": 0.001255118180575495
+        },
+        "complete_cycles": [
+          {
+            "begin": 6.13269881126005,
+            "end": 6.463470768860734,
+            "period": 0.33077195760068445,
+            "CD_max": 3.2133708142361637,
+            "CL_max": 0.9713269108140435,
+            "CL_min": -1.0027515560561946,
+            "dp": 2.461372813600047
+          },
+          {
+            "begin": 6.463470768860734,
+            "end": 6.794001089256309,
+            "period": 0.3305303203955745,
+            "CD_max": 3.215104765011166,
+            "CL_max": 0.9712483730438599,
+            "CL_min": -1.0023126148967905,
+            "dp": 2.464095201926562
+          },
+          {
+            "begin": 6.794001089256309,
+            "end": 7.1250915882655255,
+            "period": 0.3310904990092167,
+            "CD_max": 3.2134155761388152,
+            "CL_max": 0.9729961181095349,
+            "CL_min": -1.0026905421793995,
+            "dp": 2.461647425454157
+          },
+          {
+            "begin": 7.1250915882655255,
+            "end": 7.455737307132189,
+            "period": 0.3306457188666636,
+            "CD_max": 3.212481467584404,
+            "CL_max": 0.9699576706112557,
+            "CL_min": -1.000783989657536,
+            "dp": 2.4610046071673493
+          },
+          {
+            "begin": 7.455737307132189,
+            "end": 7.786335279450159,
+            "period": 0.33059797231797017,
+            "CD_max": 3.214708860518968,
+            "CL_max": 0.9705468797052871,
+            "CL_min": -1.0011745320520091,
+            "dp": 2.4638470918534368
+          }
+        ],
+        "lift_peaks": [
+          [
+            6.13269881126005,
+            0.9737149805415204
+          ],
+          [
+            6.463470768860734,
+            0.9689388410865667
+          ],
+          [
+            6.794001089256309,
+            0.9735579050011532
+          ],
+          [
+            7.1250915882655255,
+            0.9724343312179166
+          ],
+          [
+            7.455737307132189,
+            0.9674810100045949
+          ],
+          [
+            7.786335279450159,
+            0.9736127494059793
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 5,
+        "period": 0.3307818234094192,
+        "St": 0.3023140720650385,
+        "CD_max": 3.214707408998132,
+        "CD_min": 3.1515421017344885,
+        "CL_max": 0.9715835594704906,
+        "CL_min": -1.0010653179025883,
+        "dp": 2.464212402903077,
+        "period_spread": 0.004958085774079432
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": {
+        "CD_max": 0.003932310677645101,
+        "CL_max": 0.015180110605829689,
+        "St": 0.0017357444714600767,
+        "dp": 0.007760614611176164
+      },
+      "force_admitted": true,
+      "force_admission_reasons": [],
+      "force_tier": 0.02,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.14054173603653908,
+      "wall_seconds": 884.4775026142597,
+      "seconds_per_time": 110.55968782678246,
+      "developed_window_begin": 6.0,
+      "developed_window_end": 8.0,
+      "developed_window_seconds": 207.52748084599807,
+      "developed_seconds_per_time": 103.76374042299904,
+      "initial_seconds": 3.02073647454381,
+      "steps": 78939,
+      "cg_iterations": 78939,
+      "velocity_iterations": 496633,
+      "poisson_residual_max": 5.6899911774339e-14,
+      "velocity_residual_max": 9.999984477006789e-11,
+      "mean_leaves": 1830.0749999998384,
+      "mean_unknowns": 32941.34999999709,
+      "regrids": 160,
+      "pressure_backend": "host_sparse_lu",
+      "pressure_coefficients": 7452,
+      "pressure_auxiliary_padded": 8040,
+      "coarse_coefficients": 0,
+      "sparse_nonzeros": 272520,
+      "levels": 0,
+      "direct_factor_nonzeros": 1709732,
+      "direct_factorization_seconds": 0.08133204840123653,
+      "direct_factor_cache_limit": 4,
+      "direct_tolerance_note": "Direct solve has no iterative tolerance; actual residual is measured. Compare against tight iterative solves.",
+      "solve_wall_seconds": 884.2800562027842,
+      "mean_pressure_coefficients": 7320.2999999993535,
+      "panel": "native_polynomial",
+      "subdirectory": "native_polynomial",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/native_polynomial",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "plan": "2:.03:5",
+        "end": 8.0,
+        "re": 100.0,
+        "eta": 5e-05,
+        "smooth": 0.15,
+        "inset": 2.0,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "window": 2.0,
+        "repeat": 1,
+        "no_body": false,
+        "pressure_degree": null,
+        "scheme": "implicit"
+      },
+      "history_sha256": "8bdba215be983dba8f671e45f468007e5831e1da9496b3a5582312b0ada7f382",
+      "weak_divergence_max": 3.8479432915867634e-16,
+      "history_path": "out/cluster/cycmp0311/output/native_polynomial/implicit_p2_tol.03_L5_rep0_history.npz",
+      "developed_tentative_force_gap_max": {
+        "CD": 0.00017259015284265544,
+        "CL": 0.002643704655036244
+      },
+      "raw_sample_count": 4000,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "implicit_force_gaps",
+        "sample_wall_trace"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "name": "threshold_03",
+      "driver": "job_mixed",
+      "args": [
+        "--model",
+        "nonlinear/cyldec/models/selected.pkl",
+        "--kinds",
+        "trained,pod,bubble,poly",
+        "--tolerances",
+        ".03",
+        "--lmax",
+        "5",
+        "--reduced-max-level",
+        "2",
+        "--end",
+        "8",
+        "--dt-factor",
+        "1.6",
+        "--startup-factor",
+        ".8",
+        "--startup-until",
+        ".5",
+        "--poisson-tol",
+        "1e-7",
+        "--regrid-time",
+        ".05",
+        "--clear-cache",
+        "--pressure-backend",
+        "direct"
+      ],
+      "status": "complete",
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/threshold_03",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "model": "nonlinear/cyldec/models/selected.pkl",
+        "kinds": "trained,pod,bubble,poly",
+        "tolerances": ".03",
+        "lmax": 5,
+        "reduced_max_level": 2,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "reference_statistics": null,
+        "frozen_protocol": null,
+        "q": 6,
+        "base": 3
+      },
+      "result_sha256": "e6955d3e353bc66eeffc93b8c5d1960825b65e7661011b569e89a770f3fd6c07"
+    },
+    {
+      "name": "native_polynomial",
+      "driver": "job_poly",
+      "args": [
+        "--scheme",
+        "implicit",
+        "--plan",
+        "2:.03:5",
+        "--pressure-backend",
+        "direct",
+        "--end",
+        "8",
+        "--dt-factor",
+        "1.6",
+        "--startup-factor",
+        ".8",
+        "--startup-until",
+        ".5",
+        "--poisson-tol",
+        "1e-7",
+        "--regrid-time",
+        ".05",
+        "--sample",
+        ".002",
+        "--clear-cache"
+      ],
+      "status": "complete",
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp0311/output/native_polynomial",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "plan": "2:.03:5",
+        "end": 8.0,
+        "re": 100.0,
+        "eta": 5e-05,
+        "smooth": 0.15,
+        "inset": 2.0,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "window": 2.0,
+        "repeat": 1,
+        "no_body": false,
+        "pressure_degree": null,
+        "scheme": "implicit"
+      },
+      "result_sha256": "760ce0f8d58709cabaa00b936d361fb993446a33bb00b84722b59e0027ec2d0e"
+    }
+  ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "source_commit": "e69307406e12f72ab95c9b130a740d9049f7563b",
+    "stdout_sha256": "cdabbc6e941aded411c376a39e9e1b0107cfdcb87c67b1d5328d94d92ceeb310",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "0141faa8ace632b92a78b524447ad43aa17873496370b53aa66a167ce3b441b2"
+  },
+  "derived_from": {
+    "job": "cycmp0311",
+    "result_sha256": "8da168702878f320178e84e8b8402d6caab308ca659ccd79a7e7821e5f4b549b",
+    "retained_path": "out/cluster/cycmp0311/output/result.json"
+  },
+  "repetition_summaries": [
+    {
+      "method": "trained",
+      "setting": "2:0.03:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_03",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 74.03314201440662
+    },
+    {
+      "method": "pod",
+      "setting": "2:0.03:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_03",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 69.24087841203436
+    },
+    {
+      "method": "bubble",
+      "setting": "2:0.03:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_03",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 84.46451412024908
+    },
+    {
+      "method": "poly",
+      "setting": "2:0.03:5",
+      "dt_factor": 1.6,
+      "panel": "threshold_03",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 102.51391947781667
+    },
+    {
+      "method": "implicit",
+      "setting": "2:.03:5",
+      "dt_factor": 1.6,
+      "panel": "native_polynomial",
+      "warm_count": 0,
+      "warm": null,
+      "qualified_warm_count": 0,
+      "cold_seconds_per_time": 110.55968782678246
+    }
+  ]
+}

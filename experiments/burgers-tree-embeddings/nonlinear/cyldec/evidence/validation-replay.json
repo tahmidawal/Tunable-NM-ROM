@@ -1,0 +1,43 @@
+{
+  "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+  "data_sha256": "320a20df0b8476e9e641289d2c83da6d29650a03aca9f035be035cc9b39a7d2b",
+  "numpy": "2.4.4",
+  "machine": "aarch64",
+  "accepted": true,
+  "rows": [
+    {
+      "level": 0,
+      "samples": 1331,
+      "absolute_differences_from_cluster": {
+        "trained_mean_mse": 3.677613769070831e-15,
+        "trained_median_squared_error": 1.211530875622202e-14,
+        "pod_mean_mse": 4.6629367034256575e-15
+      },
+      "architecture_share_of_remaining_squared_error_median": 0.9854341431638114,
+      "architecture_share_p05": 0.9351347512743252
+    },
+    {
+      "level": 1,
+      "samples": 8192,
+      "absolute_differences_from_cluster": {
+        "trained_mean_mse": 2.0192181260370035e-15,
+        "trained_median_squared_error": 9.454242944073599e-15,
+        "pod_mean_mse": 9.797718192317006e-15
+      },
+      "architecture_share_of_remaining_squared_error_median": 0.9969272924718201,
+      "architecture_share_p05": 0.9820384291397639
+    },
+    {
+      "level": 2,
+      "samples": 8192,
+      "absolute_differences_from_cluster": {
+        "trained_mean_mse": 7.013833958069426e-14,
+        "trained_median_squared_error": 8.908672410878893e-15,
+        "pod_mean_mse": 4.4228509743504674e-14
+      },
+      "architecture_share_of_remaining_squared_error_median": 0.9991637141405549,
+      "architecture_share_p05": 0.9889465970027509
+    }
+  ],
+  "note": "Independent CPU implementation of the saved encoder/decoder, no training or online timing; reproduces the recorded validation metrics and coefficient convention."
+}

@@ -16,13 +16,13 @@ def main():
             retained.append((job,data))
     lines=['# Incompressible cylinder leaves: experiment in progress','',
            'Provisional developed polynomial force results and retained startup failures. Numerical sensitivity checks and trained-leaf comparisons are still pending.',
-           '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. A polynomial setting meets the preliminary four-force tier; independent step and pressure checks are pending. Real decoder training and POD comparisons have not yet run.','',
+           '', 'The polynomial solver uses weak DG momentum equations and a compatible tree pressure projection. The implicit variant treats viscosity and immersed-body damping through the same verified sparse weak operator. A polynomial setting meets the preliminary four-force tier; independent step and pressure checks are pending. The independent shared decoder and equal-size POD are trained and retained; full developed comparisons are now being submitted.','',
            '## Required comparison','',
            '| Method | Force qualification | Evolved unknowns | Cold / warm seconds per simulated time unit |',
            '|---|---|---:|---|',
-           '| Trained incompressible leaves | Not trained or measured | — | — |',
+           '| Trained incompressible leaves | Trained independently; developed-force comparisons pending | — | — |',
            '| Polynomial incompressible leaves | Preliminary force tier passed; numerical sensitivity pending | See complete invocation table | Provisional cold timing only |',
-           '| Same-size POD leaves | Not trained or measured | — | — |',
+           '| Same-size POD leaves | Same donor data and coordinate count; developed comparisons pending | — | — |',
            '| Released weakly compressible tree | Cited below; retained A100 results | Cited below | Includes compilation; different allocation |',
            '| Basilisk and finite elements | Cited below; CPU hardware | Cited below | Different hardware and protocols |',
            '| Earlier global reduced models | Cited below; different training/scoring protocol | Cited below | Rollout after training |','',
@@ -32,7 +32,7 @@ def main():
            '|---|---|---|---:|---:|---:|---:|---:|']
     for job,result in retained:
         for row in result['rows']:
-            mode=row.get('scheme',result['config'].get('scheme','explicit'))
+            mode=row.get('kind',row.get('scheme',result['config'].get('scheme','explicit')))
             lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / {row['repeat']} | {row['status']} | {fmt(row.get('invocation_config',result['config']).get('end'))} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
     lines.extend(['','## Force and stationarity evidence','',
         'Each row comes from the same invocation as its cost above. Force admission is preliminary until the independent step, pressure, space and mask checks are complete. Errors are absolute relative percentages. Native-sample quadratic extrema are used when an assessed history is present, with the released estimator retained beside them. [Analytic estimator fixture](evidence/cycle-sampling-v2.json).','',
@@ -66,7 +66,7 @@ def main():
             '| Job | State | Allocated seconds so far | Source |','|---|---|---:|---|']
     for r in accounting['jobs']:lines.append(f"| {r['name']} / {r['id']} | {r.get('state','unknown')} | {r.get('elapsed_seconds',0)} | `{r['commit']}` |")
     lines+=['','## Open work and verdict','',
-            'Polynomial space/time and pressure-tolerance checks, independent training trajectories, real trained/POD flow validation, complete threshold ladders, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.','',
+            'The polynomial half-step/pressure checks and independent training are complete. Full trained/POD/polynomial threshold ladders, selected sensitivities, Reynolds generalization and repeated same-allocation final timings remain open. The learned-leaf and tree-versus-classical questions are unanswered. Startup stability and architectural constraints cannot establish either win.','',
             '## Glossary','',
             'DG: discontinuous Galerkin coupling through weak volume and face integrals. Projection: pressure correction enforcing discrete divergence constraints. Leaf: one active rectangle in the quadtree. POD: linear modes learned from snapshot covariance. Decoder: nonlinear map trained from independent flow data. Evolved unknowns: independent time-integrated coordinates; pressure and solver work arrays are auxiliary. Cold: first invocation including compilation. Warm: a fresh complete solve after compilation. Whole-run: initialization and startup included. Cycle: one developed vortex-shedding period. Drag/lift: force along/across the channel. Strouhal: dimensionless shedding frequency. Pressure difference: front-minus-back cylinder probe pressure half a period after a lift maximum. Tolerance: refinement or iterative-solver threshold, as labeled. Inset: displacement of the smoothed immersed mask into the solid. Mach: velocity relative to artificial sound speed in the released solver. Relative error: difference divided by the reference magnitude. Absolute lift error: difference without that division. Rollout: time evolution after a global reduced model has been trained. A100: the cluster GPU used for new timings. Admission: the numerical checks required before a result supports a comparison.']
     text='\n'.join(lines)+'\n';(C.HERE/'REPORT.md').write_text(text);(C.HERE/'SUMMARY.md').write_text(text)

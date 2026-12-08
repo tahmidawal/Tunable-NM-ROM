@@ -226,3 +226,7 @@ Added a stronger untrained polynomial-complement control (`bubble`): evolve ever
 The paired real-trained Re80 startup pilot passes its prospective direct-backend rule (`models/provenance.json`): all repetitions, timing arrays, exact state hashes, residuals and field gap are retained. Use direct pressure for every full comparison row, with host factorization/transfers/solves charged online. This is not a developed-flow speed claim. Pressure qualification will cross-check selected full trajectories against tight CG; never pretend changing an ignored direct tolerance is a tolerance check.
 
 Each threshold panel now includes the four mixed representations and the natural polynomial implementation, all on one A100. The natural control has the same selected pressure backend and startup schedule, preventing an artificial win against a slower representation wrapper. Submit 0.01 and 0.03 first, then the finer settings, respecting measured cost and the remaining ceiling. No force-scored Re100/Re95 case selected the model or backend.
+
+### First full threshold panel submitted
+
+`cycmp0110`, job 7995537, is queued from source `544fed717`, mirror `7f96cfa16`, for all five representations at threshold 0.01, time eight, shared direct pressure and the declared startup ramp. The exact small trained artifact is included in the committed archive. Its sbatch and ledger were immediately committed. The 0.03 panel follows after committing/mirroring the updated bookkeeping; finer thresholds and complete checks remain required.

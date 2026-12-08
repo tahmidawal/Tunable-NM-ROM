@@ -1,0 +1,44 @@
+{
+  "result_sha256": "629baf1f12c8e5a63dd649970febe37db214f876959dff2a39cbe202dd06c05d",
+  "models": [
+    {
+      "name": "q6_f7_k8",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    },
+    {
+      "name": "q6_f7_k12",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    },
+    {
+      "name": "q6_f7_k16",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    },
+    {
+      "name": "q8_f7_k8",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    },
+    {
+      "name": "q8_f7_k12",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    },
+    {
+      "name": "q8_f7_k16",
+      "status": "failed",
+      "error": "UnboundLocalError(\"cannot access local variable 'basis' where it is not associated with a value\")",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train_panel.py\", line 19, in main\n    r2_train.main();r=json.loads((target/'result.json').read_text())\n    ~~~~~~~~~~~~~^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train21/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_train.py\", line 24, in main\n    q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()\n                                ^^^^^\nUnboundLocalError: cannot access local variable 'basis' where it is not associated with a value\n"
+    }
+  ],
+  "successfully_trained_models": 0,
+  "failure": "The imported basis function was shadowed by a later local POD basis variable; fixed by an explicit import alias. The panel failed before optimization. No weights or validation scores were used.",
+  "job": 8015531
+}

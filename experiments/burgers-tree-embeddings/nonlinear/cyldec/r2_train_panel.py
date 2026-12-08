@@ -11,8 +11,8 @@ def main():
     result=dict(meta=C.metadata(),config=vars(a),status='running',round=2,rows=[],models=[])
     C.save(out/'result.json',result)
     for q in (6,8):
-        for k in (8,12,16):
-            name=f'q{q}_f7_k{k}';target=out/name;entry=dict(name=name,status='running')
+        for k in (10,12,16):
+            name=f'q{q}_f8_k{k}';target=out/name;entry=dict(name=name,status='running')
             result['models'].append(entry);C.save(out/'result.json',result)
             try:
                 sys.argv=['r2_train','--out',str(target),'--datasets',*a.datasets,'--q',str(q),'--k',str(k),'--steps',str(a.steps),'--levels','0,1,2,3','--width','64']
@@ -23,5 +23,7 @@ def main():
             except Exception as exc:
                 traceback.print_exc();entry.update(status='failed',error=repr(exc),traceback=traceback.format_exc())
             C.save(out/'result.json',result)
-    result['status']='complete';C.save(out/'result.json',result)
+    result['status']='complete' if all(v['status']=='complete' for v in result['models']) else 'failed'
+    C.save(out/'result.json',result)
+    if result['status']!='complete':raise SystemExit(1)
 if __name__=='__main__':main()

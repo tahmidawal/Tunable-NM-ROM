@@ -1,0 +1,210 @@
+{
+  "plan_sha256": "208c2098026401aa6e5c054317653baf5bdc7066b991f3e7fecc26b593df48ed",
+  "reference": {
+    "CD_max": 3.2274,
+    "CL_max": 0.9866,
+    "St": 0.30184,
+    "dp": 2.4832
+  },
+  "checks": [
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+        "key": "trained_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_half_step"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 6.699600255698655e-07,
+        "CL_max": 7.186819014298961e-05,
+        "St": 4.045705801651854e-06,
+        "dp": 5.723791481339378e-05
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 6.699600255698655e-07,
+        "CL_max": 7.032714417476737e-05,
+        "St": 7.660806135398584e-06,
+        "dp": 5.758165009042693e-05
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+        "key": "trained_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_tight_cg"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 1.8218197739402706e-13,
+        "CL_max": 1.0886172248351676e-12,
+        "St": 1.0608617968539214e-11,
+        "dp": 9.363930020839755e-13
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 1.8218197739402706e-13,
+        "CL_max": 1.0099586099747394e-12,
+        "St": 3.763701662959487e-12,
+        "dp": 2.829208803087947e-13
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+        "key": "pod_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half_step"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 5.909319003019311e-07,
+        "CL_max": 5.1709031780953034e-05,
+        "St": 4.607705517896639e-06,
+        "dp": 5.761589467693904e-05
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 5.909319003019311e-07,
+        "CL_max": 6.794177737418181e-05,
+        "St": 5.842701972874774e-06,
+        "dp": 5.772332848821351e-05
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+        "key": "pod_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_tight_cg"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 6.373617215174723e-13,
+        "CL_max": 3.994709826795908e-12,
+        "St": 1.4845150170246262e-12,
+        "dp": 8.963334084119337e-13
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 6.373617215174723e-13,
+        "CL_max": 1.7149716113510895e-11,
+        "St": 1.0679606917569382e-12,
+        "dp": 8.584198644008942e-13
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0311-forces.json",
+        "sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+        "key": "implicit_p2_tol.03_L5_rep0",
+        "panel": "native_polynomial"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "implicit_p2_tol0.03_L5_rep0",
+        "panel": "native_half_step"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 5.42997881068465e-07,
+        "CL_max": 7.466945950868232e-05,
+        "St": 3.8943939082029185e-06,
+        "dp": 4.650490631403289e-05
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 5.42997881068465e-07,
+        "CL_max": 7.421926276403316e-05,
+        "St": 4.277312170192361e-06,
+        "dp": 4.652185318874256e-05
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0311-forces.json",
+        "sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e",
+        "key": "implicit_p2_tol.03_L5_rep0",
+        "panel": "native_polynomial"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "sha256": "affe443f8a96fd06e9fd12445fefaf93e901f62d3a042a7d406c25c311330299",
+        "key": "implicit_p2_tol0.03_L5_rep0",
+        "panel": "native_tight_cg"
+      },
+      "relative_statistic_changes": {
+        "CD_max": 2.501562197147592e-13,
+        "CL_max": 4.631743329978861e-13,
+        "St": 1.976656021181948e-12,
+        "dp": 3.730549660708886e-13
+      },
+      "threshold": 0.003,
+      "changes_pass": true,
+      "single_cycle_relative_statistic_changes": {
+        "CD_max": 2.501562197147592e-13,
+        "CL_max": 7.142292253492671e-13,
+        "St": 4.450418594769441e-12,
+        "dp": 1.722204852954294e-13
+      },
+      "single_cycle_changes_pass": true,
+      "both_force_admitted": true,
+      "qualified": true,
+      "note": "Accuracy-only comparison; no wall-time ratios across allocations."
+    }
+  ],
+  "all_requested_checks_qualified": true
+}

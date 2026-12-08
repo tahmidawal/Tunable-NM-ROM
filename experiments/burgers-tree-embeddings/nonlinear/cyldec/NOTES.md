@@ -4,7 +4,7 @@
 
 The goal remains active. Owner-directed round two supersedes the old final-panel and finest-sweep plan. Do not end while owned jobs are live. Poll actual Slurm state with a sleeping loop, collect terminal jobs with checksums, delete only retained owned remote directories, and continue.
 
-Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: seven fixed pressure-visible moments plus eight/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the learned pressure kernel and the no-finer-face-neighbor guard on every rebuilt tree; the compatible pressure solve then stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
+Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: eight fixed pressure-compatible coordinates plus ten/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the learned pressure kernel and the no-finer-face-neighbor guard on every rebuilt tree; the compatible pressure solve then stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
 
 Keep cycmpfront17 and cycheck10014 running until completion and collect them as round-one evidence; never cancel them for the priority change. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
 
@@ -12,7 +12,7 @@ The requested force target is now one percent in every metric, with stationary a
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T07:02:05.098994+00:00; charged 31.6503 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T07:37:04.014350+00:00; charged 32.3494 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -29,10 +29,11 @@ Accounting snapshot: 2026-12-08T07:02:05.098994+00:00; charged 31.6503 GPU-hours
 | cycmp0110 | 7995537 | COMPLETED | 5848 | `544fed717` |
 | cycmp0311 | 7995828 | COMPLETED | 3556 | `e69307406` |
 | cycmp00312 | 8004581 | CANCELLED by 34493 | 6458 | `82438b404` |
-| cycheck10014 | 8009794 | RUNNING | 12393 | `ecb50b84f` |
-| cycmpfront17 | 8011692 | RUNNING | 10549 | `b21fb3120` |
+| cycheck10014 | 8009794 | COMPLETED | 13461 | `ecb50b84f` |
+| cycmpfront17 | 8011692 | COMPLETED | 11741 | `b21fb3120` |
 | cycmpn00319 | 8012330 | COMPLETED | 3839 | `9d794799b` |
 | cyr2train20 | 8015143 | CANCELLED by 34493 | 0 | `69b5654fd` |
+| cyr2train21 | 8015531 | COMPLETED | 17 | `d77b1a0b6` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -354,3 +355,21 @@ The proposed full locally solenoidal output keeps only five affine moments and t
 The preliminary five-moment design would require a changing tangent pressure matrix. Before fitting or target scoring, replace it with the minimal seven-dimensional pressure-visible subspace of locally solenoidal fields. Learned modes may change all higher normal traces and interior/quadratic fields, while their whole-face degree-one normal moments vanish. A reduced leaf cannot have a finer face neighbor: half-face tests would otherwise see those higher traces. This guard and actual matrix action D E must be checked on each tree, not assumed. Fixed-plus-learned output spans the same full solenoidal space as the five-moment proposal, so its architecture floor is unchanged. Learned coordinates now comprise more than half the state of each candidate reduced leaf.
 
 Only the new, verified PENDING training allocation 8015143 was cancelled, with zero Slurm elapsed seconds. It is checksum-retained and its own remote directory removed. The cancellation/source evidence is preserved; neither cycmpfront17 nor cycheck10014 was cancelled. Retrain using seven fixed pressure-visible moments, with the same six candidate sizes and the count-based selection formula amended before any fit. The round-two runtime remains under implementation.
+
+### Replacement fixed-space operator fixture passes
+
+The mixed-level synthetic fixture passes. Full weak diffusion/body action versus the new projected implicit operator has relative gap 1.11126875257e-15; learned pressure-kernel action is 6.03744317554e-16; corrected weak divergence is 3.37095693487e-14. The velocity solve leaves inactive padded coefficients identically zero. An intentionally invalid coarse reduced leaf with a finer face neighbor is rejected. These are correctness checks, not trained-flow force or timing results. The local invocation is conservatively charged one minute.
+
+The amended six-candidate training allocation is cyr2train21, ID 8015531, source d77b1a0b6, mirrored as b61705bd4 and immediately booked in f25ea26f3. It uses the seven-moment basis, with independent donors only. The cancelled preliminary cyr2train20 has zero allocated seconds and retained source/cancellation evidence; its remote directory is removed. Both older panels continue untouched. Next implement the broad selector and BDF2/AB2 integration using the verified static fixed-space matrices, run independent Re80 stability/step/cost fixtures, then freeze/select weights before either target flow. No new target-flow score exists.
+
+### Pressure rank failure and pre-scoring correction
+
+The first replacement evolution smoke fails after switching leaves, with its exact failure retained in `evidence/r2-smoke-first-failure.json`. A dedicated pressure-space probe finds spurious pressure null modes when only the locally solenoidal fixed space is used. `evidence/r2-pressure-rank.json` compares explicit completions and shows that one additional fixed divergence mode removes the numerical nullspace; further completion modes are unnecessary in this fixture. Use the minimal eight-coordinate fixed space and twelve/sixteen learned coordinates, so learning remains a majority of each reduced state. Repeat the evolution fixture before scoring. This is a finite-dimensional pressure-space correction, not artificial compressibility or a learned state hidden in polynomial buffers.
+
+The first actual training allocation, cyr2train21, ended before fitting because the imported basis function was shadowed by a local eigenvector variable. All candidates failed; the root wrapper completion state did not signify trained models. The error, raw logs, source and checksums are retained and its remote directory removed. The import alias is fixed, and the wrapper will fail explicitly if a fit fails. No weights or validation metrics from this allocation were used.
+
+### Completed pressure space passes replacement evolution
+
+After the single fixed pressure-space completion, the identity-control equilibrium smoke passes with relative field error 1.84189267741e-14 and 88 active replacement leaves. Inactive fixed-coordinate padding remains zero. The null-mode failure of the earlier seven-moment space remains retained; it is not a successful configuration. The deployed fixed count is eight, and prospective trained sizes are ten/twelve/sixteen, all strictly larger than the fixed part. The six-candidate validation rule is amended to use eight plus the learned size before the first successful fitting/scoring.
+
+Round-one cycheck10014 and cycmpfront17 are complete, checksum-retained, audited and removed remotely. Their complete new force rows remain round-one evidence. The original selected numerical checks are assessed using the preserved pre-frontier candidate snapshot, not a later threshold choice. The repaired training driver uses an unambiguous basis-function alias and fails its job if any candidate fit fails. New target-flow scores are still absent.

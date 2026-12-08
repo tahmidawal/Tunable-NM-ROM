@@ -6,22 +6,22 @@ import numpy as np
 import jax,jax.numpy as jnp
 import optax
 import model as M
-from r2_basis import basis
+from r2_basis import basis as field_basis
 from data import FORBIDDEN_REYNOLDS
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--datasets',nargs='+',required=True)
-    ap.add_argument('--k',type=int,default=8);ap.add_argument('--levels',default='0,1,2,3',help='Train only the declared eligible coarse wake levels');ap.add_argument('--width',type=int,default=64);ap.add_argument('--steps',type=int,default=30000)
+    ap.add_argument('--k',type=int,default=10);ap.add_argument('--levels',default='0,1,2,3',help='Train only the declared eligible coarse wake levels');ap.add_argument('--width',type=int,default=64);ap.add_argument('--steps',type=int,default=30000)
     ap.add_argument('--batch',type=int,default=512);ap.add_argument('--validation-re',type=float,default=80.)
     ap.add_argument('--q',type=int,help='Optional smaller decoder polynomial order, projected from retained full moments')
-    ap.add_argument('--base',type=int,help='Unused compatibility argument; round two fixes seven pressure-visible moments')
+    ap.add_argument('--base',type=int,help='Unused compatibility argument; round two fixes eight pressure coordinates')
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True);records=[];xs=[];levels=[];res=[];floors=[];field_norms=[];architecture=None
     for name in a.datasets:
         path=Path(name);assert not path.name.lower().startswith('test')
         with np.load(path) as v:
             assert not np.isin(v['reynolds'],FORBIDDEN_REYNOLDS).any()
-            arch=(a.q or int(v['q']),7);assert arch[0]<=int(v['q']);assert architecture in (None,arch);architecture=arch
-            q,b=arch;F,E,basis_metadata=basis(q);full=v['coefficients'].copy()
+            arch=(a.q or int(v['q']),8);assert arch[0]<=int(v['q']);assert architecture in (None,arch);architecture=arch
+            q,b=arch;F,E,basis_metadata=field_basis(q);full=v['coefficients'].copy()
             xx=full[:,:,:q,:q].reshape(len(full),-1)@E
             fixed=full[:,:,:q,:q].reshape(len(full),-1)@F
             floor=np.maximum(np.sum(full**2,axis=(1,2,3))-np.sum(fixed**2,axis=1)-np.sum(xx**2,axis=1),0.)
@@ -49,7 +49,7 @@ def main():
     rng=np.random.default_rng(2026120701);train_ids=np.flatnonzero(train)
     validation_ids=np.concatenate([rng.choice(np.flatnonzero(val&(level==l)),min(2048,int(np.sum(val&(level==l)))),replace=False) for l in np.unique(level[val])])
     vx=jnp.asarray(X[validation_ids]);vc=M.feature(level[validation_ids])
-    result=dict(meta=C.metadata(),config=vars(a),datasets=records,q=architecture[0],fixed_moments=7,basis_metadata=basis_metadata,
+    result=dict(meta=C.metadata(),config=vars(a),datasets=records,q=architecture[0],fixed_moments=8,basis_metadata=basis_metadata,
                 train_reynolds=np.unique(re[train]).tolist(),validation_reynolds=np.unique(re[val]).tolist(),status='training',history=[])
     initial_params=jax.tree_util.tree_map(lambda x:np.asarray(x).copy(),params)
     result['initial_validation_mse']=float(np.asarray(evaluate(params,vx,vc)).mean())
@@ -100,7 +100,7 @@ def main():
                             maximum_condition=float(condition.max()),decoder_nonlinear_correction_median=float(np.median(correction)),
                             additivity_defect_median=float(np.median(defect)),additivity_defect_p95=float(np.quantile(defect,.95)),
                             nonlinearity_note='Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score.'))
-    artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],fixed_moments=7,basis_metadata=basis_metadata,F=F,E=E,round=2,training_reynolds=result['train_reynolds'],
+    artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],fixed_moments=8,basis_metadata=basis_metadata,F=F,E=E,round=2,training_reynolds=result['train_reynolds'],
                   validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True,validation_tangent=tangent)
     with (out/'model.pkl').open('wb') as f:pickle.dump(artifact,f)
     initial_leaves=jax.tree_util.tree_leaves(initial_params);selected_leaves=jax.tree_util.tree_leaves(selected)

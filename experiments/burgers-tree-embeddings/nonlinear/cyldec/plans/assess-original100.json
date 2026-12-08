@@ -1,0 +1,88 @@
+{
+  "reference": {
+    "CD_max": 3.2274,
+    "CL_max": 0.9866,
+    "St": 0.30184,
+    "dp": 2.4832
+  },
+  "checks": [
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "key": "trained_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_half_step"
+      }
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "key": "trained_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained_tight_cg"
+      }
+    },
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "key": "pod_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half_step"
+      }
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0110-forces.json",
+        "key": "pod_tol0.01_rep0",
+        "panel": "threshold_01"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_tight_cg"
+      }
+    },
+    {
+      "kind": "half_step",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0311-forces.json",
+        "key": "implicit_p2_tol.03_L5_rep0",
+        "panel": "native_polynomial"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "implicit_p2_tol0.03_L5_rep0",
+        "panel": "native_half_step"
+      }
+    },
+    {
+      "kind": "backend",
+      "base": {
+        "file": "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-11-18-burgers-tree-embeddings/experiments/burgers-tree-embeddings/nonlinear/cyldec/evidence/cycmp0311-forces.json",
+        "key": "implicit_p2_tol.03_L5_rep0",
+        "panel": "native_polynomial"
+      },
+      "check": {
+        "file": "nonlinear/cyldec/evidence/cycheck10014-forces.json",
+        "key": "implicit_p2_tol0.03_L5_rep0",
+        "panel": "native_tight_cg"
+      }
+    }
+  ]
+}

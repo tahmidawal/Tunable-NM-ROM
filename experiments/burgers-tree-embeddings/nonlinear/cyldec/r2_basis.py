@@ -1,4 +1,4 @@
-"""Minimal pressure-visible moments plus a full locally solenoidal learned field.
+"""Eight fixed pressure coordinates plus a full locally solenoidal learned field.
 
 Unlike round one, the learned part replaces quadratic coefficients and may
 change higher normal traces. Its complete-face degree-one flux moments vanish.
@@ -9,7 +9,7 @@ This module is NumPy-only and never opens data on import.
 import numpy as np
 from solenoidal import table
 
-def basis(q,aspect=(2.2/16,.41/3)):
+def basis(q,aspect=(2.2/16,.41/3),completion=True):
     x,w=np.polynomial.legendre.leggauss(2*q);x=(x+1)/2;w=w/2
     B=table(x,q);d=B.T@(w[:,None]*table(x,q,True));eye=np.eye(q)
     hx,hy=aspect
@@ -39,9 +39,17 @@ def basis(q,aspect=(2.2/16,.41/3)):
     assert np.max(abs(divergence@E))<1e-10
     assert np.max(abs(trace@E))<1e-10
     assert np.max(abs(E[[0,q*q]]))<1e-12
-    return F,E,dict(q=q,fixed_moments=7,learnable_dimension=E.shape[1],
+    # The strictly solenoidal fixed space has spurious pressure modes for
+    # central DG traces. One constant-divergence Riesz mode completes it.
+    # It is orthogonal to the entire solenoidal space, hence to E and F.
+    if completion:
+        H=divergence.T[:,0].copy();H/=np.linalg.norm(H)
+        assert np.max(abs(E.T@H))<1e-12 and np.max(abs(F.T@H))<1e-12
+        F=np.column_stack([F,H])
+    fixed=F.shape[1]
+    return F,E,dict(q=q,fixed_moments=fixed,learnable_dimension=E.shape[1],
         divergence_max=float(np.max(abs(divergence@E))),orthogonality_max=float(np.max(abs(E.T@E-np.eye(E.shape[1])))),
-        normal_trace_constraint="whole-face pressure moments only",low_trace_max=float(np.max(abs(trace@E))),mean_preserving=True,pointwise_local_divergence_free=True)
+        normal_trace_constraint="whole-face pressure moments only",low_trace_max=float(np.max(abs(trace@E))),mean_preserving=True,learned_pointwise_local_divergence_free=True,constant_divergence_completion=bool(completion))
 
 if __name__=='__main__':
     for q in (6,8):print(basis(q)[2])

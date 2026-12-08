@@ -1,7 +1,7 @@
 """Replacement leaf states, including their changing normal traces.
 
 Native leaves evolve eighteen quadratic velocity coefficients. Reduced leaves
-evolve ONLY seven pressure-visible moments and k learned/POD coordinates. Native buffers
+evolve ONLY eight pressure coordinates and k learned/POD coordinates. Native buffers
 on reduced leaves and reduced buffers on native leaves must remain zero.
 """
 import common as C
@@ -11,10 +11,10 @@ import model as M
 
 class Space:
     def __init__(self,artifact,kind='trained'):
-        assert artifact['round']==2 and artifact['fixed_moments']==7
+        assert artifact['round']==2 and artifact['fixed_moments']==8
         assert kind in ('trained','pod','bubble','poly')
         assert not set(artifact['training_reynolds'])&{95.,100.}
-        self.kind=kind;self.q=int(artifact['q']);self.base=3;self.fixed=7
+        self.kind=kind;self.q=int(artifact['q']);self.base=3;self.fixed=8
         self.F=jnp.asarray(artifact['F']);self.E=jnp.asarray(artifact['E'])
         self.k=self.E.shape[1] if kind=='bubble' else int(artifact['k'])
         self.params=jax.tree_util.tree_map(jnp.asarray,artifact['params'])
@@ -72,7 +72,7 @@ class Space:
     def _rate(self,field,frame,reduced,sparse):
         b=field[:,:,:3,:3]*(1-reduced[:,None,None,None])
         aa,zz=self.coordinates(field,frame,sparse)
-        a=jnp.zeros((len(field),7)).at[sparse['ids']].add(aa)
+        a=jnp.zeros((len(field),8)).at[sparse['ids']].add(aa)
         z=jnp.zeros((len(field),self.k)).at[sparse['ids']].add(zz)
         return b,a,z
 
@@ -87,8 +87,8 @@ class Space:
 
     def counts(self,reduced):
         r=int(np.sum(reduced));n=len(reduced)
-        return dict(evolved_unknowns=18*(n-r)+(7+self.k)*r,
-                    native_unknowns=18*(n-r),fixed_reduced_unknowns=7*r,
+        return dict(evolved_unknowns=18*(n-r)+(8+self.k)*r,
+                    native_unknowns=18*(n-r),fixed_reduced_unknowns=8*r,
                     learned_unknowns=self.k*r if self.kind=='trained' else 0,
                     pod_unknowns=self.k*r if self.kind=='pod' else 0,
                     untrained_full_field_unknowns=self.k*r if self.kind=='bubble' else 0)

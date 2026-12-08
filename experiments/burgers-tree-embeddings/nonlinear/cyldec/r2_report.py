@@ -161,6 +161,14 @@ def main():
         f"Charged allocation plus conservative local tests: {number(accounting['allocated_gpu_seconds']/3600)} GPU-hours of {accounting['ceiling_gpu_hours']}, snapshot {accounting['utc']}. Every allocation is listed; pending reservations are not reported as spent compute.",'',
         '| Job / ID | State | Allocated seconds | Archived source |','|---|---|---:|---|']
     for row in accounting['jobs']:lines.append(f"| {row['name']} / {row['id']} | {row.get('state','unknown')} | {row.get('elapsed_seconds',0)} | `{row['commit']}` |")
+    inventory=read('evidence/r2-execution-inventory.json')
+    if inventory:
+        lines+=['',f"Prospective held-out inventory: {inventory['physical_settings']} distinct physical settings, {inventory['attempted_physical_settings']} attempted and {inventory['unexecuted_physical_settings']} without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.",'']
+        missing=[r for r in inventory['rows'] if not r['attempted']]
+        if missing:
+            lines+=['Registered settings without a retained attempt have no measured force or cost and support no conclusion.','',
+                '| Unexecuted Re95 method | Threshold/specification | Step factor | Variant |','|---|---|---:|---|']
+            for row in missing:lines.append(f"| {row['kind']} | {row['setting']} | {number(row['dt_factor'])} | {row['phase']} |")
     lines+=['','## Glossary','',
         'Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Relative error: difference divided by reference magnitude. Absolute error: difference without division.','',
         'Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: one shared decoder used with several active coordinate counts; inactive entries are zero. POD: optimal linear modes from the same donors. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.','',

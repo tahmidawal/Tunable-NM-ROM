@@ -36,7 +36,7 @@ All four relative errors must pass the declared one-percent tier under both stat
 | cyr2nest26 | width32 | 1.90791 | 0.000688005 | `08de55e7868c34b8d39acbc0d4584da68eed56e0e147e4f64f8271435a3189cd` |
 | cyr2nest26 | width64 | 1.7303 | 0.000439092 | `105347705793a26f4c3e2916119cc492cd3cdc24e5f616d390507397853e0ecb` |
 
-The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).
+The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis, and is optimal for the same normalized high-field reconstruction objective used in training. This is not a claim of globally optimal physical-field error. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).
 
 Frozen trained choice `constant`: output order 6, width 64, active coordinate choices [16]. Each accepted trained leaf evolves its actual fixed count plus the selected learned count, totaling 24–30 coordinates over supported interface patterns. It does not retain the native 18-coefficient block. Unused entries in padded buffers remain zero. Weights and base matrices are byte-identical to the original donor-training artifact; only the optimal POD control and wrapper metadata were rebuilt. [Frozen weight provenance](models/r2_provenance.json).
 
@@ -58,6 +58,18 @@ Selected donor artifact: `constant`. Its independent step choices are retained b
 | pod / pod_3.2 | True | 0.00086698% | 123.684 | 3.2 |
 | bubble / bubble_1.6 | True | 0% | 156.325 | 1.6 |
 | poly / poly_1.6 | True | 0% | 178.545 | 1.6 |
+## Algebra and equilibrium verification
+
+Synthetic mixed-interface tests verify the actual weak operator and pressure kernel. No-body Poiseuille tests exercise adaptation and zero padding. These local correctness fixtures do not qualify cylinder forces or supply table timings. The short genuine trained smoke uses the rejected nested-width candidate and is explicitly identified; final model qualification comes from its complete target invocations.
+
+| Fixture | Status | Relative field/operator error | Pressure residual | Maximum learned pressure action | Inactive state |
+|---|---|---:|---:|---:|---:|
+| [Coarse/fine weak operator](evidence/r2-linear-fixture.json) | passed | 1.31561e-15 | 8.2506e-14 | 1.13933e-15 | 0 |
+| [Full untrained interface](evidence/r2-interface-smoke.json) | passed | 1.70523e-14 | 2.95642e-13 | 1.05023e-15 | 0 |
+| [Variable-rank POD / direct pressure](evidence/r2-nested-smoke.json) | passed | 1.40047e-14 | 3.93774e-13 | 1.05023e-15 | 0 |
+| [Variable-rank POD / tight tree CG](evidence/r2-nested-cg-smoke.json) | passed | 1.40537e-14 | 9.99475e-11 | 1.05023e-15 | 0 |
+| [Genuine nested-width candidate](evidence/r2-nested-trained-smoke.json) | passed | 0.000622461 | 7.95656e-14 | 1.88099e-16 | — |
+
 ## Complete target observations
 
 Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible.
@@ -65,6 +77,8 @@ Each force/count/time row is one complete solver invocation. Cold means its firs
 `cyr2main28`: pending collection/analysis.
 
 `cyr2fine29`: pending collection/analysis.
+
+`cyr2nat30`: pending collection/analysis.
 
 ### Complete retained natural-polynomial ladder
 
@@ -146,7 +160,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 33.8833 GPU-hours of 70, snapshot 2026-12-08T10:49:43.416350+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 35.2419 GPU-hours of 70, snapshot 2026-12-08T11:37:29.108492+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -174,6 +188,9 @@ Charged allocation plus conservative local tests: 33.8833 GPU-hours of 70, snaps
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
+| cyr2main28 / 8032146 | RUNNING | 2185 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2fine29 / 8032264 | RUNNING | 2124 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
+| cyr2nat30 / 8032429 | RUNNING | 522 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
 
 ## Glossary
 

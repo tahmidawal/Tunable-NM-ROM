@@ -5,6 +5,7 @@ import numpy as np
 from analyze_run import analyze
 from measure import assess,repetition_summary
 from bench import cylinder_case as CY
+from r2_metrics import event_metrics,energy_diagnostic
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('job');a=ap.parse_args();result=analyze(a.job)
@@ -29,6 +30,11 @@ def main():
             gaps=dict(mean_unknowns=abs(total/end-row['mean_unknowns']),mean_reduced_coordinates=abs(latent/end-row['mean_reduced_coordinates']))
             assert max(gaps.values())<1e-6,gaps
             row['event_count_audit']=dict(passed=True,absolute_gaps=gaps)
+            whole=event_metrics(rr,end);developed=event_metrics(rr,end,max(0.,end-2.))
+            assert abs(whole['mean_unknowns']-row['mean_unknowns'])<1e-6
+            row['event_replayed_whole_counts']=whole;row['developed_counts']=developed
+            row['coordinate_energy_diagnostic']=energy_diagnostic(rr,max(0.,end-2.))
+            row['wake_region_definition']='All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels.'
         if row['status']=='ok':
             key=(row.get('panel'),row.get('kind','natural'),row['setting'],config.get('dt_factor'))
             groups.setdefault(key,[]).append(row)

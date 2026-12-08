@@ -42,7 +42,7 @@ def main():
     train=read('evidence/cyr2nest26-validation.json')
     if train:
         for row in train['models']:lines.append(f"| cyr2nest26 | {row['name']} | {number(row.get('parameter_relative_change'))} | {number(row.get('validation_mse'))} | `{row.get('model_sha256','—')}` |")
-    lines+=['','The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).','']
+    lines+=['','The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis, and is optimal for the same normalized high-field reconstruction objective used in training. This is not a claim of globally optimal physical-field error. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).','']
     provenance=read('models/r2_provenance.json')
     if provenance:
         counts=[f+k for f in provenance['fixed_count_by_pattern'] for k in provenance['rank_options'] if k>f]
@@ -55,7 +55,17 @@ def main():
             '| Method/option | Stable field gate | Difference from own baseline | Post-startup seconds/unit | Step factor |', '|---|---|---:|---:|---:|']
         for row in selection.get('step_options',[]):lines.append(f"| {row['kind']} / {row['panel']} | {row['eligible']} | {percent(row['gap'])} | {number(row['cost'])} | {number(row['dt_factor'])} |")
     else:lines+=['Final donor-only nested selection is pending. The constant-rank fallback and every intermediate selection remain retained. No target result is inferred from validation reconstruction.','']
-    lines+=['## Complete target observations','',
+    lines+=['## Algebra and equilibrium verification','',
+        'Synthetic mixed-interface tests verify the actual weak operator and pressure kernel. No-body Poiseuille tests exercise adaptation and zero padding. These local correctness fixtures do not qualify cylinder forces or supply table timings. The short genuine trained smoke uses the rejected nested-width candidate and is explicitly identified; final model qualification comes from its complete target invocations.','',
+        '| Fixture | Status | Relative field/operator error | Pressure residual | Maximum learned pressure action | Inactive state |','|---|---|---:|---:|---:|---:|']
+    fixture=read('evidence/r2-linear-fixture.json')
+    if fixture:lines.append(f"| [Coarse/fine weak operator](evidence/r2-linear-fixture.json) | {fixture['status']} | {number(fixture['weak_diffusion_relative_gap'])} | {number(fixture['pressure_residual'])} | {number(fixture['pressure']['learned_pressure_kernel_max'])} | {number(fixture['inactive_coordinate_max'])} |")
+    for filename,label in [('r2-interface-smoke.json','Full untrained interface'),('r2-nested-smoke.json','Variable-rank POD / direct pressure'),('r2-nested-cg-smoke.json','Variable-rank POD / tight tree CG'),('r2-nested-trained-smoke.json','Genuine nested-width candidate')]:
+        fixture=read('evidence/'+filename)
+        if fixture:
+            info=fixture['statistics'];inactive=fixture.get('inactive_latent_max',fixture.get('inactive_fixed_coordinate_max'))
+            lines.append(f"| [{label}](evidence/{filename}) | {fixture['status']} | {number(fixture['relative_equilibrium_error'])} | {number(info['poisson_residual_max'])} | {number(info['learned_pressure_kernel_max'])} | {number(inactive)} |")
+    lines+=['','## Complete target observations','',
         'Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible.','']
     for entry in index['jobs']:
         name=entry['name'];result=read(f'evidence/{name}-r2.json')
@@ -68,6 +78,11 @@ def main():
             method=row.get('kind','natural polynomial');phase='cold' if row['repeat']==0 else f"warm {row['repeat']}"
             frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if method=='trained' else None)
             lines.append(f"| {method} / {row['setting']} / {phase} | {row['status']} | {errors(row)} | {row.get('joint_force_admitted',False)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} |")
+        for row in result['rows']:
+            if row.get('kind')=='trained' and row.get('developed_counts'):
+                whole=row['event_replayed_whole_counts'];late=row['developed_counts'];activity=row.get('coordinate_energy_diagnostic')
+                lines += [f"Trained `{row['setting']}` repetition {row['repeat']}: whole/developed learned coordinate fraction {percent(whole['reduced_coordinate_fraction'])}/{percent(late['reduced_coordinate_fraction'])}; wake learned coordinate fraction {percent(whole['wake_reduced_coordinate_fraction'])}/{percent(late['wake_reduced_coordinate_fraction'])}; wake area coverage {percent(whole['wake_reduced_area_fraction'])}/{percent(late['wake_reduced_area_fraction'])}. Wake denominators include native fine leaves at every level."]
+                if activity:lines += [f"Its sampled median learned share of nonmean field energy on trained leaves is {percent(activity['median_reduced_field_share_of_nonmean_energy_on_reduced_leaves'])}. This excludes native wake leaves and is not a whole-wake energy fraction."]
         for row in result.get('repetition_summaries',[]):
             warm=row.get('warm')
             if warm:lines += [f"Warm `{row['kind']}` `{row['setting']}`: all samples {warm['values']}; median {number(warm['median'])}, range {number(warm['minimum'])}–{number(warm['maximum'])}, outliers {warm['outlier_count']}. No sample was discarded."]
@@ -82,7 +97,9 @@ def main():
     lines+=['## Qualification and verdict','']
     if checks:
         lines+=['| Reynolds / method / check | Both force screens | Largest stationary change | Largest literal-period change | Exact configuration/source match | Qualified |','|---|---|---:|---:|---|---|']
-        for row in checks['checks']:lines.append(f"| {row['reynolds']} / {row['kind']} / {row['check']} | {row['both_force_admitted']} | {percent(max(row['stationary_changes'].values()))} | {percent(max(row['literal_changes'].values()))} | {row['configuration_matched']} | {row['qualified']} |")
+        for row in checks['checks']:
+            stationary=list(row['stationary_changes'].values());literal=list(row['literal_changes'].values())
+            lines.append(f"| {row['reynolds']} / {row['kind']} / {row['check']} | {row['both_force_admitted']} | {percent(max(stationary) if all(v is not None for v in stationary) else None)} | {percent(max(literal) if all(v is not None for v in literal) else None)} | {row['configuration_matched']} | {row['qualified']} |")
     verdict=read('evidence/r2-verdict.json')
     lines += [verdict['plain_verdict'] if verdict else 'No learned-leaf win is established. Full target observations, selected checks and repeated same-allocation comparisons remain pending.','',
         'The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.','',

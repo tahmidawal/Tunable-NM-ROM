@@ -1,0 +1,252 @@
+{
+  "raw_sha256": "7b9401a46f8b7de287dfe6fa599f5c95c21dfff625e8ca3872b593e80ed18239",
+  "rows": [
+    {
+      "panel": "trained_1.6",
+      "count_gap": 1.4551915228366852e-11,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 26582.499999999996,
+        "mean_pressure_coefficients": 5484.0,
+        "mean_leaves": 1371.0,
+        "mean_reduced_leaves": 283.16666666666663,
+        "mean_native_unknowns": 19581.0,
+        "mean_fixed_reduced_unknowns": 2470.833333333333,
+        "mean_reduced_coordinates": 4530.666666666666,
+        "reduced_coordinate_fraction": 0.1704379447631587,
+        "wake_reduced_coordinate_fraction": 0.601482464874433,
+        "wake_reduced_leaf_fraction": 0.9056503198294243,
+        "wake_reduced_area_fraction": 0.99589146027251
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.48339416772563076,
+        "minimum_latent_norm": 1.5531176735819436,
+        "minimum_latent_rate_norm": 4.168308820757458,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    },
+    {
+      "panel": "trained_3.2",
+      "count_gap": 1.4551915228366852e-11,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 26582.499999999996,
+        "mean_pressure_coefficients": 5484.0,
+        "mean_leaves": 1371.0,
+        "mean_reduced_leaves": 283.16666666666663,
+        "mean_native_unknowns": 19581.0,
+        "mean_fixed_reduced_unknowns": 2470.833333333333,
+        "mean_reduced_coordinates": 4530.666666666666,
+        "reduced_coordinate_fraction": 0.1704379447631587,
+        "wake_reduced_coordinate_fraction": 0.601482464874433,
+        "wake_reduced_leaf_fraction": 0.9056503198294243,
+        "wake_reduced_area_fraction": 0.99589146027251
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.4833944526803896,
+        "minimum_latent_norm": 1.5531177949530726,
+        "minimum_latent_rate_norm": 4.168271735183894,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    },
+    {
+      "panel": "pod_1.6",
+      "count_gap": 3.637978807091713e-12,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 26157.166666666668,
+        "mean_pressure_coefficients": 5412.0,
+        "mean_leaves": 1353.0,
+        "mean_reduced_leaves": 264.66666666666663,
+        "mean_native_unknowns": 19590.0,
+        "mean_fixed_reduced_unknowns": 2332.5,
+        "mean_reduced_coordinates": 4234.666666666666,
+        "reduced_coordinate_fraction": 0.16189317140617931,
+        "wake_reduced_coordinate_fraction": 0.5958304997303191,
+        "wake_reduced_leaf_fraction": 0.8981900452488686,
+        "wake_reduced_area_fraction": 0.9958174551538248
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.48687131484334284,
+        "minimum_latent_norm": 1.6830485333957503,
+        "minimum_latent_rate_norm": 4.076123491985945,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    },
+    {
+      "panel": "pod_3.2",
+      "count_gap": 3.637978807091713e-12,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 26157.166666666668,
+        "mean_pressure_coefficients": 5412.0,
+        "mean_leaves": 1353.0,
+        "mean_reduced_leaves": 264.66666666666663,
+        "mean_native_unknowns": 19590.0,
+        "mean_fixed_reduced_unknowns": 2332.5,
+        "mean_reduced_coordinates": 4234.666666666666,
+        "reduced_coordinate_fraction": 0.16189317140617931,
+        "wake_reduced_coordinate_fraction": 0.5958304997303191,
+        "wake_reduced_leaf_fraction": 0.8981900452488686,
+        "wake_reduced_area_fraction": 0.9958174551538248
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.48687177947255683,
+        "minimum_latent_norm": 1.6830488729426478,
+        "minimum_latent_rate_norm": 4.075896854039933,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    },
+    {
+      "panel": "bubble_1.6",
+      "count_gap": 0.0,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25812.5,
+        "mean_pressure_coefficients": 5255.000000000001,
+        "mean_leaves": 1313.7500000000002,
+        "mean_reduced_leaves": 108.25000000000001,
+        "mean_native_unknowns": 21699.000000000004,
+        "mean_fixed_reduced_unknowns": 1039.2500000000002,
+        "mean_reduced_coordinates": 3074.2500000000005,
+        "reduced_coordinate_fraction": 0.11909927360774819,
+        "wake_reduced_coordinate_fraction": 0.43235356163420285,
+        "wake_reduced_leaf_fraction": 0.39399454049135574,
+        "wake_reduced_area_fraction": 0.7629693221437704
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 26874.833333333332,
+        "mean_pressure_coefficients": 5406.999999999999,
+        "mean_leaves": 1351.7499999999998,
+        "mean_reduced_leaves": 127.16666666666664,
+        "mean_native_unknowns": 22042.499999999996,
+        "mean_fixed_reduced_unknowns": 1200.3333333333333,
+        "mean_reduced_coordinates": 3632.0,
+        "reduced_coordinate_fraction": 0.13514502415518856,
+        "wake_reduced_coordinate_fraction": 0.4643412669663974,
+        "wake_reduced_leaf_fraction": 0.4336459221369706,
+        "wake_reduced_area_fraction": 0.8008736465449136
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.47599063561831917,
+        "minimum_latent_norm": 1.4141154420173967,
+        "minimum_latent_rate_norm": 4.065181418696805,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    },
+    {
+      "panel": "poly_1.6",
+      "count_gap": 2.9103830456733704e-11,
+      "whole": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 34931.25,
+        "mean_pressure_coefficients": 7762.5,
+        "mean_leaves": 1940.625,
+        "mean_reduced_leaves": 0.0,
+        "mean_native_unknowns": 34931.25,
+        "mean_fixed_reduced_unknowns": 0.0,
+        "mean_reduced_coordinates": 0.0,
+        "reduced_coordinate_fraction": 0.0,
+        "wake_reduced_coordinate_fraction": 0.0,
+        "wake_reduced_leaf_fraction": 0.0,
+        "wake_reduced_area_fraction": 0.0
+      },
+      "late": {
+        "begin": 0.6,
+        "end": 1.2,
+        "mean_unknowns": 38744.99999999999,
+        "mean_pressure_coefficients": 8609.999999999998,
+        "mean_leaves": 2152.4999999999995,
+        "mean_reduced_leaves": 0.0,
+        "mean_native_unknowns": 38744.99999999999,
+        "mean_fixed_reduced_unknowns": 0.0,
+        "mean_reduced_coordinates": 0.0,
+        "reduced_coordinate_fraction": 0.0,
+        "wake_reduced_coordinate_fraction": 0.0,
+        "wake_reduced_leaf_fraction": 0.0,
+        "wake_reduced_area_fraction": 0.0
+      },
+      "energy": {
+        "samples": 7,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.0,
+        "minimum_latent_norm": 0.0,
+        "minimum_latent_rate_norm": 0.0,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      }
+    }
+  ],
+  "scope": "CPU replay of complete independent Re80 validation events; no new GPU timing or target score."
+}

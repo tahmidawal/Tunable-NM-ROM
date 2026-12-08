@@ -5796,6 +5796,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T10:53:44.650457+00:00"
+    "submitted_utc": "2026-12-08T10:53:44.650457+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "cyr2fine29",
+    "id": 8032264,
+    "reserved_minutes": 480,
+    "commit": "4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2fine29",
+    "driver": "nonlinear/cyldec/r2_panel.py",
+    "args": "--plan nonlinear/cyldec/plans/r2-100-fine.json --model nonlinear/cyldec/models/selected_r2.pkl",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T10:59:12.707823+00:00"
   }
 ]

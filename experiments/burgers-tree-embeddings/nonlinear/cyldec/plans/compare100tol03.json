@@ -6,7 +6,7 @@
       "--model",
       "{model}",
       "--kinds",
-      "trained,pod,poly",
+      "trained,pod,bubble,poly",
       "--tolerances",
       ".03",
       "--lmax",
@@ -25,6 +25,35 @@
       "1e-7",
       "--regrid-time",
       ".05",
+      "--clear-cache",
+      "--pressure-backend",
+      "direct"
+    ]
+  },
+  {
+    "name": "native_polynomial",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "2:.03:5",
+      "--pressure-backend",
+      "direct",
+      "--end",
+      "8",
+      "--dt-factor",
+      "1.6",
+      "--startup-factor",
+      ".8",
+      "--startup-until",
+      ".5",
+      "--poisson-tol",
+      "1e-7",
+      "--regrid-time",
+      ".05",
+      "--sample",
+      ".002",
       "--clear-cache"
     ]
   }

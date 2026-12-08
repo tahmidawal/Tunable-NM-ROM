@@ -5473,8 +5473,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-07T20:09:34.108236+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 5492,
+    "state": "COMPLETED",
+    "elapsed_seconds": 18339,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5490,8 +5490,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-07T20:11:53.013932+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 5371,
+    "state": "COMPLETED",
+    "elapsed_seconds": 12611,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5506,6 +5506,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-07T21:42:50.341066+00:00"
+    "submitted_utc": "2026-12-07T21:42:50.341066+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 12548,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cytrain09",
+    "id": 7992841,
+    "reserved_minutes": 45,
+    "commit": "5dda65c4375ca0fa1c4d5880b4525e8e42e4e218",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cytrain09",
+    "driver": "nonlinear/cyldec/job_training_panel.py",
+    "args": "--datasets /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cytrain09/inputs/Re90.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cytrain09/inputs/Re110.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cytrain09/inputs/Re80.npz --backend-pilot nonlinear/cyldec/plans/trained-backend-pilot.json",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T01:19:26.788577+00:00"
   }
 ]

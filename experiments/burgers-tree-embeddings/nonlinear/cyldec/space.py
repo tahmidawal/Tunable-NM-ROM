@@ -7,14 +7,16 @@ from solenoidal import complement
 
 class Space:
     def __init__(self,artifact,kind='trained'):
-        assert kind in ('trained','pod','poly')
-        self.kind=kind;self.q=int(artifact['q']);self.base=int(artifact['base']);self.k=int(artifact['k'])
-        self.E=jnp.asarray(complement(self.q,self.base)[0]);self.params=jax.tree_util.tree_map(jnp.asarray,artifact['params'])
-        self.levels=sorted(artifact['pod']);self.pod=jnp.asarray(np.stack([artifact['pod'].get(l,np.zeros((self.E.shape[1],self.k))) for l in range(max(self.levels)+1)]))
+        assert kind in ('trained','pod','poly','bubble')
+        self.kind=kind;self.q=int(artifact['q']);self.base=int(artifact['base'])
+        self.E=jnp.asarray(complement(self.q,self.base)[0]);self.k=self.E.shape[1] if kind=='bubble' else int(artifact['k'])
+        self.params=jax.tree_util.tree_map(jnp.asarray,artifact['params']);self.levels=sorted(artifact['pod'])
+        self.pod=jnp.zeros((1,1,1)) if kind=='bubble' else jnp.asarray(np.stack([artifact['pod'].get(l,np.zeros((self.E.shape[1],self.k))) for l in range(max(self.levels)+1)]))
         self.decode=jax.jit(self._decode);self.fit=jax.jit(self._fit);self.rate=jax.jit(self._rate)
         self.decode_sparse=jax.jit(self._decode_sparse)
     def high(self,z,level):
         if self.kind=='poly':return jnp.zeros((len(z),self.E.shape[1]))
+        if self.kind=='bubble':return z
         if self.kind=='trained':return M.decode(self.params,z,M.feature(level))
         return jnp.einsum('ndk,nk->nd',self.pod[level],z)
     def _decode(self,base,z,level,reduced):
@@ -25,6 +27,7 @@ class Space:
         base=full[:,:,:self.base,:self.base]
         high=full.reshape(len(full),-1)@self.E
         if self.kind=='poly':z=jnp.zeros((len(full),self.k))
+        elif self.kind=='bubble':z=high
         elif self.kind=='trained':z=M.encode(self.params,high,M.feature(level))
         else:z=jnp.einsum('ndk,nd->nk',self.pod[level],high)
         rendered=self._decode(base,z,level,jnp.ones(len(full)))
@@ -34,6 +37,7 @@ class Space:
         base=full_rate[:,:,:self.base,:self.base]
         load=full_rate.reshape(len(full_rate),-1)@self.E
         if self.kind=='poly':dz=jnp.zeros_like(z)
+        elif self.kind=='bubble':dz=load
         elif self.kind=='trained':dz=M.tangent_project(self.params,z,level,load)
         else:dz=jnp.einsum('ndk,nd->nk',self.pod[level],load)
         return base,dz*reduced[:,None]
@@ -47,7 +51,8 @@ class Space:
         base=full_rate[:,:,:self.base,:self.base]
         if self.kind=='poly':return base,jnp.zeros_like(z)
         ids=sparse['ids'];load=full_rate[ids].reshape(len(ids),-1)@self.E
-        if self.kind=='trained':dz=M.tangent_project(self.params,z[ids],level[ids],load)
+        if self.kind=='bubble':dz=load
+        elif self.kind=='trained':dz=M.tangent_project(self.params,z[ids],level[ids],load)
         else:dz=jnp.einsum('ndk,nd->nk',self.pod[level[ids]],load)
         return base,jnp.zeros_like(z).at[ids].add(dz*sparse['valid'][:,None])
     def active(self,reduced):

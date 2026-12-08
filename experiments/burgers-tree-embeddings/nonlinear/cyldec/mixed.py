@@ -23,7 +23,7 @@ import hp_flux
 class Solver(Base):
     def __init__(self,artifact=None,kind='poly',q=8,base=4,reduced_max_level=None,allow_synthetic=False,**kw):
         if artifact is None:
-            assert kind=='poly';E,_=complement(q,base);k=min(8,E.shape[1]);basis=np.eye(E.shape[1],k)
+            assert kind in ('poly','bubble');E,_=complement(q,base);k=min(8,E.shape[1]);basis=np.eye(E.shape[1],k)
             artifact=dict(q=q,base=base,k=k,params={'basis':basis},pod={l:basis for l in range(8)})
         else:
             assert allow_synthetic or ('training_reynolds' in artifact and not set(artifact['training_reynolds'])&{95.,100.})

@@ -29,7 +29,7 @@ def main():
         assert artifact.get('training_reynolds') and not set(artifact['training_reynolds'])&{95.,100.};model_hash=C.sha(model_path)
         a.q=int(artifact['q']);a.base=int(artifact['base'])
     model_seconds=time.perf_counter()-model_started
-    assert artifact is not None or a.kinds=='poly','trained and POD rows require an independently trained artifact'
+    assert artifact is not None or a.kinds in ('poly','bubble'),'trained and POD rows require an independently trained artifact'
     reference=CY.REFERENCE if a.re==100. else None;reference_hash=None
     if a.reference_statistics:
         assert a.re!=100.,'Re100 always uses the fixed published benchmark'
@@ -44,14 +44,16 @@ def main():
     result=dict(meta=C.metadata(),config=vars(a),model_sha256=model_hash,model_storage=storage,reference=reference,reference_sha256=reference_hash,frozen_protocol_sha256=freeze_hash,status='running',rows=[])
     C.save(out/'result.json',result)
     for kind in a.kinds.split(','):
-        assert kind in ('poly','trained','pod')
+        assert kind in ('poly','trained','pod','bubble')
         constructed=time.perf_counter();sv=FlowSolver(artifact=artifact,kind=kind,q=a.q,base=a.base,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,poisson_tol=a.poisson_tol,
                   regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level)
         configuration_seconds=time.perf_counter()-constructed+model_seconds;first=True
         for tol in map(float,a.tolerances.split(',')):
             sv.tol=tol
             for rep in range(a.repeat):
-                key=f'{kind}_tol{tol:g}_rep{rep}';row=dict(key=key,kind=kind,setting=f'{sv.ref.p}:{tol:g}:{a.lmax}',repeat=rep,status='running')
+                key=f'{kind}_tol{tol:g}_rep{rep}';row=dict(key=key,kind=kind,setting=f'{sv.ref.p}:{tol:g}:{a.lmax}',repeat=rep,status='running',
+                    leaf_enrichment_dimension=sv.space.k,leaf_low_velocity_coefficients=2*sv.ref.P**2,leaf_output_order=sv.space.q,
+                    enrichment_description='Full untrained polynomial solenoidal complement' if kind=='bubble' else kind)
                 result['rows'].append(row);C.save(out/'result.json',result)
                 observer=None;schedule=Schedule(sv,a.dt_factor,a.startup_factor,a.startup_until)
                 try:
@@ -71,7 +73,8 @@ def main():
                     info['mean_pressure_coefficients']=info['mean_leaves']*(sv.pressure_degree+1 if sv.pressure_degree is not None else sv.ref.p)**2
                     row.update(status='ok',time_step_schedule=schedule.events,**assessment,**measured,trained_flow_model=kind=='trained',
                                mean_trained_leaves=info['mean_reduced_leaves'] if kind=='trained' else 0,
-                               mean_latent_unknowns=sv.space.k*info['mean_reduced_leaves'],
+                               mean_latent_unknowns=sv.space.k*info['mean_reduced_leaves'] if kind in ('trained','pod') else 0,
+                               mean_polynomial_bubble_unknowns=sv.space.k*info['mean_reduced_leaves'] if kind=='bubble' else 0,
                                mean_low_velocity_unknowns=2*sv.ref.P**2*info['mean_leaves'],**info)
                 except Exception as exc:
                     traceback.print_exc();row.update(status='failed',error=repr(exc),traceback=traceback.format_exc())

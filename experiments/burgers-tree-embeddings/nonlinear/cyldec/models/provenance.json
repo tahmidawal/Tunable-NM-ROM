@@ -1,0 +1,470 @@
+{
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "source_commit": "5dda65c4375ca0fa1c4d5880b4525e8e42e4e218",
+    "stdout_sha256": "22a52e8c22ff1646f99bb3dce67e675424bc437ada0597b5d78559933f237956",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "4c95756406281be35b90c528f41a457fdc414309734466649c3aa7a2738cac06"
+  },
+  "training_job": "cytrain09",
+  "training_result_sha256": "31e81b33f81946e6b38491fdc5b7576b4cd1b8d9d9d09c3dabf077476ed69044",
+  "donor_audit_sha256": "31e7c9ad1da37ed0480d5b00a721d479f6975b83c4790c00b193ec07fc30255e",
+  "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+  "model_bytes": 27331,
+  "candidates": [
+    {
+      "name": "q6_b3_k4",
+      "status": "complete",
+      "result_sha256": "d90e8225c83f4b2d77cda52093307643b36f73f77e1181ecb526c020928225ea",
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "initial_validation_mse": 0.10375296198744213,
+      "parameter_relative_change": 1.5565578916261489,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.10516484082993768,
+          "pod_mean_mse": 0.18948233540622286,
+          "trained_median_squared_error": 0.06423591156451185,
+          "pod_median_squared_error": 0.13452183450899163,
+          "trained_worst_squared_error": 1.1234295972271124,
+          "pod_worst_squared_error": 0.8915571865261895,
+          "full_field_trained_median_relative_error": 0.019724537373874005,
+          "full_field_pod_median_relative_error": 0.019948574933471346,
+          "full_field_trained_p95_relative_error": 0.14997899808432472,
+          "full_field_pod_p95_relative_error": 0.1506931260984759,
+          "constrained_space_median_relative_floor": 0.01952405067368554,
+          "trained_indicator_median": 0.15635366976459208,
+          "pod_indicator_median": 0.1583959401265242,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.052576659576318976,
+          "pod_mean_mse": 0.07807350190607906,
+          "trained_median_squared_error": 0.023053289018492785,
+          "pod_median_squared_error": 0.041861922438698934,
+          "trained_worst_squared_error": 1.1205571976110136,
+          "pod_worst_squared_error": 0.9031033419648993,
+          "full_field_trained_median_relative_error": 0.004412975945522785,
+          "full_field_pod_median_relative_error": 0.004423427892479542,
+          "full_field_trained_p95_relative_error": 0.0327080080638999,
+          "full_field_pod_p95_relative_error": 0.03272156216528334,
+          "constrained_space_median_relative_floor": 0.0044017174615801485,
+          "trained_indicator_median": 0.014528886923238093,
+          "pod_indicator_median": 0.014543939723777622,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.6712646484375,
+              "pod_fraction": 0.671142578125
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.1861572265625,
+              "pod_fraction": 0.1842041015625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.001708984375,
+              "pod_fraction": 0.0018310546875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 0.03967906423896575,
+          "pod_mean_mse": 0.04030285606924125,
+          "trained_median_squared_error": 0.007239245778130577,
+          "pod_median_squared_error": 0.00635258302428871,
+          "trained_worst_squared_error": 0.9396069618687561,
+          "pod_worst_squared_error": 0.9148673278087301,
+          "full_field_trained_median_relative_error": 0.0010857450246875748,
+          "full_field_pod_median_relative_error": 0.0010863932230509312,
+          "full_field_trained_p95_relative_error": 0.006934307410843838,
+          "full_field_pod_p95_relative_error": 0.006939338077524135,
+          "constrained_space_median_relative_floor": 0.0010850306672669904,
+          "trained_indicator_median": 0.001644996265758538,
+          "pod_indicator_median": 0.001644980141859895,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.954345703125,
+              "pod_fraction": 0.954345703125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.66650390625,
+              "pod_fraction": 0.6661376953125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.199951171875,
+              "pod_fraction": 0.2001953125
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.3125901457229183,
+          "median_condition": 2.6400861050584874,
+          "p99_condition": 4.483345970607284,
+          "maximum_condition": 4.797050230808222,
+          "decoder_nonlinear_correction_median": 0.5463435663396415,
+          "additivity_defect_median": 0.30110210545312766,
+          "additivity_defect_p95": 0.9149247659101353,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.45763696481716215,
+          "median_condition": 2.0405306884188823,
+          "p99_condition": 3.7753775343435936,
+          "maximum_condition": 4.334490955218656,
+          "decoder_nonlinear_correction_median": 0.20844982738542206,
+          "additivity_defect_median": 0.14420822777432213,
+          "additivity_defect_p95": 0.5172590093283963,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.3560812479959171,
+          "median_condition": 2.110967565042711,
+          "p99_condition": 3.4122563170610665,
+          "maximum_condition": 4.3799575707516505,
+          "decoder_nonlinear_correction_median": 0.15386435973715443,
+          "additivity_defect_median": 0.07028033800782102,
+          "additivity_defect_p95": 0.19943583318161728,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "train_samples": 35430,
+      "validation_samples": 17715,
+      "parameter_count": 3052
+    },
+    {
+      "name": "q8_b3_k8",
+      "status": "complete",
+      "result_sha256": "990e7362a167f8f2f7c43b3b347b5d00adba898bb0451d51f7e5a4c3c1edb9a4",
+      "model_sha256": "55b6b3f39cc8331c290d6ae366eeec5df96298578ec8fd792bdb8eef49c7e201",
+      "initial_validation_mse": 0.07493840657887633,
+      "parameter_relative_change": 1.6464211502953805,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.05291358995513828,
+          "pod_mean_mse": 0.07812946697729027,
+          "trained_median_squared_error": 0.043235804778816764,
+          "pod_median_squared_error": 0.059409139837582184,
+          "trained_worst_squared_error": 0.25773052059687995,
+          "pod_worst_squared_error": 0.3995457075697251,
+          "full_field_trained_median_relative_error": 0.019210659378880796,
+          "full_field_pod_median_relative_error": 0.019268135978294996,
+          "full_field_trained_p95_relative_error": 0.14519498217593796,
+          "full_field_pod_p95_relative_error": 0.14591764819337077,
+          "constrained_space_median_relative_floor": 0.019041168406826476,
+          "trained_indicator_median": 0.15166693258311367,
+          "pod_indicator_median": 0.15227164189173517,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.04355977125962585,
+          "pod_mean_mse": 0.06539835043008436,
+          "trained_median_squared_error": 0.023575797638580687,
+          "pod_median_squared_error": 0.03792405145573689,
+          "trained_worst_squared_error": 0.716400309823518,
+          "pod_worst_squared_error": 0.7155743081940567,
+          "full_field_trained_median_relative_error": 0.0043515532379885475,
+          "full_field_pod_median_relative_error": 0.004360597868667844,
+          "full_field_trained_p95_relative_error": 0.03189349883696483,
+          "full_field_pod_p95_relative_error": 0.031940121229461944,
+          "constrained_space_median_relative_floor": 0.004335690589166807,
+          "trained_indicator_median": 0.014267954431172982,
+          "pod_indicator_median": 0.01430970721606647,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.673583984375,
+              "pod_fraction": 0.67333984375
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.210205078125,
+              "pod_fraction": 0.208251953125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0025634765625,
+              "pod_fraction": 0.0025634765625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 0.025574993387530914,
+          "pod_mean_mse": 0.02791800268233412,
+          "trained_median_squared_error": 0.0072664248542052175,
+          "pod_median_squared_error": 0.006208499781267621,
+          "trained_worst_squared_error": 0.6530409548292428,
+          "pod_worst_squared_error": 0.6559889985352163,
+          "full_field_trained_median_relative_error": 0.0010327018232875952,
+          "full_field_pod_median_relative_error": 0.0010328269577429272,
+          "full_field_trained_p95_relative_error": 0.006851381679358073,
+          "full_field_pod_p95_relative_error": 0.006859076658702497,
+          "constrained_space_median_relative_floor": 0.0010319894859488598,
+          "trained_indicator_median": 0.0015741489468291546,
+          "pod_indicator_median": 0.001574209292687169,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.955810546875,
+              "pod_fraction": 0.955810546875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.684814453125,
+              "pod_fraction": 0.684814453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.2117919921875,
+              "pod_fraction": 0.2117919921875
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.3808802596895677,
+          "median_condition": 2.521239320857455,
+          "p99_condition": 3.4581415303681333,
+          "maximum_condition": 3.7355833163137917,
+          "decoder_nonlinear_correction_median": 0.499459768268532,
+          "additivity_defect_median": 0.17669561189760358,
+          "additivity_defect_p95": 0.37070013494500187,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.36354313561912704,
+          "median_condition": 2.315895712703849,
+          "p99_condition": 3.609404780637298,
+          "maximum_condition": 4.025228332618974,
+          "decoder_nonlinear_correction_median": 0.248603587559089,
+          "additivity_defect_median": 0.11133748196627133,
+          "additivity_defect_p95": 0.2752279919714472,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.35281723276242405,
+          "median_condition": 2.271478160611814,
+          "p99_condition": 3.7915273572659096,
+          "maximum_condition": 3.9867878912105454,
+          "decoder_nonlinear_correction_median": 0.19497134043126021,
+          "additivity_defect_median": 0.06595785838527399,
+          "additivity_defect_p95": 0.1519228276606392,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "train_samples": 35430,
+      "validation_samples": 17715,
+      "parameter_count": 4804
+    }
+  ],
+  "selection": {
+    "training_result_file": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cytrain09/output/models-result.json",
+    "training_result_sha256": "88f44bf15e3d6f9314022640b2295c843ab8e7715562acdf534fabe2874557a9",
+    "candidates": [
+      {
+        "name": "q6_b3_k4",
+        "q": 6,
+        "base": 3,
+        "k": 4,
+        "validation_gate_score": 0.7052001953125,
+        "maximum_p99_tangent_condition": 4.483345970607284,
+        "admissible": true,
+        "trained_to_pod_validation_mse": 0.9845223914353908,
+        "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+        "result_sha256": "d90e8225c83f4b2d77cda52093307643b36f73f77e1181ecb526c020928225ea"
+      },
+      {
+        "name": "q8_b3_k8",
+        "q": 8,
+        "base": 3,
+        "k": 8,
+        "validation_gate_score": 0.713104248046875,
+        "maximum_p99_tangent_condition": 3.7915273572659096,
+        "admissible": true,
+        "trained_to_pod_validation_mse": 0.9160753252493307,
+        "model_sha256": "55b6b3f39cc8331c290d6ae366eeec5df96298578ec8fd792bdb8eef49c7e201",
+        "result_sha256": "990e7362a167f8f2f7c43b3b347b5d00adba898bb0451d51f7e5a4c3c1edb9a4"
+      }
+    ],
+    "selected": {
+      "name": "q6_b3_k4",
+      "q": 6,
+      "base": 3,
+      "k": 4,
+      "validation_gate_score": 0.7052001953125,
+      "maximum_p99_tangent_condition": 4.483345970607284,
+      "admissible": true,
+      "trained_to_pod_validation_mse": 0.9845223914353908,
+      "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+      "result_sha256": "d90e8225c83f4b2d77cda52093307643b36f73f77e1181ecb526c020928225ea"
+    },
+    "rule": "Choose smallest output order/latent size within 95% of the best mean level-two validation representation-gate fraction; require p99 tangent condition below 1e6.",
+    "validation_reynolds": 80.0,
+    "training_reynolds": [
+      90.0,
+      110.0
+    ],
+    "scored_reynolds_excluded": [
+      95.0,
+      100.0
+    ],
+    "scored_flow_used_for_selection": false,
+    "model_sha256": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541"
+  },
+  "backend_selection": {
+    "pilot_result_sha256": "3697f559a326dca9f877bb52dd6483ecef7c7aa19bf715ae898aec0c9e4b3009",
+    "complete": true,
+    "selected": "direct",
+    "rule": "Use direct pressure only if all donor startup repetitions complete, the field gap is below 1e-7, direct residuals are below 1e-10, and the warm median is at least 1.5 times faster than CG.",
+    "note": "Exploratory coupling selection on Re80 startup; no developed-force qualification or learned-leaf speedup is inferred.",
+    "warm_summaries": {
+      "cg": {
+        "values": [
+          437.3524397363266,
+          437.2829529456794,
+          436.3420902875563
+        ],
+        "median": 437.2829529456794,
+        "minimum": 436.3420902875563,
+        "maximum": 437.3524397363266,
+        "outlier_count": 0,
+        "outlier_rule": "absolute deviation exceeds max(3 scaled MAD, 10% median); all observations retained"
+      },
+      "direct": {
+        "values": [
+          169.80416032175225,
+          169.7998042901357,
+          169.77769770349067
+        ],
+        "median": 169.7998042901357,
+        "minimum": 169.77769770349067,
+        "maximum": 169.80416032175225,
+        "outlier_count": 0,
+        "outlier_rule": "absolute deviation exceeds max(3 scaled MAD, 10% median); all observations retained"
+      }
+    },
+    "CG_over_direct_warm_ratio": 2.5752853766456476,
+    "final_relative_velocity_gap": 3.3850497176249655e-11,
+    "direct_pressure_residual_max": 5.742235665034636e-14,
+    "states": [
+      {
+        "file": "cg/trained_tol0.01_rep1_state.npz",
+        "sha256": "cfb823e9f89be3fb484bbb0c963d4ae886b9411c8e5849b22b44a33f03cfe079"
+      },
+      {
+        "file": "direct/trained_tol0.01_rep1_state.npz",
+        "sha256": "0a53bb9bb1128d1d778602397710f307dc214174a57d00591feef399e6ebbe02"
+      }
+    ],
+    "mean_reduced_leaves": {
+      "cg": [
+        63.833333333333414,
+        63.833333333333414,
+        63.833333333333414,
+        63.833333333333414
+      ],
+      "direct": [
+        63.833333333333414,
+        63.833333333333414,
+        63.833333333333414,
+        63.833333333333414
+      ]
+    }
+  },
+  "note": "Small final trained weights and equal-size POD bases; no training arrays or optimizer checkpoint are copied into the repository."
+}

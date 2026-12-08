@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-08T07:37:04.014350+00:00",
+  "utc": "2026-12-08T08:45:44.907067+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -329,14 +329,31 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T07:04:30.281696+00:00",
       "state": "COMPLETED",
-      "elapsed_seconds": 17
+      "elapsed_seconds": 17,
+      "allocated_cpus": 8,
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "cyr2train22",
+      "id": 8017137,
+      "reserved_minutes": 45,
+      "commit": "9be715d9083a37fa8a42a18c277b09e50556c27c",
+      "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22",
+      "driver": "nonlinear/cyldec/r2_train_panel.py",
+      "args": "--datasets /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re90.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re110.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re80.npz",
+      "gpu": "a100",
+      "baselines": null,
+      "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+      "submitted_utc": "2026-12-08T07:39:00.111585+00:00",
+      "state": "COMPLETED",
+      "elapsed_seconds": 261
     }
   ],
   "local": {
-    "local_elapsed_seconds": 1440,
-    "accounting": "Conservative one-minute charge for twenty-four local GPU invocations, including failures and the pressure-rank diagnostic. No local timing enters benchmark tables."
+    "local_elapsed_seconds": 1620,
+    "accounting": "Conservative one-minute charge for twenty-seven local GPU invocations, including failed and validation-only diagnostics. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 116458,
+  "allocated_gpu_seconds": 116899,
   "ceiling_gpu_hours": 70,
   "budget_authority": "Owner's round-two instruction, 2026-12-08: up to 70 GPU-hours total for this folder; all prior expenditure included."
 }

@@ -4,15 +4,15 @@
 
 The goal remains active. Owner-directed round two supersedes the old final-panel and finest-sweep plan. Do not end while owned jobs are live. Poll actual Slurm state with a sleeping loop, collect terminal jobs with checksums, delete only retained owned remote directories, and continue.
 
-Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: eight fixed pressure-compatible coordinates plus ten/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the learned pressure kernel and the no-finer-face-neighbor guard on every rebuilt tree; the compatible pressure solve then stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
+Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: eight fixed pressure-compatible coordinates plus ten/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the actual pressure kernel on every rebuilt tree. Each finer face adds two counted fixed coordinates; project these directions out of the decoder and refit optimal POD per pattern from the fitting donors. Require learned size greater than actual fixed count. The compatible pressure solve stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. R2_PROTOCOL fixes interface-compatible model selection before new validation metrics or target scoring; preserve the intermediate conforming selection. Coarse/fine operator and identity evolution fixtures pass. Next run interface selection, developed Re80 reconstruction and short actual trained Re80 evolution.
 
-Keep cycmpfront17 and cycheck10014 running until completion and collect them as round-one evidence; never cancel them for the priority change. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
+cycmpfront17 and cycheck10014 completed and are retained, audited and removed remotely. cyr2train22 genuinely trained all six independent candidates; its artifacts and histories are retained. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
 
 The requested force target is now one percent in every metric, with stationary and literal-period gates, step/pressure checks, cold/three-warm same-allocation timings and frozen Re95 transfer. Compare trained against equal-size POD, the full untrained field and natural polynomial. Learned coordinates must replace the old eighteen-coefficient fixed block and broadly carry the wake; report learned fractions explicitly.
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T07:37:04.014350+00:00; charged 32.3494 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T08:45:44.907067+00:00; charged 32.4719 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -34,6 +34,7 @@ Accounting snapshot: 2026-12-08T07:37:04.014350+00:00; charged 32.3494 GPU-hours
 | cycmpn00319 | 8012330 | COMPLETED | 3839 | `9d794799b` |
 | cyr2train20 | 8015143 | CANCELLED by 34493 | 0 | `69b5654fd` |
 | cyr2train21 | 8015531 | COMPLETED | 17 | `d77b1a0b6` |
+| cyr2train22 | 8017137 | COMPLETED | 261 | `9be715d90` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -373,3 +374,11 @@ The first actual training allocation, cyr2train21, ended before fitting because 
 After the single fixed pressure-space completion, the identity-control equilibrium smoke passes with relative field error 1.84189267741e-14 and 88 active replacement leaves. Inactive fixed-coordinate padding remains zero. The null-mode failure of the earlier seven-moment space remains retained; it is not a successful configuration. The deployed fixed count is eight, and prospective trained sizes are ten/twelve/sixteen, all strictly larger than the fixed part. The six-candidate validation rule is amended to use eight plus the learned size before the first successful fitting/scoring.
 
 Round-one cycheck10014 and cycmpfront17 are complete, checksum-retained, audited and removed remotely. Their complete new force rows remain round-one evidence. The original selected numerical checks are assessed using the preserved pre-frontier candidate snapshot, not a later threshold choice. The repaired training driver uses an unambiguous basis-function alias and fails its job if any candidate fit fails. New target-flow scores are still absent.
+
+### Interface completion and genuine donor training
+
+cyr2train22 completed all six genuine fits, using Re90/110 and validation Re80. The raw artifacts, histories, source audit and checksum manifest are retained and its terminal remote directory deleted. The earlier ten-coordinate conforming proxy selection is retained as an intermediate diagnostic.
+
+A developed Re80 policy reconstruction failed the no-finer-neighbor closure: forcing that guard spreads refinement through the connected wake. Replace it by the minimum actual subface constraint extensions, with two extra counted fixed directions per finer face, and project those directions out of the shared decoder and its tangent. Equal-size POD is optimally refitted inside each identical level/pattern space from the independent fitting donors. Twelve/sixteen learned candidates keep a learned majority beside at least one finer face; the ten-coordinate candidate is structurally excluded before new validation metrics or target scoring. R2_PROTOCOL records the amended selection formula.
+
+The coarse reduced/finer native interface weak-operator fixture passes, as does the full replacement equilibrium smoke. Their raw generated JSONs record errors, kernel actions and exact-zero padding. These are correctness fixtures only, not a cylinder result or learned win. All failed guard/rank configurations remain retained. No round-two target flow has been scored.

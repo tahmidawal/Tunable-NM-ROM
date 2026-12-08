@@ -22,16 +22,28 @@ def finer_neighbor_guard(l,ii,reduced,roots):
         bad[p]|=np.asarray(reduced)[p]&(l[p]<l[m])
     return bad
 
-def bases(q,F,reduced):
+def face_patterns(l,ii,roots):
+    patterns=np.zeros(len(l),np.int32)
+    for axis,face in enumerate(T.faces(l,ii,False,roots)):
+        m,p=face['m'],face['p']
+        take=l[m]<l[p];np.bitwise_or.at(patterns,m[take],1<<(2*axis+1))
+        take=l[p]<l[m];np.bitwise_or.at(patterns,p[take],1<<(2*axis))
+    return patterns
+
+def bases(q,F,reduced,patterns=None,bank=None):
     n=len(reduced);B=np.zeros((n,2*q*q,18));native=np.zeros((2,q,q,18))
     for c in range(2):
         for i in range(3):
             for j in range(3):native[c,i,j,c*9+i*3+j]=1.
-    B[:]=native.reshape(2*q*q,18);B[reduced]=0.;B[reduced,:,:F.shape[1]]=F
+    B[:]=native.reshape(2*q*q,18);B[reduced]=0.
+    if bank is None:B[reduced,:,:F.shape[1]]=F
+    else:B[reduced]=bank['F'][patterns[reduced]]
     return B
 
-def geometry(ref,l,ii,reduced,F,E,roots,lengths,inflow,backend='direct'):
-    assert not finer_neighbor_guard(l,ii,reduced,roots).any(),'Reduced leaf has a finer face neighbor'
+def geometry(ref,l,ii,reduced,F,E,roots,lengths,inflow,backend='direct',bank=None):
+    from r2_interfaces import make
+    if bank is None:bank=make(ref.P,F,E)
+    patterns=face_patterns(l,ii,roots)
     pref=dg.Ref(1,ref.G);n=len(l);npad=dg.bucket(n);q=ref.P;dv=2*q*q;dp=4
     full,mass,bc=PR.divergence(ref,pref,l,ii,roots,lengths,inflow)
     # Remove only quadrature roundoff in theoretically zero modal couplings.
@@ -41,19 +53,25 @@ def geometry(ref,l,ii,reduced,F,E,roots,lengths,inflow,backend='direct'):
     kernel=0.;csc=full.tocsc()
     for i in np.flatnonzero(reduced):
         block=csc[:,i*dv:(i+1)*dv].tocsr();rows=np.unique(block.nonzero()[0])
-        kernel=max(kernel,float(np.max(abs(block[rows].toarray()@E),initial=0.)))
+        G=bank['G'][patterns[i]];projected=E-(E@G)@G.T
+        kernel=max(kernel,float(np.max(abs(block[rows].toarray()@projected),initial=0.)))
     assert kernel<1e-11,('Learned field changes pressure divergence',kernel)
-    B=bases(q,F,reduced);P=sp.block_diag(list(B),format='csr')
+    B=bases(q,F,reduced,patterns,bank);P=sp.block_diag(list(B),format='csr')
     D=(full@P).tocsr();D.data[abs(D.data)<threshold]=0.;D.eliminate_zeros()
     vol=(2.**-l[:,None]*(np.asarray(lengths)/roots)[None]).prod(1)
     vmass=np.repeat(vol,18);A=(D@sp.diags(1/vmass)@D.T).tocsr();A=(A+A.T)*.5
     g=dict(D=PR.pad_sparse(D,npad*dp,npad*18),DT=PR.pad_sparse(D.T,npad*18,npad*dp),
            A=PR.pad_sparse(A,npad*dp,npad*dp,True),
            imass=jnp.asarray(np.r_[1/vmass,np.zeros((npad-n)*18)]),
-           bc=jnp.asarray(np.r_[bc,np.zeros((npad-n)*dp)]))
+           bc=jnp.asarray(np.r_[bc,np.zeros((npad-n)*dp)]),
+           patterns=jnp.asarray(np.pad(patterns,(0,npad-n))),
+           fixed_count=jnp.asarray(np.r_[np.where(reduced,bank['fixed_count'][patterns],18),np.zeros(npad-n,int)]))
     info=dict(pressure_coefficients=n*dp,pressure_auxiliary_padded=npad*dp,
         sparse_nonzeros=A.nnz,learned_pressure_kernel_max=kernel,
-        pressure_roundoff_prune_threshold=threshold,pressure_discarded_roundoff_norm=discarded)
+        pressure_roundoff_prune_threshold=threshold,pressure_discarded_roundoff_norm=discarded,
+        fixed_reduced_coordinates=int(np.sum(bank['fixed_count'][patterns[reduced]])),
+        maximum_fixed_reduced_coordinates=int(np.max(bank['fixed_count'][patterns[reduced]],initial=0)),
+        interface_pattern_histogram={str(p):int(np.sum(reduced&(patterns==p))) for p in range(16)})
     if backend=='direct':
         factor=splu(A.tocsc(),permc_spec='MMD_AT_PLUS_A',diag_pivot_thresh=0.)
         key=next(DP._keys);DP._factors[key]=factor
@@ -123,29 +141,29 @@ def diffusion(ref,l,ii,reduced,B,roots,lengths,bc,mask,nu,eta):
     force+=(vol[:,None]*np.einsum('ng,g,ngd->nd',(chi[:,1]*chi[:,2]).reshape(n,-1),w,values[:,0],optimize=True)).ravel()
     return K.tocsr(),force,vol
 
-def device(K,force,vol,reduced):
+def device(K,force,vol,reduced,fixed_counts=None):
     n=len(vol);npad=dg.bucket(n);size=npad*18
-    diagonal=np.zeros((npad,9,9))
+    eigenvalues=np.zeros((npad,18));vectors=np.broadcast_to(np.eye(18),(npad,18,18)).copy()
+    count=np.where(reduced,8,18) if fixed_counts is None else np.asarray(fixed_counts)
+    active=np.zeros((npad,18),bool);active[:n]=np.arange(18)[None,:]<count[:,None]
     for i in range(n):
         block=K[i*18:(i+1)*18,i*18:(i+1)*18].toarray()
-        assert np.max(abs(block[:9,9:]))<1e-11 and np.max(abs(block[9:,:9]))<1e-11
-        if not reduced[i]:assert np.max(abs(block[:9,:9]-block[9:,9:]))<1e-10
-        diagonal[i]=block[:9,:9]
+        a=(block+block.T)/(2*vol[i]);ev,Q=np.linalg.eigh(a)
+        assert ev.min()>-1e-9*max(ev.max(),1.),('Indefinite weak diffusion block',i,ev.min())
+        eigenvalues[i]=np.maximum(ev,0.);vectors[i]=Q
     return dict(K=PR.pad_sparse(K,size,size),mass=jnp.asarray(np.r_[np.repeat(vol,18),np.ones(size-n*18)]),
-                vol=jnp.asarray(np.r_[vol,np.ones(npad-n)]),diagonal=jnp.asarray(diagonal),
+                vol=jnp.asarray(np.r_[vol,np.ones(npad-n)]),eigenvalues=jnp.asarray(eigenvalues),vectors=jnp.asarray(vectors),active=jnp.asarray(active),
                 reduced=jnp.asarray(np.r_[reduced,np.zeros(npad-n,bool)]),
                 force=jnp.asarray(np.r_[force,np.zeros(size-n*18)]))
 
 def make_velocity_solver(tol=1e-10,maxiter=200):
     @jax.jit
     def solve(b,guess,dt,alpha,g):
-        inverse=jnp.linalg.inv(alpha*g['vol'][:,None,None]*jnp.eye(9)[None]+dt*g['diagonal'])
         def mat(x):return alpha*g['mass']*x+dt*(g['K']@x)
         def pre(x):
-            x=x.reshape(-1,18);lo=jnp.einsum('nij,nj->ni',inverse,x[:,:9])
-            hi=jnp.einsum('nij,nj->ni',inverse,x[:,9:])
-            hi=jnp.where(g['reduced'][:,None],x[:,9:]/(alpha*g['vol'][:,None]),hi)
-            return jnp.concatenate([lo,hi],axis=1).ravel()
+            x=x.reshape(-1,18);y=jnp.einsum('nij,ni->nj',g['vectors'],x)
+            y/=g['vol'][:,None]*(alpha+dt*g['eigenvalues'])
+            return (jnp.einsum('nij,nj->ni',g['vectors'],y)*g['active']).ravel()
         r=b-mat(guess);norm=jnp.maximum(jnp.linalg.norm(b),1e-30);z=pre(r)
         def body(s):
             it,x,r,p,rz=s;ap=mat(p);a=rz/jnp.maximum(jnp.dot(p,ap),1e-300)

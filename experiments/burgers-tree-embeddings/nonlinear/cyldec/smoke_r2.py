@@ -6,7 +6,7 @@ from r2_basis import basis
 from r2_solver import Solver
 
 def main():
-    result=dict(meta=C.metadata(),status='running',trained=False);path=C.HERE/'evidence/r2-smoke.json';C.save(path,result)
+    result=dict(meta=C.metadata(),status='running',trained=False);path=C.HERE/'evidence/r2-interface-smoke.json';C.save(path,result)
     F,E,_=basis(6);b=np.eye(E.shape[1],8)
     artifact=dict(round=2,fixed_moments=8,q=6,k=8,F=F,E=E,params={'basis':b},pod={l:b for l in range(4)},training_reynolds=[])
     solver=Solver(artifact,kind='bubble',allow_synthetic=True,re=80.,body=False,lmax=1,tol=.015,
@@ -15,7 +15,8 @@ def main():
     l,ii,field,p=state;truth=dg.project(solver.fullref,2,l,ii,solver.q0,2,solver.roots,solver.lengths)
     error=float(np.linalg.norm(field-truth)/np.linalg.norm(truth))
     coords=solver.last_coordinates;rr=coords['reduced']
-    inactive=float(np.max(abs(coords['backbone'][rr,8:]),initial=0.))
+    unused=np.arange(18)[None,:]>=coords['fixed_count'][rr,None]
+    inactive=float(np.max(abs(coords['backbone'][rr][unused]),initial=0.))
     assert rr.any(),'Broad replacement policy never activated'
     assert inactive==0.
     assert error<5e-9,error

@@ -1,0 +1,1570 @@
+{
+  "meta": {
+    "utc": "2026-12-08T07:52:45.014399+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-c52a7f04-fc38-6157-cf19-5c7ff0945752",
+    "commit": "9be715d9083a37fa8a42a18c277b09e50556c27c",
+    "job": "8017137",
+    "pid": 4065564,
+    "gpu_processes": "4065564, GPU-c52a7f04-fc38-6157-cf19-5c7ff0945752, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "d0690f504374ec0dd4f6035e261d3c84301078cfe6b9808240211533ad728677",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "a8bc2c26258524faac3ac39b13af0dcf02fa86c1d0a42b6af8fa44f1e99cfbb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "69f8bf7bfe7ab50f726433034ac51710d68612859a9d4438d3131ebb9bf98913",
+      "nonlinear/cyldec/case_audit.py": "a287b2b4d929fc9b8a2ed3c36d60984461c14c1a7555343533c3ec3eb340fd16",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_frozen_plans.py": "9c41221196e59683167f399d318097eeca4ac11dab52ff231f5df3827df03a11",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_r2_linear.py": "8efa1caf795e830e9cb000f1bb518198462fb79921b565b4ba34734823226659",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/compare_results.py": "605119edf68bb8e54733c10a064f8aa152c06c0c1cf46a88ddaa2f1b66848187",
+      "nonlinear/cyldec/count_audit.py": "604604dc957e1cceb685599310c7f1f5785e337775cd08357fb94272aaf829ab",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/extend_freeze.py": "ec92bb3ef8056af1224883dfe946fb5936f4e53c8e7e788feda0bc8d942d0d50",
+      "nonlinear/cyldec/freeze.py": "007c56e965856139ad475db19bec267c9cf57366499bfce9fa09245da3247718",
+      "nonlinear/cyldec/freeze95.py": "9bf85beaa92ce90aaa9b0b9d74fc67a61b3f975de27ae4f5b82488cdee2ad0ce",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "f9b2bd526b112728f89fbd02d2eaaf83517b90fe8fdd04c9dd7ce2606ea640b6",
+      "nonlinear/cyldec/job_poly.py": "e29f8c41f23f7d0707d3b774a2e74d18ea831b87fb25e1c130585cb5bd891d27",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_comparison.py": "caf7d74e85b29cc0148f43506214167c2aec1aaabace76ebe965ea420748e725",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/plot_leaves.py": "c87bfcb398ae90b52364caf5fca26f62c62eb716d8839e72820b94360237927a",
+      "nonlinear/cyldec/prepare_comparison.py": "d583b1dce2a4a9b69f4e1c7c6f6b6d510c4f06135e89f0ed4a1d6574f03bb30c",
+      "nonlinear/cyldec/prepare_remaining_checks.py": "3b419b505f8e8736f5184cf32bf279d2b3ea81a26892af34d4a4aa6f7c1d8ca9",
+      "nonlinear/cyldec/prepare_sensitivity.py": "caf0ea2a7d5ba8eb097b9be56e37f10ae8785f4cea0ff2ba9e9dc444421afc86",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/probe_r2_rank.py": "a3eb29757faa0854e61c901378d3f0ed7a8a4e3f636311a9211d1641310582dd",
+      "nonlinear/cyldec/profile_run.py": "f19c2ff56f5d7339ba19a8afa72aaff6fcc6f8f751173ae61733eddd6a51cf05",
+      "nonlinear/cyldec/r2_adapt.py": "91ab4603cbf012208b64aa0008843c2f771bc38facd7ff4da0733602ac617185",
+      "nonlinear/cyldec/r2_basis.py": "e69005ecc3799b92a616c872d4a727b155e6eda5ceae5856db6d40b268b030a2",
+      "nonlinear/cyldec/r2_linear.py": "282be09a9c5072c9b5c1ba4a0368bb0f2d785ce1d93c47c25b0855f667909695",
+      "nonlinear/cyldec/r2_select.py": "275747ec1d042dea829397041d8d19e298ef0ce8a065b8fa347cf03156fbcd2f",
+      "nonlinear/cyldec/r2_solver.py": "649ce8bd766dc5dff62d973b3f62f01733ca454ee4910a56c7647c0eb732ca42",
+      "nonlinear/cyldec/r2_space.py": "f3a1be226b3de683ea5100a3a081dffb57ff41adcf5048d60bf328d58bca0d73",
+      "nonlinear/cyldec/r2_train.py": "d9bf13fbc4f32e897f8b961f254899de11e39ec433c0f269dd64a9eedc7f46b1",
+      "nonlinear/cyldec/r2_train_panel.py": "7d7e4747d5275e8f646a8199d305f6a8435218fb87eb1c1caaf0fb1e7f77fdd6",
+      "nonlinear/cyldec/reference95.py": "a4d736e0ed6057d6fdd5729cb6ddbdf7d43e54e28f2e42cb7912728192bb9f0f",
+      "nonlinear/cyldec/refresh_state.py": "438d236abe41b44f6d9bf7ea49c5742aa25e96b6730bfcabd41402aed98c24a0",
+      "nonlinear/cyldec/replay_validation.py": "58b04e3258a138c7866700ff1f135ec7af93999d4fbf239ae288537b2ab1055c",
+      "nonlinear/cyldec/report.py": "55336058d8a3b216336fca3c1de70d653943103eb495ba5d073ac4fba674707e",
+      "nonlinear/cyldec/report_sections.py": "94c68ecf902bdaae2e91732caeb245ca789a03a187d2b3a43d26bb8718dce254",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "0112d7975d5fa3f043e6010344a666881c0492a07066e5de109326a1179d7613",
+      "nonlinear/cyldec/smoke_r2.py": "9bf1d64714aaaf3140dcb2a5d31477dc41e209944170efe3f31813fe7e6ff085",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "d41ef0175380d0a8e2bf726396a984a011dc1f8deb9864ba19e7cca4b4622cc9",
+      "nonlinear/cyldec/threshold_coverage.py": "fe78c9f5481faf646bfc7574a5b2adcab94432cb195215b2a1d62b1884fe9856",
+      "nonlinear/cyldec/verdict.py": "ccaa7a9a5eef7b614cc8db5e792b9c7c1a3b87c8ed83439562a69674cfc01209",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/output",
+    "datasets": [
+      "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re90.npz",
+      "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re110.npz",
+      "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re80.npz"
+    ],
+    "steps": 30000
+  },
+  "status": "complete",
+  "round": 2,
+  "rows": [],
+  "models": [
+    {
+      "name": "q6_f8_k10",
+      "status": "complete",
+      "result_sha256": "93096f6b94e13b929cac29a2405c5e5ab6e03439b33076cdd1108498382ce7ee",
+      "model_sha256": "2038577d2703be96093b635fbd60759a0fa2b585d50884cbddba49298ce03cd7",
+      "q": 6,
+      "k": 10,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.001748393139697662,
+          "pod_mean_mse": 0.007323215628120562,
+          "trained_median_squared_error": 0.001203877722334811,
+          "pod_median_squared_error": 0.004918692749332144,
+          "trained_worst_squared_error": 0.03465601912601719,
+          "pod_worst_squared_error": 0.038661348441059146,
+          "full_field_trained_median_relative_error": 0.006655821322587419,
+          "full_field_pod_median_relative_error": 0.010542091621285207,
+          "full_field_trained_p95_relative_error": 0.03582515114235263,
+          "full_field_pod_p95_relative_error": 0.09453065844052659,
+          "constrained_space_median_relative_floor": 0.0025304512141918587,
+          "trained_indicator_median": 0.05294040988266596,
+          "pod_indicator_median": 0.08415868333110355,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.1217129977460556,
+              "pod_fraction": 0.0015026296018031556
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.0005743138409721836,
+          "pod_mean_mse": 0.002629874311122795,
+          "trained_median_squared_error": 0.00041155435575020567,
+          "pod_median_squared_error": 0.0012558319158165064,
+          "trained_worst_squared_error": 0.01731115316971663,
+          "pod_worst_squared_error": 0.0417132948038086,
+          "full_field_trained_median_relative_error": 0.002068210287388197,
+          "full_field_pod_median_relative_error": 0.00351078210695763,
+          "full_field_trained_p95_relative_error": 0.009931927072447892,
+          "full_field_pod_p95_relative_error": 0.016346071295783644,
+          "constrained_space_median_relative_floor": 0.0006647228489552689,
+          "trained_indicator_median": 0.007262979140893576,
+          "pod_indicator_median": 0.01157402584677418,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.9632568359375,
+              "pod_fraction": 0.79052734375
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.5799560546875,
+              "pod_fraction": 0.3126220703125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0108642578125,
+              "pod_fraction": 0.0001220703125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 0.000213387354636521,
+          "pod_mean_mse": 0.00042234655230301147,
+          "trained_median_squared_error": 8.960244686171437e-05,
+          "pod_median_squared_error": 0.00010907957577966378,
+          "trained_worst_squared_error": 0.024473026422391,
+          "pod_worst_squared_error": 0.03928418491551014,
+          "full_field_trained_median_relative_error": 0.0006849760533451737,
+          "full_field_pod_median_relative_error": 0.0007607430749148633,
+          "full_field_trained_p95_relative_error": 0.00362123509995103,
+          "full_field_pod_p95_relative_error": 0.004151062736722207,
+          "constrained_space_median_relative_floor": 0.0003181649394755192,
+          "trained_indicator_median": 0.0010201415695968853,
+          "pod_indicator_median": 0.001137194379372246,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9954833984375,
+              "pod_fraction": 0.989013671875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.86279296875,
+              "pod_fraction": 0.7906494140625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.345458984375,
+              "pod_fraction": 0.3345947265625
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.00048828125,
+              "pod_fraction": 0.00244140625
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 4.465649928223914e-05,
+          "pod_mean_mse": 3.792145791104432e-05,
+          "trained_median_squared_error": 1.8772326623607005e-05,
+          "pod_median_squared_error": 1.770142272192029e-05,
+          "trained_worst_squared_error": 0.0016206823030603802,
+          "pod_worst_squared_error": 0.001212252573230061,
+          "full_field_trained_median_relative_error": 0.0004950114959646179,
+          "full_field_pod_median_relative_error": 0.00043365913919305734,
+          "full_field_trained_p95_relative_error": 0.002433745136234105,
+          "full_field_pod_p95_relative_error": 0.002659978840381846,
+          "constrained_space_median_relative_floor": 0.0002721192544680497,
+          "trained_indicator_median": 0.00031650799450349263,
+          "pod_indicator_median": 0.00029230107645337994,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9911894273127754,
+              "pod_fraction": 0.9850220264317181
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.2588546255506608,
+              "pod_fraction": 0.38713656387665196
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.4226384070349554,
+          "median_condition": 2.7424118370649575,
+          "p99_condition": 3.296404060771435,
+          "maximum_condition": 3.5082362683909376,
+          "decoder_nonlinear_correction_median": 0.21586807282043752,
+          "additivity_defect_median": 0.09141283994943204,
+          "additivity_defect_p95": 0.17969198780217516,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.3279903561573927,
+          "median_condition": 3.035449602352567,
+          "p99_condition": 4.159361851801564,
+          "maximum_condition": 4.2302151237719805,
+          "decoder_nonlinear_correction_median": 0.11762889804301335,
+          "additivity_defect_median": 0.04045202585378814,
+          "additivity_defect_p95": 0.08862668795470971,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.3332193216583105,
+          "median_condition": 2.9525074830551383,
+          "p99_condition": 3.89505798061893,
+          "maximum_condition": 4.142532697532397,
+          "decoder_nonlinear_correction_median": 0.0849398039889428,
+          "additivity_defect_median": 0.02188991665588666,
+          "additivity_defect_p95": 0.0457587551281515,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.40762042195314596,
+          "median_condition": 2.8259497417800796,
+          "p99_condition": 3.2982139409998465,
+          "maximum_condition": 3.4289336708372065,
+          "decoder_nonlinear_correction_median": 0.08121577613545908,
+          "additivity_defect_median": 0.023336393016674027,
+          "additivity_defect_p95": 0.048572497457210574,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.468731042826606,
+      "parameter_count": 14036
+    },
+    {
+      "name": "q6_f8_k12",
+      "status": "complete",
+      "result_sha256": "e2c9bcc0f3ca3ab6c141b9face00f170efe3bf2754135d85a0ff12e06d70bdf3",
+      "model_sha256": "d7c6d8f9f7883ce55469462b32bd41ddc040bb0de4d3fbb40a79798504ff0ce9",
+      "q": 6,
+      "k": 12,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.0007195713331394497,
+          "pod_mean_mse": 0.004250543551314655,
+          "trained_median_squared_error": 0.0005246128067060056,
+          "pod_median_squared_error": 0.0030266794994692676,
+          "trained_worst_squared_error": 0.011037933971279838,
+          "pod_worst_squared_error": 0.017849569620149656,
+          "full_field_trained_median_relative_error": 0.004699985332984858,
+          "full_field_pod_median_relative_error": 0.00867165290590839,
+          "full_field_trained_p95_relative_error": 0.02947763777241391,
+          "full_field_pod_p95_relative_error": 0.0655836645869183,
+          "constrained_space_median_relative_floor": 0.0025304512141918587,
+          "trained_indicator_median": 0.037639220303757624,
+          "pod_indicator_median": 0.07037072212754994,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.27573253193087904,
+              "pod_fraction": 0.018782870022539443
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.00024313419462803382,
+          "pod_mean_mse": 0.0013802140293752974,
+          "trained_median_squared_error": 0.00016362388336404348,
+          "pod_median_squared_error": 0.0005905506706282537,
+          "trained_worst_squared_error": 0.0036937854420499554,
+          "pod_worst_squared_error": 0.025437351890293922,
+          "full_field_trained_median_relative_error": 0.0014591434044192446,
+          "full_field_pod_median_relative_error": 0.0025292824621236,
+          "full_field_trained_p95_relative_error": 0.006909968366721833,
+          "full_field_pod_p95_relative_error": 0.012929820750948087,
+          "constrained_space_median_relative_floor": 0.0006647228489552689,
+          "trained_indicator_median": 0.004983522262394854,
+          "pod_indicator_median": 0.008356438296506988,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.9910888671875,
+              "pod_fraction": 0.896484375
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.7818603515625,
+              "pod_fraction": 0.474365234375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.06640625,
+              "pod_fraction": 0.007080078125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 7.147525892256651e-05,
+          "pod_mean_mse": 7.780696106631427e-05,
+          "trained_median_squared_error": 2.733352691357682e-05,
+          "pod_median_squared_error": 2.5708727768806836e-05,
+          "trained_worst_squared_error": 0.006320606453208415,
+          "pod_worst_squared_error": 0.005325400819793395,
+          "full_field_trained_median_relative_error": 0.0004736551881501659,
+          "full_field_pod_median_relative_error": 0.0004802429080710588,
+          "full_field_trained_p95_relative_error": 0.0026551588745831597,
+          "full_field_pod_p95_relative_error": 0.0025648083841782535,
+          "constrained_space_median_relative_floor": 0.0003181649394755192,
+          "trained_indicator_median": 0.0007180504668554892,
+          "pod_indicator_median": 0.0007111947000321548,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.936279296875,
+              "pod_fraction": 0.9373779296875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.5616455078125,
+              "pod_fraction": 0.55859375
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.018310546875,
+              "pod_fraction": 0.03076171875
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 2.2422563722137075e-05,
+          "pod_mean_mse": 1.340748822999911e-05,
+          "trained_median_squared_error": 9.226884233462906e-06,
+          "pod_median_squared_error": 5.504958994238422e-06,
+          "trained_worst_squared_error": 0.0005857823864009391,
+          "pod_worst_squared_error": 0.00036379143967698886,
+          "full_field_trained_median_relative_error": 0.00038293781984306943,
+          "full_field_pod_median_relative_error": 0.0003379288644593811,
+          "full_field_trained_p95_relative_error": 0.0022915875508532353,
+          "full_field_pod_p95_relative_error": 0.0022738122050884905,
+          "constrained_space_median_relative_floor": 0.0002721192544680497,
+          "trained_indicator_median": 0.00026386458953114167,
+          "pod_indicator_median": 0.00023605660923066153,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9980616740088105,
+              "pod_fraction": 0.9984140969162996
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.43330396475770927,
+              "pod_fraction": 0.5103083700440528
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.35268996062195584,
+          "median_condition": 2.5689813893400526,
+          "p99_condition": 3.558116979460151,
+          "maximum_condition": 3.712416158260845,
+          "decoder_nonlinear_correction_median": 0.13081781382512256,
+          "additivity_defect_median": 0.057774105283367155,
+          "additivity_defect_p95": 0.12198178603808361,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.3386524176495147,
+          "median_condition": 2.870812330509168,
+          "p99_condition": 3.5856111866272355,
+          "maximum_condition": 3.7613209111993373,
+          "decoder_nonlinear_correction_median": 0.06410071967638022,
+          "additivity_defect_median": 0.024354839790571195,
+          "additivity_defect_p95": 0.05120463723760059,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.3320356543115501,
+          "median_condition": 2.467785113310939,
+          "p99_condition": 3.2628328802286726,
+          "maximum_condition": 3.8402796746408008,
+          "decoder_nonlinear_correction_median": 0.049634590791411554,
+          "additivity_defect_median": 0.013837827782097158,
+          "additivity_defect_p95": 0.033508284079776574,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.49883864383967463,
+          "median_condition": 2.099952063251603,
+          "p99_condition": 2.534000863126653,
+          "maximum_condition": 2.549732631101107,
+          "decoder_nonlinear_correction_median": 0.04986583959438668,
+          "additivity_defect_median": 0.016643113402751302,
+          "additivity_defect_p95": 0.03696295152394118,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.4815446296723291,
+      "parameter_count": 14354
+    },
+    {
+      "name": "q6_f8_k16",
+      "status": "complete",
+      "result_sha256": "99f24a1a2b3bc3e2427ee675ff9da95347ecd5f45afcad6fda21bcb6e35dec35",
+      "model_sha256": "03f3580c9d1eb9619bd8e5583f03ff95f390a337ee61de9c2a377fa45c5b0ef6",
+      "q": 6,
+      "k": 16,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.00026567044173218265,
+          "pod_mean_mse": 0.0016264528907084473,
+          "trained_median_squared_error": 0.00016691690342059015,
+          "pod_median_squared_error": 0.0010559627117225027,
+          "trained_worst_squared_error": 0.007538446800735897,
+          "pod_worst_squared_error": 0.015369099610780985,
+          "full_field_trained_median_relative_error": 0.0034986700914690044,
+          "full_field_pod_median_relative_error": 0.005626604013671097,
+          "full_field_trained_p95_relative_error": 0.024685023810630303,
+          "full_field_pod_p95_relative_error": 0.04544188527576805,
+          "constrained_space_median_relative_floor": 0.0025304512141918587,
+          "trained_indicator_median": 0.027763521538543147,
+          "pod_indicator_median": 0.04525178132999122,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.43350864012021034,
+              "pod_fraction": 0.16979714500375656
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 7.618744906970823e-05,
+          "pod_mean_mse": 0.00023602599625901444,
+          "trained_median_squared_error": 5.166726774417314e-05,
+          "pod_median_squared_error": 0.0001229637291857963,
+          "trained_worst_squared_error": 0.001090058940662789,
+          "pod_worst_squared_error": 0.004266839661481056,
+          "full_field_trained_median_relative_error": 0.0010074015288173395,
+          "full_field_pod_median_relative_error": 0.001356908750006271,
+          "full_field_trained_p95_relative_error": 0.004462321517171125,
+          "full_field_pod_p95_relative_error": 0.005825748349231264,
+          "constrained_space_median_relative_floor": 0.0006647228489552689,
+          "trained_indicator_median": 0.0034622313372942477,
+          "pod_indicator_median": 0.00457053127423626,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 0.9957275390625
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8800048828125,
+              "pod_fraction": 0.774658203125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2672119140625,
+              "pod_fraction": 0.108642578125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 2.0803143900435476e-05,
+          "pod_mean_mse": 1.550680994391105e-05,
+          "trained_median_squared_error": 7.647964590759677e-06,
+          "pod_median_squared_error": 5.364299655897997e-06,
+          "trained_worst_squared_error": 0.007082534037451023,
+          "pod_worst_squared_error": 0.0010571192482659733,
+          "full_field_trained_median_relative_error": 0.000372875992060299,
+          "full_field_pod_median_relative_error": 0.00036706706639473465,
+          "full_field_trained_p95_relative_error": 0.0019223416358139919,
+          "full_field_pod_p95_relative_error": 0.0018849073947069244,
+          "constrained_space_median_relative_floor": 0.0003181649394755192,
+          "trained_indicator_median": 0.0005737224523937085,
+          "pod_indicator_median": 0.0005641604312800235,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9632568359375,
+              "pod_fraction": 0.966064453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.663818359375,
+              "pod_fraction": 0.6690673828125
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.10205078125,
+              "pod_fraction": 0.124267578125
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 7.1206050202356345e-06,
+          "pod_mean_mse": 3.392533744224253e-06,
+          "trained_median_squared_error": 3.2101865777198337e-06,
+          "pod_median_squared_error": 1.6184055615020714e-06,
+          "trained_worst_squared_error": 0.00012746775262473077,
+          "pod_worst_squared_error": 6.799920587431255e-05,
+          "full_field_trained_median_relative_error": 0.0003174394946534052,
+          "full_field_pod_median_relative_error": 0.0002995318991393422,
+          "full_field_trained_p95_relative_error": 0.0020937132547422404,
+          "full_field_pod_p95_relative_error": 0.002053345393890474,
+          "constrained_space_median_relative_floor": 0.0002721192544680497,
+          "trained_indicator_median": 0.0002202009276321396,
+          "pod_indicator_median": 0.0002064247396566814,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.5534801762114537,
+              "pod_fraction": 0.5920704845814978
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.6217901136020186,
+          "median_condition": 1.6624592777829705,
+          "p99_condition": 1.9017419211541635,
+          "maximum_condition": 1.9701291051504424,
+          "decoder_nonlinear_correction_median": 0.1089426939255076,
+          "additivity_defect_median": 0.04082138360648391,
+          "additivity_defect_p95": 0.09189612408278584,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.64638755271573,
+          "median_condition": 1.6272605278641226,
+          "p99_condition": 1.7096497081359001,
+          "maximum_condition": 1.7466739296037594,
+          "decoder_nonlinear_correction_median": 0.07954387192242204,
+          "additivity_defect_median": 0.0240673078636933,
+          "additivity_defect_p95": 0.05565591934763799,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.6726351064798421,
+          "median_condition": 1.5889485030976283,
+          "p99_condition": 1.6366627512133414,
+          "maximum_condition": 1.667635337849098,
+          "decoder_nonlinear_correction_median": 0.07720416661036272,
+          "additivity_defect_median": 0.019191084621300453,
+          "additivity_defect_p95": 0.06006268790804838,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.6970165351681537,
+          "median_condition": 1.560669873446657,
+          "p99_condition": 1.5915981882753205,
+          "maximum_condition": 1.608337679797058,
+          "decoder_nonlinear_correction_median": 0.07597077601025687,
+          "additivity_defect_median": 0.025179320184570055,
+          "additivity_defect_p95": 0.061073819601306284,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.5821785150419134,
+      "parameter_count": 14990
+    },
+    {
+      "name": "q8_f8_k10",
+      "status": "complete",
+      "result_sha256": "b8a89e601f0105b8a9efcd3f8c60e752e779a00c98b32f8e39514b2b1e61cf14",
+      "model_sha256": "69cd5bba146362e27ec13bf5aa68ba3bd7816a620edc78f07304a176d6d94889",
+      "q": 8,
+      "k": 10,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.0019553921609949446,
+          "pod_mean_mse": 0.00786001160387359,
+          "trained_median_squared_error": 0.0014061245362817967,
+          "pod_median_squared_error": 0.005172932481144251,
+          "trained_worst_squared_error": 0.042429521120387725,
+          "pod_worst_squared_error": 0.03896652925273235,
+          "full_field_trained_median_relative_error": 0.0060331045525459925,
+          "full_field_pod_median_relative_error": 0.010609925495097946,
+          "full_field_trained_p95_relative_error": 0.03222300167773691,
+          "full_field_pod_p95_relative_error": 0.0958083653838414,
+          "constrained_space_median_relative_floor": 0.0006496006477179397,
+          "trained_indicator_median": 0.04826108259471452,
+          "pod_indicator_median": 0.08527090724536719,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.1750563486100676,
+              "pod_fraction": 0.002253944402704733
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.0006294291785827763,
+          "pod_mean_mse": 0.0027128055680397624,
+          "trained_median_squared_error": 0.00047471551129845476,
+          "pod_median_squared_error": 0.0013513122613541947,
+          "trained_worst_squared_error": 0.008688219288655452,
+          "pod_worst_squared_error": 0.04226793426452255,
+          "full_field_trained_median_relative_error": 0.0020508141712066823,
+          "full_field_pod_median_relative_error": 0.003607137401061267,
+          "full_field_trained_p95_relative_error": 0.009987482586615132,
+          "full_field_pod_p95_relative_error": 0.01651611232908941,
+          "constrained_space_median_relative_floor": 0.000315349035799198,
+          "trained_indicator_median": 0.007139262622649942,
+          "pod_indicator_median": 0.01186836457472854,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.965087890625,
+              "pod_fraction": 0.7803955078125
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.586669921875,
+              "pod_fraction": 0.302734375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.00830078125,
+              "pod_fraction": 0.0001220703125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 0.00021304695763783437,
+          "pod_mean_mse": 0.00045025624203120357,
+          "trained_median_squared_error": 0.00010080414957293689,
+          "pod_median_squared_error": 0.00012218228431603857,
+          "trained_worst_squared_error": 0.019555805813620528,
+          "pod_worst_squared_error": 0.0624430628673166,
+          "full_field_trained_median_relative_error": 0.0006513907722998276,
+          "full_field_pod_median_relative_error": 0.0007212168699916896,
+          "full_field_trained_p95_relative_error": 0.003587009260449232,
+          "full_field_pod_p95_relative_error": 0.004026809318943626,
+          "constrained_space_median_relative_floor": 0.0002151915877737355,
+          "trained_indicator_median": 0.0009950872116517577,
+          "pod_indicator_median": 0.0010838923124338838,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9959716796875,
+              "pod_fraction": 0.989013671875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.8809814453125,
+              "pod_fraction": 0.812255859375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.3526611328125,
+              "pod_fraction": 0.3543701171875
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.00048828125,
+              "pod_fraction": 0.00634765625
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 4.6590710255456736e-05,
+          "pod_mean_mse": 3.926737038199393e-05,
+          "trained_median_squared_error": 2.498086729528958e-05,
+          "pod_median_squared_error": 1.7963962072923752e-05,
+          "trained_worst_squared_error": 0.0006080342706560452,
+          "pod_worst_squared_error": 0.001335716962847849,
+          "full_field_trained_median_relative_error": 0.0004778210260388595,
+          "full_field_pod_median_relative_error": 0.0004107838351604133,
+          "full_field_trained_p95_relative_error": 0.002727578435629427,
+          "full_field_pod_p95_relative_error": 0.0026973223527169297,
+          "constrained_space_median_relative_floor": 0.00021013711959501732,
+          "trained_indicator_median": 0.00032531057682085333,
+          "pod_indicator_median": 0.00027730353177286143,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9818502202643172,
+              "pod_fraction": 0.9836123348017621
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.2824669603524229,
+              "pod_fraction": 0.42731277533039647
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.368786653606633,
+          "median_condition": 2.848622558483192,
+          "p99_condition": 3.6254377466226564,
+          "maximum_condition": 3.852087833774909,
+          "decoder_nonlinear_correction_median": 0.21111775267160626,
+          "additivity_defect_median": 0.09527232249061701,
+          "additivity_defect_p95": 0.1861194032667707,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.3210348145602591,
+          "median_condition": 3.023144716977086,
+          "p99_condition": 4.041961031944906,
+          "maximum_condition": 4.361250222711339,
+          "decoder_nonlinear_correction_median": 0.10978391796797896,
+          "additivity_defect_median": 0.04313991260760402,
+          "additivity_defect_p95": 0.08777637538861961,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.3891256964365594,
+          "median_condition": 2.880445918221046,
+          "p99_condition": 3.4353540700117304,
+          "maximum_condition": 3.5907037623209295,
+          "decoder_nonlinear_correction_median": 0.09406382634210989,
+          "additivity_defect_median": 0.025264460184584205,
+          "additivity_defect_p95": 0.059017210211027044,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.40964583608355143,
+          "median_condition": 2.6376788846989845,
+          "p99_condition": 3.318956384436333,
+          "maximum_condition": 3.4699970157037203,
+          "decoder_nonlinear_correction_median": 0.09438198318361427,
+          "additivity_defect_median": 0.026302402235577435,
+          "additivity_defect_p95": 0.055987100721745175,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.5831890912701472,
+      "parameter_count": 17928
+    },
+    {
+      "name": "q8_f8_k12",
+      "status": "complete",
+      "result_sha256": "4033a739c0f1ad8f7b19256c404895486c7921e0cf1e55e8848dd5b9cc8ad55d",
+      "model_sha256": "ae715206b4232130816df281cc92a7794cc5a2954252defb455f521dcba10876",
+      "q": 8,
+      "k": 12,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.0009485877144440391,
+          "pod_mean_mse": 0.004717542464521507,
+          "trained_median_squared_error": 0.000692321940262749,
+          "pod_median_squared_error": 0.0033366021431539723,
+          "trained_worst_squared_error": 0.010813684977630217,
+          "pod_worst_squared_error": 0.01981195785286688,
+          "full_field_trained_median_relative_error": 0.004062958057244049,
+          "full_field_pod_median_relative_error": 0.008669543928064866,
+          "full_field_trained_p95_relative_error": 0.02734635297887867,
+          "full_field_pod_p95_relative_error": 0.06659165719489926,
+          "constrained_space_median_relative_floor": 0.0006496006477179397,
+          "trained_indicator_median": 0.032773399649654394,
+          "pod_indicator_median": 0.06949474198476069,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.3253193087903832,
+              "pod_fraction": 0.024793388429752067
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.0003099052233102006,
+          "pod_mean_mse": 0.0014695560892068124,
+          "trained_median_squared_error": 0.00022222707554799838,
+          "pod_median_squared_error": 0.0006809900485565503,
+          "trained_worst_squared_error": 0.0040002637490276615,
+          "pod_worst_squared_error": 0.027423906893041437,
+          "full_field_trained_median_relative_error": 0.001463077152906144,
+          "full_field_pod_median_relative_error": 0.002576164778581133,
+          "full_field_trained_p95_relative_error": 0.007328792779767558,
+          "full_field_pod_p95_relative_error": 0.012937942361999999,
+          "constrained_space_median_relative_floor": 0.000315349035799198,
+          "trained_indicator_median": 0.00511504687359313,
+          "pod_indicator_median": 0.008559454320050749,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.99072265625,
+              "pod_fraction": 0.893798828125
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8016357421875,
+              "pod_fraction": 0.462890625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.06640625,
+              "pod_fraction": 0.0059814453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 8.86822353477127e-05,
+          "pod_mean_mse": 8.408189496802524e-05,
+          "trained_median_squared_error": 3.333512817087533e-05,
+          "pod_median_squared_error": 2.850557407267438e-05,
+          "trained_worst_squared_error": 0.01803686723723058,
+          "pod_worst_squared_error": 0.005681862509137319,
+          "full_field_trained_median_relative_error": 0.00043561595218317533,
+          "full_field_pod_median_relative_error": 0.0004132886667477934,
+          "full_field_trained_p95_relative_error": 0.0026612617284178324,
+          "full_field_pod_p95_relative_error": 0.0025163107570793024,
+          "constrained_space_median_relative_floor": 0.0002151915877737355,
+          "trained_indicator_median": 0.0006409400559229683,
+          "pod_indicator_median": 0.0006026969315510686,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.94287109375,
+              "pod_fraction": 0.9515380859375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6265869140625,
+              "pod_fraction": 0.6436767578125
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0201416015625,
+              "pod_fraction": 0.0377197265625
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 2.487734529148866e-05,
+          "pod_mean_mse": 1.5256856748316835e-05,
+          "trained_median_squared_error": 1.1651565733986219e-05,
+          "pod_median_squared_error": 6.1313529493499955e-06,
+          "trained_worst_squared_error": 0.0005547064975084941,
+          "pod_worst_squared_error": 0.00043988348597361087,
+          "full_field_trained_median_relative_error": 0.00035527943686963705,
+          "full_field_pod_median_relative_error": 0.0002894050363590429,
+          "full_field_trained_p95_relative_error": 0.0023528279157642466,
+          "full_field_pod_p95_relative_error": 0.0022906909337288574,
+          "constrained_space_median_relative_floor": 0.00021013711959501732,
+          "trained_indicator_median": 0.0002484817586915482,
+          "pod_indicator_median": 0.00021015761862297456,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9964757709251101,
+              "pod_fraction": 0.9982378854625551
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.4724229074889868,
+              "pod_fraction": 0.5800881057268722
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.4027743555866102,
+          "median_condition": 2.5517567044215026,
+          "p99_condition": 3.2669764051081986,
+          "maximum_condition": 3.3377455717803115,
+          "decoder_nonlinear_correction_median": 0.17364228628651118,
+          "additivity_defect_median": 0.06902062953222965,
+          "additivity_defect_p95": 0.13369414966343451,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.3782386349316704,
+          "median_condition": 2.8942710685953115,
+          "p99_condition": 3.340259239101526,
+          "maximum_condition": 3.5042520945549276,
+          "decoder_nonlinear_correction_median": 0.09526571631243388,
+          "additivity_defect_median": 0.031575761553635916,
+          "additivity_defect_p95": 0.06010697665883607,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.4294173409552898,
+          "median_condition": 2.3144020112613823,
+          "p99_condition": 2.8281606645126693,
+          "maximum_condition": 3.0521763063814604,
+          "decoder_nonlinear_correction_median": 0.07556620824407458,
+          "additivity_defect_median": 0.019198139839866575,
+          "additivity_defect_p95": 0.051257598663208906,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.5726265654014954,
+          "median_condition": 1.9968654293815442,
+          "p99_condition": 2.1845502585864174,
+          "maximum_condition": 2.2214063156632697,
+          "decoder_nonlinear_correction_median": 0.0741791429362629,
+          "additivity_defect_median": 0.02329985932407149,
+          "additivity_defect_p95": 0.05445253912931683,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.4387554128083022,
+      "parameter_count": 18302
+    },
+    {
+      "name": "q8_f8_k16",
+      "status": "complete",
+      "result_sha256": "ff191d567f583f118876b77bb5c9c5e27a03fdf03532321fb998dd5ba765fac6",
+      "model_sha256": "8143d200299d85a250b9a34b3e70ae22f70d3ef0f67c27f4dbd02db5ef8cb975",
+      "q": 8,
+      "k": 16,
+      "validation_by_level": [
+        {
+          "level": 0,
+          "samples": 1331,
+          "trained_mean_mse": 0.00044861633338713527,
+          "pod_mean_mse": 0.001966220183110167,
+          "trained_median_squared_error": 0.0003104883953754996,
+          "pod_median_squared_error": 0.0012330743089666303,
+          "trained_worst_squared_error": 0.00641698300480576,
+          "pod_worst_squared_error": 0.016619144320272144,
+          "full_field_trained_median_relative_error": 0.0026409637911396708,
+          "full_field_pod_median_relative_error": 0.00541316446855062,
+          "full_field_trained_p95_relative_error": 0.019432939825982588,
+          "full_field_pod_p95_relative_error": 0.045088493912733243,
+          "constrained_space_median_relative_floor": 0.0006496006477179397,
+          "trained_indicator_median": 0.021145423839828127,
+          "pod_indicator_median": 0.043110100321521155,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 0.5514650638617581,
+              "pod_fraction": 0.22163786626596543
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.0015026296018031556,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "samples": 8192,
+          "trained_mean_mse": 0.00011299620629983784,
+          "pod_mean_mse": 0.0003003001493718692,
+          "trained_median_squared_error": 8.446521122263288e-05,
+          "pod_median_squared_error": 0.000179160378996978,
+          "trained_worst_squared_error": 0.000981369550712912,
+          "pod_worst_squared_error": 0.00481624706343206,
+          "full_field_trained_median_relative_error": 0.0009322596710575616,
+          "full_field_pod_median_relative_error": 0.00134235505614976,
+          "full_field_trained_p95_relative_error": 0.004651723015699277,
+          "full_field_pod_p95_relative_error": 0.006101252755721778,
+          "constrained_space_median_relative_floor": 0.000315349035799198,
+          "trained_indicator_median": 0.003307539831319945,
+          "pod_indicator_median": 0.004556164296022248,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 0.9954833984375
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9168701171875,
+              "pod_fraction": 0.7913818359375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.274169921875,
+              "pod_fraction": 0.1141357421875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "samples": 8192,
+          "trained_mean_mse": 2.6638908895731255e-05,
+          "pod_mean_mse": 1.796932857077016e-05,
+          "trained_median_squared_error": 1.0932784252103359e-05,
+          "pod_median_squared_error": 6.491515708387572e-06,
+          "trained_worst_squared_error": 0.004232175732595062,
+          "pod_worst_squared_error": 0.0010538797381690749,
+          "full_field_trained_median_relative_error": 0.0003092639583653564,
+          "full_field_pod_median_relative_error": 0.0002824759593535827,
+          "full_field_trained_p95_relative_error": 0.0018112495862565308,
+          "full_field_pod_p95_relative_error": 0.0017307900678293685,
+          "constrained_space_median_relative_floor": 0.0002151915877737355,
+          "trained_indicator_median": 0.00046136161953989733,
+          "pod_indicator_median": 0.00042013797680226956,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.978271484375,
+              "pod_fraction": 0.981689453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.7679443359375,
+              "pod_fraction": 0.7884521484375
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.123291015625,
+              "pod_fraction": 0.1824951171875
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "samples": 5675,
+          "trained_mean_mse": 9.956623659559184e-06,
+          "pod_mean_mse": 4.049504172290375e-06,
+          "trained_median_squared_error": 4.570222489849864e-06,
+          "pod_median_squared_error": 1.9941833042410278e-06,
+          "trained_worst_squared_error": 0.0003746482774614638,
+          "pod_worst_squared_error": 7.203390761658746e-05,
+          "full_field_trained_median_relative_error": 0.0002756380030500964,
+          "full_field_pod_median_relative_error": 0.00024374798608901515,
+          "full_field_trained_p95_relative_error": 0.0021307118734284524,
+          "full_field_pod_p95_relative_error": 0.0020243490212652647,
+          "constrained_space_median_relative_floor": 0.00021013711959501732,
+          "trained_indicator_median": 0.00019739539489159328,
+          "pod_indicator_median": 0.00017042866613784234,
+          "representation_gates": [
+            {
+              "threshold": 0.03,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.0003,
+              "trained_fraction": 0.6317180616740088,
+              "pod_fraction": 0.6771806167400881
+            }
+          ]
+        }
+      ],
+      "validation_tangent": [
+        {
+          "level": 0,
+          "samples": 512,
+          "smallest_singular_value": 0.5599169724743553,
+          "median_condition": 1.8930930497693323,
+          "p99_condition": 2.136992892327377,
+          "maximum_condition": 2.1708270692476686,
+          "decoder_nonlinear_correction_median": 0.12902681840237484,
+          "additivity_defect_median": 0.04783651619633726,
+          "additivity_defect_p95": 0.08835818158530898,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 1,
+          "samples": 512,
+          "smallest_singular_value": 0.5769139308615573,
+          "median_condition": 1.878176919102196,
+          "p99_condition": 1.9790178619141499,
+          "maximum_condition": 1.9933774460040037,
+          "decoder_nonlinear_correction_median": 0.09414061744311542,
+          "additivity_defect_median": 0.026393253413006638,
+          "additivity_defect_p95": 0.06289039952631878,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 2,
+          "samples": 512,
+          "smallest_singular_value": 0.6050965452113465,
+          "median_condition": 1.8111565507445817,
+          "p99_condition": 1.8636163615731625,
+          "maximum_condition": 1.9029788223127329,
+          "decoder_nonlinear_correction_median": 0.08851695609696703,
+          "additivity_defect_median": 0.021460228592490856,
+          "additivity_defect_p95": 0.06840845714235744,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        },
+        {
+          "level": 3,
+          "samples": 512,
+          "smallest_singular_value": 0.6379020442554988,
+          "median_condition": 1.752144049244675,
+          "p99_condition": 1.8206161348625152,
+          "maximum_condition": 1.8317740122530535,
+          "decoder_nonlinear_correction_median": 0.08629960381572561,
+          "additivity_defect_median": 0.028609113148533552,
+          "additivity_defect_p95": 0.06991279767770897,
+          "nonlinearity_note": "Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score."
+        }
+      ],
+      "parameter_relative_change": 1.5679859959898232,
+      "parameter_count": 19050
+    }
+  ],
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "timing_isolation_verified": true,
+    "other_same_device_processes": [],
+    "source_commit": "9be715d9083a37fa8a42a18c277b09e50556c27c",
+    "stdout_sha256": "bd84938ecdad133966fbb52a9d69812e883a401c6cae19d9378bc07c3bc66efa",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "55d06c2655b76d749dcaeeed71acaa072ab7dbcd8c446d28204d883a05361226"
+  },
+  "derived_from": {
+    "job": "cyr2train22",
+    "result_sha256": "aac4a25704b03be2bc298a9f15ac5fb687c6c30916ac632fc9e6fca15483d2ca",
+    "retained_path": "out/cluster/cyr2train22/output/result.json",
+    "recovered_child_indices": []
+  },
+  "repetition_summaries": []
+}

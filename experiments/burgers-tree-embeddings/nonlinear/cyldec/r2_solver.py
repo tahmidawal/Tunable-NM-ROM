@@ -36,24 +36,25 @@ class Solver(Base):
         self.decode=jax.jit(self._decode);self.advance_r2=self.make_advance_r2()
 
     def _decode(self,c,z,level,reduced,sparse):
-        b=(c*(1-reduced[:,None])).reshape(-1,2,3,3);a=c[:,:8]*reduced[:,None]
-        return self.space._decode(b,a,z,level,reduced,sparse)
+        return self.space._decode(c,z,level,reduced,sparse['patterns'],sparse)
 
-    def fixed_image(self,c,reduced):
-        full=jnp.zeros((len(c),2,self.space.q,self.space.q)).at[:,:,:3,:3].set((c*(1-reduced[:,None])).reshape(-1,2,3,3))
-        return full+(c[:,:8]*reduced[:,None]@self.space.F.T).reshape(full.shape)
+    def fixed_image(self,c,reduced,patterns):
+        return self.space.fixed_image(c,reduced,patterns)
 
     def setup_r2(self,l,ii,b,a,z,reduced,pstart=None):
         mesh=dg.Mesh(self.fullref,l,ii,2,False,self.roots,self.lengths,self.bc,self.mask,2)
         pref,g,info,B=L.geometry(self.fullref,l,ii,reduced,np.asarray(self.space.F),np.asarray(self.space.E),
-                               self.roots,self.lengths,CY.inflow,self.pressure_backend)
+                               self.roots,self.lengths,CY.inflow,self.pressure_backend,self.space.bank_np)
         K,f,vol=L.diffusion(self.fullref,l,ii,reduced,B,self.roots,self.lengths,self.bc,self.mask,self.nu,self.eta)
-        vg=L.device(K,f,vol,reduced);n=len(l);rr=jnp.asarray(np.r_[reduced,np.zeros(mesh.Lp-n,bool)],dtype=jnp.float64)
-        c=np.zeros((n,18));c[~reduced]=b[~reduced].reshape(-1,18);c[reduced,:8]=a[reduced]
+        n=len(l);patterns=np.asarray(g['patterns'])[:n];fixed_counts=np.asarray(g['fixed_count'])[:n]
+        vg=L.device(K,f,vol,reduced,fixed_counts);
+        if self.space.kind in ('trained','pod'):assert np.all(self.space.k>fixed_counts[reduced]),'Learned coordinates are not the majority'
+        rr=jnp.asarray(np.r_[reduced,np.zeros(mesh.Lp-n,bool)],dtype=jnp.float64)
+        c=np.zeros((n,18));c[~reduced]=b[~reduced].reshape(-1,18);c[reduced]=a[reduced]
         c=jnp.asarray(np.pad(c,((0,mesh.Lp-n),(0,0))));z=jnp.asarray(np.pad(z,((0,mesh.Lp-n),(0,0))))
         level=jnp.asarray(np.pad(l,(0,mesh.Lp-n)));ids=np.flatnonzero(reduced)
         size=1 if not len(ids) else 32*int(np.ceil(len(ids)/32))
-        sparse=dict(ids=jnp.asarray(np.pad(ids,(0,size-len(ids)),constant_values=mesh.Lp-1),dtype=jnp.int32),
+        sparse=dict(patterns=g['patterns'],ids=jnp.asarray(np.pad(ids,(0,size-len(ids)),constant_values=mesh.Lp-1),dtype=jnp.int32),
                     valid=jnp.asarray(np.arange(size)<len(ids),dtype=jnp.float64))
         load=g['D']@c.ravel()+g['bc'];phi,_,_=self.psolve(load,jnp.zeros_like(load),g)
         c=c-(g['imass']*(g['DT']@phi)).reshape(c.shape);p=jnp.zeros_like(load)
@@ -61,8 +62,7 @@ class Solver(Base):
         if pstart is not None:p=p.at[:pstart.size].set(pstart.ravel())
         else:
             full=self.decode(c,z,level,rr,sparse);R=self.fullrhs(full,mesh.invh,mesh.geo,mesh.chi,active)
-            frame=self.space._frame(z,level,sparse);bn,aa,_=self.space._rate(R,frame,rr,sparse)
-            dc=bn.reshape(-1,18).at[:,:8].add(aa)
+            frame=self.space._frame(z,level,sparse['patterns'],sparse);dc,_=self.space._rate(R,frame,rr,sparse['patterns'],sparse)
             p,_,_=self.psolve(-(g['D']@dc.ravel()),p,g)
         c.block_until_ready()
         return mesh,pref,g,vg,info,c,z,rr,level,p,active,sparse
@@ -75,14 +75,14 @@ class Solver(Base):
                 c,z,old,forcing_old,dz_old,p,phi,dtold,pcg,vcg,ep,ev=state
                 r=jnp.where(dtold>0,dt/jnp.maximum(dtold,1e-30),0.);alpha=(1+2*r)/(1+r)
                 full=self._decode(c,z,level,reduced,sparse);R=rhs(full,invh,geo,chi,active)
-                frame=space._frame(z,level,sparse);bn,a,dz=space._rate(R,frame,reduced,sparse)
-                dc=bn.reshape(-1,18).at[:,:8].add(a).ravel()
+                frame=space._frame(z,level,sparse['patterns'],sparse);dc,dz=space._rate(R,frame,reduced,sparse['patterns'],sparse)
+                dc=dc.ravel()
                 forcing=dc+(vg['K']@c.ravel())/vg['mass']
                 ext=(1+r)*forcing-r*forcing_old;hist=(1+r)*c-r*r/(1+r)*old
                 load=vg['mass']*(hist.ravel()+dt*ext)+dt*(g['DT']@p)
                 tent,iv,ve=vsolve(load,c.ravel(),dt,alpha,vg)
                 pressure_load=-alpha/dt*(g['D']@tent+g['bc']);phi,ip,pe=psolve(pressure_load,phi,g)
-                new=(tent+dt/alpha*g['imass']*(g['DT']@phi)).reshape(c.shape)
+                new=(tent+dt/alpha*g['imass']*(g['DT']@phi)).reshape(c.shape)*vg['active']
                 zn=z+dt*((1+.5*r)*dz-.5*r*dz_old)
                 return new,zn,c,forcing,dz,p+phi,phi,dt,pcg+ip,vcg+iv,jnp.maximum(ep,pe),jnp.maximum(ev,ve)
             initial=(c,z,old,forcing_old,dz_old,p,phi,dtold,jnp.array(0),jnp.array(0),jnp.array(0.),jnp.array(0.))
@@ -105,7 +105,7 @@ class Solver(Base):
 
     def run(self,end=8.,sample=.002,log=None,state=None,snapshot=None,adapt=True):
         start=time.perf_counter();l,ii,b=self.initial() if state is None else state
-        a=np.zeros((len(l),8));z=np.zeros((len(l),self.space.k));reduced=np.zeros(len(l),bool)
+        a=np.zeros((len(l),18));z=np.zeros((len(l),self.space.k));reduced=np.zeros(len(l),bool)
         mesh,pref,g,vg,info,c,z,rr,level,p,active,sparse=self.setup_r2(l,ii,b,a,z,reduced)
         old=c;fo=jnp.zeros(c.size);dzo=jnp.zeros_like(z);phi=jnp.zeros_like(p);dto=jnp.array(0.)
         initial=time.perf_counter()-start;t=0.;next_adapt=self.regrid_time
@@ -123,7 +123,8 @@ class Solver(Base):
             c.block_until_ready();elapsed=time.perf_counter()-st;t=target;steps+=n;pcg+=int(ip);vcg+=int(iv)
             epmax=max(epmax,float(ep));evmax=max(evmax,float(ev));kernel=max(kernel,info['learned_pressure_kernel_max'])
             duration=t-before;nr=int(np.sum(reduced));weighted+=duration*len(l);weight_r+=duration*nr
-            weighted_native+=duration*18*(len(l)-nr);weighted_fixed+=duration*8*nr;weighted_latent+=duration*self.space.k*nr
+            pattern=np.asarray(g['patterns'])[:len(l)];counts=self.space.counts(reduced,pattern)
+            weighted_native+=duration*counts['native_unknowns'];weighted_fixed+=duration*counts['fixed_reduced_unknowns'];weighted_latent+=duration*counts['reduced_coordinates']
             h=2.**-l[:,None]*(self.lengths/self.roots)[None];lo=ii*h;hi=lo+h
             wake=(lo[:,0]>=.26)&(hi[:,0]<=1.8)&(lo[:,1]>0)&(hi[:,1]<.41)
             weight_wake+=duration*int(np.sum(wake));weight_wake_r+=duration*nr
@@ -133,8 +134,9 @@ class Solver(Base):
             if not np.isfinite(float(ep)+float(ev)) or float(ep)>1e-5 or float(ev)>1e-7:raise FloatingPointError(f'linear residuals at {t}: {float(ep)}, {float(ev)}')
             history.append(self.diagnostics_r2(t,l,ii,full,c,p,pref,mesh,g));intervals.append([before,t,elapsed,n,int(ip),int(iv)])
             if len(history)%50==0 or t>=end-1e-12:
-                ca=np.asarray(c)[:len(l),:8][reduced];ff=full[reduced].reshape(nr,-1);volume=h.prod(1)[reduced]
-                fixed=np.sum(ca*ca,axis=1);means=ca@np.asarray(self.space.F)[[0,self.space.q**2]].T
+                ca=np.asarray(c)[:len(l)][reduced];ff=full[reduced].reshape(nr,2*self.space.q**2);volume=h.prod(1)[reduced]
+                fixed=np.sum(ca*ca,axis=1);fb=self.space.bank_np['F'][pattern[reduced]]
+                means=np.einsum('nvd,nd->nv',fb[:,[0,self.space.q**2],:],ca)
                 high=np.maximum(np.sum(ff*ff,axis=1)-fixed,0.)
                 fluct=np.maximum(fixed-np.sum(means*means,axis=1),0.)
                 activity.append([t,float(np.linalg.norm(np.asarray(z)[:len(l)][reduced])),
@@ -145,10 +147,10 @@ class Solver(Base):
                 if adapt:
                     ta=time.perf_counter();fp=self.decode(c,z,level,rr,sparse);rate=self.fullrhs(fp,mesh.invh,mesh.geo,mesh.chi,active)
                     grad=(g['imass']*(g['DT']@p)).reshape(c.shape)
-                    rate=rate+self.fixed_image(grad,rr);tau=.05*mesh.h.min(1)/2.
+                    rate=rate+self.fixed_image(grad,rr,g['patterns']);tau=.05*mesh.h.min(1)/2.
                     pred=full+tau[:,None,None,None]*np.asarray(rate)[:len(l)]
-                    ca=np.asarray(c)[:len(l),:8]*reduced[:,None]
-                    nl,ni,nb,na,nz,nr,selection=select(self,l,ii,full,pred,ca,np.asarray(z)[:len(l)],reduced)
+                    ca=np.asarray(c)[:len(l)]*reduced[:,None]
+                    nl,ni,nb,na,nz,nr,selection=select(self,l,ii,full,pred,ca,np.asarray(z)[:len(l)],reduced,np.asarray(g['patterns'])[:len(l)])
                     fits+=selection['fit_count'];guards+=selection['pressure_guard_refinements']
                     changed=len(nl)!=len(l) or not np.array_equal(nl,l) or not np.array_equal(ni,ii) or not np.array_equal(nr,reduced)
                     if changed:
@@ -159,14 +161,16 @@ class Solver(Base):
                     eh=2.**-l[:,None]*(self.lengths/self.roots)[None];elo=ii*eh;ehi=elo+eh
                     ew=(elo[:,0]>=.26)&(ehi[:,0]<=1.8)&(elo[:,1]>0)&(ehi[:,1]<.41)
                     changes.append([t,len(l),int(np.sum(reduced)),time.perf_counter()-ta,
-                        int(np.sum(ew)),float(np.sum(eh.prod(1)[ew])),float(np.sum(eh.prod(1)[reduced]))])
+                        int(np.sum(ew)),float(np.sum(eh.prod(1)[ew])),float(np.sum(eh.prod(1)[reduced])),
+                        self.space.counts(reduced,np.asarray(g['patterns'])[:len(l)])['fixed_reduced_unknowns'],
+                        self.space.counts(reduced,np.asarray(g['patterns'])[:len(l)])['reduced_coordinates']])
                 next_adapt+=self.regrid_time
             if log and (len(history)%50==0 or t>=end-1e-12):
                 print(log,'t',round(t,4),'leaves',len(l),'reduced',int(np.sum(reduced)),'steps',steps,'sec',round(time.perf_counter()-start,1),flush=True)
         full=np.asarray(self.decode(c,z,level,rr,sparse))[:len(l)]
-        self.last_coordinates=dict(backbone=np.asarray(c)[:len(l)].copy(),latent=np.asarray(z)[:len(l)].copy(),reduced=reduced.copy(),lev=l.copy(),idx=ii.copy())
+        self.last_coordinates=dict(pattern=np.asarray(g['patterns'])[:len(l)].copy(),fixed_count=np.asarray(g['fixed_count'])[:len(l)].copy(),backbone=np.asarray(c)[:len(l)].copy(),latent=np.asarray(z)[:len(l)].copy(),reduced=reduced.copy(),lev=l.copy(),idx=ii.copy())
         total=weighted_native+weighted_fixed+weighted_latent
-        wake_total=18*(weight_wake-weight_wake_r)+(8+self.space.k)*weight_wake_r
+        wake_total=18*(weight_wake-weight_wake_r)+weighted_fixed+weighted_latent
         return (l,ii,full,np.asarray(p)[:len(l)*4].reshape(len(l),2,2)),dict(
             wall_seconds=time.perf_counter()-start,initial_seconds=initial,initial_leaves=initial_leaves,
             initial_wake_leaves=initial_wake_leaves,initial_wake_area=initial_wake_area,
@@ -174,10 +178,10 @@ class Solver(Base):
             mean_leaves=weighted/end,mean_reduced_leaves=weight_r/end,mean_unknowns=total/end,
             mean_native_unknowns=weighted_native/end,mean_fixed_reduced_unknowns=weighted_fixed/end,mean_reduced_coordinates=weighted_latent/end,
             reduced_coordinate_fraction=weighted_latent/max(total,1e-30),wake_reduced_leaf_fraction=weight_wake_r/max(weight_wake,1e-30),
-            wake_reduced_area_fraction=area_r/max(area_wake,1e-30),wake_reduced_coordinate_fraction=self.space.k*weight_wake_r/max(wake_total,1e-30),
+            wake_reduced_area_fraction=area_r/max(area_wake,1e-30),wake_reduced_coordinate_fraction=weighted_latent/max(wake_total,1e-30),
             learned_coordinate_fraction=weighted_latent/max(total,1e-30) if self.space.kind=='trained' else 0.,
             learned_pressure_kernel_max=kernel,regrids=regrids,fit_count=fits,pressure_guard_refinements=guards,
             history=history,intervals=intervals,changes=changes,coordinate_activity=activity,
             activity_columns=['time','latent_norm','latent_rate_norm','learned_field_energy','fixed_nonmean_field_energy','reduced_leaves'],
-            change_columns=['time','leaves','reduced_leaves','adapt_seconds','wake_leaves','wake_area','reduced_area'],
+            change_columns=['time','leaves','reduced_leaves','adapt_seconds','wake_leaves','wake_area','reduced_area','fixed_reduced_coordinates','reduced_coordinates'],
             **{k:v for k,v in info.items() if k!='learned_pressure_kernel_max'})

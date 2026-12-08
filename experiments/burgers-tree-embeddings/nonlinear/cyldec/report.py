@@ -101,7 +101,10 @@ def main():
             additions += [f"![Re{fmt(figure['reynolds'])} final cold force histories]({figure['figure']})",'']
         additions+=['Phase alignment is for display only. The table metrics use the recorded native-sample quadratic estimator. [Figure provenance](evidence/final-force-figures.json).','']
         lines[i:i]=additions
-    text='\n'.join(lines)+'\n';(C.HERE/'REPORT.md').write_text(text)
+    text='\n'.join(lines)+'\n'
+    if accounting['ceiling_gpu_hours']==70:
+        text='# Cylinder trained leaves: round two in progress\n\nThe owner superseded the enrichment-only completion plan. Round two replaces polynomial coefficients, targets one-percent force agreement, and follows [R2_PROTOCOL.md](R2_PROTOCOL.md). Its runtime is under verification and independent training; no round-two target flow has been scored. The round-one tables below are retained historical evidence, not the requested replacement-leaf deliverable.\n\n'+text
+    (C.HERE/'REPORT.md').write_text(text)
     summary=['# Cylinder trained leaves: work in progress','',
         'The independent nonlinear decoder and equal-size POD are trained and retained. Full developed-flow comparisons and final repeated timings remain pending; no learned-leaf win is established.','',
         'Velocity evolves with weak DG fluxes, implicit viscosity/body damping and a compatible nonperiodic tree pressure projection. A polynomial scaffold passes the four-force tier and independent time/pressure checks; order and immersed-mask uncertainty remain disclosed in [REPORT.md](REPORT.md).','',
@@ -110,6 +113,8 @@ def main():
         'Full threshold sweeps, selected complete half-step/tight-CG checks, held-out Reynolds comparison and matched repeated timing panels are required before the final verdict.','',
         '## Glossary','',
         'Leaf: one tree cell. DG: weak volume/face coupling. Decoder: fitted nonlinear map into a local velocity field. POD: fitted linear modes with the same evolving dimension. Complement: admissible higher polynomial corrections. Pressure projection: correction enforcing discrete incompressibility. Cold/warm: first call with compilation/fresh solve after compilation. Force tier: required errors in drag, lift, shedding frequency and pressure.']
+    if accounting['ceiling_gpu_hours']==70:
+        summary=['# Cylinder replacement leaves: round two in progress','','The owner superseded the enrichment-only design. The replacement solver uses eight fixed pressure coordinates and ten/twelve/sixteen learned coordinates; independent donor training and runtime verification are in progress. No round-two target-flow score or learned-leaf win is available.','','See [R2_PROTOCOL.md](R2_PROTOCOL.md), [NOTES.md](NOTES.md) and [REPORT.md](REPORT.md). Earlier enrichment results remain historical evidence.','','## Glossary','','Replacement leaf: learned coordinates replace most polynomial coefficients. Fixed pressure coordinates: the small linear state retained for the compatible incompressibility constraint.']
     (C.HERE/'SUMMARY.md').write_text('\n'.join(summary)+'\n')
     print('generated REPORT.md and SUMMARY.md; provisional')
 if __name__=='__main__':main()

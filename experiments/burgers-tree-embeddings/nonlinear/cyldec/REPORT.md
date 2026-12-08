@@ -1,3 +1,7 @@
+# Cylinder trained leaves: round two in progress
+
+The owner superseded the enrichment-only completion plan. Round two replaces polynomial coefficients, targets one-percent force agreement, and follows [R2_PROTOCOL.md](R2_PROTOCOL.md). Its runtime is under verification and independent training; no round-two target flow has been scored. The round-one tables below are retained historical evidence, not the requested replacement-leaf deliverable.
+
 # Incompressible cylinder leaves: experiment in progress
 
 Provisional developed trained/POD/polynomial force comparisons, independent training evidence and retained startup failures. Finer sweeps, selected numerical checks and repeated final timings remain pending.
@@ -134,6 +138,18 @@ Coverage records whether a full trajectory completed; force admission is shown s
 | cycmp00312 / 100 | trained | ok | 0.003 | 0.13213% / 1.5238% / 0.25949% / 0.53617% | True | 85143.8 | 18730.6 | 214.044 | 396.771 / 406.263 | 3174.17 |
 | cycmp00312 / 100 | pod | ok | 0.003 | 0.13074% / 1.5311% / 0.26107% / 0.53505% | True | 85177.1 | 18738.2 | 213.762 | 396.065 / 408.98 | 3168.52 |
 | cycmp00312 / 100 | bubble | interrupted | 0.003 | — / — / — / — | False | — | — | 0 | — / — | — |
+| cycmpfront17 / 100 | trained | ok | 0.025 | 0.60967% / 1.9034% / 0.36203% / 1.3546% | False | 23986.3 | 5191.35 | 156.319 | 123.454 / 119.544 | 987.633 |
+| cycmpfront17 / 100 | trained | ok | 0.02 | 0.50845% / 2.7121% / 0.13828% / 1.0466% | False | 26099.2 | 5643.6 | 175.75 | 114.69 / 102.445 | 917.521 |
+| cycmpfront17 / 100 | trained | ok | 0.015 | 0.51528% / 2.5066% / 0.19866% / 1.2416% | False | 29910.4 | 6460.2 | 209.875 | 153.777 / 152.896 | 1230.21 |
+| cycmpfront17 / 100 | pod | ok | 0.025 | 0.59461% / 1.8272% / 0.35651% / 1.345% | False | 23930.8 | 5178.37 | 157.031 | 123.066 / 120.76 | 984.529 |
+| cycmpfront17 / 100 | pod | ok | 0.02 | 0.52741% / 2.9713% / 0.15913% / 1.055% | False | 26118.8 | 5648.17 | 175.512 | 114.382 / 101.988 | 915.052 |
+| cycmpfront17 / 100 | pod | ok | 0.015 | 0.52088% / 2.5559% / 0.188% / 1.073% | False | 29899.9 | 6458.77 | 208.862 | 151.011 / 148.136 | 1208.09 |
+| cycmpfront17 / 100 | bubble | ok | 0.025 | 0.54445% / 1.4162% / 0.37283% / 1.2254% | True | 24574.6 | 5184.07 | 155.787 | 118.046 / 107.063 | 944.372 |
+| cycmpfront17 / 100 | bubble | ok | 0.02 | 0.51077% / 2.7532% / 0.14397% / 1.0454% | False | 26752.8 | 5634.37 | 174.769 | 100.461 / 88.6198 | 803.688 |
+| cycmpfront17 / 100 | bubble | ok | 0.015 | 0.51438% / 2.5132% / 0.19195% / 1.2403% | False | 30689.3 | 6448.8 | 208.719 | 134.002 / 136.71 | 1072.02 |
+| cycmpfront17 / 100 | natural polynomial | ok | .05 | 0.47233% / 1.4029% / 0.28003% / 1.4277% | True | 26291.6 | 5842.57 | 0 | 91.2429 / 82.262 | 729.943 |
+| cycmpfront17 / 100 | natural polynomial | ok | .04 | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 | 6295.8 | 0 | 107.643 / 102.23 | 861.142 |
+| cycmpfront17 / 100 | natural polynomial | ok | .03 | 0.39323% / 1.3164% / 0.21276% / 0.77935% | True | 32941.3 | 7320.3 | 0 | 126.5 / 119.058 | 1012 |
 | cycmpn00319 / 100 | natural polynomial | ok | .003 | 0.12434% / 1.6112% / 0.27666% / 0.51422% | True | 110691 | 24597.9 | 0 | 477.528 / 487.952 | 3820.23 |
 
 The full planned ladder is recorded in [the committed index](plans/compare100.json). A coarse row that misses lift cannot support a speed claim, even if its drag is accurate. Thresholds can differ for the final matched-accuracy comparison, according to the prospective coarsest-qualified rule.
@@ -209,6 +225,24 @@ All times below remain provisional for the final comparison. Startup rows cannot
 | 8004581 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | ok | 8 | 85143.8 | 3174.17 | 396.771 | 5 |
 | 8004581 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | ok | 8 | 85177.1 | 3168.52 | 396.065 | 5 |
 | 8004581 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.003:5 / dt 1.6 / repetition 0 | interrupted | — | — | — | — | — |
+| 8009794 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 8 | 36557.2 | 1487.11 | 185.889 | 5 |
+| 8009794 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 8 | 36546.8 | 1477.8 | 184.726 | 5 |
+| 8009794 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:0.03:5 / dt 0.8 / repetition 0 | ok | 8 | 32937.6 | 1377.47 | 172.184 | 5 |
+| 8009794 / NVIDIA A100 80GB PCIe | trained / cg / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36561.9 | 3383.67 | 422.959 | 5 |
+| 8009794 / NVIDIA A100 80GB PCIe | pod / cg / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36545.1 | 3323.58 | 415.447 | 5 |
+| 8009794 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 32941.3 | 2369.05 | 296.131 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.025:5 / dt 1.6 / repetition 0 | ok | 8 | 23986.3 | 987.633 | 123.454 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.02:5 / dt 1.6 / repetition 0 | ok | 8 | 26099.2 | 917.521 | 114.69 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.015:5 / dt 1.6 / repetition 0 | ok | 8 | 29910.4 | 1230.21 | 153.777 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.025:5 / dt 1.6 / repetition 0 | ok | 8 | 23930.8 | 984.529 | 123.066 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.02:5 / dt 1.6 / repetition 0 | ok | 8 | 26118.8 | 915.052 | 114.382 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.015:5 / dt 1.6 / repetition 0 | ok | 8 | 29899.9 | 1208.09 | 151.011 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.025:5 / dt 1.6 / repetition 0 | ok | 8 | 24574.6 | 944.372 | 118.046 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.02:5 / dt 1.6 / repetition 0 | ok | 8 | 26752.8 | 803.688 | 100.461 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.015:5 / dt 1.6 / repetition 0 | ok | 8 | 30689.3 | 1072.02 | 134.002 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.05:5 / dt 1.6 / repetition 0 | ok | 8 | 26291.6 | 729.943 | 91.2429 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.04:5 / dt 1.6 / repetition 0 | ok | 8 | 28331.1 | 861.142 | 107.643 | 5 |
+| 8011692 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.03:5 / dt 1.6 / repetition 0 | ok | 8 | 32941.3 | 1012 | 126.5 | 5 |
 | 8012330 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.003:5 / dt 1.6 / repetition 0 | ok | 8 | 110691 | 3820.23 | 477.528 | 5 |
 
 ## Force and stationarity evidence
@@ -256,6 +290,24 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 | cycmp00312 / threshold_003 trained_tol0.003_rep0 | 0.1321% | 1.513% | 0.264% | 0.5366% | 0.0129% | 0.01728% | True |
 | cycmp00312 / threshold_003 pod_tol0.003_rep0 | 0.1307% | 1.515% | 0.2651% | 0.5354% | 0.01201% | 0.01882% | True |
 | cycmp00312 / threshold_003 bubble_tol0.003_rep0 | — | — | — | — | — | — | not scored |
+| cycheck10014 / trained_half_step trained_tol0.01_rep0 | 0.3154% | 0.1753% | 0.1565% | 0.8643% | 0.04274% | 0.2987% | True |
+| cycheck10014 / pod_half_step pod_tol0.01_rep0 | 0.3155% | 0.1628% | 0.1576% | 0.8673% | 0.04358% | 0.2921% | True |
+| cycheck10014 / native_half_step implicit_p2_tol0.03_L5_rep0 | 0.3933% | 1.511% | 0.1732% | 0.7714% | 0.1693% | 0.3129% | True |
+| cycheck10014 / trained_tight_cg trained_tol0.01_rep0 | 0.3153% | 0.1825% | 0.1569% | 0.8701% | 0.04322% | 0.2965% | True |
+| cycheck10014 / pod_tight_cg pod_tol0.01_rep0 | 0.3154% | 0.168% | 0.158% | 0.8731% | 0.04391% | 0.2892% | True |
+| cycheck10014 / native_tight_cg implicit_p2_tol0.03_L5_rep0 | 0.3932% | 1.518% | 0.1736% | 0.7761% | 0.1694% | 0.3129% | True |
+| cycmpfront17 / frontier trained_tol0.025_rep0 | 0.6097% | 2.101% | 0.3305% | 1.358% | 0.09372% | 0.2807% | False |
+| cycmpfront17 / frontier trained_tol0.02_rep0 | 0.5084% | 2.781% | 0.1589% | 1.048% | 0.04421% | 0.6011% | False |
+| cycmpfront17 / frontier trained_tol0.015_rep0 | 0.5153% | 3.417% | 0.3902% | 1.257% | 0.2739% | 0.7401% | False |
+| cycmpfront17 / frontier pod_tol0.025_rep0 | 0.5946% | 2.03% | 0.3287% | 1.348% | 0.08742% | 0.2849% | False |
+| cycmpfront17 / frontier pod_tol0.02_rep0 | 0.5274% | 2.924% | 0.1681% | 1.056% | 0.08612% | 0.5977% | False |
+| cycmpfront17 / frontier pod_tol0.015_rep0 | 0.5209% | 3.482% | 0.3957% | 1.09% | 0.2921% | 0.7406% | False |
+| cycmpfront17 / frontier bubble_tol0.025_rep0 | 0.5445% | 1.621% | 0.3525% | 1.227% | 0.09085% | 0.3476% | True |
+| cycmpfront17 / frontier bubble_tol0.02_rep0 | 0.5108% | 2.706% | 0.1514% | 1.046% | 0.04912% | 0.5897% | False |
+| cycmpfront17 / frontier bubble_tol0.015_rep0 | 0.5144% | 3.398% | 0.3933% | 1.256% | 0.2865% | 0.7055% | False |
+| cycmpfront17 / native_polynomial implicit_p2_tol.05_L5_rep0 | 0.4723% | 1.481% | 0.2595% | 1.426% | 0.3525% | 0.4855% | True |
+| cycmpfront17 / native_polynomial implicit_p2_tol.04_L5_rep0 | 0.3447% | 0.5589% | 0.1727% | 0.9949% | 0.1588% | 0.2401% | True |
+| cycmpfront17 / native_polynomial implicit_p2_tol.03_L5_rep0 | 0.3932% | 1.518% | 0.1736% | 0.7761% | 0.1694% | 0.3129% | True |
 | cycmpn00319 / native_polynomial implicit_p2_tol.003_L5_rep0 | 0.1243% | 1.614% | 0.2766% | 0.5142% | 0.004877% | 0.03581% | True |
 
 ## Retained numerical sensitivity checks
@@ -264,6 +316,18 @@ These tables compare force statistics, not wall times across jobs. Each base and
 
 | Check / base / estimator | Drag change | Lift change | Strouhal change | Pressure change | Both force tiers pass | Joint change gate passes |
 |---|---:|---:|---:|---:|---|---|
+| half_step / threshold_01 / stationary | 6.6996e-05% | 0.0071868% | 0.00040457% | 0.0057238% | True | True |
+| half_step / threshold_01 / literal period | 6.6996e-05% | 0.0070327% | 0.00076608% | 0.0057582% | True | True |
+| backend / threshold_01 / stationary | 1.8218e-11% | 1.0886e-10% | 1.0609e-09% | 9.3639e-11% | True | True |
+| backend / threshold_01 / literal period | 1.8218e-11% | 1.01e-10% | 3.7637e-10% | 2.8292e-11% | True | True |
+| half_step / threshold_01 / stationary | 5.9093e-05% | 0.0051709% | 0.00046077% | 0.0057616% | True | True |
+| half_step / threshold_01 / literal period | 5.9093e-05% | 0.0067942% | 0.00058427% | 0.0057723% | True | True |
+| backend / threshold_01 / stationary | 6.3736e-11% | 3.9947e-10% | 1.4845e-10% | 8.9633e-11% | True | True |
+| backend / threshold_01 / literal period | 6.3736e-11% | 1.715e-09% | 1.068e-10% | 8.5842e-11% | True | True |
+| half_step / native_polynomial / stationary | 5.43e-05% | 0.0074669% | 0.00038944% | 0.0046505% | True | True |
+| half_step / native_polynomial / literal period | 5.43e-05% | 0.0074219% | 0.00042773% | 0.0046522% | True | True |
+| backend / native_polynomial / stationary | 2.5016e-11% | 4.6317e-11% | 1.9767e-10% | 3.7305e-11% | True | True |
+| backend / native_polynomial / literal period | 2.5016e-11% | 7.1423e-11% | 4.4504e-10% | 1.7222e-11% | True | True |
 | half_step / implicit_p2_tol.01_L5_rep0 / stationary | 0.00011598% | 0.0010593% | 7.4001e-05% | 0.0012717% | True | True |
 | poisson / implicit_p2_tol.01_L5_rep0 / stationary | 2.558e-11% | 7.674e-10% | 1.3416e-09% | 6.3666e-12% | True | True |
 
@@ -351,7 +415,7 @@ These normalized times come from the retained 0.1-unit timing workload on 16 CPU
 
 ## Allocation and source record
 
-Charged compute so far: 30.2319 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T06:19:32.287819+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 32.4219 GPU-hours, including a conservative local-fixture charge, against the 70 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T08:03:09.619476+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -368,9 +432,12 @@ Charged compute so far: 30.2319 GPU-hours, including a conservative local-fixtur
 | cycmp0110 / 7995537 | COMPLETED | 5848 | `544fed71708f15b567a46585668fecb9f53b35e5` |
 | cycmp0311 / 7995828 | COMPLETED | 3556 | `e69307406e12f72ab95c9b130a740d9049f7563b` |
 | cycmp00312 / 8004581 | CANCELLED by 34493 | 6458 | `82438b40450b70a159f4e855efc60450aff51541` |
-| cycheck10014 / 8009794 | RUNNING | 9840 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
-| cycmpfront17 / 8011692 | RUNNING | 7996 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
+| cycheck10014 / 8009794 | COMPLETED | 13461 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
+| cycmpfront17 / 8011692 | COMPLETED | 11741 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
 | cycmpn00319 / 8012330 | COMPLETED | 3839 | `9d794799b968e796d548874bf6ce03796e55855e` |
+| cyr2train20 / 8015143 | CANCELLED by 34493 | 0 | `69b5654fd829b7b318cdf132ebd7b4ffc8adc92d` |
+| cyr2train21 / 8015531 | COMPLETED | 17 | `d77b1a0b6a322cd952fda60cb4990d6041c034a1` |
+| cyr2train22 / 8017137 | COMPLETED | 261 | `9be715d9083a37fa8a42a18c277b09e50556c27c` |
 
 ## Open work and verdict
 

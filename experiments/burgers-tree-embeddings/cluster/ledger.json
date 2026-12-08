@@ -5595,8 +5595,8 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-08T03:34:41.079447+00:00",
-    "state": "RUNNING",
-    "elapsed_seconds": 12495,
+    "state": "COMPLETED",
+    "elapsed_seconds": 13461,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5627,8 +5627,8 @@
         "reason": "Pending job backfill: measured coarse/target rows support this bounded force-frontier panel with margin; prioritize its start before held-out scoring. Original submitted script remains retained."
       }
     ],
-    "state": "RUNNING",
-    "elapsed_seconds": 10651,
+    "state": "COMPLETED",
+    "elapsed_seconds": 11741,
     "allocated_cpus": 8,
     "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
@@ -5677,6 +5677,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T07:04:30.281696+00:00"
+    "submitted_utc": "2026-12-08T07:04:30.281696+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 17,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cyr2train22",
+    "id": 8017137,
+    "reserved_minutes": 45,
+    "commit": "9be715d9083a37fa8a42a18c277b09e50556c27c",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22",
+    "driver": "nonlinear/cyldec/r2_train_panel.py",
+    "args": "--datasets /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re90.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re110.npz /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2train22/inputs/Re80.npz",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T07:39:00.111585+00:00"
   }
 ]

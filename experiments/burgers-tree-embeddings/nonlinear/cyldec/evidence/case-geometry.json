@@ -1,0 +1,27 @@
+{
+  "family": "DFG 2D-2 channel cylinder",
+  "source": "release/adaptive-patch-tree/bench/cylinder_case.py",
+  "source_sha256": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7",
+  "verified_runtime_evidence_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+  "lengths": [
+    2.2,
+    0.41
+  ],
+  "roots": [
+    16,
+    3
+  ],
+  "center": [
+    0.2,
+    0.2
+  ],
+  "diameter": 0.1,
+  "maximum_inflow": 1.5,
+  "mean_inflow": 1.0,
+  "mask": {
+    "eta": 5e-05,
+    "smooth": 0.15,
+    "inset": 2.0
+  },
+  "maximum_level": 5
+}

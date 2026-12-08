@@ -48,10 +48,12 @@ def compare(base,check,kind,reference):
     if 'single_cycle_force_admitted' in b:force_gate=force_gate and b['single_cycle_force_admitted']
     if 'single_cycle_force_admitted' in r:force_gate=force_gate and r['single_cycle_force_admitted']
     single_gaps={k:abs(r['single_cycle_statistics'][k]-b['single_cycle_statistics'][k])/reference[k] for k in KEYS} if 'single_cycle_statistics' in b and 'single_cycle_statistics' in r else None
+    single_pass=single_gaps is None or all(v<.003 for v in single_gaps.values())
     return dict(kind=kind,base=bp,check=rp,relative_statistic_changes=gaps,
                 threshold=.003,changes_pass=all(v<.003 for v in gaps.values()),
                 single_cycle_relative_statistic_changes=single_gaps,
-                both_force_admitted=force_gate,qualified=force_gate and all(v<.003 for v in gaps.values()),
+                single_cycle_changes_pass=single_pass,
+                both_force_admitted=force_gate,qualified=force_gate and all(v<.003 for v in gaps.values()) and single_pass,
                 note='Accuracy-only comparison; no wall-time ratios across allocations.')
 
 def main():

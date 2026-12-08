@@ -6,6 +6,13 @@ from solenoidal import complement
 def number(x):return '—' if x is None else f'{x:.6g}'
 def percent(x):return '—' if x is None else f'{100*x:.5g}%'
 
+def geometry():
+    file=C.HERE/'evidence/case-geometry.json'
+    if not file.exists():return []
+    v=json.loads(file.read_text());assert C.sha(C.LANE/v['source'])==v['source_sha256']
+    lx,ly=v['lengths'];cx,cy=v['center'];rx,ry=v['roots'];mask=v['mask']
+    return [f"The channel is {number(lx)} by {number(ly)}, with cylinder diameter {number(v['diameter'])} centered at ({number(cx)}, {number(cy)}), a {rx} by {ry} root grid and maximum level {v['maximum_level']}. Parabolic inflow has maximum {number(v['maximum_inflow'])} and mean {number(v['mean_inflow'])}; walls prescribe zero velocity and the outlet uses the compatible zero-pressure convention. Brinkman damping uses $\\eta={number(mask['eta'])}$, smoothing width {number(mask['smooth'])} of the finest cell and inset {number(mask['inset'])} widths. Geometry parameters are generated from the runtime-verified case source and saved configuration. [Configuration audit](evidence/case-geometry.json), [equations and boundary treatment](METHOD.md), [prospective protocol](PROTOCOL.md).",'']
+
 def comparison():
     names=dict(trained='Trained nonlinear',pod='Same-size POD',native='Natural polynomial',bubble='Full untrained complement',released='Released weakly compressible')
     final=C.HERE/'evidence/final-comparison.json'
@@ -168,8 +175,8 @@ def sweeps(retained):
 
 def sensitivities():
     lines=['## Retained numerical sensitivity checks','',
-           'These tables compare force statistics, not wall times across jobs. Each base and check points to an audited complete invocation. The scaffold checks do not substitute for selected trained/POD checks.','',
-           '| Check / base | Drag change | Lift change | Strouhal change | Pressure change | Both force tiers pass | Change gate passes |',
+           'These tables compare force statistics, not wall times across jobs. Each base and check points to an audited complete invocation. Selected settings require both stationary and literal-period statistic changes to pass. Original scaffold certificates retain their original stationary definition and do not substitute for selected trained/POD checks.','',
+           '| Check / base / estimator | Drag change | Lift change | Strouhal change | Pressure change | Both force tiers pass | Joint change gate passes |',
            '|---|---:|---:|---:|---:|---|---|']
     found=False
     for file in sorted((C.HERE/'evidence').glob('*sensitivity.json')):
@@ -177,6 +184,8 @@ def sensitivities():
         for check in r.get('checks',[]):
             found=True;changes=check['relative_statistic_changes'];base=check['base']
             label=f"{check['kind']} / {base.get('panel') or base['key']}"
-            lines.append('| '+label+' | '+' | '.join(percent(changes[k]) for k in ('CD_max','CL_max','St','dp'))+f" | {check['both_force_admitted']} | {check['qualified']} |")
+            for estimator,values in (('stationary',changes),('literal period',check.get('single_cycle_relative_statistic_changes'))):
+                if values is None:continue
+                lines.append('| '+label+' / '+estimator+' | '+' | '.join(percent(values[k]) for k in ('CD_max','CL_max','St','dp'))+f" | {check['both_force_admitted']} | {check['qualified']} |")
     if not found:lines.append('| Pending | — | — | — | — | — | — |')
     return lines+['']

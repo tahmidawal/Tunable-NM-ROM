@@ -13,7 +13,12 @@ def comparison():
     if final.exists():
         panels=json.loads(final.read_text())['panels']
         for panel in panels:
-            lines+=[f"Same-allocation panel `{panel['job']}`, GPU `{panel['gpu']}`. Each cold or median-warm line is one actual complete invocation, including its own force errors and evolved count. All warm samples are retained below. Force errors use the literal last complete developed period; admission also requires the unchanged stationary-cycle screen.",'',
+            re=next(iter(panel['methods'].values()))['cold']['invocation_config']['re']
+            lines+=[f"Reynolds {number(re)}, same-allocation panel `{panel['job']}`, GPU `{panel['gpu']}`. Each cold or median-warm line is one actual complete invocation, including its own force errors and evolved count. All warm samples are retained below. Force errors use the literal last complete developed period; admission also requires the unchanged stationary-cycle screen."]
+            if re==95.:
+                ref=json.loads((C.HERE/'evidence/reference95.json').read_text())
+                lines+=[f"Re95 errors use our numerical reference, with maximum observed half-step change {percent(max(ref['single_cycle_relative_half_step_changes'].values()))} and order change {percent(max(ref['single_cycle_relative_order_changes'].values()))}. These are sensitivity observations, not rigorous physical error bounds; the reference table below gives every metric."]
+            lines+=['',
                     '| Method / phase | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Auxiliary pressure | Seconds/unit, whole / developed | Whole-run seconds |',
                     '|---|---:|---|---|---:|---:|---|---:|']
             for method,s in panel['methods'].items():
@@ -42,6 +47,46 @@ def comparison():
         errors=' / '.join(percent(row['single_cycle_errors'][k]) for k in ('CD_max','CL_max','St','dp'))
         lines.append(f"| {names[method]} | {d['derived_from']['job']} | {number(v['threshold'])} | {errors} | {number(row['mean_unknowns'])} | {number(row['seconds_per_time'])} | pending |")
     return lines+['','The full untrained polynomial-complement control and every completed threshold point are below. The released tree, Basilisk, finite-element and earlier global-ROM context retain their own hardware, timing and accuracy protocols in the cited section.','']
+
+def references():
+    file=C.HERE/'evidence/reference95.json'
+    if not file.exists():return []
+    ref=json.loads(file.read_text());assert ref['qualified_reference']
+    source=C.HERE/ref['source_evidence'] if not ref['source_evidence'].startswith('nonlinear/') else C.LANE/ref['source_evidence']
+    assert C.sha(source)==ref['source_evidence_sha256']
+    primary=json.loads((C.HERE/'evidence/cycmp0110-forces.json').read_text())['rows'][0]['reference']
+    lines=['## Force references and held-out numerical uncertainty','',
+           'Re100 uses the fixed DFG benchmark imported by each recorded invocation. Re95 uses an independently generated polynomial numerical reference, qualified by complete half-step and order trajectories with tight CG. The order comparison also changes step factor and keeps the same finest immersed geometry; its observed difference is a sensitivity envelope. It does not establish a rigorous physical error bound. Every held-out error is conditional on this numerical reference. [Reference JSON](evidence/reference95.json), [audited complete trajectories](evidence/cyref9508-forces.json).','',
+           '| Quantity | Re100 benchmark | Re95 last-period reference | Re95 half-step change | Re95 order change |',
+           '|---|---:|---:|---:|---:|']
+    for key in ('CD_max','CL_max','St','dp'):
+        lines.append(f"| {key} | {number(primary[key])} | {number(ref['single_cycle_statistics'][key])} | {percent(ref['single_cycle_relative_half_step_changes'][key])} | {percent(ref['single_cycle_relative_order_changes'][key])} |")
+    lines+=['','Re95 configurations and online source/weight hashes were frozen before any reduced held-out score. The original grid and its Re100-only frontier expansion are both retained. Re95 outcomes cannot choose weights, thresholds, steps or pressure backend. The reference only scores completed outputs; the online mesh uses the evolving solution. [Original freeze](plans/re95-freeze.json), [frontier expansion](plans/re95-frontier-freeze.json), [argument/source validation](evidence/frozen-plan-validation.json).','']
+    return lines
+
+def diagnostics():
+    profile=C.HERE/'evidence/target-profiles.json';counts=C.HERE/'evidence/target-counts.json'
+    if not profile.exists() or not counts.exists():return []
+    p=json.loads(profile.read_text());c=json.loads(counts.read_text());assert c['accepted']
+    ev=C.HERE/'evidence/cycmp0110-forces.json';assert p['evidence_sha256']==c['evidence_sha256']==C.sha(ev)
+    lines=['## Recorded online work and count audit','',
+           'This diagnostic uses every cold invocation of the original target-force panel, rather than retiming individual kernels. Advance includes velocity/pressure solves, complete weak coupling and coordinate rates. Adaptation includes prediction, fitting, selection, transfer and new geometry/factors. Other work includes diagnostics, decoding for step selection and output retention. These categories do not isolate neural inference. [Clock decomposition](evidence/target-profiles.json).','',
+           '| Invocation | Advance fraction | Adaptation fraction | Other fraction | Initialization/configuration fraction | Active enriched-leaf fraction | Trained/POD coordinate fraction of evolved state |',
+           '|---|---:|---:|---:|---:|---:|---:|']
+    for v in p['rows']:
+        init=(v['initial_seconds']+v['configuration_seconds'])/v['whole_seconds']
+        lines.append(f"| {v['key']} | {percent(v['advance_fraction'])} | {percent(v['adapt_fraction'])} | {percent(v['other_fraction'])} | {percent(init)} | {percent(v['active_leaf_fraction'])} | {percent(v['latent_fraction'])} |")
+    lines+=[f"\nIndependent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of {number(max(v['relative_difference_from_solver_count'] for v in c['rows']))}. This counts all independently evolving bulk and active enrichment coordinates. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).",'',
+            '| Invocation | Whole-run mean evolved count | Developed-window mean evolved count | Whole / developed auxiliary pressure count |',
+            '|---|---:|---:|---|']
+    for v in c['rows']:
+        lines.append(f"| {v['key']} | {number(v['whole_mean_unknowns'])} | {number(v['developed_mean_unknowns'])} | {number(v['whole_mean_pressure_coefficients'])} / {number(v['developed_mean_pressure_coefficients'])} |")
+    proof=C.HERE/'evidence/trained-target-leaves.json'
+    if proof.exists():
+        v=json.loads(proof.read_text());fig=C.HERE/'figures/trained-target-leaves.png';assert C.sha(fig)==v['figure_sha256']
+        lines+=['','![Actual trained wake leaves and reconstructed velocity/vorticity](figures/trained-target-leaves.png)','',
+                f"This retained, force-screened trained trajectory has {v['final_trained_leaves']} active learned leaves in its final snapshot, all inside the declared wake/shear-layer region. Green outlines mark active trained leaves; walls and the immersed surface remain polynomial. Snapshot counts illustrate placement; the tables use physical-time means. The full state, nonzero coordinate norm, model hash and image provenance are in [the figure audit](evidence/trained-target-leaves.json)."]
+    return lines+['']
 
 def training():
     file=C.HERE/'models/provenance.json'

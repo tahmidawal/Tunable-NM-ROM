@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-08T03:44:29.464318+00:00",
+  "utc": "2026-12-08T04:13:56.108430+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -157,8 +157,8 @@
       "baselines": null,
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-07T21:42:50.341066+00:00",
-      "state": "RUNNING",
-      "elapsed_seconds": 21292,
+      "state": "COMPLETED",
+      "elapsed_seconds": 21848,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -226,7 +226,7 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T02:57:04.978856+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 2806,
+      "elapsed_seconds": 4573,
       "allocated_cpus": 8,
       "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
     },
@@ -243,13 +243,45 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-08T03:34:41.079447+00:00",
       "state": "RUNNING",
-      "elapsed_seconds": 537
+      "elapsed_seconds": 2304,
+      "allocated_cpus": 8,
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "cycmpfront17",
+      "id": 8011692,
+      "reserved_minutes": 210,
+      "commit": "b21fb31203b8c4a53a72d3a511d54042567b5a63",
+      "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmpfront17",
+      "driver": "nonlinear/cyldec/job_panel.py",
+      "args": "--plan nonlinear/cyldec/plans/frontier100.json --model nonlinear/cyldec/models/selected.pkl",
+      "gpu": "a100",
+      "baselines": null,
+      "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+      "submitted_utc": "2026-12-08T03:56:02.958109+00:00",
+      "timelimit_amendments": [
+        {
+          "job": "cycmpfront17",
+          "id": 8011692,
+          "utc": "2026-12-08T04:04:11.183394+00:00",
+          "old_minutes": 300,
+          "requested_minutes": 210,
+          "before": "8011692|bte_cycmpfront17|tawal01|PENDING|5:00:00",
+          "after": "8011692|bte_cycmpfront17|tawal01|PENDING|3:30:00",
+          "returncode": 0,
+          "stdout": "",
+          "stderr": "",
+          "reason": "Pending job backfill: measured coarse/target rows support this bounded force-frontier panel with margin; prioritize its start before held-out scoring. Original submitted script remains retained."
+        }
+      ],
+      "state": "RUNNING",
+      "elapsed_seconds": 460
     }
   ],
   "local": {
     "local_elapsed_seconds": 1200,
     "accounting": "Conservative one-minute charge for twenty local GPU invocations, including failures. The full polynomial-complement fixture is correctness only. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 83489,
+  "allocated_gpu_seconds": 88039,
   "ceiling_gpu_hours": 50
 }

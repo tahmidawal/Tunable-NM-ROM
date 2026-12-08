@@ -1,0 +1,48 @@
+{
+  "reynolds": 95.0,
+  "qualified_reference": true,
+  "qualification_reasons": [],
+  "statistics": {
+    "CD_max": 3.231604639132051,
+    "CL_max": 0.9194704833847785,
+    "St": 0.30085386736409664,
+    "dp": 2.4574491046108218
+  },
+  "relative_half_step_changes": {
+    "CD_max": 9.416489525882001e-07,
+    "CL_max": 1.0915307612863968e-05,
+    "St": 7.827759112665749e-07,
+    "dp": 1.1161793383996476e-05
+  },
+  "relative_order_changes": {
+    "CD_max": 0.004156756342752054,
+    "CL_max": 0.004668629752822313,
+    "St": 0.002149504567726358,
+    "dp": 0.002756872118055812
+  },
+  "single_cycle_statistics": {
+    "CD_max": 3.231604639132051,
+    "CL_max": 0.9194430490999127,
+    "St": 0.3008487991730264,
+    "dp": 2.4574524697283935
+  },
+  "single_cycle_interval": [
+    7.486578274332833,
+    7.818971158316017
+  ],
+  "single_cycle_relative_half_step_changes": {
+    "CD_max": 9.416489525882001e-07,
+    "CL_max": 1.1079914955433575e-05,
+    "St": 6.98956769321941e-07,
+    "dp": 1.1154805063869992e-05
+  },
+  "single_cycle_relative_order_changes": {
+    "CD_max": 0.004156756342752054,
+    "CL_max": 0.004588946509512657,
+    "St": 0.002103065434270019,
+    "dp": 0.0027531371955575703
+  },
+  "source_evidence_sha256": "d5062e7593a373dcf3a2cc3490011a2acbdf479a8cfd8c853a7723a04945396b",
+  "source_evidence": "nonlinear/cyldec/evidence/cyref9508-forces.json",
+  "note": "Numerical reference, not external truth. Order check uses the same finest immersed geometry and a different polynomial degree/step factor; observed differences are a sensitivity envelope, not rigorous error bounds. Report them next to all Re95 errors. Pressure uses tight CG in all three trajectories; independent Re100 tolerance evidence is reported separately."
+}

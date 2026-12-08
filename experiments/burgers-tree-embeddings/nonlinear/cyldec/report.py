@@ -22,14 +22,15 @@ def main():
            'All times below remain provisional for the final comparison. Startup rows cannot qualify forces; force-admitted rows still require numerical sensitivity checks and warm repetitions. Do not form wall-time ratios across allocations.','',
            '| Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |',
            '|---|---|---|---:|---:|---:|---:|---:|']
-    i=lines.index('## Every retained solver invocation');lines[i:i]=report_sections.comparison()+report_sections.training()+report_sections.sweeps(retained)
+    i=lines.index('## Every retained solver invocation');lines[i:i]=report_sections.comparison()+report_sections.references()+report_sections.training()+report_sections.sweeps(retained)+report_sections.diagnostics()
     for job,result in retained:
         for row in result['rows']:
             mode=row.get('kind',row.get('scheme',result['config'].get('scheme','explicit')))
             config=row.get('invocation_config',result['config'])
             if mode!='weakly_compressible':mode+=' / '+config.get('pressure_backend','cg')
             factor=row.get('dt_factor',config.get('dt_factor'))
-            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / {row['setting']} / dt {fmt(factor)} / repetition {row['repeat']} | {row['status']} | {fmt(row.get('invocation_config',result['config']).get('end'))} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
+            simulated=row.get('observed_final_time',config.get('end') if row['status']=='ok' else row.get('last_observed_time'))
+            lines.append(f"| {job['id']} / {result['meta']['gpu'].split(',')[0]} | {mode} / Re {fmt(config.get('re'))} / {row['setting']} / dt {fmt(factor)} / repetition {row['repeat']} | {row['status']} | {fmt(simulated)} | {fmt(row.get('mean_unknowns'))} | {fmt(row.get('wall_seconds'))} | {fmt(row.get('seconds_per_time'))} | {row.get('statistics',{}).get('cycles','—')} |")
     lines.extend(['','## Force and stationarity evidence','',
         'Each row comes from the same invocation as its cost above. Force admission is preliminary until the independent step, pressure, space and mask checks are complete. Errors are absolute relative percentages. Native-sample quadratic extrema are used when an assessed history is present, with the released estimator retained beside them. [Analytic estimator fixture](evidence/cycle-sampling-v2.json).','',
         '| Job / invocation | Drag error | Lift error | Strouhal error | Pressure error | Period spread | Amplitude spread | Force tier admitted |',
@@ -40,7 +41,8 @@ def main():
             errors=row.get('errors') or {};stats=row.get('statistics',{})
             values=[percent(errors.get(k)) for k in ('CD_max','CL_max','St','dp')]
             values.extend([percent(stats.get('period_spread')),percent(stats.get('cycle_amplitude_spread'))])
-            lines.append(f"| {job['name']} / {row.get('panel','')} {row['key']} | "+' | '.join(values)+f" | {bool(row.get('force_admitted'))} |")
+            gate='not scored' if row.get('errors') is None else str(bool(row.get('force_admitted')))
+            lines.append(f"| {job['name']} / {row.get('panel','')} {row['key']} | "+' | '.join(values)+f" | {gate} |")
     lines+=['']+report_sections.sensitivities()
     if (C.HERE/'figures/polynomial-forces.png').exists():
         lines.extend(['','![Phase-aligned polynomial force cycles, provisional](figures/polynomial-forces.png)','',

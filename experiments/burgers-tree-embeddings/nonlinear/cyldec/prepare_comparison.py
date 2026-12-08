@@ -8,7 +8,7 @@ import common as C
 import argparse,json
 from pathlib import Path
 
-JOBS=('cycmp0311','cycmp0110','cycmp00312','cycmp00113','cycmpfront17')
+JOBS=('cycmp0311','cycmp0110','cycmp00312','cycmp00113','cycmpfront17','cycmpn00319')
 METHODS=('trained','pod','bubble','native')
 PRIMARY=('trained','pod','native')
 

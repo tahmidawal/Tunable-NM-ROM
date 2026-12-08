@@ -16,7 +16,7 @@ The cited FE time/unit is incorrectly normalized in the release; use `evidence/b
 
 Write only this folder and owned `cy*` bookkeeping. No subagents, new worktrees, canonical lab-log writes or sealed files. Commit owned code, mirror using the authorized script, submit through `submit.py`, then immediately commit owned sbatch/ledger. At most three owned jobs, one short local jaxrun, and the fixed GPU-hour ceiling. Never compare times across allocations.
 
-Accounting snapshot: 2026-12-08T03:44:29.464318+00:00; charged 23.1914 GPU-hours of 50. Local fixtures are conservatively charged in that total. Future reserved job time is not yet spent.
+Accounting snapshot: 2026-12-08T04:13:56.108430+00:00; charged 24.4553 GPU-hours of 50. Local fixtures are conservatively charged in that total. Future reserved job time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -28,12 +28,13 @@ Accounting snapshot: 2026-12-08T03:44:29.464318+00:00; charged 23.1914 GPU-hours
 | cyfine05 | 7974423 | COMPLETED | 6222 | `ac27289e6` |
 | cydata06 | 7974727 | COMPLETED | 18339 | `76b16ce3b` |
 | cyverify07 | 7974793 | COMPLETED | 12611 | `2c372bfe3` |
-| cyref9508 | 7978165 | RUNNING | 21292 | `fda25ad22` |
+| cyref9508 | 7978165 | COMPLETED | 21848 | `fda25ad22` |
 | cytrain09 | 7992841 | COMPLETED | 861 | `5dda65c43` |
 | cycmp0110 | 7995537 | COMPLETED | 5848 | `544fed717` |
 | cycmp0311 | 7995828 | COMPLETED | 3556 | `e69307406` |
-| cycmp00312 | 8004581 | RUNNING | 2806 | `82438b404` |
-| cycheck10014 | 8009794 | RUNNING | 537 | `ecb50b84f` |
+| cycmp00312 | 8004581 | RUNNING | 4573 | `82438b404` |
+| cycheck10014 | 8009794 | RUNNING | 2304 | `ecb50b84f` |
+| cycmpfront17 | 8011692 | RUNNING | 460 | `b21fb3120` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -303,3 +304,17 @@ Before any reduced Re95 score, preserve the original freeze and add `plans/re95-
 ### Fine-panel wall-limit request denied
 
 Measured progress of the first fine trained trajectory suggests the full five-format panel may approach its wall limit. A strictly owned numeric-ID request to extend `cycmp00312` from its original limit was denied by Slurm. The exact request, owner/name verification and unchanged limit are in `evidence/timelimit-cycmp00312.json`; no ledger reservation changed. Continue monitoring. If the final control is interrupted, checksum-retain the terminal job, recover only exact complete child invocations with the analyzer, and run missing required observations separately if the remaining ceiling permits. Never turn an interrupted trajectory into an admitted force/timing row.
+
+### Reference retained; frontier queued
+
+`cyref9508` completed, was checksum-retained/deleted remotely and passed its source/GPU/precision audit. `reference95.py` admits the primary numerical reference under both stationary-cycle and literal-period half-step/order gates; `evidence/reference95.json` contains the exact statistics and separate observed sensitivity envelopes. Preserve that reference file unchanged once scoring starts. No reduced Re95 flow has been scored. The reference is numerical truth for this comparison, with common immersed-geometry uncertainty; it is not an external exact benchmark.
+
+`cycmpfront17` is submitted from source `b21fb3120`, mirror `2513bbf3b`, with bookkeeping immediately committed. While it remained pending, its verified numeric-ID wall limit was reduced for backfill, based on measured complete coarse/target costs; the submitted script remains the original, and the accepted limit change and reservation are recorded in `evidence/timelimit-cycmpfront17.json` and the ledger. Continue waiting for the fine sweep, original selected checks and frontier. Assess `cycheck10014` using its preserved pre-frontier candidate snapshot; select any new coarser configuration only from the complete Re100 frontier and give it its own numerical checks.
+
+### Preserve primary fine data and reserve final-comparison compute
+
+Prospective resource split, before the fine POD trajectory completes: once `cycmp00312` has saved complete trained and POD trajectories, verify their child statuses and the exact owned Slurm ID, stop only that panel by numeric ID, checksum-retain its output, and recover those complete child rows without editing raw JSON. Do not spend the remaining allocation on optional fine polynomial-format studies. The required natural-polynomial fine observation will instead run through `plans/native003.json` as `cycmpn00319`. Fine runtime comparisons across those allocations are forbidden; final matched settings are still remeasured together. Every completed and interrupted observation is retained and labeled. The optional full-complement and low-wrapper controls remain covered around the force target; the unsubmitted finest panel keeps trained, POD and native polynomial, omitting the optional formats.
+
+This reallocation preserves the complete primary threshold ladder and compute for selected verification, fresh warm repetitions and held-out transfer. The full-complement control remains an eligible stronger baseline at the measured force frontier. If a positive nonlinear win appears against POD and native polynomial, it must also be checked against that control before claiming a win. No result is dropped based on its force error or timing.
+
+Independent integration of retained leaf/type changes reproduces the original coarse and target panels' reported whole-run evolved counts to floating-point roundoff (`evidence/coarse-counts.json`, `evidence/target-counts.json`). The generated report now separates whole-run and developed-window counts, pressure storage, online clock categories and the qualified Re95 reference's observed numerical uncertainty. These are offline audits, not additional GPU timings.

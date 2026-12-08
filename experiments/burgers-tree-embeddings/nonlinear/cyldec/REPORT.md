@@ -16,6 +16,19 @@ Provisional Re100 force-screened candidates. These cold rows come from the expli
 
 The full untrained polynomial-complement control and every completed threshold point are below. The released tree, Basilisk, finite-element and earlier global-ROM context retain their own hardware, timing and accuracy protocols in the cited section.
 
+## Force references and held-out numerical uncertainty
+
+Re100 uses the fixed DFG benchmark imported by each recorded invocation. Re95 uses an independently generated polynomial numerical reference, qualified by complete half-step and order trajectories with tight CG. The order comparison also changes step factor and keeps the same finest immersed geometry; its observed difference is a sensitivity envelope. It does not establish a rigorous physical error bound. Every held-out error is conditional on this numerical reference. [Reference JSON](evidence/reference95.json), [audited complete trajectories](evidence/cyref9508-forces.json).
+
+| Quantity | Re100 benchmark | Re95 last-period reference | Re95 half-step change | Re95 order change |
+|---|---:|---:|---:|---:|
+| CD_max | 3.2274 | 3.2316 | 9.4165e-05% | 0.41568% |
+| CL_max | 0.9866 | 0.919443 | 0.001108% | 0.45889% |
+| St | 0.30184 | 0.300849 | 6.9896e-05% | 0.21031% |
+| dp | 2.4832 | 2.45745 | 0.0011155% | 0.27531% |
+
+Re95 configurations and online source/weight hashes were frozen before any reduced held-out score. The original grid and its Re100-only frontier expansion are both retained. Re95 outcomes cannot choose weights, thresholds, steps or pressure backend. The reference only scores completed outputs; the online mesh uses the evolving solution. [Original freeze](plans/re95-freeze.json), [frontier expansion](plans/re95-frontier-freeze.json), [argument/source validation](evidence/frozen-plan-validation.json).
+
 ## Independent training and the actual leaf states
 
 The selected shared decoder has 6 coefficients per axis in its output (degree 5), 3 per axis in its low space (degree 2) and 4 learned coordinates. Each active trained leaf evolves 18 independent bulk velocity coefficients plus 4 trained coordinates, totaling 22. Same-size POD has the same total. The full untrained polynomial-complement control instead evolves 8 enrichment coordinates, totaling 26. Pressure, reconstructed quadrature fields, fixed constraint matrices and learned weights are auxiliary storage, not hidden evolved coordinates.
@@ -86,45 +99,74 @@ Every completed primary threshold point is included, including failed force or s
 
 The full planned ladder is recorded in [the committed index](plans/compare100.json). A coarse row that misses lift cannot support a speed claim, even if its drag is accurate. Thresholds can differ for the final matched-accuracy comparison, according to the prospective coarsest-qualified rule.
 
+## Recorded online work and count audit
+
+This diagnostic uses every cold invocation of the original target-force panel, rather than retiming individual kernels. Advance includes velocity/pressure solves, complete weak coupling and coordinate rates. Adaptation includes prediction, fitting, selection, transfer and new geometry/factors. Other work includes diagnostics, decoding for step selection and output retention. These categories do not isolate neural inference. [Clock decomposition](evidence/target-profiles.json).
+
+| Invocation | Advance fraction | Adaptation fraction | Other fraction | Initialization/configuration fraction | Active enriched-leaf fraction | Trained/POD coordinate fraction of evolved state |
+|---|---:|---:|---:|---:|---:|---:|
+| trained_tol0.01_rep0 | 67.545% | 26.416% | 5.3607% | 0.67837% | 13.311% | 2.8731% |
+| pod_tol0.01_rep0 | 67.257% | 27.209% | 5.0244% | 0.50922% | 13.275% | 2.8654% |
+| bubble_tol0.01_rep0 | 67.196% | 27.114% | 5.1663% | 0.5241% | 13.266% | 0% |
+| poly_tol0.01_rep0 | 78.512% | 17.899% | 3.3173% | 0.27234% | 0% | 0% |
+| implicit_p2_tol.01_L5_rep0 | 72.284% | 23.873% | 3.6508% | 0.19154% | 0% | 0% |
+
+Independent integration of retained leaf/type-change events agrees with the solver's whole-run evolved-count accumulator to a maximum relative difference of 1.05472e-13. This counts all independently evolving bulk and active enrichment coordinates. Inactive latent buffers, reconstructed fields and pressure are auxiliary. [Count audit](evidence/target-counts.json).
+
+| Invocation | Whole-run mean evolved count | Developed-window mean evolved count | Whole / developed auxiliary pressure count |
+|---|---:|---:|---|
+| trained_tol0.01_rep0 | 36561.9 | 38208.6 | 7891.42 / 8228.1 |
+| pod_tol0.01_rep0 | 36545.1 | 38168.3 | 7888.42 / 8219.4 |
+| bubble_tol0.01_rep0 | 37564 | 39326.3 | 7882.8 / 8215.5 |
+| poly_tol0.01_rep0 | 48442.7 | 51008.4 | 10765 / 11335.2 |
+| implicit_p2_tol.01_L5_rep0 | 56844.1 | 60779.7 | 12632 / 13506.6 |
+
+![Actual trained wake leaves and reconstructed velocity/vorticity](figures/trained-target-leaves.png)
+
+This retained, force-screened trained trajectory has 295 active learned leaves in its final snapshot, all inside the declared wake/shear-layer region. Green outlines mark active trained leaves; walls and the immersed surface remain polynomial. Snapshot counts illustrate placement; the tables use physical-time means. The full state, nonzero coordinate norm, model hash and image provenance are in [the figure audit](evidence/trained-target-leaves.json).
+
 ## Every retained solver invocation
 
 All times below remain provisional for the final comparison. Startup rows cannot qualify forces; force-admitted rows still require numerical sensitivity checks and warm repetitions. Do not form wall-time ratios across allocations.
 
 | Job / GPU | Scheme / setting / repetition | Status | Simulated time | Mean unknowns | Whole-run seconds | Seconds per time unit | Cycles |
 |---|---|---|---:|---:|---:|---:|---:|
-| 7971999 / NVIDIA A100 80GB PCIe | explicit / cg / 3:.01:2 / dt 0.8 / repetition 0 | ok | 0.2 | 6228 | 62.1897 | 310.948 | 0 |
-| 7971999 / NVIDIA A100 80GB PCIe | explicit / cg / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 124.967 | 624.835 | 0 |
-| 7972431 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:4 / dt 0.8 / repetition 0 | ok | 8 | 34158.6 | 4692.65 | 586.581 | 5 |
-| 7972451 / NVIDIA A100 80GB PCIe | explicit / cg / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 128.814 | 644.071 | 0 |
-| 7972451 / NVIDIA A100 80GB PCIe | explicit / cg / 3:.01:3 / dt 0.8 / repetition 1 | ok | 0.2 | 10104 | 76.6285 | 383.142 | 0 |
-| 7972451 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 78.6582 | 393.291 | 0 |
-| 7972451 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:3 / dt 0.8 / repetition 1 | ok | 0.2 | 10104 | 34.5837 | 172.918 | 0 |
-| 7972812 / NVIDIA A100 80GB PCIe | implicit / cg / 2:.01:5 / dt 0.8 / repetition 0 | ok | 8 | 56848.8 | 4425.54 | 553.192 | 5 |
-| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:4 / dt 0.4 / repetition 0 | ok | 0.3 | 15520 | 231.692 | 772.306 | 0 |
-| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:4 / dt 0.8 / repetition 0 | ok | 0.3 | 15520 | 135.728 | 452.427 | 0 |
-| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:4 / dt 1.6 / repetition 0 | ok | 0.3 | 15520 | 87.8535 | 292.845 | 0 |
-| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:4 / dt 3.2 / repetition 0 | failed | 0.3 | — | — | — | — |
-| 7974423 / NVIDIA A100 80GB PCIe | implicit / cg / 3:.01:5 / dt 1.6 / repetition 0 | ok | 8 | 44442 | 6204.66 | 775.583 | 5 |
-| 7974793 / NVIDIA A100 80GB PCIe | implicit / cg / 2:.01:5 / dt 0.4 / repetition 0 | ok | 8 | 56848.5 | 7578.21 | 947.276 | 5 |
-| 7974793 / NVIDIA A100 80GB PCIe | implicit / cg / 2:.01:5 / dt 0.8 / repetition 0 | ok | 8 | 56848.8 | 5012.59 | 626.573 | 5 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 0.3 | 24519.3 | 176.094 | 586.98 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / 2:0.01:5 / dt 0.8 / repetition 1 | ok | 0.3 | 24519.3 | 131.206 | 437.352 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / 2:0.01:5 / dt 0.8 / repetition 2 | ok | 0.3 | 24519.3 | 131.185 | 437.283 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / 2:0.01:5 / dt 0.8 / repetition 3 | ok | 0.3 | 24519.3 | 130.903 | 436.342 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 0.3 | 24519.3 | 65.7234 | 219.078 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.01:5 / dt 0.8 / repetition 1 | ok | 0.3 | 24519.3 | 50.9412 | 169.804 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.01:5 / dt 0.8 / repetition 2 | ok | 0.3 | 24519.3 | 50.9399 | 169.8 | 0 |
-| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.01:5 / dt 0.8 / repetition 3 | ok | 0.3 | 24519.3 | 50.9333 | 169.778 | 0 |
-| 7995537 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36561.9 | 949.925 | 118.741 | 5 |
-| 7995537 / NVIDIA A100 80GB PCIe | pod / direct / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36545.1 | 932.166 | 116.521 | 5 |
-| 7995537 / NVIDIA A100 80GB PCIe | bubble / direct / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 37564 | 922.154 | 115.269 | 5 |
-| 7995537 / NVIDIA A100 80GB PCIe | poly / direct / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 48442.7 | 1750.99 | 218.873 | 5 |
-| 7995537 / NVIDIA A100 80GB PCIe | implicit / direct / 2:.01:5 / dt 1.6 / repetition 0 | ok | 8 | 56844.1 | 1252.04 | 156.505 | 5 |
-| 7995828 / NVIDIA A100 80GB PCIe | trained / direct / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 22860 | 592.265 | 74.0331 | 5 |
-| 7995828 / NVIDIA A100 80GB PCIe | pod / direct / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 22786.1 | 553.927 | 69.2409 | 5 |
-| 7995828 / NVIDIA A100 80GB PCIe | bubble / direct / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 23355.4 | 675.716 | 84.4645 | 5 |
-| 7995828 / NVIDIA A100 80GB PCIe | poly / direct / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 29008.1 | 820.111 | 102.514 | 5 |
-| 7995828 / NVIDIA A100 80GB PCIe | implicit / direct / 2:.03:5 / dt 1.6 / repetition 0 | ok | 8 | 32941.3 | 884.478 | 110.56 | 5 |
+| 7971999 / NVIDIA A100 80GB PCIe | explicit / cg / Re 100 / 3:.01:2 / dt 0.8 / repetition 0 | ok | 0.2 | 6228 | 62.1897 | 310.948 | 0 |
+| 7971999 / NVIDIA A100 80GB PCIe | explicit / cg / Re 100 / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 124.967 | 624.835 | 0 |
+| 7972431 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:4 / dt 0.8 / repetition 0 | ok | 8 | 34158.6 | 4692.65 | 586.581 | 5 |
+| 7972451 / NVIDIA A100 80GB PCIe | explicit / cg / Re 100 / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 128.814 | 644.071 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | explicit / cg / Re 100 / 3:.01:3 / dt 0.8 / repetition 1 | ok | 0.2 | 10104 | 76.6285 | 383.142 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:3 / dt 0.8 / repetition 0 | ok | 0.2 | 10104 | 78.6582 | 393.291 | 0 |
+| 7972451 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:3 / dt 0.8 / repetition 1 | ok | 0.2 | 10104 | 34.5837 | 172.918 | 0 |
+| 7972812 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 2:.01:5 / dt 0.8 / repetition 0 | ok | 8 | 56848.8 | 4425.54 | 553.192 | 5 |
+| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:4 / dt 0.4 / repetition 0 | ok | 0.3 | 15520 | 231.692 | 772.306 | 0 |
+| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:4 / dt 0.8 / repetition 0 | ok | 0.3 | 15520 | 135.728 | 452.427 | 0 |
+| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:4 / dt 1.6 / repetition 0 | ok | 0.3 | 15520 | 87.8535 | 292.845 | 0 |
+| 7973632 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:4 / dt 3.2 / repetition 0 | failed | — | — | — | — | — |
+| 7974423 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 3:.01:5 / dt 1.6 / repetition 0 | ok | 8 | 44442 | 6204.66 | 775.583 | 5 |
+| 7974793 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 2:.01:5 / dt 0.4 / repetition 0 | ok | 8 | 56848.5 | 7578.21 | 947.276 | 5 |
+| 7974793 / NVIDIA A100 80GB PCIe | implicit / cg / Re 100 / 2:.01:5 / dt 0.8 / repetition 0 | ok | 8 | 56848.8 | 5012.59 | 626.573 | 5 |
+| 7978165 / NVIDIA A100 80GB PCIe | implicit / cg / Re 95 / 2:.01:5 / dt 0.8 / repetition 0 | ok | 8 | 55934.9 | 5273.57 | 659.197 | 5 |
+| 7978165 / NVIDIA A100 80GB PCIe | implicit / cg / Re 95 / 2:.01:5 / dt 0.4 / repetition 0 | ok | 8 | 55945 | 9185.2 | 1148.15 | 5 |
+| 7978165 / NVIDIA A100 80GB PCIe | implicit / cg / Re 95 / 3:.01:5 / dt 1.6 / repetition 0 | ok | 8 | 43216.8 | 7361.4 | 920.175 | 5 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / Re 80 / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 0.3 | 24519.3 | 176.094 | 586.98 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / Re 80 / 2:0.01:5 / dt 0.8 / repetition 1 | ok | 0.3 | 24519.3 | 131.206 | 437.352 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / Re 80 / 2:0.01:5 / dt 0.8 / repetition 2 | ok | 0.3 | 24519.3 | 131.185 | 437.283 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / cg / Re 80 / 2:0.01:5 / dt 0.8 / repetition 3 | ok | 0.3 | 24519.3 | 130.903 | 436.342 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / Re 80 / 2:0.01:5 / dt 0.8 / repetition 0 | ok | 0.3 | 24519.3 | 65.7234 | 219.078 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / Re 80 / 2:0.01:5 / dt 0.8 / repetition 1 | ok | 0.3 | 24519.3 | 50.9412 | 169.804 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / Re 80 / 2:0.01:5 / dt 0.8 / repetition 2 | ok | 0.3 | 24519.3 | 50.9399 | 169.8 | 0 |
+| 7992841 / NVIDIA A100 80GB PCIe | trained / direct / Re 80 / 2:0.01:5 / dt 0.8 / repetition 3 | ok | 0.3 | 24519.3 | 50.9333 | 169.778 | 0 |
+| 7995537 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36561.9 | 949.925 | 118.741 | 5 |
+| 7995537 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 36545.1 | 932.166 | 116.521 | 5 |
+| 7995537 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 37564 | 922.154 | 115.269 | 5 |
+| 7995537 / NVIDIA A100 80GB PCIe | poly / direct / Re 100 / 2:0.01:5 / dt 1.6 / repetition 0 | ok | 8 | 48442.7 | 1750.99 | 218.873 | 5 |
+| 7995537 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.01:5 / dt 1.6 / repetition 0 | ok | 8 | 56844.1 | 1252.04 | 156.505 | 5 |
+| 7995828 / NVIDIA A100 80GB PCIe | trained / direct / Re 100 / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 22860 | 592.265 | 74.0331 | 5 |
+| 7995828 / NVIDIA A100 80GB PCIe | pod / direct / Re 100 / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 22786.1 | 553.927 | 69.2409 | 5 |
+| 7995828 / NVIDIA A100 80GB PCIe | bubble / direct / Re 100 / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 23355.4 | 675.716 | 84.4645 | 5 |
+| 7995828 / NVIDIA A100 80GB PCIe | poly / direct / Re 100 / 2:0.03:5 / dt 1.6 / repetition 0 | ok | 8 | 29008.1 | 820.111 | 102.514 | 5 |
+| 7995828 / NVIDIA A100 80GB PCIe | implicit / direct / Re 100 / 2:.03:5 / dt 1.6 / repetition 0 | ok | 8 | 32941.3 | 884.478 | 110.56 | 5 |
 
 ## Force and stationarity evidence
 
@@ -143,18 +185,21 @@ Each row comes from the same invocation as its cost above. Force admission is pr
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
 | cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
-| cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | False |
+| cysteps04 /  implicit_p3_tol.01_L4_rep0 | — | — | — | — | — | — | not scored |
 | cyfine05 /  implicit_p3_tol.01_L5_rep0 | 0.6513% | 0.02005% | 0.4339% | 0.846% | 0.01218% | 0.01684% | True |
 | cyverify07 / quadratic_half implicit_p2_tol.01_L5_rep0 | 0.2164% | 0.5953% | 0.1862% | 0.5442% | 0.04046% | 0.03294% | True |
 | cyverify07 / quadratic_tight_pressure implicit_p2_tol.01_L5_rep0 | 0.2163% | 0.5942% | 0.1863% | 0.5455% | 0.04053% | 0.03298% | True |
-| cytrain09 / cg trained_tol0.01_rep0 | — | — | — | — | — | — | False |
-| cytrain09 / cg trained_tol0.01_rep1 | — | — | — | — | — | — | False |
-| cytrain09 / cg trained_tol0.01_rep2 | — | — | — | — | — | — | False |
-| cytrain09 / cg trained_tol0.01_rep3 | — | — | — | — | — | — | False |
-| cytrain09 / direct trained_tol0.01_rep0 | — | — | — | — | — | — | False |
-| cytrain09 / direct trained_tol0.01_rep1 | — | — | — | — | — | — | False |
-| cytrain09 / direct trained_tol0.01_rep2 | — | — | — | — | — | — | False |
-| cytrain09 / direct trained_tol0.01_rep3 | — | — | — | — | — | — | False |
+| cyref9508 / reference95 implicit_p2_tol.01_L5_rep0 | — | — | — | — | 0.03417% | 0.06613% | not scored |
+| cyref9508 / reference95_half implicit_p2_tol.01_L5_rep0 | — | — | — | — | 0.03424% | 0.06618% | not scored |
+| cyref9508 / reference95_order implicit_p3_tol.01_L5_rep0 | — | — | — | — | 0.008529% | 0.01738% | not scored |
+| cytrain09 / cg trained_tol0.01_rep0 | — | — | — | — | — | — | not scored |
+| cytrain09 / cg trained_tol0.01_rep1 | — | — | — | — | — | — | not scored |
+| cytrain09 / cg trained_tol0.01_rep2 | — | — | — | — | — | — | not scored |
+| cytrain09 / cg trained_tol0.01_rep3 | — | — | — | — | — | — | not scored |
+| cytrain09 / direct trained_tol0.01_rep0 | — | — | — | — | — | — | not scored |
+| cytrain09 / direct trained_tol0.01_rep1 | — | — | — | — | — | — | not scored |
+| cytrain09 / direct trained_tol0.01_rep2 | — | — | — | — | — | — | not scored |
+| cytrain09 / direct trained_tol0.01_rep3 | — | — | — | — | — | — | not scored |
 | cycmp0110 / threshold_01 trained_tol0.01_rep0 | 0.3153% | 0.1825% | 0.1569% | 0.8701% | 0.04322% | 0.2965% | True |
 | cycmp0110 / threshold_01 pod_tol0.01_rep0 | 0.3154% | 0.168% | 0.158% | 0.8731% | 0.04391% | 0.2892% | True |
 | cycmp0110 / threshold_01 bubble_tol0.01_rep0 | 0.3158% | 0.1825% | 0.1599% | 0.874% | 0.04388% | 0.2887% | True |
@@ -229,7 +274,7 @@ The earlier report labels Reynolds 95 as development and Reynolds 105 as held ou
 
 ## Allocation and source record
 
-Charged compute so far: 23.1914 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T03:44:29.464318+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 23.8119 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T03:58:28.728245+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -241,12 +286,13 @@ Charged compute so far: 23.1914 GPU-hours, including a conservative local-fixtur
 | cyfine05 / 7974423 | COMPLETED | 6222 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
 | cydata06 / 7974727 | COMPLETED | 18339 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
 | cyverify07 / 7974793 | COMPLETED | 12611 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
-| cyref9508 / 7978165 | RUNNING | 21292 | `fda25ad225edc9c381a1b34cbd4ccfe3a90d3c64` |
+| cyref9508 / 7978165 | COMPLETED | 21848 | `fda25ad225edc9c381a1b34cbd4ccfe3a90d3c64` |
 | cytrain09 / 7992841 | COMPLETED | 861 | `5dda65c4375ca0fa1c4d5880b4525e8e42e4e218` |
 | cycmp0110 / 7995537 | COMPLETED | 5848 | `544fed71708f15b567a46585668fecb9f53b35e5` |
 | cycmp0311 / 7995828 | COMPLETED | 3556 | `e69307406e12f72ab95c9b130a740d9049f7563b` |
-| cycmp00312 / 8004581 | RUNNING | 2806 | `82438b40450b70a159f4e855efc60450aff51541` |
-| cycheck10014 / 8009794 | RUNNING | 537 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
+| cycmp00312 / 8004581 | RUNNING | 3645 | `82438b40450b70a159f4e855efc60450aff51541` |
+| cycheck10014 / 8009794 | RUNNING | 1376 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
+| cycmpfront17 / 8011692 | PENDING | 0 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
 
 ## Open work and verdict
 

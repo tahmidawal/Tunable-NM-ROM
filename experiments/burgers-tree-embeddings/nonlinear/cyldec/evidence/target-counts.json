@@ -1,0 +1,79 @@
+{
+  "accepted": true,
+  "job": "cycmp0110",
+  "evidence_sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077",
+  "raw_sha256": "13f8712b69dd4a69a0db4ed7fb5a3f922ebc9b9f83bed75897d4d0beb51f4ac8",
+  "rows": [
+    {
+      "key": "trained_tol0.01_rep0",
+      "panel": "threshold_01",
+      "repeat": 0,
+      "whole_mean_unknowns": 36561.86249999996,
+      "developed_mean_unknowns": 38208.649999999965,
+      "whole_mean_pressure_coefficients": 7891.424999999992,
+      "developed_mean_pressure_coefficients": 8228.099999999991,
+      "whole_mean_enriched_leaves": 262.61249999999995,
+      "developed_mean_enriched_leaves": 295.55000000000035,
+      "relative_difference_from_solver_count": 1.0547213057096385e-13,
+      "bulk_coordinates_per_leaf": 18,
+      "enrichment_coordinates_per_active_leaf": 4
+    },
+    {
+      "key": "pod_tol0.01_rep0",
+      "panel": "threshold_01",
+      "repeat": 0,
+      "whole_mean_unknowns": 36545.087499999936,
+      "developed_mean_unknowns": 38168.299999999894,
+      "whole_mean_pressure_coefficients": 7888.424999999985,
+      "developed_mean_pressure_coefficients": 8219.399999999974,
+      "whole_mean_enriched_leaves": 261.79375000000005,
+      "developed_mean_enriched_leaves": 295.25000000000114,
+      "relative_difference_from_solver_count": 1.0233501872695394e-13,
+      "bulk_coordinates_per_leaf": 18,
+      "enrichment_coordinates_per_active_leaf": 4
+    },
+    {
+      "key": "bubble_tol0.01_rep0",
+      "panel": "threshold_01",
+      "repeat": 0,
+      "whole_mean_unknowns": 37564.049999999945,
+      "developed_mean_unknowns": 39326.349999999955,
+      "whole_mean_pressure_coefficients": 7882.7999999999865,
+      "developed_mean_pressure_coefficients": 8215.499999999985,
+      "whole_mean_enriched_leaves": 261.4312500000007,
+      "developed_mean_enriched_leaves": 294.5750000000027,
+      "relative_difference_from_solver_count": 8.968064879498438e-14,
+      "bulk_coordinates_per_leaf": 18,
+      "enrichment_coordinates_per_active_leaf": 8
+    },
+    {
+      "key": "poly_tol0.01_rep0",
+      "panel": "threshold_01",
+      "repeat": 0,
+      "whole_mean_unknowns": 48442.7249999999,
+      "developed_mean_unknowns": 51008.39999999973,
+      "whole_mean_pressure_coefficients": 10765.049999999977,
+      "developed_mean_pressure_coefficients": 11335.19999999994,
+      "whole_mean_enriched_leaves": 0.0,
+      "developed_mean_enriched_leaves": 0.0,
+      "relative_difference_from_solver_count": 8.125664006873192e-14,
+      "bulk_coordinates_per_leaf": 18,
+      "enrichment_coordinates_per_active_leaf": 4
+    },
+    {
+      "key": "implicit_p2_tol.01_L5_rep0",
+      "panel": "native_polynomial",
+      "repeat": 0,
+      "whole_mean_unknowns": 56844.112499999945,
+      "developed_mean_unknowns": 60779.699999999844,
+      "whole_mean_pressure_coefficients": 12632.024999999987,
+      "developed_mean_pressure_coefficients": 13506.599999999966,
+      "whole_mean_enriched_leaves": 0.0,
+      "developed_mean_enriched_leaves": 0.0,
+      "relative_difference_from_solver_count": 9.599882856185148e-14,
+      "bulk_coordinates_per_leaf": 18,
+      "enrichment_coordinates_per_active_leaf": 0
+    }
+  ],
+  "note": "Independent integration of stored post-regrid leaf/type events and the initial recorded mesh. Whole means match the solver accumulator; developed means cover its last two simulated time units. Pressure and reconstructed/work arrays remain auxiliary."
+}

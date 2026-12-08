@@ -1,5 +1,5 @@
 {
-  "note": "Full four-threshold primary trained/POD/natural-polynomial ladder, plus the full untrained polynomial-complement control. The extra low polynomial wrapper is diagnostic at completed/submitted coarser settings and omitted from the unsubmitted finest panel to preserve required verification and repeated timings.",
+  "note": "Full four-threshold primary trained/POD/natural-polynomial ladder. Resolve their two-percent force frontier with the additional frontier100 plan. The full untrained complement and low-wrapper controls are diagnostic around target accuracy. Split the fine .003 panel after its trained/POD solves and run the native polynomial point separately; omit optional polynomial-format fine rows to reserve compute for final matched comparisons. Never compare runtime across allocations.",
   "thresholds": [
     ".03",
     ".01",
@@ -11,5 +11,7 @@
     "nonlinear/cyldec/plans/compare100tol01.json",
     "nonlinear/cyldec/plans/compare100tol003.json",
     "nonlinear/cyldec/plans/compare100tol001.json"
-  ]
+  ],
+  "frontier": "nonlinear/cyldec/plans/frontier100.json",
+  "split_native_003": "nonlinear/cyldec/plans/native003.json"
 }

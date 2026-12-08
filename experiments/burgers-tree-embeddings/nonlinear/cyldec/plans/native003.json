@@ -1,0 +1,29 @@
+[
+  {
+    "name": "native_polynomial",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "2:.003:5",
+      "--pressure-backend",
+      "direct",
+      "--end",
+      "8",
+      "--dt-factor",
+      "1.6",
+      "--startup-factor",
+      ".8",
+      "--startup-until",
+      ".5",
+      "--poisson-tol",
+      "1e-7",
+      "--regrid-time",
+      ".05",
+      "--sample",
+      ".002",
+      "--clear-cache"
+    ]
+  }
+]

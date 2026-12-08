@@ -4,7 +4,7 @@
 
 The goal remains active. Owner-directed round two supersedes the old final-panel and finest-sweep plan. Do not end while owned jobs are live. Poll actual Slurm state with a sleeping loop, collect terminal jobs with checksums, delete only retained owned remote directories, and continue.
 
-Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: eight fixed pressure-compatible coordinates plus ten/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the actual pressure kernel on every rebuilt tree. Each finer face adds two counted fixed coordinates; project these directions out of the decoder and refit optimal POD per pattern from the fitting donors. Require learned size greater than actual fixed count. The compatible pressure solve stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. R2_PROTOCOL fixes interface-compatible model selection before new validation metrics or target scoring; preserve the intermediate conforming selection. Coarse/fine operator and identity evolution fixtures pass. Next run interface selection, developed Re80 reconstruction and short actual trained Re80 evolution.
+Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: eight fixed pressure-compatible coordinates plus ten/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the actual pressure kernel on every rebuilt tree. Each finer face adds two counted fixed coordinates; project these directions out of the decoder and refit optimal POD per pattern from the fitting donors. Require learned size greater than actual fixed count. The compatible pressure solve stays linear. The replacement solver and broad interface policy pass algebra/equilibrium/independent startup fixtures; those are not force qualification. Train only Re90/110, validate only Re80, and never tune using Re95. R2_PROTOCOL fixes interface-compatible model selection before new validation metrics or target scoring; preserve the intermediate conforming selection. Coarse/fine operator and identity evolution fixtures pass. cyr2val24 completed and is retained/audited/deleted: all corrected Re80 pilots and reconstruction sweeps pass numerical checks. cyr2cost25 selected q6/k16 under the recorded actual-policy amendment, and its step-cost options remain running. Wait, collect and continue; no round-two target score exists yet. Freeze the resulting settings before the developed target comparison.
 
 cycmpfront17 and cycheck10014 completed and are retained, audited and removed remotely. cyr2train22 genuinely trained all six independent candidates; its artifacts and histories are retained. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
 
@@ -12,7 +12,7 @@ The requested force target is now one percent in every metric, with stationary a
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T08:45:44.907067+00:00; charged 32.4719 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T09:13:31.418296+00:00; charged 32.9844 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -35,6 +35,9 @@ Accounting snapshot: 2026-12-08T08:45:44.907067+00:00; charged 32.4719 GPU-hours
 | cyr2train20 | 8015143 | CANCELLED by 34493 | 0 | `69b5654fd` |
 | cyr2train21 | 8015531 | COMPLETED | 17 | `d77b1a0b6` |
 | cyr2train22 | 8017137 | COMPLETED | 261 | `9be715d90` |
+| cyr2val23 | 8022009 | COMPLETED | 382 | `d02cab976` |
+| cyr2val24 | 8022841 | COMPLETED | 1104 | `dee4a5ef0` |
+| cyr2cost25 | 8024098 | RUNNING | 359 | `d63188951` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -394,3 +397,15 @@ The refinement closure grows a monotone set of forced internal cells. A depth-ba
 cyr2val23 is retained and removed remotely; its genuine intermediate model-selection results are preserved. Its four trained/POD invocations fail only the old closure cap, while both identity-control pilots finish. The corrected cyr2val24 reconstruction closes on the developed Re80 field, including broad wake coverage; full short pilot rows continue. No round-two target score exists.
 
 The actual-interface policy exposes lateral refinement costs omitted by the first flat/single-face proxy. Before observing the other candidate policy results, R2_PROTOCOL and r2_cost.py fix a stronger actual-policy validation rule using the same developed Re80 field, full-count means and complete reconstruction errors. Test all four eligible trained artifacts, with optimal pattern-conditioned POD already fitted only from Re90/110. Preserve the earlier proxy as an intermediate result, rather than presenting the amendment as the original rule. Independent Re80 temporal/cost options keep the native CFL cap unchanged and cannot qualify target forces. Target models and solver settings will be frozen after this selection.
+
+### Corrected policy and evolution retained
+
+cyr2val24 completed all six Re80 startup trajectories and the full developed-field reconstruction sweep. It is checksum-retained, source/GPU-isolation audited, event-count replayed and removed remotely. Empty fixed coordinates remain exactly zero and every actual learned pressure-kernel check passes. The twelve-coordinate model carries a majority of wake coordinates but offers essentially the same counts as POD in these short validation trajectories; its whole-run startup costs exceed the untrained control. This is validation evidence, not target-force qualification.
+
+cyr2cost25, source d63188951, mirror 636410aea, booked in f7dbba6f4, selected q6/k16 from the pre-recorded actual-policy rule. Its weight source is the genuine cyr2train22 donor fit; only the analytic interface projection and optimal fitting-donor POD are added. The baseline independent rollout completes and carries a majority of wake coordinates. Larger-step and level-cap options remain running. No round-two Re100 or Re95 score exists. Follow this panel through completion, retain it, then freeze weights/settings and run the full target comparison.
+
+### Shared nested-coordinate decoder candidate
+
+The constant-rank cost panel completes: larger reduced step factor 6.4 fails at time 0.56, whereas factor 3.2 is stable and selected by the predeclared validation gap/cost rule. The level-two option is retained with its measured coverage/gap result. Collect and retain this panel; no target force has been scored.
+
+The original independently selected ten-coordinate model was rejected structurally at finer faces, not because regular leaves needed sixteen coordinates. Before target scoring, R2_PROTOCOL now records one shared decoder trained with nested coordinate masks and two prospective network widths. Every inactive coordinate is zero and every accepted rank exceeds the actual fixed count. The equal-size POD gets the same rank ladder; the full untrained and natural polynomial controls remain. This is a central trained-state cost option, not polynomial-scaffold polishing. Keep the constant-rank path as a measured fallback, and select only on independent Re80 before the full target panel.

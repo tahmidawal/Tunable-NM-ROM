@@ -1,0 +1,1510 @@
+{
+  "meta": {
+    "utc": "2026-12-08T08:54:46.907233+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719",
+    "commit": "dee4a5ef0408b3fa2c4c9f669b771e0bf2fc328a",
+    "job": "8022841",
+    "pid": 3896239,
+    "gpu_processes": "3896239, GPU-9732c808-acc9-5c43-f0ce-4a81a2bf1719, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "d0690f504374ec0dd4f6035e261d3c84301078cfe6b9808240211533ad728677",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "a8bc2c26258524faac3ac39b13af0dcf02fa86c1d0a42b6af8fa44f1e99cfbb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "69f8bf7bfe7ab50f726433034ac51710d68612859a9d4438d3131ebb9bf98913",
+      "nonlinear/cyldec/case_audit.py": "a287b2b4d929fc9b8a2ed3c36d60984461c14c1a7555343533c3ec3eb340fd16",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_frozen_plans.py": "9c41221196e59683167f399d318097eeca4ac11dab52ff231f5df3827df03a11",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_r2_linear.py": "e2601ffe069063a4ce6f53f2b249a7b167bd4bac7c09e43a9fd38f56681704d7",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/compare_results.py": "605119edf68bb8e54733c10a064f8aa152c06c0c1cf46a88ddaa2f1b66848187",
+      "nonlinear/cyldec/count_audit.py": "604604dc957e1cceb685599310c7f1f5785e337775cd08357fb94272aaf829ab",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/diagnose_r2_guard.py": "c567a7d3c6bf03c5e402bfa19b130c01e7bc466c4095cd1a14f58f10f711250a",
+      "nonlinear/cyldec/diagnose_r2_policy.py": "d0800ce4ed96bb5cc3f636292561eff8e1f185c69f44ee01d88fd8c6abe6ab4a",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/extend_freeze.py": "ec92bb3ef8056af1224883dfe946fb5936f4e53c8e7e788feda0bc8d942d0d50",
+      "nonlinear/cyldec/freeze.py": "007c56e965856139ad475db19bec267c9cf57366499bfce9fa09245da3247718",
+      "nonlinear/cyldec/freeze95.py": "9bf85beaa92ce90aaa9b0b9d74fc67a61b3f975de27ae4f5b82488cdee2ad0ce",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "f9b2bd526b112728f89fbd02d2eaaf83517b90fe8fdd04c9dd7ce2606ea640b6",
+      "nonlinear/cyldec/job_poly.py": "e29f8c41f23f7d0707d3b774a2e74d18ea831b87fb25e1c130585cb5bd891d27",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_comparison.py": "caf7d74e85b29cc0148f43506214167c2aec1aaabace76ebe965ea420748e725",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/plot_leaves.py": "c87bfcb398ae90b52364caf5fca26f62c62eb716d8839e72820b94360237927a",
+      "nonlinear/cyldec/prepare_comparison.py": "d583b1dce2a4a9b69f4e1c7c6f6b6d510c4f06135e89f0ed4a1d6574f03bb30c",
+      "nonlinear/cyldec/prepare_remaining_checks.py": "3b419b505f8e8736f5184cf32bf279d2b3ea81a26892af34d4a4aa6f7c1d8ca9",
+      "nonlinear/cyldec/prepare_sensitivity.py": "caf0ea2a7d5ba8eb097b9be56e37f10ae8785f4cea0ff2ba9e9dc444421afc86",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/probe_r2_rank.py": "a3eb29757faa0854e61c901378d3f0ed7a8a4e3f636311a9211d1641310582dd",
+      "nonlinear/cyldec/profile_run.py": "f19c2ff56f5d7339ba19a8afa72aaff6fcc6f8f751173ae61733eddd6a51cf05",
+      "nonlinear/cyldec/r2_adapt.py": "37e95dcf6bce50871526f36dc147347bf0c6d3ce0462dfd2697acaeef7fd815f",
+      "nonlinear/cyldec/r2_analyze.py": "e64475daf899e49801f5a9530a5e8938de4711109570e01173ba6dda88f540ec",
+      "nonlinear/cyldec/r2_basis.py": "e69005ecc3799b92a616c872d4a727b155e6eda5ceae5856db6d40b268b030a2",
+      "nonlinear/cyldec/r2_freeze.py": "f87e9fb8fb94f3a82701741988cd63289f59ccc268e702b167453e883f8bbb02",
+      "nonlinear/cyldec/r2_interfaces.py": "b77089f2fbabdd7fd7a03d2bd987af86409529fe344577347728d0da919b17de",
+      "nonlinear/cyldec/r2_job.py": "ae8ba8ef55058970fa06e8e0279bc947f3a4e4a56222ff6e4e812112f564dd49",
+      "nonlinear/cyldec/r2_linear.py": "a785a30144a4215052b76e23a506f8beb31e7047925712c4e3ffd5d0f5b84e87",
+      "nonlinear/cyldec/r2_panel.py": "8b4e3da3a69d502f41c2f2cb1e749897a0a4e69257c6c8d501819f24f77b976d",
+      "nonlinear/cyldec/r2_prepare.py": "ddf953022d89fa49465e8f0b2870e3c802a9eb706e54c4b243149c05f2686a60",
+      "nonlinear/cyldec/r2_select.py": "275747ec1d042dea829397041d8d19e298ef0ce8a065b8fa347cf03156fbcd2f",
+      "nonlinear/cyldec/r2_solver.py": "a6677c7f59e44708aeb923382421c2d17c0001da5fb444522acb8b53d166b892",
+      "nonlinear/cyldec/r2_space.py": "6b146aced6db94865b3a784a0b056a99cb07699f0340853569a50d90a0f4ad2b",
+      "nonlinear/cyldec/r2_train.py": "d9bf13fbc4f32e897f8b961f254899de11e39ec433c0f269dd64a9eedc7f46b1",
+      "nonlinear/cyldec/r2_train_panel.py": "7d7e4747d5275e8f646a8199d305f6a8435218fb87eb1c1caaf0fb1e7f77fdd6",
+      "nonlinear/cyldec/r2_validation.py": "b365ba3dcf0875e971c16c5352e4ee5edc5e7ff9a3850ce59bc4b522c15c4ef4",
+      "nonlinear/cyldec/reference95.py": "a4d736e0ed6057d6fdd5729cb6ddbdf7d43e54e28f2e42cb7912728192bb9f0f",
+      "nonlinear/cyldec/refresh_state.py": "aac1de995484732b1f60b2ba84dc6e990da5d0a0930b981e1c9ef309119c60a5",
+      "nonlinear/cyldec/replay_validation.py": "58b04e3258a138c7866700ff1f135ec7af93999d4fbf239ae288537b2ab1055c",
+      "nonlinear/cyldec/report.py": "590b91c81eca49e05908299253d310f78fe4914b8f9591354b4f527290b27690",
+      "nonlinear/cyldec/report_sections.py": "94c68ecf902bdaae2e91732caeb245ca789a03a187d2b3a43d26bb8718dce254",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "0112d7975d5fa3f043e6010344a666881c0492a07066e5de109326a1179d7613",
+      "nonlinear/cyldec/smoke_r2.py": "e52b78abfe6ac3b06cb270a21a2ada953d548ff9bf022337cd72323a3e09dd6d",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "d41ef0175380d0a8e2bf726396a984a011dc1f8deb9864ba19e7cca4b4622cc9",
+      "nonlinear/cyldec/threshold_coverage.py": "fe78c9f5481faf646bfc7574a5b2adcab94432cb195215b2a1d62b1884fe9856",
+      "nonlinear/cyldec/verdict.py": "ccaa7a9a5eef7b614cc8db5e792b9c7c1a3b87c8ed83439562a69674cfc01209",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "status": "complete",
+  "rows": [
+    {
+      "key": "trained_tol0.03_rep0",
+      "kind": "trained",
+      "scheme": "replacement",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 12,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027379782275799295,
+            "end": 0.4298564675947157,
+            "period": 0.4024766853189164,
+            "CD_max": 3.4926477463371204,
+            "CL_max": 0.13270016288911626,
+            "CL_min": -0.16701833889483494,
+            "dp": 2.377027789088664
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027379782275799295,
+            0.12180808735977329
+          ],
+          [
+            0.4298564675947157,
+            0.14359223841845922
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.011219989508390427,
+      "wall_seconds": 208.16899102553725,
+      "seconds_per_time": 346.94831837589544,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 208.16899102553725,
+      "developed_seconds_per_time": 346.94831837589544,
+      "initial_seconds": 11.993277767673135,
+      "initial_leaves": 1353,
+      "initial_wake_leaves": 462,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 24589,
+      "cg_iterations": 24589,
+      "velocity_iterations": 81314,
+      "poisson_residual_max": 5.847173843535006e-14,
+      "velocity_residual_max": 9.998514108207384e-11,
+      "mean_leaves": 1366.7499999999984,
+      "mean_reduced_leaves": 391.5,
+      "mean_unknowns": 25418.999999999975,
+      "mean_native_unknowns": 17554.5,
+      "mean_fixed_reduced_unknowns": 3166.4999999999986,
+      "mean_reduced_coordinates": 4697.999999999977,
+      "reduced_coordinate_fraction": 0.18482237696211423,
+      "wake_reduced_leaf_fraction": 0.8877551020408164,
+      "wake_reduced_area_fraction": 0.9052146355517138,
+      "wake_reduced_coordinate_fraction": 0.536577008737364,
+      "learned_coordinate_fraction": 0.18482237696211423,
+      "learned_pressure_kernel_max": 2.081516982505026e-16,
+      "regrids": 12,
+      "fit_count": 15548,
+      "pressure_guard_refinements": 882,
+      "coordinate_activity": [
+        [
+          0.1,
+          0.9949735530859074,
+          10.094108560757883,
+          0.0013501935795748653,
+          0.0016609083477916236,
+          453
+        ],
+        [
+          0.2,
+          1.1818871166859728,
+          6.704517835873711,
+          0.002009135674289197,
+          0.002127785594382694,
+          470
+        ],
+        [
+          0.3,
+          1.2402055477531686,
+          4.6490260197989945,
+          0.002407021875124876,
+          0.0024608156842663926,
+          458
+        ],
+        [
+          0.39999999999999997,
+          1.2742048572482396,
+          3.7466698182791616,
+          0.003252630222052283,
+          0.0033892022217005017,
+          405
+        ],
+        [
+          0.49999999999999994,
+          1.3073415901391574,
+          3.709548199626394,
+          0.003221869533569396,
+          0.0033625385424818077,
+          400
+        ],
+        [
+          0.6,
+          1.3440198642994656,
+          3.8773466738806444,
+          0.0034885461552411107,
+          0.0037090405310303623,
+          392
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5316,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 144582,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.861483401631799e-14,
+      "fixed_reduced_coordinates": 3258,
+      "maximum_fixed_reduced_coordinates": 10,
+      "interface_pattern_histogram": {
+        "0": 376,
+        "1": 15,
+        "2": 2,
+        "3": 0,
+        "4": 4,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 4,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1299290,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 208.1136451549828,
+      "mean_pressure_coefficients": 5466.999999999994,
+      "trained_flow_model": true,
+      "final_latent_norm": 1.3452701631626593,
+      "final_reduced_leaves": 401,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 2.546585164964199e-11,
+          "mean_reduced_coordinates": 2.3646862246096134e-11
+        }
+      }
+    },
+    {
+      "key": "trained_tol0.01_rep0",
+      "kind": "trained",
+      "scheme": "replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 12,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.02741474862895539,
+            "end": 0.4290599030978982,
+            "period": 0.40164515446894283,
+            "CD_max": 3.491886263041646,
+            "CL_max": 0.1314812760682343,
+            "CL_min": -0.16628382757560978,
+            "dp": 2.3837472128902757
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.02741474862895539,
+            0.12181565632753363
+          ],
+          [
+            0.4290599030978982,
+            0.1411468958089349
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.0,
+      "wall_seconds": 194.73381858877838,
+      "seconds_per_time": 324.5563643146306,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 194.73381858877838,
+      "developed_seconds_per_time": 324.5563643146306,
+      "initial_seconds": 9.243026973679662,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 24579,
+      "cg_iterations": 24579,
+      "velocity_iterations": 82016,
+      "poisson_residual_max": 6.409512686491403e-14,
+      "velocity_residual_max": 9.998098740533895e-11,
+      "mean_leaves": 1550.499999999997,
+      "mean_reduced_leaves": 470.91666666666833,
+      "mean_unknowns": 28889.16666666665,
+      "mean_native_unknowns": 19432.499999999985,
+      "mean_fixed_reduced_unknowns": 3805.6666666666783,
+      "mean_reduced_coordinates": 5650.999999999986,
+      "reduced_coordinate_fraction": 0.19560965759944582,
+      "wake_reduced_leaf_fraction": 0.8860144245845125,
+      "wake_reduced_area_fraction": 0.9102939275347006,
+      "wake_reduced_coordinate_fraction": 0.5357837017840499,
+      "learned_coordinate_fraction": 0.19560965759944582,
+      "learned_pressure_kernel_max": 9.749911445978612e-17,
+      "regrids": 12,
+      "fit_count": 18944,
+      "pressure_guard_refinements": 1058,
+      "coordinate_activity": [
+        [
+          0.1,
+          1.005953038497845,
+          10.132481473626784,
+          0.0013144022871264178,
+          0.001631658641960265,
+          486
+        ],
+        [
+          0.2,
+          1.1896532362455448,
+          6.774733158256257,
+          0.0016165230138774985,
+          0.0018718968202557603,
+          510
+        ],
+        [
+          0.3,
+          1.2656363157193486,
+          4.6785972952090455,
+          0.0021050010401184494,
+          0.002288104470872479,
+          512
+        ],
+        [
+          0.39999999999999997,
+          1.312897839227441,
+          3.742993148066878,
+          0.0021400210418844063,
+          0.002388345623015465,
+          536
+        ],
+        [
+          0.49999999999999994,
+          1.3261306338701917,
+          3.6814701172634914,
+          0.0023779613293739396,
+          0.002612260991710892,
+          534
+        ],
+        [
+          0.6,
+          1.3687222194835464,
+          3.8817783775605412,
+          0.0024964212781649424,
+          0.0027249138902374214,
+          562
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 6396,
+      "pressure_auxiliary_padded": 8040,
+      "sparse_nonzeros": 177920,
+      "pressure_roundoff_prune_threshold": 3.550704155516199e-14,
+      "pressure_discarded_roundoff_norm": 3.8811577274354357e-14,
+      "fixed_reduced_coordinates": 4434,
+      "maximum_fixed_reduced_coordinates": 10,
+      "interface_pattern_histogram": {
+        "0": 513,
+        "1": 17,
+        "2": 0,
+        "3": 0,
+        "4": 7,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 9,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1625514,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 194.6944000441581,
+      "mean_pressure_coefficients": 6201.999999999988,
+      "trained_flow_model": true,
+      "final_latent_norm": 1.3714014655521245,
+      "final_reduced_leaves": 546,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 1.8189894035458565e-11,
+          "mean_reduced_coordinates": 1.4551915228366852e-11
+        }
+      }
+    },
+    {
+      "key": "pod_tol0.03_rep0",
+      "kind": "pod",
+      "scheme": "replacement",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 12,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027379782272580824,
+            "end": 0.4298471023118266,
+            "period": 0.4024673200392458,
+            "CD_max": 3.4926623382007937,
+            "CL_max": 0.1333958029738101,
+            "CL_min": -0.1682083658677227,
+            "dp": 2.3771441726597597
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027379782272580824,
+            0.12180808735960237
+          ],
+          [
+            0.4298471023118266,
+            0.1449835185880178
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.29311028122901917,
+      "wall_seconds": 192.2184290420264,
+      "seconds_per_time": 320.36404840337735,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 192.2184290420264,
+      "developed_seconds_per_time": 320.36404840337735,
+      "initial_seconds": 7.187511244788766,
+      "initial_leaves": 1353,
+      "initial_wake_leaves": 462,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 24590,
+      "cg_iterations": 24590,
+      "velocity_iterations": 81316,
+      "poisson_residual_max": 5.988076473104983e-14,
+      "velocity_residual_max": 9.999080822619548e-11,
+      "mean_leaves": 1368.4999999999952,
+      "mean_reduced_leaves": 393.33333333333275,
+      "mean_unknowns": 25454.166666666642,
+      "mean_native_unknowns": 17552.999999999996,
+      "mean_fixed_reduced_unknowns": 3181.1666666666692,
+      "mean_reduced_coordinates": 4719.99999999998,
+      "reduced_coordinate_fraction": 0.1854313308233747,
+      "wake_reduced_leaf_fraction": 0.8882197967632646,
+      "wake_reduced_area_fraction": 0.9051782111634158,
+      "wake_reduced_coordinate_fraction": 0.5368415066441694,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 2.081516982505026e-16,
+      "regrids": 12,
+      "fit_count": 15714,
+      "pressure_guard_refinements": 951,
+      "coordinate_activity": [
+        [
+          0.1,
+          1.208784031447402,
+          11.77276194018203,
+          0.0013516088051152742,
+          0.0016605448938426378,
+          453
+        ],
+        [
+          0.2,
+          1.4482416493578365,
+          7.847796096138263,
+          0.0020112483818151214,
+          0.002128384609292191,
+          470
+        ],
+        [
+          0.3,
+          1.5282347740806894,
+          5.542391478241912,
+          0.002410037038767824,
+          0.0024628603383393182,
+          458
+        ],
+        [
+          0.39999999999999997,
+          1.5732665745939243,
+          4.441926545100898,
+          0.0030068349912713245,
+          0.003062516812133945,
+          417
+        ],
+        [
+          0.49999999999999994,
+          1.6134176554290804,
+          4.354532223161191,
+          0.0032263672588047155,
+          0.003363439667993368,
+          400
+        ],
+        [
+          0.6,
+          1.65850225331827,
+          4.582994585859055,
+          0.0034916263365937744,
+          0.0037095339639551667,
+          392
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5316,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 144582,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.861483401631799e-14,
+      "fixed_reduced_coordinates": 3258,
+      "maximum_fixed_reduced_coordinates": 10,
+      "interface_pattern_histogram": {
+        "0": 376,
+        "1": 15,
+        "2": 2,
+        "3": 0,
+        "4": 4,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 4,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1299290,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 191.89050004258752,
+      "mean_pressure_coefficients": 5473.999999999981,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.660211616660778,
+      "final_reduced_leaves": 401,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 2.1827872842550278e-11,
+          "mean_reduced_coordinates": 2.091837814077735e-11
+        }
+      }
+    },
+    {
+      "key": "pod_tol0.01_rep0",
+      "kind": "pod",
+      "scheme": "replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 12,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.02741474862989729,
+            "end": 0.4291972144904321,
+            "period": 0.4017824658605348,
+            "CD_max": 3.49189733767808,
+            "CL_max": 0.13062339124053224,
+            "CL_min": -0.16731211777553245,
+            "dp": 2.383799231372823
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.02741474862989729,
+            0.12181565632723482
+          ],
+          [
+            0.4291972144904321,
+            0.13943112615382966
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.0,
+      "wall_seconds": 180.2918915245682,
+      "seconds_per_time": 300.48648587428033,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 180.2918915245682,
+      "developed_seconds_per_time": 300.48648587428033,
+      "initial_seconds": 6.8685063775628805,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 24579,
+      "cg_iterations": 24579,
+      "velocity_iterations": 82014,
+      "poisson_residual_max": 6.304812062811513e-14,
+      "velocity_residual_max": 9.999277895148673e-11,
+      "mean_leaves": 1549.2500000000002,
+      "mean_reduced_leaves": 469.75000000000136,
+      "mean_unknowns": 28864.833333333325,
+      "mean_native_unknowns": 19430.999999999985,
+      "mean_fixed_reduced_unknowns": 3796.8333333333453,
+      "mean_reduced_coordinates": 5636.999999999995,
+      "reduced_coordinate_fraction": 0.1952895391739659,
+      "wake_reduced_leaf_fraction": 0.8860421251178892,
+      "wake_reduced_area_fraction": 0.910678402293856,
+      "wake_reduced_coordinate_fraction": 0.5357685971359776,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 9.749911445978612e-17,
+      "regrids": 12,
+      "fit_count": 18890,
+      "pressure_guard_refinements": 1058,
+      "coordinate_activity": [
+        [
+          0.1,
+          1.2200390178801261,
+          11.680585880119107,
+          0.0013157291509873334,
+          0.0016311845329543503,
+          486
+        ],
+        [
+          0.2,
+          1.4555544702916041,
+          8.128107856689969,
+          0.0016177876350329694,
+          0.0018718763258887862,
+          510
+        ],
+        [
+          0.3,
+          1.55735206541515,
+          5.532839540227988,
+          0.0021051890280958923,
+          0.0022887119906314733,
+          512
+        ],
+        [
+          0.39999999999999997,
+          1.6202648410240095,
+          4.450363395891899,
+          0.0021413649552969524,
+          0.0023896296566686473,
+          536
+        ],
+        [
+          0.49999999999999994,
+          1.6398261689996632,
+          4.333013130182508,
+          0.0023800448294958305,
+          0.0026139455929283587,
+          534
+        ],
+        [
+          0.6,
+          1.6927546549288939,
+          4.567332797800409,
+          0.0024987686758011184,
+          0.002726324498847849,
+          562
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 6396,
+      "pressure_auxiliary_padded": 8040,
+      "sparse_nonzeros": 177920,
+      "pressure_roundoff_prune_threshold": 3.550704155516199e-14,
+      "pressure_discarded_roundoff_norm": 3.8811577274354357e-14,
+      "fixed_reduced_coordinates": 4434,
+      "maximum_fixed_reduced_coordinates": 10,
+      "interface_pattern_histogram": {
+        "0": 513,
+        "1": 17,
+        "2": 0,
+        "3": 0,
+        "4": 7,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 9,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1625514,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 180.2549825552851,
+      "mean_pressure_coefficients": 6197.000000000001,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.6953470013759984,
+      "final_reduced_leaves": 546,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 7.275957614183426e-12,
+          "mean_reduced_coordinates": 5.4569682106375694e-12
+        }
+      }
+    },
+    {
+      "key": "bubble_tol0.03_rep0",
+      "kind": "bubble",
+      "scheme": "replacement",
+      "setting": "2:0.03:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 30,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.02737978227464483,
+            "end": 0.4256850040168902,
+            "period": 0.39830522174224536,
+            "CD_max": 3.4920338073173802,
+            "CL_max": 0.1322288674236865,
+            "CL_min": -0.16321281702585255,
+            "dp": 2.377975560006582
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.02737978227464483,
+            0.121808087359317
+          ],
+          [
+            0.4256850040168902,
+            0.142649647488056
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.32665047608315945,
+      "wall_seconds": 109.95888174697757,
+      "seconds_per_time": 183.2648029116293,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 109.95888174697757,
+      "developed_seconds_per_time": 183.2648029116293,
+      "initial_seconds": 7.373040257021785,
+      "initial_leaves": 1353,
+      "initial_wake_leaves": 462,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 10032,
+      "cg_iterations": 10032,
+      "velocity_iterations": 43466,
+      "poisson_residual_max": 5.775488080406016e-14,
+      "velocity_residual_max": 9.994133051610351e-11,
+      "mean_leaves": 1138.7500000000034,
+      "mean_reduced_leaves": 62.166666666666714,
+      "mean_unknowns": 21740.833333333387,
+      "mean_native_unknowns": 19378.500000000047,
+      "mean_fixed_reduced_unknowns": 627.8333333333343,
+      "mean_reduced_coordinates": 1734.5000000000032,
+      "reduced_coordinate_fraction": 0.07978075050787684,
+      "wake_reduced_leaf_fraction": 0.29404808829325985,
+      "wake_reduced_area_fraction": 0.6893194616779639,
+      "wake_reduced_coordinate_fraction": 0.34354471330010267,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 3.7768876628594593e-16,
+      "regrids": 12,
+      "fit_count": 4792,
+      "pressure_guard_refinements": 0,
+      "coordinate_activity": [
+        [
+          0.1,
+          0.6663642890899123,
+          2.458129704968682,
+          0.0024185074730404235,
+          0.002356883690694277,
+          57
+        ],
+        [
+          0.2,
+          0.9943990351275892,
+          6.8396886785967075,
+          0.003585922842073024,
+          0.004488344308238248,
+          71
+        ],
+        [
+          0.3,
+          1.1694495385932129,
+          4.97036742510372,
+          0.005539347188173041,
+          0.005880421887297713,
+          75
+        ],
+        [
+          0.39999999999999997,
+          1.2468070487352616,
+          3.9841049496560594,
+          0.0066966113595906054,
+          0.0068834393489073335,
+          76
+        ],
+        [
+          0.49999999999999994,
+          1.3150574561567334,
+          3.7449968140997436,
+          0.007121860296071061,
+          0.007080449365072549,
+          74
+        ],
+        [
+          0.6,
+          1.3707904392900987,
+          3.8040815651039996,
+          0.007690563714937983,
+          0.0075541827062396,
+          76
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 4428,
+      "pressure_auxiliary_padded": 4756,
+      "sparse_nonzeros": 113088,
+      "pressure_roundoff_prune_threshold": 7.144709581221622e-14,
+      "pressure_discarded_roundoff_norm": 3.613802327493888e-14,
+      "fixed_reduced_coordinates": 630,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 19,
+        "1": 6,
+        "2": 2,
+        "3": 0,
+        "4": 11,
+        "5": 2,
+        "6": 1,
+        "7": 0,
+        "8": 14,
+        "9": 2,
+        "10": 1,
+        "11": 0,
+        "12": 4,
+        "13": 1,
+        "14": 1,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1083740,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 109.6005765274167,
+      "mean_pressure_coefficients": 4555.000000000014,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.3436005635652448,
+      "final_reduced_leaves": 64,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 5.4569682106375694e-11,
+          "mean_reduced_coordinates": 3.410605131648481e-12
+        }
+      }
+    },
+    {
+      "key": "bubble_tol0.01_rep0",
+      "kind": "bubble",
+      "scheme": "replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "leaf_reduced_dimension": 30,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 1,
+        "cycle_amplitude_spread": null,
+        "cycle_spreads": {
+          "CD_max": null,
+          "CL_max": null,
+          "dp": null
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748631317865,
+            "end": 0.42863368572552557,
+            "period": 0.4012189370942077,
+            "CD_max": 3.490816736814442,
+            "CL_max": 0.13166722124956787,
+            "CL_min": -0.16469052504426976,
+            "dp": 2.384089811078328
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748631317865,
+            0.12181565632750804
+          ],
+          [
+            0.42863368572552557,
+            0.14151878617162772
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 1
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.0,
+      "wall_seconds": 160.93614604510367,
+      "seconds_per_time": 268.2269100751728,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 0.6,
+      "developed_window_seconds": 160.93614604510367,
+      "developed_seconds_per_time": 268.2269100751728,
+      "initial_seconds": 7.204850992187858,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 24579,
+      "cg_iterations": 24579,
+      "velocity_iterations": 76042,
+      "poisson_residual_max": 6.259292353088438e-14,
+      "velocity_residual_max": 9.998925558999337e-11,
+      "mean_leaves": 1273.2499999999993,
+      "mean_reduced_leaves": 87.50000000000026,
+      "mean_unknowns": 24668.499999999945,
+      "mean_native_unknowns": 21343.499999999945,
+      "mean_fixed_reduced_unknowns": 865.1666666666639,
+      "mean_reduced_coordinates": 2459.8333333333358,
+      "reduced_coordinate_fraction": 0.09971556168122672,
+      "wake_reduced_leaf_fraction": 0.344714379514119,
+      "wake_reduced_area_fraction": 0.7262901918400436,
+      "wake_reduced_coordinate_fraction": 0.389275729282061,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 3.7768876628594593e-16,
+      "regrids": 12,
+      "fit_count": 5970,
+      "pressure_guard_refinements": 0,
+      "coordinate_activity": [
+        [
+          0.1,
+          0.820929655447887,
+          7.221705769488966,
+          0.0025561200112251725,
+          0.002663457273887667,
+          71
+        ],
+        [
+          0.2,
+          1.0445273380089208,
+          5.706499104066716,
+          0.0028826161573073782,
+          0.0028214859183970705,
+          87
+        ],
+        [
+          0.3,
+          1.2508571979655527,
+          5.2047685497426,
+          0.0038775094950029435,
+          0.004285464802377332,
+          98
+        ],
+        [
+          0.39999999999999997,
+          1.3578073018770702,
+          4.150213167742508,
+          0.004243658446880201,
+          0.004345736332853867,
+          106
+        ],
+        [
+          0.49999999999999994,
+          1.362947715688239,
+          4.053416909583357,
+          0.004648548630355507,
+          0.004970838307769095,
+          106
+        ],
+        [
+          0.6,
+          1.4558602237349374,
+          3.92798298075819,
+          0.007372307532762419,
+          0.007867711799263188,
+          105
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5124,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 136812,
+      "pressure_roundoff_prune_threshold": 7.144709581221622e-14,
+      "pressure_discarded_roundoff_norm": 3.596131068486181e-14,
+      "fixed_reduced_coordinates": 1024,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 34,
+        "1": 14,
+        "2": 3,
+        "3": 0,
+        "4": 21,
+        "5": 1,
+        "6": 1,
+        "7": 0,
+        "8": 22,
+        "9": 0,
+        "10": 1,
+        "11": 0,
+        "12": 5,
+        "13": 3,
+        "14": 1,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1265218,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 160.90465746074915,
+      "mean_pressure_coefficients": 5092.999999999997,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.442145575838198,
+      "final_reduced_leaves": 106,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 5.4569682106375694e-11,
+          "mean_reduced_coordinates": 2.7284841053187847e-12
+        }
+      }
+    }
+  ],
+  "selection": "Previously selected independent artifact; no reselection",
+  "model_sha256": "6b6c695e78c943ce0f61cfd83567fc5c9e5e537259efce0ad9a2526d79fa1f77",
+  "reconstruction": "complete",
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "timing_isolation_verified": true,
+    "other_same_device_processes": [],
+    "source_commit": "dee4a5ef0408b3fa2c4c9f669b771e0bf2fc328a",
+    "stdout_sha256": "c6038126443e2fafd9abf1f27bcc9ffab132c259f58f843ada0a4e955573a506",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retention_manifest_sha256": "e2a9746e78853fe2b69096557cd5269f04bf130a7fc2f86c65627738397d6d0c"
+  },
+  "raw_result_sha256": "4bfdc7cd95a76712e471712e116f478e8c3d5e38dc814c482906fcc09f92daf6",
+  "scope": "Independent Re80 validation only; no developed target-force qualification.",
+  "pilot_config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2val24/output/pilot",
+    "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2val24/inputs/model.pkl",
+    "kinds": "trained,pod,bubble",
+    "tolerances": ".03,.01",
+    "lmax": 5,
+    "reduced_max_level": 3,
+    "end": 0.6,
+    "re": 80.0,
+    "repeat": 1,
+    "dt_factor": 1.6,
+    "startup_factor": 0.8,
+    "startup_until": 0.5,
+    "poisson_tol": 1e-07,
+    "pressure_backend": "direct",
+    "regrid_time": 0.05,
+    "sample": 0.002,
+    "clear_cache": true,
+    "reference_statistics": null,
+    "frozen_protocol": null
+  },
+  "pilot_sha256": "77ca86fbdb1c1fd16657155e9ba60ddcf9ef47dcbecacdc4d853a46b98db88a6"
+}

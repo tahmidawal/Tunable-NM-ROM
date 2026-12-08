@@ -4,8 +4,9 @@ import argparse,json,pickle
 from pathlib import Path
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--training',required=True);ap.add_argument('--out',required=True);a=ap.parse_args()
-    folder=Path(a.training);source=folder/'result.json';panel=json.loads(source.read_text());scores=[]
+    ap=argparse.ArgumentParser();ap.add_argument('--training',required=True);ap.add_argument('--out',required=True)
+    ap.add_argument('--result-file',default='result.json');a=ap.parse_args()
+    folder=Path(a.training);source=folder/a.result_file;panel=json.loads(source.read_text());scores=[]
     for item in panel['models']:
         if item['status']!='complete':continue
         path=folder/item['name'];r=json.loads((path/'result.json').read_text())
@@ -26,7 +27,7 @@ def main():
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     # Preserve the exact bytes and lineage; no refit on any scored flow.
     (out/'model.pkl').write_bytes(selected.read_bytes())
-    C.save(out/'selection.json',dict(training_result_sha256=C.sha(source),candidates=scores,selected=chosen,
+    C.save(out/'selection.json',dict(training_result_file=str(source),training_result_sha256=C.sha(source),candidates=scores,selected=chosen,
              rule='Choose smallest output order/latent size within 95% of the best mean level-two validation representation-gate fraction; require p99 tangent condition below 1e6.',
              validation_reynolds=80.,training_reynolds=[90.,110.],scored_reynolds_excluded=[95.,100.],
              scored_flow_used_for_selection=False,model_sha256=C.sha(out/'model.pkl')))

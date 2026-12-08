@@ -154,8 +154,8 @@ def training():
 def sweeps(retained):
     lines=['## Complete Re100 threshold sweep','',
            'Every completed primary threshold point is included, including failed force or stationarity gates; optional low-format controls are identified in the committed index. Force errors below use the literal last complete developed period. Admission also requires the unchanged stationary-cycle gate shown later. Costs, counts and force errors in each row come from that same full invocation. Timing comparisons are valid only among rows of the same job; selected settings will be remeasured together. Unknowns are physical-time means of independent evolving velocity coordinates. Pressure coefficients are auxiliary and listed separately. The enriched polynomial control is the full untrained complement; natural polynomial uses the original polynomial implementation with the same equations, pressure backend and step schedule.','',
-           '| Job | Method | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |',
-           '|---|---|---:|---|---|---:|---:|---:|---|---:|']
+           '| Job | Method | Status | Threshold | Drag / lift / Strouhal / pressure error | Force gate | Mean evolved unknowns | Mean auxiliary pressure | Mean enriched leaves | Cold seconds/unit, whole / developed | Whole-run seconds |',
+           '|---|---|---|---:|---|---|---:|---:|---:|---|---:|']
     count=0
     for job,data in retained:
         if not job['name'].startswith('cycmp'):continue
@@ -168,8 +168,8 @@ def sweeps(retained):
             pressure=row.get('mean_pressure_coefficients')
             if pressure is None and row.get('mean_leaves') is not None:
                 degree=int(row['setting'].split(':')[0]);pressure=row['mean_leaves']*degree**2
-            lines.append(f"| {job['name']} | {method} | {tol} | {error} | {bool(row.get('single_cycle_force_admitted'))} | {number(row.get('mean_unknowns'))} | {number(pressure)} | {number(row.get('mean_reduced_leaves',0))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {number(row.get('wall_seconds'))} |")
-    if not count:lines.append('| Pending | — | — | — | — | — | — | — | — | — |')
+            lines.append(f"| {job['name']} | {method} | {row['status']} | {tol} | {error} | {bool(row.get('single_cycle_force_admitted'))} | {number(row.get('mean_unknowns'))} | {number(pressure)} | {number(row.get('mean_reduced_leaves',0))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {number(row.get('wall_seconds'))} |")
+    if not count:lines.append('| Pending | — | — | — | — | — | — | — | — | — | — |')
     lines+=['','The full planned ladder is recorded in [the committed index](plans/compare100.json). A coarse row that misses lift cannot support a speed claim, even if its drag is accurate. Thresholds can differ for the final matched-accuracy comparison, according to the prospective coarsest-qualified rule.','']
     return lines
 

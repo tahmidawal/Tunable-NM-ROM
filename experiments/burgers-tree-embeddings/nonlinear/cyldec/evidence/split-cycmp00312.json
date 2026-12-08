@@ -1,0 +1,54 @@
+{
+  "utc": "2026-12-08T04:45:21.613810+00:00",
+  "name": "cycmp00312",
+  "id": 8004581,
+  "verified_queue": "8004581|bte_cycmp00312|tawal01|RUNNING",
+  "pre_signal_child": {
+    "commit": "82438b40450b70a159f4e855efc60450aff51541",
+    "job": "8004581",
+    "model": "2a7db6388f0e6d406f99dfc3ed4ae6c0f352ca3c19669af4aa37f72d1b996541",
+    "config": {
+      "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cycmp00312/output/threshold_003",
+      "pressure_backend": "direct",
+      "startup_factor": 0.8,
+      "startup_until": 0.5,
+      "clear_cache": true,
+      "model": "nonlinear/cyldec/models/selected.pkl",
+      "kinds": "trained,pod,bubble,poly",
+      "tolerances": ".003",
+      "lmax": 5,
+      "reduced_max_level": 2,
+      "end": 8.0,
+      "re": 100.0,
+      "repeat": 1,
+      "dt_factor": 1.6,
+      "poisson_tol": 1e-07,
+      "regrid_time": 0.05,
+      "reference_statistics": null,
+      "frozen_protocol": null,
+      "q": 6,
+      "base": 3
+    },
+    "sha256": "9de7342e2542a801a3c04aa571fd30ee7d9eb21b19968191b1988a72395fc661",
+    "rows": [
+      {
+        "key": "trained_tol0.003_rep0",
+        "status": "ok",
+        "progress": 7.99999999999934
+      },
+      {
+        "key": "pod_tol0.003_rep0",
+        "status": "ok",
+        "progress": 7.99999999999934
+      },
+      {
+        "key": "bubble_tol0.003_rep0",
+        "status": "running",
+        "progress": null
+      }
+    ]
+  },
+  "signal": "scancel 8004581",
+  "returncode": 0,
+  "reason": "Prospective fine-panel split after both required trained/POD trajectories were saved. Retain complete child observations; omit optional polynomial-format fine rows, then run native003 separately. Preserve final selected and held-out comparison compute."
+}

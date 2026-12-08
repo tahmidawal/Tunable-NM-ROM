@@ -16,6 +16,16 @@ def read_job(name):
         assert data['meta']['sources'][key]==C.sha(C.HERE/name),('Changed online source',name)
     for path in sorted((C.LANE/'release/adaptive-patch-tree/atree').glob('*.py'))+[C.LANE/'release/adaptive-patch-tree/bench/cylinder_case.py']:
         assert data['meta']['sources'][str(path.relative_to(C.LANE))]==C.sha(path)
+    for row in data['rows']:
+        if row.get('replacement_state'):assert row['model_sha256']==C.sha(C.HERE/'models/selected_r2.pkl')
+        cfg=row['invocation_config']
+        if cfg['re']==95.:
+            freeze=C.LANE/cfg['frozen_protocol'];assert freeze.resolve().is_relative_to(C.HERE)
+            assert C.sha(freeze)==row['frozen_protocol_sha256']
+            frozen=json.loads(freeze.read_text())
+            for item in frozen['selection_evidence']:assert C.sha(C.HERE/item['file'])==item['sha256']
+            selected=json.loads((C.HERE/'evidence/r2-selected100.json').read_text())
+            for item in selected['sources']:assert C.sha(C.HERE/item['file'])==item['sha256']
     return file,data
 
 def pointer(file,data,row):

@@ -59,6 +59,8 @@ def main():
     result=dict(reynolds=100.,sources=sources,selection_rule='Force/structural screens then lowest complete-run evolved count; never cross-job timing or a Re95 score.',selected=selected,
         natural_checks_note='Reuse only exact-matching complete cyr2nat30 checks; otherwise generate the missing checks. Unqualified rows do not acquire a numerical certificate.')
     C.save(C.HERE/'evidence/r2-selected100.json',result);C.save(C.HERE/'plans/r2-repeat100.json',plans);C.save(C.HERE/'plans/r2-check100.json',checks)
+    C.save(C.HERE/'plans/r2-check100-primary.json',[e for e in checks if e['name'].split('_')[0] in ('trained','pod')])
+    C.save(C.HERE/'plans/r2-check100-controls.json',[e for e in checks if e['name'].split('_')[0] in ('bubble','poly')])
     released=dict(name='released',driver='released',args=['--plan','3:.01:5:.1','--re','100','--end','8','--repeat','1','--clear-cache'])
     C.save(C.HERE/'plans/r2-repeat100-with-release.json',[*plans,released])
     for kind,row in selected.items():print(kind,row['config'].get('tolerances',row['config'].get('plan')),row['mean_unknowns'],row['force_candidate'],row['reason'])

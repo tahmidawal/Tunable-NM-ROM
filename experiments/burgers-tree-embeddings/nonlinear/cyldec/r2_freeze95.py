@@ -53,7 +53,7 @@ def main():
                     if key in current:current[key]/=2
             else:current.update(pressure_backend='cg',poisson_tol=1e-10)
             add(kind,current,'checks',kind+'_'+variant)
-    sources=[selection_file,'models/r2_provenance.json','plans/r2-target-protocol.json']
+    sources=[selection_file,'models/r2_provenance.json','plans/r2-target-protocol.json','R2_PROTOCOL.md']
     frozen=dict(round=2,utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),held_out_reynolds=95.,
         frozen_before_any_re95_score=True,selection_evidence=[dict(file=f,sha256=C.sha(C.HERE/f)) for f in sources],
         physics_sha256={name:C.sha(C.HERE/name) for name in (*ONLINE,'evidence/reference95.json')},
@@ -75,6 +75,13 @@ def main():
                 i+=2
             assert validate(cfg,None if natural else model_sha)==C.sha(target)
             checked.append(dict(plan=name,panel=entry['name']))
+    # The full prospective set remains frozen even when the fixed compute
+    # budget requires a staged execution. Missing runs stay explicitly absent.
+    C.save(C.HERE/'plans/r2-95-checks-primary.json',[e for e in plans['checks'] if e['name'].split('_')[0] in ('trained','pod','natural')])
+    C.save(C.HERE/'plans/r2-95-checks-controls.json',[e for e in plans['checks'] if e['name'].split('_')[0] in ('bubble','poly')])
+    for tag,methods in [('core',('trained','pod','bubble','natural')),('poly',('poly',))]:
+        for resolution in ('coarse','fine'):
+            C.save(C.HERE/f'plans/r2-95-ladder-{tag}-{resolution}.json',[e for e in plans['ladder_'+resolution] if e['name'].split('_')[0] in methods])
     C.save(C.HERE/'evidence/r2-re95-freeze-validation.json',dict(accepted=True,freeze_sha256=C.sha(target),checked=checked,
         scope='CPU argument/source/reference check only. No Re95 flow array opened, generated or scored.'))
     print('Frozen',len(invocations),'exact signatures;',len(checked),'planned held-out invocations;',C.sha(target))

@@ -51,8 +51,10 @@ def projected_pod(covariance,bank,k):
     for level,C in covariance.items():
         modes=[]
         for pattern in range(16):
-            G=bank['G'][pattern];P=np.eye(D)-G@G.T
-            a=P@C@P;a=(a+a.T)*.5;values,vectors=np.linalg.eigh(a);B=vectors[:,np.argsort(values)[::-1][:k]]
+            G=bank['G'][pattern];V=bank['V'][pattern,:,:bank['free_count'][pattern]]
+            # Solve inside the exact admissible space. Ambient P C P has
+            # constraint-null eigenvectors that can mix with small data modes.
+            a=V.T@C@V;a=(a+a.T)*.5;values,vectors=np.linalg.eigh(a);B=V@vectors[:,np.argsort(values)[::-1][:k]]
             assert k<=bank['free_count'][pattern]
             assert np.max(abs(G.T@B))<1e-7
             for j in range(k):

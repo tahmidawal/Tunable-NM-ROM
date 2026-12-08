@@ -6,7 +6,7 @@ Velocity evolves with weak DG fluxes, implicit viscosity/body damping and a comp
 
 The shared model is selected only from independent donor validation. The full polynomial-complement control shares its enrichment format and acceptance test, while the low and natural polynomial implementations remain controls. Host sparse pressure was selected from a bounded paired donor-flow startup test, with full repeated timing arrays and field/residual checks retained.
 
-Charged allocation snapshot: 22.5333 GPU-hours of the 50 ceiling. See the full report for live jobs, raw-evidence links, failure history and source commits.
+Charged allocation snapshot: 23.1914 GPU-hours of the 50 ceiling. See the full report for live jobs, raw-evidence links, failure history and source commits.
 
 Full threshold sweeps, selected complete half-step/tight-CG checks, held-out Reynolds comparison and matched repeated timing panels are required before the final verdict.
 

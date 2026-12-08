@@ -229,7 +229,7 @@ The earlier report labels Reynolds 95 as development and Reynolds 105 as held ou
 
 ## Allocation and source record
 
-Charged compute so far: 22.5333 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T03:29:13.172431+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 23.1914 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T03:44:29.464318+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -241,11 +241,12 @@ Charged compute so far: 22.5333 GPU-hours, including a conservative local-fixtur
 | cyfine05 / 7974423 | COMPLETED | 6222 | `ac27289e654011dcb5466dc126f828043b81e4c5` |
 | cydata06 / 7974727 | COMPLETED | 18339 | `76b16ce3bd2f049e01daf35fb55d687b939ca6c1` |
 | cyverify07 / 7974793 | COMPLETED | 12611 | `2c372bfe35d3516401d3e549390cffda9a4265b6` |
-| cyref9508 / 7978165 | RUNNING | 20376 | `fda25ad225edc9c381a1b34cbd4ccfe3a90d3c64` |
+| cyref9508 / 7978165 | RUNNING | 21292 | `fda25ad225edc9c381a1b34cbd4ccfe3a90d3c64` |
 | cytrain09 / 7992841 | COMPLETED | 861 | `5dda65c4375ca0fa1c4d5880b4525e8e42e4e218` |
 | cycmp0110 / 7995537 | COMPLETED | 5848 | `544fed71708f15b567a46585668fecb9f53b35e5` |
 | cycmp0311 / 7995828 | COMPLETED | 3556 | `e69307406e12f72ab95c9b130a740d9049f7563b` |
-| cycmp00312 / 8004581 | RUNNING | 1890 | `82438b40450b70a159f4e855efc60450aff51541` |
+| cycmp00312 / 8004581 | RUNNING | 2806 | `82438b40450b70a159f4e855efc60450aff51541` |
+| cycheck10014 / 8009794 | RUNNING | 537 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
 
 ## Open work and verdict
 

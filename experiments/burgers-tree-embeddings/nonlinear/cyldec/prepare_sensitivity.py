@@ -6,9 +6,10 @@ from bench import cylinder_case as CY
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--checks',required=True);ap.add_argument('--re',type=float,default=100.)
-    ap.add_argument('--base',help='Held-out primary repeated evidence, if Re95');ap.add_argument('--out',required=True);a=ap.parse_args()
+    ap.add_argument('--base',help='Held-out primary repeated evidence, if Re95');ap.add_argument('--out',required=True)
+    ap.add_argument('--candidates',default=str(C.HERE/'evidence/re100-candidates.json'));a=ap.parse_args()
     checkfile=Path(a.checks);checked=json.loads(checkfile.read_text());assert checked['evidence_audit']['accepted']
-    candidates=json.loads((C.HERE/'evidence/re100-candidates.json').read_text())['selected']
+    candidates=json.loads(Path(a.candidates).read_text())['selected']
     entries=[]
     if a.re==95.:
         assert a.base;bp=Path(a.base);bd=json.loads(bp.read_text());assert bd['evidence_audit']['accepted']

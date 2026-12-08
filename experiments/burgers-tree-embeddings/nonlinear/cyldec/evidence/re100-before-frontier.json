@@ -1,0 +1,231 @@
+{
+  "rule": "Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence.",
+  "sources": [
+    {
+      "file": "evidence/cycmp0311-forces.json",
+      "sha256": "6311625d0854275c7077be7e220094ad1315a6c62b61e5d5eafeb864e3e5139e"
+    },
+    {
+      "file": "evidence/cycmp0110-forces.json",
+      "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077"
+    }
+  ],
+  "pending_finer_sweeps": [
+    "cycmp00312",
+    "cycmp00113"
+  ],
+  "selected": {
+    "trained": {
+      "method": "trained",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "trained_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003153462311586863,
+        "CL_max": 0.0018250921096191197,
+        "St": 0.0015685969063454763,
+        "dp": 0.008700609058237552
+      },
+      "status": "ok"
+    },
+    "pod": {
+      "method": "pod",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "pod_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003154067642276881,
+        "CL_max": 0.0016795704233357744,
+        "St": 0.0015802732058431967,
+        "dp": 0.008730546072110767
+      },
+      "status": "ok"
+    },
+    "bubble": {
+      "method": "bubble",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "bubble_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003158080327793522,
+        "CL_max": 0.0018248881955719165,
+        "St": 0.0015985119028154582,
+        "dp": 0.008740195090577663
+      },
+      "status": "ok"
+    },
+    "native": {
+      "method": "native",
+      "threshold": 0.03,
+      "force_admitted": true,
+      "key": "implicit_p2_tol.03_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.003932310677645101,
+        "CL_max": 0.015180110605829689,
+        "St": 0.0017357444714600767,
+        "dp": 0.007760614611176164
+      },
+      "status": "ok"
+    }
+  },
+  "observations": [
+    {
+      "method": "trained",
+      "threshold": 0.03,
+      "force_admitted": false,
+      "key": "trained_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.006804742703210298,
+        "CL_max": 0.035938570060389474,
+        "St": 0.0029165057346433043,
+        "dp": 0.015310262579864897
+      },
+      "status": "ok"
+    },
+    {
+      "method": "pod",
+      "threshold": 0.03,
+      "force_admitted": false,
+      "key": "pod_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.007440462933055003,
+        "CL_max": 0.03972797940378092,
+        "St": 0.00252596341022826,
+        "dp": 0.014689238697021212
+      },
+      "status": "ok"
+    },
+    {
+      "method": "bubble",
+      "threshold": 0.03,
+      "force_admitted": false,
+      "key": "bubble_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.006983922720802727,
+        "CL_max": 0.035458449899609334,
+        "St": 0.002868042939801585,
+        "dp": 0.01468185086180318
+      },
+      "status": "ok"
+    },
+    {
+      "method": "poly",
+      "threshold": 0.03,
+      "force_admitted": false,
+      "key": "poly_tol0.03_rep0",
+      "panel": "threshold_03",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.005021468568838117,
+        "CL_max": 0.02476772396954041,
+        "St": 0.003137012479842216,
+        "dp": 0.016184420901688146
+      },
+      "status": "ok"
+    },
+    {
+      "method": "native",
+      "threshold": 0.03,
+      "force_admitted": true,
+      "key": "implicit_p2_tol.03_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmp0311-forces.json",
+      "errors": {
+        "CD_max": 0.003932310677645101,
+        "CL_max": 0.015180110605829689,
+        "St": 0.0017357444714600767,
+        "dp": 0.007760614611176164
+      },
+      "status": "ok"
+    },
+    {
+      "method": "trained",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "trained_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003153462311586863,
+        "CL_max": 0.0018250921096191197,
+        "St": 0.0015685969063454763,
+        "dp": 0.008700609058237552
+      },
+      "status": "ok"
+    },
+    {
+      "method": "pod",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "pod_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003154067642276881,
+        "CL_max": 0.0016795704233357744,
+        "St": 0.0015802732058431967,
+        "dp": 0.008730546072110767
+      },
+      "status": "ok"
+    },
+    {
+      "method": "bubble",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "bubble_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.003158080327793522,
+        "CL_max": 0.0018248881955719165,
+        "St": 0.0015985119028154582,
+        "dp": 0.008740195090577663
+      },
+      "status": "ok"
+    },
+    {
+      "method": "poly",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "poly_tol0.01_rep0",
+      "panel": "threshold_01",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.0033956387936030508,
+        "CL_max": 0.0040588136458097335,
+        "St": 0.0017340510149255195,
+        "dp": 0.009095295728639763
+      },
+      "status": "ok"
+    },
+    {
+      "method": "native",
+      "threshold": 0.01,
+      "force_admitted": true,
+      "key": "implicit_p2_tol.01_L5_rep0",
+      "panel": "native_polynomial",
+      "file": "evidence/cycmp0110-forces.json",
+      "errors": {
+        "CD_max": 0.0021652673280313506,
+        "CL_max": 0.005862701985648533,
+        "St": 0.0018637966657393257,
+        "dp": 0.005504909464706831
+      },
+      "status": "ok"
+    }
+  ]
+}

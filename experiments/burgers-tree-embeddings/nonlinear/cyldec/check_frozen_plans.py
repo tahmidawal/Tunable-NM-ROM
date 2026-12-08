@@ -3,10 +3,13 @@ import common as C
 import json
 from freeze import validate
 
-frozen_path=C.HERE/'plans/re95-freeze.json';frozen=json.loads(frozen_path.read_text())
+frozen_path=C.HERE/'plans/re95-frontier-freeze.json'
+if not frozen_path.exists():frozen_path=C.HERE/'plans/re95-freeze.json'
+frozen=json.loads(frozen_path.read_text())
 model_hash=C.sha(C.HERE/'models/selected.pkl');checked=[]
-for name in ('checks95.json','final95.json',*[f'compare95tol{t}.json' for t in ('03','01','003','001')]):
+for name in ('checks95.json','final95.json',*[f'compare95tol{t}.json' for t in ('03','01','003','001')],'frontier95.json'):
     plan_path=C.HERE/'plans'/name
+    if not plan_path.exists():continue
     for entry in json.loads(plan_path.read_text()):
         mixed=entry['driver']=='mixed'
         template=next(v for v in frozen['invocations'] if ('kinds' in v['settings'])==mixed)

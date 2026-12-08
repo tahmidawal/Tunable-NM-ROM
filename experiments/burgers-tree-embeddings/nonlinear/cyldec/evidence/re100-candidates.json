@@ -1,5 +1,5 @@
 {
-  "rule": "Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence.",
+  "rule": "Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence. Include every retained force-frontier refinement.",
   "sources": [
     {
       "file": "evidence/cycmp0311-forces.json",
@@ -10,9 +10,10 @@
       "sha256": "ba42f6050ec3cee9ebfdd5f2c3d094786c7ecae0d261860f207a949eaf9d3077"
     }
   ],
-  "pending_finer_sweeps": [
+  "pending_sweeps": [
     "cycmp00312",
-    "cycmp00113"
+    "cycmp00113",
+    "cycmpfront17"
   ],
   "selected": {
     "trained": {

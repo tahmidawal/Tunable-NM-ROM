@@ -8,7 +8,7 @@ import common as C
 import argparse,json
 from pathlib import Path
 
-JOBS=('cycmp0311','cycmp0110','cycmp00312','cycmp00113')
+JOBS=('cycmp0311','cycmp0110','cycmp00312','cycmp00113','cycmpfront17')
 METHODS=('trained','pod','bubble','native')
 PRIMARY=('trained','pod','native')
 
@@ -26,7 +26,7 @@ def arguments(method,tol,re=100.,variant='primary',repeat=1):
                 '--lmax','5','--reduced-max-level','2']
     if re==95.:
         args+=['--reference-statistics','nonlinear/cyldec/evidence/reference95.json',
-               '--frozen-protocol','nonlinear/cyldec/plans/re95-freeze.json']
+               '--frozen-protocol','nonlinear/cyldec/plans/'+('re95-frontier-freeze.json' if (C.HERE/'plans/re95-frontier-freeze.json').exists() else 're95-freeze.json')]
         # The freeze pins exact parser strings, including leading decimal dots.
         if method=='native':args[args.index('--plan')+1]=f'2:{str(tol).lstrip("0")}:5'
         else:args[args.index('--tolerances')+1]=str(tol).lstrip('0')
@@ -56,8 +56,8 @@ def main():
         eligible=[r for r in observations if r['method']==method and r['force_admitted']]
         assert eligible,('No force-qualified candidate',method)
         selected[method]=max(eligible,key=lambda r:r['threshold'])
-    selection=dict(rule='Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence.',
-                   sources=sources,pending_finer_sweeps=pending,selected=selected,observations=observations)
+    selection=dict(rule='Coarsest force-admitted Re100 threshold, subject to independent numerical checks. No runtime ranking across jobs; no Re95 evidence. Include every retained force-frontier refinement.',
+                   sources=sources,pending_sweeps=pending,selected=selected,observations=observations)
     C.save(C.HERE/'evidence/re100-candidates.json',selection)
     for re in (100.,95.):
         checks=[panel(m,v['threshold'],re,variant,1) for variant in ('half_step','tight_cg') for m,v in selected.items() if m in PRIMARY]
@@ -75,5 +75,14 @@ def main():
         items=[dict(name=f'{m}_threshold_{tag}',driver='mixed',args=arguments(m,tol,95.,repeat=1)) for m in ('trained','pod','bubble')]
         items.append(panel('native',tol,95.,'primary',1))
         C.save(C.HERE/'plans'/f'compare95tol{tag}.json',items)
-    print('Re100 candidates:',{m:r['threshold'] for m,r in selected.items()},'pending finer sweeps',pending)
+    frontier=[panel(m,tol,95.,'primary',1) for m in ('trained','pod','bubble') for tol in (.025,.02,.015)]
+    for entry in frontier:
+        tol=entry['args'][entry['args'].index('--tolerances')+1]
+        entry['name']+=f'_tol{tol}'
+    for tol in (.05,.04,.03):
+        entry=panel('native',tol,95.,'primary',1);entry['name']+=f'_tol{tol:g}';frontier.append(entry)
+    # Directory names use decimal points; job_panel deliberately restricts them.
+    for entry in frontier:entry['name']=entry['name'].replace('.','p')
+    C.save(C.HERE/'plans/frontier95.json',frontier)
+    print('Re100 candidates:',{m:r['threshold'] for m,r in selected.items()},'pending sweeps',pending)
 if __name__=='__main__':main()

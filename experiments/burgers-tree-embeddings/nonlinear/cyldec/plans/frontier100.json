@@ -1,0 +1,60 @@
+[
+  {
+    "name": "frontier",
+    "driver": "mixed",
+    "args": [
+      "--model",
+      "{model}",
+      "--kinds",
+      "trained,pod,bubble",
+      "--tolerances",
+      ".025,.02,.015",
+      "--lmax",
+      "5",
+      "--reduced-max-level",
+      "2",
+      "--end",
+      "8",
+      "--dt-factor",
+      "1.6",
+      "--startup-factor",
+      ".8",
+      "--startup-until",
+      ".5",
+      "--poisson-tol",
+      "1e-7",
+      "--regrid-time",
+      ".05",
+      "--clear-cache",
+      "--pressure-backend",
+      "direct"
+    ]
+  },
+  {
+    "name": "native_polynomial",
+    "driver": "poly",
+    "args": [
+      "--scheme",
+      "implicit",
+      "--plan",
+      "2:.05:5;2:.04:5;2:.03:5",
+      "--pressure-backend",
+      "direct",
+      "--end",
+      "8",
+      "--dt-factor",
+      "1.6",
+      "--startup-factor",
+      ".8",
+      "--startup-until",
+      ".5",
+      "--poisson-tol",
+      "1e-7",
+      "--regrid-time",
+      ".05",
+      "--sample",
+      ".002",
+      "--clear-cache"
+    ]
+  }
+]

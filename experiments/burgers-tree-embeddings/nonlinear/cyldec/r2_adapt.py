@@ -24,13 +24,26 @@ def select(solver,l,ii,full,pred,old_a,old_z,reduced,old_patterns=None):
     old_patterns=np.zeros(len(l),int) if old_patterns is None else np.asarray(old_patterns)
     old={(int(a),int(i[0]),int(i[1])):(k,bool(r)) for k,(a,i,r) in enumerate(zip(l,ii,reduced))}
     ol,oi=T._ancestors(l,ii);old_refined=set(map(tuple,np.column_stack([ol,oi])))
-    forced=set();fit_count=0;interface_refinements=0
+    forced=set();fit_count=0;interface_refinements=0;cache={}
+    def cached_fit(ll,jj,u,v,pp):
+        nonlocal fit_count
+        keys=[(int(a),int(i[0]),int(i[1]),int(p)) for a,i,p in zip(ll,jj,pp)]
+        missing=[i for i,key in enumerate(keys) if key not in cache]
+        if missing:
+            ids=np.asarray(missing);aa,zz,e0=fits(space,u[ids],ll[ids],pp[ids]);_,_,ep=fits(space,v[ids],ll[ids],pp[ids]);fit_count+=2*len(ids)
+            for j,i in enumerate(ids):cache[keys[i]]=(aa[j].copy(),zz[j].copy(),e0[j],ep[j])
+        values=[cache[key] for key in keys]
+        return np.stack([r[0] for r in values]),np.stack([r[1] for r in values]),np.array([r[2] for r in values]),np.array([r[3] for r in values])
     def force(keys):
         before=len(forced)
         for lev,x,y in keys:
             for a in range(lev+1):forced.add((a,x//2**(lev-a),y//2**(lev-a)))
         assert len(forced)>before,'Nonmonotone replacement refinement closure'
-    for closure in range(2*(solver.lmax+1)):
+    # Every rejection strictly adds a refined cell (and its ancestors). The
+    # finite-tree bound permits lateral constraint propagation across the wake;
+    # tree depth alone does not bound the number of such propagation rounds.
+    maximum_closures=1+int(np.prod(solver.roots))*sum(4**l for l in range(solver.lmax))
+    for closure in range(maximum_closures):
         fl,fi=T.uniform(0,2,solver.roots);accepted=[]
         for level in range(solver.lmax+1):
             if not len(fl):break
@@ -47,7 +60,7 @@ def select(solver,l,ii,full,pred,old_a,old_z,reduced,old_patterns=None):
             for k in np.flatnonzero(prior):guess[k]=old_patterns[old[(int(fl[k]),int(fi[k,0]),int(fi[k,1]))][0]]
             need=eligible(solver,fl,fi)&(space.kind!='poly')
             if need.any():
-                ids=np.flatnonzero(need);aa,zz,e0=fits(space,u[ids],fl[ids],guess[ids]);_,_,ep=fits(space,v[ids],fl[ids],guess[ids]);fit_count+=2*len(ids)
+                ids=np.flatnonzero(need);aa,zz,e0,ep=cached_fit(fl[ids],fi[ids],u[ids],v[ids],guess[ids])
                 for j,k in enumerate(ids):
                     previous=old.get((int(fl[k]),int(fi[k,0]),int(fi[k,1])))
                     if previous is not None and previous[1]:aa[j]=old_a[previous[0]];zz[j]=old_z[previous[0]];e0[j]=0.
@@ -73,7 +86,7 @@ def select(solver,l,ii,full,pred,old_a,old_z,reduced,old_patterns=None):
         patterns=face_patterns(nl,ni,solver.roots);ids=np.flatnonzero(nr);reject=set()
         if len(ids):
             u=current.batch(nl[ids],ni[ids]);v=predict.batch(nl[ids],ni[ids]);pp=patterns[ids]
-            aa,zz,e0=fits(space,u,nl[ids],pp);_,_,ep=fits(space,v,nl[ids],pp);fit_count+=2*len(ids)
+            aa,zz,e0,ep=cached_fit(nl[ids],ni[ids],u,v,pp)
             shell=np.indices((q,q)).max(0)==q-1;tail=np.linalg.norm((v*shell[None,None]).reshape(len(ids),-1),axis=1)
             for j,k in enumerate(ids):
                 row=accepted[k];key=(row['level'],int(row['idx'][0]),int(row['idx'][1]));previous=old.get(key)
@@ -94,4 +107,4 @@ def select(solver,l,ii,full,pred,old_a,old_z,reduced,old_patterns=None):
     T.check_faces(nl,ni,T.faces(nl,ni,False,solver.roots),False)
     nb=np.stack([r['poly'] if not r['reduced'] else np.zeros((2,3,3)) for r in accepted])[order]
     na=np.stack([r['a'] for r in accepted])[order];nz=np.stack([r['z'] for r in accepted])[order]
-    return nl,ni,nb,na,nz,nr,dict(fit_count=fit_count,pressure_guard_refinements=interface_refinements)
+    return nl,ni,nb,na,nz,nr,dict(fit_count=fit_count,pressure_guard_refinements=interface_refinements,closure_passes=closure+1)

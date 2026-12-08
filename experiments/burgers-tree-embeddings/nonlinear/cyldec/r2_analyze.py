@@ -1,0 +1,43 @@
+"""Strict one-percent force screens and independent replacement-count audit."""
+import common as C
+import argparse,json
+import numpy as np
+from analyze_run import analyze
+from measure import assess,repetition_summary
+from bench import cylinder_case as CY
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('job');a=ap.parse_args();result=analyze(a.job)
+    raw=json.loads((C.HERE/'out/cluster'/a.job/'output/result.json').read_text())
+    groups={}
+    for row in result['rows']:
+        config=row.get('invocation_config',raw['config']);ref=CY.REFERENCE if config['re']==100. else row.get('reference',raw.get('reference'))
+        if row['status']=='ok':
+            with np.load(C.HERE/row['history_path']) as v:h=np.column_stack([v[k] for k in ('t','cd','cl','dp','leaves','divergence')])
+            row.update(assess(h,ref,max_error=.01))
+            errors=row.get('single_cycle_errors')
+            row['single_cycle_force_admitted']=bool(row['force_admitted'] and errors and all(v<=.01 for v in errors.values()))
+            row['joint_force_admitted']=row['force_admitted'] and row['single_cycle_force_admitted']
+            row['single_cycle_note']='Literal last complete developed period; stationary and literal force errors must both pass one percent.'
+        if row.get('replacement_state') and row['status']=='ok':
+            rr=next(r for r in raw['rows'] if r['key']==row['key'] and r.get('panel')==row.get('panel'))
+            end=config['end'];last=0.;count=18*rr['initial_leaves'];total=0.;latent=0.;lc=0.
+            for change in rr['changes']:
+                t,L,R=change[:3];total+=(t-last)*count;latent+=(t-last)*lc
+                count=18*(L-R)+change[7]+change[8];lc=change[8];last=t
+            total+=(end-last)*count;latent+=(end-last)*lc
+            gaps=dict(mean_unknowns=abs(total/end-row['mean_unknowns']),mean_reduced_coordinates=abs(latent/end-row['mean_reduced_coordinates']))
+            assert max(gaps.values())<1e-6,gaps
+            row['event_count_audit']=dict(passed=True,absolute_gaps=gaps)
+        if row['status']=='ok':
+            key=(row.get('panel'),row.get('kind','natural'),row['setting'],config.get('dt_factor'))
+            groups.setdefault(key,[]).append(row)
+    result['repetition_summaries']=[]
+    for key,rows in groups.items():
+        warm=[r['seconds_per_time'] for r in rows if r['repeat']>0]
+        result['repetition_summaries'].append(dict(panel=key[0],kind=key[1],setting=key[2],dt_factor=key[3],
+            warm=repetition_summary(warm) if warm else None,cold_seconds_per_time=next((r['seconds_per_time'] for r in rows if r['repeat']==0),None),
+            qualified_warm_count=sum(r['repeat']>0 and r.get('joint_force_admitted',False) for r in rows)))
+    C.save(C.HERE/'evidence'/f'{a.job}-r2.json',result)
+    for row in result['rows']:print(row.get('panel'),row['key'],row['status'],row.get('joint_force_admitted'),row.get('single_cycle_errors'),row.get('mean_unknowns'),row.get('seconds_per_time'))
+if __name__=='__main__':main()

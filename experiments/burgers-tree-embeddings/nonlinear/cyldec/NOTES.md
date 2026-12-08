@@ -473,3 +473,23 @@ cyr2nat30 is terminal, checksum-retained, source/GPU-isolation audited, and remo
 ### Intermediate frontier submitted
 
 cyr2front31 ID8033522 uses source c726a0f4f981c2d73969caed17bbb439fb06b914 (mirrored before submission) and the unchanged selected trained weights. Its sbatch/ledger were immediately committed in3f343bc25. The wrapper verifies budget including all live reservations and the three-job cap. Keep it and the original main/fine jobs; wait, checksum-collect and continue. The controller first runs the complete fixed intermediate ladder, then applies only the prospectively specified conservative POD instability repair. No round-two reduced Re95 score exists.
+
+### Pipeline complete per-method checks while outer panels finish
+
+prepare_r2_early_checks.py can retrieve complete, SHA-verified child histories for an entire trained/bubble/poly Re100 grid, including the original, fine and intermediate points. It applies the unchanged force/count/majority selection rule and emits planning-only selected numerical-check plans. No preview is accepted into the report, and final certificates still require matching checksum-retained terminal parents and the final accepted selection. This schedules already-required checks in a freed slot; it changes no weight, equation, threshold or acceptance rule. It must wait for the entire relevant method grid, not an early best point. Use it after a source slot frees, before waiting unnecessarily for other method/control loops.
+
+### Reuse exact checks and keep the held-out selection inputs immutable
+
+r2_select_targets.py now accepts explicit Re100-only numerical certificates, rejects every failed exact-base check, and emits only missing checks. It must never read a Re95 certificate to select primary settings. Use a stable pre-held-out certificate file such as evidence/r2-sensitivity100.json; freeze its hash through r2-selected100.json and never overwrite it after the Re95 freeze. The final combined certificate can use a different file, evidence/r2-sensitivity.json. This avoids duplicating early checks and prevents a retry from erasing a failed certificate. Final primary selection still uses the complete terminal-audited force ladders.
+
+### Fine target sweep terminal and independently accepted
+
+cyr2fine29 completed normally, was checksum-retained, source/GPU-isolation audited, and removed remotely. Its trained, full-untrained and same-implementation polynomial fine trajectories all fail the literal/stationary one-percent lift tier; its POD trajectory is a retained instability. Every complete physical-time count integral replays independently, including all native fine wake leaves. The natural .04 row passes both force screens. r2-natural-sensitivity100.json binds that exact primary row to the full cyr2nat30 half-step and tight-CG checks: both qualify, including actual achieved tight pressure tolerance. No cross-allocation time ratio is inferred from these checks.
+
+A slot is now free. Wait for the complete trained intermediate child grid, then run prepare_r2_early_checks.py --kind trained, commit its planning-only evidence and plan, mirror, and submit selected trained checks through r2_panel.py. Final acceptance still waits for terminal source-parent audits and the final accepted full-grid selection. The live main/frontier jobs remain running and must finish.
+
+### Trained full-grid planning candidate is .01
+
+The complete trained intermediate child grid is available and SHA-verified. Both .025 and .02 fail force and pressure-cycle stationarity gates; .015 meets the four scalar error bounds but fails the fixed pressure-cycle variation gate. The existing .01 trajectory is the lowest-count joint force/stationarity/wake-majority candidate across the entire fixed trained grid. prepare_r2_early_checks.py records this only as planning evidence, with complete source/history hashes and accepted_for_report=false. Its initial NumPy boolean export issue is corrected by an explicit Python bool conversion; simulations and raw data were unaffected.
+
+Use plans/r2-early-trained-checks100.json to submit cyr2tcheck32: complete half-step and tight tree-CG runs for the .01 candidate, without waiting for unrelated controls in the main/frontier parents. Final accepted selection and sensitivity must match terminal-audited parents; this preview cannot establish a win. No geometry, weight or acceptance criterion changes are made.

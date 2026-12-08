@@ -5,7 +5,7 @@ import numpy as np
 from analyze_run import analyze
 from measure import assess,repetition_summary
 from bench import cylinder_case as CY
-from r2_metrics import event_metrics,energy_diagnostic
+from r2_metrics import event_metrics,energy_diagnostic,natural_event_metrics
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('job');a=ap.parse_args();result=analyze(a.job)
@@ -49,6 +49,15 @@ def main():
             row['event_replayed_whole_counts']=whole;row['developed_counts']=developed
             row['coordinate_energy_diagnostic']=energy_diagnostic(rr,max(0.,end-2.))
             row['wake_region_definition']='All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels.'
+        elif row['status']=='ok' and row.get('kind')!='released':
+            end=config['end'];degree=int(row['setting'].split(':')[0]);pressure_degree=config.get('pressure_degree')
+            if pressure_degree is None:pressure_degree=degree-1
+            whole=natural_event_metrics(rr,end,0.,h[0,4],degree,pressure_degree)
+            late=natural_event_metrics(rr,end,max(0.,end-2.),h[0,4],degree,pressure_degree)
+            gaps=dict(mean_unknowns=abs(whole['mean_unknowns']-row['mean_unknowns']),
+                mean_pressure_coefficients=abs(whole['mean_pressure_coefficients']-row['mean_pressure_coefficients']))
+            assert max(gaps.values())<1e-6,gaps
+            row.update(event_count_audit=dict(passed=True,absolute_gaps=gaps),event_replayed_whole_counts=whole,developed_counts=late)
         if row['status']=='ok':
             key=(row.get('panel'),row.get('kind','natural'),row['setting'],config.get('dt_factor'))
             groups.setdefault(key,[]).append(row)

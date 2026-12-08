@@ -42,7 +42,7 @@ Complete repeated target comparisons are still pending. No provisional target ob
 
 The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis, and is optimal for the same normalized high-field reconstruction objective used in training. This is not a claim of globally optimal physical-field error. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).
 
-Frozen trained choice `constant`: output order 6, width 64, active coordinate choices [16]. Each accepted trained leaf evolves its actual fixed count plus the selected learned count, totaling 24–30 coordinates over supported interface patterns. It does not retain the native 18-coefficient block. Unused entries in padded buffers remain zero. Weights and base matrices are byte-identical to the original donor-training artifact; only the optimal POD control and wrapper metadata were rebuilt. [Frozen weight provenance](models/r2_provenance.json).
+Frozen trained choice `constant`: 6 modal functions per axis (degree 5), width 64, active coordinate choices [16]. Each accepted trained leaf evolves its actual fixed count plus the selected learned count, totaling 24–30 coordinates over supported interface patterns. It does not retain the native 18-coefficient block. Unused entries in padded buffers remain zero. Weights and base matrices are byte-identical to the original donor-training artifact; only the optimal POD control and wrapper metadata were rebuilt. [Frozen weight provenance](models/r2_provenance.json).
 
 Before targets: compare nested widths32/64 and retained constant-rank fallback on actual Re80 policy. Require projected tangent p99<=1e4, parameter change>=.001, median additivity>=1e-4; require majority wake coordinates/area and field error<=1.5 best per threshold; minimize geometric mean counts across .03/.01/.003, within2% prefer smaller width then fewer rank choices. Select each control own fastest stable Re80 step with field gap<=.001; learned wake majority required only for trained candidate.
 
@@ -82,16 +82,30 @@ Each force/count/time row is one complete solver invocation. Cold means its firs
 
 `cyr2main28`: pending collection/analysis.
 
-`cyr2fine29`: pending collection/analysis.
+### cyr2fine29: Full Re100 fine ladder: all four same-solver methods, plus natural polynomial
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295`; source `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---:|---|
+| trained / 2:0.003:5 / cold / 3.2 | ok | 0.13044% / 1.5683% / 0.2191% / 0.49969% | False | 59043.9 / 61548.2; 12079.9 | 18.561% / 48.159% | 2339.35 | 292.419 / 251.235 |
+| pod / 2:0.003:5 / cold / 3.2 | failed | — / — / — / — | False | — / —; — | — / — | — | — / — |
+| bubble / 2:0.003:5 / cold / 1.6 | ok | 0.1533% / 1.3855% / 0.14316% / 0.51603% | False | 62176.9 / 65059.4; 11981.8 | 0% / — | 2947.72 | 368.465 / 321.912 |
+| poly / 2:0.003:5 / cold / 1.6 | ok | 0.14222% / 1.3826% / 0.26069% / 0.5093% | False | 93172.9 / 95750.1; 20705.1 | 0% / — | 4243.12 | 530.389 / 554.846 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 29511; 6295.8 | — / — | 732.633 | 91.5791 / 86.6958 |
+
+Failure `pod_tol0.003_rep0`: `FloatingPointError('replacement instability at 0.5339999999999999')`; last observed time 0.532.
+Trained `2:0.003:5` repetition 0: whole/developed learned coordinate fraction 18.561%/19.151%; wake learned coordinate fraction 48.159%/47.788%; wake area coverage 95.949%/96.045%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 51.477%. This excludes native wake leaves and is not a whole-wake energy fraction.
 
 ### cyr2nat30: Selected natural-polynomial half-step and independent tight-CG checks
 
 GPU: `NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc`; source `cf238b9ca1e35454d4dd0c0784b69e232eae80ee`.
 
-| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved / pressure unknowns | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
 |---|---|---|---|---|---|---:|---|
-| natural polynomial / 2:0.04:5 / cold / 0.8 | ok | 0.34478% / 0.40369% / 0.17548% / 0.99101% | True | 28324.3 / 6294.3 | — / — | 1063.72 | 132.964 / 128.37 |
-| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 6295.8 | — / — | 3336.24 | 417.03 / 416.325 |
+| natural polynomial / 2:0.04:5 / cold / 0.8 | ok | 0.34478% / 0.40369% / 0.17548% / 0.99101% | True | 28324.3 / 29500.2; 6294.3 | — / — | 1063.72 | 132.964 / 128.37 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 29511; 6295.8 | — / — | 3336.24 | 417.03 / 416.325 |
 
 
 `cyr2front31`: pending collection/analysis.
@@ -176,7 +190,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 38.6244 GPU-hours of 70, snapshot 2026-12-08T12:46:28.723345+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 42.0789 GPU-hours of 70, snapshot 2026-12-08T14:01:01.622771+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -204,17 +218,19 @@ Charged allocation plus conservative local tests: 38.6244 GPU-hours of 70, snaps
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
-| cyr2main28 / 8032146 | RUNNING | 6324 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
-| cyr2fine29 / 8032264 | RUNNING | 6263 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
+| cyr2main28 / 8032146 | RUNNING | 10797 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2fine29 / 8032264 | COMPLETED | 10588 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
 | cyr2nat30 / 8032429 | COMPLETED | 4421 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
-| cyr2front31 / 8033522 | PENDING | 0 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
+| cyr2front31 / 8033522 | RUNNING | 3638 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
 
 ## Glossary
 
 Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Relative error: difference divided by reference magnitude. Absolute error: difference without division.
 
-Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: one shared decoder used with several active coordinate counts; inactive entries are zero. POD: optimal linear modes from the same donors. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.
+Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. A setting p:t:L gives native polynomial degree, representation threshold and maximum tree level; the released setting adds Mach number. Modal count q is one greater than polynomial degree. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: the runtime supports several active coordinate counts; the selected model can use a single rank, and inactive entries are zero. POD: optimal linear modes from the same donors. Bubble: the full untrained admissible field control. Poly: polynomial leaves through the common replacement engine. Natural: the optimized native-polynomial implementation. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.
 
 DG/LDG: weak face-coupled transport/diffusion discretizations. Weak form: integrated equations tested against basis functions. Projection/Poisson: pressure correction enforcing discrete divergence. Solenoidal/kernel: divergence-free fields or fields annihilated by a specified operator. Brinkman damping: friction representing the immersed solid. Mask/inset: the smoothed solid indicator and its inward shift. BDF/Adams–Bashforth: implicit/explicit multistep time formulas. CG/LU: iterative/direct sparse linear solves. Hyper-reduction: evaluating equations with fewer field samples.
+
+Residual: remaining imbalance in the discrete equations. Tolerance: the requested relative linear-solve residual; direct LU has no iterative tolerance. Galerkin: projecting equations onto chosen basis functions. Normalization: dividing out field amplitude during fitting. Shedding: repeated release of vortices from the cylinder. Body-fitted: a mesh following the cylinder boundary. FE: finite elements, fields represented by mesh basis functions. Mach: maximum inflow speed divided by the artificial sound speed in the released compressible solver. PCIe: the accelerator-to-host interconnect type. Double precision: the arithmetic used in every accepted GPU run.
 
 Evolved unknowns: all active time-updated coefficients, with physical-time mean. Pressure, weights, modes, reconstructed fields, padding and history arrays are auxiliary storage. Learned full/wake fraction: trained coordinates divided by all evolved coordinates in the full domain/interior wake; area coverage is a different measure. Cold/warm: first compiled solve/fresh complete repetition after compilation. Whole/developed: costs with startup/within the final developed window. A100: the cluster GPU. CPU: the host processor. Outlier: a timing flagged by the retained robust MAD rule; none are removed. MAD: median absolute deviation. Donor/validation/held out: fitting flow/configuration-selection flow/frozen generalization flow. MSE: mean squared reconstruction error. p99: the ninety-ninth percentile. Qualification: the declared force, stationarity and numerical checks. SHA256/commit: content hash/archived source revision.

@@ -25,7 +25,7 @@ def read_job(name):
             frozen=json.loads(freeze.read_text())
             for item in frozen['selection_evidence']:assert C.sha(C.HERE/item['file'])==item['sha256']
             selected=json.loads((C.HERE/'evidence/r2-selected100.json').read_text())
-            for item in selected['sources']:assert C.sha(C.HERE/item['file'])==item['sha256']
+            for item in selected['sources']+selected.get('numerical_check_sources',[]):assert C.sha(C.HERE/item['file'])==item['sha256']
     return file,data
 
 def pointer(file,data,row):

@@ -29,13 +29,17 @@ def main():
             complete=base['status']=='ok' and check['status']=='ok'
             force=bool(base.get('joint_force_admitted') and check.get('joint_force_admitted'))
             finite=all(math.isfinite(v) for v in [*stationary.values(),*literal.values()])
-            qualified=complete and force and finite and max([*stationary.values(),*literal.values()])<=.003
+            requested=check['invocation_config']['poisson_tol'] if check['invocation_config']['pressure_backend']=='cg' else None
+            actual=check.get('poisson_residual_max')
+            pressure_converged=actual is not None and math.isfinite(actual) and (requested is None or actual<=1.01*requested)
+            qualified=complete and force and finite and pressure_converged and max([*stationary.values(),*literal.values()])<=.003
             results.append(dict(reynolds=base['invocation_config']['re'],kind=base.get('kind','natural'),check=variant,
                 base=base_ref,check_row=check_ref,configuration_matched=True,complete=complete,both_force_admitted=force,
                 stationary_changes={k:v if math.isfinite(v) else None for k,v in stationary.items()},
                 literal_changes={k:v if math.isfinite(v) else None for k,v in literal.items()},
                 threshold=.003,qualified=qualified,base_signature=signature(base),
-                check_poisson_residual_max=check.get('poisson_residual_max'),check_velocity_residual_max=check.get('velocity_residual_max')))
+                check_poisson_residual_max=actual,requested_poisson_tolerance=requested,actual_pressure_converged=pressure_converged,
+                check_velocity_residual_max=check.get('velocity_residual_max')))
     C.save(C.HERE/a.out,dict(sources=sources,checks=results,
         note='Exact settings, frozen model/reference and current online-source hashes must match. Every complete and failed check is retained. Numerical agreement does not establish immersed-geometry convergence.'))
     for row in results:print(row['reynolds'],row['kind'],row['check'],row['qualified'],row['stationary_changes'],row['literal_changes'])

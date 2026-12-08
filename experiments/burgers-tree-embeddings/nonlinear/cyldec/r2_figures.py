@@ -85,5 +85,7 @@ def main():
             axes[0].set_title(f"Re{panel['reynolds']:g} trained terminal post-regrid tree: red = trained leaf, grey = native")
             axes[1].set_title('Reconstructed terminal field; diagnostic only, no uniform-grid solve')
             fig.savefig(destination/f"r2-tree-re{panel['reynolds']:g}.png",dpi=180);plt.close(fig)
-    C.save(C.HERE/'evidence/r2-figure-inputs.json',dict(sources=sources,note='Static figures generated from retained JSON/history/final-state files. Open force markers fail at least one joint gate. Terminal field is after its final regrid. Timing dots retain every warm observation; hollow circle is cold.'))
+    C.save(C.HERE/'evidence/r2-figure-inputs.json',dict(sources=sources,
+        outputs={str(p.relative_to(C.HERE)):C.sha(p) for p in sorted(destination.glob('r2-*.png'))},
+        note='Static figures generated from retained JSON/history/final-state files. Open force markers fail at least one joint gate. Failed trajectories have no invented error/count point; they remain in the report tables. Terminal field is after its final regrid. Timing dots retain every warm observation; hollow circle is cold.'))
 if __name__=='__main__':main()

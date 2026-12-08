@@ -1,6 +1,16 @@
 """Independent physical-time integration of retained tree/type events."""
 import numpy as np
 
+def natural_event_metrics(row,end,begin,initial_leaves,degree,pressure_degree):
+    state=float(initial_leaves);last=0.;total=0.
+    for event in [*row['changes'],[end,None]]:
+        t=event[0];duration=max(0.,min(t,end)-max(last,begin));total+=duration*state
+        if event[1] is not None:state=float(event[1])
+        last=t
+    leaves=total/(end-begin)
+    return dict(begin=begin,end=end,mean_leaves=leaves,mean_unknowns=2*(degree+1)**2*leaves,
+        mean_pressure_coefficients=(pressure_degree+1)**2*leaves)
+
 def event_metrics(row,end,begin=0.):
     # State after each event: leaves, reduced leaves, wake leaves, fixed reduced
     # coordinates, active reduced coordinates, wake area, reduced area.

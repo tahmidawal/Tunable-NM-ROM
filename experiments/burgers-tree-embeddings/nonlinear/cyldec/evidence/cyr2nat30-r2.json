@@ -447,6 +447,27 @@
         "adaptation_fits_and_rebuilds": 145.4098612209782,
         "other_measured_overhead": 29.723747668787837,
         "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 2.368324203416705e-09,
+          "mean_pressure_coefficients": 5.265974323265254e-10
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 8.0,
+        "mean_leaves": 1573.5750000000012,
+        "mean_unknowns": 28324.35000000002,
+        "mean_pressure_coefficients": 6294.300000000005
+      },
+      "developed_counts": {
+        "begin": 6.0,
+        "end": 8.0,
+        "mean_leaves": 1638.9000000000112,
+        "mean_unknowns": 29500.2000000002,
+        "mean_pressure_coefficients": 6555.600000000045
       }
     },
     {
@@ -689,6 +710,27 @@
         "adaptation_fits_and_rebuilds": 240.99212923273444,
         "other_measured_overhead": 30.664079886861145,
         "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 2.321030478924513e-09,
+          "mean_pressure_coefficients": 5.156834959052503e-10
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 8.0,
+        "mean_leaves": 1573.950000000001,
+        "mean_unknowns": 28331.100000000017,
+        "mean_pressure_coefficients": 6295.800000000004
+      },
+      "developed_counts": {
+        "begin": 6.0,
+        "end": 8.0,
+        "mean_leaves": 1639.500000000011,
+        "mean_unknowns": 29511.000000000196,
+        "mean_pressure_coefficients": 6558.000000000044
       }
     }
   ],

@@ -1,0 +1,249 @@
+{
+  "reynolds": 100.0,
+  "sources": [
+    {
+      "file": "evidence/cyr2main28-r2.json",
+      "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f"
+    },
+    {
+      "file": "evidence/cyr2fine29-r2.json",
+      "sha256": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6"
+    },
+    {
+      "file": "evidence/cyr2front31-r2.json",
+      "sha256": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925"
+    }
+  ],
+  "numerical_check_sources": [
+    {
+      "file": "evidence/r2-trained-natural-sensitivity100.json",
+      "sha256": "69c2fb34fb09dabd45fb9e86a9d9a482e60354afb5a5f4087a48a5cb887589f3"
+    }
+  ],
+  "selection_rule": "Force/structural screens, reject every failed exact numerical certificate, then lowest complete-run evolved count; never cross-job timing or a Re95 score.",
+  "selected": {
+    "trained": {
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "trained_tol0.01_rep0",
+        "panel": "trained",
+        "job": "cyr2main28"
+      },
+      "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
+      "force_candidate": true,
+      "force_screen_passed": true,
+      "numerically_qualified": true,
+      "numerical_rejections": [],
+      "trained_majority_qualified": true,
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2main28/output/trained",
+        "model": "nonlinear/cyldec/models/selected_r2.pkl",
+        "kinds": "trained",
+        "tolerances": "0.01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 3.2,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "mean_unknowns": 31407.44999999767,
+      "errors": {
+        "CD_max": 0.003029370995217273,
+        "CL_max": 0.002575803874693472,
+        "St": 0.002541417982806937,
+        "dp": 0.008637788601973062
+      }
+    },
+    "pod": {
+      "base": {
+        "file": "evidence/cyr2front31-r2.json",
+        "sha256": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925",
+        "key": "pod_tol0.01_rep0",
+        "panel": "conservative/pod_conservative",
+        "job": "cyr2front31"
+      },
+      "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
+      "force_candidate": true,
+      "force_screen_passed": true,
+      "numerically_qualified": false,
+      "numerical_rejections": [],
+      "trained_majority_qualified": true,
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2front31/output/conservative/pod_conservative",
+        "model": "nonlinear/cyldec/models/selected_r2.pkl",
+        "kinds": "pod",
+        "tolerances": "0.01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "mean_unknowns": 31542.48749999742,
+      "errors": {
+        "CD_max": 0.0030266322539033164,
+        "CL_max": 0.0028810886018962867,
+        "St": 0.003066851822320027,
+        "dp": 0.00860647699286754
+      }
+    },
+    "bubble": {
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "bubble_tol0.01_rep0",
+        "panel": "bubble",
+        "job": "cyr2main28"
+      },
+      "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
+      "force_candidate": true,
+      "force_screen_passed": true,
+      "numerically_qualified": false,
+      "numerical_rejections": [],
+      "trained_majority_qualified": true,
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2main28/output/bubble",
+        "model": "nonlinear/cyldec/models/selected_r2.pkl",
+        "kinds": "bubble",
+        "tolerances": "0.01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "mean_unknowns": 32276.524999997015,
+      "errors": {
+        "CD_max": 0.002979254620054106,
+        "CL_max": 0.0008951740244296236,
+        "St": 0.0010434274016106748,
+        "dp": 0.00824424007391733
+      }
+    },
+    "poly": {
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "poly_tol0.01_rep0",
+        "panel": "poly",
+        "job": "cyr2main28"
+      },
+      "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
+      "force_candidate": true,
+      "force_screen_passed": true,
+      "numerically_qualified": false,
+      "numerical_rejections": [],
+      "trained_majority_qualified": true,
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2main28/output/poly",
+        "model": "nonlinear/cyldec/models/selected_r2.pkl",
+        "kinds": "poly",
+        "tolerances": "0.01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 8.0,
+        "re": 100.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "mean_unknowns": 45580.387499996235,
+      "errors": {
+        "CD_max": 0.0035038491203688293,
+        "CL_max": 0.006262967797692198,
+        "St": 0.0021396051954454265,
+        "dp": 0.009038226478485512
+      }
+    },
+    "natural": {
+      "base": {
+        "file": "evidence/cyr2main28-r2.json",
+        "sha256": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+        "key": "implicit_p2_tol0.04_L5_rep0",
+        "panel": "natural",
+        "job": "cyr2main28"
+      },
+      "reason": "Lowest evolved count among joint force-screened structurally eligible rows",
+      "force_candidate": true,
+      "force_screen_passed": true,
+      "numerically_qualified": true,
+      "numerical_rejections": [],
+      "trained_majority_qualified": true,
+      "config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2main28/output/natural",
+        "pressure_backend": "direct",
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "clear_cache": true,
+        "plan": "2:0.04:5",
+        "end": 8.0,
+        "re": 100.0,
+        "eta": 5e-05,
+        "smooth": 0.15,
+        "inset": 2.0,
+        "dt_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "window": 2.0,
+        "repeat": 1,
+        "no_body": false,
+        "pressure_degree": null,
+        "scheme": "implicit",
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "mean_unknowns": 28331.099999997696,
+      "errors": {
+        "CD_max": 0.003446895758164148,
+        "CL_max": 0.004110605206730122,
+        "St": 0.0017582375984135368,
+        "dp": 0.009951448893246284
+      }
+    }
+  },
+  "natural_checks_note": "Reuse only exact-matching complete cyr2nat30 checks; otherwise generate the missing checks. Unqualified rows do not acquire a numerical certificate."
+}

@@ -6,13 +6,13 @@ The goal remains active. Owner-directed round two supersedes the old final-panel
 
 The independently selected frozen replacement model is models/selected_r2.pkl: shared q6, width64, constant sixteen learned coordinates plus eight to fourteen actual fixed interface coordinates. Its trained tensors and base matrices are byte-identical to the genuine Re90/110 donor fit. Re80 validation selected this constant-rank fallback because both new nested candidates failed the predeclared wake-coordinate-majority gate. cyr2nval27 is terminal, retained, audited and removed remotely. Selected reduced step factors are3.2 for trained/POD and1.6 for full untrained/same-implementation polynomial, with unchanged native step cap1.6. No target flow entered weight selection. Do not change architecture or weights in response to target scores.
 
-Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. Round-two target state: cyr2main28 ID8032146 RUNNING; cyr2fine29 ID8032264 RUNNING; cyr2nat30 ID8032429 COMPLETED; cyr2front31 ID8033522 PENDING. All terminal jobs must be checksum-retained and cleaned before acceptance. cyr2nat30 has both strict force screens and source/GPU-isolation audit passed; bind its exact sensitivity certificate once a matching primary natural row is retained. cyr2front31 uses r2_frontier_job.py and the fixed intermediate ladder, with the predeclared donor-backed conservative POD repair after observed instabilities. Keep all original failures. Use r2_analyze.py for terminal targets, then r2_select_targets.py only after main28/fine29/front31 are retained. Qualify selected Re100 checks before freezing a separate round-two Re95 protocol. Required selected repeated panels/checks take priority over optional descriptive held-out settings under the total budget. No reduced round-two Re95 score exists yet. Old freezes and report.py belong to round one; never overwrite current REPORT with that old generator.
+Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. Round-two target state: cyr2main28 ID8032146 RUNNING; cyr2fine29 ID8032264 COMPLETED; cyr2nat30 ID8032429 COMPLETED; cyr2front31 ID8033522 RUNNING; cyr2tcheck32 ID8041137 RUNNING. All terminal jobs must be checksum-retained and cleaned before acceptance. cyr2nat30 has both strict force screens and source/GPU-isolation audit passed; bind its exact sensitivity certificate once a matching primary natural row is retained. cyr2front31 uses r2_frontier_job.py and the fixed intermediate ladder, with the predeclared donor-backed conservative POD repair after observed instabilities. Keep all original failures. Use r2_analyze.py for terminal targets, then r2_select_targets.py only after main28/fine29/front31 are retained. Qualify selected Re100 checks before freezing a separate round-two Re95 protocol. Required selected repeated panels/checks take priority over optional descriptive held-out settings under the total budget. No reduced round-two Re95 score exists yet. Old freezes and report.py belong to round one; never overwrite current REPORT with that old generator.
 
 The requested force target is now one percent in every metric, with stationary and literal-period gates, step/pressure checks, cold/three-warm same-allocation timings and frozen Re95 transfer. Compare trained against equal-size POD, the full untrained field and natural polynomial. Learned coordinates must replace the old eighteen-coefficient fixed block and broadly carry the wake; report learned fractions explicitly.
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T12:46:28.723345+00:00; charged 38.6244 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T14:11:52.069326+00:00; charged 42.4589 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -40,10 +40,11 @@ Accounting snapshot: 2026-12-08T12:46:28.723345+00:00; charged 38.6244 GPU-hours
 | cyr2cost25 | 8024098 | COMPLETED | 1097 | `d63188951` |
 | cyr2nest26 | 8028046 | COMPLETED | 297 | `e3caa7792` |
 | cyr2nval27 | 8030346 | COMPLETED | 2021 | `863c06975` |
-| cyr2main28 | 8032146 | RUNNING | 6324 | `f09d2f285` |
-| cyr2fine29 | 8032264 | RUNNING | 6263 | `4f52dffbd` |
+| cyr2main28 | 8032146 | RUNNING | 11448 | `f09d2f285` |
+| cyr2fine29 | 8032264 | COMPLETED | 10588 | `4f52dffbd` |
 | cyr2nat30 | 8032429 | COMPLETED | 4421 | `cf238b9ca` |
-| cyr2front31 | 8033522 | PENDING | 0 | `c726a0f4f` |
+| cyr2front31 | 8033522 | RUNNING | 4289 | `c726a0f4f` |
+| cyr2tcheck32 | 8041137 | RUNNING | 66 | `4b096a0f9` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -493,3 +494,39 @@ A slot is now free. Wait for the complete trained intermediate child grid, then 
 The complete trained intermediate child grid is available and SHA-verified. Both .025 and .02 fail force and pressure-cycle stationarity gates; .015 meets the four scalar error bounds but fails the fixed pressure-cycle variation gate. The existing .01 trajectory is the lowest-count joint force/stationarity/wake-majority candidate across the entire fixed trained grid. prepare_r2_early_checks.py records this only as planning evidence, with complete source/history hashes and accepted_for_report=false. Its initial NumPy boolean export issue is corrected by an explicit Python bool conversion; simulations and raw data were unaffected.
 
 Use plans/r2-early-trained-checks100.json to submit cyr2tcheck32: complete half-step and tight tree-CG runs for the .01 candidate, without waiting for unrelated controls in the main/frontier parents. Final accepted selection and sensitivity must match terminal-audited parents; this preview cannot establish a win. No geometry, weight or acceptance criterion changes are made.
+
+### Selected trained numerical checks submitted
+
+cyr2tcheck32 ID8041137 uses source 4b096a0f9ea60d75b23b3be76f946af9565030ec, mirrored before submission. Its sbatch/ledger were immediately committed in c2ea3179d. Both invocations start fresh and run the complete horizon: the half-step case halves normal, startup and native caps; the pressure case uses the independent tree-CG backend with requested tolerance1e-10 and must actually achieve it. The trained .01 planning candidate is selected from all seven original/fine/intermediate points. Keep main28, front31 and this check job, collect terminal outputs and continue. Do not accept the preview as a report row or freeze Re95 before final Re100 selection/numerical qualification.
+
+### Main target sweep terminal and independently accepted
+
+cyr2main28 completed normally, was checksum-retained, source/GPU-isolation audited, event-count replayed, and removed remotely. The trained .01, full-untrained .01, same-implementation polynomial .01 and strong natural .04 rows pass both strict force screens. The fast POD .01 instability remains retained. All coarser failures remain visible; none is promoted by averaging force or timing across allocations. Complete trained numerical checks run separately in cyr2tcheck32, while the intermediate controller continues. Final paired warm timings still require the fully selected methods.
+
+### Completion-direction terminology clarified before held-out freeze
+
+The protocol now uses the same precise mean-divergence-functional description as R2_METHOD. The Riesz completion need not have constant pointwise divergence. This corrects terminology only: the saved bases, trained weights, equations, active-coordinate counts and target acceptance rules are unchanged. Final held-out provenance will bind this clarified protocol before any replacement Re95 score.
+
+### Complete untrained grid available for planning
+
+The complete per-method intermediate untrained child is SHA-verified by prepare_r2_early_checks.py. The unchanged joint stationary/literal/cycle rule retains the existing .01 planning candidate. Coarser intermediate scalar passes do not override failed cycle-pressure stability; the .025 row also fails literal lift. evidence/r2-early-bubble-selection.json is explicitly planning_only and accepted_for_report=false, with terminal parent audits still required. Its complete numerical-check plan is prepared but not submitted: fixed-budget priority remains selected primary checks and complete repeated Re100/frozen-Re95 panels. The live frontier controller and trained pressure check continue unchanged.
+
+### Common polynomial grid complete for planning
+
+The added same-implementation polynomial frontier point is complete and SHA-verified. prepare_r2_early_checks.py retains the unchanged .01 planning candidate across its entire grid; the optimized natural-polynomial control remains a separate, stronger candidate rather than being hidden behind the common engine. The new evidence and check plan are planning-only, not accepted report rows, until the frontier parent is terminal, collected and audited. No control-check job is submitted ahead of the required repeated and primary qualification panels.
+
+### Selected trained checks retained and qualified
+
+cyr2tcheck32 completed normally, was checksum-retained, source/GPU-isolation audited, independently count-replayed and removed remotely. Both complete trained .01 half-step and independent tight tree-CG trajectories pass the joint stationary/literal one-percent force screens. evidence/r2-trained-natural-sensitivity100.json binds the exact accepted primary settings and actual achieved pressure residuals; every check qualifies. The final trained selection still requires the terminal frontier-parent audit. No time ratio is taken from these verification allocations. The frontier controller continues with conservative POD; no replacement Re95 score exists.
+
+### Linear-control timing limitation disclosed
+
+A source review confirms that r2_nested_space._frame forms the regularized Gram inverse each step for linear POD and full-untrained controls as well as the nonlinear decoder. Separate caching of constant linear frames is not implemented. R2_METHOD and the generated final comparison now disclose this overhead; measured control times are implementation-specific. The stronger optimized natural-polynomial control remains mandatory, and no learned win is inferred from a common-engine overhead advantage. Online code, model weights, force gates and the live controller are unchanged.
+
+### Complete frontier retained; selected POD qualification is next
+
+cyr2front31 completed normally, was checksum-retained, source/GPU-isolation audited, count-replayed and removed remotely. All fast failures and conservative repairs remain visible. The conservative POD .01 row passes the joint force/cycle screens. The unchanged count-based selector retains trained/POD/bubble/common-poly .01 and natural .04. Trained and natural reuse their exact completed numerical certificates; the primary check plan contains only the remaining POD half-step and tight tree-CG trajectories.
+
+Selected mean evolved counts from accepted evidence: trained=31407.45, pod=31542.4875, bubble=32276.525, poly=45580.3875, natural=28331.1.
+
+Charged compute snapshot: 48.4913888889 GPU-hours. Next submit cyr2pcheck33 through the committed/mirrored plan. Qualify this last primary control before freezing Re95; no replacement Re95 score exists. No cross-allocation time ratio is inferred.

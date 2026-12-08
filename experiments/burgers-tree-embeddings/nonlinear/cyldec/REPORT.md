@@ -25,6 +25,8 @@ All four relative errors must pass the declared one-percent tier under both stat
 
 ## Selected same-allocation comparison
 
+Reported wake fractions use this interior region: All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels. Body, wall and outlet strips remain in the full-state count.
+
 Complete repeated target comparisons are still pending. No provisional target observation is promoted into a final row.
 
 ## Independent training and selection
@@ -78,21 +80,47 @@ Independent NumPy decoder/constraint replay of the frozen model’s retained Re8
 
 ## Complete target observations
 
-Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible.
+Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible. Scalar errors below the force tier can still fail the fixed cycle-stability gate; the period and amplitude spread columns expose that distinction.
 
-`cyr2main28`: pending collection/analysis.
+### cyr2main28: Full Re100 coarse ladder: all four same-solver methods, plus natural polynomial
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-4d93df32-aec8-40bc-f107-d8fc98bdf033`; source `f09d2f28526d4089c64a0147dceaba416bbbad2c`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.05:5 / cold / 3.2 | ok | 0.25608% / 3.4348% / 0.64098% / 2.0122% | False | 0.18685% / 0.91869% | 19466.7 / 20294.6; 4065.67 | 14.276% / 61.891% | 776.322 | 97.0403 / 80.3691 |
+| trained / 2:0.03:5 / cold / 3.2 | ok | 0.28681% / 1.8571% / 0.40871% / 1.214% | False | 0.14593% / 0.239% | 22064.5 / 22271.1; 4590.07 | 15.254% / 62.013% | 685.995 | 85.7494 / 75.789 |
+| trained / 2:0.01:5 / cold / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1311.25 | 163.906 / 159.881 |
+| pod / 2:0.05:5 / cold / 3.2 | ok | 0.53155% / 1.5352% / 1.0847% / 2.1345% | False | 0.15311% / 0.94753% | 19519.5 / 20309; 4074.07 | 0% / — | 757.641 | 94.7052 / 80.2193 |
+| pod / 2:0.03:5 / cold / 3.2 | ok | 0.22445% / 2.4255% / 0.50575% / 1.2114% | False | 0.18779% / 0.44991% | 22028.9 / 22201.1; 4584.07 | 0% / — | 672.894 | 84.1118 / 75.5577 |
+| pod / 2:0.01:5 / cold / 3.2 | failed | — / — / — / — | False | — / — | — / —; — | — / — | — | — / — |
+| bubble / 2:0.05:5 / cold / 1.6 | ok | 0.39338% / 2.7847% / 1.0846% / 2.0199% | False | 0.1919% / 0.95756% | 19407.6 / 20172.4; 4057.5 | 0% / — | 623.706 | 77.9632 / 67.8705 |
+| bubble / 2:0.03:5 / cold / 1.6 | ok | 0.1303% / 1.9393% / 0.2801% / 1.0878% | False | 0.48794% / 0.29204% | 22239.2 / 22426.6; 4553.85 | 0% / — | 902.819 | 112.852 / 107.211 |
+| bubble / 2:0.01:5 / cold / 1.6 | ok | 0.29793% / 0.089517% / 0.10434% / 0.82442% | True | 0.059938% / 0.25442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1562.09 | 195.261 / 193.692 |
+| poly / 2:0.05:5 / cold / 1.6 | ok | 0.9067% / 3.5024% / 0.12408% / 3.439% | False | 0.23433% / 1.002% | 23528.1 / 24667.2; 5228.47 | 0% / — | 819.831 | 102.479 / 98.3599 |
+| poly / 2:0.03:5 / cold / 1.6 | ok | 0.50749% / 2.2201% / 0.35721% / 1.4186% | False | 0.25241% / 0.49047% | 28284.5 / 28583.5; 6285.45 | 0% / — | 1026.43 | 128.303 / 122.105 |
+| poly / 2:0.01:5 / cold / 1.6 | ok | 0.35038% / 0.6263% / 0.21396% / 0.90382% | True | 0.079251% / 0.26573% | 45580.4 / 47584.8; 10129 | 0% / — | 1670.43 | 208.803 / 207.235 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 709.921 | 88.7401 / 85.2696 |
+
+Failure `pod_tol0.01_rep0`: `FloatingPointError('replacement instability at 2.7819999999999148')`; last observed time 2.78.
+Trained `2:0.05:5` repetition 0: whole/developed learned coordinate fraction 14.276%/14.759%; wake learned coordinate fraction 61.891%/62.211%; wake area coverage 99.331%/99.856%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 57.337%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.03:5` repetition 0: whole/developed learned coordinate fraction 15.254%/15.735%; wake learned coordinate fraction 62.013%/62.735%; wake area coverage 99.229%/99.859%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 54.507%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
 
 ### cyr2fine29: Full Re100 fine ladder: all four same-solver methods, plus natural polynomial
 
 GPU: `NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295`; source `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9`.
 
-| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
-|---|---|---|---|---|---|---:|---|
-| trained / 2:0.003:5 / cold / 3.2 | ok | 0.13044% / 1.5683% / 0.2191% / 0.49969% | False | 59043.9 / 61548.2; 12079.9 | 18.561% / 48.159% | 2339.35 | 292.419 / 251.235 |
-| pod / 2:0.003:5 / cold / 3.2 | failed | — / — / — / — | False | — / —; — | — / — | — | — / — |
-| bubble / 2:0.003:5 / cold / 1.6 | ok | 0.1533% / 1.3855% / 0.14316% / 0.51603% | False | 62176.9 / 65059.4; 11981.8 | 0% / — | 2947.72 | 368.465 / 321.912 |
-| poly / 2:0.003:5 / cold / 1.6 | ok | 0.14222% / 1.3826% / 0.26069% / 0.5093% | False | 93172.9 / 95750.1; 20705.1 | 0% / — | 4243.12 | 530.389 / 554.846 |
-| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 29511; 6295.8 | — / — | 732.633 | 91.5791 / 86.6958 |
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.003:5 / cold / 3.2 | ok | 0.13044% / 1.5683% / 0.2191% / 0.49969% | False | 0.036983% / 0.080066% | 59043.9 / 61548.2; 12079.9 | 18.561% / 48.159% | 2339.35 | 292.419 / 251.235 |
+| pod / 2:0.003:5 / cold / 3.2 | failed | — / — / — / — | False | — / — | — / —; — | — / — | — | — / — |
+| bubble / 2:0.003:5 / cold / 1.6 | ok | 0.1533% / 1.3855% / 0.14316% / 0.51603% | False | 0.18087% / 0.098896% | 62176.9 / 65059.4; 11981.8 | 0% / — | 2947.72 | 368.465 / 321.912 |
+| poly / 2:0.003:5 / cold / 1.6 | ok | 0.14222% / 1.3826% / 0.26069% / 0.5093% | False | 0.021228% / 0.096294% | 93172.9 / 95750.1; 20705.1 | 0% / — | 4243.12 | 530.389 / 554.846 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 732.633 | 91.5791 / 86.6958 |
 
 Failure `pod_tol0.003_rep0`: `FloatingPointError('replacement instability at 0.5339999999999999')`; last observed time 0.532.
 Trained `2:0.003:5` repetition 0: whole/developed learned coordinate fraction 18.561%/19.151%; wake learned coordinate fraction 48.159%/47.788%; wake area coverage 95.949%/96.045%. Wake denominators include native fine leaves at every level.
@@ -102,13 +130,58 @@ Its sampled median learned share of nonmean field energy on trained leaves is 51
 
 GPU: `NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc`; source `cf238b9ca1e35454d4dd0c0784b69e232eae80ee`.
 
-| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
-|---|---|---|---|---|---|---:|---|
-| natural polynomial / 2:0.04:5 / cold / 0.8 | ok | 0.34478% / 0.40369% / 0.17548% / 0.99101% | True | 28324.3 / 29500.2; 6294.3 | — / — | 1063.72 | 132.964 / 128.37 |
-| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 29511; 6295.8 | — / — | 3336.24 | 417.03 / 416.325 |
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| natural polynomial / 2:0.04:5 / cold / 0.8 | ok | 0.34478% / 0.40369% / 0.17548% / 0.99101% | True | 0.15878% / 0.24006% | 28324.3 / 29500.2; 6294.3 | — / — | 1063.72 | 132.964 / 128.37 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 3336.24 | 417.03 / 416.325 |
 
 
-`cyr2front31`: pending collection/analysis.
+### cyr2front31: Complete symmetric intermediate force frontier and conservative POD stability repairs; retained and audited
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-6223c3e7-3f2e-9477-5bb9-23ed10f74dc2`; source `c726a0f4f981c2d73969caed17bbb439fb06b914`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.025:5 / cold / 3.2 | ok | 0.18365% / 1.6294% / 0.1607% / 0.92086% | False | 0.070803% / 0.81629% | 22917.3 / 23260.8; 4752 | 15.943% / 61.679% | 1181.92 | 147.74 / 144.252 |
+| trained / 2:0.02:5 / cold / 3.2 | ok | 0.1487% / 1.3692% / 0.19153% / 0.82612% | False | 0.2209% / 0.82374% | 24718.7 / 25283.9; 5085.07 | 17.605% / 61.339% | 1238.68 | 154.835 / 139.42 |
+| trained / 2:0.015:5 / cold / 3.2 | ok | 0.28282% / 0.18607% / 0.12233% / 0.80646% | False | 0.043646% / 0.58835% | 27004.2 / 27742.2; 5525.47 | 18.877% / 61.551% | 1218.2 | 152.275 / 133.364 |
+| pod / 2:0.025:5 / cold / 3.2 | ok | 0.18893% / 1.5125% / 0.12858% / 0.88541% | False | 0.1026% / 0.82861% | 22968.7 / 23281.8; 4760.1 | 0% / — | 1156.19 | 144.523 / 140.282 |
+| pod / 2:0.02:5 / cold / 3.2 | failed | — / — / — / — | False | — / — | — / —; — | — / — | — | — / — |
+| pod / 2:0.015:5 / cold / 3.2 | failed | — / — / — / — | False | — / — | — / —; — | — / — | — | — / — |
+| bubble / 2:0.025:5 / cold / 1.6 | ok | 0.16361% / 1.0987% / 0.15168% / 0.90412% | False | 0.2936% / 0.70626% | 23395 / 23740.5; 4754.7 | 0% / — | 1088.1 | 136.013 / 127.337 |
+| bubble / 2:0.02:5 / cold / 1.6 | ok | 0.25712% / 0.95011% / 0.13979% / 0.95963% | False | 0.32786% / 0.79344% | 25097.2 / 25701.1; 5054.1 | 0% / — | 1514.71 | 189.339 / 176.401 |
+| bubble / 2:0.015:5 / cold / 1.6 | ok | 0.24158% / 0.16041% / 0.18833% / 0.75876% | False | 0.050417% / 0.54234% | 27603.4 / 28329.2; 5489.25 | 0% / — | 1501.79 | 187.724 / 176.318 |
+| poly / 2:0.04:5 / cold / 1.6 | ok | 0.62223% / 2.8703% / 0.066454% / 1.4942% | False | 0.37759% / 0.70478% | 25031 / 26191.4; 5562.45 | 0% / — | 1103.01 | 137.876 / 143.736 |
+| pod / 2:0.02:5 / cold / 1.6 | ok | 0.1568% / 1.0363% / 0.11176% / 0.80775% | False | 0.20977% / 0.81087% | 24728.8 / 25361.6; 5086.72 | 0% / — | 1770.5 | 221.312 / 224.764 |
+| pod / 2:0.015:5 / cold / 1.6 | ok | 0.26982% / 0.022984% / 0.10082% / 0.79086% | False | 0.072105% / 0.58375% | 27147.8 / 27939; 5548.87 | 0% / — | 1922.05 | 240.256 / 224.354 |
+| pod / 2:0.01:5 / cold / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 2415.96 | 301.994 / 305.119 |
+
+Prospective POD stability-repair rule: Only actual unstable settings at or coarser than the best complete force-qualified frontier setting; include known primary .01 if none qualifies. Use donor-validated reduced factor1.6, unchanged native cap/startup/model. No Re95 observation. Actual rerun thresholds: [0.02, 0.015, 0.01]. These target-informed step repairs use fixed donor-only weights; the original unstable rows stay retained.
+
+Failure `pod_tol0.02_rep0`: `FloatingPointError('replacement instability at 3.261999999999862')`; last observed time 3.26.
+Failure `pod_tol0.015_rep0`: `FloatingPointError('replacement instability at 2.9179999999999')`; last observed time 2.916.
+Trained `2:0.025:5` repetition 0: whole/developed learned coordinate fraction 15.943%/16.472%; wake learned coordinate fraction 61.679%/62.248%; wake area coverage 99.198%/99.814%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 54.47%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.02:5` repetition 0: whole/developed learned coordinate fraction 17.605%/18.277%; wake learned coordinate fraction 61.339%/61.87%; wake area coverage 99.147%/99.752%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 52.737%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.015:5` repetition 0: whole/developed learned coordinate fraction 18.877%/19.704%; wake learned coordinate fraction 61.551%/62.214%; wake area coverage 99.115%/99.728%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 51.833%. This excludes native wake leaves and is not a whole-wake energy fraction.
+
+### cyr2tcheck32: Selected trained full half-step and tight tree-CG checks: retained and qualified
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-662eb49d-1d4d-a693-a62c-7fbfef041e73`; source `4b096a0f9ea60d75b23b3be76f946af9565030ec`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.01:5 / cold / 1.6 | ok | 0.3037% / 0.2593% / 0.25422% / 0.85987% | True | 0.14087% / 0.27822% | 31403.3 / 32742.7; 6384.45 | 20.435% / 61.524% | 1948.52 | 243.564 / 237.339 |
+| trained / 2:0.01:5 / cold / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 6147.45 | 768.431 / 693.854 |
+
+Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 20.435%/21.203%; wake learned coordinate fraction 61.524%/62.146%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.812%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
+
+`cyr2pcheck33`: pending collection/analysis.
 
 ### Complete retained natural-polynomial ladder
 
@@ -124,6 +197,14 @@ Complete retained natural-polynomial invocations with unchanged equations. Force
 
 ## Qualification and verdict
 
+| Reynolds / method / check | Both force screens | Largest stationary change | Largest literal-period change | Actual pressure residual / requested tolerance | Exact configuration/source match | Qualified |
+|---|---|---:|---:|---|---|---|
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / tight_cg | True | 1.4952e-11% | 1.1408e-10% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / natural / tight_cg | True | 1.12e-11% | 1.7195e-11% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
+| 100.0 / trained / tight_cg | True | 2.4533e-11% | 3.235e-11% | 1e-10 / 1e-10 | True | True |
 No learned-leaf win is established. Full target observations, selected checks and repeated same-allocation comparisons remain pending.
 
 The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.
@@ -190,7 +271,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 42.0789 GPU-hours of 70, snapshot 2026-12-08T14:01:01.622771+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 48.4914 GPU-hours of 70, snapshot 2026-12-08T17:51:16.659085+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -218,14 +299,15 @@ Charged allocation plus conservative local tests: 42.0789 GPU-hours of 70, snaps
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
-| cyr2main28 / 8032146 | RUNNING | 10797 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2main28 / 8032146 | COMPLETED | 12041 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
 | cyr2fine29 / 8032264 | COMPLETED | 10588 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
 | cyr2nat30 / 8032429 | COMPLETED | 4421 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
-| cyr2front31 / 8033522 | RUNNING | 3638 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
+| cyr2front31 / 8033522 | COMPLETED | 17364 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
+| cyr2tcheck32 / 8041137 | COMPLETED | 8115 | `4b096a0f9ea60d75b23b3be76f946af9565030ec` |
 
 ## Glossary
 
-Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Relative error: difference divided by reference magnitude. Absolute error: difference without division.
+Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Period spread: range of cycle lengths divided by their mean. Cycle-amplitude spread: largest range divided by mean magnitude among per-cycle peak drag, peak lift and midperiod pressure. Relative error: difference divided by reference magnitude. Absolute error: difference without division.
 
 Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. A setting p:t:L gives native polynomial degree, representation threshold and maximum tree level; the released setting adds Mach number. Modal count q is one greater than polynomial degree. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: the runtime supports several active coordinate counts; the selected model can use a single rank, and inactive entries are zero. POD: optimal linear modes from the same donors. Bubble: the full untrained admissible field control. Poly: polynomial leaves through the common replacement engine. Natural: the optimized native-polynomial implementation. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.
 

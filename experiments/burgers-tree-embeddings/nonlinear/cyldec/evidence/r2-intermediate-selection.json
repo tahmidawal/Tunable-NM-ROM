@@ -1,0 +1,1808 @@
+{
+  "meta": {
+    "utc": "2026-12-08T08:48:35.676010+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c",
+    "commit": "d02cab976bb93e614ec696cb94a9a48ec27ace60",
+    "job": "8022009",
+    "pid": 4076493,
+    "gpu_processes": "4076493, GPU-c166dee7-f138-fc72-533f-4bfaee778a5c, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "d0690f504374ec0dd4f6035e261d3c84301078cfe6b9808240211533ad728677",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "a8bc2c26258524faac3ac39b13af0dcf02fa86c1d0a42b6af8fa44f1e99cfbb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "69f8bf7bfe7ab50f726433034ac51710d68612859a9d4438d3131ebb9bf98913",
+      "nonlinear/cyldec/case_audit.py": "a287b2b4d929fc9b8a2ed3c36d60984461c14c1a7555343533c3ec3eb340fd16",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_frozen_plans.py": "9c41221196e59683167f399d318097eeca4ac11dab52ff231f5df3827df03a11",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_r2_linear.py": "e2601ffe069063a4ce6f53f2b249a7b167bd4bac7c09e43a9fd38f56681704d7",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/compare_results.py": "605119edf68bb8e54733c10a064f8aa152c06c0c1cf46a88ddaa2f1b66848187",
+      "nonlinear/cyldec/count_audit.py": "604604dc957e1cceb685599310c7f1f5785e337775cd08357fb94272aaf829ab",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/diagnose_r2_guard.py": "c567a7d3c6bf03c5e402bfa19b130c01e7bc466c4095cd1a14f58f10f711250a",
+      "nonlinear/cyldec/diagnose_r2_policy.py": "d0800ce4ed96bb5cc3f636292561eff8e1f185c69f44ee01d88fd8c6abe6ab4a",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/extend_freeze.py": "ec92bb3ef8056af1224883dfe946fb5936f4e53c8e7e788feda0bc8d942d0d50",
+      "nonlinear/cyldec/freeze.py": "007c56e965856139ad475db19bec267c9cf57366499bfce9fa09245da3247718",
+      "nonlinear/cyldec/freeze95.py": "9bf85beaa92ce90aaa9b0b9d74fc67a61b3f975de27ae4f5b82488cdee2ad0ce",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "f9b2bd526b112728f89fbd02d2eaaf83517b90fe8fdd04c9dd7ce2606ea640b6",
+      "nonlinear/cyldec/job_poly.py": "e29f8c41f23f7d0707d3b774a2e74d18ea831b87fb25e1c130585cb5bd891d27",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_comparison.py": "caf7d74e85b29cc0148f43506214167c2aec1aaabace76ebe965ea420748e725",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/plot_leaves.py": "c87bfcb398ae90b52364caf5fca26f62c62eb716d8839e72820b94360237927a",
+      "nonlinear/cyldec/prepare_comparison.py": "d583b1dce2a4a9b69f4e1c7c6f6b6d510c4f06135e89f0ed4a1d6574f03bb30c",
+      "nonlinear/cyldec/prepare_remaining_checks.py": "3b419b505f8e8736f5184cf32bf279d2b3ea81a26892af34d4a4aa6f7c1d8ca9",
+      "nonlinear/cyldec/prepare_sensitivity.py": "caf0ea2a7d5ba8eb097b9be56e37f10ae8785f4cea0ff2ba9e9dc444421afc86",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/probe_r2_rank.py": "a3eb29757faa0854e61c901378d3f0ed7a8a4e3f636311a9211d1641310582dd",
+      "nonlinear/cyldec/profile_run.py": "f19c2ff56f5d7339ba19a8afa72aaff6fcc6f8f751173ae61733eddd6a51cf05",
+      "nonlinear/cyldec/r2_adapt.py": "8c7ff7a8ed0b245d79199cb123bc2798e60627d1d099fcfa54521d2ccad63f11",
+      "nonlinear/cyldec/r2_basis.py": "e69005ecc3799b92a616c872d4a727b155e6eda5ceae5856db6d40b268b030a2",
+      "nonlinear/cyldec/r2_freeze.py": "f87e9fb8fb94f3a82701741988cd63289f59ccc268e702b167453e883f8bbb02",
+      "nonlinear/cyldec/r2_interfaces.py": "b77089f2fbabdd7fd7a03d2bd987af86409529fe344577347728d0da919b17de",
+      "nonlinear/cyldec/r2_job.py": "ae8ba8ef55058970fa06e8e0279bc947f3a4e4a56222ff6e4e812112f564dd49",
+      "nonlinear/cyldec/r2_linear.py": "a785a30144a4215052b76e23a506f8beb31e7047925712c4e3ffd5d0f5b84e87",
+      "nonlinear/cyldec/r2_panel.py": "8b4e3da3a69d502f41c2f2cb1e749897a0a4e69257c6c8d501819f24f77b976d",
+      "nonlinear/cyldec/r2_prepare.py": "ddf953022d89fa49465e8f0b2870e3c802a9eb706e54c4b243149c05f2686a60",
+      "nonlinear/cyldec/r2_select.py": "275747ec1d042dea829397041d8d19e298ef0ce8a065b8fa347cf03156fbcd2f",
+      "nonlinear/cyldec/r2_solver.py": "a6677c7f59e44708aeb923382421c2d17c0001da5fb444522acb8b53d166b892",
+      "nonlinear/cyldec/r2_space.py": "6b146aced6db94865b3a784a0b056a99cb07699f0340853569a50d90a0f4ad2b",
+      "nonlinear/cyldec/r2_train.py": "d9bf13fbc4f32e897f8b961f254899de11e39ec433c0f269dd64a9eedc7f46b1",
+      "nonlinear/cyldec/r2_train_panel.py": "7d7e4747d5275e8f646a8199d305f6a8435218fb87eb1c1caaf0fb1e7f77fdd6",
+      "nonlinear/cyldec/r2_validation.py": "946545cfed2cff1641ac94d4054f708563860032a57da6d4b5b035168523ac00",
+      "nonlinear/cyldec/reference95.py": "a4d736e0ed6057d6fdd5729cb6ddbdf7d43e54e28f2e42cb7912728192bb9f0f",
+      "nonlinear/cyldec/refresh_state.py": "aac1de995484732b1f60b2ba84dc6e990da5d0a0930b981e1c9ef309119c60a5",
+      "nonlinear/cyldec/replay_validation.py": "58b04e3258a138c7866700ff1f135ec7af93999d4fbf239ae288537b2ab1055c",
+      "nonlinear/cyldec/report.py": "590b91c81eca49e05908299253d310f78fe4914b8f9591354b4f527290b27690",
+      "nonlinear/cyldec/report_sections.py": "94c68ecf902bdaae2e91732caeb245ca789a03a187d2b3a43d26bb8718dce254",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "0112d7975d5fa3f043e6010344a666881c0492a07066e5de109326a1179d7613",
+      "nonlinear/cyldec/smoke_r2.py": "e52b78abfe6ac3b06cb270a21a2ada953d548ff9bf022337cd72323a3e09dd6d",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "d41ef0175380d0a8e2bf726396a984a011dc1f8deb9864ba19e7cca4b4622cc9",
+      "nonlinear/cyldec/threshold_coverage.py": "fe78c9f5481faf646bfc7574a5b2adcab94432cb195215b2a1d62b1884fe9856",
+      "nonlinear/cyldec/verdict.py": "ccaa7a9a5eef7b614cc8db5e792b9c7c1a3b87c8ed83439562a69674cfc01209",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "rule": "Before target scores: k>10; mean gate fraction/(actual fixed+k), equal levels1/2/3, thresholds .01/.003/.001, patterns0/1/2/4/8; p99 projected tangent condition<=1e4, median additivity>=1e-4, parameter change>=1e-3; within2% best choose smaller q then state.",
+  "datasets": [
+    {
+      "reynolds": 90,
+      "sha256": "454fbb03b554ff5a0b192b4247bf383e850478718091b1beef0d21d6105dc581"
+    },
+    {
+      "reynolds": 110,
+      "sha256": "125f5fdd0a71f8b695c5ffa4732883ce87068318549eac26b603bc90ae923170"
+    },
+    {
+      "reynolds": 80,
+      "sha256": "320a20df0b8476e9e641289d2c83da6d29650a03aca9f035be035cc9b39a7d2b"
+    }
+  ],
+  "training_summary_sha256": "aac4a25704b03be2bc298a9f15ac5fb687c6c30916ac632fc9e6fca15483d2ca",
+  "status": "complete",
+  "candidates": [
+    {
+      "name": "q6_f8_k12",
+      "q": 6,
+      "k": 12,
+      "score": 0.032765758532635,
+      "rejections": [],
+      "validation": [
+        {
+          "level": 1,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 0.00024313419462803382,
+          "pod_mse": 0.0013802140293752954,
+          "p99_condition": 3.5856111866272355,
+          "median_additivity": 0.0253169003519979,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.7818603515625,
+              "pod_fraction": 0.474365234375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.06640625,
+              "pod_fraction": 0.007080078125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 0.00023068798056577754,
+          "pod_mse": 0.0011181180990659074,
+          "p99_condition": 5.9622549371632925,
+          "median_additivity": 0.024767250421795322,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.7879638671875,
+              "pod_fraction": 0.49267578125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0736083984375,
+              "pod_fraction": 0.0299072265625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 0.00022794994718007433,
+          "pod_mse": 0.001067081466607432,
+          "p99_condition": 4.880291483687195,
+          "median_additivity": 0.023391965831206535,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.7890625,
+              "pod_fraction": 0.4930419921875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0750732421875,
+              "pod_fraction": 0.01171875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 0.0002338841354016818,
+          "pod_mse": 0.00110415727609165,
+          "p99_condition": 5.009976115328436,
+          "median_additivity": 0.02475279862498072,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.7862548828125,
+              "pod_fraction": 0.4761962890625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.07177734375,
+              "pod_fraction": 0.019287109375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 0.00023161256486752585,
+          "pod_mse": 0.00115486668236914,
+          "p99_condition": 5.189944698058456,
+          "median_additivity": 0.02476475735992185,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.78759765625,
+              "pod_fraction": 0.4732666015625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0714111328125,
+              "pod_fraction": 0.00927734375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 7.147525892256651e-05,
+          "pod_mse": 7.780696106631405e-05,
+          "p99_condition": 3.2628328802286726,
+          "median_additivity": 0.014249622839591438,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.936279296875,
+              "pod_fraction": 0.9373779296875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.5616455078125,
+              "pod_fraction": 0.55859375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 6.805059102041013e-05,
+          "pod_mse": 6.389355608108582e-05,
+          "p99_condition": 4.986051528075316,
+          "median_additivity": 0.014016057114740531,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9388427734375,
+              "pod_fraction": 0.944580078125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.5677490234375,
+              "pod_fraction": 0.5748291015625
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 6.71382987383832e-05,
+          "pod_mse": 6.122667356522027e-05,
+          "p99_condition": 4.545397794642255,
+          "median_additivity": 0.013151641943080338,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.937744140625,
+              "pod_fraction": 0.94580078125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.571044921875,
+              "pod_fraction": 0.5823974609375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 6.889183945204069e-05,
+          "pod_mse": 6.662171978349612e-05,
+          "p99_condition": 4.698806825050793,
+          "median_additivity": 0.013872760533501668,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.937255859375,
+              "pod_fraction": 0.9415283203125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.5660400390625,
+              "pod_fraction": 0.5721435546875
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 6.788628598058658e-05,
+          "pod_mse": 6.756816278616955e-05,
+          "p99_condition": 4.630505780505062,
+          "median_additivity": 0.013907047313923013,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9373779296875,
+              "pod_fraction": 0.941650390625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.567138671875,
+              "pod_fraction": 0.5721435546875
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 2.2422563722137075e-05,
+          "pod_mse": 1.3407488229999514e-05,
+          "p99_condition": 2.534000863126653,
+          "median_additivity": 0.014631631908638988,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9980616740088105,
+              "pod_fraction": 0.9984140969162996
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 2.0702113791782227e-05,
+          "pod_mse": 8.801361948293148e-06,
+          "p99_condition": 4.845024575119168,
+          "median_additivity": 0.0143375630897285,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9984140969162996,
+              "pod_fraction": 0.9991189427312775
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 2.00826757327596e-05,
+          "pod_mse": 8.85921830195158e-06,
+          "p99_condition": 4.375878479279291,
+          "median_additivity": 0.013519616712134178,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9984140969162996,
+              "pod_fraction": 0.9996475770925111
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 2.140380188011766e-05,
+          "pod_mse": 1.08043061223257e-05,
+          "p99_condition": 4.594143966074144,
+          "median_additivity": 0.014134746795756626,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9982378854625551,
+              "pod_fraction": 0.9996475770925111
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 2.107475623709194e-05,
+          "pod_mse": 1.0189129196352684e-05,
+          "p99_condition": 4.263078415010019,
+          "median_additivity": 0.014330168450936348,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9984140969162996,
+              "pod_fraction": 0.9984140969162996
+            }
+          ]
+        }
+      ],
+      "raw_model_sha256": "d7c6d8f9f7883ce55469462b32bd41ddc040bb0de4d3fbb40a79798504ff0ce9",
+      "model_sha256": "6b6c695e78c943ce0f61cfd83567fc5c9e5e537259efce0ad9a2526d79fa1f77"
+    },
+    {
+      "name": "q6_f8_k16",
+      "q": 6,
+      "k": 16,
+      "score": 0.029455684560605353,
+      "rejections": [],
+      "validation": [
+        {
+          "level": 1,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 7.618744906970823e-05,
+          "pod_mse": 0.0002360259962590128,
+          "p99_condition": 1.7096497081359001,
+          "median_additivity": 0.024869298766689578,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8800048828125,
+              "pod_fraction": 0.774658203125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2672119140625,
+              "pod_fraction": 0.108642578125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 7.391002935935577e-05,
+          "pod_mse": 0.0001948494228480412,
+          "p99_condition": 6.0082783163365425,
+          "median_additivity": 0.024609804986050515,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.88232421875,
+              "pod_fraction": 0.8050537109375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.27197265625,
+              "pod_fraction": 0.1337890625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 7.42761205350917e-05,
+          "pod_mse": 0.00019844132280058812,
+          "p99_condition": 6.5420702190038185,
+          "median_additivity": 0.024764837555712647,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8814697265625,
+              "pod_fraction": 0.796875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2706298828125,
+              "pod_fraction": 0.136962890625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 7.425367175492749e-05,
+          "pod_mse": 0.00019980160952793002,
+          "p99_condition": 5.584240534064667,
+          "median_additivity": 0.023919719662780545,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8822021484375,
+              "pod_fraction": 0.80615234375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.270751953125,
+              "pod_fraction": 0.1280517578125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 7.428762966989212e-05,
+          "pod_mse": 0.00019967431732530975,
+          "p99_condition": 5.461427590622239,
+          "median_additivity": 0.02392936370375299,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.88232421875,
+              "pod_fraction": 0.8011474609375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2708740234375,
+              "pod_fraction": 0.1280517578125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 2.080314390043548e-05,
+          "pod_mse": 1.5506809943911602e-05,
+          "p99_condition": 1.6366627512133407,
+          "median_additivity": 0.020963876110006052,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9632568359375,
+              "pod_fraction": 0.966064453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.663818359375,
+              "pod_fraction": 0.6690673828125
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 2.031196126460464e-05,
+          "pod_mse": 1.1310860525618875e-05,
+          "p99_condition": 5.467566689844016,
+          "median_additivity": 0.020793418302949444,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9635009765625,
+              "pod_fraction": 0.9674072265625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.664794921875,
+              "pod_fraction": 0.6800537109375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 2.0282168473165076e-05,
+          "pod_mse": 1.1857280878866813e-05,
+          "p99_condition": 6.450707124634971,
+          "median_additivity": 0.020918081526555422,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.96337890625,
+              "pod_fraction": 0.967041015625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.664306640625,
+              "pod_fraction": 0.67822265625
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 2.0292901829491172e-05,
+          "pod_mse": 1.0569450738577732e-05,
+          "p99_condition": 5.077162669153261,
+          "median_additivity": 0.019939408196504804,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.96337890625,
+              "pod_fraction": 0.966796875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6649169921875,
+              "pod_fraction": 0.681396484375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 2.0343089831280142e-05,
+          "pod_mse": 1.0775053766292434e-05,
+          "p99_condition": 5.037824358999238,
+          "median_additivity": 0.019921092576910146,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.96337890625,
+              "pod_fraction": 0.9666748046875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6646728515625,
+              "pod_fraction": 0.681640625
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 7.1206050202356345e-06,
+          "pod_mse": 3.3925337442235393e-06,
+          "p99_condition": 1.5915981882753207,
+          "median_additivity": 0.022480232248910402,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 6.971547211966065e-06,
+          "pod_mse": 2.636605152103185e-06,
+          "p99_condition": 5.384958543059446,
+          "median_additivity": 0.022356892134269588,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 6.896090567493552e-06,
+          "pod_mse": 2.5454720818770517e-06,
+          "p99_condition": 6.724386792703631,
+          "median_additivity": 0.02245569537788048,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 6.955115240208627e-06,
+          "pod_mse": 2.7055197442221054e-06,
+          "p99_condition": 5.040146628924711,
+          "median_additivity": 0.02146848457439428,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 6.927490433518215e-06,
+          "pod_mse": 2.70136462643663e-06,
+          "p99_condition": 5.087831848156108,
+          "median_additivity": 0.02132912982971262,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            }
+          ]
+        }
+      ],
+      "raw_model_sha256": "03f3580c9d1eb9619bd8e5583f03ff95f390a337ee61de9c2a377fa45c5b0ef6",
+      "model_sha256": "ef7bbed29b192f7ef0d93971857860947d1b0bf7f861ede5e63d1a002668f3dd"
+    },
+    {
+      "name": "q8_f8_k12",
+      "q": 8,
+      "k": 12,
+      "score": 0.03321555447700434,
+      "rejections": [],
+      "validation": [
+        {
+          "level": 1,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 0.0003099052233102006,
+          "pod_mse": 0.0014695560892068111,
+          "p99_condition": 3.340259239101526,
+          "median_additivity": 0.03241128908999678,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8016357421875,
+              "pod_fraction": 0.462890625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.06640625,
+              "pod_fraction": 0.0059814453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 0.0002997345130816218,
+          "pod_mse": 0.0012845873093535473,
+          "p99_condition": 5.465026103710834,
+          "median_additivity": 0.03159549371870899,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8072509765625,
+              "pod_fraction": 0.484619140625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0703125,
+              "pod_fraction": 0.0142822265625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 0.0002968699777129338,
+          "pod_mse": 0.0012300841315877444,
+          "p99_condition": 4.4119502706948,
+          "median_additivity": 0.031020940802104092,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8096923828125,
+              "pod_fraction": 0.4693603515625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.071044921875,
+              "pod_fraction": 0.0068359375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 0.0003017819541151708,
+          "pod_mse": 0.0013147228797027659,
+          "p99_condition": 5.060380904336439,
+          "median_additivity": 0.0318718896093908,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.80615234375,
+              "pod_fraction": 0.44384765625
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.0692138671875,
+              "pod_fraction": 0.01318359375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 0.0003017281847189363,
+          "pod_mse": 0.0013208779754691011,
+          "p99_condition": 4.650029698129797,
+          "median_additivity": 0.03195883816528258,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.8060302734375,
+              "pod_fraction": 0.4493408203125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.06982421875,
+              "pod_fraction": 0.005859375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 8.86822353477127e-05,
+          "pod_mse": 8.408189496802436e-05,
+          "p99_condition": 2.8281606645126702,
+          "median_additivity": 0.02025997961825362,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.94287109375,
+              "pod_fraction": 0.9515380859375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6265869140625,
+              "pod_fraction": 0.6436767578125
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 8.513441580573547e-05,
+          "pod_mse": 7.397333123128313e-05,
+          "p99_condition": 4.89982351760201,
+          "median_additivity": 0.01953449724809648,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9449462890625,
+              "pod_fraction": 0.955322265625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6322021484375,
+              "pod_fraction": 0.6614990234375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 8.417076495924635e-05,
+          "pod_mse": 7.058288442607648e-05,
+          "p99_condition": 4.11561732726908,
+          "median_additivity": 0.01939639848273054,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.944580078125,
+              "pod_fraction": 0.956787109375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6365966796875,
+              "pod_fraction": 0.66455078125
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 8.650531804491984e-05,
+          "pod_mse": 7.648802704528813e-05,
+          "p99_condition": 4.5802007230251895,
+          "median_additivity": 0.01985844599885751,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.944091796875,
+              "pod_fraction": 0.9530029296875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.631103515625,
+              "pod_fraction": 0.6549072265625
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 8.581187919934616e-05,
+          "pod_mse": 7.709266624170464e-05,
+          "p99_condition": 4.372967947753287,
+          "median_additivity": 0.01991150954325902,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9439697265625,
+              "pod_fraction": 0.9532470703125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.6329345703125,
+              "pod_fraction": 0.6529541015625
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 2.487734529148866e-05,
+          "pod_mse": 1.5256856748317923e-05,
+          "p99_condition": 2.1845502585864174,
+          "median_additivity": 0.02125781815880282,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9964757709251101,
+              "pod_fraction": 0.9982378854625551
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 2.3606174170141353e-05,
+          "pod_mse": 1.239322849306616e-05,
+          "p99_condition": 4.435939158353363,
+          "median_additivity": 0.020583424484480105,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9966519823788547,
+              "pod_fraction": 0.9987665198237885
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 2.3485200241155616e-05,
+          "pod_mse": 1.182593513086947e-05,
+          "p99_condition": 4.010781079533846,
+          "median_additivity": 0.0199713660112001,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9964757709251101,
+              "pod_fraction": 0.9996475770925111
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 2.415333080378616e-05,
+          "pod_mse": 1.332452532297265e-05,
+          "p99_condition": 4.220533734928737,
+          "median_additivity": 0.02085826283663367,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9964757709251101,
+              "pod_fraction": 0.999295154185022
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 2.4039642689990512e-05,
+          "pod_mse": 1.2816918720347559e-05,
+          "p99_condition": 4.372886981445231,
+          "median_additivity": 0.020893239170403026,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9964757709251101,
+              "pod_fraction": 0.997885462555066
+            }
+          ]
+        }
+      ],
+      "raw_model_sha256": "ae715206b4232130816df281cc92a7794cc5a2954252defb455f521dcba10876",
+      "model_sha256": "7557f4b5b02f203dc81e4862b736234549e72529489194be217869ad2481279e"
+    },
+    {
+      "name": "q8_f8_k16",
+      "q": 8,
+      "k": 16,
+      "score": 0.030164089516427465,
+      "rejections": [],
+      "validation": [
+        {
+          "level": 1,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 0.00011299620629983785,
+          "pod_mse": 0.0003003001493718686,
+          "p99_condition": 1.9790178619141503,
+          "median_additivity": 0.027592875447085215,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9168701171875,
+              "pod_fraction": 0.7913818359375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.274169921875,
+              "pod_fraction": 0.1141357421875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 0.000110874667219794,
+          "pod_mse": 0.0002708309070053793,
+          "p99_condition": 5.501148640442038,
+          "median_additivity": 0.027411670498290366,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9178466796875,
+              "pod_fraction": 0.8154296875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2786865234375,
+              "pod_fraction": 0.129638671875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 0.00011080691785854058,
+          "pod_mse": 0.0002736763162277449,
+          "p99_condition": 5.783290493117629,
+          "median_additivity": 0.02740452938366613,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.918701171875,
+              "pod_fraction": 0.81298828125
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.277587890625,
+              "pod_fraction": 0.137451171875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 0.00011106523593679116,
+          "pod_mse": 0.0002863235300941593,
+          "p99_condition": 5.06822805019901,
+          "median_additivity": 0.027341814962456773,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.9183349609375,
+              "pod_fraction": 0.7991943359375
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2784423828125,
+              "pod_fraction": 0.1219482421875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 0.00011153612510639269,
+          "pod_mse": 0.000284662739959299,
+          "p99_condition": 5.107025924677088,
+          "median_additivity": 0.02706120466816459,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 0.917724609375,
+              "pod_fraction": 0.801513671875
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.2779541015625,
+              "pod_fraction": 0.1234130859375
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.0,
+              "pod_fraction": 0.0
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 2.6638908895731255e-05,
+          "pod_mse": 1.7969328570768924e-05,
+          "p99_condition": 1.8636163615731627,
+          "median_additivity": 0.02332585734247726,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.978271484375,
+              "pod_fraction": 0.981689453125
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.7679443359375,
+              "pod_fraction": 0.7884521484375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 2.6054179301942134e-05,
+          "pod_mse": 1.492486935875523e-05,
+          "p99_condition": 4.969229659784123,
+          "median_additivity": 0.02320284277129849,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9783935546875,
+              "pod_fraction": 0.98291015625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.769287109375,
+              "pod_fraction": 0.7982177734375
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 2.60489816747955e-05,
+          "pod_mse": 1.5064901899775624e-05,
+          "p99_condition": 5.872967210669103,
+          "median_additivity": 0.023208002119723938,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.9783935546875,
+              "pod_fraction": 0.982421875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.7698974609375,
+              "pod_fraction": 0.7950439453125
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 2.6063751303500628e-05,
+          "pod_mse": 1.4986437332013013e-05,
+          "p99_condition": 4.643187791740302,
+          "median_additivity": 0.023053494252770236,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.978271484375,
+              "pod_fraction": 0.9820556640625
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.7698974609375,
+              "pod_fraction": 0.7984619140625
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 2.61842878869557e-05,
+          "pod_mse": 1.4990291492532616e-05,
+          "p99_condition": 4.583125679276945,
+          "median_additivity": 0.022533219603192614,
+          "samples": 8192,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 0.978271484375,
+              "pod_fraction": 0.9822998046875
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.7696533203125,
+              "pod_fraction": 0.7960205078125
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 0,
+          "fixed_count": 8,
+          "trained_mse": 9.956623659559184e-06,
+          "pod_mse": 4.0495041722892095e-06,
+          "p99_condition": 1.820616134862515,
+          "median_additivity": 0.024980276311129947,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 1,
+          "fixed_count": 10,
+          "trained_mse": 9.732310823185084e-06,
+          "pod_mse": 2.994816311272075e-06,
+          "p99_condition": 4.804429573451099,
+          "median_additivity": 0.024882412694927674,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 2,
+          "fixed_count": 10,
+          "trained_mse": 9.59461881669817e-06,
+          "pod_mse": 2.9455772319549817e-06,
+          "p99_condition": 6.085962862720359,
+          "median_additivity": 0.024840730388125034,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 4,
+          "fixed_count": 10,
+          "trained_mse": 9.771523214790599e-06,
+          "pod_mse": 3.5177955326600647e-06,
+          "p99_condition": 4.65886382815014,
+          "median_additivity": 0.024729728341804896,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "pattern": 8,
+          "fixed_count": 10,
+          "trained_mse": 9.789249339470222e-06,
+          "pod_mse": 3.5453809954477735e-06,
+          "p99_condition": 4.435530694478487,
+          "median_additivity": 0.02427449524067387,
+          "samples": 5675,
+          "gates": [
+            {
+              "threshold": 0.01,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.003,
+              "trained_fraction": 1.0,
+              "pod_fraction": 1.0
+            },
+            {
+              "threshold": 0.001,
+              "trained_fraction": 0.9998237885462555,
+              "pod_fraction": 1.0
+            }
+          ]
+        }
+      ],
+      "raw_model_sha256": "8143d200299d85a250b9a34b3e70ae22f70d3ef0f67c27f4dbd02db5ef8cb975",
+      "model_sha256": "3e39476db89c187ccd05b94fe728ec06073454d18833a4ba3e2221cd2078a1a2"
+    }
+  ],
+  "selected": "q6_f8_k12",
+  "model_sha256": "6b6c695e78c943ce0f61cfd83567fc5c9e5e537259efce0ad9a2526d79fa1f77",
+  "fallback_order": [
+    "q6_f8_k12",
+    "q8_f8_k12",
+    "q8_f8_k16",
+    "q6_f8_k16"
+  ]
+}

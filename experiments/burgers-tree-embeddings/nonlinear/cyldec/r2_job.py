@@ -27,6 +27,7 @@ def main():
     ap.add_argument('--lmax',type=int,default=5);ap.add_argument('--reduced-max-level',type=int,default=3)
     ap.add_argument('--end',type=float,default=8.);ap.add_argument('--re',type=float,default=100.);ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--dt-factor',type=float,default=1.6);ap.add_argument('--startup-factor',type=float,default=.8);ap.add_argument('--startup-until',type=float,default=.5)
+    ap.add_argument('--native-step-factor',type=float,default=1.6,help='Additional unchanged native-cell advection cap during reduced-step experiments')
     ap.add_argument('--poisson-tol',type=float,default=1e-7);ap.add_argument('--pressure-backend',choices=['direct','cg'],default='direct')
     ap.add_argument('--regrid-time',type=float,default=.05);ap.add_argument('--sample',type=float,default=.002);ap.add_argument('--clear-cache',action='store_true')
     ap.add_argument('--reference-statistics');ap.add_argument('--frozen-protocol');a=ap.parse_args()
@@ -51,7 +52,7 @@ def main():
     for kind in a.kinds.split(','):
         assert kind in ('trained','pod','bubble','poly');constructed=time.perf_counter()
         solver=Solver(artifact,kind=kind,lmax=a.lmax,tol=.01,re=a.re,dt_factor=a.dt_factor,
-            poisson_tol=a.poisson_tol,regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level,pressure_backend=a.pressure_backend)
+            poisson_tol=a.poisson_tol,regrid_time=a.regrid_time,reduced_max_level=a.reduced_max_level,pressure_backend=a.pressure_backend,native_step_factor=a.native_step_factor)
         configuration=time.perf_counter()-constructed+model_seconds;first=True
         for tol in map(float,a.tolerances.split(',')):
             solver.tol=tol

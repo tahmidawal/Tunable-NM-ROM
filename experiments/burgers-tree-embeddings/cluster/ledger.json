@@ -5711,6 +5711,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T08:47:40.395792+00:00"
+    "submitted_utc": "2026-12-08T08:47:40.395792+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 263,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cyr2val24",
+    "id": 8022841,
+    "reserved_minutes": 90,
+    "commit": "dee4a5ef0408b3fa2c4c9f669b771e0bf2fc328a",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2val24",
+    "driver": "nonlinear/cyldec/r2_validation.py",
+    "args": "--inputs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2val24/inputs --model /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2val24/inputs/model.pkl",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T08:53:17.504463+00:00"
   }
 ]

@@ -21,11 +21,11 @@ import pressure as PR
 import hp_flux
 
 class Solver(Base):
-    def __init__(self,artifact,kind='trained',reduced_max_level=3,pressure_backend='direct',allow_synthetic=False,**kw):
+    def __init__(self,artifact,kind='trained',reduced_max_level=3,pressure_backend='direct',allow_synthetic=False,native_step_factor=1.6,**kw):
         assert allow_synthetic or set(artifact['training_reynolds'])=={90.,110.}
         self.space=Space(artifact,kind);self.fullref=dg.Ref(self.space.q-1,2*self.space.q)
         super().__init__(p=2,**kw);self.ref=dg.Ref(2,self.fullref.G)
-        self.reduced_max_level=reduced_max_level;self.pressure_backend=pressure_backend
+        self.reduced_max_level=reduced_max_level;self.pressure_backend=pressure_backend;self.native_step_factor=native_step_factor
         self.psolve=DP.make_solver() if pressure_backend=='direct' else PR.make_solver(kw.get('poisson_tol',1e-8))
         self.vsolve=L.make_velocity_solver();Bt=jnp.asarray(self.fullref.Bt)
         def source(U,u,chi):
@@ -93,7 +93,8 @@ class Solver(Base):
         values=dg.napply(full,[self.fullref.B]*2);umax=max(2.,float(np.max(np.sum(abs(values),axis=1))))
         h=mesh.h.min(1);order=np.where(reduced,self.space.q,3)
         lam=2.4*order**2*umax/h+np.where(reduced,4.2*self.nu*order**4/h**2,0.)
-        return min(.001,self.dt_factor/float(lam.max()))
+        native=~np.asarray(reduced);native_bound=float(np.max(2.4*9*umax/h[native])) if native.any() else 0.
+        return min(.001,self.dt_factor/float(lam.max()),self.native_step_factor/max(native_bound,1e-30))
 
     def diagnostics_r2(self,t,l,ii,full,c,p,pref,mesh,g):
         v=dg.napply(full,[self.fullref.B]*2);w=np.outer(self.fullref.w,self.fullref.w)

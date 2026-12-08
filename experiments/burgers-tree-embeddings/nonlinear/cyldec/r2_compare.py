@@ -42,7 +42,7 @@ def main():
             learned=methods['trained'][phase]
             for control in ('pod','bubble','poly','natural'):
                 baseline=methods[control][phase]
-                if learned is None or baseline is None:continue
+                if learned is None or baseline is None or learned['status']!='ok' or baseline['status']!='ok':continue
                 ratios.append(dict(phase=phase,control=control,
                     qualified=methods['trained']['qualified'] and methods[control]['qualified'],
                     trained_over_control_unknowns=learned['mean_unknowns']/baseline['mean_unknowns'],

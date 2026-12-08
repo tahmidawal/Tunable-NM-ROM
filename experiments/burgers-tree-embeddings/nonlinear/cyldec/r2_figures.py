@@ -43,7 +43,8 @@ def main():
     axes[0].axhline(1.,color='black',linestyle=':',label='1% tier');axes[0].set(yscale='log',xlabel='Mean evolved unknowns (thousands)',ylabel='Largest literal-period force error (%)',title='Re100 complete threshold observations')
     axes[0].legend(fontsize=8);axes[0].grid(alpha=.2)
     axes[1].axhline(50.,color='black',linestyle=':');axes[1].set(xlabel='Mean evolved unknowns (thousands)',ylabel='Learned coordinate fraction (%)',ylim=(0,100),title='Counted trained state; all wake levels included')
-    axes[1].legend();axes[1].grid(alpha=.2)
+    if axes[1].get_legend_handles_labels()[0]:axes[1].legend()
+    axes[1].grid(alpha=.2)
     fig.savefig(destination/'r2-frontier.png',dpi=180);plt.close(fig)
     comp=C.HERE/'evidence/r2-comparison.json'
     if comp.exists():

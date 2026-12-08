@@ -6,13 +6,13 @@ The goal remains active. Owner-directed round two supersedes the old final-panel
 
 The independently selected frozen replacement model is models/selected_r2.pkl: shared q6, width64, constant sixteen learned coordinates plus eight to fourteen actual fixed interface coordinates. Its trained tensors and base matrices are byte-identical to the genuine Re90/110 donor fit. Re80 validation selected this constant-rank fallback because both new nested candidates failed the predeclared wake-coordinate-majority gate. cyr2nval27 is terminal, retained, audited and removed remotely. Selected reduced step factors are3.2 for trained/POD and1.6 for full untrained/same-implementation polynomial, with unchanged native step cap1.6. No target flow entered weight selection. Do not change architecture or weights in response to target scores.
 
-Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. The round-two full Re100 ladder runs in cyr2main28 (8032146) and cyr2fine29 (8032264); required natural .04 half-step/tight-CG checks run in cyr2nat30 (8032429). Wait for all three, checksum-collect and continue. Submit cyr2front31 through r2_frontier_job.py using plans/r2-100-frontier.json after the natural checks free a slot; its predeclared donor-backed POD step fallback repairs only actual unstable candidate settings. Use r2_analyze.py for every terminal target, then r2_select_targets.py only after main28/fine29/front31 are retained. Keep all threshold failures, then select force/structurally eligible rows by evolved counts, qualify their exact numerical checks and run same-allocation cold/three-warm full startups. Freeze a separate round-two Re95 protocol before any reduced held-out score. The old freezes and old report generator belong to round one; do not overwrite current REPORT with report.py.
+Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. Round-two target state: cyr2main28 ID8032146 RUNNING; cyr2fine29 ID8032264 RUNNING; cyr2nat30 ID8032429 COMPLETED; cyr2front31 ID8033522 PENDING. All terminal jobs must be checksum-retained and cleaned before acceptance. cyr2nat30 has both strict force screens and source/GPU-isolation audit passed; bind its exact sensitivity certificate once a matching primary natural row is retained. cyr2front31 uses r2_frontier_job.py and the fixed intermediate ladder, with the predeclared donor-backed conservative POD repair after observed instabilities. Keep all original failures. Use r2_analyze.py for terminal targets, then r2_select_targets.py only after main28/fine29/front31 are retained. Qualify selected Re100 checks before freezing a separate round-two Re95 protocol. Required selected repeated panels/checks take priority over optional descriptive held-out settings under the total budget. No reduced round-two Re95 score exists yet. Old freezes and report.py belong to round one; never overwrite current REPORT with that old generator.
 
 The requested force target is now one percent in every metric, with stationary and literal-period gates, step/pressure checks, cold/three-warm same-allocation timings and frozen Re95 transfer. Compare trained against equal-size POD, the full untrained field and natural polynomial. Learned coordinates must replace the old eighteen-coefficient fixed block and broadly carry the wake; report learned fractions explicitly.
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T12:31:53.333891+00:00; charged 37.9619 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T12:46:28.723345+00:00; charged 38.6244 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -40,9 +40,10 @@ Accounting snapshot: 2026-12-08T12:31:53.333891+00:00; charged 37.9619 GPU-hours
 | cyr2cost25 | 8024098 | COMPLETED | 1097 | `d63188951` |
 | cyr2nest26 | 8028046 | COMPLETED | 297 | `e3caa7792` |
 | cyr2nval27 | 8030346 | COMPLETED | 2021 | `863c06975` |
-| cyr2main28 | 8032146 | RUNNING | 5449 | `f09d2f285` |
-| cyr2fine29 | 8032264 | RUNNING | 5388 | `4f52dffbd` |
-| cyr2nat30 | 8032429 | RUNNING | 3786 | `cf238b9ca` |
+| cyr2main28 | 8032146 | RUNNING | 6324 | `f09d2f285` |
+| cyr2fine29 | 8032264 | RUNNING | 6263 | `4f52dffbd` |
+| cyr2nat30 | 8032429 | COMPLETED | 4421 | `cf238b9ca` |
+| cyr2front31 | 8033522 | PENDING | 0 | `c726a0f4f` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -468,3 +469,7 @@ The completed live primary POD .01 trajectory fails at simulated time2.782; the 
 ### Natural control checks complete and retained
 
 cyr2nat30 is terminal, checksum-retained, source/GPU-isolation audited, and removed remotely. Both full trajectories pass the strict stationary and literal one-percent force gates. Literal errors from the half-step row are {'CD_max': 0.003447814354251344, 'CL_max': 0.00403693177848774, 'St': 0.001754785484071375, 'dp': 0.00991014564808601}; tight tree-CG errors are {'CD_max': 0.0034468957581168524, 'CL_max': 0.0041106052065912335, 'St': 0.0017582375972728936, 'dp': 0.009951448893222414}. The tight-CG maximum actual pressure residual is 9.99995316693e-11. Exact sensitivity binding awaits the complete matching main/fine primary natural row, which remains live. These check times are not comparison-table speedups. Next submit cyr2front31 using the prepared conditional POD-stability-repair controller.
+
+### Intermediate frontier submitted
+
+cyr2front31 ID8033522 uses source c726a0f4f981c2d73969caed17bbb439fb06b914 (mirrored before submission) and the unchanged selected trained weights. Its sbatch/ledger were immediately committed in3f343bc25. The wrapper verifies budget including all live reservations and the three-job cap. Keep it and the original main/fine jobs; wait, checksum-collect and continue. The controller first runs the complete fixed intermediate ladder, then applies only the prospectively specified conservative POD instability repair. No round-two reduced Re95 score exists.

@@ -94,6 +94,8 @@ GPU: `NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc`; source `
 | natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 28331.1 / 6295.8 | — / — | 3336.24 | 417.03 / 416.325 |
 
 
+`cyr2front31`: pending collection/analysis.
+
 ### Complete retained natural-polynomial ladder
 
 Complete retained natural-polynomial invocations with unchanged equations. Force/count/time remain paired within each row. Different allocations: never use their times for cross-job ratios. Final selected controls must be remeasured alongside trained/POD/untrained leaves.
@@ -174,7 +176,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 38.53 GPU-hours of 70, snapshot 2026-12-08T12:43:38.644292+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 38.6244 GPU-hours of 70, snapshot 2026-12-08T12:46:28.723345+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -202,9 +204,10 @@ Charged allocation plus conservative local tests: 38.53 GPU-hours of 70, snapsho
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
-| cyr2main28 / 8032146 | RUNNING | 6154 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
-| cyr2fine29 / 8032264 | RUNNING | 6093 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
+| cyr2main28 / 8032146 | RUNNING | 6324 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2fine29 / 8032264 | RUNNING | 6263 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
 | cyr2nat30 / 8032429 | COMPLETED | 4421 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
+| cyr2front31 / 8033522 | PENDING | 0 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
 
 ## Glossary
 

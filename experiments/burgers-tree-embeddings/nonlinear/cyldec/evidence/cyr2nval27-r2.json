@@ -1,0 +1,3275 @@
+{
+  "meta": {
+    "utc": "2026-12-08T10:11:12.950658+00:00",
+    "jax": "0.10.2",
+    "backend": "gpu",
+    "gpu": "NVIDIA A100 80GB PCIe, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc",
+    "commit": "863c06975cb34298f80193b976a854ee53d60c8c",
+    "job": "8030346",
+    "pid": 1486681,
+    "gpu_processes": "1486681, GPU-d881b2b0-b08f-83e6-0f3d-e646626625cc, 422 MiB",
+    "cuda_visible_devices": "0",
+    "x64": true,
+    "matmul_precision": "highest",
+    "seed": 2026120701,
+    "sources": {
+      "nonlinear/cyldec/account.py": "d0690f504374ec0dd4f6035e261d3c84301078cfe6b9808240211533ad728677",
+      "nonlinear/cyldec/adapt.py": "3bd419dcfd29101508545d7c035007f9361f11b645a1c4609a0151fbd3ad7eea",
+      "nonlinear/cyldec/analyze_run.py": "a8bc2c26258524faac3ac39b13af0dcf02fa86c1d0a42b6af8fa44f1e99cfbb7",
+      "nonlinear/cyldec/audit_donors.py": "0ec8f83de51581f23e5a09408ead27cf5d5c45e42da5779f426e06a0af7eeeae",
+      "nonlinear/cyldec/audit_model.py": "f741a7048b9ab5a9e72339b60b607428291b25f463d91f476e225321a74884e5",
+      "nonlinear/cyldec/baseline_audit.py": "69f8bf7bfe7ab50f726433034ac51710d68612859a9d4438d3131ebb9bf98913",
+      "nonlinear/cyldec/case_audit.py": "a287b2b4d929fc9b8a2ed3c36d60984461c14c1a7555343533c3ec3eb340fd16",
+      "nonlinear/cyldec/check_bubble.py": "34a93e13f9795081e61a6dc159263b0590363cf6456781d6974df68a2bb11ab0",
+      "nonlinear/cyldec/check_complement.py": "78c8c61f21854187824d7ed818b86c118fb38b263bf0afbb92debb0c9dd14802",
+      "nonlinear/cyldec/check_direct_mixed.py": "9843bff013ec2988940d390c4e6ee4a21510cdbe1d107a03f701badd2a9afda5",
+      "nonlinear/cyldec/check_direct_pressure.py": "ad3bfeb3b4d28dd857894df8e1828ee3604dbc7b0d60df6122982705e629b1c9",
+      "nonlinear/cyldec/check_frozen_plans.py": "9c41221196e59683167f399d318097eeca4ac11dab52ff231f5df3827df03a11",
+      "nonlinear/cyldec/check_mixed.py": "9d0aa73cb5a954ebeb2b53eee963d4ffeb2f15a60f8980e7aec8f545d6609141",
+      "nonlinear/cyldec/check_mixed_viscous.py": "6a1e5a49387ae8f595c55984891c99c03027efa20ee8b65bff3de53b817729a6",
+      "nonlinear/cyldec/check_model.py": "42c96bd1f42832812449d8a5e630e588d167a42184689a766d7525eca9a9603a",
+      "nonlinear/cyldec/check_projection.py": "8ee1f9fb894081d8caafe9023441044004485c0cdbc522b6cd5972be5e21fcab",
+      "nonlinear/cyldec/check_r2_linear.py": "e2601ffe069063a4ce6f53f2b249a7b167bd4bac7c09e43a9fd38f56681704d7",
+      "nonlinear/cyldec/check_reduced_step.py": "f4a95faf6254d14f738c565ab0aaf0271cdebee9c6d77ae3a2904beb8e168455",
+      "nonlinear/cyldec/check_space.py": "1c0a159b358d2e2a3c71aa9517d0b7b941ced33771547d9ad8d636b289b47fbd",
+      "nonlinear/cyldec/check_sparse.py": "86d22edeb5add9ca5cfc6b059b89ac32bd78d74a6fffd620bfa10364240e138a",
+      "nonlinear/cyldec/check_startup_step.py": "ecd036aa5d622ed72034c3f838b2819e2c3c351650820f892d7b7a97e5997730",
+      "nonlinear/cyldec/check_steps_restart.py": "e37b315789e5cc93113d1aca4a5da8d4ca611b95802184bf953919cd411ad1bb",
+      "nonlinear/cyldec/check_viscous.py": "227ad2e3a6f18469390970a628e29ffa34dffa5fe66d833cb6e743fc72471a6f",
+      "nonlinear/cyldec/cleanup.py": "1af90ad9b089d8749188de378f91a50eeb6b53be51c4e9dfdd01630efbb9bc8d",
+      "nonlinear/cyldec/collect.py": "ffc75c9c49ccac5f48e6c92d6055ce016d7b116e0b085c18a7192f82008c4d52",
+      "nonlinear/cyldec/common.py": "0b52efc73f5d7e8a5c94dcf9e16c2f1c7c773727ad617fab14ec824a88ba8014",
+      "nonlinear/cyldec/compare_results.py": "605119edf68bb8e54733c10a064f8aa152c06c0c1cf46a88ddaa2f1b66848187",
+      "nonlinear/cyldec/count_audit.py": "604604dc957e1cceb685599310c7f1f5785e337775cd08357fb94272aaf829ab",
+      "nonlinear/cyldec/data.py": "9d184462a6974c83876277b0ee7f2e51b28a4b7518db4b06d43b81cb28937b68",
+      "nonlinear/cyldec/diagnose_r2_guard.py": "c567a7d3c6bf03c5e402bfa19b130c01e7bc466c4095cd1a14f58f10f711250a",
+      "nonlinear/cyldec/diagnose_r2_nested.py": "922cc7c8d0c99c4096bb1f95684ab65cd8392562f003c201c6ca129ce232388c",
+      "nonlinear/cyldec/diagnose_r2_policy.py": "96700ad2c4c4d2e8f11eb19b29db545ca0a29573279c830b104db5217101e477",
+      "nonlinear/cyldec/direct_implicit.py": "e7e331119d48db98596f15bc88d3dc829091c629eea1e2c8a13d7e0a8cff87a5",
+      "nonlinear/cyldec/direct_mixed.py": "911e744f7a17d2d1094473de6a177f3120c0d7cfdc4e35a9b1da49c58cbf95e3",
+      "nonlinear/cyldec/direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+      "nonlinear/cyldec/error.py": "64272d99e130ab39d53ec1ccab5ff23e0f240b43f63a65613d1f0accd7fce719",
+      "nonlinear/cyldec/extend_freeze.py": "ec92bb3ef8056af1224883dfe946fb5936f4e53c8e7e788feda0bc8d942d0d50",
+      "nonlinear/cyldec/freeze.py": "007c56e965856139ad475db19bec267c9cf57366499bfce9fa09245da3247718",
+      "nonlinear/cyldec/freeze95.py": "9bf85beaa92ce90aaa9b0b9d74fc67a61b3f975de27ae4f5b82488cdee2ad0ce",
+      "nonlinear/cyldec/hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+      "nonlinear/cyldec/implicit.py": "cf3e2171a3955d0bc91affd084b98377ef40da5dd0db8f8f68d63b95834eaa02",
+      "nonlinear/cyldec/inspect_checkpoint.py": "45b88d1124e70df7d0e16f0489754ef4301aa42f17fcb91b7f67ff66a6d0e8d1",
+      "nonlinear/cyldec/job_data.py": "0c1096d7e036dc35dc34c391183a601faa6e22df90501995dbfdf645235cf1c1",
+      "nonlinear/cyldec/job_donors.py": "6495875794415af41490249a9d1f13b9b30526a4824e559b50c4e834e3b1f2da",
+      "nonlinear/cyldec/job_mixed.py": "89ba7972b6b3dc76428a509ca318c92c26edb9153e6183e65c507c422cb76f85",
+      "nonlinear/cyldec/job_panel.py": "f9b2bd526b112728f89fbd02d2eaaf83517b90fe8fdd04c9dd7ce2606ea640b6",
+      "nonlinear/cyldec/job_poly.py": "e29f8c41f23f7d0707d3b774a2e74d18ea831b87fb25e1c130585cb5bd891d27",
+      "nonlinear/cyldec/job_released.py": "bd465fe46fb978b84bc8d4b332bfd5829521d7e06f8f56fdcb49381e4424eb9d",
+      "nonlinear/cyldec/job_steps.py": "9b51060d58977dbffd05386309d1115ca35ea825f843a24845f24d14c389ab18",
+      "nonlinear/cyldec/job_train.py": "6f5c8353df9c988eabbb8aadd23db5dda02c6946a5b335ae474e7902c0354c85",
+      "nonlinear/cyldec/job_training_panel.py": "21de3e526d963683d102a6491fc9143fb53b781cac9eff5a8d61c50bf49a5212",
+      "nonlinear/cyldec/measure.py": "e6783d8625415ff06fcc9aec1615018118ced628402dff80128d84697fc10b54",
+      "nonlinear/cyldec/mixed.py": "0e58a11fb2f17b5a2c1769b8101ef56f3eabc48dccef527617285b659e75ed0b",
+      "nonlinear/cyldec/mixed_viscous.py": "e438958fc933040cc74065ab7c6a46cf5b07e2981d64bf34aed7580113127e18",
+      "nonlinear/cyldec/model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+      "nonlinear/cyldec/plot_comparison.py": "caf7d74e85b29cc0148f43506214167c2aec1aaabace76ebe965ea420748e725",
+      "nonlinear/cyldec/plot_forces.py": "86da0c470a536e0f771b9f8fdf4df49c3eb4b1686971346d0eebb051c618d06d",
+      "nonlinear/cyldec/plot_leaves.py": "c87bfcb398ae90b52364caf5fca26f62c62eb716d8839e72820b94360237927a",
+      "nonlinear/cyldec/prepare_comparison.py": "d583b1dce2a4a9b69f4e1c7c6f6b6d510c4f06135e89f0ed4a1d6574f03bb30c",
+      "nonlinear/cyldec/prepare_remaining_checks.py": "3b419b505f8e8736f5184cf32bf279d2b3ea81a26892af34d4a4aa6f7c1d8ca9",
+      "nonlinear/cyldec/prepare_sensitivity.py": "caf0ea2a7d5ba8eb097b9be56e37f10ae8785f4cea0ff2ba9e9dc444421afc86",
+      "nonlinear/cyldec/pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+      "nonlinear/cyldec/probe_r2_rank.py": "a3eb29757faa0854e61c901378d3f0ed7a8a4e3f636311a9211d1641310582dd",
+      "nonlinear/cyldec/profile_run.py": "f19c2ff56f5d7339ba19a8afa72aaff6fcc6f8f751173ae61733eddd6a51cf05",
+      "nonlinear/cyldec/r2_adapt.py": "37e95dcf6bce50871526f36dc147347bf0c6d3ce0462dfd2697acaeef7fd815f",
+      "nonlinear/cyldec/r2_analyze.py": "e64475daf899e49801f5a9530a5e8938de4711109570e01173ba6dda88f540ec",
+      "nonlinear/cyldec/r2_basis.py": "e69005ecc3799b92a616c872d4a727b155e6eda5ceae5856db6d40b268b030a2",
+      "nonlinear/cyldec/r2_cost.py": "8261e6b7fc393ec2d39164ad52144309a5911d3168b9696920f24a4ad0427c5d",
+      "nonlinear/cyldec/r2_freeze.py": "f87e9fb8fb94f3a82701741988cd63289f59ccc268e702b167453e883f8bbb02",
+      "nonlinear/cyldec/r2_interfaces.py": "e34c2de8aa49e5954caf87c760207dce2bdab9593de138ffed59567d7ae67a73",
+      "nonlinear/cyldec/r2_job.py": "b46bd671805365d089e3292a3c7497c30923149dc4f65d96a9311d667ed6cb26",
+      "nonlinear/cyldec/r2_linear.py": "a785a30144a4215052b76e23a506f8beb31e7047925712c4e3ffd5d0f5b84e87",
+      "nonlinear/cyldec/r2_nested_adapt.py": "8c1892f08ae4c32f2eeb09f83f2b375eecfdaac123582cbff81bb41c734fcf75",
+      "nonlinear/cyldec/r2_nested_job.py": "4d784652d2410edb0564a32a7fda029c563dc340dca378ff6915b9948b43dc26",
+      "nonlinear/cyldec/r2_nested_panel.py": "3591e22c73265874969e20fb13176f1103ab4d93ca3f548681e5355d0f013c8d",
+      "nonlinear/cyldec/r2_nested_solver.py": "4f46f15301e9789514e90526ec9bfb46e5b92929cd36efda4d57328474b75b01",
+      "nonlinear/cyldec/r2_nested_space.py": "61586d14d492ae5eae48fff5d9d41a9c75500ae307c11d610aa1862c01bbadb9",
+      "nonlinear/cyldec/r2_nested_train.py": "ac6f2cc322dfc86bbdc01efd14492d86e210bce5850868d39f2bd4e23caf3ea4",
+      "nonlinear/cyldec/r2_nested_validation.py": "1d64f77fa5455c0956c57debd3852f9ab362eb743387051f77e5a74799d47745",
+      "nonlinear/cyldec/r2_panel.py": "8b4e3da3a69d502f41c2f2cb1e749897a0a4e69257c6c8d501819f24f77b976d",
+      "nonlinear/cyldec/r2_prepare.py": "ddf953022d89fa49465e8f0b2870e3c802a9eb706e54c4b243149c05f2686a60",
+      "nonlinear/cyldec/r2_select.py": "275747ec1d042dea829397041d8d19e298ef0ce8a065b8fa347cf03156fbcd2f",
+      "nonlinear/cyldec/r2_solver.py": "6f5fa6dda8927fda558aefae257705d70a1b93a8d106dbc118e5e59b2fc30a97",
+      "nonlinear/cyldec/r2_space.py": "6b146aced6db94865b3a784a0b056a99cb07699f0340853569a50d90a0f4ad2b",
+      "nonlinear/cyldec/r2_train.py": "d9bf13fbc4f32e897f8b961f254899de11e39ec433c0f269dd64a9eedc7f46b1",
+      "nonlinear/cyldec/r2_train_panel.py": "7d7e4747d5275e8f646a8199d305f6a8435218fb87eb1c1caaf0fb1e7f77fdd6",
+      "nonlinear/cyldec/r2_validation.py": "b365ba3dcf0875e971c16c5352e4ee5edc5e7ff9a3850ce59bc4b522c15c4ef4",
+      "nonlinear/cyldec/r2_validation_audit.py": "40a4cd8c33257fa211be6cb5e4f444eddd68aa70927e19ebcdcfa5ff54e7e0a6",
+      "nonlinear/cyldec/reference95.py": "a4d736e0ed6057d6fdd5729cb6ddbdf7d43e54e28f2e42cb7912728192bb9f0f",
+      "nonlinear/cyldec/refresh_state.py": "61be5962e196d17fb8dfa48d0a3ab56e4fbdec6cbb09a966d985ae0493cd9aa1",
+      "nonlinear/cyldec/replay_validation.py": "58b04e3258a138c7866700ff1f135ec7af93999d4fbf239ae288537b2ab1055c",
+      "nonlinear/cyldec/report.py": "590b91c81eca49e05908299253d310f78fe4914b8f9591354b4f527290b27690",
+      "nonlinear/cyldec/report_sections.py": "94c68ecf902bdaae2e91732caeb245ca789a03a187d2b3a43d26bb8718dce254",
+      "nonlinear/cyldec/select_backend.py": "7af43350736c2aa67bd5b51ee56d20f3cde7a351897292767f65a9db21858ced",
+      "nonlinear/cyldec/select_model.py": "1cb0019a15a9df1dd5a0704cde9b4b4b03f64b3bfe822ecc589c4011346ea184",
+      "nonlinear/cyldec/sensitivity.py": "0112d7975d5fa3f043e6010344a666881c0492a07066e5de109326a1179d7613",
+      "nonlinear/cyldec/smoke_r2.py": "e52b78abfe6ac3b06cb270a21a2ada953d548ff9bf022337cd72323a3e09dd6d",
+      "nonlinear/cyldec/smoke_r2_nested.py": "4a24a2fb6011bc69521c9693dde49eb4d80e6cd85ca25b32efcf966267ad37e9",
+      "nonlinear/cyldec/solenoidal.py": "d7e60b7a3dca30df0b94c03401d61f2355970719d18c2d878fdf09d35aa6a3b9",
+      "nonlinear/cyldec/solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+      "nonlinear/cyldec/space.py": "310f35c69cff1d1a74fa6d1b8e896d406e1354cc2a1d650fa49feaa1b602968f",
+      "nonlinear/cyldec/step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+      "nonlinear/cyldec/submit.py": "d41ef0175380d0a8e2bf726396a984a011dc1f8deb9864ba19e7cca4b4622cc9",
+      "nonlinear/cyldec/threshold_coverage.py": "fe78c9f5481faf646bfc7574a5b2adcab94432cb195215b2a1d62b1884fe9856",
+      "nonlinear/cyldec/verdict.py": "ccaa7a9a5eef7b614cc8db5e792b9c7c1a3b87c8ed83439562a69674cfc01209",
+      "nonlinear/cyldec/viscous.py": "5b17d5885793c0bb9fe681b9ad7b04cca8b31218f1e1ab6ce5d0a59c4eb527b3",
+      "release/adaptive-patch-tree/atree/__init__.py": "14333e3ce6f2cae1bb022da3f63185b251f727ffcd56810e6f65164d9b88cac2",
+      "release/adaptive-patch-tree/atree/dg.py": "ecf32c7ce96b0d30a111ea3b57ff45f1a2095ebe50d3be72682e31f0085cd683",
+      "release/adaptive-patch-tree/atree/solver.py": "5f1d7f39a4b23b6bd5ae5b4d1fad05701853a0e7f1812fdc79c8117546e43c56",
+      "release/adaptive-patch-tree/atree/tree.py": "f82ee52b0a93da36506ac1bbc71ba02f9057a94662d5548a29e1e70a3b32fff2",
+      "release/adaptive-patch-tree/bench/cylinder_case.py": "5d73a15dd19a0c8b550d0aa7cd536690a35983c30038f87d775a8e890cafbde7"
+    }
+  },
+  "config": {
+    "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output",
+    "inputs": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/inputs"
+  },
+  "rule": "Before targets: compare nested widths32/64 and retained constant-rank fallback on actual Re80 policy. Require projected tangent p99<=1e4, parameter change>=.001, median additivity>=1e-4; require majority wake coordinates/area and field error<=1.5 best per threshold; minimize geometric mean counts across .03/.01/.003, within2% prefer smaller width then fewer rank choices. Select each control own fastest stable Re80 step with field gap<=.001; learned wake majority required only for trained candidate.",
+  "status": "complete",
+  "candidates": [
+    {
+      "name": "width32",
+      "width": 32,
+      "rank_options": [
+        10,
+        12,
+        14,
+        16
+      ],
+      "status": "complete",
+      "rejections": [
+        "wake majority"
+      ],
+      "input_model_sha256": "08de55e7868c34b8d39acbc0d4584da68eed56e0e147e4f64f8271435a3189cd",
+      "model_sha256": "edb2263ba25bd9f13207b2e53c67efbc983abc8724284281538dfdf59e352cde",
+      "rows": [
+        {
+          "rank_histogram": {
+            "10": 153,
+            "12": 57,
+            "14": 11,
+            "16": 1
+          },
+          "kind": "trained",
+          "threshold": 0.03,
+          "leaves": 1143,
+          "reduced_leaves": 222,
+          "evolved_unknowns": 20888,
+          "native_unknowns": 16578,
+          "fixed_reduced_unknowns": 1926,
+          "reduced_coordinates": 2384,
+          "learned_unknowns": 2384,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.5309576837416481,
+          "reduced_fraction": 0.11413251627728839,
+          "wake_leaf_fraction": 0.9568965517241379,
+          "wake_area_fraction": 0.9985943210570708,
+          "relative_velocity_reconstruction_error": 0.0024257867467947164,
+          "reduced_levels": {
+            "0": 0,
+            "1": 82,
+            "2": 108,
+            "3": 32,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 622,
+          "pressure_guard_refinements": 2,
+          "closure_passes": 3
+        },
+        {
+          "rank_histogram": {
+            "10": 262,
+            "12": 99,
+            "14": 13,
+            "16": 8
+          },
+          "kind": "trained",
+          "threshold": 0.01,
+          "leaves": 1527,
+          "reduced_leaves": 382,
+          "evolved_unknowns": 28032,
+          "native_unknowns": 20610,
+          "fixed_reduced_unknowns": 3304,
+          "reduced_coordinates": 4118,
+          "learned_unknowns": 4118,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.5243188184364656,
+          "reduced_fraction": 0.1469035388127854,
+          "wake_leaf_fraction": 0.9408866995073891,
+          "wake_area_fraction": 0.9967914438502674,
+          "relative_velocity_reconstruction_error": 0.0014821387944172525,
+          "reduced_levels": {
+            "0": 0,
+            "1": 61,
+            "2": 189,
+            "3": 132,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 1076,
+          "pressure_guard_refinements": 1,
+          "closure_passes": 3
+        },
+        {
+          "rank_histogram": {
+            "10": 437,
+            "12": 208,
+            "14": 20,
+            "16": 9
+          },
+          "kind": "trained",
+          "threshold": 0.003,
+          "leaves": 2694,
+          "reduced_leaves": 674,
+          "evolved_unknowns": 49502,
+          "native_unknowns": 36360,
+          "fixed_reduced_unknowns": 5852,
+          "reduced_coordinates": 7290,
+          "learned_unknowns": 7290,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.4459806680533464,
+          "reduced_fraction": 0.14726677709991515,
+          "wake_leaf_fraction": 0.7910798122065728,
+          "wake_area_fraction": 0.9776256576028395,
+          "relative_velocity_reconstruction_error": 0.0006302554363811759,
+          "reduced_levels": {
+            "0": 0,
+            "1": 6,
+            "2": 388,
+            "3": 280,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 1996,
+          "pressure_guard_refinements": 1,
+          "closure_passes": 3
+        }
+      ],
+      "count_score": 30717.879308901047
+    },
+    {
+      "name": "width64",
+      "width": 64,
+      "rank_options": [
+        10,
+        12,
+        14,
+        16
+      ],
+      "status": "complete",
+      "rejections": [
+        "wake majority"
+      ],
+      "input_model_sha256": "105347705793a26f4c3e2916119cc492cd3cdc24e5f616d390507397853e0ecb",
+      "model_sha256": "8d5a71cd7fb2c288f126cc2ef533baae36cd19bdee0e3fd244ebd68780212aa1",
+      "rows": [
+        {
+          "rank_histogram": {
+            "10": 138,
+            "12": 59,
+            "14": 9,
+            "16": 4
+          },
+          "kind": "trained",
+          "threshold": 0.03,
+          "leaves": 1131,
+          "reduced_leaves": 210,
+          "evolved_unknowns": 20694,
+          "native_unknowns": 16578,
+          "fixed_reduced_unknowns": 1838,
+          "reduced_coordinates": 2278,
+          "learned_unknowns": 2278,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.5302607076350093,
+          "reduced_fraction": 0.11008021648787088,
+          "wake_leaf_fraction": 0.9545454545454546,
+          "wake_area_fraction": 0.9985943210570708,
+          "relative_velocity_reconstruction_error": 0.002417537522183521,
+          "reduced_levels": {
+            "0": 3,
+            "1": 71,
+            "2": 104,
+            "3": 32,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 588,
+          "pressure_guard_refinements": 0,
+          "closure_passes": 2
+        },
+        {
+          "rank_histogram": {
+            "10": 231,
+            "12": 108,
+            "14": 17,
+            "16": 2
+          },
+          "kind": "trained",
+          "threshold": 0.01,
+          "leaves": 1503,
+          "reduced_leaves": 358,
+          "evolved_unknowns": 27606,
+          "native_unknowns": 20610,
+          "fixed_reduced_unknowns": 3120,
+          "reduced_coordinates": 3876,
+          "learned_unknowns": 3876,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.5218093699515347,
+          "reduced_fraction": 0.14040425994349054,
+          "wake_leaf_fraction": 0.93717277486911,
+          "wake_area_fraction": 0.9967914438502674,
+          "relative_velocity_reconstruction_error": 0.001485441760963455,
+          "reduced_levels": {
+            "0": 0,
+            "1": 69,
+            "2": 157,
+            "3": 132,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 1018,
+          "pressure_guard_refinements": 0,
+          "closure_passes": 2
+        },
+        {
+          "rank_histogram": {
+            "10": 449,
+            "12": 208,
+            "14": 15,
+            "16": 8
+          },
+          "kind": "trained",
+          "threshold": 0.003,
+          "leaves": 2700,
+          "reduced_leaves": 680,
+          "evolved_unknowns": 49576,
+          "native_unknowns": 36360,
+          "fixed_reduced_unknowns": 5892,
+          "reduced_coordinates": 7324,
+          "learned_unknowns": 7324,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.44604141291108407,
+          "reduced_fraction": 0.1477327739228659,
+          "wake_leaf_fraction": 0.7925407925407926,
+          "wake_area_fraction": 0.9776256576028395,
+          "relative_velocity_reconstruction_error": 0.0006264714296065643,
+          "reduced_levels": {
+            "0": 0,
+            "1": 3,
+            "2": 401,
+            "3": 276,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 2012,
+          "pressure_guard_refinements": 1,
+          "closure_passes": 3
+        }
+      ],
+      "count_score": 30481.743473234255
+    },
+    {
+      "name": "constant",
+      "width": 64,
+      "rank_options": [
+        16
+      ],
+      "status": "complete",
+      "rejections": [],
+      "input_model_sha256": "ef7bbed29b192f7ef0d93971857860947d1b0bf7f861ede5e63d1a002668f3dd",
+      "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+      "rows": [
+        {
+          "rank_histogram": {
+            "16": 210
+          },
+          "kind": "trained",
+          "threshold": 0.03,
+          "leaves": 1131,
+          "reduced_leaves": 210,
+          "evolved_unknowns": 21776,
+          "native_unknowns": 16578,
+          "fixed_reduced_unknowns": 1838,
+          "reduced_coordinates": 3360,
+          "learned_unknowns": 3360,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.6247675715879509,
+          "reduced_fraction": 0.15429831006612785,
+          "wake_leaf_fraction": 0.9545454545454546,
+          "wake_area_fraction": 0.9985943210570708,
+          "relative_velocity_reconstruction_error": 0.0018572854659655539,
+          "reduced_levels": {
+            "0": 3,
+            "1": 71,
+            "2": 104,
+            "3": 32,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 590,
+          "pressure_guard_refinements": 1,
+          "closure_passes": 3
+        },
+        {
+          "rank_histogram": {
+            "16": 340
+          },
+          "kind": "trained",
+          "threshold": 0.01,
+          "leaves": 1485,
+          "reduced_leaves": 340,
+          "evolved_unknowns": 29022,
+          "native_unknowns": 20610,
+          "fixed_reduced_unknowns": 2972,
+          "reduced_coordinates": 5440,
+          "learned_unknowns": 5440,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.6151062867480778,
+          "reduced_fraction": 0.18744400799393562,
+          "wake_leaf_fraction": 0.9340659340659341,
+          "wake_area_fraction": 0.9967914438502674,
+          "relative_velocity_reconstruction_error": 0.001261690223834701,
+          "reduced_levels": {
+            "0": 0,
+            "1": 75,
+            "2": 133,
+            "3": 132,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 972,
+          "pressure_guard_refinements": 0,
+          "closure_passes": 2
+        },
+        {
+          "rank_histogram": {
+            "16": 623
+          },
+          "kind": "trained",
+          "threshold": 0.003,
+          "leaves": 2643,
+          "reduced_leaves": 623,
+          "evolved_unknowns": 51796,
+          "native_unknowns": 36360,
+          "fixed_reduced_unknowns": 5468,
+          "reduced_coordinates": 9968,
+          "learned_unknowns": 9968,
+          "pod_unknowns": 0,
+          "wake_coordinate_fraction": 0.534763948497854,
+          "reduced_fraction": 0.19244729322727624,
+          "wake_leaf_fraction": 0.7777777777777778,
+          "wake_area_fraction": 0.9776256576028395,
+          "relative_velocity_reconstruction_error": 0.0005348972394833357,
+          "reduced_levels": {
+            "0": 0,
+            "1": 13,
+            "2": 370,
+            "3": 240,
+            "4": 0,
+            "5": 0
+          },
+          "fit_count": 1882,
+          "pressure_guard_refinements": 5,
+          "closure_passes": 3
+        }
+      ],
+      "count_score": 31988.99204617227
+    }
+  ],
+  "rows": [
+    {
+      "key": "trained_tol0.01_rep0",
+      "kind": "trained",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": [
+        16
+      ],
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.380534394814586,
+        "St": 0.26278833493809317,
+        "period_spread": 0.10382319660992413,
+        "CD_max": 3.1521613457862125,
+        "CD_min": 3.145289293257379,
+        "CL_max": 0.1618840309204195,
+        "CL_min": -0.20747378951705425,
+        "dp": 2.348133490798439,
+        "cycle_amplitude_spread": 0.3800757221676063,
+        "cycle_spreads": {
+          "CD_max": 0.10380070635645396,
+          "CL_max": 0.3800757221676063,
+          "dp": 0.015016050049228841
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748629862977,
+            "end": 0.4293439046269468,
+            "period": 0.40192915599708384,
+            "CD_max": 3.492054535961236,
+            "CL_max": 0.13191255111270692,
+            "CL_min": -0.16785741158011075,
+            "dp": 2.3840753855860113
+          },
+          {
+            "begin": 0.4293439046269468,
+            "end": 0.8065970743662102,
+            "period": 0.37725316973926337,
+            "CD_max": 3.215908143198881,
+            "CL_max": 0.14937154786823448,
+            "CL_min": -0.16240986180956007,
+            "dp": 2.353158796137474
+          },
+          {
+            "begin": 0.8065970743662102,
+            "end": 1.1690179330736208,
+            "period": 0.3624208587074106,
+            "CD_max": 3.1509343765356412,
+            "CL_max": 0.1918555107281321,
+            "CL_min": -0.20747378951705425,
+            "dp": 2.348608263984113
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748629862977,
+            0.12181565632731645
+          ],
+          [
+            0.4293439046269468,
+            0.1420094458980974
+          ],
+          [
+            0.8065970743662102,
+            0.15673364983837154
+          ],
+          [
+            1.1690179330736208,
+            0.22697737161789264
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.3806335987036465,
+        "St": 0.26271984486019573,
+        "CD_max": 3.1521132410357304,
+        "CD_min": 3.1453405227679654,
+        "CL_max": 0.16187306681809133,
+        "CL_min": -0.20747267409673498,
+        "dp": 2.3481448307851336,
+        "period_spread": 0.10082419012174045
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.01582202408462763,
+      "wall_seconds": 311.76031320076436,
+      "seconds_per_time": 259.80026100063697,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 311.76031320076436,
+      "developed_seconds_per_time": 259.80026100063697,
+      "initial_seconds": 13.778355901129544,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 38679,
+      "cg_iterations": 38679,
+      "velocity_iterations": 136034,
+      "poisson_residual_max": 6.327632600299765e-14,
+      "velocity_residual_max": 9.99820192396311e-11,
+      "mean_leaves": 1333.5000000000027,
+      "mean_reduced_leaves": 250.4999999999996,
+      "mean_unknowns": 25683.666666666653,
+      "mean_native_unknowns": 19493.99999999999,
+      "mean_fixed_reduced_unknowns": 2181.6666666666715,
+      "mean_reduced_coordinates": 4007.9999999999936,
+      "reduced_coordinate_fraction": 0.15605248471791394,
+      "wake_reduced_leaf_fraction": 0.8502333474755999,
+      "wake_reduced_area_fraction": 0.9554329743454988,
+      "wake_reduced_coordinate_fraction": 0.5738900091877736,
+      "learned_coordinate_fraction": 0.15605248471791394,
+      "learned_pressure_kernel_max": 2.081516982505026e-16,
+      "regrids": 24,
+      "fit_count": 14784,
+      "pressure_guard_refinements": 23,
+      "rank_switches": 0,
+      "final_rank_histogram": {
+        "16": 284
+      },
+      "coordinate_activity": [
+        [
+          0.1,
+          1.1381859409986246,
+          11.2073439482724,
+          0.0029814369470842587,
+          0.0035940008408849597,
+          219
+        ],
+        [
+          0.2,
+          1.3489144176759134,
+          7.539620700503424,
+          0.0036976257535030537,
+          0.004160207137815919,
+          234
+        ],
+        [
+          0.3,
+          1.430165346065692,
+          5.124863311260078,
+          0.004207039987757726,
+          0.0046605383124123595,
+          236
+        ],
+        [
+          0.39999999999999997,
+          1.469454693779892,
+          4.063580882224865,
+          0.004641284734337547,
+          0.005210716352405677,
+          231
+        ],
+        [
+          0.49999999999999994,
+          1.5079210444809836,
+          3.9979325818887967,
+          0.00475257066650342,
+          0.005209220922660805,
+          246
+        ],
+        [
+          0.6,
+          1.5531176735819436,
+          4.168308820757458,
+          0.005160297642533033,
+          0.005707003922100712,
+          260
+        ],
+        [
+          0.7000000000000001,
+          1.5845775760849783,
+          5.253234333221046,
+          0.005200826947865549,
+          0.005663476016205749,
+          278
+        ],
+        [
+          0.8000000000000002,
+          1.6203798866455659,
+          6.071623617289991,
+          0.005863316269953692,
+          0.006450796449244371,
+          279
+        ],
+        [
+          0.9000000000000002,
+          1.6332853745322753,
+          8.125107921522336,
+          0.005616185054118433,
+          0.006002045841265721,
+          284
+        ],
+        [
+          1.0000000000000002,
+          1.6625215530411617,
+          9.576694523935284,
+          0.006478155609602239,
+          0.006816757323395925,
+          285
+        ],
+        [
+          1.1000000000000003,
+          1.6877162884448904,
+          12.233299743051369,
+          0.006496357154862982,
+          0.006782094594569863,
+          291
+        ],
+        [
+          1.2,
+          1.6897971845693367,
+          15.159973202288969,
+          0.006286559113532249,
+          0.006218123353676213,
+          284
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5412,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 155092,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.727390641010354e-14,
+      "fixed_reduced_coordinates": 2478,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 195,
+        "1": 19,
+        "2": 2,
+        "3": 0,
+        "4": 29,
+        "5": 0,
+        "6": 1,
+        "7": 0,
+        "8": 27,
+        "9": 0,
+        "10": 1,
+        "11": 0,
+        "12": 8,
+        "13": 2,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1348764,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 311.6895827995613,
+      "mean_pressure_coefficients": 5334.000000000011,
+      "trained_flow_model": true,
+      "final_latent_norm": 1.692541172067749,
+      "final_reduced_leaves": 284,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "trained_1.6",
+      "subdirectory": "trained_1.6",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/trained_1.6",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "trained",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.1509343765356412,
+        "CL_max": 0.22697737161789264,
+        "St": 0.27592230854662797,
+        "dp": 2.348608263984113
+      },
+      "single_cycle_interval": [
+        0.8065970743662102,
+        1.1690179330736208
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "da794708a8c6e6da6afbc385169ed18ae3fca20e284c627d5ce4a737a71c6efb",
+      "weak_divergence_max": 3.8954826705224374e-16,
+      "history_path": "out/cluster/cyr2nval27/output/trained_1.6/trained_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.01582202408462763,
+        "initialization": 13.778355901129544,
+        "batched_time_advances": 237.09878805279732,
+        "adaptation_fits_and_rebuilds": 49.7030635131523,
+        "other_measured_overhead": 11.164283709600568,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 1.0913936421275139e-11,
+          "mean_reduced_coordinates": 5.9117155615240335e-12
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.4766129872537054,
+        "minimum_latent_norm": 1.1381859409986246,
+        "minimum_latent_rate_norm": 3.9979325818887967,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    },
+    {
+      "key": "trained_tol0.01_rep0",
+      "kind": "trained",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": [
+        16
+      ],
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.953125
+        ],
+        [
+          0.5079999999999999,
+          2.44140625
+        ],
+        [
+          0.5099999999999999,
+          3.0517578125
+        ],
+        [
+          0.5119999999999999,
+          3.2
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.3805148914620628,
+        "St": 0.26280180419685356,
+        "period_spread": 0.10383390557072347,
+        "CD_max": 3.1521622475356685,
+        "CD_min": 3.1453214238078813,
+        "CL_max": 0.1618830394323274,
+        "CL_min": -0.20747175243103527,
+        "dp": 2.3481357061971826,
+        "cycle_amplitude_spread": 0.3800666858911562,
+        "cycle_spreads": {
+          "CD_max": 0.10380049035488398,
+          "CL_max": 0.3800666858911562,
+          "dp": 0.015014105674442889
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748628127678,
+            "end": 0.4293439046252052,
+            "period": 0.40192915599707757,
+            "CD_max": 3.4920545359608988,
+            "CL_max": 0.13191255111282787,
+            "CL_min": -0.16785741157998435,
+            "dp": 2.38407538558598
+          },
+          {
+            "begin": 0.4293439046252052,
+            "end": 0.8065406143255642,
+            "period": 0.377196709700359,
+            "CD_max": 3.215908143199637,
+            "CL_max": 0.14936912764617044,
+            "CL_min": -0.1624026932392486,
+            "dp": 2.3531566344363033
+          },
+          {
+            "begin": 0.8065406143255642,
+            "end": 1.1689594230143159,
+            "period": 0.36241880868875165,
+            "CD_max": 3.150935062641657,
+            "CL_max": 0.19185352775182693,
+            "CL_min": -0.20747175243103527,
+            "dp": 2.348612844390314
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748628127678,
+            0.12181565632751934
+          ],
+          [
+            0.4293439046252052,
+            0.1420094458981364
+          ],
+          [
+            0.8065406143255642,
+            0.15672880939420447
+          ],
+          [
+            1.1689594230143159,
+            0.2269782461094494
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.3801287228655157,
+        "St": 0.26306878166472736,
+        "CD_max": 3.152082013793021,
+        "CD_min": 3.1453716945591523,
+        "CL_max": 0.16187254271327925,
+        "CL_min": -0.20746985028399964,
+        "dp": 2.3481527489612795,
+        "period_spread": 0.10490548182329734
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.2892686929553747,
+      "wall_seconds": 256.82038596179336,
+      "seconds_per_time": 214.01698830149448,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 256.82038596179336,
+      "developed_seconds_per_time": 214.01698830149448,
+      "initial_seconds": 10.9583594892174,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 30721,
+      "cg_iterations": 30721,
+      "velocity_iterations": 112494,
+      "poisson_residual_max": 6.434413075137627e-14,
+      "velocity_residual_max": 9.998202109358823e-11,
+      "mean_leaves": 1333.5000000000027,
+      "mean_reduced_leaves": 250.4999999999996,
+      "mean_unknowns": 25683.666666666653,
+      "mean_native_unknowns": 19493.99999999999,
+      "mean_fixed_reduced_unknowns": 2181.6666666666715,
+      "mean_reduced_coordinates": 4007.9999999999936,
+      "reduced_coordinate_fraction": 0.15605248471791394,
+      "wake_reduced_leaf_fraction": 0.8502333474755999,
+      "wake_reduced_area_fraction": 0.9554329743454988,
+      "wake_reduced_coordinate_fraction": 0.5738900091877736,
+      "learned_coordinate_fraction": 0.15605248471791394,
+      "learned_pressure_kernel_max": 2.081516982505026e-16,
+      "regrids": 24,
+      "fit_count": 14784,
+      "pressure_guard_refinements": 23,
+      "rank_switches": 0,
+      "final_rank_histogram": {
+        "16": 284
+      },
+      "coordinate_activity": [
+        [
+          0.1,
+          1.1381859409986226,
+          11.207343948271818,
+          0.0029814369470842596,
+          0.0035940008408849823,
+          219
+        ],
+        [
+          0.2,
+          1.34891441767591,
+          7.539620700503314,
+          0.003697625753503026,
+          0.004160207137815898,
+          234
+        ],
+        [
+          0.3,
+          1.4301653460656982,
+          5.124863311260329,
+          0.004207039987757757,
+          0.004660538312412371,
+          236
+        ],
+        [
+          0.39999999999999997,
+          1.4694546937798982,
+          4.06358088222513,
+          0.004641284734337582,
+          0.005210716352405713,
+          231
+        ],
+        [
+          0.49999999999999994,
+          1.5079210444809887,
+          3.9979325818888816,
+          0.004752570666503458,
+          0.005209220922660827,
+          246
+        ],
+        [
+          0.6,
+          1.5531177949530726,
+          4.168271735183894,
+          0.005160297859183392,
+          0.005707003589567849,
+          260
+        ],
+        [
+          0.7000000000000001,
+          1.5845778772289654,
+          5.2528894282479595,
+          0.005200827760572885,
+          0.005663474561519753,
+          278
+        ],
+        [
+          0.8000000000000002,
+          1.6203804287850627,
+          6.071464968723101,
+          0.00586331786344442,
+          0.006450792634511843,
+          279
+        ],
+        [
+          0.9000000000000002,
+          1.633286417980641,
+          8.124532263107715,
+          0.005616188625772131,
+          0.006002042809509644,
+          284
+        ],
+        [
+          1.0000000000000002,
+          1.6625232221922457,
+          9.576205557172518,
+          0.006478173538551996,
+          0.00681674932572771,
+          285
+        ],
+        [
+          1.1000000000000003,
+          1.6877190981142574,
+          12.232732547864888,
+          0.006496371388283804,
+          0.006782073664038839,
+          291
+        ],
+        [
+          1.2,
+          1.6898025506100183,
+          15.159354330468584,
+          0.006286605084886763,
+          0.006218122562234909,
+          284
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5412,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 155092,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.727390641010354e-14,
+      "fixed_reduced_coordinates": 2478,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 195,
+        "1": 19,
+        "2": 2,
+        "3": 0,
+        "4": 29,
+        "5": 0,
+        "6": 1,
+        "7": 0,
+        "8": 27,
+        "9": 0,
+        "10": 1,
+        "11": 0,
+        "12": 8,
+        "13": 2,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1348764,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 256.47824751213193,
+      "mean_pressure_coefficients": 5334.000000000011,
+      "trained_flow_model": true,
+      "final_latent_norm": 1.6925466451827864,
+      "final_reduced_leaves": 284,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "trained_3.2",
+      "subdirectory": "trained_3.2",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/trained_3.2",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "trained",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 3.2,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.150935062641657,
+        "CL_max": 0.2269782461094494,
+        "St": 0.27592386929862917,
+        "dp": 2.348612844390314
+      },
+      "single_cycle_interval": [
+        0.8065406143255642,
+        1.1689594230143159
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "739014c249314e28ed08c0a58e7e55776f649809e15e97b6daef47988455324d",
+      "weak_divergence_max": 4.0403103231945665e-16,
+      "history_path": "out/cluster/cyr2nval27/output/trained_3.2/trained_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.2892686929553747,
+        "initialization": 10.9583594892174,
+        "batched_time_advances": 189.21993454732,
+        "adaptation_fits_and_rebuilds": 49.44105955213308,
+        "other_measured_overhead": 6.911763680167496,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 1.0913936421275139e-11,
+          "mean_reduced_coordinates": 5.9117155615240335e-12
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25683.666666666668,
+        "mean_pressure_coefficients": 5334.0,
+        "mean_leaves": 1333.5,
+        "mean_reduced_leaves": 250.49999999999997,
+        "mean_native_unknowns": 19494.000000000004,
+        "mean_fixed_reduced_unknowns": 2181.666666666667,
+        "mean_reduced_coordinates": 4007.9999999999995,
+        "reduced_coordinate_fraction": 0.15605248471791408,
+        "wake_reduced_coordinate_fraction": 0.5738900091877766,
+        "wake_reduced_leaf_fraction": 0.8502333474756043,
+        "wake_reduced_area_fraction": 0.955432974345504
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.4766130948995753,
+        "minimum_latent_norm": 1.1381859409986226,
+        "minimum_latent_rate_norm": 3.9979325818888816,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    },
+    {
+      "key": "trained_tol0.01_rep0",
+      "kind": "trained",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "failed",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": [
+        16
+      ],
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "error": "FloatingPointError('replacement instability at 0.58')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_nested_job.py\", line 77, in main\n    state,info=solver.run(a.end,a.sample,log=key,snapshot=checkpoint)\n               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_nested_solver.py\", line 134, in run\n    if not np.isfinite(full).all() or abs(full).max()>100:raise FloatingPointError(f'replacement instability at {t}')\n                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFloatingPointError: replacement instability at 0.58\n",
+      "last_observed_time": 0.578,
+      "panel": "trained_6.4",
+      "subdirectory": "trained_6.4",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/trained_6.4",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "trained",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 6.4,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "retained_raw_arrays": []
+    },
+    {
+      "key": "pod_tol0.01_rep0",
+      "kind": "pod",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": [
+        16
+      ],
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.3806717579350883,
+        "St": 0.26269350934368996,
+        "period_spread": 0.1050459375087023,
+        "CD_max": 3.151509418798991,
+        "CD_min": 3.1450518281381696,
+        "CL_max": 0.16031902409341928,
+        "CL_min": -0.20490604858504255,
+        "dp": 2.3478713055334994,
+        "cycle_amplitude_spread": 0.36962993671336103,
+        "cycle_spreads": {
+          "CD_max": 0.10371681856141433,
+          "CL_max": 0.36962993671336103,
+          "dp": 0.015091200258471554
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748627730436,
+            "end": 0.4296814241092833,
+            "period": 0.40226667548155287,
+            "CD_max": 3.4915634760904277,
+            "CL_max": 0.1314578691551298,
+            "CL_min": -0.16703536974237507,
+            "dp": 2.3839831201791637
+          },
+          {
+            "begin": 0.4296814241092833,
+            "end": 0.8071513686468197,
+            "period": 0.3774699445375364,
+            "CD_max": 3.215666358071144,
+            "CL_max": 0.14784924797073312,
+            "CL_min": -0.16169550670679805,
+            "dp": 2.353078927571439
+          },
+          {
+            "begin": 0.8071513686468197,
+            "end": 1.1694300224329954,
+            "period": 0.36227865378617574,
+            "CD_max": 3.1507506838347665,
+            "CL_max": 0.18918017903170875,
+            "CL_min": -0.20490604858504255,
+            "dp": 2.3483407095384385
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748627730436,
+            0.12181565632743309
+          ],
+          [
+            0.4296814241092833,
+            0.14110008198282653
+          ],
+          [
+            0.8071513686468197,
+            0.15459841395863974
+          ],
+          [
+            1.1694300224329954,
+            0.2237619441047778
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.380667939483772,
+        "St": 0.26269614440241834,
+        "CD_max": 3.151522653741494,
+        "CD_min": 3.1451024568990786,
+        "CL_max": 0.16031220801608526,
+        "CL_min": -0.20490569390589666,
+        "dp": 2.3478540700794466,
+        "period_spread": 0.10507059112486575
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.29452934488654137,
+      "wall_seconds": 288.848775700666,
+      "seconds_per_time": 240.70731308388835,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 288.848775700666,
+      "developed_seconds_per_time": 240.70731308388835,
+      "initial_seconds": 8.130462610162795,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 38679,
+      "cg_iterations": 38679,
+      "velocity_iterations": 129016,
+      "poisson_residual_max": 6.090077116401223e-14,
+      "velocity_residual_max": 9.999835384011207e-11,
+      "mean_leaves": 1315.0000000000007,
+      "mean_reduced_leaves": 231.83333333333377,
+      "mean_unknowns": 25257.33333333333,
+      "mean_native_unknowns": 19496.999999999993,
+      "mean_fixed_reduced_unknowns": 2050.9999999999945,
+      "mean_reduced_coordinates": 3709.3333333333403,
+      "reduced_coordinate_fraction": 0.1468616375442119,
+      "wake_reduced_leaf_fraction": 0.8393422839040534,
+      "wake_reduced_area_fraction": 0.9553640797967027,
+      "wake_reduced_coordinate_fraction": 0.5655261787089136,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 3.7768876628594593e-16,
+      "regrids": 24,
+      "fit_count": 13650,
+      "pressure_guard_refinements": 16,
+      "rank_switches": 0,
+      "final_rank_histogram": {
+        "16": 284
+      },
+      "coordinate_activity": [
+        [
+          0.1,
+          1.2048308665103618,
+          11.376874927875301,
+          0.00315384166763126,
+          0.0034158195483470688,
+          195
+        ],
+        [
+          0.2,
+          1.4430343896237765,
+          7.817577538593011,
+          0.0035406828094808373,
+          0.0035673348563171657,
+          237
+        ],
+        [
+          0.3,
+          1.5399317981159264,
+          5.404160103705937,
+          0.004298353573798185,
+          0.00442318618814121,
+          222
+        ],
+        [
+          0.39999999999999997,
+          1.5922413369079056,
+          4.282734628227518,
+          0.004805543445181511,
+          0.004970990558186669,
+          213
+        ],
+        [
+          0.49999999999999994,
+          1.628636823102634,
+          4.170700255451771,
+          0.005333748292956806,
+          0.0057027722427884335,
+          216
+        ],
+        [
+          0.6,
+          1.6830485333957503,
+          4.076123491985945,
+          0.005882134625820922,
+          0.00654046943988823,
+          233
+        ],
+        [
+          0.7000000000000001,
+          1.7169186910920373,
+          5.238937588809986,
+          0.005852945631255802,
+          0.006316561025015071,
+          251
+        ],
+        [
+          0.8000000000000002,
+          1.7602264523149154,
+          5.874091853622159,
+          0.006533655564203623,
+          0.007177061477268832,
+          256
+        ],
+        [
+          0.9000000000000002,
+          1.7792127476587902,
+          7.997943400294513,
+          0.006070620292684711,
+          0.0063980138363109815,
+          263
+        ],
+        [
+          1.0000000000000002,
+          1.7986112587419303,
+          9.466921936315346,
+          0.006723236616141933,
+          0.0069611199100124335,
+          270
+        ],
+        [
+          1.1000000000000003,
+          1.8272601577169816,
+          12.496310853574885,
+          0.006571161409895079,
+          0.006835677981053747,
+          285
+        ],
+        [
+          1.2,
+          1.8262160269439673,
+          15.130001360347878,
+          0.006963697181210204,
+          0.006816749758508262,
+          276
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5412,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 154432,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.739505508856791e-14,
+      "fixed_reduced_coordinates": 2470,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 196,
+        "1": 18,
+        "2": 2,
+        "3": 0,
+        "4": 30,
+        "5": 1,
+        "6": 1,
+        "7": 0,
+        "8": 29,
+        "9": 0,
+        "10": 1,
+        "11": 0,
+        "12": 4,
+        "13": 2,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1335462,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 288.5098733296618,
+      "mean_pressure_coefficients": 5260.000000000003,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.8425850818911411,
+      "final_reduced_leaves": 284,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "pod_1.6",
+      "subdirectory": "pod_1.6",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/pod_1.6",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "pod",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.1507506838347665,
+        "CL_max": 0.2237619441047778,
+        "St": 0.276030616087643,
+        "dp": 2.3483407095384385
+      },
+      "single_cycle_interval": [
+        0.8071513686468197,
+        1.1694300224329954
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "91127d0257a745b0d3e7423c2e84349b559626739852bf3d3d51bc42eff136bd",
+      "weak_divergence_max": 5.191699414432206e-16,
+      "history_path": "out/cluster/cyr2nval27/output/pod_1.6/pod_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.29452934488654137,
+        "initialization": 8.130462610162795,
+        "batched_time_advances": 221.95861599501222,
+        "adaptation_fits_and_rebuilds": 52.096087847836316,
+        "other_measured_overhead": 6.369079902768135,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 1.0913936421275139e-11,
+          "mean_reduced_coordinates": 7.73070496506989e-12
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.4885031643215966,
+        "minimum_latent_norm": 1.2048308665103618,
+        "minimum_latent_rate_norm": 4.076123491985945,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    },
+    {
+      "key": "pod_tol0.01_rep0",
+      "kind": "pod",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": [
+        16
+      ],
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.953125
+        ],
+        [
+          0.5079999999999999,
+          2.44140625
+        ],
+        [
+          0.5099999999999999,
+          3.0517578125
+        ],
+        [
+          0.5119999999999999,
+          3.2
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.3806529894601867,
+        "St": 0.2627064617088978,
+        "period_spread": 0.10508646221302155,
+        "CD_max": 3.151510820993059,
+        "CD_min": 3.1450849878937195,
+        "CL_max": 0.16031877369078046,
+        "CL_min": -0.20490550917437717,
+        "dp": 2.3478730308637656,
+        "cycle_amplitude_spread": 0.36962788370903815,
+        "cycle_spreads": {
+          "CD_max": 0.10371660356577893,
+          "CL_max": 0.36962788370903815,
+          "dp": 0.01508968449442053
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748629321042,
+            "end": 0.429681424108597,
+            "period": 0.40226667547927597,
+            "CD_max": 3.4915634760906067,
+            "CL_max": 0.13145786915509688,
+            "CL_min": -0.1670353697419831,
+            "dp": 2.383983120178863
+          },
+          {
+            "begin": 0.429681424108597,
+            "end": 0.8071085175237869,
+            "period": 0.3774270934151899,
+            "CD_max": 3.215666358071319,
+            "CL_max": 0.14784828619914603,
+            "CL_min": -0.16169368074263105,
+            "dp": 2.3530766699764567
+          },
+          {
+            "begin": 0.8071085175237869,
+            "end": 1.1693737170098812,
+            "period": 0.36226519948609437,
+            "CD_max": 3.150751366701006,
+            "CL_max": 0.189179678226464,
+            "CL_min": -0.20490550917437717,
+            "dp": 2.3483442828531365
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748629321042,
+            0.12181565632739914
+          ],
+          [
+            0.429681424108597,
+            0.1411000819827946
+          ],
+          [
+            0.8071085175237869,
+            0.15459649041549745
+          ],
+          [
+            1.1693737170098812,
+            0.22376286603743056
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.3806632473650467,
+        "St": 0.2626993824389421,
+        "CD_max": 3.1515286285273456,
+        "CD_min": 3.1451347098227784,
+        "CL_max": 0.16031121920842423,
+        "CL_min": -0.20490542824409305,
+        "dp": 2.3478544786271556,
+        "period_spread": 0.10508072233181931
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.33089181315153837,
+      "wall_seconds": 252.71128704305738,
+      "seconds_per_time": 210.59273920254782,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 252.71128704305738,
+      "developed_seconds_per_time": 210.59273920254782,
+      "initial_seconds": 9.969673092477024,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 30721,
+      "cg_iterations": 30721,
+      "velocity_iterations": 111125,
+      "poisson_residual_max": 5.898849439435337e-14,
+      "velocity_residual_max": 9.99809875855385e-11,
+      "mean_leaves": 1315.0000000000007,
+      "mean_reduced_leaves": 231.83333333333377,
+      "mean_unknowns": 25257.33333333333,
+      "mean_native_unknowns": 19496.999999999993,
+      "mean_fixed_reduced_unknowns": 2050.9999999999945,
+      "mean_reduced_coordinates": 3709.3333333333403,
+      "reduced_coordinate_fraction": 0.1468616375442119,
+      "wake_reduced_leaf_fraction": 0.8393422839040534,
+      "wake_reduced_area_fraction": 0.9553640797967027,
+      "wake_reduced_coordinate_fraction": 0.5655261787089136,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 3.7768876628594593e-16,
+      "regrids": 24,
+      "fit_count": 13650,
+      "pressure_guard_refinements": 16,
+      "rank_switches": 0,
+      "final_rank_histogram": {
+        "16": 284
+      },
+      "coordinate_activity": [
+        [
+          0.1,
+          1.204830866510362,
+          11.37687492787513,
+          0.0031538416676312867,
+          0.0034158195483470896,
+          195
+        ],
+        [
+          0.2,
+          1.4430343896237747,
+          7.817577538592578,
+          0.00354068280948082,
+          0.0035673348563171735,
+          237
+        ],
+        [
+          0.3,
+          1.539931798115924,
+          5.404160103705931,
+          0.004298353573798079,
+          0.004423186188141179,
+          222
+        ],
+        [
+          0.39999999999999997,
+          1.592241336907904,
+          4.282734628227445,
+          0.00480554344518144,
+          0.004970990558186627,
+          213
+        ],
+        [
+          0.49999999999999994,
+          1.628636823102631,
+          4.170700255451912,
+          0.005333748292956822,
+          0.0057027722427883745,
+          216
+        ],
+        [
+          0.6,
+          1.6830488729426478,
+          4.075896854039933,
+          0.005882135299733537,
+          0.006540471523699394,
+          233
+        ],
+        [
+          0.7000000000000001,
+          1.7169192411297554,
+          5.238643287653189,
+          0.005852947197596641,
+          0.0063165594113379735,
+          251
+        ],
+        [
+          0.8000000000000002,
+          1.7602271370127303,
+          5.873881539867076,
+          0.0065336601837586335,
+          0.00717705848834003,
+          256
+        ],
+        [
+          0.9000000000000002,
+          1.779213980164814,
+          7.9971889530227696,
+          0.006070629906697276,
+          0.006398012069787326,
+          263
+        ],
+        [
+          1.0000000000000002,
+          1.7986119354637589,
+          9.466124584144959,
+          0.006723254159088582,
+          0.006961113047177163,
+          270
+        ],
+        [
+          1.1000000000000003,
+          1.8272622376897305,
+          12.495350190585695,
+          0.006571166187109308,
+          0.006835660704072933,
+          285
+        ],
+        [
+          1.2,
+          1.8262196197635725,
+          15.12939340310602,
+          0.006963750277954862,
+          0.006816752473656212,
+          276
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5412,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 154432,
+      "pressure_roundoff_prune_threshold": 3.572354790610812e-14,
+      "pressure_discarded_roundoff_norm": 3.739505508856791e-14,
+      "fixed_reduced_coordinates": 2470,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 196,
+        "1": 18,
+        "2": 2,
+        "3": 0,
+        "4": 30,
+        "5": 1,
+        "6": 1,
+        "7": 0,
+        "8": 29,
+        "9": 0,
+        "10": 1,
+        "11": 0,
+        "12": 4,
+        "13": 2,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1335462,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 252.3338971650228,
+      "mean_pressure_coefficients": 5260.000000000003,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.8425886900355686,
+      "final_reduced_leaves": 284,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "pod_3.2",
+      "subdirectory": "pod_3.2",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/pod_3.2",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "pod",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 3.2,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.150751366701006,
+        "CL_max": 0.22376286603743056,
+        "St": 0.2760408676899105,
+        "dp": 2.3483442828531365
+      },
+      "single_cycle_interval": [
+        0.8071085175237869,
+        1.1693737170098812
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "32c28b8ed8461043438b99653c850f74d96d85ea82a9469d945a0ee44d78fc22",
+      "weak_divergence_max": 4.791937976279046e-16,
+      "history_path": "out/cluster/cyr2nval27/output/pod_3.2/pod_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.33089181315153837,
+        "initialization": 9.969673092477024,
+        "batched_time_advances": 183.50225417502224,
+        "adaptation_fits_and_rebuilds": 52.437453363090754,
+        "other_measured_overhead": 6.471014599315822,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 1.0913936421275139e-11,
+          "mean_reduced_coordinates": 7.73070496506989e-12
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25257.333333333332,
+        "mean_pressure_coefficients": 5259.999999999999,
+        "mean_leaves": 1314.9999999999998,
+        "mean_reduced_leaves": 231.8333333333333,
+        "mean_native_unknowns": 19496.999999999996,
+        "mean_fixed_reduced_unknowns": 2051.0,
+        "mean_reduced_coordinates": 3709.3333333333326,
+        "reduced_coordinate_fraction": 0.14686163754421155,
+        "wake_reduced_coordinate_fraction": 0.565526178708915,
+        "wake_reduced_leaf_fraction": 0.8393422839040577,
+        "wake_reduced_area_fraction": 0.9553640797967111
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.4885038032867699,
+        "minimum_latent_norm": 1.204830866510362,
+        "minimum_latent_rate_norm": 4.075896854039933,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    },
+    {
+      "key": "bubble_tol0.01_rep0",
+      "kind": "bubble",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": null,
+      "leaf_reduced_dimension": 30,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.3802083657569506,
+        "St": 0.26301367620071076,
+        "period_spread": 0.09773737628488983,
+        "CD_max": 3.1517145823571924,
+        "CD_min": 3.1450166558478885,
+        "CL_max": 0.16080038205474284,
+        "CL_min": -0.2044021299892543,
+        "dp": 2.3482111095357703,
+        "cycle_amplitude_spread": 0.3665975675082295,
+        "cycle_spreads": {
+          "CD_max": 0.10369196956999883,
+          "CL_max": 0.3665975675082295,
+          "dp": 0.014938825975466096
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748630657904,
+            "end": 0.4297099669203003,
+            "period": 0.4022952182896424,
+            "CD_max": 3.491281773595991,
+            "CL_max": 0.1320828708185383,
+            "CL_min": -0.16534638409618033,
+            "dp": 2.383998192977433
+          },
+          {
+            "begin": 0.4297099669203003,
+            "end": 0.8029051957225175,
+            "period": 0.3731952288022172,
+            "CD_max": 3.2156056904319934,
+            "CL_max": 0.14841072175057585,
+            "CL_min": -0.16255549844438316,
+            "dp": 2.352883846183085
+          },
+          {
+            "begin": 0.8029051957225175,
+            "end": 1.1680398459015098,
+            "period": 0.36513465017899227,
+            "CD_max": 3.1505687567678713,
+            "CL_max": 0.18951789329094737,
+            "CL_min": -0.2044021299892543,
+            "dp": 2.3487146941337618
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748630657904,
+            0.12181565632752496
+          ],
+          [
+            0.4297099669203003,
+            0.14235008530955168
+          ],
+          [
+            0.8029051957225175,
+            0.15447135819160002
+          ],
+          [
+            1.1680398459015098,
+            0.22456442839029475
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.3800520914392376,
+        "St": 0.2631218252774381,
+        "CD_max": 3.1516199425936096,
+        "CD_min": 3.1450635901624366,
+        "CL_max": 0.16075601034425135,
+        "CL_min": -0.20438117155281427,
+        "dp": 2.348250207118605,
+        "period_spread": 0.0954872840989607
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.3009963156655431,
+      "wall_seconds": 258.10584334563464,
+      "seconds_per_time": 215.08820278802887,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 258.10584334563464,
+      "developed_seconds_per_time": 215.08820278802887,
+      "initial_seconds": 8.426829339005053,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 38679,
+      "cg_iterations": 38679,
+      "velocity_iterations": 123207,
+      "poisson_residual_max": 6.162162160648819e-14,
+      "velocity_residual_max": 9.999997471781329e-11,
+      "mean_leaves": 1313.7499999999955,
+      "mean_reduced_leaves": 108.25000000000024,
+      "mean_unknowns": 25812.5,
+      "mean_native_unknowns": 21699.00000000002,
+      "mean_fixed_reduced_unknowns": 1039.2499999999968,
+      "mean_reduced_coordinates": 3074.2499999999854,
+      "reduced_coordinate_fraction": 0.11909927360774761,
+      "wake_reduced_leaf_fraction": 0.3939945404913558,
+      "wake_reduced_area_fraction": 0.7629693221437678,
+      "wake_reduced_coordinate_fraction": 0.4323535616342016,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 3.7768876628594593e-16,
+      "regrids": 24,
+      "fit_count": 13568,
+      "pressure_guard_refinements": 34,
+      "rank_switches": 0,
+      "final_rank_histogram": {
+        "24": 7,
+        "26": 8,
+        "28": 55,
+        "30": 65
+      },
+      "coordinate_activity": [
+        [
+          0.1,
+          0.8209296554478884,
+          7.221705769489044,
+          0.0025561200112251582,
+          0.0026634572738876705,
+          71
+        ],
+        [
+          0.2,
+          0.9827577827939937,
+          6.282025622791414,
+          0.002752001802237439,
+          0.002807874987340095,
+          90
+        ],
+        [
+          0.3,
+          1.2506537581689172,
+          5.203778290720655,
+          0.003875886692982245,
+          0.004283392200512685,
+          98
+        ],
+        [
+          0.39999999999999997,
+          1.358735012788178,
+          4.19285008539764,
+          0.0042198375104181415,
+          0.004273885757453242,
+          108
+        ],
+        [
+          0.49999999999999994,
+          1.3648346450374396,
+          4.115558810102714,
+          0.004620498864362756,
+          0.004902986037834268,
+          108
+        ],
+        [
+          0.6,
+          1.4141154420173967,
+          4.065181418696805,
+          0.005874354465201832,
+          0.006474580924345802,
+          113
+        ],
+        [
+          0.7000000000000001,
+          1.4260943432808222,
+          5.0672777716653545,
+          0.005732235187103181,
+          0.0064060981014730485,
+          125
+        ],
+        [
+          0.8000000000000002,
+          1.4486034152298939,
+          6.051920553366283,
+          0.006033783639949999,
+          0.006935049862429307,
+          134
+        ],
+        [
+          0.9000000000000002,
+          1.5006417944501171,
+          7.8595963083765605,
+          0.006639143125784077,
+          0.007308910951287687,
+          127
+        ],
+        [
+          1.0000000000000002,
+          1.51002160991317,
+          9.784151755933367,
+          0.006940206349400763,
+          0.00710734331776696,
+          131
+        ],
+        [
+          1.1000000000000003,
+          1.5103671195223394,
+          12.278218497066277,
+          0.007728255440631432,
+          0.008011545238108755,
+          125
+        ],
+        [
+          1.2,
+          1.4931579547663365,
+          14.732984937112262,
+          0.006798703467151009,
+          0.006587189794208989,
+          130
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 5328,
+      "pressure_auxiliary_padded": 6184,
+      "sparse_nonzeros": 144038,
+      "pressure_roundoff_prune_threshold": 7.144709581221622e-14,
+      "pressure_discarded_roundoff_norm": 3.6426159282067314e-14,
+      "fixed_reduced_coordinates": 1264,
+      "maximum_fixed_reduced_coordinates": 14,
+      "interface_pattern_histogram": {
+        "0": 65,
+        "1": 12,
+        "2": 2,
+        "3": 0,
+        "4": 20,
+        "5": 1,
+        "6": 1,
+        "7": 0,
+        "8": 21,
+        "9": 0,
+        "10": 1,
+        "11": 1,
+        "12": 5,
+        "13": 4,
+        "14": 2,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 1297952,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 257.7444905154407,
+      "mean_pressure_coefficients": 5254.999999999982,
+      "trained_flow_model": false,
+      "final_latent_norm": 1.5652600490265283,
+      "final_reduced_leaves": 135,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "bubble_1.6",
+      "subdirectory": "bubble_1.6",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/bubble_1.6",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "bubble",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.1505687567678713,
+        "CL_max": 0.22456442839029475,
+        "St": 0.2738715702576546,
+        "dp": 2.3487146941337618
+      },
+      "single_cycle_interval": [
+        0.8029051957225175,
+        1.1680398459015098
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "a1bae9a6fbcf225082ea39d57d27e4a7fa2a21d7f4a6eafd67731f2b15a98c3b",
+      "weak_divergence_max": 4.9210027701307e-16,
+      "history_path": "out/cluster/cyr2nval27/output/bubble_1.6/bubble_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.3009963156655431,
+        "initialization": 8.426829339005053,
+        "batched_time_advances": 194.17006984446198,
+        "adaptation_fits_and_rebuilds": 48.24617166817188,
+        "other_measured_overhead": 6.961776178330183,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 3.637978807091713e-12,
+          "mean_reduced_coordinates": 1.5006662579253316e-11
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25812.5,
+        "mean_pressure_coefficients": 5255.000000000001,
+        "mean_leaves": 1313.7500000000002,
+        "mean_reduced_leaves": 108.25000000000001,
+        "mean_native_unknowns": 21699.000000000004,
+        "mean_fixed_reduced_unknowns": 1039.2500000000002,
+        "mean_reduced_coordinates": 3074.2500000000005,
+        "reduced_coordinate_fraction": 0.11909927360774819,
+        "wake_reduced_coordinate_fraction": 0.43235356163420285,
+        "wake_reduced_leaf_fraction": 0.39399454049135574,
+        "wake_reduced_area_fraction": 0.7629693221437704
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 25812.5,
+        "mean_pressure_coefficients": 5255.000000000001,
+        "mean_leaves": 1313.7500000000002,
+        "mean_reduced_leaves": 108.25000000000001,
+        "mean_native_unknowns": 21699.000000000004,
+        "mean_fixed_reduced_unknowns": 1039.2500000000002,
+        "mean_reduced_coordinates": 3074.2500000000005,
+        "reduced_coordinate_fraction": 0.11909927360774819,
+        "wake_reduced_coordinate_fraction": 0.43235356163420285,
+        "wake_reduced_leaf_fraction": 0.39399454049135574,
+        "wake_reduced_area_fraction": 0.7629693221437704
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.48744336911174413,
+        "minimum_latent_norm": 0.8209296554478884,
+        "minimum_latent_rate_norm": 4.065181418696805,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    },
+    {
+      "key": "bubble_tol0.01_rep0",
+      "kind": "bubble",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "failed",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": null,
+      "leaf_reduced_dimension": 30,
+      "leaf_output_order": 6,
+      "progress_time": 0.49999999999999994,
+      "error": "FloatingPointError('replacement instability at 0.5219999999999999')",
+      "traceback": "Traceback (most recent call last):\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_nested_job.py\", line 77, in main\n    state,info=solver.run(a.end,a.sample,log=key,snapshot=checkpoint)\n               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/experiments/burgers-tree-embeddings/nonlinear/cyldec/r2_nested_solver.py\", line 134, in run\n    if not np.isfinite(full).all() or abs(full).max()>100:raise FloatingPointError(f'replacement instability at {t}')\n                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFloatingPointError: replacement instability at 0.5219999999999999\n",
+      "last_observed_time": 0.5199999999999999,
+      "panel": "bubble_3.2",
+      "subdirectory": "bubble_3.2",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/bubble_3.2",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "bubble",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 3.2,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "retained_raw_arrays": []
+    },
+    {
+      "key": "poly_tol0.01_rep0",
+      "kind": "poly",
+      "scheme": "nested_replacement",
+      "setting": "2:0.01:5",
+      "repeat": 0,
+      "status": "ok",
+      "replacement_state": true,
+      "leaf_native_coefficients": 18,
+      "minimum_leaf_fixed_reduced_coordinates": 8,
+      "fixed_coordinates_vary_with_finer_faces": true,
+      "adaptive_rank": true,
+      "rank_options": null,
+      "leaf_reduced_dimension": 16,
+      "leaf_output_order": 6,
+      "progress_time": 1.0000000000000002,
+      "time_step_schedule": [
+        [
+          0.0,
+          0.8
+        ],
+        [
+          0.49999999999999994,
+          1.0
+        ],
+        [
+          0.5019999999999999,
+          1.25
+        ],
+        [
+          0.5039999999999999,
+          1.5625
+        ],
+        [
+          0.5059999999999999,
+          1.6
+        ]
+      ],
+      "statistics": {
+        "cycles": 3,
+        "period": 0.3803690867519562,
+        "St": 0.26290254251185075,
+        "period_spread": 0.10525470631562898,
+        "CD_max": 3.1511931133475044,
+        "CD_min": 3.1448576214663424,
+        "CL_max": 0.15924025749470266,
+        "CL_min": -0.20339055805221187,
+        "dp": 2.347819130800712,
+        "cycle_amplitude_spread": 0.37432743783754185,
+        "cycle_spreads": {
+          "CD_max": 0.1038890271884819,
+          "CL_max": 0.37432743783754185,
+          "dp": 0.01490985025510274
+        },
+        "complete_cycles": [
+          {
+            "begin": 0.027414748627323255,
+            "end": 0.42939792949073174,
+            "period": 0.4019831808634085,
+            "CD_max": 3.4916551565113254,
+            "CL_max": 0.13021634516091357,
+            "CL_min": -0.16763671461087384,
+            "dp": 2.3835423500837054
+          },
+          {
+            "begin": 0.42939792949073174,
+            "end": 0.8065744645374044,
+            "period": 0.3771765350466727,
+            "CD_max": 3.2151283916525086,
+            "CL_max": 0.14673644855659268,
+            "CL_min": -0.16378869053973746,
+            "dp": 2.352934635818552
+          },
+          {
+            "begin": 0.8065744645374044,
+            "end": 1.1685220088831918,
+            "period": 0.36194754434578735,
+            "CD_max": 3.1503072969102464,
+            "CL_max": 0.18826416982849176,
+            "CL_min": -0.20339055805221187,
+            "dp": 2.348331207002925
+          }
+        ],
+        "lift_peaks": [
+          [
+            0.027414748627323255,
+            0.12181565632722684
+          ],
+          [
+            0.42939792949073174,
+            0.13861703399460032
+          ],
+          [
+            0.8065744645374044,
+            0.154855863118585
+          ],
+          [
+            1.1685220088831918,
+            0.22167247653839853
+          ]
+        ]
+      },
+      "legacy_statistics": {
+        "cycles": 3,
+        "period": 0.3800922716879891,
+        "St": 0.2630940101883687,
+        "CD_max": 3.15112600780998,
+        "CD_min": 3.1448853134025416,
+        "CL_max": 0.15923461404403522,
+        "CL_min": -0.20338616917959168,
+        "dp": 2.3478365810506236,
+        "period_spread": 0.1052610434611713
+      },
+      "statistics_estimator": "quadratic extrema of native samples",
+      "errors": null,
+      "force_admitted": false,
+      "force_admission_reasons": [
+        "fewer than four cycles",
+        "period spread at least 0.5%",
+        "cycle amplitude spread absent or at least 0.5%",
+        "no qualified reference"
+      ],
+      "force_tier": 0.01,
+      "numerical_sensitivity_qualified": false,
+      "measurement_version": 2,
+      "configuration_seconds": 0.31709388457238674,
+      "wall_seconds": 240.11815865896642,
+      "seconds_per_time": 200.0984655491387,
+      "developed_window_begin": 0.0,
+      "developed_window_end": 1.2,
+      "developed_window_seconds": 240.11815865896642,
+      "developed_seconds_per_time": 200.0984655491387,
+      "initial_seconds": 7.616738331504166,
+      "initial_leaves": 1365,
+      "initial_wake_leaves": 474,
+      "initial_wake_area": 0.5175048828125001,
+      "steps": 15432,
+      "cg_iterations": 15432,
+      "velocity_iterations": 76557,
+      "poisson_residual_max": 6.211972256620251e-14,
+      "velocity_residual_max": 9.998098769509652e-11,
+      "mean_leaves": 1940.6250000000027,
+      "mean_reduced_leaves": 0.0,
+      "mean_unknowns": 34931.25000000003,
+      "mean_native_unknowns": 34931.25000000003,
+      "mean_fixed_reduced_unknowns": 0.0,
+      "mean_reduced_coordinates": 0.0,
+      "reduced_coordinate_fraction": 0.0,
+      "wake_reduced_leaf_fraction": 0.0,
+      "wake_reduced_area_fraction": 0.0,
+      "wake_reduced_coordinate_fraction": 0.0,
+      "learned_coordinate_fraction": 0.0,
+      "learned_pressure_kernel_max": 0.0,
+      "regrids": 24,
+      "fit_count": 0,
+      "pressure_guard_refinements": 0,
+      "rank_switches": 0,
+      "final_rank_histogram": {},
+      "coordinate_activity": [
+        [
+          0.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.39999999999999997,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.49999999999999994,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.6,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.7000000000000001,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.8000000000000002,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          0.9000000000000002,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          1.0000000000000002,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          1.1000000000000003,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ],
+        [
+          1.2,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0
+        ]
+      ],
+      "activity_columns": [
+        "time",
+        "latent_norm",
+        "latent_rate_norm",
+        "learned_field_energy",
+        "fixed_nonmean_field_energy",
+        "reduced_leaves"
+      ],
+      "change_columns": [
+        "time",
+        "leaves",
+        "reduced_leaves",
+        "adapt_seconds",
+        "wake_leaves",
+        "wake_area",
+        "reduced_area",
+        "fixed_reduced_coordinates",
+        "reduced_coordinates"
+      ],
+      "pressure_coefficients": 8940,
+      "pressure_auxiliary_padded": 10456,
+      "sparse_nonzeros": 200512,
+      "pressure_roundoff_prune_threshold": 3.550704155516199e-14,
+      "pressure_discarded_roundoff_norm": 3.804666914921078e-14,
+      "fixed_reduced_coordinates": 0,
+      "maximum_fixed_reduced_coordinates": 0,
+      "interface_pattern_histogram": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "pressure_backend": "host_sparse_lu",
+      "direct_factor_nonzeros": 2423839,
+      "levels": 0,
+      "coarse_coefficients": 0,
+      "solve_wall_seconds": 239.7458199430257,
+      "mean_pressure_coefficients": 7762.500000000011,
+      "trained_flow_model": false,
+      "final_latent_norm": 0.0,
+      "final_reduced_leaves": 0,
+      "inactive_fixed_max": 0.0,
+      "inactive_latent_max": 0.0,
+      "panel": "poly_1.6",
+      "subdirectory": "poly_1.6",
+      "invocation_config": {
+        "out": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/poly_1.6",
+        "model": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/output/constant/model.pkl",
+        "kinds": "poly",
+        "tolerances": ".01",
+        "lmax": 5,
+        "reduced_max_level": 3,
+        "end": 1.2,
+        "re": 80.0,
+        "repeat": 1,
+        "dt_factor": 1.6,
+        "startup_factor": 0.8,
+        "startup_until": 0.5,
+        "native_step_factor": 1.6,
+        "poisson_tol": 1e-07,
+        "pressure_backend": "direct",
+        "regrid_time": 0.05,
+        "sample": 0.002,
+        "clear_cache": true,
+        "reference_statistics": null,
+        "frozen_protocol": null
+      },
+      "observed_final_time": 1.2,
+      "single_cycle_statistics": {
+        "CD_max": 3.1503072969102464,
+        "CL_max": 0.22167247653839853,
+        "St": 0.2762831287631691,
+        "dp": 2.348331207002925
+      },
+      "single_cycle_interval": [
+        0.8065744645374044,
+        1.1685220088831918
+      ],
+      "single_cycle_errors": null,
+      "single_cycle_force_admitted": false,
+      "single_cycle_note": "Literal last complete developed period; stationary and literal force errors must both pass one percent.",
+      "history_sha256": "471225f289f88b54658560fb02bbbf8e3effc3731cd4758169bd2d21f7d4ded7",
+      "weak_divergence_max": 3.3332311075280236e-16,
+      "history_path": "out/cluster/cyr2nval27/output/poly_1.6/poly_tol0.01_rep0_history.npz",
+      "raw_sample_count": 600,
+      "retained_raw_arrays": [
+        "intervals",
+        "changes",
+        "sample_wall_trace"
+      ],
+      "joint_force_admitted": false,
+      "timing_components_seconds": {
+        "configuration": 0.31709388457238674,
+        "initialization": 7.616738331504166,
+        "batched_time_advances": 148.32063918933272,
+        "adaptation_fits_and_rebuilds": 76.20206987299025,
+        "other_measured_overhead": 7.661617380566895,
+        "note": "Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted."
+      },
+      "event_count_audit": {
+        "passed": true,
+        "absolute_gaps": {
+          "mean_unknowns": 3.637978807091713e-11,
+          "mean_reduced_coordinates": 0.0
+        }
+      },
+      "event_replayed_whole_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 34931.25,
+        "mean_pressure_coefficients": 7762.5,
+        "mean_leaves": 1940.625,
+        "mean_reduced_leaves": 0.0,
+        "mean_native_unknowns": 34931.25,
+        "mean_fixed_reduced_unknowns": 0.0,
+        "mean_reduced_coordinates": 0.0,
+        "reduced_coordinate_fraction": 0.0,
+        "wake_reduced_coordinate_fraction": 0.0,
+        "wake_reduced_leaf_fraction": 0.0,
+        "wake_reduced_area_fraction": 0.0
+      },
+      "developed_counts": {
+        "begin": 0.0,
+        "end": 1.2,
+        "mean_unknowns": 34931.25,
+        "mean_pressure_coefficients": 7762.5,
+        "mean_leaves": 1940.625,
+        "mean_reduced_leaves": 0.0,
+        "mean_native_unknowns": 34931.25,
+        "mean_fixed_reduced_unknowns": 0.0,
+        "mean_reduced_coordinates": 0.0,
+        "reduced_coordinate_fraction": 0.0,
+        "wake_reduced_coordinate_fraction": 0.0,
+        "wake_reduced_leaf_fraction": 0.0,
+        "wake_reduced_area_fraction": 0.0
+      },
+      "coordinate_energy_diagnostic": {
+        "samples": 12,
+        "median_reduced_field_share_of_nonmean_energy_on_reduced_leaves": 0.0,
+        "minimum_latent_norm": 0.0,
+        "minimum_latent_rate_norm": 0.0,
+        "note": "Sampled diagnostic on reduced leaves only, excluding their velocity means. It is the learned component only for trained kind; POD/untrained are controls. It is not a whole-wake energy fraction or a learned-over-POD force win."
+      },
+      "wake_region_definition": "All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels."
+    }
+  ],
+  "selected": "constant",
+  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+  "step_options": [
+    {
+      "kind": "trained",
+      "panel": "trained_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 187.93828234231722,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    },
+    {
+      "kind": "trained",
+      "panel": "trained_3.2",
+      "eligible": true,
+      "gap": 7.352178017232089e-06,
+      "cost": 126.50546815712005,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    {
+      "kind": "pod",
+      "panel": "pod_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 179.81255613112202,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    },
+    {
+      "kind": "pod",
+      "panel": "pod_3.2",
+      "eligible": true,
+      "gap": 8.669752587263497e-06,
+      "cost": 123.68360833575329,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    {
+      "kind": "bubble",
+      "panel": "bubble_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 156.3248413335532,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    },
+    {
+      "kind": "poly",
+      "panel": "poly_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 178.54515249840915,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    }
+  ],
+  "selected_online": {
+    "trained": {
+      "kind": "trained",
+      "panel": "trained_3.2",
+      "eligible": true,
+      "gap": 7.352178017232089e-06,
+      "cost": 126.50546815712005,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    "pod": {
+      "kind": "pod",
+      "panel": "pod_3.2",
+      "eligible": true,
+      "gap": 8.669752587263497e-06,
+      "cost": 123.68360833575329,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    "bubble": {
+      "kind": "bubble",
+      "panel": "bubble_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 156.3248413335532,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    },
+    "poly": {
+      "kind": "poly",
+      "panel": "poly_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 178.54515249840915,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    }
+  },
+  "selected_training_model": "constant",
+  "trained_numerically_eligible": true,
+  "evidence_audit": {
+    "accepted": true,
+    "findings": [],
+    "source_mismatches": [],
+    "log_flags": [],
+    "timing_isolation_verified": true,
+    "other_same_device_processes": [],
+    "source_commit": "863c06975cb34298f80193b976a854ee53d60c8c",
+    "stdout_sha256": "fed8f4936ed9908dfa6aff21847527d5b62ca1856b4c62bc14d4fc5e435ffbd8",
+    "stderr_sha256": "bbd7105f6ae81512c8a2e9813cc42365b7f2b2569d3cb3cf8684d5038d76d227",
+    "retention_manifest_sha256": "c712bbd7a58567c9416f26d7695ef4b2feac1985e0d2c5c1589a75153a449e15"
+  },
+  "derived_from": {
+    "job": "cyr2nval27",
+    "result_sha256": "7b9401a46f8b7de287dfe6fa599f5c95c21dfff625e8ca3872b593e80ed18239",
+    "retained_path": "out/cluster/cyr2nval27/output/result.json",
+    "recovered_child_indices": []
+  },
+  "repetition_summaries": [
+    {
+      "panel": "trained_1.6",
+      "kind": "trained",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "warm": null,
+      "cold_seconds_per_time": 259.80026100063697,
+      "qualified_warm_count": 0
+    },
+    {
+      "panel": "trained_3.2",
+      "kind": "trained",
+      "setting": "2:0.01:5",
+      "dt_factor": 3.2,
+      "warm": null,
+      "cold_seconds_per_time": 214.01698830149448,
+      "qualified_warm_count": 0
+    },
+    {
+      "panel": "pod_1.6",
+      "kind": "pod",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "warm": null,
+      "cold_seconds_per_time": 240.70731308388835,
+      "qualified_warm_count": 0
+    },
+    {
+      "panel": "pod_3.2",
+      "kind": "pod",
+      "setting": "2:0.01:5",
+      "dt_factor": 3.2,
+      "warm": null,
+      "cold_seconds_per_time": 210.59273920254782,
+      "qualified_warm_count": 0
+    },
+    {
+      "panel": "bubble_1.6",
+      "kind": "bubble",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "warm": null,
+      "cold_seconds_per_time": 215.08820278802887,
+      "qualified_warm_count": 0
+    },
+    {
+      "panel": "poly_1.6",
+      "kind": "poly",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "warm": null,
+      "cold_seconds_per_time": 200.0984655491387,
+      "qualified_warm_count": 0
+    }
+  ]
+}

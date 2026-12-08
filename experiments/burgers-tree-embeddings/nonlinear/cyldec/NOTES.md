@@ -448,3 +448,15 @@ r2_select_targets.py prepares count-based primary candidates and complete repeat
 ### Prospective primary force-frontier refinement
 
 The live retained-to-be trained coarse observations fail the strict force screen; the completed finest trained trajectory also fails lift and the wake-coordinate-majority screen. Its raw result remains in the live fine job, which is allowed to finish normally. No time comparison or final acceptance is made before checksum collection. R2_PROTOCOL now records a symmetric intermediate threshold ladder for trained/POD/full-untrained, and a missing same-implementation polynomial frontier point, before the remaining primary outcomes. This is Re100 configuration development with fixed donor-only weights. The complete added ladder transfers prospectively to Re95; it is not a held-out tuning opportunity. Run plans/r2-100-frontier.json once an owned slot opens, within the unchanged total budget.
+
+### Exact full-invocation timing decomposition
+
+The replacement analyzer now integrates recorded advance and adaptation clocks separately from initialization, configuration and residual measured overhead. An offline replay of the retained independent-validation allocation verifies non-overlapping nonnegative components. This does not create a new timing run or transfer validation times into the target table. Exact selection/check/freeze helpers and the scientific plotting code are retained in the current source; no online equation has changed since target submission.
+
+The fine POD target invocation fails after startup under its independently selected step. Preserve its partial history and traceback through normal terminal collection; do not replace the failed point with a sensitivity trajectory. The trained primary row completes with a provisional stationary force pass, but final acceptance waits for literal-period assessment, exact numerical checks and the full frontier/control comparison. All live jobs continue normally.
+
+### Independent decoder/state replay
+
+A pure NumPy evaluator, without JAX or GPU initialization, reconstructs the frozen trained model's retained independent Re80 validation state from its actual fixed/learned coordinates. Relative full-field discrepancy is 5.39610707153e-17; inactive fixed and latent entries are exactly zero and the smallest learned-minus-fixed count is 2. All native fine leaves enter the wake denominator. The audit separately labels coordinate fractions, total kinetic energy and mesh-dependent within-leaf nonmean energy; none substitutes for target force/count/time qualification. Evidence: evidence/r2-validation-state-replay.json.
+
+The source for optional same-allocation released-method measurement is prepared without additional compute: r2_select_targets.py emits both the five-method repeated panel and a version with a single cold released rerun. Choose it only if the remaining budget supports the required learned comparisons first. The primary analyzer preserves missing divergence as missing for that compressible row rather than inventing a diagnostic. No held-out score or online equation change is introduced.

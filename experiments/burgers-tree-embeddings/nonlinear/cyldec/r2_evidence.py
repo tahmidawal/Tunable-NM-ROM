@@ -3,10 +3,10 @@ import common as C
 import copy,json
 
 ONLINE=('common.py','solver.py','pressure.py','viscous.py','implicit.py','direct_implicit.py',
-        'direct_pressure.py','adapt.py','hp_flux.py','model.py','r2_basis.py','r2_interfaces.py',
+        'direct_pressure.py','adapt.py','data.py','solenoidal.py','hp_flux.py','model.py','r2_basis.py','r2_interfaces.py',
         'r2_space.py','r2_nested_space.py','r2_nested_adapt.py','r2_linear.py',
         'r2_nested_solver.py','step_schedule.py','measure.py','r2_nested_job.py',
-        'job_natural_r2.py','r2_panel.py','r2_freeze.py')
+        'job_poly.py','job_natural_r2.py','r2_panel.py','r2_freeze.py')
 
 def read_job(name):
     file=f'evidence/{name}-r2.json';data=json.loads((C.HERE/file).read_text())

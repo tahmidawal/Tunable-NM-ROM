@@ -10,7 +10,8 @@ def main():
     for group,names in ((bases,a.base_jobs),(checks,a.check_jobs)):
         for name in names.split(','):
             file,data=read_job(name);sources.append(dict(file=file,sha256=C.sha(C.HERE/file)))
-            for row in data['rows']:group.append((pointer(file,data,row),row))
+            for row in data['rows']:
+                if row.get('kind')!='released':group.append((pointer(file,data,row),row))
     results=[]
     for check_ref,check in checks:
         panel=check.get('panel','');variant='tight_cg' if 'tight_cg' in panel else 'half' if 'half' in panel else None

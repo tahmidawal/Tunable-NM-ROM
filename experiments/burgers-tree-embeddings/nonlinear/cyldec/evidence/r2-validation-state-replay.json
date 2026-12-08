@@ -1,0 +1,19 @@
+{
+  "validation_scope": "Independent CPU replay of the donor-only Re80 validation trajectory; no target score or GPU timing.",
+  "source_sha256": "2ea45030afb7e9f39efcc8a1e67485b7e75daf942649c12dc1d789fb86ddeba7",
+  "state_sha256": "5e6568657310259a6a729efad3e8c558f4b9c22ead1ff3cdcd4119342d3a52a2",
+  "coordinates_sha256": "3898cf66680f6928d6d2d5ef8442ade7f9ec0a6aacc2284aacc4d93ba783b0fb",
+  "relative_field_replay_error": 5.3961070715321496e-17,
+  "final_trained_leaves": 284,
+  "final_learned_coordinates": 4544,
+  "final_evolved_unknowns": 26264,
+  "final_learned_full_fraction": 0.17301248857752055,
+  "final_learned_wake_fraction": 0.5980521189786786,
+  "inactive_fixed_max": 0.0,
+  "inactive_native_latent_max": 0.0,
+  "inactive_rank_max": 0.0,
+  "minimum_learned_minus_fixed": 2,
+  "terminal_learned_fraction_of_total_wake_kinetic_energy": 0.00791381475567493,
+  "terminal_learned_fraction_of_within_leaf_nonmean_wake_energy": 0.5024788846246644,
+  "scope": "Terminal post-regrid field only. Energy of the learned component is orthogonal to fixed directions. Within-leaf nonmean energy subtracts each leaf velocity mean and depends on the mesh; it is not a global turbulent fluctuation energy or a learned-win criterion."
+}

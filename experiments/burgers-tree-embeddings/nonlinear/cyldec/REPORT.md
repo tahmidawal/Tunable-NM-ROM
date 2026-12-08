@@ -23,6 +23,10 @@ Channel 2.2 by 0.41; cylinder diameter 0.1, center (0.2, 0.2); roots [16, 3], ma
 
 All four relative errors must pass the declared one-percent tier under both stationary-cycle and literal last-period estimators. Period and amplitude drift must each be below the protocol limits. Final selected rows need a full halved-step and independent tight-CG pressure trajectory, with both estimators meeting the numerical-change gate. Direct pressure has no iterative tolerance. Full finest-surface and inset/smoothing refinement has not been established; benchmark agreement does not certify continuum or immersed-geometry convergence.
 
+## Selected same-allocation comparison
+
+Complete repeated target comparisons are still pending. No provisional target observation is promoted into a final row.
+
 ## Independent training and selection
 
 | Training panel | Candidate | Genuine relative parameter change | Validation objective | Model SHA256 |
@@ -69,6 +73,8 @@ Synthetic mixed-interface tests verify the actual weak operator and pressure ker
 | [Variable-rank POD / direct pressure](evidence/r2-nested-smoke.json) | passed | 1.40047e-14 | 3.93774e-13 | 1.05023e-15 | 0 |
 | [Variable-rank POD / tight tree CG](evidence/r2-nested-cg-smoke.json) | passed | 1.40537e-14 | 9.99475e-11 | 1.05023e-15 | 0 |
 | [Genuine nested-width candidate](evidence/r2-nested-trained-smoke.json) | passed | 0.000622461 | 7.95656e-14 | 1.88099e-16 | — |
+
+Independent NumPy decoder/constraint replay of the frozen model’s retained Re80 validation field has relative error 5.39611e-17. All inactive fixed/native-latent/rank coordinates are zero; the minimum active learned-minus-fixed dimension is 2. This is a reconstruction audit, not a target force or timing observation.
 
 ## Complete target observations
 
@@ -160,7 +166,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 35.2419 GPU-hours of 70, snapshot 2026-12-08T11:37:29.108492+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 36.6186 GPU-hours of 70, snapshot 2026-12-08T12:05:01.075380+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -188,9 +194,9 @@ Charged allocation plus conservative local tests: 35.2419 GPU-hours of 70, snaps
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
-| cyr2main28 / 8032146 | RUNNING | 2185 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
-| cyr2fine29 / 8032264 | RUNNING | 2124 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
-| cyr2nat30 / 8032429 | RUNNING | 522 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
+| cyr2main28 / 8032146 | RUNNING | 3837 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2fine29 / 8032264 | RUNNING | 3776 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
+| cyr2nat30 / 8032429 | RUNNING | 2174 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
 
 ## Glossary
 

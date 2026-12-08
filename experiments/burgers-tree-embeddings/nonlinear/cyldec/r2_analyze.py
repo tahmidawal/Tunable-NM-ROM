@@ -10,18 +10,32 @@ from r2_metrics import event_metrics,energy_diagnostic
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('job');a=ap.parse_args();result=analyze(a.job)
     raw=json.loads((C.HERE/'out/cluster'/a.job/'output/result.json').read_text())
+    assert raw.get('round')==2,'Use the original analyzer for historical enrichment-only panels'
     groups={}
     for row in result['rows']:
         config=row.get('invocation_config',raw['config']);ref=CY.REFERENCE if config['re']==100. else row.get('reference',raw.get('reference'))
         if row['status']=='ok':
-            with np.load(C.HERE/row['history_path']) as v:h=np.column_stack([v[k] for k in ('t','cd','cl','dp','leaves','divergence')])
+            matches=[r for r in raw['rows'] if r['key']==row['key'] and r.get('panel')==row.get('panel')]
+            if not matches:
+                child=json.loads((C.HERE/'out/cluster'/a.job/'output'/row['subdirectory']/'result.json').read_text())
+                matches=[r for r in child['rows'] if r['key']==row['key']]
+            assert len(matches)==1;rr=matches[0]
+            with np.load(C.HERE/row['history_path']) as v:h=np.column_stack([v[k] for k in ('t','cd','cl','dp','leaves')+(('divergence',) if 'divergence' in v else ())])
             row.update(assess(h,ref,max_error=.01))
             errors=row.get('single_cycle_errors')
             row['single_cycle_force_admitted']=bool(row['force_admitted'] and errors and all(v<=.01 for v in errors.values()))
             row['joint_force_admitted']=row['force_admitted'] and row['single_cycle_force_admitted']
             row['single_cycle_note']='Literal last complete developed period; stationary and literal force errors must both pass one percent.'
+            if row.get('kind')!='released':
+                advance=sum(interval[2] for interval in rr.get('intervals',[]))
+                adapt=sum(event[3 if row.get('replacement_state') else 2] for event in rr.get('changes',[]))
+                initial=row.get('initial_seconds',0.);configuration=row.get('configuration_seconds',0.)
+                other=row['wall_seconds']-advance-adapt-initial-configuration
+                assert other>=-1e-6,('Overlapping timing components',other)
+                row['timing_components_seconds']=dict(configuration=configuration,initialization=initial,
+                    batched_time_advances=advance,adaptation_fits_and_rebuilds=adapt,other_measured_overhead=max(0.,other),
+                    note='Disjoint recorded wall-clock components from this complete invocation. Other includes field reconstruction outside advances, diagnostics, sample callbacks and retained output. Pressure/velocity solves inside advances and rebuilds are included there, not separately subtracted.')
         if row.get('replacement_state') and row['status']=='ok':
-            rr=next(r for r in raw['rows'] if r['key']==row['key'] and r.get('panel')==row.get('panel'))
             end=config['end'];last=0.;count=18*rr['initial_leaves'];total=0.;latent=0.;lc=0.
             for change in rr['changes']:
                 t,L,R=change[:3];total+=(t-last)*count;latent+=(t-last)*lc

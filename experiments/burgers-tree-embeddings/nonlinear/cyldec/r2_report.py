@@ -32,6 +32,29 @@ def main():
     for key,val in CY.REFERENCE.items():lines.append(f"| {key} | {number(val)} | {number(ref['single_cycle_statistics'][key])} | {percent(ref['single_cycle_relative_half_step_changes'][key])} | {percent(ref['single_cycle_relative_order_changes'][key])} |")
     lines+=['',f"Channel {number(case['lengths'][0])} by {number(case['lengths'][1])}; cylinder diameter {number(case['diameter'])}, center {tuple(case['center'])}; roots {case['roots']}, maximum level {case['maximum_level']}. Inflow maximum/mean {number(case['maximum_inflow'])}/{number(case['mean_inflow'])}. Immersed mask: damping time {number(case['mask']['eta'])}, smooth width {number(case['mask']['smooth'])} finest cells, inset {number(case['mask']['inset'])} widths."]
     lines+=['', 'All four relative errors must pass the declared one-percent tier under both stationary-cycle and literal last-period estimators. Period and amplitude drift must each be below the protocol limits. Final selected rows need a full halved-step and independent tight-CG pressure trajectory, with both estimators meeting the numerical-change gate. Direct pressure has no iterative tolerance. Full finest-surface and inset/smoothing refinement has not been established; benchmark agreement does not certify continuum or immersed-geometry convergence.','',
+        '## Selected same-allocation comparison','']
+    comparison=read('evidence/r2-comparison.json')
+    if comparison:
+        for panel in comparison['panels']:
+            lines += [f"Re{number(panel['reynolds'])}, `{panel['job']}`; verified timing isolation: {panel['timing_isolation_verified']}. Each line couples forces, counts and cost from one actual complete invocation. Warm is the actual invocation at the median whole-run warm cost, not a force/cost splice.",'',
+                '| Method / phase / threshold | Drag / lift / frequency / pressure errors | Mean evolved / pressure unknowns | Learned full / wake fraction | Whole seconds | Whole / developed seconds per unit | Fully qualified |',
+                '|---|---|---|---|---:|---|---|']
+            for kind,method in panel['methods'].items():
+                for phase in ('cold','median_warm_invocation'):
+                    row=method[phase]
+                    if row is None:continue
+                    frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if kind=='trained' else None)
+                    lines.append(f"| {kind} / {phase} / {row['setting']} | {errors(row)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {method['qualified']} |")
+            lines += ['','| Trained / control, phase | Evolved count ratio | Whole-startup time ratio | Developed time ratio | Matched qualification |','|---|---:|---:|---:|---|']
+            for row in panel['ratios']:lines.append(f"| {row['control']}, {row['phase']} | {number(row['trained_over_control_unknowns'])} | {number(row['trained_over_control_whole_time'])} | {number(row['trained_over_control_developed_time'])} | {row['qualified']} |")
+            lines+=['','Ratios below one favor trained leaves. Separate timing arrays, outlier counts and every failed threshold appear below.','']
+            lines+=['| Actual median-warm invocation | Configuration / initialization seconds | Advance seconds | Adaptation, fits and rebuild seconds | Other measured seconds |','|---|---:|---:|---:|---:|']
+            for kind,method in panel['methods'].items():
+                row=method['median_warm_invocation'];parts=row.get('timing_components_seconds') if row else None
+                if parts:lines.append(f"| {kind} | {number(parts['configuration'])} / {number(parts['initialization'])} | {number(parts['batched_time_advances'])} | {number(parts['adaptation_fits_and_rebuilds'])} | {number(parts['other_measured_overhead'])} |")
+            lines+=['','Advance clocks include pressure/velocity solves; adaptation clocks include fitting and operator rebuilds. Other measured overhead includes reconstruction outside advances, diagnostics, callbacks and retained output. These disjoint components add to the same invocation’s whole-run clock.','']
+    else:lines+=['Complete repeated target comparisons are still pending. No provisional target observation is promoted into a final row.','']
+    lines += [
         '## Independent training and selection','',
         '| Training panel | Candidate | Genuine relative parameter change | Validation objective | Model SHA256 |',
         '|---|---|---:|---:|---|']
@@ -65,6 +88,13 @@ def main():
         if fixture:
             info=fixture['statistics'];inactive=fixture.get('inactive_latent_max',fixture.get('inactive_fixed_coordinate_max'))
             lines.append(f"| [{label}](evidence/{filename}) | {fixture['status']} | {number(fixture['relative_equilibrium_error'])} | {number(info['poisson_residual_max'])} | {number(info['learned_pressure_kernel_max'])} | {number(inactive)} |")
+    replay=read('evidence/r2-validation-state-replay.json')
+    if replay:lines+=['',f"Independent NumPy decoder/constraint replay of the frozen model’s retained Re80 validation field has relative error {number(replay['relative_field_replay_error'])}. All inactive fixed/native-latent/rank coordinates are zero; the minimum active learned-minus-fixed dimension is {replay['minimum_learned_minus_fixed']}. This is a reconstruction audit, not a target force or timing observation."]
+    replay=read('evidence/r2-state-replay.json')
+    if replay:
+        lines+=['','| Terminal trained state / phase | NumPy field replay error | Learned full / wake coordinate fraction | Learned share of total / within-leaf nonmean wake energy |','|---|---:|---|---|']
+        for row in replay['rows']:lines.append(f"| Re{number(row['reynolds'])} / {row['phase']} | {number(row['relative_field_replay_error'])} | {percent(row['final_learned_full_fraction'])} / {percent(row['final_learned_wake_fraction'])} | {percent(row['terminal_learned_fraction_of_total_wake_kinetic_energy'])} / {percent(row['terminal_learned_fraction_of_within_leaf_nonmean_wake_energy'])} |")
+        lines+=['','These are terminal post-regrid values, separate from whole/developed time means. Total wake energy includes velocity means; within-leaf nonmean energy subtracts each leaf’s own mean and depends on the mesh. Neither energy ratio substitutes for the learned-win criterion.']
     lines+=['','## Complete target observations','',
         'Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible.','']
     for entry in index['jobs']:
@@ -78,6 +108,9 @@ def main():
             method=row.get('kind','natural polynomial');phase='cold' if row['repeat']==0 else f"warm {row['repeat']}"
             frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if method=='trained' else None)
             lines.append(f"| {method} / {row['setting']} / {phase} | {row['status']} | {errors(row)} | {row.get('joint_force_admitted',False)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} |")
+        lines+=['']
+        for row in result['rows']:
+            if row['status']!='ok':lines += [f"Failure `{row['key']}`: `{row.get('error','incomplete invocation')}`; last observed time {number(row.get('last_observed_time'))}."]
         for row in result['rows']:
             if row.get('kind')=='trained' and row.get('developed_counts'):
                 whole=row['event_replayed_whole_counts'];late=row['developed_counts'];activity=row.get('coordinate_energy_diagnostic')

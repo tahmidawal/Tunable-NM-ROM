@@ -23,7 +23,7 @@ def ref(file,result,row):
     return dict(file=file,sha256=C.sha(C.HERE/file),key=row['key'],panel=row.get('panel'),job=result['derived_from']['job'])
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--jobs',default='cyr2main28,cyr2fine29');a=ap.parse_args();records=[];sources=[]
+    ap=argparse.ArgumentParser();ap.add_argument('--jobs',default='cyr2main28,cyr2fine29,cyr2front31');a=ap.parse_args();records=[];sources=[]
     for name in a.jobs.split(','):
         file=f'evidence/{name}-r2.json';result=json.loads((C.HERE/file).read_text());assert result['evidence_audit']['accepted']
         sources.append(dict(file=file,sha256=C.sha(C.HERE/file)))
@@ -59,5 +59,7 @@ def main():
     result=dict(reynolds=100.,sources=sources,selection_rule='Force/structural screens then lowest complete-run evolved count; never cross-job timing or a Re95 score.',selected=selected,
         natural_checks_note='Reuse only exact-matching complete cyr2nat30 checks; otherwise generate the missing checks. Unqualified rows do not acquire a numerical certificate.')
     C.save(C.HERE/'evidence/r2-selected100.json',result);C.save(C.HERE/'plans/r2-repeat100.json',plans);C.save(C.HERE/'plans/r2-check100.json',checks)
+    released=dict(name='released',driver='released',args=['--plan','3:.01:5:.1','--re','100','--end','8','--repeat','1','--clear-cache'])
+    C.save(C.HERE/'plans/r2-repeat100-with-release.json',[*plans,released])
     for kind,row in selected.items():print(kind,row['config'].get('tolerances',row['config'].get('plan')),row['mean_unknowns'],row['force_candidate'],row['reason'])
 if __name__=='__main__':main()

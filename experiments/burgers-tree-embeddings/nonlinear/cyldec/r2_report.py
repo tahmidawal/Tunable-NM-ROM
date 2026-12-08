@@ -37,14 +37,14 @@ def main():
     if comparison:
         for panel in comparison['panels']:
             lines += [f"Re{number(panel['reynolds'])}, `{panel['job']}`; verified timing isolation: {panel['timing_isolation_verified']}. Each line couples forces, counts and cost from one actual complete invocation. Warm is the actual invocation at the median whole-run warm cost, not a force/cost splice.",'',
-                '| Method / phase / threshold | Drag / lift / frequency / pressure errors | Mean evolved / pressure unknowns | Learned full / wake fraction | Whole seconds | Whole / developed seconds per unit | Fully qualified |',
+                '| Method / phase / threshold / step factor | Drag / lift / frequency / pressure errors | Mean evolved / pressure unknowns | Learned full / wake fraction | Whole seconds | Whole / developed seconds per unit | Fully qualified |',
                 '|---|---|---|---|---:|---|---|']
             for kind,method in panel['methods'].items():
                 for phase in ('cold','median_warm_invocation'):
                     row=method[phase]
                     if row is None:continue
                     frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if kind=='trained' else None)
-                    lines.append(f"| {kind} / {phase} / {row['setting']} | {errors(row)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {method['qualified']} |")
+                    lines.append(f"| {kind} / {phase} / {row['setting']} / {number(row['invocation_config']['dt_factor'])} | {errors(row)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {method['qualified']} |")
             lines += ['','| Trained / control, phase | Evolved count ratio | Whole-startup time ratio | Developed time ratio | Matched qualification |','|---|---:|---:|---:|---|']
             for row in panel['ratios']:lines.append(f"| {row['control']}, {row['phase']} | {number(row['trained_over_control_unknowns'])} | {number(row['trained_over_control_whole_time'])} | {number(row['trained_over_control_developed_time'])} | {row['qualified']} |")
             lines+=['','Ratios below one favor trained leaves. Separate timing arrays, outlier counts and every failed threshold appear below.','']
@@ -102,13 +102,15 @@ def main():
         if not result:lines += [f"`{name}`: pending collection/analysis.",''];continue
         assert result['evidence_audit']['accepted']
         lines += [f"### {name}: {entry.get('purpose','comparison')}",'',f"GPU: `{result['meta']['gpu']}`; source `{result['meta']['commit']}`.",'',
-            '| Method / threshold / repetition | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved / pressure unknowns | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |',
+            '| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved / pressure unknowns | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |',
             '|---|---|---|---|---|---|---:|---|']
         for row in result['rows']:
             method=row.get('kind','natural polynomial');phase='cold' if row['repeat']==0 else f"warm {row['repeat']}"
             frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if method=='trained' else None)
-            lines.append(f"| {method} / {row['setting']} / {phase} | {row['status']} | {errors(row)} | {row.get('joint_force_admitted',False)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} |")
+            lines.append(f"| {method} / {row['setting']} / {phase} / {number(row['invocation_config'].get('dt_factor'))} | {row['status']} | {errors(row)} | {row.get('joint_force_admitted',False)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} |")
         lines+=['']
+        if result.get('fallback_decision'):
+            fallback=result['fallback_decision'];lines += [f"Prospective POD stability-repair rule: {fallback['rule']} Actual rerun thresholds: {fallback['thresholds_to_rerun']}. These target-informed step repairs use fixed donor-only weights; the original unstable rows stay retained.",'']
         for row in result['rows']:
             if row['status']!='ok':lines += [f"Failure `{row['key']}`: `{row.get('error','incomplete invocation')}`; last observed time {number(row.get('last_observed_time'))}."]
         for row in result['rows']:

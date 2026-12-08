@@ -166,7 +166,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 36.6186 GPU-hours of 70, snapshot 2026-12-08T12:05:01.075380+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 37.9619 GPU-hours of 70, snapshot 2026-12-08T12:31:53.333891+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -194,9 +194,9 @@ Charged allocation plus conservative local tests: 36.6186 GPU-hours of 70, snaps
 | cyr2cost25 / 8024098 | COMPLETED | 1097 | `d63188951101ecf09fa57fcfa6e67a7fc422467e` |
 | cyr2nest26 / 8028046 | COMPLETED | 297 | `e3caa7792ad9a216bb003894e0802f2169214767` |
 | cyr2nval27 / 8030346 | COMPLETED | 2021 | `863c06975cb34298f80193b976a854ee53d60c8c` |
-| cyr2main28 / 8032146 | RUNNING | 3837 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
-| cyr2fine29 / 8032264 | RUNNING | 3776 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
-| cyr2nat30 / 8032429 | RUNNING | 2174 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
+| cyr2main28 / 8032146 | RUNNING | 5449 | `f09d2f28526d4089c64a0147dceaba416bbbad2c` |
+| cyr2fine29 / 8032264 | RUNNING | 5388 | `4f52dffbd03e3ebdedc4c3b80bbbd260cd3f95d9` |
+| cyr2nat30 / 8032429 | RUNNING | 3786 | `cf238b9ca1e35454d4dd0c0784b69e232eae80ee` |
 
 ## Glossary
 

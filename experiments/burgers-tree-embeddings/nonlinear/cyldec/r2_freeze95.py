@@ -6,7 +6,7 @@ array. The separately qualified, immutable numerical reference is hash-pinned.
 import common as C
 import copy,datetime,json
 from r2_evidence import ONLINE
-from r2_select_targets import argv
+from r2_select_targets import argv,normalized_config
 from r2_freeze import signature,validate
 
 FREEZE='plans/r2-re95-freeze.json'
@@ -21,13 +21,16 @@ def main():
     assert reference['qualified_reference'] and reference['reynolds']==95.
     # Include every threshold already run on Re100, including failures, plus
     # the original ladder. No post-freeze threshold addition is permitted.
-    thresholds={kind:set(protocol['thresholds']) for kind in selected}
+    thresholds={kind:set(protocol['thresholds']) for kind in selected};observed={kind:{} for kind in selected};templates={}
     for item in selection['sources']:
         path=C.HERE/item['file'];assert C.sha(path)==item['sha256']
         data=json.loads(path.read_text());assert data['evidence_audit']['accepted']
         for row in data['rows']:
             assert row['invocation_config']['re']==100.
-            thresholds[row.get('kind','natural')].add(float(row['setting'].split(':')[1]))
+            kind=row.get('kind','natural');thresholds[kind].add(float(row['setting'].split(':')[1]))
+            cfg=normalized_config(row);cfg.update(repeat=1,clear_cache=True)
+            templates.setdefault(kind,cfg)
+            observed[kind][json.dumps(signature(cfg,None if kind=='natural' else model_sha),sort_keys=True)]=cfg
     for value in (.04,):thresholds['natural'].add(value)
     invocations=[];encoded=set();plans={'ladder_coarse':[],'ladder_fine':[],'repeat':[],'checks':[]}
     def add(kind,cfg,phase,name):
@@ -37,11 +40,18 @@ def main():
         plans[phase].append(dict(name=name,driver='natural_r2' if kind=='natural' else 'nested',args=argv(cfg)))
     for kind,choice in selected.items():
         cfg=choice['config'];assert cfg['re']==100. and cfg['end']==protocol['full_startup_end']
+        # Preserve each actual Re100 time-step variant, including unstable
+        # POD3.2 and any conservative1.6 repairs, rather than silently changing
+        # all ladder points to the selected point's time step on transfer.
         for tol in sorted(thresholds[kind],reverse=True):
-            current=copy.deepcopy(cfg);current.update(repeat=1,clear_cache=True)
+            current=copy.deepcopy(templates[kind]);current.update(repeat=1,clear_cache=True)
             if kind=='natural':current['plan']=f'2:{tol:g}:5'
             else:current.update(kinds=kind,tolerances=f'{tol:g}')
-            add(kind,current,'ladder_fine' if tol<=.003 else 'ladder_coarse',kind+'_tol'+f'{tol:g}'.replace('.','p'))
+            observed[kind].setdefault(json.dumps(signature(current,None if kind=='natural' else model_sha),sort_keys=True),current)
+        for i,current in enumerate(observed[kind].values()):
+            tol=float((current['plan'].split(':')[1]) if kind=='natural' else current['tolerances'])
+            name=f"{kind}_tol{tol:g}_dt{current['dt_factor']:g}_{i}".replace('.','p')
+            add(kind,current,'ladder_fine' if tol<=.003 else 'ladder_coarse',name)
         current=copy.deepcopy(cfg);current.update(repeat=4,clear_cache=True)
         add(kind,current,'repeat',kind)
         # Register and retain the selected transfer's checks even if the

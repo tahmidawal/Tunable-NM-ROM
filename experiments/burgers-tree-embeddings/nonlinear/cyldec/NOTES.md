@@ -6,13 +6,13 @@ The goal remains active. Owner-directed round two supersedes the old final-panel
 
 The independently selected frozen replacement model is models/selected_r2.pkl: shared q6, width64, constant sixteen learned coordinates plus eight to fourteen actual fixed interface coordinates. Its trained tensors and base matrices are byte-identical to the genuine Re90/110 donor fit. Re80 validation selected this constant-rank fallback because both new nested candidates failed the predeclared wake-coordinate-majority gate. cyr2nval27 is terminal, retained, audited and removed remotely. Selected reduced step factors are3.2 for trained/POD and1.6 for full untrained/same-implementation polynomial, with unchanged native step cap1.6. No target flow entered weight selection. Do not change architecture or weights in response to target scores.
 
-Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. The round-two full Re100 ladder runs in cyr2main28 (8032146) and cyr2fine29 (8032264); required natural .04 half-step/tight-CG checks run in cyr2nat30 (8032429). Wait for all three, collect and continue. Use r2_analyze.py and r2_select_targets.py after terminal checksum retention. Keep all threshold failures, then select force/structurally eligible rows by evolved counts, qualify their exact numerical checks and run same-allocation cold/three-warm full startups. Freeze a separate round-two Re95 protocol before any reduced held-out score. The old freezes and old report generator belong to round one; do not overwrite current REPORT with report.py.
+Round-one cycmpfront17 and cycheck10014 completed and are retained/audited/deleted. The round-two full Re100 ladder runs in cyr2main28 (8032146) and cyr2fine29 (8032264); required natural .04 half-step/tight-CG checks run in cyr2nat30 (8032429). Wait for all three, checksum-collect and continue. Submit cyr2front31 through r2_frontier_job.py using plans/r2-100-frontier.json after the natural checks free a slot; its predeclared donor-backed POD step fallback repairs only actual unstable candidate settings. Use r2_analyze.py for every terminal target, then r2_select_targets.py only after main28/fine29/front31 are retained. Keep all threshold failures, then select force/structurally eligible rows by evolved counts, qualify their exact numerical checks and run same-allocation cold/three-warm full startups. Freeze a separate round-two Re95 protocol before any reduced held-out score. The old freezes and old report generator belong to round one; do not overwrite current REPORT with report.py.
 
 The requested force target is now one percent in every metric, with stationary and literal-period gates, step/pressure checks, cold/three-warm same-allocation timings and frozen Re95 transfer. Compare trained against equal-size POD, the full untrained field and natural polynomial. Learned coordinates must replace the old eighteen-coefficient fixed block and broadly carry the wake; report learned fractions explicitly.
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T11:37:29.108492+00:00; charged 35.2419 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T12:31:53.333891+00:00; charged 37.9619 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -40,9 +40,9 @@ Accounting snapshot: 2026-12-08T11:37:29.108492+00:00; charged 35.2419 GPU-hours
 | cyr2cost25 | 8024098 | COMPLETED | 1097 | `d63188951` |
 | cyr2nest26 | 8028046 | COMPLETED | 297 | `e3caa7792` |
 | cyr2nval27 | 8030346 | COMPLETED | 2021 | `863c06975` |
-| cyr2main28 | 8032146 | RUNNING | 2185 | `f09d2f285` |
-| cyr2fine29 | 8032264 | RUNNING | 2124 | `4f52dffbd` |
-| cyr2nat30 | 8032429 | RUNNING | 522 | `cf238b9ca` |
+| cyr2main28 | 8032146 | RUNNING | 5449 | `f09d2f285` |
+| cyr2fine29 | 8032264 | RUNNING | 5388 | `4f52dffbd` |
+| cyr2nat30 | 8032429 | RUNNING | 3786 | `cf238b9ca` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 

@@ -51,6 +51,8 @@ def main():
     vx=jnp.asarray(X[validation_ids]);vc=M.feature(level[validation_ids])
     result=dict(meta=C.metadata(),config=vars(a),datasets=records,q=architecture[0],base=architecture[1],
                 train_reynolds=np.unique(re[train]).tolist(),validation_reynolds=np.unique(re[val]).tolist(),status='training',history=[])
+    initial_params=jax.tree_util.tree_map(lambda x:np.asarray(x).copy(),params)
+    result['initial_validation_mse']=float(np.asarray(evaluate(params,vx,vc)).mean())
     C.save(out/'result.json',result);start=time.perf_counter();best=np.inf;selected=None
     for it in range(a.steps):
         ids=rng.choice(train_ids,a.batch,replace=True);params,state,loss=step(params,state,jnp.asarray(X[ids]),M.feature(level[ids]))
@@ -88,13 +90,23 @@ def main():
         z=M.encode(selected,jnp.asarray(X[ids]),M.feature(level[ids]))
         _,jac=M.value_jacobian(selected,z,M.feature(level[ids]));jac=np.asarray(jac)
         singular=np.linalg.svd(jac,compute_uv=False);condition=singular[:,0]/np.maximum(singular[:,-1],1e-300)
+        c=M.feature(level[ids]);decoded=M.decode(selected,z,c);other=jnp.roll(z,1,axis=0)
+        decoded_other=M.decode(selected,other,c)
+        defect=np.asarray(jnp.linalg.norm(M.decode(selected,z+other,c)-decoded-decoded_other,axis=1)
+                           /jnp.maximum(jnp.linalg.norm(decoded,axis=1)+jnp.linalg.norm(decoded_other,axis=1),1e-30))
+        correction=np.asarray(jnp.linalg.norm(decoded-z@selected['basis'].T,axis=1)/jnp.maximum(jnp.linalg.norm(decoded,axis=1),1e-30))
         tangent.append(dict(level=int(l),samples=len(ids),smallest_singular_value=float(singular[:,-1].min()),
                             median_condition=float(np.median(condition)),p99_condition=float(np.quantile(condition,.99)),
-                            maximum_condition=float(condition.max())))
+                            maximum_condition=float(condition.max()),decoder_nonlinear_correction_median=float(np.median(correction)),
+                            additivity_defect_median=float(np.median(defect)),additivity_defect_p95=float(np.quantile(defect,.95)),
+                            nonlinearity_note='Additivity is tested on sums of validation latent coordinates at the same level; this is a structural diagnostic, not a force score.'))
     artifact=dict(params=selected,pod=pod,k=a.k,width=a.width,q=architecture[0],base=architecture[1],training_reynolds=result['train_reynolds'],
                   validation_reynolds=result['validation_reynolds'],datasets=records,seed=2026120701,one_pass_encoder=True,validation_tangent=tangent)
     with (out/'model.pkl').open('wb') as f:pickle.dump(artifact,f)
+    initial_leaves=jax.tree_util.tree_leaves(initial_params);selected_leaves=jax.tree_util.tree_leaves(selected)
+    parameter_change=np.sqrt(sum(np.sum((x-y)**2) for x,y in zip(initial_leaves,selected_leaves))/max(sum(np.sum(x*x) for x in initial_leaves),1e-30))
     result.update(status='complete',elapsed_seconds=time.perf_counter()-start,validation_by_level=perlevel,model_sha256=C.sha(out/'model.pkl'),
+                  parameter_relative_change=float(parameter_change),
                   train_samples=int(train.sum()),validation_samples=int(val.sum()),validation_tangent=tangent,parameter_count=sum(v.size for v in jax.tree_util.tree_leaves(selected)))
     C.save(out/'result.json',result)
 if __name__=='__main__':main()

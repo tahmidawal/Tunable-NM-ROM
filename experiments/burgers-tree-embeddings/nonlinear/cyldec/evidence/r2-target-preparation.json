@@ -1,0 +1,61 @@
+{
+  "validation_job": "cyr2nval27",
+  "validation_sha256": "fea0262f8b6510c27c79d81398840897cde8c1d72bc2fb50adce234b25696f2e",
+  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+  "selected_training_model": "constant",
+  "selected_online": {
+    "trained": {
+      "kind": "trained",
+      "panel": "trained_3.2",
+      "eligible": true,
+      "gap": 7.352178017232089e-06,
+      "cost": 126.50546815712005,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    "pod": {
+      "kind": "pod",
+      "panel": "pod_3.2",
+      "eligible": true,
+      "gap": 8.669752587263497e-06,
+      "cost": 123.68360833575329,
+      "dt_factor": 3.2,
+      "reduced_max_level": 3
+    },
+    "bubble": {
+      "kind": "bubble",
+      "panel": "bubble_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 156.3248413335532,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    },
+    "poly": {
+      "kind": "poly",
+      "panel": "poly_1.6",
+      "eligible": true,
+      "gap": 0.0,
+      "cost": 178.54515249840915,
+      "dt_factor": 1.6,
+      "reduced_max_level": 3
+    }
+  },
+  "physics_sha256": {
+    "r2_nested_solver.py": "4f46f15301e9789514e90526ec9bfb46e5b92929cd36efda4d57328474b75b01",
+    "r2_nested_space.py": "61586d14d492ae5eae48fff5d9d41a9c75500ae307c11d610aa1862c01bbadb9",
+    "r2_nested_adapt.py": "8c1892f08ae4c32f2eeb09f83f2b375eecfdaac123582cbff81bb41c734fcf75",
+    "r2_linear.py": "a785a30144a4215052b76e23a506f8beb31e7047925712c4e3ffd5d0f5b84e87",
+    "r2_interfaces.py": "e34c2de8aa49e5954caf87c760207dce2bdab9593de138ffed59567d7ae67a73",
+    "model.py": "fbbc0f7a48802ddede9a1f0947c2b4041c3463e849f16f3c65cfa39fdfb9e12d",
+    "solver.py": "9ec74cd9cbddb8623409f81f7413d616e83f962105a2a10efdb65df46a44666a",
+    "hp_flux.py": "fe8125fcb571cbf9af23989f099b083fd59a6aab2002daa43a1628ec247ae8d1",
+    "pressure.py": "6d2cff6ac4afbc8167b5a71cc150e68afc678d7714feb328767da893aefd026d",
+    "direct_pressure.py": "578e2342e0aa6e7844f86145e6916df58171dd23a0547ff701afb4b08a6313e4",
+    "step_schedule.py": "1993ec7e12d165f54294b15e9174cf57daaf78dca9e3be148784229222cb7d65",
+    "r2_nested_job.py": "4d784652d2410edb0564a32a7fda029c563dc340dca378ff6915b9948b43dc26"
+  },
+  "protocol_sha256": "a95199fc8690f9cf1ede8db691b5b645b0ceb072f6f3462d578c10a5d1a69269",
+  "target_score_observed": false,
+  "note": "Full initial ladder and identical selected natural control. Timing ratios are allowed only within one allocation; all final selected settings require new same-allocation repetitions."
+}

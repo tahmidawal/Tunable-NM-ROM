@@ -1,0 +1,46 @@
+{
+  "selected": "constant",
+  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+  "trained_tensor_sha256": "129aee9c091fcd969e9c2921ea08cf85829b83e9e59c256d502e2ca61eaf782f",
+  "raw_training_artifact": "out/cluster/cyr2train22/output/q6_f8_k16/model.pkl",
+  "raw_training_artifact_sha256": "03f3580c9d1eb9619bd8e5583f03ff95f390a337ee61de9c2a377fa45c5b0ef6",
+  "trained_parameters_unchanged": true,
+  "training_reynolds": [
+    90.0,
+    110.0
+  ],
+  "validation_reynolds": [
+    80.0
+  ],
+  "q": 6,
+  "rank_options": [
+    16
+  ],
+  "width": 64,
+  "native_velocity_coefficients": 18,
+  "fixed_count_by_pattern": [
+    8,
+    10,
+    10,
+    12,
+    10,
+    12,
+    12,
+    14,
+    10,
+    12,
+    12,
+    14,
+    12,
+    14,
+    14,
+    16
+  ],
+  "fixed_moments": 8,
+  "selection_evidence_sha256": "9087a67df143d410c23c3b0a2b3f8731a5f3c101859d73623ac3c1a513b686c2",
+  "validation_prefix_sha256": "63676b6f41a9907088aa644c0ec36aea7bdeb183dfeb160922fa2c01fedc3089",
+  "target_score_observed_at_weight_freeze": false,
+  "rule": "Donor-only predeclared count/reconstruction/majority rule. Failed nested candidates remain retained; the constant fallback is an actually trained full-field replacement decoder.",
+  "control": "Optimal fitting-donor POD rebuilt inside the same exact admissible pattern basis; every active fixed and learned coordinate counts.",
+  "note": "Only POD/control matrices and rank-wrapper metadata differ from the raw training artifact. Network, fixed-base and learned-field matrices are byte-identical."
+}

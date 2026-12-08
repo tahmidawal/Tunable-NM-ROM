@@ -1,0 +1,29 @@
+{
+  "round": 2,
+  "fixed_before_any_replacement_target_score": true,
+  "utc": "2026-12-08T10:02:34.537227+00:00",
+  "methods": [
+    "trained",
+    "pod",
+    "bubble",
+    "poly",
+    "natural"
+  ],
+  "primary_reynolds": 100.0,
+  "held_out_reynolds": 95.0,
+  "thresholds": [
+    0.05,
+    0.03,
+    0.01,
+    0.003
+  ],
+  "full_startup_end": 8.0,
+  "force_tier": 0.01,
+  "numerical_change_tier": 0.003,
+  "selection": "For each method choose the lowest whole-run mean evolved count among joint one-percent force-screened Re100 rows; select by counts, not across-allocation times. Retain every threshold and failure. If no row passes, retain the least-bad row as explicitly unqualified negative evidence, not a matched-accuracy candidate.",
+  "stationarity_extension": "If the selected developed-flow candidate fails only settling, preserve its end8 failure and extend all final selected-method invocations consistently; freeze that horizon before any held-out score.",
+  "natural": "Reuse the complete retained natural ladder only after exact equation-hash binding. Remeasure the qualified .04 frontier candidate in the final same-allocation panel and qualify its own step/pressure checks.",
+  "timings": "Cold plus three fresh full-startup warm repetitions per final method on one uncontended A100 allocation per Reynolds number; burn before every block; retain arrays, medians, ranges and outliers.",
+  "held_out": "Freeze the entire ladder, selected Re100 transfer, weights, source hashes and all half-step/tight-pressure invocation signatures before any reduced Re95 score. Re95 cannot retune any method.",
+  "learned_win": "Every active trained leaf has learned rank greater than actual fixed dimension; trained wake coordinates and area must be majorities. All four force errors under both estimators, stationarity, exact selected numerical checks and complete repetitions must pass. Trained evolved count must beat POD, full untrained and natural polynomial, and time must be no worse than natural polynomial. Report same-implementation polynomial too; disclose any slower POD/untrained runtime separately."
+}

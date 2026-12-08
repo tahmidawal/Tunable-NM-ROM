@@ -5762,6 +5762,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T09:37:26.364382+00:00"
+    "submitted_utc": "2026-12-08T09:37:26.364382+00:00",
+    "state": "COMPLETED",
+    "elapsed_seconds": 297,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "cyr2nval27",
+    "id": 8030346,
+    "reserved_minutes": 120,
+    "commit": "863c06975cb34298f80193b976a854ee53d60c8c",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27",
+    "driver": "nonlinear/cyldec/r2_nested_validation.py",
+    "args": "--inputs /cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2nval27/inputs",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T09:54:20.620676+00:00"
   }
 ]

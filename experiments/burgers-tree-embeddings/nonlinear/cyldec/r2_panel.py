@@ -10,7 +10,7 @@ def main():
     C.save(out/'result.json',result)
     for entry in plan:
         name=entry['name'];assert re.fullmatch(r'[A-Za-z0-9_-]+',name) and name not in names;names.add(name)
-        module={'r2':'r2_job','poly':'job_poly','released':'job_released'}[entry['driver']]
+        module={'r2':'r2_job','nested':'r2_nested_job','poly':'job_poly','natural_r2':'job_natural_r2','released':'job_released'}[entry['driver']]
         args=[a.model if x=='{model}' else x for x in entry['args']];assert '--out' not in args
         record=dict(name=name,driver=module,args=args,status='running');result['panels'].append(record);C.save(out/'result.json',result)
         try:

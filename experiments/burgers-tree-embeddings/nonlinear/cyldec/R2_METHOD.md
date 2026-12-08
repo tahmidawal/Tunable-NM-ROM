@@ -13,7 +13,7 @@ $$
 
 The shared nonlinear decoder $d_\theta$ and its one-pass encoder are fitted only to independent donor flows. Conditioning $c_\ell$ encodes physical leaf size through tree level; aspect ratio is fixed by the rectangular root grid. The orthonormal matrices $E$, $F_s$ and $G_s$ impose linear conservation and pressure constraints. Their entries are auxiliary constants, not trained shapes. The full untrained control evolves every admissible high-field coordinate. The equal-size POD control uses the leading donor covariance modes after the same constraint projection, fitted separately for every level and finer-face pattern.
 
-The base fixed space includes velocity means, the pressure-visible solenoidal normal-flux directions and a divergence-completion direction. The last direction is necessary to remove pressure null modes; the failed incomplete space remains retained. Whole-face constraints alone do not remove pressure coupling on half faces. Each actual finer face therefore adds the minimum independent subface-moment directions to $F_s$ and removes those directions from the learned field through $P_s$. Every extra fixed coordinate counts. Patterns where the learned dimension is not strictly larger than the actual fixed dimension use polynomial leaves or refinement.
+The base fixed space includes velocity means, the pressure-visible solenoidal normal-flux directions and the Riesz representative of the mean-divergence functional. That representative need not have pointwise constant divergence. It is necessary to remove pressure null modes; the failed incomplete space remains retained. Whole-face constraints alone do not remove pressure coupling on half faces. Each actual finer face therefore adds the minimum independent subface-moment directions to $F_s$ and removes those directions from the learned field through $P_s$. Every extra fixed coordinate counts. Patterns where the learned dimension is not strictly larger than the actual fixed dimension use polynomial leaves or refinement.
 
 The basis construction checks orthogonality and subface traces. Every mesh assembly independently checks the actual matrix identity
 
@@ -30,11 +30,11 @@ The released tree provides geometry, restriction/prolongation and weak DG transp
 Let $R(u)$ denote the complete weak momentum rate, evaluated using the reconstructed field and tree-native face fluxes. The fixed rate is its projection into $F_s$. For the learned part, with $J_\ell=P_s\,\partial_z d_\theta$, the coordinate rate is
 
 $$
-\dot z_\ell=(J_\ell^T J_\ell+\epsilon_\ell I)^{-1}
+\dot z_\ell=(J_\ell^T J_\ell+\Lambda_\ell)^{-1}
 J_\ell^T E^T R_\ell(u).
 $$
 
-The local cell volume cancels from this local mass projection. The small regularization and exact derivative are recorded in source. This minimizes the weak projected rate discrepancy; no pointwise residual or off-grid strong collocation is used.
+The local cell volume cancels from this local mass projection. The small diagonal regularization $\Lambda_\ell$ and exact derivative are recorded in source. This minimizes the weak projected rate discrepancy; no pointwise residual or off-grid strong collocation is used.
 
 Viscosity and Brinkman damping restricted to fixed/native coordinates use the verified assembled weak operator $K$. Variable-step BDF supplies their implicit update; the remaining fixed forcing is extrapolated. Learned coordinates use an explicit variable-step Adams–Bashforth update. Histories restart on a changed mesh or leaf type. Every nonlinear evaluation reconstructs the full field: the current implementation is not hyper-reduced.
 

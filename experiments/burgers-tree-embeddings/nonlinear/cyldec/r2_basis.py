@@ -2,8 +2,8 @@
 
 Unlike round one, the learned part replaces quadratic coefficients and may
 change higher normal traces. Its complete-face degree-one flux moments vanish.
-A reduced leaf must have no finer face neighbor; otherwise half-face pressure
-tests see its higher traces. The solver must check this guard and D E = 0.
+Coarse/fine faces need the counted subface extensions in r2_interfaces.py;
+the solver verifies the actual projected pressure kernel on each tree.
 This module is NumPy-only and never opens data on import.
 """
 import numpy as np
@@ -40,7 +40,8 @@ def basis(q,aspect=(2.2/16,.41/3),completion=True):
     assert np.max(abs(trace@E))<1e-10
     assert np.max(abs(E[[0,q*q]]))<1e-12
     # The strictly solenoidal fixed space has spurious pressure modes for
-    # central DG traces. One constant-divergence Riesz mode completes it.
+    # central DG traces. The Riesz representative of the mean-divergence
+    # functional completes it. Its divergence need not be pointwise constant.
     # It is orthogonal to the entire solenoidal space, hence to E and F.
     if completion:
         H=divergence.T[:,0].copy();H/=np.linalg.norm(H)

@@ -1,0 +1,120 @@
+"""Generate the replacement-leaf report directly from retained evidence."""
+import common as C
+import json,shutil
+from pathlib import Path
+
+def number(x):return '—' if x is None else f'{x:.6g}'
+def percent(x):return '—' if x is None else f'{100*x:.5g}%'
+inputs={}
+def read(name):
+    path=C.HERE/name
+    if not path.exists():return None
+    inputs[name]=C.sha(path);return json.loads(path.read_text())
+def errors(row):return ' / '.join(percent((row.get('single_cycle_errors') or {}).get(k)) for k in ('CD_max','CL_max','St','dp'))
+
+def main():
+    accounting=read('evidence/accounting.json');index=read('evidence/r2-target-index.json') or dict(jobs=[],finished=False)
+    old=C.HERE/'ROUND1_REPORT.md'
+    if not old.exists():
+        old.write_text('Historical generated snapshot, superseded by the replacement-leaf experiment in REPORT.md. Its old open-work statements are preserved as history.\n\n'+(C.HERE/'REPORT.md').read_text())
+    lines=['# Trained replacement leaves on the cylinder','',
+        'Final retained comparison.' if index.get('finished') else 'Provisional research record: trained replacement leaves are implemented and validated independently; developed target comparisons and final qualification are still pending.',
+        '', 'The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).','',
+        r'On a replacement leaf, $u_\ell=F_{s_\ell}a_\ell+E P_{s_\ell}d_\theta(z_\ell,c_\ell)$. Actual coarse/fine pressure coupling satisfies $D_\ell E P_{s_\ell}=0$. Additional fixed subface directions count as evolved state. Inactive fixed and latent padding must stay exactly zero. Viscosity/body damping in the fixed/native space is implicit; learned coordinates use their weak tangent rate. Pressure factors, solves and host/device transfers are charged. Full fields are reconstructed for each weak flux evaluation; the current implementation is not hyper-reduced.','',
+        '## Scope and force references','',
+        'Re100 is excluded from fitting and is used for numerical configuration/threshold development. Re95 is excluded from fitting and configuration selection. Donors Re90/110 fit weights and POD; Re80 is reused for model and numerical validation. The selection chronology includes measured amendments before any replacement-leaf target score, rather than presenting the first proxy as the final rule.','',
+        'Re100 uses the published DFG constants. Re95 uses the retained numerical reference below. Its order comparison also changes time-step factor and retains the same finest immersed geometry; the differences are sensitivity observations, not rigorous error bounds. Every Re95 error is conditional on this reference.','',
+        '| Quantity | Re100 benchmark | Re95 literal-period reference | Re95 half-step change | Re95 order change |',
+        '|---|---:|---:|---:|---:|']
+    ref=read('evidence/reference95.json');case=read('evidence/case-geometry.json')
+    assert C.sha(C.LANE/case['source'])==case['source_sha256']
+    from bench import cylinder_case as CY
+    for key,val in CY.REFERENCE.items():lines.append(f"| {key} | {number(val)} | {number(ref['single_cycle_statistics'][key])} | {percent(ref['single_cycle_relative_half_step_changes'][key])} | {percent(ref['single_cycle_relative_order_changes'][key])} |")
+    lines+=['',f"Channel {number(case['lengths'][0])} by {number(case['lengths'][1])}; cylinder diameter {number(case['diameter'])}, center {tuple(case['center'])}; roots {case['roots']}, maximum level {case['maximum_level']}. Inflow maximum/mean {number(case['maximum_inflow'])}/{number(case['mean_inflow'])}. Immersed mask: damping time {number(case['mask']['eta'])}, smooth width {number(case['mask']['smooth'])} finest cells, inset {number(case['mask']['inset'])} widths."]
+    lines+=['', 'All four relative errors must pass the declared one-percent tier under both stationary-cycle and literal last-period estimators. Period and amplitude drift must each be below the protocol limits. Final selected rows need a full halved-step and independent tight-CG pressure trajectory, with both estimators meeting the numerical-change gate. Direct pressure has no iterative tolerance. Full finest-surface and inset/smoothing refinement has not been established; benchmark agreement does not certify continuum or immersed-geometry convergence.','',
+        '## Independent training and selection','',
+        '| Training panel | Candidate | Genuine relative parameter change | Validation objective | Model SHA256 |',
+        '|---|---|---:|---:|---|']
+    full=read('evidence/cyr2train22-audit.json')
+    if full:
+        assert full['evidence_audit']['accepted']
+        for row in full['models']:lines.append(f"| cyr2train22 | {row['name']} | {number(row.get('parameter_relative_change'))} | level-wise retained | `{row.get('model_sha256','—')}` |")
+    train=read('evidence/cyr2nest26-validation.json')
+    if train:
+        for row in train['models']:lines.append(f"| cyr2nest26 | {row['name']} | {number(row.get('parameter_relative_change'))} | {number(row.get('validation_mse'))} | `{row.get('model_sha256','—')}` |")
+    lines+=['','The nested candidates are explicitly trained with inactive coordinate masks and legal interface projections. The constant-rank candidates come from the earlier full-field fit. POD is fitted only on the fitting donors, inside the exact admissible basis. Network weights, fixed matrices and POD modes are auxiliary storage. State counts include every active fixed and learned coefficient without subtracting incompressibility constraints. [Full-field training audit](evidence/cyr2train22-audit.json), [nested training audit](evidence/cyr2nest26-validation.json).','']
+    provenance=read('models/r2_provenance.json')
+    if provenance:
+        counts=[f+k for f in provenance['fixed_count_by_pattern'] for k in provenance['rank_options'] if k>f]
+        lines+=[f"Frozen trained choice `{provenance['selected']}`: output order {provenance['q']}, width {provenance['width']}, active coordinate choices {provenance['rank_options']}. Each accepted trained leaf evolves its actual fixed count plus the selected learned count, totaling {min(counts)}–{max(counts)} coordinates over supported interface patterns. It does not retain the native {provenance['native_velocity_coefficients']}-coefficient block. Unused entries in padded buffers remain zero. Weights and base matrices are byte-identical to the original donor-training artifact; only the optimal POD control and wrapper metadata were rebuilt. [Frozen weight provenance](models/r2_provenance.json).",'']
+    selection=read('evidence/cyr2nval27-validation.json')
+    if selection:
+        lines += [selection['rule'],'','| Candidate | Status/rejection | Geometric mean validation count | Rank choices |','|---|---|---:|---|']
+        for row in selection['candidates']:lines.append(f"| {row['name']} | {row['status']} / {', '.join(row.get('rejections',[])) or 'none'} | {number(row.get('count_score'))} | {row['rank_options']} |")
+        lines+=['',f"Selected donor artifact: `{selection.get('selected')}`. Its independent step choices are retained below; these startup runs do not qualify developed forces.",'',
+            '| Method/option | Stable field gate | Difference from own baseline | Post-startup seconds/unit | Step factor |', '|---|---|---:|---:|---:|']
+        for row in selection.get('step_options',[]):lines.append(f"| {row['kind']} / {row['panel']} | {row['eligible']} | {percent(row['gap'])} | {number(row['cost'])} | {number(row['dt_factor'])} |")
+    else:lines+=['Final donor-only nested selection is pending. The constant-rank fallback and every intermediate selection remain retained. No target result is inferred from validation reconstruction.','']
+    lines+=['## Complete target observations','',
+        'Each force/count/time row is one complete solver invocation. Cold means its first solve including compilation and setup; warm means a fresh full startup solve after compilation. All repetitions are retained. Timing comparisons are valid only within one explicitly named uncontended A100 allocation. Missing or failed observations stay visible.','']
+    for entry in index['jobs']:
+        name=entry['name'];result=read(f'evidence/{name}-r2.json')
+        if not result:lines += [f"`{name}`: pending collection/analysis.",''];continue
+        assert result['evidence_audit']['accepted']
+        lines += [f"### {name}: {entry.get('purpose','comparison')}",'',f"GPU: `{result['meta']['gpu']}`; source `{result['meta']['commit']}`.",'',
+            '| Method / threshold / repetition | Status | Drag / lift / frequency / pressure errors | Joint force gate | Mean evolved / pressure unknowns | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |',
+            '|---|---|---|---|---|---|---:|---|']
+        for row in result['rows']:
+            method=row.get('kind','natural polynomial');phase='cold' if row['repeat']==0 else f"warm {row['repeat']}"
+            frac=percent(row.get('learned_coordinate_fraction'))+' / '+percent(row.get('wake_reduced_coordinate_fraction') if method=='trained' else None)
+            lines.append(f"| {method} / {row['setting']} / {phase} | {row['status']} | {errors(row)} | {row.get('joint_force_admitted',False)} | {number(row.get('mean_unknowns'))} / {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} |")
+        for row in result.get('repetition_summaries',[]):
+            warm=row.get('warm')
+            if warm:lines += [f"Warm `{row['kind']}` `{row['setting']}`: all samples {warm['values']}; median {number(warm['median'])}, range {number(warm['minimum'])}–{number(warm['maximum'])}, outliers {warm['outlier_count']}. No sample was discarded."]
+        lines+=['']
+    native=read('evidence/r2-retained-native-sweep.json')
+    if native:
+        lines+=['### Complete retained natural-polynomial ladder','',native['note'],'',
+            '| Allocation / threshold | Drag / lift / frequency / pressure errors | Joint one-percent force gate | Mean evolved count | Own cold seconds/unit |','|---|---|---|---:|---:|']
+        for row in native['rows']:lines.append(f"| {row['retained_job']} / {row['setting']} | {errors(row)} | {row['joint_force_admitted']} | {number(row['mean_unknowns'])} | {number(row['seconds_per_time'])} |")
+        lines+=['']
+    checks=read('evidence/r2-sensitivity.json')
+    lines+=['## Qualification and verdict','']
+    if checks:
+        lines+=['| Reynolds / method / check | Both force screens | Largest stationary change | Largest literal-period change | Exact configuration/source match | Qualified |','|---|---|---:|---:|---|---|']
+        for row in checks['checks']:lines.append(f"| {row['reynolds']} / {row['kind']} / {row['check']} | {row['both_force_admitted']} | {percent(max(row['stationary_changes'].values()))} | {percent(max(row['literal_changes'].values()))} | {row['configuration_matched']} | {row['qualified']} |")
+    verdict=read('evidence/r2-verdict.json')
+    lines += [verdict['plain_verdict'] if verdict else 'No learned-leaf win is established. Full target observations, selected checks and repeated same-allocation comparisons remain pending.','',
+        'The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.','',
+        '## Cited context: separate hardware and protocols','',
+        'These are retained citations, not same-allocation reruns unless identified above. Force errors are signed source percentages. [Released results](../../release/adaptive-patch-tree/results/RESULTS.md).','']
+    baseline=read('evidence/cited_baselines.json')['table_rows'];header=baseline[:2]
+    for title,prefix in [('Released tree: retained A100 allocations','| Adaptive patch tree,'),('Basilisk: one CPU core','| Basilisk adaptive mesh,'),('Body-fitted FE: Re100 accuracy only','| Finite elements,')]:
+        lines+=['### '+title,'']+header
+        for text in baseline:
+            if not text.startswith(prefix):continue
+            if prefix=='| Finite elements,':
+                cells=[x.strip() for x in text.strip('|').split('|')];cells[-2:]=['unpaired','unpaired'];text='| '+' | '.join(cells)+' |'
+            lines.append(text)
+        lines+=['']
+    audit=read('evidence/baseline-audit.json');protocol=read('evidence/cited-protocol.json')
+    lines += [f"The released FE normalization {number(audit['reported_fe_seconds_per_unit'])} seconds/unit is retracted: its archived workload spans {number(audit['actual_timing_workload']['window_s'])} units, giving {number(audit['normalized_rows'][0]['warm_seconds_per_unit'])} warm seconds/unit on {audit['threads']} CPU threads at {audit['actual_timing_workload']['case']}. This time is not paired with the cited Re100 accuracy.",'',
+        f"[Earlier global reduced models](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md) used different training and rollout protocols, including Re100 fitting data. Their report labels Re{protocol['development_reynolds']} as development and Re{protocol['held_out_reynolds']} as held out. Pressure-probe error is not reported; lift error below is absolute, and their state count includes algebraic pressure. {protocol['ranking_qualification']}",'']
+    start=next(i for i,x in enumerate(baseline) if x.startswith('| Reduced model'));lines+=baseline[start:]+['',
+        'Their short-rollout timing workload is separate from those accuracy rows and excludes the startup transient and training. Do not interpret these as like-for-like cylinder speedups.','',
+        '| Archived Re105 CPU method | Cold seconds/unit | Warm seconds/unit | Field reconstruction seconds/unit |','|---|---:|---:|---:|']
+    for row in audit['normalized_rows']:lines.append(f"| {row['method']} | {number(row['cold_seconds_per_unit'])} | {number(row['warm_seconds_per_unit'])} | {number(row.get('reconstruction_seconds_per_unit'))} |")
+    lines+=['','## Retention, failures and compute','',
+        'The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.','',
+        f"Charged allocation plus conservative local tests: {number(accounting['allocated_gpu_seconds']/3600)} GPU-hours of {accounting['ceiling_gpu_hours']}, snapshot {accounting['utc']}. Every allocation is listed; pending reservations are not reported as spent compute.",'',
+        '| Job / ID | State | Allocated seconds | Archived source |','|---|---|---:|---|']
+    for row in accounting['jobs']:lines.append(f"| {row['name']} / {row['id']} | {row.get('state','unknown')} | {row.get('elapsed_seconds',0)} | `{row['commit']}` |")
+    lines+=['','## Glossary','',
+        'Reynolds number (Re): inertia relative to viscosity. DFG: the published cylinder benchmark. Drag/lift (CD_max/CL_max): peak force along/across the channel. Strouhal (St): dimensionless shedding frequency. Pressure difference (dp): front-minus-back cylinder probe pressure at half a shedding period. Cycle/period: one complete vortex-shedding oscillation. Literal period: the last complete developed interval. Stationarity: small changes between successive cycles. Relative error: difference divided by reference magnitude. Absolute error: difference without division.','',
+        'Leaf: one active rectangle of the quadtree. Rank: the number of active reduced coordinates. Native/polynomial: directly evolved polynomial velocity coefficients. Decoder/encoder: learned maps from/to coordinates. Nested: one shared decoder used with several active coordinate counts; inactive entries are zero. POD: optimal linear modes from the same donors. Fixed coordinates: evolved pressure-compatible directions imposed analytically. Gate: measured representation acceptance threshold. Pattern/subface: which interfaces meet finer cells and the resulting partial faces. Tangent: derivative of the decoded field with respect to coordinates. Its condition measures unequal stretching. Nonlinearity/additivity defect: failure of decoded sums to equal sums of decoded fields.','',
+        'DG/LDG: weak face-coupled transport/diffusion discretizations. Weak form: integrated equations tested against basis functions. Projection/Poisson: pressure correction enforcing discrete divergence. Solenoidal/kernel: divergence-free fields or fields annihilated by a specified operator. Brinkman damping: friction representing the immersed solid. Mask/inset: the smoothed solid indicator and its inward shift. BDF/Adams–Bashforth: implicit/explicit multistep time formulas. CG/LU: iterative/direct sparse linear solves. Hyper-reduction: evaluating equations with fewer field samples.','',
+        'Evolved unknowns: all active time-updated coefficients, with physical-time mean. Pressure, weights, modes, reconstructed fields, padding and history arrays are auxiliary storage. Learned full/wake fraction: trained coordinates divided by all evolved coordinates in the full domain/interior wake; area coverage is a different measure. Cold/warm: first compiled solve/fresh complete repetition after compilation. Whole/developed: costs with startup/within the final developed window. A100: the cluster GPU. CPU: the host processor. Outlier: a timing flagged by the retained robust MAD rule; none are removed. MAD: median absolute deviation. Donor/validation/held out: fitting flow/configuration-selection flow/frozen generalization flow. MSE: mean squared reconstruction error. p99: the ninety-ninth percentile. Qualification: the declared force, stationarity and numerical checks. SHA256/commit: content hash/archived source revision.']
+    (C.HERE/'REPORT.md').write_text('\n'.join(lines)+'\n')
+    (C.HERE/'SUMMARY.md').write_text('# Cylinder replacement leaves\n\n'+('Final results are retained.' if index.get('finished') else 'In progress: trained replacement leaves and independent donor validation are implemented; final developed comparison is pending.')+'\n\n'+(verdict['plain_verdict'] if verdict else 'No learned-leaf win is established.')+'\n\nSee [REPORT.md](REPORT.md), [R2_METHOD.md](R2_METHOD.md), [R2_PROTOCOL.md](R2_PROTOCOL.md), and [NOTES.md](NOTES.md).\n')
+    C.save(C.HERE/'evidence/r2-report-inputs.json',dict(inputs=inputs,finished=bool(index.get('finished'))))
+if __name__=='__main__':main()

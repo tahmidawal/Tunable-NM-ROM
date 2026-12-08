@@ -53,15 +53,32 @@ def main():
     for name in ('check_projection','poiseuille','viscous','complement','implicit_smoke'):
         lines.append(f'| {name} | [Raw JSON](evidence/{name}.json) |')
     lines+=['','## Cited context, separate hardware and protocol','',
-            'The following tables are parsed verbatim from the [released cylinder results](../../release/adaptive-patch-tree/results/RESULTS.md). They are not reruns in this experiment. The tree uses a retained A100 allocation; Basilisk uses one CPU core; finite elements use the earlier CPU reference setup. Force entries are signed percentage differences from the benchmark. The global ROMs were trained on Reynolds 90, 100 and 110 and scored at Reynolds 95, unlike this experiment, which excludes both scored Reynolds numbers from training. Their rollout window and error reference differ. See also the [earlier ROM report](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md).','']
+            'The following context tables are parsed from the [released cylinder results](../../release/adaptive-patch-tree/results/RESULTS.md). They are not reruns in this experiment. The tree uses a retained A100 allocation; Basilisk uses one CPU core; finite elements use the earlier CPU reference setup. Force entries are signed percentage differences from the benchmark. The global ROMs were trained on Reynolds 90, 100 and 110 and scored at Reynolds 95, unlike this experiment, which excludes both scored Reynolds numbers from training. Their rollout window and error reference differ. See also the [earlier ROM report](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md).','']
     audit=json.loads((C.HERE/'evidence/baseline-audit.json').read_text())
-    lines.extend([f"**Timing correction:** the released FE entry of {fmt(audit['reported_fe_seconds_per_unit'])} seconds per unit uses a {fmt(audit['release_stated_fe_window'])}-unit denominator, but the archived timing JSON records a {fmt(audit['actual_timing_workload']['window_s'])}-unit workload. Its warm normalized value is {fmt(audit['normalized_rows'][0]['warm_seconds_per_unit'])} seconds per unit on {audit['threads']} CPU threads at {audit['actual_timing_workload']['case']}. The force errors in the released row are from a different Reynolds number. Neither normalization establishes an equal-accuracy, same-invocation comparison with the new solver. The verbatim source table below retains the incorrect entry for audit; do not use it for a speedup. [Derived audit](evidence/baseline-audit.json), [archived raw timings](evidence/cited-r5-timing.json).",''])
+    lines.extend([f"**Timing correction:** the released FE entry of {fmt(audit['reported_fe_seconds_per_unit'])} seconds per unit uses a {fmt(audit['release_stated_fe_window'])}-unit denominator, but the archived timing JSON records a {fmt(audit['actual_timing_workload']['window_s'])}-unit workload. Its warm normalized value is {fmt(audit['normalized_rows'][0]['warm_seconds_per_unit'])} seconds per unit on {audit['threads']} CPU threads at {audit['actual_timing_workload']['case']}. The force errors in the released row are from a different Reynolds number. Neither normalization establishes an equal-accuracy, same-invocation comparison with the new solver. The raw source-table JSON retains the incorrect entry for audit; the rendered FE accuracy row withholds that mixed-protocol time. Do not use the original normalization for a speedup. [Derived audit](evidence/baseline-audit.json), [archived raw timings](evidence/cited-r5-timing.json).",''])
     protocol=json.loads((C.HERE/'evidence/cited-protocol.json').read_text())
     lines.extend([f"The earlier report labels Reynolds {protocol['development_reynolds']} as development and Reynolds {protocol['held_out_reynolds']} as held out. Its retained timing workload is {audit['actual_timing_workload']['case']}; the condensed development-accuracy and held-out-timing columns are separate contextual facts. {protocol['ranking_qualification']} [Protocol audit](evidence/cited-protocol.json).",''])
     baseline=json.loads((C.HERE/'evidence/cited_baselines.json').read_text())['table_rows']
-    for row in baseline:
-        if row.startswith('| Reduced model'):lines.append('')
-        lines.append(row)
+    header=baseline[:2]
+    for title,prefix in (('Retained A100 tree citations; different allocations','| Adaptive patch tree,'),
+                         ('Basilisk citations; one CPU core','| Basilisk adaptive mesh,'),
+                         ('Finite-element accuracy citation; Re100 CPU run','| Finite elements,')):
+        lines+=['','### '+title,'']+header
+        for row in baseline:
+            if not row.startswith(prefix):continue
+            if prefix=='| Finite elements,':
+                cells=[v.strip() for v in row.strip('|').split('|')]
+                cells[-2:]=['not paired','not paired'];row='| '+' | '.join(cells)+' |'
+            lines.append(row)
+    i=next(i for i,row in enumerate(baseline) if row.startswith('| Reduced model'))
+    lines+=['','### Earlier global reduced models; development Re95 accuracy and separate rollout protocol','']+baseline[i:]
+    lines+=['','The older global-model lift column is an absolute coefficient error, and its pressure-probe error is not reported. Its unknown counts include algebraic pressure coordinates. These entries cannot qualify the complete force tier or be treated as the same evolved-state count as the local velocity solver.','',
+            '### Archived CPU timing workload; Re105, separate from those accuracy rows','',
+            f"These normalized times come from the retained {fmt(audit['actual_timing_workload']['window_s'])}-unit timing workload on {audit['threads']} CPU threads. Reconstruction is a separately timed field-query cost. They exclude global-model training and do not constitute whole-startup cylinder comparisons with the new solver.",'',
+            '| Archived method | Cold seconds/unit | Warm seconds/unit | Reconstruction seconds/unit |',
+            '|---|---:|---:|---:|']
+    for row in audit['normalized_rows']:
+        lines.append(f"| {row['method']} | {fmt(row['cold_seconds_per_unit'])} | {fmt(row['warm_seconds_per_unit'])} | {fmt(row.get('reconstruction_seconds_per_unit'))} |")
     lines+=['','## Allocation and source record','',
             f"Charged compute so far: {accounting['allocated_gpu_seconds']/3600:.6g} GPU-hours, including a conservative local-fixture charge, against the {accounting['ceiling_gpu_hours']} GPU-hour ceiling. This is an accounting snapshot at {accounting['utc']}; pending/running jobs are listed below and their future allocation time is not yet spent.",'',
             '| Job | State | Allocated seconds so far | Source |','|---|---|---:|---|']

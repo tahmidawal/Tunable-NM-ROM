@@ -239,11 +239,14 @@ Local fixtures check the divergence/gradient adjoint identity, uniform and mixed
 
 ## Cited context, separate hardware and protocol
 
-The following tables are parsed verbatim from the [released cylinder results](../../release/adaptive-patch-tree/results/RESULTS.md). They are not reruns in this experiment. The tree uses a retained A100 allocation; Basilisk uses one CPU core; finite elements use the earlier CPU reference setup. Force entries are signed percentage differences from the benchmark. The global ROMs were trained on Reynolds 90, 100 and 110 and scored at Reynolds 95, unlike this experiment, which excludes both scored Reynolds numbers from training. Their rollout window and error reference differ. See also the [earlier ROM report](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md).
+The following context tables are parsed from the [released cylinder results](../../release/adaptive-patch-tree/results/RESULTS.md). They are not reruns in this experiment. The tree uses a retained A100 allocation; Basilisk uses one CPU core; finite elements use the earlier CPU reference setup. Force entries are signed percentage differences from the benchmark. The global ROMs were trained on Reynolds 90, 100 and 110 and scored at Reynolds 95, unlike this experiment, which excludes both scored Reynolds numbers from training. Their rollout window and error reference differ. See also the [earlier ROM report](../../../../../../reports/2026-11-06-cylinder-unsteady/2026-11-06-cylinder-unsteady.md).
 
-**Timing correction:** the released FE entry of 381 seconds per unit uses a 1.7-unit denominator, but the archived timing JSON records a 0.1-unit workload. Its warm normalized value is 6472 seconds per unit on 16 CPU threads at re105. The force errors in the released row are from a different Reynolds number. Neither normalization establishes an equal-accuracy, same-invocation comparison with the new solver. The verbatim source table below retains the incorrect entry for audit; do not use it for a speedup. [Derived audit](evidence/baseline-audit.json), [archived raw timings](evidence/cited-r5-timing.json).
+**Timing correction:** the released FE entry of 381 seconds per unit uses a 1.7-unit denominator, but the archived timing JSON records a 0.1-unit workload. Its warm normalized value is 6472 seconds per unit on 16 CPU threads at re105. The force errors in the released row are from a different Reynolds number. Neither normalization establishes an equal-accuracy, same-invocation comparison with the new solver. The raw source-table JSON retains the incorrect entry for audit; the rendered FE accuracy row withholds that mixed-protocol time. Do not use the original normalization for a speedup. [Derived audit](evidence/baseline-audit.json), [archived raw timings](evidence/cited-r5-timing.json).
 
 The earlier report labels Reynolds 95 as development and Reynolds 105 as held out. Its retained timing workload is re105; the condensed development-accuracy and held-out-timing columns are separate contextual facts. Formally unresolved under the predeclared quadrature check: relative change of a near-zero tested divergence vector failed the operator rule, despite small metric changes. [Protocol audit](evidence/cited-protocol.json).
+
+
+### Retained A100 tree citations; different allocations
 
 | Solver | Setting | Finest cell / diameter | Max. drag | Max. lift | Strouhal | Pressure diff. | Unknowns or cells | Solve time | Seconds per simulated time unit |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -255,6 +258,11 @@ The earlier report labels Reynolds 95 as development and Reynolds 105 as held ou
 | Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/12 | +1.23% | +5.59% | +0.17% | -0.44% | 45,528 | 373 s | 75 |
 | Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/23 | -1.94% | -2.64% | +0.94% | -1.45% | 60,825 | 777 s | 155 |
 | Adaptive patch tree, one GPU | degree 3, Mach 0.1, mask inset 3 widths of 0.25 leaf | 1/47 | -1.85% | -3.66% | +0.79% | -1.23% | 93,394 | 2324 s | 465 |
+
+### Basilisk citations; one CPU core
+
+| Solver | Setting | Finest cell / diameter | Max. drag | Max. lift | Strouhal | Pressure diff. | Unknowns or cells | Solve time | Seconds per simulated time unit |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/12 | -2.16% | -15.39% | +2.16% | -8.00% | 11,624 | 28.3 s | 4 |
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.003 | 1/12 | -2.20% | -15.32% | +1.98% | -8.00% | 12,680 | 27.9 s | 3 |
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/23 | +5.35% | +23.83% | -0.77% | -14.03% | 21,674 | 215 s | 27 |
@@ -262,7 +270,14 @@ The earlier report labels Reynolds 95 as development and Reynolds 105 as held ou
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/47 | +1.08% | +5.10% | -0.23% | -0.72% | 31,419 | 1097 s | 137 |
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.003 | 1/47 | +0.74% | +4.00% | +0.07% | -0.21% | 78,213 | 2336 s | 292 |
 | Basilisk adaptive mesh, embedded cylinder, one CPU core | tolerance 0.01 | 1/93 | +0.92% | +2.65% | -0.41% | -0.67% | 40,372 | 3191 s | 399 |
-| Finite elements, body-fitted (earlier study), CPU | curved P4/P3 Taylor-Hood | | +0.01% | +0.04% | +0.00% | +0.01% | | 647 s | 381 |
+
+### Finite-element accuracy citation; Re100 CPU run
+
+| Solver | Setting | Finest cell / diameter | Max. drag | Max. lift | Strouhal | Pressure diff. | Unknowns or cells | Solve time | Seconds per simulated time unit |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Finite elements, body-fitted (earlier study), CPU | curved P4/P3 Taylor-Hood |  | +0.01% | +0.04% | +0.00% | +0.01% |  | not paired | not paired |
+
+### Earlier global reduced models; development Re95 accuracy and separate rollout protocol
 
 | Reduced model (earlier study) | Unknowns | Strouhal error | Max. drag error | Max. lift error (absolute) | Largest velocity error | Rollout time |
 |---|---:|---:|---:|---:|---:|---:|
@@ -272,9 +287,24 @@ The earlier report labels Reynolds 95 as development and Reynolds 105 as held ou
 | Neural bank from the steady campaign (4 modes) | 12 | 55.60% | 27.81% | 0.893 | 29.2% | 0.08 s |
 | Neural bank retrained on shedding data (16 modes) | 48 | 0.20% | 1.02% | 0.001 | 2.12% | 0.28 s |
 
+The older global-model lift column is an absolute coefficient error, and its pressure-probe error is not reported. Its unknown counts include algebraic pressure coordinates. These entries cannot qualify the complete force tier or be treated as the same evolved-state count as the local velocity solver.
+
+### Archived CPU timing workload; Re105, separate from those accuracy rows
+
+These normalized times come from the retained 0.1-unit timing workload on 16 CPU threads. Reconstruction is a separately timed field-query cost. They exclude global-model training and do not constitute whole-startup cylinder comparisons with the new solver.
+
+| Archived method | Cold seconds/unit | Warm seconds/unit | Reconstruction seconds/unit |
+|---|---:|---:|---:|
+| FE production reference | 6492.81 | 6472 | — |
+| pod_r8 | 85.1467 | 1.45905 | 34.5116 |
+| pod_r16 | 201.261 | 2.77321 | 42.5536 |
+| pod_r24 | 356.377 | 5.38854 | 51.8461 |
+| frozen_bank_r4 | 40.5102 | 0.793626 | 32.1196 |
+| bank_r16 | 184.768 | 2.81675 | 42.5283 |
+
 ## Allocation and source record
 
-Charged compute so far: 23.8119 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T03:58:28.728245+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
+Charged compute so far: 24.4553 GPU-hours, including a conservative local-fixture charge, against the 50 GPU-hour ceiling. This is an accounting snapshot at 2026-12-08T04:13:56.108430+00:00; pending/running jobs are listed below and their future allocation time is not yet spent.
 
 | Job | State | Allocated seconds so far | Source |
 |---|---|---:|---|
@@ -290,9 +320,9 @@ Charged compute so far: 23.8119 GPU-hours, including a conservative local-fixtur
 | cytrain09 / 7992841 | COMPLETED | 861 | `5dda65c4375ca0fa1c4d5880b4525e8e42e4e218` |
 | cycmp0110 / 7995537 | COMPLETED | 5848 | `544fed71708f15b567a46585668fecb9f53b35e5` |
 | cycmp0311 / 7995828 | COMPLETED | 3556 | `e69307406e12f72ab95c9b130a740d9049f7563b` |
-| cycmp00312 / 8004581 | RUNNING | 3645 | `82438b40450b70a159f4e855efc60450aff51541` |
-| cycheck10014 / 8009794 | RUNNING | 1376 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
-| cycmpfront17 / 8011692 | PENDING | 0 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
+| cycmp00312 / 8004581 | RUNNING | 4573 | `82438b40450b70a159f4e855efc60450aff51541` |
+| cycheck10014 / 8009794 | RUNNING | 2304 | `ecb50b84f8ec8b426b34cd568feb7ef11094b602` |
+| cycmpfront17 / 8011692 | RUNNING | 460 | `b21fb31203b8c4a53a72d3a511d54042567b5a63` |
 
 ## Open work and verdict
 

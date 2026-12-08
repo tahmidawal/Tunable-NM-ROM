@@ -12,7 +12,7 @@ def main():
     C.save(out/'result.json',result)
     for q in (6,8):
         for k in (8,12,16):
-            name=f'q{q}_f5_k{k}';target=out/name;entry=dict(name=name,status='running')
+            name=f'q{q}_f7_k{k}';target=out/name;entry=dict(name=name,status='running')
             result['models'].append(entry);C.save(out/'result.json',result)
             try:
                 sys.argv=['r2_train','--out',str(target),'--datasets',*a.datasets,'--q',str(q),'--k',str(k),'--steps',str(a.steps),'--levels','0,1,2,3','--width','64']

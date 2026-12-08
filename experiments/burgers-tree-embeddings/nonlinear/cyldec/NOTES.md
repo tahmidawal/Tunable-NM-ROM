@@ -4,7 +4,7 @@
 
 The goal remains active. Owner-directed round two supersedes the old final-panel and finest-sweep plan. Do not end while owned jobs are live. Poll actual Slurm state with a sleeping loop, collect terminal jobs with checksums, delete only retained owned remote directories, and continue.
 
-Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: five fixed affine moments plus eight/twelve/sixteen trained coordinates producing the full locally solenoidal field, including normal traces. Pressure must act through the decoder tangent. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
+Read R2_PROTOCOL.md and the latest dated NOTES entries. Implement replacement learned leaves: seven fixed pressure-visible moments plus eight/twelve/sixteen trained coordinates producing the full locally solenoidal field, including higher normal traces. Verify the learned pressure kernel and the no-finer-face-neighbor guard on every rebuilt tree; the compatible pressure solve then stays linear. The new solver is under implementation; do not mistake the basis fixture for a completed solver. Train only Re90/110, validate only Re80, and never tune using Re95. Round-two model selection is fixed before scoring.
 
 Keep cycmpfront17 and cycheck10014 running until completion and collect them as round-one evidence; never cancel them for the priority change. Stop optional round-one followups. Preserve selected.pkl and both old freezes. New weights, modules, plans and Re95 freeze use separate round-two paths. No round-two target score exists yet.
 
@@ -12,7 +12,7 @@ The requested force target is now one percent in every metric, with stationary a
 
 Write only this folder and owned cy bookkeeping. The seventy GPU-hour total includes all earlier work. At most three owned jobs and one short local jaxrun. No subagents, canonical lab-log writes, sealed files, new worktrees or cross-allocation timing ratios. The FE citation correction and unresolved geometry-convergence limitation remain in the report.
 
-Accounting snapshot: 2026-12-08T06:47:36.868775+00:00; charged 31.1675 GPU-hours of 70. Future reserved time is not yet spent.
+Accounting snapshot: 2026-12-08T07:02:05.098994+00:00; charged 31.6503 GPU-hours of 70. Future reserved time is not yet spent.
 
 | Job | ID | State | Allocated seconds so far | Source |
 |---|---:|---|---:|---|
@@ -29,9 +29,10 @@ Accounting snapshot: 2026-12-08T06:47:36.868775+00:00; charged 31.1675 GPU-hours
 | cycmp0110 | 7995537 | COMPLETED | 5848 | `544fed717` |
 | cycmp0311 | 7995828 | COMPLETED | 3556 | `e69307406` |
 | cycmp00312 | 8004581 | CANCELLED by 34493 | 6458 | `82438b404` |
-| cycheck10014 | 8009794 | RUNNING | 11524 | `ecb50b84f` |
-| cycmpfront17 | 8011692 | RUNNING | 9680 | `b21fb3120` |
+| cycheck10014 | 8009794 | RUNNING | 12393 | `ecb50b84f` |
+| cycmpfront17 | 8011692 | RUNNING | 10549 | `b21fb3120` |
 | cycmpn00319 | 8012330 | COMPLETED | 3839 | `9d794799b` |
+| cyr2train20 | 8015143 | CANCELLED by 34493 | 0 | `69b5654fd` |
 
 See the dated chronology below and the generated report for exact evidence links and all retractions.
 
@@ -347,3 +348,9 @@ The owner superseded the round-one final-panel/finest-sweep plan. Preserve and c
 The proposed full locally solenoidal output keeps only five affine moments and trains eight/twelve/sixteen coordinates, for output orders six/eight. Learned coordinates may carry normal traces, so the pressure correction must include their tangent. The previous eighteen-coefficient low block is not carried on a reduced leaf. This is a design under implementation, not a completed solver. The five-moment/full-solenoidal basis passes NumPy divergence and orthogonality checks. Donor-only architecture-floor measurements are saved in `evidence/r2-architecture-floor.json`.
 
 `R2_PROTOCOL.md` fixes the independent donor/validation roles, candidate set, model-selection rule, broad leaf policy, pressure requirements, stricter force tier, controls and timing protocol before round-two training/scoring. Train the six prospective candidates now; use the free third job slot while the two old panels finish. Preserve the old weights/freezes/results; new artifacts and online modules use round-two names. Stop optional round-one followups. No sealed data or new worktree is involved.
+
+### Seven-moment pressure-compatible replacement, before fitting
+
+The preliminary five-moment design would require a changing tangent pressure matrix. Before fitting or target scoring, replace it with the minimal seven-dimensional pressure-visible subspace of locally solenoidal fields. Learned modes may change all higher normal traces and interior/quadratic fields, while their whole-face degree-one normal moments vanish. A reduced leaf cannot have a finer face neighbor: half-face tests would otherwise see those higher traces. This guard and actual matrix action D E must be checked on each tree, not assumed. Fixed-plus-learned output spans the same full solenoidal space as the five-moment proposal, so its architecture floor is unchanged. Learned coordinates now comprise more than half the state of each candidate reduced leaf.
+
+Only the new, verified PENDING training allocation 8015143 was cancelled, with zero Slurm elapsed seconds. It is checksum-retained and its own remote directory removed. The cancellation/source evidence is preserved; neither cycmpfront17 nor cycheck10014 was cancelled. Retrain using seven fixed pressure-visible moments, with the same six candidate sizes and the count-based selection formula amended before any fit. The round-two runtime remains under implementation.

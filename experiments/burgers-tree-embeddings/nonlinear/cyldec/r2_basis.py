@@ -1,8 +1,9 @@
-"""Minimal affine moments plus a full locally solenoidal learned field.
+"""Minimal pressure-visible moments plus a full locally solenoidal learned field.
 
-Unlike round one, the learned part may change normal traces and replaces the
-quadratic polynomial coefficients. A manifold pressure projection must couple
-those traces; projecting pressure only onto the fixed part is invalid here.
+Unlike round one, the learned part replaces quadratic coefficients and may
+change higher normal traces. Its complete-face degree-one flux moments vanish.
+A reduced leaf must have no finer face neighbor; otherwise half-face pressure
+tests see its higher traces. The solver must check this guard and D E = 0.
 This module is NumPy-only and never opens data on import.
 """
 import numpy as np
@@ -13,21 +14,34 @@ def basis(q,aspect=(2.2/16,.41/3)):
     B=table(x,q);d=B.T@(w[:,None]*table(x,q,True));eye=np.eye(q)
     hx,hy=aspect
     divergence=np.concatenate([np.kron(d/hx,eye),np.kron(eye,d/hy)],axis=1)
-    F=np.zeros((2*q*q,5));F[0,0]=1.;F[q*q,1]=1.
-    F[q,2]=hx;F[q*q+1,2]=-hy;F[:,2]/=np.linalg.norm(F[:,2])
-    F[1,3]=1.;F[q*q+q,4]=1.
-    constraints=np.concatenate([divergence,F.T],axis=0)
-    _,s,vh=np.linalg.svd(constraints,full_matrices=True)
-    rank=int(np.sum(s>1e-11*s[0]));E=vh[rank:].T.copy()
-    for j in range(E.shape[1]):
-        if E[np.argmax(abs(E[:,j])),j]<0:E[:,j]*=-1
-    assert np.max(abs(F.T@F-np.eye(5)))<1e-12
+    # Pressure tests have degree one on a complete leaf face. Preserve their
+    # normal-flux moments; all higher traces and the interior remain learnable.
+    trace=np.zeros((8,2*q*q));row=0
+    for axis in (0,1):
+        for side in (0.,1.):
+            edge=table(np.array([side]),q)[0]
+            for moment in (0,1):
+                a=np.zeros((2,q,q))
+                if axis==0:a[0,:,moment]=edge
+                else:a[1,moment,:]=edge
+                trace[row]=a.ravel();row+=1
+    _,s,vh=np.linalg.svd(divergence,full_matrices=True)
+    rank=int(np.sum(s>1e-11*s[0]));S=vh[rank:].T
+    _,t,th=np.linalg.svd(trace@S,full_matrices=True)
+    visible=int(np.sum(t>1e-11*t[0]));assert visible==7
+    F=S@th[:visible].T;E=S@th[visible:].T
+    for matrix in (F,E):
+        for j in range(matrix.shape[1]):
+            if matrix[np.argmax(abs(matrix[:,j])),j]<0:matrix[:,j]*=-1
+    assert np.max(abs(F.T@F-np.eye(7)))<1e-12
     assert np.max(abs(F.T@E))<1e-12
     assert np.max(abs(divergence@F))<1e-10
     assert np.max(abs(divergence@E))<1e-10
-    return F,E,dict(q=q,fixed_moments=5,learnable_dimension=E.shape[1],
+    assert np.max(abs(trace@E))<1e-10
+    assert np.max(abs(E[[0,q*q]]))<1e-12
+    return F,E,dict(q=q,fixed_moments=7,learnable_dimension=E.shape[1],
         divergence_max=float(np.max(abs(divergence@E))),orthogonality_max=float(np.max(abs(E.T@E-np.eye(E.shape[1])))),
-        normal_trace_constraint=False,mean_preserving=True,pointwise_local_divergence_free=True)
+        normal_trace_constraint="whole-face pressure moments only",low_trace_max=float(np.max(abs(trace@E))),mean_preserving=True,pointwise_local_divergence_free=True)
 
 if __name__=='__main__':
     for q in (6,8):print(basis(q)[2])

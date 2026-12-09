@@ -5898,6 +5898,23 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T21:57:02.037700+00:00"
+    "submitted_utc": "2026-12-08T21:57:02.037700+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "cyr2rep9535",
+    "id": 8067946,
+    "reserved_minutes": 527,
+    "commit": "d272680fff5b630eeb9592e0b44327a005b30a88",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2rep9535",
+    "driver": "nonlinear/cyldec/r2_panel.py",
+    "args": "--plan nonlinear/cyldec/plans/r2-95-repeat.json --model nonlinear/cyldec/models/selected_r2.pkl",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-08T21:59:38.576198+00:00"
   }
 ]

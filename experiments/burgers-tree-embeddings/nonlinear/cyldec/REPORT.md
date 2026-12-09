@@ -194,6 +194,10 @@ GPU: `NVIDIA A100 80GB PCIe, GPU-aafad47a-9358-af08-cda9-1eacee35afea`; source `
 | pod / 2:0.01:5 / cold / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 10651.8 | 1331.47 / 1374.09 |
 
 
+`cyr2rep10034`: pending collection/analysis.
+
+`cyr2rep9535`: pending collection/analysis.
+
 ### Complete retained natural-polynomial ladder
 
 Complete retained natural-polynomial invocations with unchanged equations. Force/count/time remain paired within each row. Different allocations: never use their times for cross-job ratios. Final selected controls must be remeasured alongside trained/POD/untrained leaves.
@@ -318,6 +322,57 @@ Charged allocation plus conservative local tests: 52.2372 GPU-hours of 70, snaps
 | cyr2front31 / 8033522 | COMPLETED | 17364 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
 | cyr2tcheck32 / 8041137 | COMPLETED | 8115 | `4b096a0f9ea60d75b23b3be76f946af9565030ec` |
 | cyr2pcheck33 / 8059686 | COMPLETED | 13485 | `fb210e71570a92db2a46dfb0941fefd665712a55` |
+
+Prospective held-out inventory: 44 distinct physical settings, 0 attempted and 44 without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.
+
+Registered settings without a retained attempt have no measured force or cost and support no conclusion.
+
+| Unexecuted Re95 method | Threshold/specification | Step factor | Variant |
+|---|---|---:|---|
+| trained | 0.05 | 3.2 | primary_or_ladder |
+| trained | 0.03 | 3.2 | primary_or_ladder |
+| trained | 0.01 | 3.2 | primary_or_ladder |
+| trained | 0.003 | 3.2 | primary_or_ladder |
+| trained | 0.025 | 3.2 | primary_or_ladder |
+| trained | 0.02 | 3.2 | primary_or_ladder |
+| trained | 0.015 | 3.2 | primary_or_ladder |
+| trained | 0.01 | 1.6 | half |
+| trained | 0.01 | 3.2 | tight_cg |
+| pod | 0.05 | 3.2 | primary_or_ladder |
+| pod | 0.03 | 3.2 | primary_or_ladder |
+| pod | 0.01 | 3.2 | primary_or_ladder |
+| pod | 0.003 | 3.2 | primary_or_ladder |
+| pod | 0.025 | 3.2 | primary_or_ladder |
+| pod | 0.02 | 3.2 | primary_or_ladder |
+| pod | 0.015 | 3.2 | primary_or_ladder |
+| pod | 0.02 | 1.6 | primary_or_ladder |
+| pod | 0.015 | 1.6 | primary_or_ladder |
+| pod | 0.01 | 1.6 | primary_or_ladder |
+| pod | 0.01 | 0.8 | half |
+| pod | 0.01 | 1.6 | tight_cg |
+| bubble | 0.05 | 1.6 | primary_or_ladder |
+| bubble | 0.03 | 1.6 | primary_or_ladder |
+| bubble | 0.01 | 1.6 | primary_or_ladder |
+| bubble | 0.003 | 1.6 | primary_or_ladder |
+| bubble | 0.025 | 1.6 | primary_or_ladder |
+| bubble | 0.02 | 1.6 | primary_or_ladder |
+| bubble | 0.015 | 1.6 | primary_or_ladder |
+| bubble | 0.01 | 0.8 | half |
+| bubble | 0.01 | 1.6 | tight_cg |
+| poly | 0.05 | 1.6 | primary_or_ladder |
+| poly | 0.03 | 1.6 | primary_or_ladder |
+| poly | 0.01 | 1.6 | primary_or_ladder |
+| poly | 0.003 | 1.6 | primary_or_ladder |
+| poly | 0.04 | 1.6 | primary_or_ladder |
+| poly | 0.01 | 0.8 | half |
+| poly | 0.01 | 1.6 | tight_cg |
+| natural | 2:0.04:5 | 1.6 | primary_or_ladder |
+| natural | 2:0.05:5 | 1.6 | primary_or_ladder |
+| natural | 2:0.03:5 | 1.6 | primary_or_ladder |
+| natural | 2:0.01:5 | 1.6 | primary_or_ladder |
+| natural | 2:0.003:5 | 1.6 | primary_or_ladder |
+| natural | 2:0.04:5 | 0.8 | half |
+| natural | 2:0.04:5 | 1.6 | tight_cg |
 
 ## Glossary
 

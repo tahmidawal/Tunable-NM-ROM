@@ -582,3 +582,11 @@ The freeze generator also emits individual trained, natural and POD check subpla
 cyr2pcheck33 ID8059686 completed in 13485 seconds, checksum-retained, source/GPU/count audited, and its exact remote directory removed. Both POD half-step and tight-CG checks pass. The immutable Re100-only certificate is evidence/r2-sensitivity100.json; trained, POD and natural selected settings are numerically qualified. Bubble/common polynomial still lack their own sensitivity certificates.
 
 The held-out freeze was generated before any replacement Re95 score. Freeze SHA d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13; 49 exact prospective invocations validated. Model, source, selected100 and pinned Re100 certificate must not change. Accounting now 52.23722222222222 GPU-hours of 70. Prioritize paired five-method cold plus three-warm full-startup panels; any unexecuted frozen ladder/control checks stay visible.
+
+### Repeated comparison jobs booked
+
+Re100 cyr2rep10034 ID8067875 archives e78fd67c1, mirror724f92016; Re95 cyr2rep9535 ID8067946 archives d272680ff, mirror127233183. Each reserves 527 minutes, executes all five methods with one cold and three fresh full-startup warm invocations, and had squeue checked before and after submit. Immediate sbatch/ledger booking commits d272680ff and b4159f131. Combined reservation including terminal/local usage is within 70 GPU-hours. Both are queued; keep polling and collect terminal results. No Re95 settings or weights may change.
+
+### Paired panels started normally and continue
+
+Both cyr2rep10034 ID8067875 (pax106) and cyr2rep9535 ID8067946 (pax105) started with NVIDIA A100 80GB PCIe and jax_backend=gpu. The current read-only scheduler/log loop polls the two exact numeric IDs every few minutes through the verified login route. Both have completed the trained cold plus three full-startup warm trajectories and are advancing POD. These live child observations remain planning-only until terminal checksum collection, exact remote cleanup and source/count/isolation audit. No frozen target configuration, source, model, selected100 evidence or reference has changed. Continue waiting; use actual released reservations to choose the next registered checks within the remaining total budget.

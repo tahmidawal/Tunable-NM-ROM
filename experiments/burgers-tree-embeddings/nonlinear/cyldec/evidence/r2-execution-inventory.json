@@ -1,0 +1,1314 @@
+{
+  "freeze_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13",
+  "sources": {
+    "evidence/cyr2main28-r2.json": "4338f45594508a8809923cd3b3d34597dcba7f30227c037d966e6ee23611ac5f",
+    "evidence/cyr2fine29-r2.json": "122231d95d6a902a7a32ea99c56469758b56c07a420aee329ac50e13abdaa8d6",
+    "evidence/cyr2nat30-r2.json": "f10ea0f44c7ff2bc2f278c57f1a3b917218eff9b5f1a40c560c8072f7572497f",
+    "evidence/cyr2front31-r2.json": "3ce435bf2c3d22fd23e5a6e30d6c8b3ebf145444fd79076e063af4b11585e925",
+    "evidence/cyr2tcheck32-r2.json": "30c249b8306b95fa85527173a9bc7298fdb9f266a5ec04acc45c1cd648393393",
+    "evidence/cyr2pcheck33-r2.json": "5d36664b4b2b4b605dcc5ad48bde41585a2edab1e503d41378cc7c47adf71986"
+  },
+  "rows": [
+    {
+      "kind": "trained",
+      "setting": "0.05",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.05"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.03",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.03"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.01",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.003",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.003"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.025",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.025"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.02",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.02"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.015",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.015"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 0.8,
+      "phase": "half",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 0.8,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.4,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "trained",
+      "setting": "0.01",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "tight_cg",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "trained",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-10,
+          "pressure_backend": "cg",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.05",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.05"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.03",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.03"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.01",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.003",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.003"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.025",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.025"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.02",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.02"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.015",
+      "dt_factor": 3.2,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 3.2,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.015"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.02",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.02"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.015",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.015"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.01",
+      "dt_factor": 0.8,
+      "native_step_factor": 0.8,
+      "phase": "half",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 0.8,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 0.8,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.4,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "pod",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "tight_cg",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "pod",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-10,
+          "pressure_backend": "cg",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.05",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.05"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.03",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.03"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.003",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.003"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.025",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.025"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.02",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.02"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.015",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.015"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.01",
+      "dt_factor": 0.8,
+      "native_step_factor": 0.8,
+      "phase": "half",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 0.8,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 0.8,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.4,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "bubble",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "tight_cg",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "bubble",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-10,
+          "pressure_backend": "cg",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.05",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.05"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.03",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.03"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.003",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.003"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.04",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.04"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.01",
+      "dt_factor": 0.8,
+      "native_step_factor": 0.8,
+      "phase": "half",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 0.8,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 0.8,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.4,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "poly",
+      "setting": "0.01",
+      "dt_factor": 1.6,
+      "native_step_factor": 1.6,
+      "phase": "tight_cg",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "kinds": "poly",
+          "lmax": 5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-10,
+          "pressure_backend": "cg",
+          "reduced_max_level": 3,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "tolerances": "0.01"
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.04:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.04:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.05:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.05:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.03:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.03:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.01:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.01:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.003:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "primary_or_ladder",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.003:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.04:5",
+      "dt_factor": 0.8,
+      "native_step_factor": null,
+      "phase": "half",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 0.8,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.04:5",
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.4,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    },
+    {
+      "kind": "natural",
+      "setting": "2:0.04:5",
+      "dt_factor": 1.6,
+      "native_step_factor": null,
+      "phase": "tight_cg",
+      "attempted": false,
+      "complete_count": 0,
+      "failed_count": 0,
+      "runs": [],
+      "physical_signature": {
+        "model_sha256": null,
+        "settings": {
+          "dt_factor": 1.6,
+          "end": 8.0,
+          "eta": 5e-05,
+          "inset": 2.0,
+          "no_body": false,
+          "plan": "2:0.04:5",
+          "poisson_tol": 1e-10,
+          "pressure_backend": "cg",
+          "pressure_degree": null,
+          "regrid_time": 0.05,
+          "sample": 0.002,
+          "scheme": "implicit",
+          "smooth": 0.15,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "window": 2.0
+        }
+      }
+    }
+  ],
+  "physical_settings": 44,
+  "attempted_physical_settings": 0,
+  "unexecuted_physical_settings": 44,
+  "note": "All prospective settings remain visible. A four-run panel covers its identical single-run setting; failed attempts never become complete trajectories. Unexecuted settings have no measured force or cost."
+}

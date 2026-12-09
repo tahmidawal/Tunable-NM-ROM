@@ -1,0 +1,10 @@
+{
+  "source": "plans/r2-95-checks.json",
+  "source_sha256": "5b1016a3792977477a95856d335830565bb209d20d0de5746602f98cb0101e03",
+  "freeze_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13",
+  "outputs": {
+    "plans/r2-95-half-trained.json": "a0bcc55758b4e51868cac8c5d0146f51425163714191bf59c969b8fc38d245cb",
+    "plans/r2-95-half-natural.json": "b2d2fb4599eba547a27bc82b0b2b59a5d8560f3e7e346688beaf8121e372a376"
+  },
+  "rule": "Execution grouping only: exact unchanged registered half-step entries. Prioritize trained; execute a control only if it remains a force candidate and actual remaining budget permits. No new physical setting, retuning, reference, weight or threshold."
+}

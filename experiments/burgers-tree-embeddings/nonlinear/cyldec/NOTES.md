@@ -590,3 +590,7 @@ Re100 cyr2rep10034 ID8067875 archives e78fd67c1, mirror724f92016; Re95 cyr2rep95
 ### Paired panels started normally and continue
 
 Both cyr2rep10034 ID8067875 (pax106) and cyr2rep9535 ID8067946 (pax105) started with NVIDIA A100 80GB PCIe and jax_backend=gpu. The current read-only scheduler/log loop polls the two exact numeric IDs every few minutes through the verified login route. Both have completed the trained cold plus three full-startup warm trajectories and are advancing POD. These live child observations remain planning-only until terminal checksum collection, exact remote cleanup and source/count/isolation audit. No frozen target configuration, source, model, selected100 evidence or reference has changed. Continue waiting; use actual released reservations to choose the next registered checks within the remaining total budget.
+
+### Final-budget check staging
+
+Both repeated panels continue normally. The remaining GPU ceiling cannot be treated as spent before scheduler accounting. Single-entry trained and natural Re95 half-step subplans copy the exact unchanged entries from the already registered full check plan. evidence/r2-half-stage-provenance.json binds that source and the immutable freeze. This only permits budget staging; it changes no physical setting and supplies no numerical certificate. Prioritize the trained step check, then candidate controls if actual budget permits. Any missing independent tight-CG check must remain explicitly missing; half-step evidence alone cannot fully qualify the frozen transfer.

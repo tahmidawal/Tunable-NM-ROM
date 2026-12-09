@@ -11470,7 +11470,268 @@
           "numerically_qualified": false,
           "qualified": false,
           "numerical_checks": {
-            "half": [],
+            "half": [
+              {
+                "reynolds": 95.0,
+                "kind": "trained",
+                "check": "half",
+                "base": {
+                  "file": "evidence/cyr2rep9535-r2.json",
+                  "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+                  "key": "trained_tol0.01_rep0",
+                  "panel": "trained",
+                  "job": "cyr2rep9535"
+                },
+                "check_row": {
+                  "file": "evidence/cyr2half9536-r2.json",
+                  "sha256": "03bcae1579700f00931838be83a5d5b61d1820edafaa430e0da6df1f0b9c4137",
+                  "key": "trained_tol0.01_rep0",
+                  "panel": "trained_half",
+                  "job": "cyr2half9536"
+                },
+                "configuration_matched": true,
+                "complete": true,
+                "both_force_admitted": true,
+                "stationary_changes": {
+                  "CD_max": 7.293340648430291e-06,
+                  "CL_max": 1.985808892611511e-05,
+                  "St": 2.4176271935180786e-06,
+                  "dp": 2.503522385851432e-05
+                },
+                "literal_changes": {
+                  "CD_max": 7.293340648430291e-06,
+                  "CL_max": 2.2566120650447292e-05,
+                  "St": 1.9837521987349473e-07,
+                  "dp": 2.486274804375248e-05
+                },
+                "threshold": 0.003,
+                "qualified": true,
+                "base_signature": {
+                  "config": {
+                    "lmax": 5,
+                    "reduced_max_level": 3,
+                    "end": 8.0,
+                    "re": 95.0,
+                    "dt_factor": 3.2,
+                    "startup_factor": 0.8,
+                    "startup_until": 0.5,
+                    "native_step_factor": 1.6,
+                    "poisson_tol": 1e-07,
+                    "pressure_backend": "direct",
+                    "regrid_time": 0.05,
+                    "sample": 0.002
+                  },
+                  "setting": [
+                    2,
+                    0.01,
+                    5
+                  ],
+                  "kind": "trained",
+                  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+                  "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+                  "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+                },
+                "check_poisson_residual_max": 6.672659323055692e-14,
+                "requested_poisson_tolerance": null,
+                "actual_pressure_converged": true,
+                "check_velocity_residual_max": 9.999958961069908e-11
+              },
+              {
+                "reynolds": 95.0,
+                "kind": "trained",
+                "check": "half",
+                "base": {
+                  "file": "evidence/cyr2rep9535-r2.json",
+                  "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+                  "key": "trained_tol0.01_rep1",
+                  "panel": "trained",
+                  "job": "cyr2rep9535"
+                },
+                "check_row": {
+                  "file": "evidence/cyr2half9536-r2.json",
+                  "sha256": "03bcae1579700f00931838be83a5d5b61d1820edafaa430e0da6df1f0b9c4137",
+                  "key": "trained_tol0.01_rep0",
+                  "panel": "trained_half",
+                  "job": "cyr2half9536"
+                },
+                "configuration_matched": true,
+                "complete": true,
+                "both_force_admitted": true,
+                "stationary_changes": {
+                  "CD_max": 7.29334062905398e-06,
+                  "CL_max": 1.9858088847992503e-05,
+                  "St": 2.417627286512131e-06,
+                  "dp": 2.5035223920859773e-05
+                },
+                "literal_changes": {
+                  "CD_max": 7.29334062905398e-06,
+                  "CL_max": 2.256612065576027e-05,
+                  "St": 1.9837579408453733e-07,
+                  "dp": 2.4862748143143648e-05
+                },
+                "threshold": 0.003,
+                "qualified": true,
+                "base_signature": {
+                  "config": {
+                    "lmax": 5,
+                    "reduced_max_level": 3,
+                    "end": 8.0,
+                    "re": 95.0,
+                    "dt_factor": 3.2,
+                    "startup_factor": 0.8,
+                    "startup_until": 0.5,
+                    "native_step_factor": 1.6,
+                    "poisson_tol": 1e-07,
+                    "pressure_backend": "direct",
+                    "regrid_time": 0.05,
+                    "sample": 0.002
+                  },
+                  "setting": [
+                    2,
+                    0.01,
+                    5
+                  ],
+                  "kind": "trained",
+                  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+                  "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+                  "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+                },
+                "check_poisson_residual_max": 6.672659323055692e-14,
+                "requested_poisson_tolerance": null,
+                "actual_pressure_converged": true,
+                "check_velocity_residual_max": 9.999958961069908e-11
+              },
+              {
+                "reynolds": 95.0,
+                "kind": "trained",
+                "check": "half",
+                "base": {
+                  "file": "evidence/cyr2rep9535-r2.json",
+                  "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+                  "key": "trained_tol0.01_rep2",
+                  "panel": "trained",
+                  "job": "cyr2rep9535"
+                },
+                "check_row": {
+                  "file": "evidence/cyr2half9536-r2.json",
+                  "sha256": "03bcae1579700f00931838be83a5d5b61d1820edafaa430e0da6df1f0b9c4137",
+                  "key": "trained_tol0.01_rep0",
+                  "panel": "trained_half",
+                  "job": "cyr2half9536"
+                },
+                "configuration_matched": true,
+                "complete": true,
+                "both_force_admitted": true,
+                "stationary_changes": {
+                  "CD_max": 7.2933406921300584e-06,
+                  "CL_max": 1.985808891693842e-05,
+                  "St": 2.4176270567946806e-06,
+                  "dp": 2.5035223878211868e-05
+                },
+                "literal_changes": {
+                  "CD_max": 7.2933406921300584e-06,
+                  "CL_max": 2.2566120528128033e-05,
+                  "St": 1.9837609595126792e-07,
+                  "dp": 2.4862748139529423e-05
+                },
+                "threshold": 0.003,
+                "qualified": true,
+                "base_signature": {
+                  "config": {
+                    "lmax": 5,
+                    "reduced_max_level": 3,
+                    "end": 8.0,
+                    "re": 95.0,
+                    "dt_factor": 3.2,
+                    "startup_factor": 0.8,
+                    "startup_until": 0.5,
+                    "native_step_factor": 1.6,
+                    "poisson_tol": 1e-07,
+                    "pressure_backend": "direct",
+                    "regrid_time": 0.05,
+                    "sample": 0.002
+                  },
+                  "setting": [
+                    2,
+                    0.01,
+                    5
+                  ],
+                  "kind": "trained",
+                  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+                  "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+                  "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+                },
+                "check_poisson_residual_max": 6.672659323055692e-14,
+                "requested_poisson_tolerance": null,
+                "actual_pressure_converged": true,
+                "check_velocity_residual_max": 9.999958961069908e-11
+              },
+              {
+                "reynolds": 95.0,
+                "kind": "trained",
+                "check": "half",
+                "base": {
+                  "file": "evidence/cyr2rep9535-r2.json",
+                  "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+                  "key": "trained_tol0.01_rep3",
+                  "panel": "trained",
+                  "job": "cyr2rep9535"
+                },
+                "check_row": {
+                  "file": "evidence/cyr2half9536-r2.json",
+                  "sha256": "03bcae1579700f00931838be83a5d5b61d1820edafaa430e0da6df1f0b9c4137",
+                  "key": "trained_tol0.01_rep0",
+                  "panel": "trained_half",
+                  "job": "cyr2half9536"
+                },
+                "configuration_matched": true,
+                "complete": true,
+                "both_force_admitted": true,
+                "stationary_changes": {
+                  "CD_max": 7.293340579994808e-06,
+                  "CL_max": 1.9858088975983172e-05,
+                  "St": 2.4176273485081656e-06,
+                  "dp": 2.5035224004348467e-05
+                },
+                "literal_changes": {
+                  "CD_max": 7.293340579994808e-06,
+                  "CL_max": 2.2566121038294734e-05,
+                  "St": 1.983759169716049e-07,
+                  "dp": 2.4862748230607874e-05
+                },
+                "threshold": 0.003,
+                "qualified": true,
+                "base_signature": {
+                  "config": {
+                    "lmax": 5,
+                    "reduced_max_level": 3,
+                    "end": 8.0,
+                    "re": 95.0,
+                    "dt_factor": 3.2,
+                    "startup_factor": 0.8,
+                    "startup_until": 0.5,
+                    "native_step_factor": 1.6,
+                    "poisson_tol": 1e-07,
+                    "pressure_backend": "direct",
+                    "regrid_time": 0.05,
+                    "sample": 0.002
+                  },
+                  "setting": [
+                    2,
+                    0.01,
+                    5
+                  ],
+                  "kind": "trained",
+                  "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+                  "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+                  "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+                },
+                "check_poisson_residual_max": 6.672659323055692e-14,
+                "requested_poisson_tolerance": null,
+                "actual_pressure_converged": true,
+                "check_velocity_residual_max": 9.999958961069908e-11
+              }
+            ],
             "tight_cg": []
           },
           "cold": {
@@ -20499,7 +20760,7 @@
       }
     }
   ],
-  "sensitivity_sha256": "b513764c1295b673dd965c546e0cf644e736a4eed066ad3b025851fa0f1e8524",
+  "sensitivity_sha256": "44b9893f6ead5aa12b04a5b931290ea7be8dc624096f5df4f22f81240e834674",
   "learned_win": false,
   "note": "Every ratio pairs complete actual invocations on one allocation. Warm whole and developed timing medians are separate descriptive arrays; warm comparison uses the actual invocation at the median whole-run time. No timing sample is discarded."
 }

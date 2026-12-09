@@ -626,3 +626,23 @@ poly: mean evolved 44699.84999999583, median-warm seconds/unit 211.2379856789484
 natural: mean evolved 27961.874999998443, median-warm seconds/unit 74.64586204686202, joint force gate False, literal errors {'CD_max': 0.0012764616048289712, 'CL_max': 0.010601189318520832, 'St': 0.00020631314185703964, 'dp': 0.004369884383617184}.
 
 The remaining trained half-step allocation is still queued. It cannot supply the missing independent tight-CG certificate. Candidate full checks that do not fit the remaining budget must stay missing, never inferred from a primary trajectory.
+
+### Continuing the final queued verification — 2026-12-09T09:34:07.919546+00:00
+
+Only cyr2half9536 ID8117088 remains live, still queued under Priority. Both full repeated panels completed normally and are checksum-retained, source/count/isolation audited, and their exact remote directories deleted. No job has been cancelled during this continuation. Current committed reports, state replay and scientific figures include both target panels. The short closing report generator r2_brief.py produces a sourced preview below the requested word ceiling; final BRIEF generation requires finished index and no live owned jobs.
+
+After the queued job is terminal: collect.py cyr2half9536, cleanup.py cyr2half9536 (both with CY_LOGIN_IP=10.246.224.32), then r2_analyze.py cyr2half9536. Refresh accounting. Combine base jobs cyr2main28,cyr2fine29,cyr2front31,cyr2rep10034,cyr2rep9535 with check jobs cyr2nat30,cyr2tcheck32,cyr2pcheck33,cyr2half9536 into the generic r2-sensitivity.json only. Never overwrite immutable r2-sensitivity100.json, selected100, R2_PROTOCOL, freeze, model or reference. Re-run r2_compare for the two repeated panels, followed by r2_state_audit, inventory, figures and report. Preserve failed exact certificates.
+
+Actual terminal plus conservative local use before this allocation is 68.8366666667 GPU-hours; its reservation is 50 minutes. After checking actual remaining budget, close explicitly missing work rather than claiming full Re95 numerical qualification. No complete Re95 independent tight-CG trajectory is funded. Any further candidate check must use an unchanged registered signature, fit the hard remaining budget including reservations, be committed/mirrored before submit, immediately book its own sbatch/ledger, and be collected normally. Do not stop while any own job is queued/running.
+
+At final closeout: all owned jobs terminal, all own remote directories removed after checksums, index.finished=true, fresh accounting/certificates/comparison/replay/inventory/figures/REPORT/SUMMARY/BRIEF. Verify source/output hashes, table consistency, word limit, and unchanged held-out freeze. Commit only owned paths and mirror through sync_github.sh. Final answer under 500 words, with the negative verdict and every material undone check. The Re100 qualified natural control decisively beats trained in count and time; no missing Re95 check can establish the requested overall learned win.
+
+### Trained half-step verification started; memory amendment was not applied
+
+The queued job began on pax050 with NVIDIA A100 80GB PCIe and jax_backend=gpu. A proposed host-memory reduction was guarded by PENDING state and stopped before mutation when RUNNING was observed. Read-only confirmation shows the original 96G request, eight CPUs, A100 and 50-minute limit. No resource amendment, cancellation, resubmission or ledger change occurred. evidence/r2-half-resource-check.json pins the guard and observation. Remove the unneeded current helper while preserving its committed history. Continue the running verification normally; accept only after terminal retention and cleanup.
+
+### Trained Re95 half-step accepted; final POD candidate attempt staged
+
+cyr2half9536 ID8117088 completed in 1985 allocated seconds, checksum-retained, source/count/isolation audited, and its exact remote directory removed. Both force screens and all exact-base half-step certificates pass; largest literal statistic change is 2.4862748230607874e-05 of the reference. This supplies a time-step certificate only, not the absent independent tight-CG certificate.
+
+Accounting is 69.38805555555555 GPU-hours; 2203 seconds remain. The unchanged frozen POD half-step is a force-candidate control and gets a 35 minute budget-limited attempt, leaving a safety margin. It must complete the original full trajectory to qualify. Any timeout or partial data remains unqualified. Do not alter model, threshold, physical horizon or frozen source to fit the reservation.

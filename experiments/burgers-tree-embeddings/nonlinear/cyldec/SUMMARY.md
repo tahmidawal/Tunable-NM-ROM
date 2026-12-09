@@ -30,7 +30,7 @@ Re95, same allocation `cyr2rep9535`. Errors are conditional on the numerical ref
 
 Trained coordinate fraction: full state 19.914%, wake 61.42%; wake area 99.031%.
 
-Charged compute: 68.8367 GPU-hours of 70, including conservative local fixtures.
+Charged compute: 69.3881 GPU-hours of 70, including conservative local fixtures.
 
 The cited Basilisk and FE rows use other hardware/protocols and do not establish an equal-accuracy speedup. Full immersed-geometry convergence remains unestablished.
 

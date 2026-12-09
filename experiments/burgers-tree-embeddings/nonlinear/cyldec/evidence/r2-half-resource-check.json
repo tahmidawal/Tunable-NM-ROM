@@ -1,0 +1,21 @@
+{
+  "utc": "2026-12-09T13:12:08.379351+00:00",
+  "name": "cyr2half9536",
+  "job": 8117088,
+  "amendment_applied": false,
+  "guard": "Required PENDING; observed RUNNING before mutation",
+  "guard_source_commit": "b5fc535a4",
+  "guard_source_sha256": "2276bae58bb8eb8a533bf265a02dda632f674054f2468fb902bc9ad2414edb5d",
+  "observed_after_guard": {
+    "JobId": "8117088",
+    "JobName": "bte_cyr2half9536",
+    "JobState": "RUNNING",
+    "Reason": "None",
+    "TimeLimit": "00:50:00",
+    "NumCPUs": "8",
+    "ReqTRES": "cpu=8,mem=96G,node=1,billing=8,gres/gpu=1",
+    "MinMemoryNode": "96G",
+    "TresPerNode": "gres/gpu:a100:1"
+  },
+  "scope": "No Slurm resource, original sbatch, ledger, scientific setting or model was modified."
+}

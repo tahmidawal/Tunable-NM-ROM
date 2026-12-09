@@ -5899,10 +5899,10 @@
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
     "submitted_utc": "2026-12-08T21:57:02.037700+00:00",
-    "state": "PENDING",
-    "elapsed_seconds": 0,
-    "allocated_cpus": 0,
-    "allocated_tres": ""
+    "state": "RUNNING",
+    "elapsed_seconds": 11462,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
   },
   {
     "name": "cyr2rep9535",
@@ -5915,6 +5915,40 @@
     "gpu": "a100",
     "baselines": null,
     "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
-    "submitted_utc": "2026-12-08T21:59:38.576198+00:00"
+    "submitted_utc": "2026-12-08T21:59:38.576198+00:00",
+    "state": "RUNNING",
+    "elapsed_seconds": 11432,
+    "allocated_cpus": 8,
+    "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+  },
+  {
+    "name": "sc2d1",
+    "id": 8079590,
+    "reserved_minutes": 150,
+    "commit": "60aadacd84a6aae795b6543bced84d5a7445bede",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/sc2d1",
+    "driver": "nonlinear/scaling/sweep.py",
+    "args": "--cases devB,devC --parts a,b --repeats 3",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-09T01:21:50.677803+00:00",
+    "state": "PENDING",
+    "elapsed_seconds": 0,
+    "allocated_cpus": 0,
+    "allocated_tres": ""
+  },
+  {
+    "name": "sc3d1",
+    "id": 8079686,
+    "reserved_minutes": 150,
+    "commit": "b55ee4e0da857064d741735b636a28a6f71cf6b0",
+    "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/sc3d1",
+    "driver": "nonlinear/scaling/d3job.py",
+    "args": "--cases dev3B",
+    "gpu": "a100",
+    "baselines": null,
+    "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+    "submitted_utc": "2026-12-09T01:22:34.591950+00:00"
   }
 ]

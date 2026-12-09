@@ -1,6 +1,6 @@
 # Trained replacement leaves on the cylinder
 
-Both full repeated target panels are retained. Numerical qualification remains provisional while the final scheduled check is pending.
+Final retained comparison. The budget overrun, missing qualification and unexecuted prospective settings are explicit below.
 
 The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).
 
@@ -388,7 +388,16 @@ GPU: `NVIDIA A100 80GB PCIe, GPU-e2c95937-bb0e-947d-02fc-290362a2286b`; source `
 Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 19.909%/20.638%; wake learned coordinate fraction 61.419%/62.059%; wake area coverage 99.031%/99.64%. Wake denominators include native fine leaves at every level.
 Its sampled median learned share of nonmean field energy on trained leaves is 50.378%. This excludes native wake leaves and is not a whole-wake energy fraction.
 
-`cyr2phalf9537`: pending collection/analysis.
+### cyr2phalf9537: Exact frozen POD Re95 half-step, limited to remaining reservation; incomplete results cannot qualify: TIMEOUT, retained partial trajectory, unqualified
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-7e4a47f7-94ae-5071-1329-bd1dd16a77be`; source `35204c179af7461cf7daf9d888d2bc9963822c53`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| pod / 2:0.01:5 / cold / 0.8 | interrupted | — / — / — / — | False | — / — | — / —; — | — / — | — | — / — |
+
+Failure `pod_tol0.01_rep0`: `incomplete invocation`; last observed time 6.
+Last retained checkpoint sample; stdout may advance further. Incomplete trajectory is never force-qualified.
 
 ### Complete retained natural-polynomial ladder
 
@@ -442,6 +451,10 @@ Complete retained natural-polynomial invocations with unchanged equations. Force
 | 95.0 / trained / half | True | 0.0025035% | 0.0024863% | 6.67266e-14 / — | True | True |
 | 95.0 / trained / half | True | 0.0025035% | 0.0024863% | 6.67266e-14 / — | True | True |
 | 95.0 / trained / half | True | 0.0025035% | 0.0024863% | 6.67266e-14 / — | True | True |
+| 95.0 / pod / half | False | — | — | — / — | True | False |
+| 95.0 / pod / half | False | — | — | — / — | True | False |
+| 95.0 / pod / half | False | — | — | — / — | True | False |
+| 95.0 / pod / half | False | — | — | — / — | True | False |
 No learned-leaf win is established under the declared qualification and comparison criteria. Re100: bubble lacks numerical checks; poly lacks numerical checks. Re100 trained/pod evolved count 0.995719, warm whole-run time 0.706911; matched qualification True. Re100 trained/bubble evolved count 0.973074, warm whole-run time 0.803371; matched qualification False. Re100 trained/natural evolved count 1.10859, warm whole-run time 1.84602; matched qualification True. Re95: trained lacks numerical checks; pod lacks numerical checks; bubble lacks numerical checks; poly lacks joint force screens, numerical checks; natural lacks joint force screens, numerical checks. Re95 trained/pod evolved count 0.992674, warm whole-run time 0.874191; matched qualification False. Re95 trained/bubble evolved count 0.968527, warm whole-run time 0.974299; matched qualification False. Re95 trained/natural evolved count 1.09521, warm whole-run time 2.75059; matched qualification False.
 
 The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.
@@ -508,7 +521,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 69.3881 GPU-hours of 70, snapshot 2026-12-09T13:45:06.089334+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 70.0594 GPU-hours of 70, snapshot 2026-12-09T16:17:52.506725+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -545,8 +558,12 @@ Charged allocation plus conservative local tests: 69.3881 GPU-hours of 70, snaps
 | cyr2rep10034 / 8067875 | COMPLETED | 29287 | `e78fd67c1ba6a3e4954f4208d7e0e4d8b460389b` |
 | cyr2rep9535 / 8067946 | COMPLETED | 30471 | `d272680fff5b630eeb9592e0b44327a005b30a88` |
 | cyr2half9536 / 8117088 | COMPLETED | 1985 | `1b63b6aae0446b3b74186985837b2afc2b2f2ca7` |
+| cyr2phalf9537 / 8160492 | TIMEOUT | 2417 | `35204c179af7461cf7daf9d888d2bc9963822c53` |
 
-Prospective held-out inventory: 44 distinct physical settings, 6 attempted and 38 without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.
+**Budget-control failure:** the unchanged conservative charge exceeds the owner ceiling by 214 seconds. The final POD allocation requested 35 minutes but ran 2417 seconds. The observed cluster settings allow 5 minutes of overtime and 30 seconds of shutdown time. I treated the request as a hard cutoff and did not enforce an independent cumulative cutoff. No further GPU work will run. The owned submission guard now reserves 390 seconds per live/new job, including an extra margin; it would have rejected this reservation. [Exact accounting](evidence/r2-budget-overrun.json), [Slurm overtime policy](https://slurm.schedmd.com/slurm.conf.html#OPT_OverTimeLimit).
+
+
+Prospective held-out inventory: 44 distinct physical settings, 7 attempted and 37 without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.
 
 Registered settings without a retained attempt have no measured force or cost and support no conclusion.
 
@@ -568,7 +585,6 @@ Registered settings without a retained attempt have no measured force or cost an
 | pod | 0.015 | 3.2 | primary_or_ladder |
 | pod | 0.02 | 1.6 | primary_or_ladder |
 | pod | 0.015 | 1.6 | primary_or_ladder |
-| pod | 0.01 | 0.8 | half |
 | pod | 0.01 | 1.6 | tight_cg |
 | bubble | 0.05 | 1.6 | primary_or_ladder |
 | bubble | 0.03 | 1.6 | primary_or_ladder |

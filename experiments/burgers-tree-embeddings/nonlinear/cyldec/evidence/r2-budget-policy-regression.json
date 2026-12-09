@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "gpu_work": false,
+  "real_overrun_without_grace": {
+    "charged_seconds": 249797,
+    "new_reservation_seconds": 2100,
+    "admissible": true
+  },
+  "same_reservation_with_guard": {
+    "charged_seconds": 249797,
+    "new_reservation_seconds": 2490,
+    "admissible": false
+  },
+  "smaller_fitting_reservation": {
+    "charged_seconds": 249797,
+    "new_reservation_seconds": 2190,
+    "admissible": true
+  },
+  "fitting_minutes": 30,
+  "exhausted_budget": {
+    "charged_seconds": 252214,
+    "new_reservation_seconds": 450,
+    "admissible": false
+  },
+  "source_sha256": "209f8b4febaa10808306d5d8af00cabfa78129d50d190760a4bdfde231dc583d",
+  "submit_source_sha256": "5e3348ddb04f76f470a80d232cfc72430b620bcb2267643ab79d5200e320b2d6",
+  "overrun_evidence_sha256": "b3c7b78539b47ff13efa5d52513197d55869b6c64885680b5a5b644e0992cb38"
+}

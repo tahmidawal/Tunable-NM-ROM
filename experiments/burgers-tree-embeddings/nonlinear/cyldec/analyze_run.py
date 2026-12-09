@@ -97,6 +97,15 @@ def analyze(name):
                 row['developed_tentative_force_gap_max']=dict(CD=float(abs(late[:,1]).max()),CL=float(abs(late[:,2]).max()))
             row['raw_sample_count']=len(h)
         elif row['status']=='ok':raise FileNotFoundError(file)
+        else:
+            partial=child/f"{row['key']}_partial_history.npz"
+            if partial.is_file():
+                with np.load(partial) as v:retained=np.asarray(v['history'])
+                assert retained.ndim==2 and len(retained)>0 and np.all(np.isfinite(retained[:,0]))
+                row.update(last_observed_time=float(retained[-1,0]),partial_sample_count=len(retained),
+                    retained_partial_history_path=str(partial.relative_to(C.HERE)),retained_partial_history_sha256=C.sha(partial),
+                    last_observed_time_note='Last retained checkpoint sample; stdout may advance further. Incomplete trajectory is never force-qualified.',
+                    force_admitted=False,force_admission_reasons=['trajectory did not complete'])
     for row in derived['rows']:
         row['retained_raw_arrays']=[k for k in ('intervals','changes','implicit_force_gaps','sample_wall_trace') if k in row]
         for key in row['retained_raw_arrays']:row.pop(key)

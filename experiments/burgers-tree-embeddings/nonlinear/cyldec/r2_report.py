@@ -14,6 +14,8 @@ def errors(row):return ' / '.join(percent((row.get('single_cycle_errors') or {})
 
 def main():
     accounting=read('evidence/accounting.json');index=read('evidence/r2-target-index.json') or dict(jobs=[],finished=False)
+    overrun=read('evidence/r2-budget-overrun.json')
+    if overrun:assert overrun['final_conservatively_charged_seconds']==accounting['allocated_gpu_seconds']
     comparison=read('evidence/r2-comparison.json')
     complete_panels=bool(comparison and {p['reynolds'] for p in comparison['panels']}=={95.,100.} and all(m['complete'] for p in comparison['panels'] for m in p['methods'].values()))
     provisional=('Both full repeated target panels are retained. Numerical qualification remains provisional while the final scheduled check is pending.' if complete_panels else 'Provisional research record: trained replacement leaves are implemented and validated independently; developed target comparisons and final qualification are still pending.')
@@ -21,7 +23,7 @@ def main():
     if not old.exists():
         old.write_text('Historical generated snapshot, superseded by the replacement-leaf experiment in REPORT.md. Its old open-work statements are preserved as history.\n\n'+(C.HERE/'REPORT.md').read_text())
     lines=['# Trained replacement leaves on the cylinder','',
-        'Final retained comparison under the recorded compute ceiling. Missing qualification and unexecuted prospective settings remain explicit.' if index.get('finished') else provisional,
+        ('Final retained comparison. The budget overrun, missing qualification and unexecuted prospective settings are explicit below.' if overrun else 'Final retained comparison under the recorded compute ceiling. Missing qualification and unexecuted prospective settings remain explicit.') if index.get('finished') else provisional,
         '', 'The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).','',
         r'On a replacement leaf, $u_\ell=F_{s_\ell}a_\ell+E P_{s_\ell}d_\theta(z_\ell,c_\ell)$. Actual coarse/fine pressure coupling satisfies $D_\ell E P_{s_\ell}=0$. Additional fixed subface directions count as evolved state. Inactive fixed and latent padding must stay exactly zero. Viscosity/body damping in the fixed/native space is implicit; learned coordinates use their weak tangent rate. Pressure factors, solves and host/device transfers are charged. Full fields are reconstructed for each weak flux evaluation; the current implementation is not hyper-reduced. The common-engine polynomial row inherits decoder-order quadrature, while the optimized natural-polynomial row uses native-order quadrature. They qualify against forces separately; their contrast does not isolate kernel cost at fixed quadrature.','',
         '## Scope and force references','',
@@ -152,6 +154,7 @@ def main():
             fallback=result['fallback_decision'];lines += [f"Prospective POD stability-repair rule: {fallback['rule']} Actual rerun thresholds: {fallback['thresholds_to_rerun']}. These target-informed step repairs use fixed donor-only weights; the original unstable rows stay retained.",'']
         for row in result['rows']:
             if row['status']!='ok':lines += [f"Failure `{row['key']}`: `{row.get('error','incomplete invocation')}`; last observed time {number(row.get('last_observed_time'))}."]
+            if row.get('last_observed_time_note'):lines += [row['last_observed_time_note']]
         for row in result['rows']:
             if row.get('kind')=='trained' and row.get('developed_counts'):
                 whole=row['event_replayed_whole_counts'];late=row['developed_counts'];activity=row.get('coordinate_energy_diagnostic')
@@ -200,6 +203,8 @@ def main():
         f"Charged allocation plus conservative local tests: {number(accounting['allocated_gpu_seconds']/3600)} GPU-hours of {accounting['ceiling_gpu_hours']}, snapshot {accounting['utc']}. Every allocation is listed; pending reservations are not reported as spent compute.",'',
         '| Job / ID | State | Allocated seconds | Archived source |','|---|---|---:|---|']
     for row in accounting['jobs']:lines.append(f"| {row['name']} / {row['id']} | {row.get('state','unknown')} | {row.get('elapsed_seconds',0)} | `{row['commit']}` |")
+    if overrun:
+        lines+=['',f"**Budget-control failure:** the unchanged conservative charge exceeds the owner ceiling by {overrun['overrun_seconds']} seconds. The final POD allocation requested {overrun['requested_time_limit_minutes']} minutes but ran {overrun['actual_allocated_seconds']} seconds. The observed cluster settings allow {overrun['cluster_over_time_limit_minutes']} minutes of overtime and {overrun['cluster_kill_wait_seconds']} seconds of shutdown time. I treated the request as a hard cutoff and did not enforce an independent cumulative cutoff. No further GPU work will run. The owned submission guard now reserves {overrun['new_scheduler_grace_reserve_seconds']} seconds per live/new job, including an extra margin; it would have rejected this reservation. [Exact accounting](evidence/r2-budget-overrun.json), [Slurm overtime policy](https://slurm.schedmd.com/slurm.conf.html#OPT_OverTimeLimit).",'']
     inventory=read('evidence/r2-execution-inventory.json')
     if inventory:
         lines+=['',f"Prospective held-out inventory: {inventory['physical_settings']} distinct physical settings, {inventory['attempted_physical_settings']} attempted and {inventory['unexecuted_physical_settings']} without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.",'']
@@ -218,6 +223,7 @@ def main():
     summary=['# Cylinder replacement leaves','',
         'Final retained results.' if index.get('finished') else provisional,'',
         verdict['plain_verdict'] if verdict else 'No learned-leaf win is established.','']
+    if overrun:summary += [f"**Budget exceeded by {overrun['overrun_seconds']} seconds:** {number(accounting['allocated_gpu_seconds']/3600)} conservative GPU-hours against {accounting['ceiling_gpu_hours']}. I missed Slurm's configured overtime grace in the reservation guard. All jobs are terminal; no further GPU work will run.",'']
     if comparison:
         summary+=['The rows below are actual median-warm invocations, each starting from the full initial condition. Forces, counts and costs on each line come from that one invocation. REPORT retains cold rows, every repetition, full sweeps and failed attempts.','']
         for panel in comparison['panels']:

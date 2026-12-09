@@ -646,3 +646,41 @@ The queued job began on pax050 with NVIDIA A100 80GB PCIe and jax_backend=gpu. A
 cyr2half9536 ID8117088 completed in 1985 allocated seconds, checksum-retained, source/count/isolation audited, and its exact remote directory removed. Both force screens and all exact-base half-step certificates pass; largest literal statistic change is 2.4862748230607874e-05 of the reference. This supplies a time-step certificate only, not the absent independent tight-CG certificate.
 
 Accounting is 69.38805555555555 GPU-hours; 2203 seconds remain. The unchanged frozen POD half-step is a force-candidate control and gets a 35 minute budget-limited attempt, leaving a safety margin. It must complete the original full trajectory to qualify. Any timeout or partial data remains unqualified. Do not alter model, threshold, physical horizon or frozen source to fit the reservation.
+
+### Final POD half-step booked and resource request audited
+
+cyr2phalf9537 ID8160492 archives 35204c179 (mirror73694a441), reserves 35 minutes, and was immediately booked in 86f886700. Including all prior/local usage, the reservation remains below 70 GPU-hours with a safety margin. Its exact frozen full trajectory is attempted; only terminal complete output can qualify.
+
+Host-memory adjustment applied: True. 96G to 32G. Measured equivalent-job peak RSS records and 3.784531914672841 fold headroom are in evidence/r2-pod-half-resource-update.json. Original sbatch is preserved, with an explicit ledger amendment when applied. GPU/CPU counts, limit, model, physical arguments and primary comparison allocations are unchanged. This resource adjustment supplies no performance observation. Continue waiting and collect normally, including any timeout.
+
+### Final allocation timeout and explicit budget overrun
+
+cyr2phalf9537 ID8160492 requested 35 minutes but was allocated 2417 seconds before TIMEOUT. Read-only live scheduler configuration reports OverTimeLimit=5 minutes and KillWait=30 seconds. I incorrectly assumed the requested limit was a hard cutoff and did not enforce the cumulative ceiling independently. The nominal remaining margin was 103 seconds; the final unchanged conservative charge is 70.05944444444444 GPU-hours, 214 seconds over the owner ceiling. This is a budget-control failure and will be reported explicitly.
+
+The local charge remains the previously declared conservative 1860 seconds; no post-hoc reduction is used to hide the overrun. No further GPU work will run. Future owned submission reservations now include 390 seconds of scheduler grace/margin for each live/new job. This would have rejected the final reservation. evidence/r2-budget-overrun.json records the exact arithmetic and responsibility. All science settings and frozen inputs remain unchanged.
+
+### Last POD result retained as incomplete
+
+Status interrupted, last retained checkpoint time 5.99999999999956 of requested 8.0, retained samples 3000. No full-flow force error, evolved-count mean or throughput is inferred from this partial trajectory. Exact raw root and child JSONs remain unchanged.
+
+All owned jobs are now terminal and checksum-retained, and all exact owned remote directories are removed. Final analysis will keep the failed POD half-step certificate rather than substituting its primary row or a shorter horizon. Full Re95 independent CG checks and most frozen ladder settings remain unexecuted. The overall learned-win criterion is already rejected by the fully qualified Re100 natural control. No further GPU work is permitted.
+
+### Final retained outcome — 2026-12-09T16:17:51.933168+00:00
+
+No learned-leaf win. Both paired target panels retain one cold and three fresh full-startup warm invocations for each method. The selected model is unchanged, trained only on Re90/110 and selected with Re80 validation before scoring. Every trained leaf has more learned than fixed coordinates; independent field replay and inactive-padding audits pass.
+
+Re100.0: learned full/wake coordinate fractions 0.20435278890836384/0.6152452504628291, mean evolved 31407.44999999767, warm whole-run seconds/unit 163.45161672891118.
+
+Re95.0: learned full/wake coordinate fractions 0.19914013975076508/0.6142039381666825, mean evolved 30624.162499996924, warm whole-run seconds/unit 205.32005800772458.
+
+No learned-leaf win is established under the declared qualification and comparison criteria. Re100: bubble lacks numerical checks; poly lacks numerical checks. Re100 trained/pod evolved count 0.995719, warm whole-run time 0.706911; matched qualification True. Re100 trained/bubble evolved count 0.973074, warm whole-run time 0.803371; matched qualification False. Re100 trained/natural evolved count 1.10859, warm whole-run time 1.84602; matched qualification True. Re95: trained lacks numerical checks; pod lacks numerical checks; bubble lacks numerical checks; poly lacks joint force screens, numerical checks; natural lacks joint force screens, numerical checks. Re95 trained/pod evolved count 0.992674, warm whole-run time 0.874191; matched qualification False. Re95 trained/bubble evolved count 0.968527, warm whole-run time 0.974299; matched qualification False. Re95 trained/natural evolved count 1.09521, warm whole-run time 2.75059; matched qualification False.
+
+The trained Re95 half-step passes. The POD half-step is interrupted at last retained time 5.99999999999956 of 8.0 and cannot supply a full-flow certificate. Independent Re95 tight-CG checks, control checks and most frozen transfer ladder points remain missing; the immersed surface/mask convergence claim is not established. All are explicit in REPORT and the execution inventory.
+
+Conservative charged compute 70.05944444444444 GPU-hours against 70, overrun 214 seconds. This budget-control failure is acknowledged, not corrected by changing old local charges. All own allocations are terminal, retained and remotely removed. No further GPU work. The final reports and short brief are generated from retained JSON evidence; closing checks and code-only mirror follow.
+
+### Closing integrity checks complete
+
+Closing artifact/retention/freeze audit passed: 34 owned terminal allocations, 40 complete primary invocations, no live owned queue entries, unchanged held-out freeze/model/selection evidence, current source/output hashes, consistent Markdown tables, and a 494-word generated short report. The audit explicitly records budget_within_ceiling=false and all_numerical_qualification_complete=false; these are failures/limitations, not silently accepted checks.
+
+The CPU-only budget regression reproduces the old admission error, rejects the same reservation with the new grace allowance, admits a smaller fitting reservation, and rejects further work at the exhausted budget. No test submitted a cluster job or initialized local GPU work. The exact regression and closing audit are versioned in evidence/. All final artifacts are ready for the closing commit and authorized code-only mirror.

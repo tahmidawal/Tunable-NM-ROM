@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-09T13:45:06.089334+00:00",
+  "utc": "2026-12-09T16:17:52.506725+00:00",
   "jobs": [
     {
       "name": "cypilot01",
@@ -584,14 +584,41 @@
       "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
       "submitted_utc": "2026-12-09T06:20:43.566339+00:00",
       "state": "COMPLETED",
-      "elapsed_seconds": 1985
+      "elapsed_seconds": 1985,
+      "allocated_cpus": 8,
+      "allocated_tres": "billing=8,cpu=8,gres/gpu=1,mem=96G,node=1"
+    },
+    {
+      "name": "cyr2phalf9537",
+      "id": 8160492,
+      "reserved_minutes": 35,
+      "commit": "35204c179af7461cf7daf9d888d2bc9963822c53",
+      "remote": "/cluster/tufts/paralab/tawal01/burgers-tree-embeddings-20261118-1044bfe3/cyr2phalf9537",
+      "driver": "nonlinear/cyldec/r2_panel.py",
+      "args": "--plan nonlinear/cyldec/plans/r2-95-half-pod.json --model nonlinear/cyldec/models/selected_r2.pkl",
+      "gpu": "a100",
+      "baselines": null,
+      "python": "/cluster/tufts/paralab/tawal01/ae-research/venv/bin/python",
+      "submitted_utc": "2026-12-09T13:51:28.704001+00:00",
+      "resource_amendments": [
+        {
+          "field": "MinMemoryNode",
+          "new_mib": 32768,
+          "file": "nonlinear/cyldec/evidence/r2-pod-half-resource-update.json",
+          "sha256": "44ebbaa5f570472299aee3580dc22177b298451c2b9fe42b164663ed114abb7a"
+        }
+      ],
+      "state": "TIMEOUT",
+      "elapsed_seconds": 2417
     }
   ],
   "local": {
     "local_elapsed_seconds": 1860,
     "accounting": "Conservative one-minute charge for thirty-one local GPU invocations, including failed and validation-only diagnostics. No local timing enters benchmark tables."
   },
-  "allocated_gpu_seconds": 249797,
+  "allocated_gpu_seconds": 252214,
   "ceiling_gpu_hours": 70,
-  "budget_authority": "Owner's round-two instruction, 2026-12-08: up to 70 GPU-hours total for this folder; all prior expenditure included."
+  "budget_authority": "Owner's round-two instruction, 2026-12-08: up to 70 GPU-hours total for this folder; all prior expenditure included.",
+  "budget_overrun_seconds": 214,
+  "accounting_scope": "Actual Slurm allocation seconds plus the unchanged conservative local-test charge."
 }

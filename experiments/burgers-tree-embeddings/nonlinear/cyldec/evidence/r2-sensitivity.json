@@ -35,6 +35,10 @@
     {
       "file": "evidence/cyr2half9536-r2.json",
       "sha256": "03bcae1579700f00931838be83a5d5b61d1820edafaa430e0da6df1f0b9c4137"
+    },
+    {
+      "file": "evidence/cyr2phalf9537-r2.json",
+      "sha256": "bb7e91ab115afdf11d3fed6b99a34678498f3f9480cfa0a8d9839ce480606a0e"
     }
   ],
   "checks": [
@@ -2425,6 +2429,266 @@
       "requested_poisson_tolerance": null,
       "actual_pressure_converged": true,
       "check_velocity_residual_max": 9.999958961069908e-11
+    },
+    {
+      "reynolds": 95.0,
+      "kind": "pod",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2rep9535-r2.json",
+        "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod",
+        "job": "cyr2rep9535"
+      },
+      "check_row": {
+        "file": "evidence/cyr2phalf9537-r2.json",
+        "sha256": "bb7e91ab115afdf11d3fed6b99a34678498f3f9480cfa0a8d9839ce480606a0e",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half",
+        "job": "cyr2phalf9537"
+      },
+      "configuration_matched": true,
+      "complete": false,
+      "both_force_admitted": false,
+      "stationary_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "literal_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "threshold": 0.003,
+      "qualified": false,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 95.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+        "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+      },
+      "check_poisson_residual_max": null,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": false,
+      "check_velocity_residual_max": null
+    },
+    {
+      "reynolds": 95.0,
+      "kind": "pod",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2rep9535-r2.json",
+        "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+        "key": "pod_tol0.01_rep1",
+        "panel": "pod",
+        "job": "cyr2rep9535"
+      },
+      "check_row": {
+        "file": "evidence/cyr2phalf9537-r2.json",
+        "sha256": "bb7e91ab115afdf11d3fed6b99a34678498f3f9480cfa0a8d9839ce480606a0e",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half",
+        "job": "cyr2phalf9537"
+      },
+      "configuration_matched": true,
+      "complete": false,
+      "both_force_admitted": false,
+      "stationary_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "literal_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "threshold": 0.003,
+      "qualified": false,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 95.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+        "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+      },
+      "check_poisson_residual_max": null,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": false,
+      "check_velocity_residual_max": null
+    },
+    {
+      "reynolds": 95.0,
+      "kind": "pod",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2rep9535-r2.json",
+        "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+        "key": "pod_tol0.01_rep2",
+        "panel": "pod",
+        "job": "cyr2rep9535"
+      },
+      "check_row": {
+        "file": "evidence/cyr2phalf9537-r2.json",
+        "sha256": "bb7e91ab115afdf11d3fed6b99a34678498f3f9480cfa0a8d9839ce480606a0e",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half",
+        "job": "cyr2phalf9537"
+      },
+      "configuration_matched": true,
+      "complete": false,
+      "both_force_admitted": false,
+      "stationary_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "literal_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "threshold": 0.003,
+      "qualified": false,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 95.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+        "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+      },
+      "check_poisson_residual_max": null,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": false,
+      "check_velocity_residual_max": null
+    },
+    {
+      "reynolds": 95.0,
+      "kind": "pod",
+      "check": "half",
+      "base": {
+        "file": "evidence/cyr2rep9535-r2.json",
+        "sha256": "25394073f296f5e7f62ba0ac84ee071c2d3ed24dc93b323e2d329f141e318a65",
+        "key": "pod_tol0.01_rep3",
+        "panel": "pod",
+        "job": "cyr2rep9535"
+      },
+      "check_row": {
+        "file": "evidence/cyr2phalf9537-r2.json",
+        "sha256": "bb7e91ab115afdf11d3fed6b99a34678498f3f9480cfa0a8d9839ce480606a0e",
+        "key": "pod_tol0.01_rep0",
+        "panel": "pod_half",
+        "job": "cyr2phalf9537"
+      },
+      "configuration_matched": true,
+      "complete": false,
+      "both_force_admitted": false,
+      "stationary_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "literal_changes": {
+        "CD_max": null,
+        "CL_max": null,
+        "St": null,
+        "dp": null
+      },
+      "threshold": 0.003,
+      "qualified": false,
+      "base_signature": {
+        "config": {
+          "lmax": 5,
+          "reduced_max_level": 3,
+          "end": 8.0,
+          "re": 95.0,
+          "dt_factor": 1.6,
+          "startup_factor": 0.8,
+          "startup_until": 0.5,
+          "native_step_factor": 1.6,
+          "poisson_tol": 1e-07,
+          "pressure_backend": "direct",
+          "regrid_time": 0.05,
+          "sample": 0.002
+        },
+        "setting": [
+          2,
+          0.01,
+          5
+        ],
+        "kind": "pod",
+        "model_sha256": "6fd982ca8e89da5ad9bf856fbe4a718a1c72fe6bc2632f24e24a665d33fb8e6b",
+        "reference_sha256": "50bf9b77be1a98816ad009296c450e6c79fb3bc08b6370c18829888544664cfd",
+        "frozen_protocol_sha256": "d276d5f7e4965166b52ede34773aaffcd8ed601410858a7f9ba83f20677b5c13"
+      },
+      "check_poisson_residual_max": null,
+      "requested_poisson_tolerance": null,
+      "actual_pressure_converged": false,
+      "check_velocity_residual_max": null
     }
   ],
   "note": "Exact settings, frozen model/reference and current online-source hashes must match. Every complete and failed check is retained. Numerical agreement does not establish immersed-geometry convergence."

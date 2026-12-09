@@ -1,0 +1,51 @@
+{
+  "utc": "2026-12-09T13:52:30.695807+00:00",
+  "job": 8160492,
+  "name": "cyr2phalf9537",
+  "applied": true,
+  "operation": "scontrol update JobId=8160492 MinMemoryNode=32768",
+  "before": {
+    "JobId": "8160492",
+    "JobName": "bte_cyr2phalf9537",
+    "UserId": "tawal01(34493)",
+    "JobState": "PENDING",
+    "Reason": "Priority",
+    "Partition": "gpu",
+    "TimeLimit": "00:35:00",
+    "NumCPUs": "8",
+    "MinMemoryNode": "96G",
+    "TresPerNode": "gres/gpu:a100:1",
+    "ReqTRES": "cpu=8,mem=96G,node=1,billing=8,gres/gpu=1"
+  },
+  "after": {
+    "JobId": "8160492",
+    "JobName": "bte_cyr2phalf9537",
+    "UserId": "tawal01(34493)",
+    "JobState": "PENDING",
+    "Reason": "None",
+    "Partition": "gpu",
+    "TimeLimit": "00:35:00",
+    "NumCPUs": "8",
+    "MinMemoryNode": "32G",
+    "TresPerNode": "gres/gpu:a100:1",
+    "ReqTRES": "cpu=8,mem=32G,node=1,billing=8,gres/gpu=1"
+  },
+  "completed_equivalent_job_maxrss": [
+    {
+      "step": "8041137.batch",
+      "max_rss_kib": 8532024
+    },
+    {
+      "step": "8059686.batch",
+      "max_rss_kib": 8866204
+    },
+    {
+      "step": "8117088.batch",
+      "max_rss_kib": 7140996
+    }
+  ],
+  "headroom": 3.784531914672841,
+  "original_sbatch_preserved": true,
+  "scope": "Host-memory request of this owned pending verification only. Physical arguments, GPU/CPU counts, time limit, model and frozen scientific source are unchanged. Primary timing panels used their original requests.",
+  "documentation": "https://slurm.schedmd.com/scontrol.html"
+}

@@ -1,0 +1,21 @@
+{
+  "utc": "2026-12-09T16:11:19.096136+00:00",
+  "job": 8160492,
+  "name": "cyr2phalf9537",
+  "state": "TIMEOUT",
+  "requested_time_limit_minutes": 35,
+  "actual_allocated_seconds": 2417,
+  "cluster_over_time_limit_minutes": 5,
+  "cluster_kill_wait_seconds": 30,
+  "before_job_charged_seconds": 249797,
+  "nominal_new_reservation_seconds": 2100,
+  "nominal_margin_seconds": 103,
+  "ceiling_seconds": 252000,
+  "final_conservatively_charged_seconds": 252214,
+  "overrun_seconds": 214,
+  "unchanged_conservative_local_seconds": 1860,
+  "new_scheduler_grace_reserve_seconds": 390,
+  "new_guard_would_reject_this_reservation": true,
+  "responsibility": "The agent treated requested Slurm time as a hard wall and did not enforce an independent cumulative cutoff. The conservative declared charge exceeds the owner ceiling. It is not reduced retroactively. No further GPU work will run.",
+  "documentation": "https://slurm.schedmd.com/slurm.conf.html#OPT_OverTimeLimit"
+}

@@ -11,6 +11,7 @@ usage: /home/tahmid/Dev/.venv/bin/python nonlinear/cyldec/submit.py <the argumen
 import sys, os, re, json, fcntl, importlib.util, subprocess, shlex, hashlib
 from pathlib import Path
 from cluster_access import enable
+from budget_policy import admission
 enable()
 LANE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 spec = importlib.util.spec_from_file_location('lane_run', f'{LANE}/cluster/run.py'); run = importlib.util.module_from_spec(spec); spec.loader.exec_module(run)
@@ -79,14 +80,13 @@ with open(f'{LANE}/cluster/.submit.lock', 'w') as lock:
             for line in acct.splitlines():
                 parts=line.split('|')
                 if len(parts)>=3 and parts[0].isdigit():actual[int(parts[0])]=(parts[1],int(parts[2]))
-        terminal={'COMPLETED','FAILED','TIMEOUT','CANCELLED','OUT_OF_MEMORY','NODE_FAIL','PREEMPTED'}
-        charged=0
-        for r in owned:
-            status,elapsed=actual.get(r['id'],('PENDING',0))
-            charged+=elapsed if status.split()[0] in terminal else r['reserved_minutes']*60
-        local_audit=f'{LANE}/nonlinear/cyldec/out/gpu_usage.json'
-        if os.path.exists(local_audit):charged+=json.load(open(local_audit)).get('local_elapsed_seconds',0)
         budget=json.load(open(f'{LANE}/nonlinear/cyldec/BUDGET.json'))
-        assert charged+60*minutes<=budget['ceiling_gpu_hours']*3600,('cy cylinder budget including reservations',charged,minutes)
-        print('cy budget seconds including reservations',charged,'new reservation',60*minutes,flush=True)
+        grace=int(budget.get('scheduler_grace_reserve_seconds',0))
+        assert grace>=0
+        local_seconds=0
+        local_audit=f'{LANE}/nonlinear/cyldec/out/gpu_usage.json'
+        if os.path.exists(local_audit):local_seconds=json.load(open(local_audit)).get('local_elapsed_seconds',0)
+        decision=admission(owned,actual,local_seconds,minutes,grace,budget['ceiling_gpu_hours'])
+        assert decision['admissible'],('cy cylinder budget including scheduler grace',decision)
+        print('cy budget reservation decision',decision,flush=True)
     run.main()

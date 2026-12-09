@@ -1,8 +1,10 @@
 # Cylinder replacement leaves
 
-Both full repeated target panels are retained. Numerical qualification remains provisional while the final scheduled check is pending.
+Final retained results.
 
 No learned-leaf win is established under the declared qualification and comparison criteria. Re100: bubble lacks numerical checks; poly lacks numerical checks. Re100 trained/pod evolved count 0.995719, warm whole-run time 0.706911; matched qualification True. Re100 trained/bubble evolved count 0.973074, warm whole-run time 0.803371; matched qualification False. Re100 trained/natural evolved count 1.10859, warm whole-run time 1.84602; matched qualification True. Re95: trained lacks numerical checks; pod lacks numerical checks; bubble lacks numerical checks; poly lacks joint force screens, numerical checks; natural lacks joint force screens, numerical checks. Re95 trained/pod evolved count 0.992674, warm whole-run time 0.874191; matched qualification False. Re95 trained/bubble evolved count 0.968527, warm whole-run time 0.974299; matched qualification False. Re95 trained/natural evolved count 1.09521, warm whole-run time 2.75059; matched qualification False.
+
+**Budget exceeded by 214 seconds:** 70.0594 conservative GPU-hours against 70. I missed Slurm's configured overtime grace in the reservation guard. All jobs are terminal; no further GPU work will run.
 
 The rows below are actual median-warm invocations, each starting from the full initial condition. Forces, counts and costs on each line come from that one invocation. REPORT retains cold rows, every repetition, full sweeps and failed attempts.
 
@@ -30,7 +32,7 @@ Re95, same allocation `cyr2rep9535`. Errors are conditional on the numerical ref
 
 Trained coordinate fraction: full state 19.914%, wake 61.42%; wake area 99.031%.
 
-Charged compute: 69.3881 GPU-hours of 70, including conservative local fixtures.
+Charged compute: 70.0594 GPU-hours of 70, including conservative local fixtures.
 
 The cited Basilisk and FE rows use other hardware/protocols and do not establish an equal-accuracy speedup. Full immersed-geometry convergence remains unestablished.
 

@@ -24330,3 +24330,9 @@ Open: merge decision for the three 2026-12-06 lanes (asked); stable head timings
 ### The three 2026-12-06 lanes merged into the consolidated branch — Claude Code
 
 User decision (2026-12-07): merge all three. True merges into `exp/2026-12-05-unified-consolidated` (E1 `bf7d64b33`, E2 `2730f048a`, E3 `0b031a6af`, index `8e092f8b0`; mirror `origin/codeonly/exp/2026-12-05-unified-consolidated` @ `745bb7066`, fast-forward of `30f4ae581`). Conflicts only in shared operational files: `cluster/pull.sh`, `cluster/submit.sh`, `sync_github.sh` (each lane had hard-coded its own namespace and run checks) were resolved to this branch's generic versions — the lane variants stay in each lane's history — and `.gitignore` keeps the union of all lanes' rules. Verified: all three lane heads are ancestors; each lane's protocol and report is present in the mirror; no new file over 50 MB (the three 400 MB arrays are inherited from the 12-03 lane). `CONSOLIDATED.md` lists every lane with its report.
+
+## 2026-12-09
+
+### Overleaf check (read-only) — Claude Code
+
+User asked to check the shared Overleaf project `neurips26` (`69e24ea5c892a462592d47af`) for updates. Downloaded it via CDP (Chrome port 9333). All 47 JCP paper files are byte-identical to the JCP lane HEAD `8fa5c687c` (`exp/2026-11-30-jcp-paper`). The 12 other files (ICLR backup `main_iclr_rebuttal.tex`, style files, two old ICLR figures, the rebuttal-source zip) are not in the lane and were not touched. The project history shows no edits since our own upload of 2026-12-06 23:36. All entries are from the user's account, and no coauthor has edited the project. Nothing was uploaded or changed.

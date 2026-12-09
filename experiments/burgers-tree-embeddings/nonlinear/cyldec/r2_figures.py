@@ -7,13 +7,15 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 COLORS=dict(trained='#b43b46',pod='#3d70a3',bubble='#b07928',poly='#4f8d6d',natural='#323844')
 
 def main():
     destination=C.HERE/'figures';destination.mkdir(exist_ok=True)
     index_file=C.HERE/'evidence/r2-target-index.json'
-    index=json.loads(index_file.read_text());sources={'evidence/r2-target-index.json':C.sha(index_file)};points={};generated=[]
+    index=json.loads(index_file.read_text());sources={'r2_figures.py':C.sha(__file__),'evidence/r2-target-index.json':C.sha(index_file)};points={};generated=[]
     for entry in index['jobs']:
         path=C.HERE/f"evidence/{entry['name']}-r2.json"
         if not path.exists():continue
@@ -59,14 +61,17 @@ def main():
         data=json.loads(comp.read_text());sources[str(comp.relative_to(C.HERE))]=C.sha(comp)
         fig,axes=plt.subplots(1,len(data['panels']),figsize=(6*len(data['panels']),4.5),squeeze=False,constrained_layout=True)
         for ax,panel in zip(axes[0],data['panels']):
+            labels=[]
             for i,(kind,row) in enumerate(panel['methods'].items()):
                 warm=row.get('warm_whole');cold=row['cold']
+                labels.append(kind+('' if row['all_force_admitted'] else '\nforce fail'))
                 if warm:
-                    ax.bar(i,warm['median'],color=COLORS[kind],alpha=.65)
+                    ax.bar(i,warm['median'],color=COLORS[kind],alpha=.65,hatch=None if row['all_force_admitted'] else '//')
                     ax.scatter(np.full(len(warm['values']),i),warm['values'],color='black',s=18,zorder=3)
                 if cold['status']=='ok':ax.scatter(i,cold['seconds_per_time'],facecolors='none',edgecolors='black',s=55,zorder=4)
-            ax.set(xticks=range(len(panel['methods'])),xticklabels=list(panel['methods']),ylabel='Whole-startup seconds / simulated unit',title=f"Re{panel['reynolds']:g}: {panel['job']}");ax.grid(axis='y',alpha=.2)
-        fig.savefig(destination/'r2-repeated-timings.png',dpi=180);plt.close(fig);generated.append(destination/'r2-repeated-timings.png')
+            ax.set(xticks=range(len(panel['methods'])),xticklabels=labels,ylabel='Whole-startup seconds / simulated unit',title=f"Re{panel['reynolds']:g}: {panel['job']}");ax.grid(axis='y',alpha=.2)
+        fig.legend(handles=[Patch(facecolor='grey',alpha=.65,label='Warm median'),Line2D([],[],linestyle='none',marker='o',color='black',label='Each warm repetition'),Line2D([],[],linestyle='none',marker='o',markerfacecolor='none',color='black',label='Cold'),Patch(facecolor='white',edgecolor='grey',hatch='//',label='Fails force screen')],loc='lower center',bbox_to_anchor=(.5,-.08),ncol=4,fontsize=9)
+        fig.savefig(destination/'r2-repeated-timings.png',dpi=180,bbox_inches='tight');plt.close(fig);generated.append(destination/'r2-repeated-timings.png')
         for panel in data['panels']:
             row=panel['methods']['trained']['cold']
             if row['status']!='ok':continue

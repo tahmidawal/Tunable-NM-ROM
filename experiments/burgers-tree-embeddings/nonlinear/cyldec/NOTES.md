@@ -594,3 +594,35 @@ Both cyr2rep10034 ID8067875 (pax106) and cyr2rep9535 ID8067946 (pax105) started 
 ### Final-budget check staging
 
 Both repeated panels continue normally. The remaining GPU ceiling cannot be treated as spent before scheduler accounting. Single-entry trained and natural Re95 half-step subplans copy the exact unchanged entries from the already registered full check plan. evidence/r2-half-stage-provenance.json binds that source and the immutable freeze. This only permits budget staging; it changes no physical setting and supplies no numerical certificate. Prioritize the trained step check, then candidate controls if actual budget permits. Any missing independent tight-CG check must remain explicitly missing; half-step evidence alone cannot fully qualify the frozen transfer.
+
+### Re100 paired comparison accepted
+
+cyr2rep10034 ID8067875 completed normally. All 20 full-startup invocations pass both one-percent force screens and cycle stability. 107 files checksum-retained; exact remote directory deleted. Source, precision, isolation and active-count audits pass. Actual median-warm rows below; no timing observation is removed.
+
+trained: mean evolved 31407.44999999767, seconds/unit 163.45161672891118, all warm samples [162.90037988009863, 163.45161672891118, 163.69664480281062].
+
+pod: mean evolved 31542.48749999742, seconds/unit 231.219368299935, all warm samples [229.82357263937593, 231.219368299935, 231.30423807399347].
+
+bubble: mean evolved 32276.524999997015, seconds/unit 203.45709004160017, all warm samples [203.45709004160017, 203.29562186147086, 204.2946200564038].
+
+poly: mean evolved 45580.387499996235, seconds/unit 214.8245952266734, all warm samples [215.9895548215136, 213.833570063347, 214.8245952266734].
+
+natural: mean evolved 28331.099999997696, seconds/unit 88.54260094696656, all warm samples [88.54244363913313, 88.74497776594944, 88.54260094696656].
+
+The trained Re95 half-step job cyr2half9536 ID8117088 archives 1b63b6aae (mirror224c7fee9), reserves 50 minutes, and was immediately booked in 6cc56eda4. Combined reservations including local work remain below 70 GPU-hours. Re95 parent continues; do not stop or infer its final comparison before collection.
+
+### Frozen Re95 repeated comparison accepted
+
+cyr2rep9535 ID8067946 completed normally, all twenty full-startup invocations retained with source/GPU/count audits and exact remote cleanup. Trained, POD and bubble pass both force screens and cycle stability in every repetition. The frozen common polynomial and natural settings fail; neither is replaced by a different threshold. Re95 errors remain conditional on the independently retained numerical reference.
+
+trained: mean evolved 30624.162499996924, median-warm seconds/unit 205.32005800772458, joint force gate True, literal errors {'CD_max': 0.000582017291425041, 'CL_max': 0.007225731171444649, 'St': 0.00021591407182253164, 'dp': 0.0010236714012231696}.
+
+pod: mean evolved 30850.174999997107, median-warm seconds/unit 234.86869784491137, joint force gate True, literal errors {'CD_max': 0.0006325436463238132, 'CL_max': 0.008053345575649185, 'St': 4.091747107126675e-05, 'dp': 0.0010318014508129414}.
+
+bubble: mean evolved 31619.324999997632, median-warm seconds/unit 210.73621691809967, joint force gate True, literal errors {'CD_max': 0.0004013724193618895, 'CL_max': 0.004042471056119212, 'St': 0.000514195710844767, 'dp': 0.0008383447213795581}.
+
+poly: mean evolved 44699.84999999583, median-warm seconds/unit 211.23798567894846, joint force gate False, literal errors {'CD_max': 0.0009757443111756414, 'CL_max': 0.010365454096592064, 'St': 0.00013782186627153692, 'dp': 0.00142652369645635}.
+
+natural: mean evolved 27961.874999998443, median-warm seconds/unit 74.64586204686202, joint force gate False, literal errors {'CD_max': 0.0012764616048289712, 'CL_max': 0.010601189318520832, 'St': 0.00020631314185703964, 'dp': 0.004369884383617184}.
+
+The remaining trained half-step allocation is still queued. It cannot supply the missing independent tight-CG certificate. Candidate full checks that do not fit the remaining budget must stay missing, never inferred from a primary trajectory.

@@ -14,11 +14,14 @@ def errors(row):return ' / '.join(percent((row.get('single_cycle_errors') or {})
 
 def main():
     accounting=read('evidence/accounting.json');index=read('evidence/r2-target-index.json') or dict(jobs=[],finished=False)
+    comparison=read('evidence/r2-comparison.json')
+    complete_panels=bool(comparison and {p['reynolds'] for p in comparison['panels']}=={95.,100.} and all(m['complete'] for p in comparison['panels'] for m in p['methods'].values()))
+    provisional=('Both full repeated target panels are retained. Numerical qualification remains provisional while the final scheduled check is pending.' if complete_panels else 'Provisional research record: trained replacement leaves are implemented and validated independently; developed target comparisons and final qualification are still pending.')
     old=C.HERE/'ROUND1_REPORT.md'
     if not old.exists():
         old.write_text('Historical generated snapshot, superseded by the replacement-leaf experiment in REPORT.md. Its old open-work statements are preserved as history.\n\n'+(C.HERE/'REPORT.md').read_text())
     lines=['# Trained replacement leaves on the cylinder','',
-        'Final retained comparison.' if index.get('finished') else 'Provisional research record: trained replacement leaves are implemented and validated independently; developed target comparisons and final qualification are still pending.',
+        'Final retained comparison under the recorded compute ceiling. Missing qualification and unexecuted prospective settings remain explicit.' if index.get('finished') else provisional,
         '', 'The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).','',
         r'On a replacement leaf, $u_\ell=F_{s_\ell}a_\ell+E P_{s_\ell}d_\theta(z_\ell,c_\ell)$. Actual coarse/fine pressure coupling satisfies $D_\ell E P_{s_\ell}=0$. Additional fixed subface directions count as evolved state. Inactive fixed and latent padding must stay exactly zero. Viscosity/body damping in the fixed/native space is implicit; learned coordinates use their weak tangent rate. Pressure factors, solves and host/device transfers are charged. Full fields are reconstructed for each weak flux evaluation; the current implementation is not hyper-reduced. The common-engine polynomial row inherits decoder-order quadrature, while the optimized natural-polynomial row uses native-order quadrature. They qualify against forces separately; their contrast does not isolate kernel cost at fixed quadrature.','',
         '## Scope and force references','',
@@ -32,14 +35,14 @@ def main():
     for key,val in CY.REFERENCE.items():lines.append(f"| {key} | {number(val)} | {number(ref['single_cycle_statistics'][key])} | {percent(ref['single_cycle_relative_half_step_changes'][key])} | {percent(ref['single_cycle_relative_order_changes'][key])} |")
     lines+=['',f"Channel {number(case['lengths'][0])} by {number(case['lengths'][1])}; cylinder diameter {number(case['diameter'])}, center {tuple(case['center'])}; roots {case['roots']}, maximum level {case['maximum_level']}. Inflow maximum/mean {number(case['maximum_inflow'])}/{number(case['mean_inflow'])}. Immersed mask: damping time {number(case['mask']['eta'])}, smooth width {number(case['mask']['smooth'])} finest cells, inset {number(case['mask']['inset'])} widths."]
     lines+=['', 'All four relative errors must pass the declared one-percent tier under both stationary-cycle and literal last-period estimators. Period and amplitude drift must each be below the protocol limits. Final selected rows need a full halved-step and independent tight-CG pressure trajectory, with both estimators meeting the numerical-change gate. Direct pressure has no iterative tolerance. Full finest-surface and inset/smoothing refinement has not been established; benchmark agreement does not certify continuum or immersed-geometry convergence.','',
-        '## Selected same-allocation comparison','']
+        '## Selected same-allocation comparison','',
+        'Mean evolved counts integrate active coordinates over physical time. Reported learned fractions divide integrated learned count by integrated total count in the stated region; area coverage is separate.','']
     for entry in index['jobs']:
         evidence=read(f"evidence/{entry['name']}-r2.json")
         definitions=[row['wake_region_definition'] for row in evidence.get('rows',[]) if row.get('kind')=='trained' and row.get('wake_region_definition')] if evidence else []
         if definitions:
             lines += ['Reported wake fractions use this interior region: '+definitions[0]+' Body, wall and outlet strips remain in the full-state count.','']
             break
-    comparison=read('evidence/r2-comparison.json')
     if comparison:
         for panel in comparison['panels']:
             conditional=(f" Re95 errors are conditional on the numerical reference; its observed maximum order sensitivity is {percent(max(ref['single_cycle_relative_order_changes'].values()))}." if panel['reynolds']==95. else '')
@@ -55,7 +58,7 @@ def main():
                     lines.append(f"| {kind} / {phase_label} / {row['setting']} / {number(row['invocation_config']['dt_factor'])} | {errors(row)} | {number(row.get('mean_unknowns'))} / {number(row.get('developed_counts',{}).get('mean_unknowns'))}; {number(row.get('mean_pressure_coefficients'))} | {frac} | {number(row.get('wall_seconds'))} | {number(row.get('seconds_per_time'))} / {number(row.get('developed_seconds_per_time'))} | {method['qualified']} |")
             lines += ['','| Trained / control, phase | Evolved count ratio | Whole-startup time ratio | Developed time ratio | Matched qualification |','|---|---:|---:|---:|---|']
             for row in panel['ratios']:lines.append(f"| {row['control']}, {row['phase']} | {number(row['trained_over_control_unknowns'])} | {number(row['trained_over_control_whole_time'])} | {number(row['trained_over_control_developed_time'])} | {row['qualified']} |")
-            lines+=['','Ratios below one favor trained leaves. Separate timing arrays, outlier counts and every failed threshold appear below.','']
+            lines+=['','Ratios below one favor trained leaves. Only ratios marked with matched qualification support an equal-accuracy, numerically qualified comparison; the others are descriptive and establish no win. Separate timing arrays, outlier counts and every failed threshold appear below.','']
             learned_row=panel['methods']['trained']['median_warm_invocation']
             if learned_row:
                 whole=learned_row['event_replayed_whole_counts'];late=learned_row['developed_counts']
@@ -75,7 +78,7 @@ def main():
         lines+=['![Complete force/count frontier](figures/r2-frontier.png)','',
             'Open markers fail a joint force gate. Failed trajectories remain in the tables and have no invented plotting position.','',
             '![Same-allocation repeated complete-startup timings](figures/r2-repeated-timings.png)','',
-            'Timing dots retain every warm observation; hollow circles are cold. Timing comparisons apply within each named allocation.','']
+            'Timing dots retain every warm observation; hollow circles are cold. Hatched bars fail the joint force screen; other bars still need the numerical qualification shown in the tables. Timing comparisons apply within each named allocation.','']
         for panel in comparison['panels']:
             picture=f"figures/r2-tree-re{panel['reynolds']:g}.png"
             if picture in figures['outputs']:lines += [f"![Terminal trained tree and reconstructed field at Re{panel['reynolds']:g}]({picture})",'']
@@ -125,6 +128,9 @@ def main():
             lines += [f"After the actual interface projection, the nonlinear residual branch has {percent(primary['nonlinear_branch_relative_field_norm'])} of the complete learned field norm; the stored linear skip has {percent(primary['linear_skip_relative_field_norm'])}. These components overlap, so their squared norm ratios are not additive energy shares. This diagnostic changes no selection or learned-win criterion."]
     replay=read('evidence/r2-state-replay.json')
     if replay:
+        assert comparison and replay['comparison_sha256']==C.sha(C.HERE/'evidence/r2-comparison.json'),'Regenerate state replay after changing the comparison'
+        assert replay['model_sha256']==C.sha(C.HERE/'models/selected_r2.pkl')
+        assert replay['passed'] and replay['numpy_replay'] and replay['jax_used'] is False
         lines+=['','| Terminal trained state / phase | NumPy field replay error | Learned full / wake coordinate fraction | Learned share of total / within-leaf nonmean wake energy | Nonlinear residual / learned field norm |','|---|---:|---|---|---|']
         for row in replay['rows']:lines.append(f"| Re{number(row['reynolds'])} / {row['phase']} | {number(row['relative_field_replay_error'])} | {percent(row['final_learned_full_fraction'])} / {percent(row['final_learned_wake_fraction'])} | {percent(row['terminal_learned_fraction_of_total_wake_kinetic_energy'])} / {percent(row['terminal_learned_fraction_of_within_leaf_nonmean_wake_energy'])} | {percent(row.get('nonlinear_branch_relative_field_norm'))} |")
         lines+=['','These are terminal post-regrid values, separate from whole/developed time means. Total wake energy includes velocity means; within-leaf nonmean energy subtracts each leaf’s own mean and depends on the mesh. Neither energy ratio substitutes for the learned-win criterion.']
@@ -210,7 +216,7 @@ def main():
         'Evolved unknowns: all active time-updated coefficients, with physical-time mean. Pressure, weights, modes, reconstructed fields, padding and history arrays are auxiliary storage. Learned full/wake fraction: trained coordinates divided by all evolved coordinates in the full domain/interior wake; area coverage is a different measure. Cold/warm: first compiled solve/fresh complete repetition after compilation. Whole/developed: costs with startup/within the final developed window. A100: the cluster GPU. CPU: the host processor. Outlier: a timing flagged by the retained robust MAD rule; none are removed. MAD: median absolute deviation. Donor/validation/held out: fitting flow/configuration-selection flow/frozen generalization flow. MSE: mean squared reconstruction error. p99: the ninety-ninth percentile. Qualification: the declared force, stationarity and numerical checks. SHA256/commit: content hash/archived source revision.']
     (C.HERE/'REPORT.md').write_text('\n'.join(lines)+'\n')
     summary=['# Cylinder replacement leaves','',
-        'Final retained results.' if index.get('finished') else 'Provisional: replacement leaves and independent donor validation are implemented; final qualification and repeated comparison remain pending.','',
+        'Final retained results.' if index.get('finished') else provisional,'',
         verdict['plain_verdict'] if verdict else 'No learned-leaf win is established.','']
     if comparison:
         summary+=['The rows below are actual median-warm invocations, each starting from the full initial condition. Forces, counts and costs on each line come from that one invocation. REPORT retains cold rows, every repetition, full sweeps and failed attempts.','']

@@ -1,6 +1,6 @@
 # Trained replacement leaves on the cylinder
 
-Provisional research record: trained replacement leaves are implemented and validated independently; developed target comparisons and final qualification are still pending.
+Both full repeated target panels are retained. Numerical qualification remains provisional while the final scheduled check is pending.
 
 The solver advances incompressible weak DG momentum with a compatible non-periodic tree pressure projection. Trained coordinates replace velocity coefficients inside wake leaves; analytically imposed pressure directions are evolved and counted separately. A shared trained map supports the recorded active coordinate sizes. Equal-size POD gets the identical size ladder and optimal fitting-donor modes in each constrained space. The full untrained field and both same-implementation and natural polynomial solvers are controls. [Formulation](R2_METHOD.md), [prospective protocol and amendments](R2_PROTOCOL.md), [running log](NOTES.md).
 
@@ -25,9 +25,101 @@ All four relative errors must pass the declared one-percent tier under both stat
 
 ## Selected same-allocation comparison
 
+Mean evolved counts integrate active coordinates over physical time. Reported learned fractions divide integrated learned count by integrated total count in the stated region; area coverage is separate.
+
 Reported wake fractions use this interior region: All levels of whole interior leaves with xlo>=.26, xhi<=1.8, ylo>0 and yhi<.41. This denominator includes native fine leaves and is not restricted to supported decoder levels. Body, wall and outlet strips remain in the full-state count.
 
-Complete repeated target comparisons are still pending. No provisional target observation is promoted into a final row.
+Re100, `cyr2rep10034`; verified timing isolation: True. Each line couples forces, counts and cost from one actual complete invocation. Warm is the actual invocation at the median whole-run warm cost, not a force/cost splice.
+
+| Method / phase / threshold / step factor | Drag / lift / frequency / pressure errors | Mean evolved whole / developed; pressure whole | Learned full / wake fraction | Whole seconds | Whole / developed seconds per unit | Fully qualified |
+|---|---|---|---|---:|---|---|
+| trained / cold / 2:0.01:5 / 3.2 | 0.30294% / 0.25758% / 0.25414% / 0.86378% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1396.59 | 174.574 / 169.228 | True |
+| trained / median warm / 2:0.01:5 / 3.2 | 0.30294% / 0.25758% / 0.25414% / 0.86378% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1307.61 | 163.452 / 169.174 | True |
+| pod / cold / 2:0.01:5 / 1.6 | 0.30266% / 0.28811% / 0.30669% / 0.86065% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1912.05 | 239.007 / 245.306 | True |
+| pod / median warm / 2:0.01:5 / 1.6 | 0.30266% / 0.28811% / 0.30669% / 0.86065% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1849.75 | 231.219 / 245.348 | True |
+| bubble / cold / 2:0.01:5 / 1.6 | 0.29793% / 0.089517% / 0.10434% / 0.82442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1704.82 | 213.102 / 211.396 | False |
+| bubble / median warm / 2:0.01:5 / 1.6 | 0.29793% / 0.089517% / 0.10434% / 0.82442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1627.66 | 203.457 / 209.901 | False |
+| poly / cold / 2:0.01:5 / 1.6 | 0.35038% / 0.6263% / 0.21396% / 0.90382% | 45580.4 / 47584.8; 10129 | 0% / — | 1802.47 | 225.309 / 222.949 | False |
+| poly / median warm / 2:0.01:5 / 1.6 | 0.35038% / 0.6263% / 0.21396% / 0.90382% | 45580.4 / 47584.8; 10129 | 0% / — | 1718.6 | 214.825 / 222.482 | False |
+| natural / cold / 2:0.04:5 / 1.6 | 0.34469% / 0.41106% / 0.17582% / 0.99514% | 28331.1 / 29511; 6295.8 | — / — | 761.991 | 95.2488 / 91.9123 | True |
+| natural / median warm / 2:0.04:5 / 1.6 | 0.34469% / 0.41106% / 0.17582% / 0.99514% | 28331.1 / 29511; 6295.8 | — / — | 708.341 | 88.5426 / 91.0407 | True |
+
+| Trained / control, phase | Evolved count ratio | Whole-startup time ratio | Developed time ratio | Matched qualification |
+|---|---:|---:|---:|---|
+| pod, cold | 0.995719 | 0.730416 | 0.689864 | True |
+| bubble, cold | 0.973074 | 0.819206 | 0.800525 | False |
+| poly, cold | 0.689056 | 0.774823 | 0.759043 | False |
+| natural, cold | 1.10859 | 1.83282 | 1.84119 | True |
+| pod, median_warm_invocation | 0.995719 | 0.706911 | 0.689524 | True |
+| bubble, median_warm_invocation | 0.973074 | 0.803371 | 0.805969 | False |
+| poly, median_warm_invocation | 0.689056 | 0.760861 | 0.760391 | False |
+| natural, median_warm_invocation | 1.10859 | 1.84602 | 1.85822 | True |
+
+Ratios below one favor trained leaves. Only ratios marked with matched qualification support an equal-accuracy, numerically qualified comparison; the others are descriptive and establish no win. Separate timing arrays, outlier counts and every failed threshold appear below.
+
+The trained median-warm whole-state means are native 21513.3, fixed on trained leaves 3475.99, and learned 6418.2. The developed-window means are 22045.9, 3763.65, and 6945.2, respectively. All three categories count as evolved state.
+
+| Actual median-warm invocation | Configuration / initialization seconds | Advance seconds | Adaptation, fits and rebuild seconds | Other measured seconds |
+|---|---:|---:|---:|---:|
+| trained | 0 / 1.85047 | 871.555 | 390.471 | 43.7363 |
+| pod | 0 / 1.85611 | 1405.09 | 396.483 | 46.3243 |
+| bubble | 0 / 1.84593 | 1200.48 | 379.481 | 45.8518 |
+| poly | 0 / 1.81618 | 1084.39 | 573.813 | 58.5737 |
+| natural | 0 / 0.478265 | 541.875 | 131.189 | 34.7989 |
+
+Advance clocks include pressure/velocity solves; adaptation clocks include fitting and operator rebuilds. Other measured overhead includes reconstruction outside advances, diagnostics, callbacks and retained output. These disjoint components add to the same invocation’s whole-run clock. POD and the full untrained control share the frame/Gram source path with trained leaves. No explicit constant-frame cache is implemented; the compiler may move constant work outside the step loop, and this has not been profiled. No timing gap is attributed to this source pattern; the measured comparison describes the complete implementation. The optimized natural-polynomial control is retained alongside the common engine.
+
+Re95, `cyr2rep9535`; verified timing isolation: True. Each line couples forces, counts and cost from one actual complete invocation. Warm is the actual invocation at the median whole-run warm cost, not a force/cost splice. Re95 errors are conditional on the numerical reference; its observed maximum order sensitivity is 0.45889%.
+
+| Method / phase / threshold / step factor | Drag / lift / frequency / pressure errors | Mean evolved whole / developed; pressure whole | Learned full / wake fraction | Whole seconds | Whole / developed seconds per unit | Fully qualified |
+|---|---|---|---|---:|---|---|
+| trained / cold / 2:0.01:5 / 3.2 | 0.058202% / 0.72257% / 0.021591% / 0.10237% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1738.39 | 217.298 / 208.92 | False |
+| trained / median warm / 2:0.01:5 / 3.2 | 0.058202% / 0.72257% / 0.021591% / 0.10237% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1642.56 | 205.32 / 206.923 | False |
+| pod / cold / 2:0.01:5 / 1.6 | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | 30850.2 / 32174.9; 6279.07 | 0% / — | 2012.31 | 251.538 / 246.927 | False |
+| pod / median warm / 2:0.01:5 / 1.6 | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | 30850.2 / 32174.9; 6279.07 | 0% / — | 1878.95 | 234.869 / 251.3 | False |
+| bubble / cold / 2:0.01:5 / 1.6 | 0.040137% / 0.40425% / 0.05142% / 0.083834% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1850.39 | 231.299 / 220.467 | False |
+| bubble / median warm / 2:0.01:5 / 1.6 | 0.040137% / 0.40425% / 0.05142% / 0.083834% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1685.89 | 210.736 / 217.558 | False |
+| poly / cold / 2:0.01:5 / 1.6 | 0.097574% / 1.0365% / 0.013782% / 0.14265% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1756.51 | 219.564 / 220.393 | False |
+| poly / median warm / 2:0.01:5 / 1.6 | 0.097574% / 1.0365% / 0.013782% / 0.14265% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1689.9 | 211.238 / 220.246 | False |
+| natural / cold / 2:0.04:5 / 1.6 | 0.12765% / 1.0601% / 0.020631% / 0.43699% | 27961.9 / 29123.5; 6213.75 | — / — | 659.039 | 82.3799 / 70.8061 | False |
+| natural / median warm / 2:0.04:5 / 1.6 | 0.12765% / 1.0601% / 0.020631% / 0.43699% | 27961.9 / 29123.5; 6213.75 | — / — | 597.167 | 74.6459 / 70.4458 | False |
+
+| Trained / control, phase | Evolved count ratio | Whole-startup time ratio | Developed time ratio | Matched qualification |
+|---|---:|---:|---:|---|
+| pod, cold | 0.992674 | 0.863879 | 0.846079 | False |
+| bubble, cold | 0.968527 | 0.93947 | 0.947627 | False |
+| poly, cold | 0.685107 | 0.989683 | 0.947944 | False |
+| natural, cold | 1.09521 | 2.63776 | 2.9506 | False |
+| pod, median_warm_invocation | 0.992674 | 0.874191 | 0.82341 | False |
+| bubble, median_warm_invocation | 0.968527 | 0.974299 | 0.951116 | False |
+| poly, median_warm_invocation | 0.685107 | 0.971985 | 0.93951 | False |
+| natural, median_warm_invocation | 1.09521 | 2.75059 | 2.93734 | False |
+
+Ratios below one favor trained leaves. Only ratios marked with matched qualification support an equal-accuracy, numerically qualified comparison; the others are descriptive and establish no win. Separate timing arrays, outlier counts and every failed threshold appear below.
+
+The trained median-warm whole-state means are native 21216.8, fixed on trained leaves 3308.84, and learned 6098.5. The developed-window means are 21655.3, 3557.75, and 6556.8, respectively. All three categories count as evolved state.
+
+| Actual median-warm invocation | Configuration / initialization seconds | Advance seconds | Adaptation, fits and rebuild seconds | Other measured seconds |
+|---|---:|---:|---:|---:|
+| trained | 0 / 2.30413 | 1096.61 | 477.996 | 65.648 |
+| pod | 0 / 1.82251 | 1449.03 | 385.315 | 42.7798 |
+| bubble | 0 / 1.82557 | 1273.79 | 367.176 | 43.0956 |
+| poly | 0 / 1.77431 | 1075.6 | 554.505 | 58.0226 |
+| natural | 0 / 0.465748 | 439.341 | 126.524 | 30.8364 |
+
+Advance clocks include pressure/velocity solves; adaptation clocks include fitting and operator rebuilds. Other measured overhead includes reconstruction outside advances, diagnostics, callbacks and retained output. These disjoint components add to the same invocation’s whole-run clock. POD and the full untrained control share the frame/Gram source path with trained leaves. No explicit constant-frame cache is implemented; the compiler may move constant work outside the step loop, and this has not been profiled. No timing gap is attributed to this source pattern; the measured comparison describes the complete implementation. The optimized natural-polynomial control is retained alongside the common engine.
+
+![Complete force/count frontier](figures/r2-frontier.png)
+
+Open markers fail a joint force gate. Failed trajectories remain in the tables and have no invented plotting position.
+
+![Same-allocation repeated complete-startup timings](figures/r2-repeated-timings.png)
+
+Timing dots retain every warm observation; hollow circles are cold. Hatched bars fail the joint force screen; other bars still need the numerical qualification shown in the tables. Timing comparisons apply within each named allocation.
+
+![Terminal trained tree and reconstructed field at Re100](figures/r2-tree-re100.png)
+
+![Terminal trained tree and reconstructed field at Re95](figures/r2-tree-re95.png)
 
 ## Independent training and selection
 
@@ -80,6 +172,15 @@ Independent NumPy decoder/constraint replay of the frozen model’s retained Re8
 
 The accepted selected primary Re100 terminal state independently replays in NumPy with relative field error 6.16051e-17; every inactive entry is zero and the minimum learned-minus-fixed dimension is 2. Its terminal learned coordinate fraction is 21.037% of the full state and 61.99% of the interior wake state. Learned energy is 0.90096% of total wake kinetic energy and 50.622% of within-leaf nonmean wake energy. These are post-regrid terminal observations, not time means or a warm timing row; the nonmean energy definition depends on the mesh. [Primary replay audit](evidence/r2-primary-state-replay100.json).
 After the actual interface projection, the nonlinear residual branch has 7.9271% of the complete learned field norm; the stored linear skip has 99.968%. These components overlap, so their squared norm ratios are not additive energy shares. This diagnostic changes no selection or learned-win criterion.
+
+| Terminal trained state / phase | NumPy field replay error | Learned full / wake coordinate fraction | Learned share of total / within-leaf nonmean wake energy | Nonlinear residual / learned field norm |
+|---|---:|---|---|---|
+| Re100 / cold | 6.42528e-17 | 21.037% / 61.99% | 0.90096% / 50.622% | 7.9271% |
+| Re100 / median_warm_invocation | 7.08051e-17 | 21.037% / 61.99% | 0.90096% / 50.622% | 7.9271% |
+| Re95 / cold | 6.18431e-17 | 20.401% / 61.792% | 0.88562% / 50.312% | 7.8937% |
+| Re95 / median_warm_invocation | 6.60921e-17 | 20.401% / 61.792% | 0.88562% / 50.312% | 7.8937% |
+
+These are terminal post-regrid values, separate from whole/developed time means. Total wake energy includes velocity means; within-leaf nonmean energy subtracts each leaf’s own mean and depends on the mesh. Neither energy ratio substitutes for the learned-win criterion.
 
 ## Complete target observations
 
@@ -194,9 +295,89 @@ GPU: `NVIDIA A100 80GB PCIe, GPU-aafad47a-9358-af08-cda9-1eacee35afea`; source `
 | pod / 2:0.01:5 / cold / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 10651.8 | 1331.47 / 1374.09 |
 
 
-`cyr2rep10034`: pending collection/analysis.
+### cyr2rep10034: Same-allocation Re100 five-method cold and three-warm full-startup comparison: completed, retained and audited
 
-`cyr2rep9535`: pending collection/analysis.
+GPU: `NVIDIA A100 80GB PCIe, GPU-61e51c62-3b2d-491a-b5a7-38377f765df9`; source `e78fd67c1ba6a3e4954f4208d7e0e4d8b460389b`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.01:5 / cold / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1396.59 | 174.574 / 169.228 |
+| trained / 2:0.01:5 / warm 1 / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1303.2 | 162.9 / 168.169 |
+| trained / 2:0.01:5 / warm 2 / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1307.61 | 163.452 / 169.174 |
+| trained / 2:0.01:5 / warm 3 / 3.2 | ok | 0.30294% / 0.25758% / 0.25414% / 0.86378% | True | 0.13944% / 0.27796% | 31407.4 / 32754.8; 6385.27 | 20.435% / 61.525% | 1309.57 | 163.697 / 168.323 |
+| pod / 2:0.01:5 / cold / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1912.05 | 239.007 / 245.306 |
+| pod / 2:0.01:5 / warm 1 / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1838.59 | 229.824 / 244.751 |
+| pod / 2:0.01:5 / warm 2 / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1849.75 | 231.219 / 245.348 |
+| pod / 2:0.01:5 / warm 3 / 1.6 | ok | 0.30266% / 0.28811% / 0.30669% / 0.86065% | True | 0.24998% / 0.26983% | 31542.5 / 32977.6; 6409.27 | 0% / — | 1850.43 | 231.304 / 246.593 |
+| bubble / 2:0.01:5 / cold / 1.6 | ok | 0.29793% / 0.089517% / 0.10434% / 0.82442% | True | 0.059938% / 0.25442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1704.82 | 213.102 / 211.396 |
+| bubble / 2:0.01:5 / warm 1 / 1.6 | ok | 0.29793% / 0.089517% / 0.10434% / 0.82442% | True | 0.059938% / 0.25442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1627.66 | 203.457 / 209.901 |
+| bubble / 2:0.01:5 / warm 2 / 1.6 | ok | 0.29793% / 0.089517% / 0.10434% / 0.82442% | True | 0.059938% / 0.25442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1626.36 | 203.296 / 208.703 |
+| bubble / 2:0.01:5 / warm 3 / 1.6 | ok | 0.29793% / 0.089517% / 0.10434% / 0.82442% | True | 0.059938% / 0.25442% | 32276.5 / 33704.6; 6336.45 | 0% / — | 1634.36 | 204.295 / 210.08 |
+| poly / 2:0.01:5 / cold / 1.6 | ok | 0.35038% / 0.6263% / 0.21396% / 0.90382% | True | 0.079251% / 0.26573% | 45580.4 / 47584.8; 10129 | 0% / — | 1802.47 | 225.309 / 222.949 |
+| poly / 2:0.01:5 / warm 1 / 1.6 | ok | 0.35038% / 0.6263% / 0.21396% / 0.90382% | True | 0.079251% / 0.26573% | 45580.4 / 47584.8; 10129 | 0% / — | 1727.92 | 215.99 / 222.831 |
+| poly / 2:0.01:5 / warm 2 / 1.6 | ok | 0.35038% / 0.6263% / 0.21396% / 0.90382% | True | 0.079251% / 0.26573% | 45580.4 / 47584.8; 10129 | 0% / — | 1710.67 | 213.834 / 220.136 |
+| poly / 2:0.01:5 / warm 3 / 1.6 | ok | 0.35038% / 0.6263% / 0.21396% / 0.90382% | True | 0.079251% / 0.26573% | 45580.4 / 47584.8; 10129 | 0% / — | 1718.6 | 214.825 / 222.482 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 761.991 | 95.2488 / 91.9123 |
+| natural polynomial / 2:0.04:5 / warm 1 / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 708.34 | 88.5424 / 91.2378 |
+| natural polynomial / 2:0.04:5 / warm 2 / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 709.96 | 88.745 / 91.3969 |
+| natural polynomial / 2:0.04:5 / warm 3 / 1.6 | ok | 0.34469% / 0.41106% / 0.17582% / 0.99514% | True | 0.15885% / 0.24015% | 28331.1 / 29511; 6295.8 | — / — | 708.341 | 88.5426 / 91.0407 |
+
+Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 1: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 2: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 3: whole/developed learned coordinate fraction 20.435%/21.204%; wake learned coordinate fraction 61.525%/62.147%; wake area coverage 99.008%/99.619%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.795%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Warm `trained` `2:0.01:5`: all samples [162.90037988009863, 163.45161672891118, 163.69664480281062]; median 163.452, range 162.9–163.697, outliers 0. No sample was discarded.
+Warm `pod` `2:0.01:5`: all samples [229.82357263937593, 231.219368299935, 231.30423807399347]; median 231.219, range 229.824–231.304, outliers 0. No sample was discarded.
+Warm `bubble` `2:0.01:5`: all samples [203.45709004160017, 203.29562186147086, 204.2946200564038]; median 203.457, range 203.296–204.295, outliers 0. No sample was discarded.
+Warm `poly` `2:0.01:5`: all samples [215.9895548215136, 213.833570063347, 214.8245952266734]; median 214.825, range 213.834–215.99, outliers 0. No sample was discarded.
+Warm `natural` `2:0.04:5`: all samples [88.54244363913313, 88.74497776594944, 88.54260094696656]; median 88.5426, range 88.5424–88.745, outliers 0. No sample was discarded.
+
+### cyr2rep9535: Frozen Re95 five-method cold and three-warm full-startup comparison: completed, retained and audited
+
+GPU: `NVIDIA A100 80GB PCIe, GPU-6223c3e7-3f2e-9477-5bb9-23ed10f74dc2`; source `d272680fff5b630eeb9592e0b44327a005b30a88`.
+
+| Method / threshold / repetition / step factor | Status | Drag / lift / frequency / pressure errors | Joint force gate | Period / cycle-amplitude spread | Mean evolved whole / developed; pressure whole | Learned fraction: full / wake | Whole seconds | Seconds/unit: whole / developed |
+|---|---|---|---|---|---|---|---:|---|
+| trained / 2:0.01:5 / cold / 3.2 | ok | 0.058202% / 0.72257% / 0.021591% / 0.10237% | True | 0.10001% / 0.20327% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1738.39 | 217.298 / 208.92 |
+| trained / 2:0.01:5 / warm 1 / 3.2 | ok | 0.058202% / 0.72257% / 0.021591% / 0.10237% | True | 0.10001% / 0.20327% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1643.42 | 205.428 / 207.129 |
+| trained / 2:0.01:5 / warm 2 / 3.2 | ok | 0.058202% / 0.72257% / 0.021591% / 0.10237% | True | 0.10001% / 0.20327% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1642.56 | 205.32 / 206.923 |
+| trained / 2:0.01:5 / warm 3 / 3.2 | ok | 0.058202% / 0.72257% / 0.021591% / 0.10237% | True | 0.10001% / 0.20327% | 30624.2 / 31769.9; 6239.47 | 19.914% / 61.42% | 1573.72 | 196.715 / 185.519 |
+| pod / 2:0.01:5 / cold / 1.6 | ok | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | True | 0.18747% / 0.1937% | 30850.2 / 32174.9; 6279.07 | 0% / — | 2012.31 | 251.538 / 246.927 |
+| pod / 2:0.01:5 / warm 1 / 1.6 | ok | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | True | 0.18747% / 0.1937% | 30850.2 / 32174.9; 6279.07 | 0% / — | 1880.2 | 235.025 / 251.364 |
+| pod / 2:0.01:5 / warm 2 / 1.6 | ok | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | True | 0.18747% / 0.1937% | 30850.2 / 32174.9; 6279.07 | 0% / — | 1878.95 | 234.869 / 251.3 |
+| pod / 2:0.01:5 / warm 3 / 1.6 | ok | 0.063254% / 0.80533% / 0.0040917% / 0.10318% | True | 0.18747% / 0.1937% | 30850.2 / 32174.9; 6279.07 | 0% / — | 1865.51 | 233.189 / 248.881 |
+| bubble / 2:0.01:5 / cold / 1.6 | ok | 0.040137% / 0.40425% / 0.05142% / 0.083834% | True | 0.10705% / 0.22684% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1850.39 | 231.299 / 220.467 |
+| bubble / 2:0.01:5 / warm 1 / 1.6 | ok | 0.040137% / 0.40425% / 0.05142% / 0.083834% | True | 0.10705% / 0.22684% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1691.17 | 211.396 / 219.705 |
+| bubble / 2:0.01:5 / warm 2 / 1.6 | ok | 0.040137% / 0.40425% / 0.05142% / 0.083834% | True | 0.10705% / 0.22684% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1685.89 | 210.736 / 217.558 |
+| bubble / 2:0.01:5 / warm 3 / 1.6 | ok | 0.040137% / 0.40425% / 0.05142% / 0.083834% | True | 0.10705% / 0.22684% | 31619.3 / 32892.2; 6215.85 | 0% / — | 1665.82 | 208.228 / 211.275 |
+| poly / 2:0.01:5 / cold / 1.6 | ok | 0.097574% / 1.0365% / 0.013782% / 0.14265% | False | 0.052486% / 0.20768% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1756.51 | 219.564 / 220.393 |
+| poly / 2:0.01:5 / warm 1 / 1.6 | ok | 0.097574% / 1.0365% / 0.013782% / 0.14265% | False | 0.052486% / 0.20768% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1693.85 | 211.731 / 221.356 |
+| poly / 2:0.01:5 / warm 2 / 1.6 | ok | 0.097574% / 1.0365% / 0.013782% / 0.14265% | False | 0.052486% / 0.20768% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1689.9 | 211.238 / 220.246 |
+| poly / 2:0.01:5 / warm 3 / 1.6 | ok | 0.097574% / 1.0365% / 0.013782% / 0.14265% | False | 0.052486% / 0.20768% | 44699.8 / 46581.7; 9933.3 | 0% / — | 1673.77 | 209.221 / 217.086 |
+| natural polynomial / 2:0.04:5 / cold / 1.6 | ok | 0.12765% / 1.0601% / 0.020631% / 0.43699% | False | 0.073184% / 0.80916% | 27961.9 / 29123.5; 6213.75 | — / — | 659.039 | 82.3799 / 70.8061 |
+| natural polynomial / 2:0.04:5 / warm 1 / 1.6 | ok | 0.12765% / 1.0601% / 0.020631% / 0.43699% | False | 0.073184% / 0.80916% | 27961.9 / 29123.5; 6213.75 | — / — | 597.167 | 74.6459 / 70.4458 |
+| natural polynomial / 2:0.04:5 / warm 2 / 1.6 | ok | 0.12765% / 1.0601% / 0.020631% / 0.43699% | False | 0.073184% / 0.80916% | 27961.9 / 29123.5; 6213.75 | — / — | 596.84 | 74.605 / 70.6785 |
+| natural polynomial / 2:0.04:5 / warm 3 / 1.6 | ok | 0.12765% / 1.0601% / 0.020631% / 0.43699% | False | 0.073184% / 0.80916% | 27961.9 / 29123.5; 6213.75 | — / — | 597.315 | 74.6643 / 70.5334 |
+
+Trained `2:0.01:5` repetition 0: whole/developed learned coordinate fraction 19.914%/20.638%; wake learned coordinate fraction 61.42%/62.059%; wake area coverage 99.031%/99.64%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.379%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 1: whole/developed learned coordinate fraction 19.914%/20.638%; wake learned coordinate fraction 61.42%/62.059%; wake area coverage 99.031%/99.64%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.379%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 2: whole/developed learned coordinate fraction 19.914%/20.638%; wake learned coordinate fraction 61.42%/62.059%; wake area coverage 99.031%/99.64%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.379%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Trained `2:0.01:5` repetition 3: whole/developed learned coordinate fraction 19.914%/20.638%; wake learned coordinate fraction 61.42%/62.059%; wake area coverage 99.031%/99.64%. Wake denominators include native fine leaves at every level.
+Its sampled median learned share of nonmean field energy on trained leaves is 50.379%. This excludes native wake leaves and is not a whole-wake energy fraction.
+Warm `trained` `2:0.01:5`: all samples [205.42763650533743, 205.32005800772458, 196.71522553963587]; median 205.32, range 196.715–205.428, outliers 0. No sample was discarded.
+Warm `pod` `2:0.01:5`: all samples [235.02510927175172, 234.86869784491137, 233.18896136409603]; median 234.869, range 233.189–235.025, outliers 0. No sample was discarded.
+Warm `bubble` `2:0.01:5`: all samples [211.39593072305433, 210.73621691809967, 208.22810120717622]; median 210.736, range 208.228–211.396, outliers 0. No sample was discarded.
+Warm `poly` `2:0.01:5`: all samples [211.73107263445854, 211.23798567894846, 209.22140899905935]; median 211.238, range 209.221–211.731, outliers 0. No sample was discarded.
+Warm `natural` `2:0.04:5`: all samples [74.64586204686202, 74.60499886795878, 74.66434329398908]; median 74.6459, range 74.605–74.6643, outliers 0. No sample was discarded.
+
+`cyr2half9536`: pending collection/analysis.
 
 ### Complete retained natural-polynomial ladder
 
@@ -216,13 +397,37 @@ Complete retained natural-polynomial invocations with unchanged equations. Force
 |---|---|---:|---:|---|---|---|
 | 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
 | 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
+| 100.0 / natural / half | True | 0.007393% | 0.0073673% | 6.0044e-14 / — | True | True |
 | 100.0 / natural / tight_cg | True | 1.4952e-11% | 1.1408e-10% | 9.99995e-11 / 1e-10 | True | True |
 | 100.0 / natural / tight_cg | True | 1.12e-11% | 1.7195e-11% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / natural / tight_cg | True | 1.1553e-11% | 4.3329e-11% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / natural / tight_cg | True | 1.1446e-11% | 1.0034e-10% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / natural / tight_cg | True | 3.6267e-11% | 6.5104e-11% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / natural / tight_cg | True | 2.2429e-11% | 6.24e-11% | 9.99995e-11 / 1e-10 | True | True |
+| 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
+| 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
+| 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
+| 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
 | 100.0 / trained / half | True | 0.0039431% | 0.0039123% | 6.573e-14 / — | True | True |
 | 100.0 / trained / tight_cg | True | 2.4533e-11% | 3.235e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / trained / tight_cg | True | 3.2644e-11% | 3.0437e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / trained / tight_cg | True | 1.817e-11% | 5.2819e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / trained / tight_cg | True | 3.5513e-11% | 1.959e-10% | 1e-10 / 1e-10 | True | True |
+| 100.0 / trained / tight_cg | True | 2.3303e-11% | 1.5009e-10% | 1e-10 / 1e-10 | True | True |
+| 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
+| 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
+| 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
+| 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
 | 100.0 / pod / half | True | 0.0009693% | 0.0012244% | 6.5184e-14 / — | True | True |
 | 100.0 / pod / tight_cg | True | 2.3081e-11% | 9.3867e-11% | 1e-10 / 1e-10 | True | True |
-No learned-leaf win is established. Full target observations, selected checks and repeated same-allocation comparisons remain pending.
+| 100.0 / pod / tight_cg | True | 1.4379e-11% | 2.4019e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / pod / tight_cg | True | 1.1839e-11% | 2.1039e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / pod / tight_cg | True | 1.1973e-11% | 2.1591e-11% | 1e-10 / 1e-10 | True | True |
+| 100.0 / pod / tight_cg | True | 1.5173e-11% | 2.9665e-11% | 1e-10 / 1e-10 | True | True |
+No learned-leaf win is established under the declared qualification and comparison criteria. Re100: bubble lacks numerical checks; poly lacks numerical checks. Re100 trained/pod evolved count 0.995719, warm whole-run time 0.706911; matched qualification True. Re100 trained/bubble evolved count 0.973074, warm whole-run time 0.803371; matched qualification False. Re100 trained/natural evolved count 1.10859, warm whole-run time 1.84602; matched qualification True. Re95: trained lacks numerical checks; pod lacks numerical checks; bubble lacks numerical checks; poly lacks joint force screens, numerical checks; natural lacks joint force screens, numerical checks. Re95 trained/pod evolved count 0.992674, warm whole-run time 0.874191; matched qualification False. Re95 trained/bubble evolved count 0.968527, warm whole-run time 0.974299; matched qualification False. Re95 trained/natural evolved count 1.09521, warm whole-run time 2.75059; matched qualification False.
 
 The cited Basilisk rows do not meet the complete force tier, and FE timing is a separate workload from its accuracy measurement. These sources do not establish a tree-over-classical speedup at equal force accuracy.
 
@@ -288,7 +493,7 @@ Their short-rollout timing workload is separate from those accuracy rows and exc
 
 The incomplete fixed pressure space, function-name training failure, insufficient refinement-closure cap, synthetic covariance eigenvector mixing and rejected large time step are retained in NOTES and their raw manifests. The old enrichment-only result is historical evidence, not a learned win. [Historical generated report](ROUND1_REPORT.md). All owned terminal remote directories are removed only after checksum retention. No sealed cohort was accessed. The folder restriction excludes a canonical lab-log write.
 
-Charged allocation plus conservative local tests: 52.2372 GPU-hours of 70, snapshot 2026-12-08T21:54:32.126737+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
+Charged allocation plus conservative local tests: 68.8367 GPU-hours of 70, snapshot 2026-12-09T06:45:50.231052+00:00. Every allocation is listed; pending reservations are not reported as spent compute.
 
 | Job / ID | State | Allocated seconds | Archived source |
 |---|---|---:|---|
@@ -322,8 +527,11 @@ Charged allocation plus conservative local tests: 52.2372 GPU-hours of 70, snaps
 | cyr2front31 / 8033522 | COMPLETED | 17364 | `c726a0f4f981c2d73969caed17bbb439fb06b914` |
 | cyr2tcheck32 / 8041137 | COMPLETED | 8115 | `4b096a0f9ea60d75b23b3be76f946af9565030ec` |
 | cyr2pcheck33 / 8059686 | COMPLETED | 13485 | `fb210e71570a92db2a46dfb0941fefd665712a55` |
+| cyr2rep10034 / 8067875 | COMPLETED | 29287 | `e78fd67c1ba6a3e4954f4208d7e0e4d8b460389b` |
+| cyr2rep9535 / 8067946 | COMPLETED | 30471 | `d272680fff5b630eeb9592e0b44327a005b30a88` |
+| cyr2half9536 / 8117088 | PENDING | 0 | `1b63b6aae0446b3b74186985837b2afc2b2f2ca7` |
 
-Prospective held-out inventory: 44 distinct physical settings, 0 attempted and 44 without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.
+Prospective held-out inventory: 44 distinct physical settings, 5 attempted and 39 without a retained attempt. A complete cold-plus-warm invocation also covers its identical single-run physical setting. Failed attempts remain failures.
 
 Registered settings without a retained attempt have no measured force or cost and support no conclusion.
 
@@ -331,7 +539,6 @@ Registered settings without a retained attempt have no measured force or cost an
 |---|---|---:|---|
 | trained | 0.05 | 3.2 | primary_or_ladder |
 | trained | 0.03 | 3.2 | primary_or_ladder |
-| trained | 0.01 | 3.2 | primary_or_ladder |
 | trained | 0.003 | 3.2 | primary_or_ladder |
 | trained | 0.025 | 3.2 | primary_or_ladder |
 | trained | 0.02 | 3.2 | primary_or_ladder |
@@ -347,12 +554,10 @@ Registered settings without a retained attempt have no measured force or cost an
 | pod | 0.015 | 3.2 | primary_or_ladder |
 | pod | 0.02 | 1.6 | primary_or_ladder |
 | pod | 0.015 | 1.6 | primary_or_ladder |
-| pod | 0.01 | 1.6 | primary_or_ladder |
 | pod | 0.01 | 0.8 | half |
 | pod | 0.01 | 1.6 | tight_cg |
 | bubble | 0.05 | 1.6 | primary_or_ladder |
 | bubble | 0.03 | 1.6 | primary_or_ladder |
-| bubble | 0.01 | 1.6 | primary_or_ladder |
 | bubble | 0.003 | 1.6 | primary_or_ladder |
 | bubble | 0.025 | 1.6 | primary_or_ladder |
 | bubble | 0.02 | 1.6 | primary_or_ladder |
@@ -361,12 +566,10 @@ Registered settings without a retained attempt have no measured force or cost an
 | bubble | 0.01 | 1.6 | tight_cg |
 | poly | 0.05 | 1.6 | primary_or_ladder |
 | poly | 0.03 | 1.6 | primary_or_ladder |
-| poly | 0.01 | 1.6 | primary_or_ladder |
 | poly | 0.003 | 1.6 | primary_or_ladder |
 | poly | 0.04 | 1.6 | primary_or_ladder |
 | poly | 0.01 | 0.8 | half |
 | poly | 0.01 | 1.6 | tight_cg |
-| natural | 2:0.04:5 | 1.6 | primary_or_ladder |
 | natural | 2:0.05:5 | 1.6 | primary_or_ladder |
 | natural | 2:0.03:5 | 1.6 | primary_or_ladder |
 | natural | 2:0.01:5 | 1.6 | primary_or_ladder |

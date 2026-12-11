@@ -1,0 +1,216 @@
+{
+ "source": "text layer of figs/F3_matched_speedup.pdf (conference figure), sha256 f7b32a6dd48052812541f4f8ddbc2fac9066d09ecc68c13fb26444e9eb32562e",
+ "note": "speedup of the fast setting = solver time / model time, GPU, per query; strings as printed",
+ "cells": [
+  {
+   "problem": "Poisson 2D",
+   "mesh": 256,
+   "dim": 2,
+   "vs_accurate_matched": "27.0",
+   "vs_own_matched": "27.0"
+  },
+  {
+   "problem": "Poisson 2D",
+   "mesh": 1024,
+   "dim": 2,
+   "vs_accurate_matched": "82.0",
+   "vs_own_matched": "70.9"
+  },
+  {
+   "problem": "Poisson 2D",
+   "mesh": 2048,
+   "dim": 2,
+   "vs_accurate_matched": "221",
+   "vs_own_matched": "174"
+  },
+  {
+   "problem": "Poisson 2D",
+   "mesh": 4096,
+   "dim": 2,
+   "vs_accurate_matched": "372",
+   "vs_own_matched": "319"
+  },
+  {
+   "problem": "Poisson L-shape",
+   "mesh": 256,
+   "dim": 2,
+   "vs_accurate_matched": "34.7",
+   "vs_own_matched": "29.9"
+  },
+  {
+   "problem": "Poisson L-shape",
+   "mesh": 512,
+   "dim": 2,
+   "vs_accurate_matched": "58.5",
+   "vs_own_matched": "48.7"
+  },
+  {
+   "problem": "Poisson L-shape",
+   "mesh": 1024,
+   "dim": 2,
+   "vs_accurate_matched": "49.4",
+   "vs_own_matched": "49.4"
+  },
+  {
+   "problem": "Poisson L-shape",
+   "mesh": 2048,
+   "dim": 2,
+   "vs_accurate_matched": "97.5",
+   "vs_own_matched": "97.5"
+  },
+  {
+   "problem": "Poisson 3D",
+   "mesh": 32,
+   "dim": 3,
+   "vs_accurate_matched": "5.25",
+   "vs_own_matched": "4.45"
+  },
+  {
+   "problem": "Poisson 3D",
+   "mesh": 64,
+   "dim": 3,
+   "vs_accurate_matched": "11.8",
+   "vs_own_matched": "8.23"
+  },
+  {
+   "problem": "Poisson 3D",
+   "mesh": 128,
+   "dim": 3,
+   "vs_accurate_matched": "28.5",
+   "vs_own_matched": "19.9"
+  },
+  {
+   "problem": "Poisson 3D",
+   "mesh": 256,
+   "dim": 3,
+   "vs_accurate_matched": "47.6",
+   "vs_own_matched": "40.0"
+  },
+  {
+   "problem": "Heat 2D",
+   "mesh": 1024,
+   "dim": 2,
+   "vs_accurate_matched": "200",
+   "vs_own_matched": "83.0"
+  },
+  {
+   "problem": "Heat 2D",
+   "mesh": 2048,
+   "dim": 2,
+   "vs_accurate_matched": "512",
+   "vs_own_matched": "213"
+  },
+  {
+   "problem": "Heat 2D",
+   "mesh": 4096,
+   "dim": 2,
+   "vs_accurate_matched": "491",
+   "vs_own_matched": "258"
+  },
+  {
+   "problem": "Heat 3D",
+   "mesh": 32,
+   "dim": 3,
+   "vs_accurate_matched": "15.2",
+   "vs_own_matched": "11.1"
+  },
+  {
+   "problem": "Heat 3D",
+   "mesh": 64,
+   "dim": 3,
+   "vs_accurate_matched": "18.0",
+   "vs_own_matched": "8.25"
+  },
+  {
+   "problem": "Heat 3D",
+   "mesh": 128,
+   "dim": 3,
+   "vs_accurate_matched": "20.9",
+   "vs_own_matched": "8.47"
+  },
+  {
+   "problem": "Heat 3D",
+   "mesh": 256,
+   "dim": 3,
+   "vs_accurate_matched": "28.0",
+   "vs_own_matched": "11.2"
+  },
+  {
+   "problem": "Burgers 2D",
+   "mesh": 256,
+   "dim": 2,
+   "vs_accurate_matched": "1.22",
+   "vs_own_matched": "0.58"
+  },
+  {
+   "problem": "Burgers 2D",
+   "mesh": 512,
+   "dim": 2,
+   "vs_accurate_matched": "1.93",
+   "vs_own_matched": "0.88"
+  },
+  {
+   "problem": "Burgers 2D",
+   "mesh": 1024,
+   "dim": 2,
+   "vs_accurate_matched": "3.87",
+   "vs_own_matched": "1.70"
+  },
+  {
+   "problem": "Burgers 2D",
+   "mesh": 2048,
+   "dim": 2,
+   "vs_accurate_matched": "8.72",
+   "vs_own_matched": "4.43"
+  },
+  {
+   "problem": "Burgers 2D",
+   "mesh": 4096,
+   "dim": 2,
+   "vs_accurate_matched": "27.5",
+   "vs_own_matched": "13.9"
+  },
+  {
+   "problem": "Burgers 3D",
+   "mesh": 64,
+   "dim": 3,
+   "vs_accurate_matched": "2.08",
+   "vs_own_matched": "0.93"
+  },
+  {
+   "problem": "Burgers 3D",
+   "mesh": 128,
+   "dim": 3,
+   "vs_accurate_matched": "5.10",
+   "vs_own_matched": "2.87"
+  },
+  {
+   "problem": "Burgers 3D",
+   "mesh": 256,
+   "dim": 3,
+   "vs_accurate_matched": "5.60",
+   "vs_own_matched": "5.60"
+  },
+  {
+   "problem": "NS 3D",
+   "mesh": 32,
+   "dim": 3,
+   "vs_accurate_matched": "3.56",
+   "vs_own_matched": "3.56"
+  },
+  {
+   "problem": "NS 3D",
+   "mesh": 64,
+   "dim": 3,
+   "vs_accurate_matched": "8.53",
+   "vs_own_matched": "8.53"
+  },
+  {
+   "problem": "NS 3D",
+   "mesh": 96,
+   "dim": 3,
+   "vs_accurate_matched": "14.4",
+   "vs_own_matched": "14.4"
+  }
+ ]
+}

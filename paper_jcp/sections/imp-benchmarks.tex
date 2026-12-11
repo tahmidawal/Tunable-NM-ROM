@@ -217,7 +217,7 @@ Against its own matched solver on the same mesh the fast setting is
 faster in 27 of the 30 combinations of problem and mesh of the original benchmarks
 (Tables~\ref{tab:headline} and~\ref{tab:boxes}); it is slower on
 Burgers 2D at $256^2$ and $512^2$ (0.58, 0.88$\times$) and Burgers 3D at
-$64^3$ (0.93$\times$; Figure~\ref{fig:matched}). Reusing one Jacobian
+$64^3$ (0.93$\times$; Table~\ref{tab:matched}). Reusing one Jacobian
 factorisation per query (\ref{app:b2d-new}) makes the Burgers 2D
 solve 5.6--10$\times$ faster than the standard solve at equal median
 error, and 3.3--4.3, 5.4--6.3 and 10.7--12.8$\times$ faster than the
@@ -229,17 +229,7 @@ faster than ours on box Poisson and heat 3D; our fast setting is
 1.1--1.4$\times$ ahead on heat 2D.
 
 % ---------------------------------------------------------------------
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.7\linewidth]{figs/F3_matched_speedup.pdf}
-\caption{Matched speedups. For the 30 cells of the original benchmark table:
-speedup of the fast setting over the originally named solver (open)
-and over the rung of the same solver matched to its own error (filled).
-Violet: transform or pseudo-spectral solvers where measured. Three cells
-fall below 1 (Burgers 2D $256^2$ and $512^2$, Burgers 3D $64^3$). The
-Navier--Stokes cells are against CNAB2 on the same mesh.}
-\label{fig:matched}
-\end{figure}
+\input{tables/matched}
 
 \subsection{Neural-field ROMs and neural operators}\label{sec:results:baselines}
 \label{sec:results:neuralops}
@@ -281,8 +271,7 @@ by the equations online, with 16 unknowns), the width-384 span has the lower wor
 shorter query (45.2 against 507--2,818\,ms; Table~\ref{tab:baselines}). The span does not
 differentiate a spatial network online: its bank rows at the nodes of the nonlinear term are
 computed once.
-Against the CoLoRA-style regression the refitted width-512 span (a
-second model) is a trade-off: a third of its median error in a quarter of
+Against the CoLoRA-style regression the refitted width-512 span (a separately trained bank) is a trade-off: a third of its median error in a quarter of
 its time, for a worst-case error 1.4--2.0 times higher. With matched data and the reused
 factorisation, width 384 has 7--9 times lower median error than FNO and
 U-Net and width 176 0.5--0.6 of theirs, but the operators keep the lower

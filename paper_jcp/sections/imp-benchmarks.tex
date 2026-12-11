@@ -304,20 +304,7 @@ retraining.
 
 \input{tables/width-ladder}
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{figs/F6_failure_burgers2d_steep.pdf}
-\caption{Failure case: Burgers 2D at $1024^2$ on initial data steeper
-than the training range (steepness $s$ = amplitude/viscosity; training
-range shaded). Left: error per case of the accurate setting against $s$;
-hollow markers: regimes where the solve did not pass numerical
-qualification. Right: median to worst error per regime for the accurate
-and fast settings; grey: best fit in the bank's span. Medians rise to
-5.7\,\% and 16.6\,\% on the two steepest exploratory development regimes,
-and the fit floor rises with them: the bank cannot represent these
-states. Metric: maximum over saved times relative to the initial norm.}
-\label{fig:failure}
-\end{figure}
+\input{tables/burgers-regimes}
 
 \paragraph{Limitations.}\label{sec:limitations}
 \label{sec:results:collapse}\label{sec:exp:eq}
@@ -326,7 +313,7 @@ meets five and four of six targets and narrower widths do not
 extrapolate. (ii) \emph{Steep data.} On Burgers data steeper than the
 training range the median error is 5.7 and 16.6\,\% on two exploratory
 development regimes; the bank cannot represent those states
-(Figure~\ref{fig:failure}). (iii) \emph{Scope.} The Navier--Stokes results cover the original family and one harder family over one horizon ($T=0.2$)
+(Table~\ref{tab:burgers-regimes}). (iii) \emph{Scope.} The Navier--Stokes results cover the original family and one harder family over one horizon ($T=0.2$)
 at moderate Reynolds numbers; we make no claim about turbulent flow. (iv)
 \emph{Cylinder.} Its rollout is Galerkin with a lift function, not the
 solve of \S\ref{sec:method:weak}, and POD of equal width performs the

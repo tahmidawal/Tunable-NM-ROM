@@ -874,7 +874,8 @@ def main():
           "Speedup of the fast setting on the 30 combinations of problem and mesh of the original benchmarks: time of the named "
           "full-order solver divided by the time of the model, per query, on one GPU. \\emph{Accurate}: the solver is matched to the "
           "error of the accurate setting. \\emph{Own}: the solver is matched to the error of the fast setting itself. Values below "
-          "1, where the model is slower, are in bold. The Navier--Stokes entries are against CNAB2 on the same mesh.",
+          "1, where the model is slower, are in bold. The named solvers are conjugate gradients for Poisson, Crank--Nicolson with "
+          "conjugate gradients for heat, Newton--BiCGStab for Burgers, and CNAB2 on the same mesh for Navier--Stokes.",
           "tab:matched", pos="tbp")
 
     # ------------------------------------------------------------------ error and time against the width (table, original benchmarks)
@@ -905,6 +906,8 @@ def main():
           "Problem & $R'$ & (\\%) & (ms) & same accuracy (ms) & model time & spectral (ms)",
           wl_rows,
           "One trained model at several widths, $1024^2$ mesh: largest error over the cases and median online time per query. "
+          "The named full-order solvers are conjugate gradients for Poisson, Crank--Nicolson with conjugate gradients for heat, and "
+          "backward Euler with Newton--BiCGStab for Burgers. "
           "\\emph{Named solver, same accuracy}: the fastest tested setting of the named full-order solver whose error is no "
           "larger than that of the row, and its time divided by the model's (bold where the model is slower). "
           "\\emph{Transform or spectral}: for Poisson and heat, the time of an exact transform solve; for Burgers, the fastest "

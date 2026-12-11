@@ -43,9 +43,8 @@ on each mesh, and the median errors agree to within one per cent. These three ru
 different types of GPU, so we do not compare their times.
 
 \paragraph{The benchmarks}
-Figure~\ref{fig:costmesh} shows, for every benchmark problem, the online time of the whole query
-against the number of grid points, next to the time of the full-order solvers. Those curves rise
-with the mesh because they include input and output: for Poisson on $4096^2$ points at width
+For every benchmark problem the online time of the whole query rises with the mesh, because it
+includes input and output: for Poisson on $4096^2$ points at width
 512, the solve takes less than $0.01$\,ms and the output \numBenchPoissonOut\,ms
 (Table~\ref{tab:iterations} of the supplementary material). The solve itself behaves as above.
 In the Burgers benchmarks the iteration counts per query are nearly the same on all meshes, and

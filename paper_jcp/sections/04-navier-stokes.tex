@@ -1,296 +1,190 @@
-\section{Navier--Stokes: the head and its span}\label{sec:ns}
+\section{Navier--Stokes: tests that see the bank}\label{sec:ns}
 
-In the benchmarks of \S\ref{sec:results:ns} the head has lower errors than the span of the
-same bank, whose error is far higher on the harder Navier--Stokes family (Table~\ref{tab:g1}). That
-comparison used different numbers of tests and different time steps for the two models, with
-three nonlinear iterations per step. The present
-comparison holds these numerical choices fixed and changes only the trial set
-(\S\ref{sec:ns:matched}, \S\ref{sec:ns:why}). We then change the number of tests and ask whether the span needs the head at all
-(\S\ref{sec:ns:rule}).
+The accuracy of the reduced solve depends on how much of the bank the tests see
+(\S\ref{sec:analysis:visibility}). This section measures that dependence on two
+three-dimensional Navier--Stokes families. On the smoother family we solve with the number of
+tests used in the benchmarks (\S\ref{sec:ns:matched}), measure what those tests see of the bank
+(\S\ref{sec:ns:why}), and then fix the number of tests from the bank by rule \eqref{eq:rule}
+(\S\ref{sec:ns:rule}). On the harder family the same steps show a second limit, which lies in
+the bank and not in the tests.
 
-\subsection{A matched comparison}\label{sec:ns:matched}
+\subsection{The original number of tests}\label{sec:ns:matched}
 
 \paragraph{Setup}
 We use the original Navier--Stokes family, which is smoother than the harder family of
-\S\ref{sec:results:ns}, with a coordinate-network bank and its head. A case is one initial
-condition of two vortices and one viscosity, drawn from the distribution on which the bank and
-the head were trained (\ref{app:setup:ns}). The reference is a dealiased
+\S\ref{sec:results:ns}, with a coordinate-network bank of $R=64$ functions. A case is one initial
+condition of two vortices and one viscosity, drawn from the distribution on which the bank was
+trained (\ref{app:setup:ns}). The reference is a dealiased
 Fourier pseudo-spectral solution on $64^3$ points, advanced by a Crank--Nicolson/Adams--Bashforth scheme with a time step at least forty times smaller than that of the reduced
-models and checked by halving that step. Both reduced models use the same bank ($R=64$), the
-same frame rule, the same $M$ tests with the same row scaling, the same time step and the same
-solver, iterated until the stationarity criterion \eqref{eq:stationarity} is met at
-$\varepsilon_{\mathrm g}=10^{-9}$. The head ($k=8$) starts from its fitted code $z_0$. The span
-starts from the coefficients $h(z_0)$, so the two initial fields are equal to round-off; we
-verify a relative difference below $10^{-12}$. We also ran the span from its own projection of
-the initial field. The error of a case is
+model and checked by halving that step. The reduced model starts from the projection of the
+initial field onto the bank and is iterated in every step until the stationarity criterion
+\eqref{eq:stationarity} is met at $\varepsilon_{\mathrm g}=10^{-9}$. The error of a case is
 \begin{equation}
   e=\max_{0<t\le T}\ \frac{\norm{\tilde u(t)-u_{\mathrm{ref}}(t)}_2}{\norm{u_{\mathrm{ref}}(0)}_2},
   \qquad T=0.2 ,
   \label{eq:ns-error}
 \end{equation}
-with the maximum taken over the time steps of the reduced model. `Worst' below means the
-largest $e$ over the cases of a set.
+with the maximum taken over the time steps of the reduced model.
 
-\paragraph{Development cases}
-Table~\ref{tab:ns-dev} gives the result for sixteen development cases at three combinations of
-tests and time step. At $M=\numDevRows$ and $\Delta t=0.01$ the median error is
-\numDevHeadMedianPct\,\% for the head and \numDevSpanMedianPct\,\% for the span. The median over
-cases of the ratio of span error to head error is \numDevSpanHeadRatio, and the head is the more
-accurate model in \numDevHeadWins{} of \numDevCases{} cases. Starting the span from its own
-projection changes its median error from \numDevSpanMedianPct\,\% to
-\numDevSpanNativeMedianPct\,\%, so the choice of initial field does not cause the difference.
+\paragraph{Result}
+With $M=\numUniTestsPaperNs$ tests and $\Delta t=0.01$, on \numSpFirstCases{} held-out cases the
+median error is \numSpFirstMedPct\,\% and the largest \numSpFirstWorstPct\,\%. The bank
+represents these solutions far better than that: the projection error of the initial field has
+median \numSpFirstInitMedPct\,\% and largest value \numSpFirstInitWorstPct\,\%, and the error of
+a trajectory is \numSpFirstGrowth{} times the projection error of its initial field in the
+median over cases. The error is therefore produced by the reduced dynamics and not by the trial
+set.
 
-\input{tables/ns-dev}
+Neither the time step nor a moderate change of the number of tests alters this. On sixteen
+development cases the median error is \numSpSixteenFinePct\,\% at $M=\numUniTestsPaperNs$ and
+$\Delta t=0.01$, \numSpSixteenCoarsePct\,\% at twice the time step, and \numSpSixteenHalfPct\,\%
+at twice the time step with half the tests. A displacement of the vortices as a whole does not
+explain it either. The energy-weighted centroid of the reduced solution
+(\ref{app:setup:ns}) stays within \numSpFirstCentroidPct\,\% of the domain length of the
+reference centroid, far below one grid spacing, and translating each solution so that the two
+centroids coincide changes its error by at most \numSpFirstAlignedChangePct\,\%.
 
-\paragraph{Held-out cases}
-After these runs we chose $M=\numDevRows$ and $\Delta t=0.01$, completed the change to the
-initial fit described in \S\ref{sec:method:init}, and made no further change to the code. We
-then drew \numFreshCases{} cases from a new random seed and verified that none coincides with a
-training or development case. All \numFreshCases{} passed the numerical checks of
-\S\ref{sec:analysis:checks}. The median error is \numFreshHeadMedianPct\,\% for the head and
-\numFreshSpanMedianPct\,\% for the span, the worst errors are \numFreshHeadWorstPct\,\% and
-\numFreshSpanWorstPct\,\%, the median ratio is \numFreshSpanHeadRatio, and the head is more
-accurate in all \numFreshHeadWins{} cases (Fig.~\ref{fig:ns-matched}, last row of
-Table~\ref{tab:ns-dev}).
+\subsection{What the tests see}\label{sec:ns:why}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig-ns-head-span}
-\caption{Head ($k=8$) and span ($R=64$) of the same bank on three-dimensional Navier--Stokes,
-started from the same initial field with the same tests ($M=\numDevRows$), time step
-($\Delta t=0.01$) and solver. Errors are relative to the norm of the initial field. (a) Velocity error over time on the 32 held-out cases: median over cases (line) and range from
-smallest to largest case (shading). (b) The error \eqref{eq:ns-error} of every case for the two
-models, 32 held-out (filled) and 16 development (open), ordered by the error of the span. The
-head is the more accurate model in each of the 48 cases.}
-\label{fig:ns-matched}
-\end{figure}
+Proposition~\ref{prop:onestep} shows that a trial space with directions that the tests observe
+weakly can move along them, lowering the tested residual while the error of the field grows. The
+\numUniTestsPaperNs{} Fourier tests see little of this bank. By \eqref{eq:seen}, the median bank
+function has \numUniEnergyMedianPaperPct\,\% of its squared norm in those tests, and the
+least-seen function \numUniEnergyWorstPaperPct\,\%. Four times as many tests see
+\numSpSeenMedianFourPct\,\% of the median function and \numSpSeenWorstFourPct\,\% of the
+least-seen one, and sixteen times as many see \numSpSeenMedianSixteenPct\,\% and
+\numSpSeenWorstSixteenPct\,\%. Every bank function is seen to 98\,\% only at
+$M=\numSpSweepTestsEnough$, out of the \numUniTestsFullNs{} tests that the mesh admits.
 
-\paragraph{Vortex position}
-We compared energy-weighted centroids to see whether a difference in the position of the
-vortices explains the error (definitions in \ref{app:setup:ns}). The centroids of
-both models stay within \numFreshPhaseWorstPct\,\% of the domain length of the reference
-centroid, far below one grid spacing. The head is closer in \numFreshPhaseWins{} of
-\numFreshCases{} held-out cases and farther in the other \numFreshPhaseLosses. After each
-prediction is translated so that its centroid coincides with that of the reference, the median
-error ratio is \numFreshSpanHeadRatioAligned. A displacement of the global centroid therefore
-does not account for the difference. This diagnostic does not separate local displacement of
-flow features from deformation or amplitude error.
+The conditioning of the reduced problem follows the same course. On \numUniSweepCases{}
+development cases, the ratio of the smallest to the largest singular value of the tested
+Jacobian at the initial state has median \numUniVisPaper{} with \numUniTestsPaperNs{} tests,
+\numSpVisFour{} and \numSpVisSixteen{} with four and sixteen times as many, and \numUniVisRule{}
+once every bank function is seen to 98\,\%. Using all \numUniTestsFullNs{} tests leaves it at
+\numSpVisAll.
 
-\subsection{Residual and error of single steps}\label{sec:ns:why}
+\subsection{A number of tests fixed by the bank}\label{sec:ns:rule}
 
-Proposition~\ref{prop:onestep} suggests that a trial space with poorly visible directions can
-move along them to reduce the tested residual while the physical error grows. On the development cases, at every step of every head trajectory we
-solved one \emph{span} step from the head's previous state, with the head's solution as the
-initial guess, and compared the two results of the same step.
-
-In all \numProbeCount{} such single-step comparisons the span solve converged, its tested
-residual was lower than that of the head, and its error against the reference at the end of the step was higher (Fig.~\ref{fig:ns-mechanism}a). The median residual ratio is
-\numProbeResidualRatio{} and the median error ratio \numProbeErrorRatio. Consecutive steps of
-one trajectory are correlated, so the independent observations are the sixteen cases and not
-the \numProbeCount{} steps.
-
-At the same states we computed the singular values of the tested Jacobian on mass-orthonormal
-bases of the two tangent spaces, including the three frame directions in both. The bases have
-dimensions 11 and 67 at every state. The head is at
-least as visible as the span at every state, as Corollary~\ref{cor:subspace} requires. The
-median of $\sigma_{\min}$ in \eqref{eq:visibility} is \numProbeSigmaSpan{} for the span and
-\numProbeSigmaHead{} for the head. The ratio of the two at the same state has median
-\numProbeSigmaRatio{} and is never below \numProbeSigmaRatioMin{}
-(Fig.~\ref{fig:ns-mechanism}b). The largest singular values of the two differ by a few per
-cent. The least visible direction of the span has a median fraction \numProbeOutsideLeast{} of
-its norm outside the tangent space of the head. The displacement of the span solution from the
-head solution, mapped to fields by the linearised decoder, has a median fraction
-\numProbeOutsideStep{} outside it.
-
-These measurements are consistent with the explanation that the span drifts along weakly
-observed directions which the head excludes. They do not prove it: we did not decompose the
-displacement in the singular vectors of the span, and these single-step comparisons did not test a span from which the
-weakly observed directions had been removed (\ref{app:unified} reports such solves, and \S\ref{sec:ns:rule} changes the tests instead).
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig-ns-mechanism}
-\caption{One span step taken from each state of the head trajectories: \numProbeCount{}
-single-step comparisons from 16 development cases at the three combinations of $M$ and
-$\Delta t$ of Table~\ref{tab:ns-dev}, pooled. Steps of one trajectory are correlated. (a) Tested residual and field error after the span step, relative to the head step of the same
-state. (b) Smallest singular value $\sigma_{\min}$ of the tested Jacobian on the two tangent
-spaces. Bars are medians over all comparisons, and whiskers span the medians of the 16 cases.}
-\label{fig:ns-mechanism}
-\end{figure}
-
-\paragraph{Test enrichment}
-Corollary~\ref{cor:tests} suggests enriching the tests. On two development cases we doubled and
-quadrupled $M$ (Table~\ref{tab:ns-richer} in \ref{app:more}). The head error changes by about
-\numRicherHeadMaxChangePct\,\% of its value at most. The span error changes irregularly and stays
-between \numRicherSpanMinRatio{} and \numRicherSpanMaxRatio{} times the head error; in one case
-it grows with $M$. In these two cases the enrichments we tried did not remove the accuracy deficit of the span.
-
-\subsection{A span with enough tests}\label{sec:ns:rule}
-
-\paragraph{What the tests see}
-The \numUniTestsPaperNs{} Fourier tests used above see little of the bank. By
-\eqref{eq:seen}, the median bank function has \numUniEnergyMedianPaperPct\,\% of its squared
-norm in those tests, and the least-seen function \numUniEnergyWorstPaperPct\,\%. Four times as
-many tests, the largest enrichment tried above, still leave the least-seen function mostly
-unseen (Fig.~\ref{fig:unified}a). On \numUniSweepCases{} development cases we increased $M$ up
-to the \numUniTestsFullNs{} tests that the mesh admits. Once every bank function is seen to
-98\,\%, the median ratio of span error to head error has fallen from \numUniSweepRatioPaper{}
-to \numUniSweepRatioRule, and the ratio of the smallest to the largest singular value of the
-tested Jacobian of the span at the initial state has risen from \numUniVisPaper{} to
-\numUniVisRule. Using all tests changes neither materially.
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=\linewidth]{fig-unified}
-\caption{The span with enough tests. (a) Navier--Stokes, \numUniSweepCases{} development cases:
-median ratio of span error to head error against the number of tests $M$; in brackets, the
-fraction of the least-seen bank function that the tests see. The head uses
-\numUniTestsPaperNs{} tests throughout. (b) The span with the number of tests set by rule
-\eqref{eq:rule}, on held-out cases: its error divided by that of the better earlier model (the
-head for Navier--Stokes, the span with the earlier number of tests for Burgers), as the median
-over cases and as the ratio of the largest errors.}
-\label{fig:unified}
-\end{figure}
-
-\paragraph{The rule on development cases}
+\paragraph{The rule}
 Rule \eqref{eq:rule} gives $M=\numUniTestsRuleNs$ for this bank, and the compression of
 \S\ref{sec:method:rule} reduces the residual to \numUniRowsNs{} rows. The exact compression to
-\numUniRowsExactNs{} rows reproduces the uncompressed trajectories to round-off. On
-\numUniNsDevCases{} development cases the median over cases of the ratio of span error to head
-error is \numUniNsDevMedian{} and the ratio of the largest errors \numUniNsDevWorst. The
-truncation from \numUniRowsExactNs{} to \numUniRowsNs{} rows leaves the median unchanged at
-this precision and raises the ratio of the largest errors from \numUniNsDevWorstExact. With the same
-compiled solver for both, the span solve takes \numUniNsDevTime{} times as long as the head
-solve.
+\numUniRowsExactNs{} rows reproduces the uncompressed trajectories to round-off.
 
-\paragraph{Held-out cases}
-We then fixed the rule, the value of $\eta$ and the compression, and drew two new sets of
-\numUniNsHoCases{} and \numUniNsHoBCases{} cases. The median over cases of the ratio of span error to head error
-is \numUniNsHoMedian{} and \numUniNsHoBMedian, the ratio of the largest errors
-\numUniNsHoWorst{} and \numUniNsHoBWorst, and the ratio of solve times \numUniNsHoTime{} and
-\numUniNsHoBTime{} (Fig.~\ref{fig:unified}b). Every run passed the numerical checks. On the same cases the span
-with \numUniTestsPaperNs{} tests has \numUniNsHoPaperSpan{} and \numUniNsHoBPaperSpan{} times
-the error of the head in the median. Single cases differ more than the medians: in the larger
-set the 90th percentile of the ratio is \numUniNsHoBNinety{} and its largest value
-\numUniNsHoBMaxCase. The head remains slightly more accurate on this family, with far fewer
-tests, because its few directions are all well observed by them.
+\paragraph{Development and held-out cases}
+On \numSpDevCases{} development cases the median error falls from \numSpDevPaperMedPct\,\% with
+\numUniTestsPaperNs{} tests to \numSpDevRuleMedPct\,\% with the rule, and the largest error from
+\numSpDevPaperWorstPct\,\% to \numSpDevRuleWorstPct\,\% (Table~\ref{tab:ns-span}). With the
+exact compression the two values are \numSpDevExactMedPct\,\% and \numSpDevExactWorstPct\,\%, so
+the truncation to \numUniRowsNs{} rows costs little. We then fixed the rule, its threshold and
+the compression, and drew two new sets of \numSpHoACases{} and \numSpHoBCases{} cases. The median
+error is \numSpHoARuleMedPct\,\% and \numSpHoBRuleMedPct\,\%, against \numSpHoAPaperMedPct\,\%
+and \numSpHoBPaperMedPct\,\% with \numUniTestsPaperNs{} tests on the same cases, and the largest
+error is \numSpHoARuleWorstPct\,\% and \numSpHoBRuleWorstPct\,\%, against
+\numSpHoAPaperWorstPct\,\% and \numSpHoBPaperWorstPct\,\%. Over the three sets the rule lowers
+the median error by a factor of \numSpGainLo{} to \numSpGainHi. Every run passed the numerical
+checks of \S\ref{sec:analysis:checks}.
 
-\paragraph{What this shows}
-On this family, enlarging the test space removes most of the accuracy deficit of the span. This
-supports insufficient observation of the span by the tests as the explanation of the large
-difference in \S\ref{sec:ns:matched}, more directly than the single-step comparisons of
-\S\ref{sec:ns:why} do. A smaller difference in favour of the head remains.
+\input{tables/ns-span}
+
+\paragraph{Distance from the projection error}
+On \numSpFloorCases{} development cases we compared the error with the rule with the error of
+the best approximation in the span along the reference trajectory, which is between
+\numSpFloorPctLo\,\% and \numSpFloorPctHi\,\%. At $\Delta t=0.01$ the reduced solution has
+\numSpFloorRatioLo{} to \numSpFloorRatioHi{} times that error, and at a quarter of the time step
+\numSpFloorSmallLo{} to \numSpFloorSmallHi{} times. With enough tests the reduced solve is thus
+close to the best that this bank allows, and the remaining distance is mostly time
+discretisation.
+
+\paragraph{Cost and the mesh}
+The larger number of tests does not make the solve more expensive, because the compression is
+done once, offline, and the better conditioned problem needs fewer iterations. On
+\numSpMeshCases{} cases at $64^3$ the solve takes \numSpMeshMsRule\,ms and \numUniMeshIters{}
+iterations with the rule, against \numSpMeshMsPaper\,ms and \numSpMeshItersPaper{} iterations
+with \numUniTestsPaperNs{} tests. The compressed residual has \numUniMeshRows{} rows on meshes of
+$64^3$, $96^3$ and $128^3$ points, so the size of the reduced problem does not grow with the
+mesh. Variations of the threshold of the rule, of the width and of the weighting of the tests are
+in \ref{app:unified}.
 
 \paragraph{The harder family}
-The rule cannot be met on the harder family within the test pool used so far of \S\ref{sec:results:ns}. Its POD banks
-contain wavenumbers beyond those of the dealiased Fourier tests used here: all of these tests
-together see only \numUniHardASeenPct\,\% (width 96) and \numUniHardBSeenPct\,\% (width 128)
-of the least-seen function, so \eqref{eq:rule} cannot be met within this test space. We used
-instead the smallest $M$ that reaches 98\,\% of what all of them see, on the 64 development
-cases of that family at $64^3$, with the unscaled, compressed residual of
-\S\ref{sec:method:rule} and 10, 20 or 40 time steps with three or six solver sweeps per step.
-For the best of these settings on the development cases, against the span as frozen in the
-benchmarks, the median
-error of the span falls from \numUniHardASpanPct\,\% to \numUniHardARulePct\,\% at width 96 and
-from \numUniHardBSpanPct\,\% to \numUniHardBRulePct\,\% at width 128. The head has
-\numUniHardAHeadPct\,\% and \numUniHardBHeadPct\,\%, and the median over cases of the ratio of
-the two errors is \numUniHardARatio{} and \numUniHardBRatio. The head therefore remains the
-better model there, and we ran no held-out cases.
+On the harder family of \S\ref{sec:results:ns} the banks are POD bases of width 96 and 128,
+built on each mesh. They contain wavenumbers beyond those of the dealiased Fourier tests used
+above. The \numSpSweepTestsFour{} tests of the benchmark see \numSpHardSeenBenchAPct\,\% (width
+96) and \numSpHardSeenBenchBPct\,\% (width 128) of the least-seen bank function, and all tests
+of that kind together see \numUniHardASeenPct\,\% and \numUniHardBSeenPct\,\%, so
+\eqref{eq:rule} cannot be met within this test space. We used instead the smallest $M$ that
+reaches 98\,\% of what all of them see, $M=\numSpHardFallbackTestsA$ and
+\numSpHardFallbackTestsB, on the 64 development cases of that family at $64^3$, with the
+compressed residual and 10, 20 or 40 time steps. With ten steps, as in the benchmark, the median
+error of the span falls from \numUniHardASpanPct\,\% to \numSpHardRuleTenAPct\,\% at width 96 and
+from \numUniHardBSpanPct\,\% to \numSpHardRuleTenBPct\,\% at width 128. With \numSpHardRuleStepsA{}
+and \numSpHardRuleStepsB{} steps it is \numUniHardARulePct\,\% and \numUniHardBRulePct\,\%, and
+the largest error falls from \numSpHardSpanWorstAPct\,\% and \numSpHardSpanWorstBPct\,\% to
+\numSpHardRuleWorstAPct\,\% and \numSpHardRuleWorstBPct\,\%. Six solver sweeps per step in place
+of three change nothing.
 
-\paragraph{Tests that see the whole bank}
-To test whether the unseen part of the bank causes this difference, we enlarged the pool of tests
-on the same \numUniWideCases{} development cases from wavevector components up to
-\numUniWideKmaxOld{} to all components up to \numUniWideKmax, the largest below the Nyquist
-wavenumber of the $64^3$ mesh, with the same ordering, polarisations and solver. This pool sees
-\numUniWideSeenPct\,\% of every bank function, and \eqref{eq:rule} is met by its first
-$M=\numUniWideATests$ and \numUniWideBTests{} tests. For the setting with the lowest median error,
-the median over cases of the ratio of span error to head error is then \numUniWideARatio{} and
-\numUniWideBRatio, no better than with the earlier tests, so the unseen content of the bank does
-not explain the difference.
-
-The following diagnostics, run before the states between output times were examined, excluded
-other explanations. For the span with the earlier tests at twenty
-steps, the median over cases of the ratio of its largest error over the five evolved output times
-to the largest error of the best approximation in the span at those times is
-\numUniWideFloorLo{} to \numUniWideFloorHi; the states between output times are examined in the next paragraph. With the same tests, the excess error is already present at the first
-evolved output time, and two or four times as many time steps do not reduce it there, although
-later errors decrease. Translating each prediction so that its energy centroid coincides with that
-of the reference changes the median errors little, and most of the error is a displacement of the
-bank coefficients; these measurements do not distinguish a local displacement of the vortices from
-a deformation. Tightening the compression tolerance from $10^{-6}$ to $10^{-8}$ changes the median
-error by at most \numUniWideTruncPct\,\%. On the $96^3$ mesh, at width 96 and with the fallback
-of the previous paragraph, the median over cases of the ratio of span error to head error is
-\numUniWideMeshRatio.
+A larger pool of tests does not lower these errors further. We enlarged the pool on the same
+\numUniWideCases{} cases from wavevector components up to \numUniWideKmaxOld{} to all components
+up to \numUniWideKmax, the largest below the Nyquist wavenumber of the $64^3$ mesh. This pool
+sees \numUniWideSeenPct\,\% of every bank function, and \eqref{eq:rule} is met by its first
+$M=\numUniWideATests$ and \numUniWideBTests{} tests. The median error is then
+\numSpWideAPct\,\% and \numSpWideBPct\,\%, against \numSpWideOldAPct\,\% and
+\numSpWideOldBPct\,\% with the smaller pool. On the $96^3$ mesh at
+width 96 it is \numSpWideMeshPct\,\%, against \numSpWideMeshCoarsePct\,\% on $64^3$. Tightening
+the compression tolerance from $10^{-6}$ to $10^{-8}$ changes the median error by at most
+\numUniWideTruncPct\,\%. At the output times the projection error of the bank has median
+\numSpHardFloorAPct\,\% and \numSpHardFloorBPct\,\%, and the error of the span is
+\numUniWideFloorLo{} to \numUniWideFloorHi{} times the projection error in the median over
+cases. The tests therefore no longer limit the accuracy on this family.
 
 \paragraph{States between the output times}
 The POD banks of this family were built from each training trajectory at the six output times
-only, while the heads were trained on bank coefficients at every 0.01 (\ref{app:method:nshard}).
-We therefore regenerated the references of the \numDenseCases{} development cases with output
-every 0.01 and measured all models at those 21 times. Between the output times the projection
-error of the bank is large: the largest of its medians over cases at $t=0.01$, $0.02$ and $0.03$ is
-larger than its median at $t=0.04$ by a factor of \numDenseFloorRatioA{} (width 96) and \numDenseFloorRatioB{} (width 128). Over all 21
-times the head is no more accurate than the span: the median over cases of the largest error is
-\numDenseHeadAllA\,\% and \numDenseHeadAllB\,\% for the head, \numDenseSpanOldAllA\,\% and
-\numDenseSpanOldAllB\,\% for the span with the earlier bank, and \numDenseFloorOldAllA\,\% and
-\numDenseFloorOldAllB\,\% for the projection error itself, against \numDenseHeadOutA\,\% and
-\numDenseHeadOutB\,\% for the head at the output times. With errors at every 0.01 the head's
-advantage on this family disappears; at the output times it remains.
+only (\ref{app:method:nshard}). We regenerated the references of the \numDenseCases{} development
+cases with output every 0.01 and measured the errors at those 21 times. Between the output
+times the projection error of the bank is large: the largest of its medians over cases at
+$t=0.01$, $0.02$ and $0.03$ exceeds its median at $t=0.04$ by a factor of
+\numDenseFloorRatioA{} (width 96) and \numDenseFloorRatioB{} (width 128). Over all 21 times the
+median over cases of the largest error of the span is \numDenseSpanOldAllA\,\% and
+\numDenseSpanOldAllB\,\%, against \numSpSixSpanOutAPct\,\% and \numSpSixSpanOutBPct\,\% at the
+output times, and the projection error itself is \numDenseFloorOldAllA\,\% and
+\numDenseFloorOldAllB\,\%. Over the whole trajectory the error is set by what the bank can
+represent between the times from which it was built.
 
-A POD bank built from all 21 times per training trajectory removes the peaks of the projection
-error between the output times. We compared the span on this bank, at forty steps and with the test count of
-\eqref{eq:rule}, with the frozen head on \numDenseHoCases{} held-out cases, using criteria fixed before
-the run. Over all 21 times the median over cases of the ratio of span error to head error is
-\numDenseHoAllMedA{} (width 96) and \numDenseHoAllMedB{} (width 128), and the ratio of the largest
-errors \numDenseHoAllWorstA{} and \numDenseHoAllWorstB. At the six output times alone the span
-remains behind, with median ratios \numDenseHoOutMedA{} and \numDenseHoOutMedB{} and ratios of the
-largest errors \numDenseHoOutWorstA{} and \numDenseHoOutWorstB, at \numDenseHoTimeA{} and
-\numDenseHoTimeB{} times the head's time. The comparison over all times was introduced after the
-diagnosis on development cases and then confirmed on the held-out cases. Its comparator is the
-paper's head, trained for the six-frame bank; a head trained on the new bank was not tested, and the
-two models differ in tests, steps and compression as well as in the trial set. Errors are maxima over
-the 20 sampled times after $t=0$, not over the continuous trajectory, against the five evolved
-output times of the benchmark.
+\paragraph{A bank built from every 0.01}
+A POD bank built from all 21 times of each training trajectory removes the peaks of the
+projection error between the output times. Its projection error over all times has median
+\numSpDenseFloorAPct\,\% and \numSpDenseFloorBPct\,\%. For this bank the test count of
+\eqref{eq:rule}, taken relative to all tests as above, is $M=\numSpDenseTestsA$ and
+\numSpDenseTestsB, compressed to \numSpDenseRowsA{} and \numSpDenseRowsB{} rows. With forty steps
+the median error of the span over all 21 times on the development cases is
+\numSpDenseSpanAPct\,\% and \numSpDenseSpanBPct\,\%, and the largest error
+\numSpDenseSpanWorstAPct\,\% and \numSpDenseSpanWorstBPct\,\%; with twenty steps the medians are
+\numSpDenseSpanTwentyAPct\,\% and \numSpDenseSpanTwentyBPct\,\%. On \numDenseHoCases{} held-out
+cases, with criteria fixed before the run, the median error over all times is
+\numSpDenseHoAPct\,\% and \numSpDenseHoBPct\,\%. On a second set of \numSpDenseHoTwoCases{}
+held-out cases it is \numSpDenseHoTwoAPct\,\% and \numSpDenseHoTwoBPct\,\%, with largest errors
+\numSpDenseHoTwoWorstAPct\,\% and \numSpDenseHoTwoWorstBPct\,\%. On these cases the span on the
+six-frame bank has median errors \numSpSixHoTwoAllAPct\,\% and \numSpSixHoTwoAllBPct\,\% over all
+times and \numSpSixHoTwoOutAPct\,\% and \numSpSixHoTwoOutBPct\,\% at the output times. A call
+takes \numSpDenseMsOutA\,ms and \numSpDenseMsOutB\,ms when it returns the six output fields, and
+\numSpDenseMsAllA\,ms and \numSpDenseMsAllB\,ms when it returns all 21. Errors are maxima over the
+20 sampled times after $t=0$, not over the continuous trajectory.
 
-\paragraph{A head on the bank built from every 0.01}
-That comparison set a span on the new bank against a head trained for the old one. We therefore
-trained heads of the same architecture and recipe on the coefficients, at every 0.01, of the 512
-head-training trajectories in the new bank, chose their settings on the development cases by the
-rule of \ref{app:method:nshard}, and ran them once on 64 further held-out cases, with criteria fixed
-before the run. At $64^3$, for one training seed and the selected settings, the median over cases of
-the ratio of the new head's error to that of the paper's head, over the 20 sampled times after
-$t=0$, is \numDheadAllFrozenA{} (width 96) and \numDheadAllFrozenB{} (width 128), and the ratios of
-the largest errors are \numDheadAllFrozenWorstA{} and \numDheadAllFrozenWorstB; at the output times
-the median ratios are \numDheadOutFrozenA{} and \numDheadOutFrozenB. Against the span on the same bank
-the median ratios are \numDheadAllSpanA{} and \numDheadAllSpanB{} over all sampled times and
-\numDheadOutSpanA{} and \numDheadOutSpanB{} at the output times, so with the selected settings the
-span is the more accurate; the two differ in settings as well as in the trial set. For calls returning
-the six output fields the new head takes \numDheadTimeA{} and \numDheadTimeB{} times the time of the
-paper's head.
-
-\paragraph{Speed at equal accuracy over all times}
-The speedups of \S\ref{sec:results:ns} compare errors at the six output times. We repeated that
-comparison on the same \numHoatCases{} held-out cases, with the three trained models of each width,
-the three meshes and the same 450-entry solver ladder, regenerating the references with output every
-0.01 and timing every configuration and model in the same way. Matched by the largest error over the
-cases, the head settings of Table~\ref{tab:g1} are \numHoatOut{} times faster than the matched solver
-at the output times, close to the published 3.3--11.7 (the errors reproduce the published evaluations;
-timings use the seed-0 models, and seed-0 entries differ from the published ones by about
-\numHoatCtlLo{} to +\numHoatCtlHi\,\%), and \numHoatAll{} times faster with errors at every 0.01, for
-the settings that return a field every 0.01. The settings with ten steps cannot; matched by the
-largest error at every 0.02 they are \numHoatTwo{} times faster.
-Matched by the median error instead, the speedup at every 0.01 is \numHoatAllMed, so for some
-settings a matched solver is faster in the median. The span on the bank built from every 0.01 was not
-part of this held-out timing; in an earlier development comparison (\numAllSpeedCases{} cases at
-$\numAllSpeedMesh^3$, one seed, an \numAllSpeedLadder-entry ladder) it was \numAllSpeedSpanAll{} times
-faster than the matched solver, with the same value at the output times and at every 0.01.
+\paragraph{Speed at equal accuracy}
+On \numAllSpeedCases{} development cases at $\numAllSpeedMesh^3$ we compared the span on this
+bank, at widths 96 and 128 and with twenty and forty steps, with a ladder of
+\numAllSpeedLadder{} configurations of the full-order solver, each timed in the same way and
+measured at every 0.01. The four settings have largest errors of \numSpAllSpeedWorstPct\,\% and
+median errors of \numSpAllSpeedMedPct\,\%, and take \numSpAllSpeedMs\,ms. Against the fastest
+configuration of the ladder whose largest error over the cases is no higher, they are
+\numAllSpeedSpanAll{} times faster, with the same value whether errors are compared at the
+output times or at every 0.01. This comparison uses development cases, one trained bank per
+width and one mesh; a held-out timing has not been run.
 
 \subsection{Scope}\label{sec:ns:scope}
 
-The matched comparisons concern one trained bank and head, the original solution family, a horizon of $0.2$ time
-units, and a discrete reference on the same grid. We do not estimate the variation across
-independently trained models. The result of \S\ref{sec:ns:matched} establishes a benefit of this learned constraint over
-the unrestricted span of the same bank when both use the original number of tests. It does not isolate the benefit of the nonlinear geometry of the
-head. Span solves that penalise or remove the weakly observed directions, and narrower prefixes of
-the bank, are reported in \ref{app:unified}; none improved on the better of head and span. A
-POD basis with a head of the same size, used as a comparator in \S\ref{sec:cost}, reaches
-similar accuracy. On the harder family of \S\ref{sec:results:ns} only the comparison of \S\ref{sec:ns:rule} was run.
+The results of this section concern one trained bank per family and width, a horizon of $0.2$
+time units, and discrete references on the same grid. We do not estimate the variation across
+independently trained banks. On the smoother family the accuracy with rule \eqref{eq:rule} is
+confirmed on two held-out sets. On the harder family the accuracy of the span on the bank built
+from every 0.01 is confirmed on two held-out sets at $64^3$, and its speed against the matched
+solver is measured on development cases only.

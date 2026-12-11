@@ -2,26 +2,12 @@
 
 We distinguish the \emph{projection error} of a trial set, which is the error of the best
 approximation it contains, from the \emph{trajectory error} of the solution that the projected
-dynamics produce. A model can have the smaller projection error and the larger trajectory
+dynamics produce. A trial set can have the smaller projection error and the larger trajectory
 error. Throughout, $\|v\|_{\mathsf M}^2=v\T\mathsf M v$ is the discrete $L^2$ norm with the
 diagonal matrix $\mathsf M$ of cell volumes, and for a set $\mathcal V\subset\Real^N$ we write
 $\operatorname{dist}(u,\mathcal V)=\inf_{v\in\mathcal V}\|u-v\|_{\mathsf M}$.
 
 \subsection{Projection error of nested trial sets}\label{sec:analysis:structure}
-
-\begin{proposition}[Head inside span]\label{prop:inclusion}
-Let $\mathcal M_k=\{G\,h(z):z\in\Real^k\}$ be the head manifold and
-$\mathcal V_{R}=\operatorname{range}(G)$ the span of the full bank. Then
-$\mathcal M_k\subseteq\mathcal V_R$, and
-$\operatorname{dist}(u,\mathcal V_R)\le\operatorname{dist}(u,\mathcal M_k)$ for every
-$u\in\Real^N$. The same holds when the bank is evaluated in a shifted frame, $G^{s}$, and both
-sets are replaced by their unions over the same set of shifts $s$.
-\end{proposition}
-\begin{proof}
-Every point $G\,h(z)$ is a linear combination of the columns of $G$, so the infimum over
-$\mathcal V_R$ is taken over a larger set. For a fixed shift the argument is unchanged, and the
-inclusion of each member carries over to the unions.
-\end{proof}
 
 \begin{proposition}[Nested prefixes]\label{prop:nested}
 Let $\mathcal V_{R'}=\operatorname{range}(\widehat G_{R'})$ be the span of the first $R'$ ordered
@@ -29,12 +15,10 @@ bank functions. For $R'\le R''\le R$, $\mathcal V_{R'}\subseteq\mathcal V_{R''}$
 $\operatorname{dist}(u,\mathcal V_{R''})\le\operatorname{dist}(u,\mathcal V_{R'})$ for every $u$.
 \end{proposition}
 
-Both statements concern the best approximation of a known field. The head cannot represent a
-solution better than the full span, and a wider prefix cannot represent it worse. These results
-do not determine the error of a reduced solution, which is obtained by minimising a tested
-residual. Sections~\ref{sec:ns} and~\ref{sec:burgers} contain measured examples in which the
-model with the larger projection error has the smaller trajectory error (head and span), and in
-which a wider prefix has a larger error at some times.
+The statement concerns the best approximation of a known field: a wider prefix cannot represent
+a solution worse. It does not determine the error of a reduced solution, which is obtained by
+minimising a tested residual. Section~\ref{sec:burgers} contains measured examples in which a
+wider prefix has a larger error at some times.
 
 \subsection{Sensitivity of the tests and a one-step error identity}\label{sec:analysis:visibility}
 
@@ -100,10 +84,7 @@ $p$,
   =\|p-u_{\mathrm{ref}}\|_{\mathsf M}^2+\|\tilde u-p\|_{\mathsf M}^2 ,
   \label{eq:pythagoras}
 \end{equation}
-which we use in \S\ref{sec:burgers} to report the drift along trajectories. The comparisons of
-\S\ref{sec:ns:why} examine the qualitative implication, a lower residual together with a higher
-error, in a related setting: they compare a span step with a head step and not with the
-projection $p$.
+which we use in \S\ref{sec:burgers} to report the drift along trajectories.
 
 \begin{corollary}[More tests]\label{cor:tests}
 Appending rows to $W$ does not decrease $\sigma_{\min}(B)$.
@@ -123,16 +104,11 @@ $\min_{\|b\|=1}\|BQb\|\ge\min_{\|a\|=1}\|Ba\|$ because $\|Qb\|=\|b\|$.
 
 By Corollary~\ref{cor:tests}, appending tests cannot decrease the visibility. The projection
 error is unchanged, and the drift may increase or decrease, because $\Gamma$ and the tested image
-of the projection error change as well. Corollary~\ref{cor:subspace} applies to the head as
-follows. At a state shared by the two models, the first-order perturbations the head can make span the range of its derivative,
-together with the frame directions where a frame is used. This range is contained in the
-corresponding range for the span. We call these ranges the tangent spaces. Under the same
-linearised residual, restricting to the smaller one cannot reduce visibility, and it removes
-the least visible directions if these lie outside it. The statement concerns first-order
-perturbations at one state and does not say which fields the head can reach by a finite change
-of $z$. The restriction comes at the price of a projection error that is at least as large
-(Proposition~\ref{prop:inclusion}). Which effect dominates depends on the trained head;
-\S\ref{sec:ns} reports the resulting trajectory errors and the sampled visibilities.
+of the projection error change as well. By Corollary~\ref{cor:subspace}, a narrower prefix of
+the bank is at least as visible as a wider one under the same tests, at the price of a
+projection error that is at least as large (Proposition~\ref{prop:nested}). Which effect
+dominates depends on the bank and the tests; \S\ref{sec:ns} and \S\ref{sec:burgers} report the
+resulting trajectory errors.
 
 \paragraph{Tests that do not see the trial space}
 The visibility can be small for a simple reason. Take orthonormal tests without row scaling and
@@ -164,13 +140,13 @@ The comparisons of \S\ref{sec:ns} and \S\ref{sec:burgers} on the original Navier
 its time step is halved for Navier--Stokes, and its algebraic tolerances are tightened for
 Burgers, where the time step is part of the target. Each reduced step must end at a stationary
 point, and the trajectory must be unchanged within tolerance when the solver tolerance is
-tightened. Jacobian--vector products must agree with finite differences. Where two models are
+tightened. Jacobian--vector products must agree with finite differences. Where two runs are
 meant to share an initial field or an operator, the two must be equal to round-off. Runs that
 failed a check are listed with the reason in \ref{app:checks} and are not used for
 comparisons. The earlier studies of \S\ref{sec:quad} and the timings of \S\ref{sec:cost} have
 their own checks, described there. The runs on the harder Navier--Stokes family and on Burgers in three
 dimensions (\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}) use a fixed number of solver sweeps or a subset of the
-checks, and the head runs on Burgers include failed checks; each is stated where it is reported.
+checks; each is stated where it is reported.
 
 These checks concern numerical convergence and the consistency of the implementation. The
 references of \S\ref{sec:ns} and \S\ref{sec:burgers} are discrete solutions on the stated

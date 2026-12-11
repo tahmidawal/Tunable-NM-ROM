@@ -316,15 +316,13 @@ retraining.
 \centering
 \includegraphics[width=\linewidth]{fig-bench-tunability}
 \caption{Error against cost. Worst-case relative error against median
-online GPU time per query on four problems of the original benchmark set.
+online GPU time per query on three problems of the original benchmark set.
 Orange: span along its width ladder $R'$; grey diamonds: the
 named full-order solver along its own ladder; violet: transform or
 pseudo-spectral solvers (dotted line: time of an exact transform solve). Neural operators are compared by error in
 Tables~\ref{tab:baselines} and~\ref{tab:ops-matched} and are omitted from this cost plot. Poisson 2D and Burgers 2D panels are development cohorts at
-$1024^2$ (held-out errors are higher), heat 2D at $1024^2$, original
-Navier--Stokes at $96^3$. Points come from more than one job (5--20\,\%
-cross-job timing differences). Transform and pseudo-spectral solvers are shown for Poisson, heat and Burgers; the
-Navier--Stokes panel shows the named same-mesh solver only.}
+$1024^2$ (held-out errors are higher), heat 2D at $1024^2$. Points come from more than one job (5--20\,\%
+cross-job timing differences).}
 \label{fig:tunability}
 \end{figure}
 

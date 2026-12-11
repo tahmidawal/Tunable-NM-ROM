@@ -172,11 +172,9 @@ damped Gauss--Newton (Levenberg--Marquardt) \citep{Marquardt1963},
   \Delta c = -\big(J\T J+\lambda\,\diag(J\T J)\big)^{-1}J\T P\,R\big(\tilde u(c)\big),
   \qquad
   J = P\,\frac{\partial R}{\partial u}\,J_{\mathcal D},
-  \qquad
-  J_{\mathcal D}=\frac{\partial\tilde u}{\partial c}=\widehat G_{R'},
   \label{eq:lm}
 \end{equation}
-and keep a step only if the residual decreases. Neither the tests $P$ nor
+with $J_{\mathcal D}=\partial\tilde u/\partial c=\widehat G_{R'}$, and keep a step only if the residual decreases. Neither the tests $P$ nor
 $J_{\mathcal D}$ change with $c$, which is what lets every linear term be
 computed once (\S\ref{sec:method:precomp}). For Poisson,
 \eqref{eq:objective} is a linear least-squares problem solved once, and for

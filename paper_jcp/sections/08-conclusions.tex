@@ -1,44 +1,32 @@
 \section{Conclusions}\label{sec:conclusion}
 
-The matched Navier--Stokes comparison changes only the trial set, and the Burgers development runs vary the
-width and the number of tests separately. The held-out Burgers width comparison changes both
-together, the studies of the test rule change the number of tests at the full width, and the cost comparison allows each solver its selected mesh, integrator and step
-count.
-
 \paragraph{Findings}
-With the advection term stored as a tensor or evaluated at a fixed set of points, the reduced solve is independent of the mesh. At fixed settings the Navier--Stokes solve took \numNsSolveByMesh\,ms on every mesh from $64^3$ to $256^3$
-points, and the Burgers solve time and iteration count stayed the same from $256^2$ to $4096^2$
-points, to within about \numScaleEvolveChange\,\% and \numMeshIterSpread{} iterations per query. Projecting the input, forming the output fields and
+With the advection term stored as a tensor or evaluated at a fixed set of points, the reduced
+solve is independent of the mesh. The Burgers solve time and iteration count stayed the same
+from $256^2$ to $4096^2$ points, to within about \numScaleEvolveChange\,\% and
+\numMeshIterSpread{} iterations per query. Projecting the input, forming the output fields and
 assembling the reduced operators offline are the parts that grow with the mesh.
 
+One trained bank serves a range of accuracies and costs through settings chosen at use: the
+width, the number of integration points for the nonlinear term and the number of time steps.
+The number of tests is not among them. It is fixed by the bank through rule \eqref{eq:rule},
+and it matters: on the original Navier--Stokes family the \numUniTestsPaperNs{} tests used at
+first see less than half of the median bank function, and with the number set by the rule the
+median error is lower by a factor of \numSpGainLo{} to \numSpGainHi{} on development cases and
+on two sets of held-out cases. After compression the solve has nearly the same size and the
+same median iteration count on three meshes. On Burgers in two and three dimensions the same
+rule gives errors no higher than before.
+
+On the harder Navier--Stokes family the limit was in the bank and not in the tests. A bank
+built from the solutions at six output times does not represent the states between them. With
+a bank built from every 0.01, the median error over the sampled trajectory on held-out cases is
+\numSpDenseHoTwoAPct\,\% and \numSpDenseHoTwoBPct\,\% at widths 96 and 128.
+
 Against a solver of at least the same accuracy, the model is faster where that solver needs a
-fine mesh and the solution family is low-dimensional: by a factor of \numBenchHardAll{} in the
-online solve on the harder Navier--Stokes family, with the head and errors compared at six output
-times, and by \numHoatAll{} on the same held-out cases with errors compared at every 0.01 and solvers
-matched by the largest error (\numHoatAllMed{} when matched by the median error),
-and of \numBenchCylFast{} for a rollout on
-the cylinder. Transform and coarse-mesh solvers remove or reduce the advantage on the smoother
-problems, and the complete-query comparison on the development cases of the original Navier--Stokes
-family, with the original initial fit, favours the coarse-mesh solver.
-
-For the original Navier--Stokes family with the original \numUniTestsPaperNs{} tests, restricting the 64-function span of the bank to an
-eight-coordinate head reduced the trajectory error. The median ratio of span error to head
-error is \numDevSpanHeadRatio{} on development cases and \numFreshSpanHeadRatio{} on held-out
-cases, although the trial set of the head is contained in the span. The measurements are
-consistent with the amplification described by Proposition~\ref{prop:onestep}. At the sampled states, the smallest singular value of the tested Jacobian is larger for the
-head than for the span by a median factor of \numProbeSigmaRatio, and in every sampled
-single-step comparison the span lowers the tested residual and raises the field error.
-
-Most of that difference comes from the number of tests. The \numUniTestsPaperNs{} tests see less
-than half of the median bank function. With the number of tests set by rule \eqref{eq:rule},
-the median over cases of the ratio of span error to head error is \numUniNsHoMedian{} and
-\numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{}
-times the solve time, and after compression the solve has nearly the same size and the same
-median iteration count on three meshes. On Burgers
-in two and three dimensions the same rule gives errors no higher than before. We therefore use
-one default model, the span of the ordered bank, with its width as the setting and the number of
-tests fixed by the bank, and keep the head for the problem on which this span is not accurate
-enough.
+fine mesh and the solution family is low-dimensional: by a factor of \numBenchCylFast{} for a
+rollout on the cylinder, and by \numAllSpeedSpanAll{} on the harder Navier--Stokes family on
+development cases. Transform and coarse-mesh solvers remove or reduce the advantage on the
+smoother problems.
 
 For the Burgers family, widening the span lowered the largest error even at fixed tests. Raising the number of tests
 as well brought the widest model on development cases to the projection error of its initial
@@ -52,49 +40,39 @@ order of magnitude less storage than the tensor.
 
 \paragraph{Limitations}
 The method was not faster than a coarse-mesh classical solver on the problem where we measured
-the complete cost, and its query time was close to that of POD with a head of the same size. On
-held-out cases with the corrected initial fit, the ratio of the median query times of the matching
-solver on the output mesh and the span with the test rule is \numCostHoSameMeshRatio. The coarse-mesh
-solver chosen on development cases is slightly faster than the span but does not match its accuracy
+the complete cost. On held-out cases, the ratio of the median query times of the matching
+solver on the output mesh and the model is \numCostHoSameMeshRatio. The coarse-mesh
+solver chosen on development cases is slightly faster than the model but does not match its accuracy
 on the held-out cases; a coarse-mesh solver selected to match it on those cases takes
-\numCostHoAnyRatio{} times as long, a descriptive comparison. The observed query times of the heads,
-\numCostHoHeadMs\,ms, failed the timing-stability check and are not compared. Quadrature did
+\numCostHoAnyRatio{} times as long, a descriptive comparison. Quadrature did
 not save time at small width, and the two sparse rules tried for the wide Burgers model failed
 their conditions. Field accuracy did not carry over to the Laplacian. Widening at fixed tests
-made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family the
-reported errors were measured at the six times from which the bank had been built; between those
-times the median of the frozen heads' largest errors is several times larger. With a bank built
-from every 0.01 the span is more accurate than the head over the sampled trajectory, but at the
-output times its largest error is \numDenseHoOutWorstB{}--\numDenseHoOutWorstA{} times the head's,
-and the comparator is a head trained for the earlier bank. On the development cases of
-\S\ref{sec:ns:rule} the ratio of the largest errors of span and head was \numUniNsDevWorst, above the
-value of 1.10 that we had set as acceptable; it was below it on both held-out sets.
+made some trajectories less accurate at intermediate times. On the harder Navier--Stokes family
+the speed against the matched solver was measured on development cases, one mesh and one
+trained bank per width.
 
-The controlled accuracy results are conditional on fixed trained models and on cases drawn from
+The controlled accuracy results are conditional on fixed trained banks and on cases drawn from
 the training distribution, and they do not measure the variability across training runs; the
-benchmarks separately include three independently trained models and tests outside the training
+benchmarks separately include independently trained models and tests outside the training
 range. The Navier--Stokes and Burgers studies measure error against
 discrete solutions on the same grid. The quadrature studies use references refined in space and
 time, within stated rules of admissibility. None of them provides a bound with respect to the
-continuous equations. The analysis of \S\ref{sec:analysis:visibility} is local. The
-diagnostics support weakly observed directions as an explanation of the error of the span but
-do not exclude other explanations.
+continuous equations. The analysis of \S\ref{sec:analysis:visibility} is local.
 
 \paragraph{Assessing such a model}
 The experiments suggest comparing the trajectory error of a reduced model with the projection
 error of its trial set on representative fields, since no choice of tests or solver improves on
 the latter. When the trajectory error is much larger, the singular values of the tested
 Jacobian indicate whether weakly observed directions may be responsible. Enriching the tests
-until they see the trial space is the first remedy, and \eqref{eq:seen} can be evaluated before any solve; restricting the trial set is the second. An integration rule should be checked
+until they see the trial space is the first remedy, and \eqref{eq:seen} can be evaluated before any solve. An integration rule should be checked
 against full evaluation at states that the solver reaches. Complete-query time should be
 compared with a classical solver that is allowed a coarser mesh.
 
 \paragraph{Open questions}
 A quadrature rule for the wide Burgers model that meets the conditions of
 \S\ref{sec:quad:sparse} would show whether the accuracy of \S\ref{sec:burgers} can be obtained
-at reduced cost. Stable timings of the head with the corrected initial fit are needed to qualify its
-complete-query comparison. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
+at reduced cost. Complete-query timings on the harder Navier--Stokes family and on the cylinder, and on further
 problems with thin layers or complex boundaries, would show how far the benchmark speedups
-persist under the accounting of \S\ref{sec:cost}. Further training seeds and meshes for the head on
-the bank built from every 0.01, and held-out timings of the span on that bank, remain open. A lower bound on the visibility along reduced trajectories, with control
+persist under the accounting of \S\ref{sec:cost}. Held-out timings of the model on the bank
+built from every 0.01, on further meshes and trained banks, remain open. A lower bound on the visibility along reduced trajectories, with control
 of the propagated error, would be a step from the one-step identity towards an error estimate.

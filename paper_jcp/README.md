@@ -30,6 +30,7 @@ split it off as its own PDF at submission. To change imported text, add a substi
 
 ## Rules
 
+- The head was removed from the paper on 2026-12-11 (author decision; spec in `HEAD-REMOVAL-SPEC.md`, earlier state tagged `pre-head-removal-2026-12-11`). `sections/imp-*.tex` are hand-edited since then and `import_iclr.py` is retired.
 - **No number is typed into the text.** Every quantity is a `\num...` macro or a generated table.
   To quote a new number, add it to `build_numbers.py` with an assertion for the claim made about it.
 - Figures are drawn only from `data/*.json` by `make_figures.py`; `figs/F1-method.tex` is the TikZ

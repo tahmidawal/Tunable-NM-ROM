@@ -56,13 +56,6 @@ loss. After training the bank is ordered as in
 training coefficients. On each mesh it is sampled, projected onto divergence-free fields and orthonormalised in the
 discrete $L^2$ inner product.
 
-\paragraph{Head}
-$h(z)=W_3\,\sigma\bigl(W_2\,\sigma(W_1z+b_1)+b_2\bigr)+b_3+W_{\mathrm{dir}} z$ with
-$z\in\Real^8$ and hidden width 256. It was trained as an auto-decoder: the weights and one code
-per training snapshot are optimised together to reproduce the bank coefficients of the snapshots. The training recipe
-sets aside every eighth of the 512 cases for validation, uses 21 snapshots of each remaining
-case, and runs $10^5$ steps of Adam.
-
 \paragraph{Reduced step}
 With $a$ the bank coefficients, $\bar a=\tfrac12(a+a^n)$, $\delta$ the increment of the frame
 shift, $L=PG$, $\mathcal T_{mjk}=P_m\bigl[g_j\times(\nabla\times g_k)\bigr]$ the advection
@@ -72,7 +65,7 @@ scaled residual of one implicit midpoint step is
   r_m=\frac{[L(a-a^n)]_m-\Delta t\,\mathcal T_m[\bar a,\bar a]+\Delta t\,\nu\lambda_m[L\bar a]_m
             -\sum_{d=1}^{3}\delta_d\,[D_d\bar a]_m}{1+\tfrac12\Delta t\,\nu\lambda_m}.
 \]
-For the head, $a=h(z)$. The tests are real divergence-free Fourier modes, with wavevectors
+The tests are real divergence-free Fourier modes, with wavevectors
 taken from a half-space in order of increasing length. Two polarisations, each with a cosine
 and a sine, give four scalar rows per wavevector, each normalised to unit discrete $L^2$ norm, so that $M=292$, 584, 1168 and 2336
 correspond to 73, 146, 292 and 584 wavevectors. The frame shift starts at the energy centroid
@@ -93,8 +86,7 @@ is computed.
 The POD basis of \S\ref{sec:cost} is computed from 128 trajectories of seed 202609201,
 advanced with $\Delta t=10^{-3}$, with six snapshots per trajectory at $t=0,0.04,\dots,0.2$,
 each translated to its centroid. We keep 64 modes from the eigendecomposition of the snapshot
-Gram matrix, followed by a QR factorisation. A separate
-head with $k=8$ is trained on the POD coefficients. The reduced operators, tests and solver
+Gram matrix, followed by a QR factorisation. The reduced operators, tests and solver
 are those of the learned bank.
 
 \subsection{Burgers}\label{app:setup:burgers}
@@ -121,7 +113,7 @@ Levenberg--Marquardt iterations, and are reported at $\varepsilon_{\mathrm g}=10
 \paragraph{Bank and tests}
 The coordinate network has 128 random Fourier frequencies, giving 256 sine and cosine
 features, two hidden layers of width 1024 with
-SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained as an auto-decoder on the 576 training trajectories for 300\,000 steps with
+SiLU activations and 512 outputs, multiplied by $16x(1-x)y(1-y)$. It was trained on the 576 training trajectories for 300\,000 steps with
 learning rate $10^{-3}$, weight decay $10^{-5}$, an exponential moving average of the weights
 with factor 0.999, a penalty of weight $10^{-4}$ on the departure of the bank from
 orthonormality, and 4096 spatial samples per step; the loss is given in \ref{app:bank-loss}. The ordered bank has orthonormal columns on the grid. The tests are the sine modes $\psi_k=2\sin(\ell_x\pi x)\sin(\ell_y\pi y)$, indexed by $k$
@@ -171,70 +163,19 @@ Jacobian & products with random directions agree with central differences to $10
  every step & to $10^{-5}$ \\
 Operators & tensor, tests and derivative operators agree with dense evaluation to $10^{-9}$ on
  sampled rows & residual agrees with an explicit sum to $10^{-10}$ \\
-Common initial field & head and span fields equal to $10^{-12}$ & not applicable \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
 \end{table}
 
 \paragraph{Runs that failed a check}
-The following runs led to changes in the checks or in the initial fit. For Navier--Stokes, a
+The following runs led to changes in the checks. For Navier--Stokes, a
 first run on two cases failed the reference and stationarity conditions and led to the
-tolerances above. A first run on sixteen cases failed because the initial fit of one case
-missed its tolerance; the rule for choosing between endpoints of numerically equal objective
-(\S\ref{sec:method:init}) was added before the run reported in Table~\ref{tab:ns-dev}. A
-separate set of sixteen new cases was run before the initial fit was modified. Two of its
-initial fits missed the stationarity tolerance, so we do not report that set as a held-out
-result; its observed median error ratio was \numUnqualRatio. For Burgers, one reference
+tolerances above. For Burgers, one reference
 solution exceeded the Newton iteration limit at the tighter tolerance until the Laplacian was
 evaluated as a sum of neighbour differences, which changes no result above round-off.
 
-\section{The initial fit in stable arithmetic}\label{app:init}
-
-For the head of \ref{app:setup:ns}, write a pre-activation as $p$ at the anchor and $p+q$ at
-the trial code. With $\ell(p)=1/(1+e^{-p})$ the logistic function and $\sigma(p)=p\,\ell(p)$,
-the changes of both are computed as
-\[
-  \Delta\ell=\frac{\ell(1-\ell)\,\operatorname{expm1}(q)}{1+\ell\,\operatorname{expm1}(q)},\qquad
-  \Delta\sigma=q\,\ell(p+q)+p\,\Delta\ell ,\qquad \ell=\ell(p),
-\]
-for $|q|\le\tfrac12$, and by direct subtraction otherwise. Propagating increments through both
-layers gives $h(z)-h(z_*)$ without subtracting two evaluations of the network. From each of the four starting codes we run two implementations of the original
-Levenberg--Marquardt solver, one driven from the host and one compiled, each with at most 250
-iterations, which gives eight endpoints. The anchor $z_*$ is the endpoint with the lowest freshly evaluated objective among them
-and is not moved during the fit. Each start is then refined on the anchored residual by at most 40 Levenberg--Marquardt
-iterations that use a QR factorisation and at most 12 truncated-SVD Gauss--Newton iterations.
-The final code is selected by the rule of \S\ref{sec:method:init}. The fit must satisfy the stationarity
-criterion \eqref{eq:stationarity} for the residual evaluated in both ways. Its field must
-differ from that of the original procedure by at most $10^{-6}\norm{u_0}_2$, and the fields at
-two tolerances must agree within the same bound.
-
-The first modification kept the original evaluation and replaced the normal equations of the
-iteration by a QR factorisation followed by truncated-SVD Gauss--Newton steps. On development
-cases it met all conditions in \numInitFirstRepairQualified{} of \numInitChecks{} combinations.
-The anchored evaluation met them in \numInitDevQualified{} of \numInitChecks{} combinations on
-development cases and in \numInitFreshQualified{} of \numInitChecks{} on the held-out cases.
-Each set has \numFreshCases{} cases; the development set combines the sixteen development
-cases with the sixteen cases of the earlier new set. The combinations are the cases, the
-learned and the POD head, two forms of the
-input (the initial field as generated, and after one further spectral projection), and three
-tolerances down to $10^{-11}$. The final procedure differs from the original in two respects,
-the anchored evaluation and the use of both solver variants to produce starting points. Their
-separate effects were not tested.
-
-In many fits the objective values of competing endpoints differ by less than round-off in
-double precision. We therefore re-evaluated the original network in extended precision at all
-eight endpoints and at the returned code. In every fit the returned objective was within the allowance $1024\,\epsilon$ of
-\S\ref{sec:method:init}, relative to the smallest endpoint objective. This check does not establish a global
-minimum.
-
 \section{Additional results}\label{app:more}
-
-\paragraph{Test enrichment for Navier--Stokes}
-Table~\ref{tab:ns-richer} gives the errors behind the paragraph on test enrichment in
-\S\ref{sec:ns:why}.
-
-\input{tables/ns-richer}
 
 \paragraph{Times at which enrichment or widening increases the Burgers error}
 Among 18 pairs of runs that differ by one step of test enrichment at $R'=128$,
@@ -256,51 +197,18 @@ The classical candidates use the meshes $24^3$, $28^3$, $32^3$, $40^3$, $42^3$, 
 $46^3$, $48^3$ and $64^3$. Each mesh is combined with the Crank--Nicolson/Adams--Bashforth
 scheme at 20, 25, 40, 50, 60 or 80 steps, or with the fourth-order Runge--Kutta scheme at 5,
 10, 15 or 20 steps. The POD
-candidates are the POD model with a head at $M\in\{292,584,1168\}$ and
-$\Delta t\in\{0.02,0.01,0.005\}$, and the linear span of the first 8, 16, 32 or 64 modes at
+candidates are the span of the first 8, 16, 32 or 64 modes at
 $M=584$ and $\Delta t=0.01$.
 
-\paragraph{Complete cost on new cases}
-Sixteen new Navier--Stokes cases were run with the comparators of Table~\ref{tab:cost} and the
-original initial fit. No comparison met the numerical checks. The observed median and largest
-errors were \numFcHeadMed\,\% and \numFcHeadWorst\,\% for the fastest head configuration, and
-\numFcPodMed\,\% and \numFcPodWorst\,\% for its POD comparator. The $40^3$ classical solver had
-\numFcFomMed\,\% and \numFcFomWorst\,\%. Every method exceeded the largest error of
-\numCostHeadWorstPct\,\% recorded on the development cases. The head runs did not complete on
-all cases, so no time is reported for them.
+\section{Variations of the test rule}\label{app:unified}
 
-\section{The test rule and combinations of head and span}\label{app:unified}
-
-\paragraph{Criteria}
-Before the runs of \S\ref{sec:ns:rule} and \S\ref{sec:burgers:rule} we fixed what a single
-model would have to meet on held-out cases, relative to the better of head and span on each
-problem: a median ratio of errors of at most 1.10, a ratio of the largest errors of at most
-1.10, a ratio of solve times of at most 1.5, and all numerical checks passed. The span with rule
-\eqref{eq:rule} met these on both held-out Navier--Stokes sets and on the held-out cases of
-Burgers in two dimensions; the three-dimensional Burgers runs were not checked against all of them. On the Navier--Stokes development cases it missed the second, with a ratio of
-\numUniNsDevWorst.
-
-\paragraph{Combining head and span in one solve}
-Before changing the tests we tried to combine the two forms, with coefficients
-$a=h(z)+E\beta$ solved for $z$ and $\beta$ together and the earlier numbers of tests. Three
-families were run, each with one parameter that moves the model from the head to the span: a
-penalty on the size of the correction $E\beta$, a correction restricted to the directions of
-the span whose singular values in the tested Jacobian exceed a fraction of the largest, and a
-correction in the first $R'$ bank functions. On \numUniBlendNsCases{} Navier--Stokes and
-\numUniBlendBurgersCases{} Burgers development cases, the median over cases of the ratio of a
-setting's error to that of the better of head and span was never below one. No family had a
-setting strictly between its two ends that met the criteria on both problems: the settings
-that did lay at the head end for Navier--Stokes and at the span end for Burgers. On the
-held-out Burgers cases even the span-end settings, whose errors equal those of the span,
-failed the stationarity check at the tighter tolerance in one or two of eight cases.
-
-\paragraph{Variations of the rule}
-With $\eta$ between 0.95 and 0.995 the rule gives between \numUniThreshTestsLo{} and
-\numUniThreshTestsHi{} tests for the Navier--Stokes bank. On the development cases the median
-ratio of span error to head error is the same to three digits for all of them, and the ratio of
-the largest errors stays at about \numUniThreshWorstHi. In a separate sweep with the row scaling and the exact compression, narrower prefixes of the
-bank were cheaper than the full width and less accurate: the median ratio is
-\numUniWidthFiftySix{} at width 56 and \numUniWidthFortyEight{} at width 48. Weighting the tests towards small or towards large
-wavenumbers raised the error in both directions. Without the moving frame the span has
-\numUniNoFrameRatio{} times the error of the head.
-
+With $\eta$ between 0.95 and 0.995 rule \eqref{eq:rule} gives between \numUniThreshTestsLo{} and
+\numUniThreshTestsHi{} tests for the Navier--Stokes bank of \S\ref{sec:ns}. On the development
+cases the median error is \numSpThreshMedPct\,\% for all of them, and the largest error lies
+between \numSpThreshWorstLoPct\,\% and \numSpThreshWorstHiPct\,\%. In a separate sweep with the
+row scaling and the exact compression, narrower prefixes of the bank were cheaper than the full
+width and less accurate: the median error is \numSpWidthFullPct\,\% at width 64,
+\numSpWidthFiftySixPct\,\% at width 56 and \numSpWidthFortyEightPct\,\% at width 48. Weighting
+the tests towards small or towards large wavenumbers raised the error in both directions.
+Halving the time step gives a median error of \numSpHalfStepPct\,\%. Without the moving frame
+the median error is \numSpNoFramePct\,\%.

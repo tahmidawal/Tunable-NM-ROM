@@ -894,24 +894,18 @@ def main():
             wl_rows.append(["\\midrule"])
         for i, (w, ms_, err) in enumerate(d["span"]):
             f = fastest(d["fom"], err)
-            if "spec_exact" in d:
-                tr = sig(d["spec_exact"][0])
-            else:
-                g = fastest(d["spec"], err)
-                tr = sig(g[0]) if g else "---"
             wl_rows.append([name if i == 0 else "", str(w), sig(err), sig(ms_), sig(f[0]) if f else "---",
-                            (("\\textbf{%s}" % sig(f[0] / ms_)) if f[0] / ms_ < 1 else sig(f[0] / ms_)) + "$\\times$" if f else "---", tr])
-    table("width-ladder", "@{}lrrrrrr@{}",
-          " & width & error & model & named solver, & solver time / & transform or \\\\\n"
-          "Problem & $R'$ & (\\%) & (ms) & same accuracy (ms) & model time & spectral (ms)",
+                            (("\\textbf{%s}" % sig(f[0] / ms_)) if f[0] / ms_ < 1 else sig(f[0] / ms_)) + "$\\times$" if f else "---"])
+    table("width-ladder", "@{}lrrrrr@{}",
+          " & width & error & model & named solver, & solver time / \\\\\n"
+          "Problem & $R'$ & (\\%) & (ms) & same accuracy (ms) & model time",
           wl_rows,
           "One trained model at several widths, $1024^2$ mesh: largest error over the cases and median online time per query. "
           "The named full-order solvers are conjugate gradients for Poisson, Crank--Nicolson with conjugate gradients for heat, and "
           "backward Euler with Newton--BiCGStab for Burgers. "
           "\\emph{Named solver, same accuracy}: the fastest tested setting of the named full-order solver whose error is no "
           "larger than that of the row, and its time divided by the model's (bold where the model is slower). "
-          "\\emph{Transform or spectral}: for Poisson and heat, the time of an exact transform solve; for Burgers, the fastest "
-          "tested pseudo-spectral setting with an error no larger than that of the row. Poisson and Burgers are development "
+          "Poisson and Burgers are development "
           "cases, and held-out errors are higher. Times come from more than one job, with differences of 5--20\\,\\% between jobs.",
           "tab:width-ladder", pos="tbp")
 

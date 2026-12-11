@@ -41,31 +41,20 @@ Full-order solvers for partial differential equations become expensive on fine m
 their cost grows with the number of unknowns, which is often in the millions. Neural operators
 can be faster, but a trained operator gives one trade-off between accuracy and speed, and
 changing it usually means retraining. We present a nonlinear-manifold reduced-order model
-(NM-ROM) for Poisson, heat, Burgers and incompressible Navier--Stokes problems in two and three
-dimensions that gives a range of trade-offs from a single trained model. The solution is written
-as a weighted sum of an ordered set of learned functions of space, which we call the bank, and
-the weights are found by solving the equations themselves, without a reference solution for the
-new problem. The weights are either all unknowns, which we call the span, or are produced by a
-small network from a few unknowns, which we call the head. Four settings, chosen when the model
-is used, control cost and accuracy: how many bank functions are kept, whether the span or the
-head is used, the number of integration points for the nonlinear term, and the number of time
-steps. When the nonlinear term is precomputed or evaluated at a fixed set of points, the time of
-the reduced solve does not depend on the mesh: at fixed settings it is \numNsSolveByMesh\,ms for
-Navier--Stokes on every tested mesh from $64^3$ to $256^3$ points, and only projecting the
-input and forming the output grow with the mesh. On a Navier--Stokes family with sharp vortices,
-the solve with the head is \numBenchHardAll{} times faster than a conventional solver matched in
-accuracy, with errors compared at six output times. With errors compared at every 0.01 in time
-on the same new cases, it is \numHoatAll{} times faster when the solver is matched by the largest
-error over the cases and \numHoatAllMed{} times when matched by the median error. A simulation
-of flow past a cylinder is \numBenchCylFast{} times faster than the cheapest finite-element run
-that meets the same accuracy targets. On the original benchmarks the faster setting beats the
-accuracy-matched solver on the same mesh in \numBenchCellsFaster{} of \numBenchCells{}
-combinations of problem and mesh. On the smoother problems a conventional solver on a coarse
-mesh is as fast or faster. The head was at first several times more accurate than the span on a
-smoother Navier--Stokes family, because the equations were checked against too few test
-functions to see most of the bank. With enough of them, the median ratio of the span's error to
-the head's is \numUniNsHoMedian{} and \numUniNsHoBMedian{} on two sets of new cases, and the
-span is our default.
+(NM-ROM) for elliptic, parabolic and nonlinear advection--diffusion problems, including the
+incompressible Navier--Stokes equations, in two and three dimensions, that gives a range of
+trade-offs from a single trained model. We train an ordered set of functions of space, which we
+call the bank, once on solutions of the problem family. A new problem is then solved in the span
+of the bank: its solution is a weighted sum of the bank functions, and the weights are found by
+solving the equations themselves, without a reference solution and without retraining. Three
+settings, chosen when the model is used, control cost and accuracy: how many bank functions are
+kept, the number of integration points for the nonlinear term, and the number of time steps.
+The time of the reduced solve does not depend on the mesh; only projecting the input and forming
+the output grow with it. Against conventional solvers matched in accuracy, the model is
+\numBenchCylFast{} times faster for flow past a cylinder, \numAllSpeedSpanAll{} times faster on
+a Navier--Stokes family with sharp vortices (development cases), and faster in
+\numBenchCellsFaster{} of \numBenchCells{} combinations of problem and mesh on the remaining
+benchmarks. On smooth problems a conventional solver on a coarse mesh is as fast or faster.
 \end{abstract}
 
 \begin{keyword}

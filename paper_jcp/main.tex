@@ -52,8 +52,9 @@ kept, the number of integration points for the nonlinear term, and the number of
 The cost of the reduced solve stays flat as the mesh is refined: it does not grow with the
 number of mesh points, and only projecting the input and forming the output do. Compared with
 conventional solvers matched in accuracy, the model is up to \numBenchMaxSpeed{} times faster,
-depending on the problem. On smooth problems a conventional solver on a coarse mesh is as fast or
-faster.
+depending on the problem. The largest gains are for Poisson on an L-shaped domain and for flow
+past a cylinder (\numBenchCylFast{} times), with smaller gains for Burgers and Navier--Stokes
+problems on fine meshes.
 \end{abstract}
 
 \begin{keyword}

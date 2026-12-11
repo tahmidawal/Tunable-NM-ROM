@@ -24336,3 +24336,16 @@ User decision (2026-12-07): merge all three. True merges into `exp/2026-12-05-un
 ### Overleaf check (read-only) — Claude Code
 
 User asked to check the shared Overleaf project `neurips26` (`69e24ea5c892a462592d47af`) for updates. Downloaded it via CDP (Chrome port 9333). All 47 JCP paper files are byte-identical to the JCP lane HEAD `8fa5c687c` (`exp/2026-11-30-jcp-paper`). The 12 other files (ICLR backup `main_iclr_rebuttal.tex`, style files, two old ICLR figures, the rebuttal-source zip) are not in the lane and were not touched. The project history shows no edits since our own upload of 2026-12-06 23:36. All entries are from the user's account, and no coauthor has edited the project. Nothing was uploaded or changed.
+
+## 2026-12-11
+
+### Cylinder baselines at the tree's resolution (cylbase) — Claude Code (delegated)
+
+- Lane `exp/2026-11-18-burgers-tree-embeddings`, folder `experiments/burgers-tree-embeddings/nonlinear/cylbase/` (NOTES.md has the table). Baselines repo `tahmidawal/patch-tree-baselines` @ `9e8f9fc` (pushed).
+- Same resolution: uniform level 5, 49,152 leaves, 884,736 unknowns. The study's solver at that resolution runs at 1,791 s/unit (Re100) and misses 1 % on lift (1.88 %).
+- CROM (b, authors' Karman scheme + the study's step): no shedding, ~1,600 % drag error, ~3,900 s/unit (24x slower than the trained tree). DD-NM-ROM: blocked, since the released code has no pressure/incompressibility.
+- 27.0 of 40 GPU-hours. Batch B19 registered in `cluster/BATCHES.json`. SUMMARY.md/REPORT.md not written (tool refused report files); the findings are in NOTES.md.
+
+### Overleaf check (read-only), 2026-12-11 — Claude Code
+
+Downloaded the shared project `neurips26` (`69e24ea5c892a462592d47af`) via CDP (Chrome port 9333). The project history shows two `main.tex` edits from the user's account today (12:21 and 13:35); everything else equals JCP lane HEAD `8fa5c687c`. The two edits: (1) the abstract's opening sentence was shortened to "…the solver carries one unknown per mesh point and there can be millions of meshpoints." (dropping "and the whole computation is repeated for every new initial condition or parameter"); (2) a stray character turned `\input{sections/07-cost}` into `\input{ªsections/07-cost}`, which stops the build with a fatal "file not found" error (confirmed by building the downloaded project locally). Nothing uploaded, changed or pulled into the lane; reported to the user.

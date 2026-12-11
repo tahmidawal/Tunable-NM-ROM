@@ -184,7 +184,7 @@ def fig_quadrature():
 def fig_bench_tunability():
     """Error against online time on three original benchmarks, along the width of the model."""
     t = load("bench-tunability.json")
-    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.5))
+    fig, axs = plt.subplots(1, 3, figsize=(TEXTWIDTH, 2.7))
     titles = {"poisson": "Poisson 2D, $1024^2$", "heat": "Heat 2D, $1024^2$", "burgers": "Burgers 2D, $1024^2$",
               "ns": "Navier--Stokes 3D, $96^3$".replace("--", "–")}
     for ax, key, letter in zip(axs.ravel(), ("poisson", "heat", "burgers"), "abc"):
@@ -207,8 +207,7 @@ def fig_bench_tunability():
             ax.text(0.98, 0.96, f"{n_unst} unstable solver settings\nnot shown", transform=ax.transAxes, fontsize=7.5,
                     color=MUTED, ha="right", va="top")
         ax.set_xscale("log"); ax.set_yscale("log"); ax.set_title(titles[key], loc="left"); panel(ax, letter)
-    for ax in axs:
-        ax.set_xlabel("online time per query (ms)")
+    fig.supxlabel("online time per query (ms)", fontsize=plt.rcParams["axes.labelsize"])
     axs[0].set_ylabel("largest case error (%)")
     h, l = axs[2].get_legend_handles_labels()
     fig.legend(h, l, loc="outside upper center", ncols=4, columnspacing=1.2, handletextpad=0.3)

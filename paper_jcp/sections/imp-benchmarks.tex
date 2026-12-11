@@ -214,7 +214,8 @@ Burgers 2D & $256^2$ & 0.87 & 0.38$\times$ & 3.85 & 0.58$\times$ & 0.11 & (origi
 \end{table}
 
 Against its own matched solver on the same mesh the fast setting is
-faster in 27 of the 30 cells of the original benchmark table; it is slower on
+faster in 27 of the 30 combinations of problem and mesh of the original benchmarks
+(Tables~\ref{tab:headline} and~\ref{tab:boxes}); it is slower on
 Burgers 2D at $256^2$ and $512^2$ (0.58, 0.88$\times$) and Burgers 3D at
 $64^3$ (0.93$\times$; Figure~\ref{fig:matched}). Reusing one Jacobian
 factorisation per query (\ref{app:b2d-new}) makes the Burgers 2D
@@ -308,7 +309,7 @@ takes the query from 1,263 to 49.3\,ms at unchanged error. A tuned POD basis wit
 in-sample Burgers study (\ref{app:podcontrols}).
 
 \emph{Choice of width.} The width $R'$ is the accuracy setting
-(Figure~\ref{fig:tunability}, Table~\ref{tab:tunability}): a wider span has the lower error and the
+(Figure~\ref{fig:tunability}, Table~\ref{tab:tunability}): a wider span has the lower projection error and the
 longer query, and because the columns are nested the width is chosen at query time, without
 retraining.
 

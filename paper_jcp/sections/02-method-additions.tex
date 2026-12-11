@@ -115,7 +115,7 @@ Section & Problem & Reduced model & Advection & Cases \\
 \midrule
 \S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & span $R=64$ & tensor (T) & 16 development, 32 held-out \\
 \S\ref{sec:ns:rule} & Navier--Stokes 3D, $64^3$ & span $R=64$, tests by \eqref{eq:rule} & tensor (T) & 32 development, 32 and 64 held-out \\
-\S\ref{sec:ns:rule} & Navier--Stokes 3D, harder family, $64^3$ & span of POD banks, $R'=96$, 128 & tensor (T) & 64 development \\
+\S\ref{sec:ns:rule} & Navier--Stokes 3D, harder family, $64^3$ & span of POD banks, $R'=96$, 128 & tensor (T) & 64 development, two sets of 64 held-out \\
 \S\ref{sec:burgers} & Burgers 2D, $256^2$ & span $R'=128$ to $512$ & all nodes (D) & 6 development, 8 held-out \\
 \S\ref{sec:burgers:rule} & Burgers 2D, $256^2$ & span $R'=512$, tests by \eqref{eq:rule} & all nodes (D) & 6 development, \numUniBurgersHoCases{} held-out \\
 \S\ref{sec:burgers:rule} & Burgers 3D, $64^3$ & span $R'=512$, tests by \eqref{eq:rule} & all nodes (D) & \numUniBthreeDevCases{} development, \numUniBthreeHoCases{} held-out \\

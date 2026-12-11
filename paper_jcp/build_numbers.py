@@ -422,7 +422,7 @@ def main():
           "the original number of tests and with the number set by rule \\eqref{eq:rule} (a separate run of the same protocol), and "
           "for each the ratio of the time of the fastest matching comparator of each group to the time of the "
           "model (above 1: the model is faster); times are medians over cases. Lower block: the comparators that were "
-          "selected. CN--AB2: Crank--Nicolson/Adams--Bashforth; RK4: fourth-order Runge--Kutta.",
+          "selected, with their times in the first run; each ratio is taken within the run of its model. CN--AB2: Crank--Nicolson/Adams--Bashforth; RK4: fourth-order Runge--Kutta.",
           "tab:cost")
     cold = {c["subject"]: c["elapsed_ms"] / 1e3 for c in load("ns-cost-p04-cold.json")}
     hc = [cold[t] for t in heads]
@@ -448,9 +448,9 @@ def main():
         "BenchHardSpanErr": ("7.7--70", "Linear span, same banks & 7.7--70 &"),
         "BenchCylFast": ("25--54", "with a rollout 25--54$\\times$ faster than the cheapest finite-element run that meets the same targets"),
         "BenchCylFastOut": ("11--18", "(11--18$\\times$ including field output)"),
-        "BenchCellsFaster": ("27", "faster in 27 of the 30 cells of the original benchmark table"),
+        "BenchCellsFaster": ("27", "faster in 27 of the 30 combinations of problem and mesh of the original benchmarks"),
         "BenchMaxSpeed": ("78", "$2048^2$ & 1.99 & \\textbf{78.4$\\times$}"),
-        "BenchCells": ("30", "faster in 27 of the 30 cells of the original benchmark table"),
+        "BenchCells": ("30", "faster in 27 of the 30 combinations of problem and mesh of the original benchmarks"),
         "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
         "BenchNsSolveVar": ("1--4", "At identical settings, reduced-solve time varies by 1--4\\,\\% from $64^3$ to $128^3$ within one A100 allocation"),
         "BenchPoissonOut": ("41.79", "Poisson 2D & $4096^2$ & span $R'{=}512$ & 0 & 0.99 & $<$0.01 & 41.79 & 42.39"),

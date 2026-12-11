@@ -55,7 +55,7 @@ The controlled accuracy results are conditional on fixed trained banks and on ca
 the training distribution, and they do not measure the variability across training runs; the
 benchmarks separately include independently trained models and tests outside the training
 range. The Navier--Stokes and Burgers studies measure error against
-discrete solutions on the same grid. The quadrature studies use references refined in space and
+discrete reference solutions. The quadrature studies use references refined in space and
 time, within stated rules of admissibility. None of them provides a bound with respect to the
 continuous equations. The analysis of \S\ref{sec:analysis:visibility} is local.
 
@@ -64,7 +64,7 @@ The experiments suggest comparing the trajectory error of a reduced model with t
 error of its trial set on representative fields, since no choice of tests or solver improves on
 the latter. When the trajectory error is much larger, the singular values of the tested
 Jacobian indicate whether weakly observed directions may be responsible. Enriching the tests
-until they see the trial space is the first remedy, and \eqref{eq:seen} can be evaluated before any solve. An integration rule should be checked
+until they see every function of the trial space is the first remedy, and \eqref{eq:seen} can be evaluated before any solve. An integration rule should be checked
 against full evaluation at states that the solver reaches. Complete-query time should be
 compared with a classical solver that is allowed a coarser mesh.
 

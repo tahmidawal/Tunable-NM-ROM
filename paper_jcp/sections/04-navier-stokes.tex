@@ -32,8 +32,9 @@ median error is \numSpFirstMedPct\,\% and the largest \numSpFirstWorstPct\,\%. T
 represents these solutions far better than that: the projection error of the initial field has
 median \numSpFirstInitMedPct\,\% and largest value \numSpFirstInitWorstPct\,\%, and the error of
 a trajectory is \numSpFirstGrowth{} times the projection error of its initial field in the
-median over cases. The error is therefore produced by the reduced dynamics and not by the trial
-set.
+median over cases. The error of the best approximation in the span along the whole trajectory is
+measured in \S\ref{sec:ns:rule} and is also far smaller, so the error is produced by the reduced
+dynamics and not by the trial set.
 
 Neither the time step nor a moderate change of the number of tests alters this. On sixteen
 development cases the median error is \numSpSixteenFinePct\,\% at $M=\numUniTestsPaperNs$ and
@@ -53,8 +54,9 @@ function has \numUniEnergyMedianPaperPct\,\% of its squared norm in those tests,
 least-seen function \numUniEnergyWorstPaperPct\,\%. Four times as many tests see
 \numSpSeenMedianFourPct\,\% of the median function and \numSpSeenWorstFourPct\,\% of the
 least-seen one, and sixteen times as many see \numSpSeenMedianSixteenPct\,\% and
-\numSpSeenWorstSixteenPct\,\%. Every bank function is seen to 98\,\% only at
-$M=\numSpSweepTestsEnough$, out of the \numUniTestsFullNs{} tests that the mesh admits.
+\numSpSeenWorstSixteenPct\,\%. In this sweep, which multiplies the number of tests by four at each stage, every bank
+function is first seen to 98\,\% at $M=\numSpSweepTestsEnough$, out of the
+\numUniTestsFullNs{} tests that the mesh admits.
 
 The conditioning of the reduced problem follows the same course. On \numUniSweepCases{}
 development cases, the ratio of the smallest to the largest singular value of the tested
@@ -66,7 +68,7 @@ once every bank function is seen to 98\,\%. Using all \numUniTestsFullNs{} tests
 \subsection{A number of tests fixed by the bank}\label{sec:ns:rule}
 
 \paragraph{The rule}
-Rule \eqref{eq:rule} gives $M=\numUniTestsRuleNs$ for this bank, and the compression of
+Rule \eqref{eq:rule} takes the smallest admissible number of tests, which is $M=\numUniTestsRuleNs$ for this bank, and the compression of
 \S\ref{sec:method:rule} reduces the residual to \numUniRowsNs{} rows. The exact compression to
 \numUniRowsExactNs{} rows reproduces the uncompressed trajectories to round-off.
 
@@ -183,7 +185,7 @@ width and one mesh; a held-out timing has not been run.
 \subsection{Scope}\label{sec:ns:scope}
 
 The results of this section concern one trained bank per family and width, a horizon of $0.2$
-time units, and discrete references on the same grid. We do not estimate the variation across
+time units, and the discrete references stated for each family. We do not estimate the variation across
 independently trained banks. On the smoother family the accuracy with rule \eqref{eq:rule} is
 confirmed on two held-out sets. On the harder family the accuracy of the span on the bank built
 from every 0.01 is confirmed on two held-out sets at $64^3$, and its speed against the matched

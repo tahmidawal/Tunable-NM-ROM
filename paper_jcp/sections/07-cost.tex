@@ -99,8 +99,9 @@ held-out cases. The timed model uses the stored tensor, which was faster than th
 earlier $R=64$ implementation (\S\ref{sec:quad:cost}), and these timings do not assess wide
 models.
 
-On this family the model is faster than the selected classical solver on the output mesh and
-not faster than a classical solver that is free to coarsen its mesh. At these query times,
+On this family the model is faster than the selected classical solver on the output mesh. On the
+development cases it is not faster than a classical solver that is free to coarsen its mesh; on the
+held-out cases that solver no longer matches its accuracy, and the one that does is slower. At these query times,
 further queries do not amortise the training cost relative to the coarse-mesh solver. The
 coordinate network is one way of obtaining a basis that can be
 evaluated off the mesh. A POD basis interpolated spectrally offers the same possibility on a

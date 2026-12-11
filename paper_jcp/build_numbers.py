@@ -861,21 +861,19 @@ def main():
     def ms_rows(cells):
         r, last = [], None
         for c in cells:
-            r.append([ms_names[c["problem"]] if c["problem"] != last else "", f"${c['mesh']}^{c['dim']}$",
-                      ms_fmt(c["vs_accurate_matched"]), ms_fmt(c["vs_own_matched"])])
+            r.append([ms_names[c["problem"]] if c["problem"] != last else "", f"${c['mesh']}^{c['dim']}$", ms_fmt(c["vs_own_matched"])])
             last = c["problem"]
         return r
     left, right = ms_rows(ms_cells[:15]), ms_rows(ms_cells[15:])
     assert ms_cells[14]["problem"] != ms_cells[15]["problem"]
-    table("matched", "@{}llrr@{\\hspace{14pt}}llrr@{}",
-          " & & \\multicolumn{2}{c}{solver matched to} & & & \\multicolumn{2}{c}{solver matched to} \\\\\n"
-          "Problem & Mesh & accurate & own & Problem & Mesh & accurate & own",
+    table("matched", "@{}llr@{\\hspace{28pt}}llr@{}",
+          "Problem & Mesh & Speedup & Problem & Mesh & Speedup",
           [a + b for a, b in zip(left, right)],
-          "Speedup of the fast setting on the 30 combinations of problem and mesh of the original benchmarks: time of the named "
-          "full-order solver divided by the time of the model, per query, on one GPU. \\emph{Accurate}: the solver is matched to the "
-          "error of the accurate setting. \\emph{Own}: the solver is matched to the error of the fast setting itself. Values below "
-          "1, where the model is slower, are in bold. The named solvers are conjugate gradients for Poisson, Crank--Nicolson with "
-          "conjugate gradients for heat, Newton--BiCGStab for Burgers, and CNAB2 on the same mesh for Navier--Stokes.",
+          "Speedup at equal accuracy on the 30 combinations of problem and mesh of the original benchmarks: the time of the named "
+          "full-order solver, tuned to the same error as the model, divided by the time of the model, per query, on one GPU. "
+          "Values below 1, where the model is slower, are in bold. The named solvers are conjugate gradients for Poisson, "
+          "Crank--Nicolson with conjugate gradients for heat, Newton--BiCGStab for Burgers, and CNAB2 on the same mesh for "
+          "Navier--Stokes. The model is at the faster of its two settings in Tables~\\ref{tab:headline} and~\\ref{tab:boxes}.",
           "tab:matched", pos="tbp")
 
     # ------------------------------------------------------------------ error and time against the width (table, original benchmarks)

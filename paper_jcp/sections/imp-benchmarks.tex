@@ -298,23 +298,11 @@ takes the query from 1,263 to 49.3\,ms at unchanged error. A tuned POD basis wit
 in-sample Burgers study (\ref{app:podcontrols}).
 
 \emph{Choice of width.} The width $R'$ is the accuracy setting
-(Figure~\ref{fig:tunability}, Table~\ref{tab:tunability}): a wider span has the lower projection error and the
+(Table~\ref{tab:width-ladder}, Table~\ref{tab:tunability}): a wider span has the lower projection error and the
 longer query, and because the columns are nested the width is chosen at query time, without
 retraining.
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=\linewidth]{fig-bench-tunability}
-\caption{Error against cost. Worst-case relative error against median
-online GPU time per query on three problems of the original benchmark set.
-Orange: span along its width ladder $R'$; grey diamonds: the
-named full-order solver along its own ladder; violet: transform or
-pseudo-spectral solvers (dotted line: time of an exact transform solve). Neural operators are compared by error in
-Tables~\ref{tab:baselines} and~\ref{tab:ops-matched} and are omitted from this cost plot. Poisson 2D and Burgers 2D panels are development cohorts at
-$1024^2$ (held-out errors are higher), heat 2D at $1024^2$. Points come from more than one job (5--20\,\%
-cross-job timing differences).}
-\label{fig:tunability}
-\end{figure}
+\input{tables/width-ladder}
 
 \begin{figure}[tbp]
 \centering

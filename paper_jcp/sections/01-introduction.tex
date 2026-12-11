@@ -25,26 +25,18 @@ user pays for the whole computation from the initial field to the returned solut
 coarse classical solver is a strong competitor at moderate accuracy
 \citep{McGreivy2024Weak,Romor2025Explicable}.
 
-We study a reduced model whose trial set is built from a \emph{spatial bank}. A coordinate
-network defines the $R$ spatial functions of the bank, which is ordered once after training. By
-default a query is solved in the linear span of the first $R'\le R$ bank functions, so the width
-$R'$ trades accuracy for cost without retraining, and the number of tests is fixed from the bank
-(\S\ref{sec:method:rule}). A \emph{head}, a small network that maps $k$ latent coordinates to
-bank coefficients, restricts the solve to a $k$-dimensional manifold inside the span of the full
-bank; we use it
-where the span is not accurate enough. The reduced equations minimise fixed moments of the
-discrete residual. Because the bank is a function of the coordinate, it can be evaluated at any point, which
-permits integration rules that are not tied to mesh nodes. The coordinate network is one
-realisation of the bank. The headline Navier--Stokes benchmarks use per-mesh POD banks with a
-head, the original benchmarks include both kinds of bank, and the cylinder uses Galerkin
-evolution with a lift function in place of the residual minimisation. The matched studies
-of \S\S\ref{sec:ns}--\ref{sec:burgers} use coordinate-network banks; the test rule is also tried on the POD banks of
-the harder Navier--Stokes family and on the three-dimensional Burgers bank of the benchmarks.
+We study a reduced model whose trial set is the span of a \emph{spatial bank}. The bank is a
+set of $R$ functions of space, trained once on solutions of the problem family and ordered once
+after training. A query is solved for the weights of the first $R'\le R$ bank functions, so the
+width $R'$ trades accuracy for cost without retraining, and the number of tests is fixed from
+the bank (\S\ref{sec:method:rule}). The reduced equations minimise fixed moments of the discrete
+residual. A coordinate network is one realisation of the bank. Because it is a function of the
+coordinate, it can be evaluated at any point, which permits integration rules that are not tied
+to mesh nodes. Some benchmarks use POD banks built on each mesh, and the cylinder uses Galerkin
+evolution with a lift function in place of the residual minimisation.
 
-The combination of a linear outer basis with a nonlinear
-coefficient map is that of \citet{Barnett2023NNPROM}, and \citet{Romor2025Explicable} compress
-linear approximants with an autoencoder inside a hyper-reduced LSPG scheme, which is close to
-the POD-with-head comparator we use in \S\ref{sec:cost}. Coordinate networks give continuous nonlinear decoders in the neural-field models CROM
+\citet{Barnett2023NNPROM} and \citet{Romor2025Explicable} add a nonlinear map to the
+coefficients of a linear basis. Coordinate networks give continuous nonlinear decoders in the neural-field models CROM
 \citep{Chen2023CROM} and CoLoRA \citep{Berman2024CoLoRA} and a continuous linear basis in
 LiCROM \citep{Chang2023LiCROM}. The smooth-neural-field model SNF-ROM \citep{Puri2025SNFROM} regularises a neural field so that its derivatives are smooth enough for projection, which
 bears on the derivative errors we report in \S\ref{sec:burgers:deriv}. Fitted cubature,
@@ -55,11 +47,8 @@ model and compares its settings with stated ladders of solvers: the named solver
 mesh for the original Poisson, heat, Burgers and Navier--Stokes benchmarks, a spectral solver on
 any mesh for a harder Navier--Stokes family, and finite-element runs that meet six common
 targets for unsteady flow past a cylinder. A preliminary account of this part has been submitted as a conference
-paper~\citep{AwalTunable2026}. The Navier--Stokes benchmarks show lower errors for the head than for the span of the same
-bank, but they do not isolate the cause, because the two were run with different tests, time
-steps and iteration budgets. They also leave open whether one of the two forms can serve every problem, how far the width
-can be raised before the tests limit accuracy, and what a query costs when every stage is counted. The second part is new. It makes the solver and residual-evaluation variants explicit
-(\S\ref{sec:method:conv}--\S\ref{sec:method:init}), gives a local analysis
+paper~\citep{AwalTunable2026}. The second part is new. It makes the solver and residual-evaluation variants explicit
+(\S\ref{sec:method:conv}--\S\ref{sec:method:rule}), gives a local analysis
 (\S\ref{sec:analysis}), and adds comparisons under matched numerical settings
 (\S\S\ref{sec:ns}--\ref{sec:cost}). We used development
 cases to choose numerical parameters, and then repeated the main accuracy comparisons on new
@@ -67,80 +56,31 @@ cases generated after those choices were fixed; we call the latter held-out case
 independent training runs; the benchmarks separately report three independently trained models
 and tests outside the training range.
 
-
-Table~\ref{tab:summary} summarises the findings, which are these.
+The paper makes two points.
 \begin{enumerate}
-\item \emph{Mesh independence.} When advection is stored as a tensor or evaluated at a fixed set of points, the reduced solve involves no loop over the mesh. For Navier--Stokes at fixed settings it takes \numNsSolveByMesh\,ms on every mesh from $64^3$ to
-$256^3$ points. For a two-dimensional Burgers problem its time changes by at most about
+\item \emph{Mesh independence.} When advection is stored as a tensor or evaluated at a fixed set
+of points, the reduced solve involves no loop over the mesh, and its cost stays flat as the mesh
+is refined. For a two-dimensional Burgers problem its time changes by at most about
 \numScaleEvolveChange\,\% and its iteration count by at most \numMeshIterSpread{} per query
 from $256^2$ to $4096^2$ points. Projecting the input and forming the output fields grow with
 the mesh (\S\ref{sec:mesh}).
-\item \emph{Benchmarks.} On a Navier--Stokes family with sharp interacting vortices the head is
-\numBenchHardAll{} times faster than the matched solver, with errors compared at six output times.
-Re-measured on the same \numHoatCases{} held-out cases, seeds and meshes, the speedup, matched by the largest error over the cases, is
-\numHoatOut{} with errors at the output times and \numHoatAll{} with errors at every 0.01 for the
-settings that return a field every 0.01; matched by the median error it is \numHoatAllMed{} at every
-0.01 (\S\ref{sec:ns:rule}). On the
-cylinder a rollout is
-\numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
-targets. On the original benchmarks the fast setting is faster than the matched configuration of
-the named solver on the same mesh in \numBenchCellsFaster{} of \numBenchCells{} combinations
-of problem and mesh. Reusing one Jacobian factorisation per query makes the Burgers solve in two dimensions
-\numBenchReuseFast{} times faster at equal median error. Transform and coarse-mesh solvers
-remove or reduce the advantage on box problems and on the smoother Navier--Stokes family
-(\S\ref{sec:results}).
-\item \emph{Head and span.} On a three-dimensional Navier--Stokes family with the original
-\numUniTestsPaperNs{} tests, the head ($k=8$) is
-more accurate than the span of the same bank ($R=64$) in every development and held-out case.
-Both start from the same field and use the same tests, time step and solver tolerance
-(\S\ref{sec:ns}). The span has an approximation error no larger than that of the head by construction
-(\S\ref{sec:analysis:structure}), so the difference arises in the dynamics. A one-step identity
-for the linearised problem (\S\ref{sec:analysis:visibility}) shows how directions that the
-tests observe weakly can amplify the error. Span steps taken from states of the head
-trajectories lower the tested residual and raise the field error, and the least observed
-direction of the span lies almost entirely outside the tangent space of the head.
-\item \emph{Width and tests.} On a two-dimensional Burgers family, adding tests at fixed width
-lowers the median error but leaves the largest error at the projection error of the initial
-field. Raising the width and the number of tests together lowers the largest error by an
-order of magnitude on development cases and on held-out cases. At fixed tests, some increases
-of width raise the error at intermediate times, and derivative errors are much larger than
-field errors (\S\ref{sec:burgers}).
-\item \emph{One model.} Most of the difference between head and span on the original
-Navier--Stokes family comes from the tests. The \numUniTestsPaperNs{} tests see \numUniEnergyMedianPaperPct\,\% of the median
-bank function. With the number of tests chosen from the bank, so that every bank function is
-seen to 98\,\%, the median over cases of the ratio of span error to head error is \numUniNsHoMedian{} and
-\numUniNsHoBMedian{} on two sets of held-out cases, at \numUniNsHoTime{} and \numUniNsHoBTime{} times its
-solve time, and on Burgers in two and three dimensions its error is no higher than with the
-earlier number of tests. We therefore take the span with this rule, with its width as the only
-setting, as the default model. On the harder Navier--Stokes family, on development cases, the head
-is \numUniHardARatio{} to \numUniHardBRatio{} times more accurate in the median at the six output
-times, and enlarging the tests leaves this unchanged. The bank was built from the solutions at
-those six times, and between them its projection error is an order of magnitude larger. With errors
-at every 0.01 the head is no more accurate than the span, and with a bank built from every 0.01 the
-span has \numDenseHoAllMedB{} to \numDenseHoAllMedA{} times the head's error in the median on
-held-out cases; at the output times its median and largest errors remain \numDenseHoOutMedB{}--\numDenseHoOutMedA{}
-and \numDenseHoOutWorstB{}--\numDenseHoOutWorstA{} times the head's. Why the head is more accurate
-at the output times is not established. Three ways of combining
-head and span in one solve gave no improvement over the better of the two
-(\S\ref{sec:ns:rule}, \S\ref{sec:burgers:rule}, \ref{app:unified}).
-\item \emph{Integration rules.} For off-mesh evaluation of the advection term we separate the
-effect of the derivative from that of the point placement, determine point counts under a
-stated trajectory-error criterion, and compare storage and time with a stored tensor. Two
-sparse on-mesh rules tested for the wide Burgers model failed their accuracy or node-count
-conditions (\S\ref{sec:quad}).
-\item \emph{Complete cost.} We time a complete query, including every online stage, on development cases, with the initial fit
-used before its later correction. The fastest head configuration takes about half the time of
-the selected classical solver on the output mesh. Its time is close to that of a POD model
-with a head of the same size and longer than that of the selected coarse-mesh solver
-(\S\ref{sec:cost}).
+\item \emph{Tunability.} One trained model serves a range of accuracies and costs. After
+training, three settings remain free and are chosen for each query, and none of them requires
+retraining. The first is the width $R'$, the number of ordered bank functions that are kept. The
+second is the number of integration points for the nonlinear term. The third is the number of
+time steps. The number of tests is not a separate setting: it is fixed from the bank, so that
+the tests see every bank function to 98\,\% (\S\ref{sec:method:rule}). On a two-dimensional
+Burgers family, raising the width lowers the largest error on held-out cases from
+\numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% (\S\ref{sec:burgers}). The
+integration rules are treated in \S\ref{sec:quad}, and the cost of the settings against
+conventional solvers in \S\ref{sec:results} and \S\ref{sec:cost}.
 \end{enumerate}
 
-\input{tables/summary}
 
 
-Section~\ref{sec:method} defines the trial sets and residual evaluations used throughout,
+Section~\ref{sec:method} defines the trial set and the residual evaluations used throughout,
 \S\ref{sec:mesh} tests the independence of the reduced solve from the mesh, and
 \S\ref{sec:analysis} relates the visibility of a trial space under the tests to the error of
-one step. Sections~\ref{sec:ns} and~\ref{sec:burgers} compare head and span and vary the width and
-the tests, \S\ref{sec:quad} treats integration rules, \S\ref{sec:cost} times a complete query, and
+one step. Sections~\ref{sec:ns} and~\ref{sec:burgers} study the number of tests and the width,
+\S\ref{sec:quad} treats integration rules, \S\ref{sec:cost} times a complete query, and
 \S\ref{sec:conclusion} states the conclusions and limits.

@@ -49,12 +49,11 @@ of the bank: its solution is a weighted sum of the bank functions, and the weigh
 solving the equations themselves, without a reference solution and without retraining. Three
 settings, chosen when the model is used, control cost and accuracy: how many bank functions are
 kept, the number of integration points for the nonlinear term, and the number of time steps.
-The time of the reduced solve does not depend on the mesh; only projecting the input and forming
-the output grow with it. Against conventional solvers matched in accuracy, the model is
-\numBenchCylFast{} times faster for flow past a cylinder, \numAllSpeedSpanAll{} times faster on
-a Navier--Stokes family with sharp vortices (development cases), and faster in
-\numBenchCellsFaster{} of \numBenchCells{} combinations of problem and mesh on the remaining
-benchmarks. On smooth problems a conventional solver on a coarse mesh is as fast or faster.
+The cost of the reduced solve stays flat as the mesh is refined: it does not grow with the
+number of mesh points, and only projecting the input and forming the output do. Compared with
+conventional solvers matched in accuracy, the model is up to \numBenchMaxSpeed{} times faster,
+depending on the problem. On smooth problems a conventional solver on a coarse mesh is as fast or
+faster.
 \end{abstract}
 
 \begin{keyword}

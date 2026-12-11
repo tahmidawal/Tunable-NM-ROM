@@ -117,9 +117,8 @@ operator applied to the reference at the same time.}
 \label{fig:burgers-deriv}
 \end{figure}
 
-\subsection{The test rule and the head on Burgers}\label{sec:burgers:rule}
+\subsection{The test rule on Burgers}\label{sec:burgers:rule}
 
-\paragraph{The rule}
 For the span of width 512, rule \eqref{eq:rule} gives $M=\numUniTestsRuleBurgers$. The 8192
 tests used above see \numUniEnergyWorstPaperBurgersPct\,\% of the least-seen bank function. On
 the six development cases the largest error, which is set at $t=0$, does not change, the
@@ -127,31 +126,18 @@ median over cases of the error ratio is one, and the solve takes \numUniBurgersD
 as long. On \numUniBurgersHoCases{} further cases, drawn after the rule was fixed and distinct
 from those above, the median over cases of the ratio to the error with 8192 tests is
 \numUniBurgersHoMedian, the ratio of the largest errors is \numUniBurgersHoWorst, and the
-solve takes \numUniBurgersHoTime{} times as long (Fig.~\ref{fig:unified}b). These runs and
-those of the next paragraph use the per-column stationarity measure \eqref{eq:stationarity}
-of the Navier--Stokes study in place of the measure used above, because a model with
-coefficients of very different scale can satisfy the latter trivially. For the three-dimensional Burgers span of the benchmarks
+solve takes \numUniBurgersHoTime{} times as long (Fig.~\ref{fig:unified}b). These runs use the
+per-column stationarity measure \eqref{eq:stationarity} of the Navier--Stokes study in place of
+the measure used above, because a model with coefficients of very different scale can satisfy
+the latter trivially.
+
+For the three-dimensional Burgers span of the benchmarks
 ($R'=512$, the $64^3$ mesh of Table~\ref{tab:headline}, advection at all nodes) the rule gives \numUniTestsRuleBthree{}
 tests in place of \numUniTestsPaperBthree. The largest error is then \numUniBthreeDevWorst{}
 times the earlier one on \numUniBthreeDevCases{} development cases and
 \numUniBthreeHoWorst{} times on \numUniBthreeHoCases{} new cases. Warm queries of the two took
 about the same time; these runs recorded the stationarity of every step and not the other
 checks of \S\ref{sec:analysis:checks}.
-
-\paragraph{The head on Burgers}
-The Burgers bank was trained together with a head of $k=16$ coordinates. The Burgers
-benchmarks use the span as their setting and list a head of this size only for comparison
-(Table~\ref{tab:baselines}). With the bank, the 8192 tests, the time step and the solver tolerance of
-this section, the median over cases of the ratio of head error to span error is \numUniBurgersHeadDev{} on
-the development cases and \numUniBurgersHeadHo{} on the held-out cases of
-\S\ref{sec:burgers:width}. The head runs failed a numerical check in \numUniBurgersHeadDevFail{} of
-the 6 development cases and in \numUniBurgersHeadHoFail{} of the 8 held-out cases (steps that were
-not stationary at the tighter tolerance), so these ratios are observations and not qualified
-comparisons. The difference lies in the initial field. The head fits the initial
-bump to \numUniBurgersHeadInitPct\,\% in the median and the span to
-\numUniBurgersSpanInitPct\,\%, which does not depend on those checks, and a span started from the initial field of the head has the
-same largest error as the head. On this family the head loses by what it can represent, where
-on Navier--Stokes the span with few tests lost in the dynamics.
 
 \subsection{Scope}\label{sec:burgers:scope}
 

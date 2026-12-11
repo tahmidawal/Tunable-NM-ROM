@@ -95,11 +95,11 @@ points, in double precision. These figures follow from the counts and cover the 
 only. At fixed $M$ and $m$ the tensor grows quadratically with the width and the rule linearly.
 
 \paragraph{Time}
-For an earlier implementation of the Navier--Stokes head model of
+For an earlier implementation of the Navier--Stokes span model of
 \S\ref{sec:ns} ($R=64$, $M=292$, three nonlinear iterations per step) we replaced the tensor by
-off-mesh rules and found the
-smallest rule that keeps the error within 5\,\% of the tensor model. A rollout with that rule
-took \numNsQuadSlowMin{} to \numNsQuadSlowMax{} times as long as with the tensor on the three
+rank-1 lattice rules and found the smallest lattice that keeps the error within 5\,\% of the
+tensor model, which has \numNsQuadSpanPoints{} points. A rollout with that rule
+took \numNsQuadSpanSlowMin{} to \numNsQuadSpanSlowMax{} times as long as with the tensor on the three
 meshes tested ($32^3$, $64^3$, $96^3$; one case timed). In our implementation the Jacobian of
 the advection term with respect to the coefficients costs about $2MR^2$ operations with the tensor and about $6mMR$ with a rule.
 The rule has the lower count only when $m$ is below roughly $R/3$, far fewer points than accuracy requires at $R=64$.

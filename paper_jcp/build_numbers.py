@@ -87,10 +87,6 @@ def main():
         hch += [abs(v["error_percent"] / h0 - 1) for v in p04 if v["case"] == case and v["arm"] == "head_common"]
     assert max(hch) < 0.01
     m["RicherHeadMaxChangePct"] = f"{100 * max(hch):.1f}"
-    table("ns-richer", "@{}rrrrr@{}", "case & $M$ & head error (\\%) & span error (\\%) & ratio", rows,
-          "Navier--Stokes, two development cases, $\\Delta t=0.01$, head $k=8$ and span $R=64$ from a common initial "
-          "field: error \\eqref{eq:ns-error} as the number of tests grows. The ratio is span error divided by head error.",
-          "tab:ns-richer", pos="h")
 
     # probes
     P = load("ns-dev-probes.json")["probes"]
@@ -134,14 +130,6 @@ def main():
     ns_dev_rows.append(["\\midrule"])
     ns_dev_rows.append(["584", "0.01", m["FreshHeadMedianPct"], m["FreshHeadWorstPct"], m["FreshSpanMedianPct"],
                         m["FreshSpanWorstPct"], m["FreshSpanHeadRatio"], f"{pm['field_max']['head_lower_count']}/{ph['case_count']}"])
-    table("ns-dev", "@{}rrrrrrrr@{}",
-          "$M$ & $\\Delta t$ & \\multicolumn{2}{c}{head error (\\%)} & \\multicolumn{2}{c}{span error (\\%)} & ratio & head better \\\\\n"
-          " & & median & worst & median & worst & (median) & (cases)",
-          ns_dev_rows,
-          "Navier--Stokes on $64^3$, $T=0.2$: error \\eqref{eq:ns-error} of the head ($k=8$) and of the span ($R=64$) "
-          "started from the same initial field. Upper block: 16 development cases; last row: 32 held-out cases. "
-          "`Worst' is the largest error over the cases. The ratio is the median over cases of span error divided by head error.",
-          "tab:ns-dev")
 
     # the earlier 16-case set whose initial fits did not all meet tolerance
     fh = {v["arm"]: v for v in mv19["fresh-head"] if v["rows"] == 584 and v["dt"] == .01}
@@ -444,6 +432,7 @@ def main():
         "BenchCylFast": ("25--54", "with a rollout 25--54$\\times$ faster than the cheapest finite-element run that meets the same targets"),
         "BenchCylFastOut": ("11--18", "(11--18$\\times$ including field output)"),
         "BenchCellsFaster": ("27", "faster in 27 of the 30 cells of the original benchmark table"),
+        "BenchMaxSpeed": ("78", "$2048^2$ & 1.99 & \\textbf{78.4$\\times$}"),
         "BenchCells": ("30", "faster in 27 of the 30 cells of the original benchmark table"),
         "BenchReuseFast": ("5.6--10", "makes the Burgers 2D solve 5.6--10$\\times$ faster than the standard solve at equal median error"),
         "BenchNsSolveVar": ("1--4", "At identical settings, reduced-solve time varies by 1--4\\,\\% from $64^3$ to $128^3$ within one A100 allocation"),
@@ -685,6 +674,163 @@ def main():
     wd = ur["ns_width"]
     m["UniWidthFiftySix"], m["UniWidthFortyEight"] = f"{wd['56']['median_ratio']:.2f}", f"{wd['48']['median_ratio']:.2f}"
     assert wd["56"]["median_ratio"] > 1.10 and wd["48"]["median_ratio"] > wd["56"]["median_ratio"]
+
+    # ------------------------------------------------------------------ Navier-Stokes: the span and its tests (Section 4)
+    sp_ur, sp_uc = load("unified-rule.json"), load("unified-confirm.json")
+    sp_sw = {r["M"]: r for r in sp_ur["s1_test_sweep"]}
+    assert sorted(sp_sw) == [584, 2336, 9344, 37376, 159012]
+    m["SpSweepTestsFour"], m["SpSweepTestsSixteen"], m["SpSweepTestsEnough"] = "2336", "9344", "37376"
+    m["SpSeenWorstFourPct"], m["SpSeenWorstSixteenPct"] = pct(sp_sw[2336]["energy_min"], 0), pct(sp_sw[9344]["energy_min"], 0)
+    m["SpSeenMedianFourPct"], m["SpSeenMedianSixteenPct"] = pct(sp_sw[2336]["energy_median"], 0), pct(sp_sw[9344]["energy_median"], 0)
+    m["SpVisFour"], m["SpVisSixteen"], m["SpVisAll"] = (f"{sp_sw[k]['visibility_median']:.2f}" for k in (2336, 9344, 159012))
+    vis = [sp_sw[k]["visibility_median"] for k in (584, 2336, 9344, 37376)]
+    assert vis == sorted(vis) and sp_sw[9344]["energy_min"] < 0.5 and sp_sw[37376]["energy_min"] >= 0.98      # visibility rises with M; 16x the tests still miss most of one function
+    assert abs(sp_sw[159012]["visibility_median"] - sp_sw[37376]["visibility_median"]) < 0.005                # all tests: no further change
+    # the span with 584 tests and with the rule: development and two held-out sets (own projection of the initial field)
+    sp_sets = [("Dev", "development", sp_ur["ns_dev_rule"]["span_584"], sp_ur["ns_dev_compression"]["span_trunc1e-06"]),
+               ("HoA", "held-out, first set", sp_uc["item1"]["paper_span"], sp_uc["item1"]["unified"]),
+               ("HoB", "held-out, second set", sp_uc["item3"]["paper_span"], sp_uc["item3"]["unified"])]
+    rows, gains = [], []
+    for tag, lab, old, new in sp_sets:
+        assert old["cases"] == new["cases"] and new.get("gates", new["cases"]) == new["cases"] and old.get("gates", old["cases"]) == old["cases"]
+        assert new["worst_error"] < old["median_error"]                    # largest error with the rule is below the median error with 584 tests
+        m[f"Sp{tag}Cases"] = str(new["cases"])
+        m[f"Sp{tag}PaperMedPct"], m[f"Sp{tag}PaperWorstPct"] = pct(old["median_error"], 2), pct(old["worst_error"], 2)
+        m[f"Sp{tag}RuleMedPct"], m[f"Sp{tag}RuleWorstPct"] = pct(new["median_error"], 3), pct(new["worst_error"], 3)
+        gains.append(old["median_error"] / new["median_error"])
+        rows.append([lab, str(new["cases"]), pct(old["median_error"], 3), pct(old["worst_error"], 3), pct(new["median_error"], 3), pct(new["worst_error"], 3)])
+    m["SpGainLo"], m["SpGainHi"] = f"{min(gains):.1f}", f"{max(gains):.1f}"
+    assert min(gains) > 6
+    assert sp_ur["heldout"]["ns"]["gates"] == sp_ur["heldout"]["ns"]["cases"] == 32
+    assert abs(sp_ur["ns_dev_rule"]["span_584"]["median_error"] - load("unified-blends.json")["ns_dev"]["rows"]["span"]["median_error"]) < 1e-12   # started from the span's own projection
+    table("ns-span", "@{}lrrrrr@{}",
+          "cases & number & \\multicolumn{2}{c}{$M=" + m["UniTestsPaperNs"] + "$ tests} & \\multicolumn{2}{c}{$M=" + m["UniTestsRuleNs"] + "$ tests, rule \\eqref{eq:rule}} \\\\\n"
+          " & & median & largest & median & largest",
+          rows,
+          "Navier--Stokes on $64^3$, $T=0.2$, $\\Delta t=0.01$: error \\eqref{eq:ns-error} of the span of the bank ($R=64$), in per cent, with the "
+          "original number of tests and with the number set by rule \\eqref{eq:rule} and the compressed residual of "
+          "\\S\\ref{sec:method:rule}. Median and largest value over the cases of each set.",
+          "tab:ns-span")
+    sp_ex = sp_ur["ns_dev_compression"]["span_exact"]
+    m["SpDevExactMedPct"], m["SpDevExactWorstPct"] = pct(sp_ex["median_error"], 3), pct(sp_ex["worst_error"], 3)
+    assert abs(sp_ex["median_error"] / sp_ur["ns_dev_compression"]["span_trunc1e-06"]["median_error"] - 1) < 0.002
+    assert sp_ex["worst_error"] < sp_ur["ns_dev_compression"]["span_trunc1e-06"]["worst_error"] < 1.01 * sp_ex["worst_error"]   # truncation: largest error up by under 1 %
+    assert sp_ur["ns_dev_rule_controls"]["compressed_vs_raw_max"] < 1e-12
+    # 16 development cases with the original tests: half the tests, twice the step
+    sp_raw = load("ns-dev-head-p03b.json")
+    for tag, (M_, dt_) in (("Half", (292, .02)), ("Coarse", (584, .02)), ("Fine", (584, .01))):
+        v = [r["evolved_worst"] for c in sp_raw["cases"] for r in c["runs"]
+             if r["arm"] == "span_native" and r["rows"] == M_ and abs(r["dt"] - dt_) < 1e-12 and r["tag"].endswith("g1e-09")]
+        assert len(v) == 16
+        m[f"SpSixteen{tag}Pct"] = pct(st.median(v), 2)
+        assert 0.006 < st.median(v) < 0.0085                               # all three stay between 0.6 and 0.85 per cent
+    # first held-out set (584 tests only): error, projection error of the initial field, centroid
+    sp_fr = [c["arms"]["span_native"] for c in load("ns-fresh-phase-plotted.json")["cases"]]
+    assert len(sp_fr) == 32 and all(a["rows"] == 584 and a["dt"] == 0.01 and a["all_steps_stationary"] for a in sp_fr)
+    m["SpFirstCases"] = str(len(sp_fr))
+    m["SpFirstMedPct"], m["SpFirstWorstPct"] = pct(st.median(a["evolved_max_error"] for a in sp_fr), 2), pct(max(a["evolved_max_error"] for a in sp_fr), 2)
+    m["SpFirstInitMedPct"], m["SpFirstInitWorstPct"] = pct(st.median(a["initial_error"] for a in sp_fr), 3), pct(max(a["initial_error"] for a in sp_fr), 3)
+    m["SpFirstGrowth"] = f"{st.median(a['evolved_max_error'] / a['initial_error'] for a in sp_fr):.0f}"
+    assert min(a["evolved_max_error"] / a["initial_error"] for a in sp_fr) > 5
+    m["SpFirstCentroidPct"] = pct(max(a["evolved_max_phase_displacement"] for a in sp_fr), 3)
+    assert 100 * max(a["evolved_max_phase_displacement"] for a in sp_fr) < 100 / 64 / 10      # far below one grid spacing
+    m["SpFirstAlignedChangePct"] = pct(max(abs(a["evolved_max_shape_error"] / a["evolved_max_error"] - 1) for a in sp_fr), 2)
+    assert max(abs(a["evolved_max_shape_error"] / a["evolved_max_error"] - 1) for a in sp_fr) < 0.002
+    # the rule against the projection error of the bank (four development cases)
+    sp_dt = sp_ur["dt_diag"]
+    r1, r4 = [c["span_rule"] / c["floor"] for c in sp_dt["0.01"]], [c["span_rule"] / c["floor"] for c in sp_dt["0.0025"]]
+    m["SpFloorCases"] = str(len(r1))
+    m["SpFloorRatioLo"], m["SpFloorRatioHi"] = f"{min(r1):.2f}", f"{max(r1):.2f}"
+    m["SpFloorSmallLo"], m["SpFloorSmallHi"] = f"{min(r4):.2f}", f"{max(r4):.2f}"
+    m["SpFloorPctLo"], m["SpFloorPctHi"] = pct(min(c["floor"] for c in sp_dt["0.01"]), 2), pct(max(c["floor"] for c in sp_dt["0.01"]), 2)
+    assert len(r1) == len(r4) == 4 and 1 < min(r4) and max(r4) < min(1.15, max(r1)) and max(r1) < 1.25 and all(b < a for a, b in zip(r1, r4))
+    # mesh: time and iterations of the span with 584 tests and with the rule
+    sp_ms = sp_uc["item5"]
+    m["SpMeshCases"] = str(sp_ms["64"]["cases"])
+    m["SpMeshItersPaper"] = f"{sp_ms['64']['arms']['span_584']['iterations']:.1f}"
+    m["SpMeshMsPaper"], m["SpMeshMsRule"] = f"{sp_ms['64']['arms']['span_584']['ms']:.0f}", f"{sp_ms['64']['arms']['span_trunc1e-06']['ms']:.0f}"
+    m["SpMeshErrPct"] = pct(sp_ms["64"]["arms"]["span_trunc1e-06"]["median_error"], 3)
+    for k_ in ("64", "96", "128"):
+        a_ = sp_ms[k_]["arms"]
+        assert a_["span_trunc1e-06"]["ms"] < a_["span_584"]["ms"] and a_["span_trunc1e-06"]["iterations"] < a_["span_584"]["iterations"]
+        assert a_["span_584"]["iterations"] == sp_ms["64"]["arms"]["span_584"]["iterations"]
+    # variations of the rule (appendix)
+    sp_th = sp_uc["item2_ns"]
+    assert len({pct(v["median_error"], 3) for v in sp_th.values()}) == 1 and all(v["gates"] == v["cases"] for v in sp_th.values())
+    m["SpThreshMedPct"] = pct(sp_th["0.98"]["median_error"], 3)
+    m["SpThreshWorstLoPct"], m["SpThreshWorstHiPct"] = pct(min(v["worst_error"] for v in sp_th.values()), 3), pct(max(v["worst_error"] for v in sp_th.values()), 3)
+    sp_wd = sp_ur["ns_width"]
+    m["SpWidthFullPct"], m["SpWidthFiftySixPct"], m["SpWidthFortyEightPct"] = (pct(sp_wd[k]["median_error"], 3) for k in ("64", "56", "48"))
+    assert sp_wd["64"]["median_error"] < sp_wd["56"]["median_error"] < sp_wd["48"]["median_error"]
+    assert sp_wd["48"]["time_ratio"] < sp_wd["56"]["time_ratio"] < sp_wd["64"]["time_ratio"]                     # narrower prefixes are cheaper
+    sp_base = sp_ur["ns_dev_compression"]["span_trunc1e-06"]["median_error"]
+    for grp in ("ns_dev_weight_large", "ns_dev_weight_small"):
+        assert all(v["median_error"] > sp_base for k, v in sp_ur[grp].items() if "_w" in k)                       # weighting the tests raises the error
+    sp_o2 = sp_ur["option2"]
+    m["SpNoFramePct"], m["SpHalfStepPct"] = pct(sp_o2["span_noframe"]["median_error"], 0), pct(sp_o2["span_dt005"]["median_error"], 3)
+    assert sp_o2["span_noframe"]["median_error"] > 100 * sp_o2["span"]["median_error"]
+    assert abs(sp_o2["span_dt005"]["median_error"] / sp_o2["span"]["median_error"] - 1) < 0.05                    # half the step: within 5 %
+    # harder family: six-frame bank
+    sp_hw, sp_hd, sp_dh = load("unified-hard-wide.json"), load("harder-dense.json"), load("harder-dense-head.json")
+    sp_ha = load("harder-alltimes.json")["arms"]
+    for tag, key in (("A", "96"), ("B", "128")):
+        it = sp_uc["item4"]["r" + key]; a = it["arms"]; R = sp_hw["ranks"][key]
+        m[f"SpHardSeenBench{tag}Pct"] = pct(it["energy"]["min_capture_2336"], 0)
+        m[f"SpHardFallbackTests{tag}"] = str(it["energy"]["M_rule"])
+        best = R["best_old"].replace("old", "rule")
+        assert a[best]["median"] <= min(v["median"] for k, v in a.items() if k.startswith("rule")) * 1.001
+        m[f"SpHardRuleTen{tag}Pct"] = pct(a["rule_s10_i3"]["median"], 2)                          # same ten steps as the benchmark span
+        assert a["span_frozen"]["cfg"]["steps"] == 10 and a["span_frozen"]["cfg"]["M"] == 2336 and a["span_frozen"]["median"] > 5 * a["rule_s10_i3"]["median"]
+        m[f"SpHardSpanWorst{tag}Pct"], m[f"SpHardRuleWorst{tag}Pct"] = pct(a["span_frozen"]["worst"], 0), pct(a[best]["worst"], 2)
+        m[f"SpHardRuleSteps{tag}"] = str(a[best]["cfg"]["steps"])
+        assert abs(a["rule_s20_i6"]["median"] / a["rule_s20_i3"]["median"] - 1) < 1e-3 and abs(a["rule_s40_i6"]["median"] / a["rule_s40_i3"]["median"] - 1) < 1e-3   # six sweeps: no change
+        wide, old = R["arms"][R["best_wide"]], R["arms"][R["best_old"]]
+        m[f"SpWide{tag}Pct"], m[f"SpWideOld{tag}Pct"] = pct(wide["median"], 2), pct(old["median"], 2)
+        assert wide["median"] >= old["median"]                                                      # seeing the whole bank does not lower the error
+        m[f"SpHardFloor{tag}Pct"] = pct(R["floor"]["median"], 2)
+        at = sp_hd["bank"]["all_times"]
+        assert abs(at[f"{key}:floor_old"]["output_median"] - R["floor"]["median"]) < 1e-12
+        m[f"SpSixSpanOut{tag}Pct"] = pct(at[f"{key}:old_s20_i3"]["output_median"], 2)
+        assert at[f"{key}:old_s20_i3"]["all_median"] > 1.8 * at[f"{key}:old_s20_i3"]["output_median"]
+        assert at[f"{key}:floor_old"]["all_median"] > 5 * at[f"{key}:floor_old"]["output_median"]  # the six-frame bank misses the states in between
+        assert at[f"{key}:old_s20_i3"]["all_median"] < 1.2 * at[f"{key}:floor_old"]["all_median"]  # there the span is close to the projection error
+        # bank built from every 0.01
+        fd, s40, s20 = at[f"{key}:floor_dense"], at[f"{key}:dense_s40_i3"], at[f"{key}:dense_s20_i3"]
+        assert fd["all_median"] == fd["output_median"] and s40["all_median"] == s40["output_median"] and s40["all_worst"] == s40["output_worst"]
+        assert fd["output_median"] > at[f"{key}:floor_old"]["output_median"] and fd["all_median"] < 0.3 * at[f"{key}:floor_old"]["all_median"]
+        m[f"SpDenseFloor{tag}Pct"], m[f"SpDenseFloorWorst{tag}Pct"] = pct(fd["all_median"], 2), pct(fd["all_worst"], 2)
+        m[f"SpDenseSpan{tag}Pct"], m[f"SpDenseSpanWorst{tag}Pct"] = pct(s40["all_median"], 2), pct(s40["all_worst"], 2)
+        m[f"SpDenseSpanTwenty{tag}Pct"] = pct(s20["all_median"], 2)
+        assert s40["all_median"] < s20["all_median"] < at[f"{key}:old_s20_i3"]["all_median"] and s40["all_median"] < at[f"{key}:old_s20_i3"]["output_median"]
+        pt = sp_hd["bank"]["medians"][key]
+        assert len(pt["floor_dense"]) == 21 and max(pt["floor_dense"]) == pt["floor_dense"][-1]                    # largest at the final time
+        assert all((pt["floor_dense"][i] < pt["floor_old"][i]) == (i % 4 != 0) for i in range(21))                  # lower between the output times, higher at them
+        m[f"SpDenseFloorTimeLo{tag}Pct"], m[f"SpDenseFloorTimeHi{tag}Pct"] = pct(min(pt["floor_dense"]), 2), pct(max(pt["floor_dense"]), 2)
+        c = sp_hd["heldout"]["criteria"][key]
+        assert c["span_all_median"] == c["span_out_median"]
+        m[f"SpDenseHo{tag}Pct"] = pct(c["span_all_median"], 2)
+        h2 = sp_dh["heldout"]["ranks"][key]; ds, os_ = h2["arms"]["dense_span"], h2["arms"]["old_span"]
+        assert ds["dense"]["per_case"] == ds["output"]["per_case"] and len(ds["dense"]["per_case"]) == 64 and ds["dense"]["nonfinite"] == 0
+        assert h2["settings"]["dense_span"]["steps"] == 40 and h2["settings"]["dense_span"]["offline"]["compressed_rows"] == sp_ha[f"span21_r{key}_s40_i3"]["cfg"]["rows"]
+        m[f"SpDenseHoTwo{tag}Pct"], m[f"SpDenseHoTwoWorst{tag}Pct"] = pct(ds["dense"]["median"], 2), pct(ds["dense"]["maximum"], 2)
+        m[f"SpSixHoTwoAll{tag}Pct"], m[f"SpSixHoTwoOut{tag}Pct"] = pct(os_["dense"]["median"], 2), pct(os_["output"]["median"], 2)
+        assert ds["dense"]["median"] < os_["output"]["median"] < os_["dense"]["median"] and ds["dense"]["maximum"] < os_["dense"]["maximum"]
+        m[f"SpDenseMsOut{tag}"], m[f"SpDenseMsAll{tag}"] = f"{h2['timing']['dense_span_output']['median_ms']:.0f}", f"{h2['timing']['dense_span_dense']['median_ms']:.0f}"
+    m["SpDenseHoTwoCases"] = "64"
+    assert sp_hd["heldout"]["cases"] == 64 and sp_hd["bank"]["cases"] == 64
+    mh_ = sp_hw["mesh96"]; w96 = mh_["arms"][mh_["best_wide"]]["median"]; w64 = sp_hw["ranks"]["96"]["arms"]["wide_s20_i3"]["median"]
+    assert mh_["best_wide"] == "wide1e-06_s20_i3" and abs(w96 / w64 - 1) < 0.02                                    # a finer mesh changes the error by under 2 %
+    m["SpWideMeshPct"], m["SpWideMeshCoarsePct"] = pct(w96, 2), pct(w64, 2)
+    sp_sp = [v for k, v in sp_ha.items() if k.startswith("span21_")]
+    assert len(sp_sp) == 4 and {(v["cfg"]["rank"], v["cfg"]["steps"]) for v in sp_sp} == {(96, 20), (96, 40), (128, 20), (128, 40)}
+    assert all(v["cfg"]["rule_basis"].startswith("relative to complete test space") for v in sp_sp)
+    m["SpDenseTestsA"], m["SpDenseTestsB"] = (str(sp_ha[f"span21_r{k}_s40_i3"]["cfg"]["M"]) for k in ("96", "128"))
+    m["SpDenseRowsA"], m["SpDenseRowsB"] = (str(sp_ha[f"span21_r{k}_s40_i3"]["cfg"]["rows"]) for k in ("96", "128"))
+    ew, em = [v["stats"]["all_worst"] for v in sp_sp], [v["stats"]["all_median"] for v in sp_sp]
+    m["SpAllSpeedWorstPct"] = f"{100 * min(ew):.2f}--{100 * max(ew):.2f}"
+    m["SpAllSpeedMedPct"] = f"{100 * min(em):.2f}--{100 * max(em):.2f}"
+    m["SpAllSpeedMs"] = f"{min(v['ms'] for v in sp_sp):.0f}--{max(v['ms'] for v in sp_sp):.0f}"
+    assert all(v["stats"]["all_worst"] == v["stats"]["out_worst"] for v in sp_sp)
 
     # ------------------------------------------------------------------ summary table for the introduction
     rows = [

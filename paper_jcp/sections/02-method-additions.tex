@@ -14,7 +14,7 @@ Petrov--Galerkin condition are the columns of $P\T S\T SP\,R_uJ_{\mathcal D}$, w
 on the state.
 
 \paragraph{Moving frame}
-For Navier--Stokes the objective is minimised jointly over $z$ (or $c$) and the increment
+For Navier--Stokes the objective is minimised jointly over the weights $c$ and the increment
 $\delta$ of the frame shift, with the residual given in \ref{app:setup:ns}, and the Jacobian has
 three further columns for $\delta$.
 
@@ -32,8 +32,6 @@ every reduced step is iterated to a stationary point, except in the runs on the 
 with $J_j$ the $j$-th column of the Jacobian $J$ of $r$, and for Burgers it is
 $\norm{J\T r}_2/(\norm{J}_F\norm{r}_2)\le\varepsilon_{\mathrm g}$. (The implementations guard
 the denominators against zero.) A stationary point is not certified to be a global minimiser.
-The difference between a fixed budget and stationarity matters for the comparison of
-\S\ref{sec:ns}.
 
 \subsection{Three evaluations of the advection term}\label{sec:method:hyper}
 
@@ -41,12 +39,12 @@ The later sections distinguish three ways of evaluating the tested advection ter
 $P A(\tilde u)$ of \S\ref{sec:method:precomp}.
 \begin{enumerate}
 \item[(T)] \emph{Stored tensor.} For an advection operator that is quadratic in the state,
-$P A(G a)$ is a quadratic form in the coefficients $a$ with a tensor $\mathcal T$ of $M R^2$
-entries computed once. It is exact for the discrete operator and costs $O(MR^2)$ per evaluation
+$P A(\widehat G_{R'}c)$ is a quadratic form in the weights $c$ with a tensor $\mathcal T$ of $M R'^2$
+entries computed once. It is exact for the discrete operator and costs $O(MR'^2)$ per evaluation
 and in storage.
 \item[(D)] \emph{All nodes.} The term is evaluated with the full-order stencil at every node
 and then tested. This is exact and applies to any stencil, including the sign-dependent upwind
-stencil of \S\ref{sec:burgers}, which is only piecewise quadratic. It costs $O(NR)$ to form the
+stencil of \S\ref{sec:burgers}, which is only piecewise quadratic. It costs $O(NR')$ to form the
 field plus the cost of applying the tests, $O(N\log N)$ with the sine transform used here, so
 it serves as a control and not as a fast method.
 \item[(Q)] \emph{Quadrature.} $P A(\tilde u)\approx\sum_{i=1}^{m} w_i\,\psi(x_i)\,A(\tilde u)(x_i)$
@@ -63,8 +61,8 @@ those two effects.
 \subsection{Variants used in the controlled studies}\label{sec:method:variants}
 
 Some conventions hold from here on. $R$ is the full width of a bank, $R'$ the width of a span
-prefix, $k$ the dimension of a head, $M$ the number of scalar rows of $P$, which we call tests,
-and $m$ the number of quadrature points. A \emph{case} is one sampled problem of a family. The
+prefix, $M$ the number of scalar rows of $P$, which we call tests, and $m$ the number of
+quadrature points. A \emph{case} is one sampled problem of a family. The
 `largest' or `worst' error of a set of cases is the maximum over that finite set and not a
 bound over the family. \emph{Held-out} cases were evaluated after the reported choices were
 fixed.
@@ -77,11 +75,11 @@ variants; the third uses the Burgers models of the benchmarks.
 \paragraph{Navier--Stokes in three dimensions (\S\ref{sec:ns}, \S\ref{sec:cost})}
 The incompressible equations are solved on the periodic unit cube for a family of two
 interacting vortices with viscosity $\nu\in[0.002,0.01]$. The bank has $R=64$ divergence-free
-vector functions, each the curl of one output of a coordinate network, and the head has $k=8$.
+vector functions, each the curl of one output of a coordinate network.
 Because the vortices travel, the bank is evaluated in a moving frame,
-$\tilde u(x,t)=\sum_j a_j(t)\,g_j\big(x-s(t)\big)$. The three components of the increment
-$\delta$ of the shift $s$ over a step are unknowns of that step in addition to $z$ or $c$, so
-the head model has $k+3=11$ unknowns per step and the span model $R+3=67$. The tests are real
+$\tilde u(x,t)=\sum_{j\le R'} c_j(t)\,g_j\big(x-s(t)\big)$. The three components of the increment
+$\delta$ of the shift $s$ over a step are unknowns of that step in addition to $c$, so
+the model has $R'+3$ unknowns per step, $67$ for the full bank. The tests are real
 divergence-free Fourier modes ordered by wavenumber, which removes the pressure, and $M$ counts
 scalar test rows. Time stepping is the implicit midpoint rule. Row $m$ is scaled by
 $1/(1+\tfrac12\Delta t\,\nu\lambda_m)$, with $\lambda_m$ the eigenvalue of $-\Delta$ for that
@@ -91,8 +89,8 @@ mode. Advection uses the stored tensor (T).
 The scalar equation $u_t+u\,(u_x+u_y)=\nu\Delta u$ is solved on the unit square with homogeneous
 Dirichlet conditions, a Gaussian initial bump and $\nu\in[0.01,0.1]$. The full-order model is
 backward Euler with a first-order upwind stencil and the five-point Laplacian on a grid of
-$256^2$ cells. The bank has $R=512$ functions. In the study of width and tests we use the span only, at
-$R'\in\{128,256,512\}$, with no head and no frame; \S\ref{sec:burgers:rule} adds the head of this bank. The tests are the $M$ lowest discrete sine
+$256^2$ cells. The bank has $R=512$ functions. We use its span at
+$R'\in\{128,256,512\}$, without a moving frame. The tests are the $M$ lowest discrete sine
 modes, row $m$ is scaled by $1/(1+\Delta t\,\nu\lambda_m)$, and advection is evaluated at all
 nodes (D) with the stencil of the full-order model. The reduced model therefore approximates the
 full-order model itself, and errors are measured against the full-order solution on the same
@@ -115,15 +113,15 @@ tests.}
 \toprule
 Section & Problem & Reduced model & Advection & Cases \\
 \midrule
-\S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & head $k=8$; span $R=64$ & tensor (T) & 16 development, 32 held-out \\
+\S\ref{sec:ns} & Navier--Stokes 3D, $64^3$ & span $R=64$ & tensor (T) & 16 development, 32 held-out \\
 \S\ref{sec:ns:rule} & Navier--Stokes 3D, $64^3$ & span $R=64$, tests by \eqref{eq:rule} & tensor (T) & 32 development, 32 and 64 held-out \\
-\S\ref{sec:ns:rule} & Navier--Stokes 3D, harder family, $64^3$ & head; span of POD banks, $R'=96$, 128 & tensor (T) & 64 development \\
+\S\ref{sec:ns:rule} & Navier--Stokes 3D, harder family, $64^3$ & span of POD banks, $R'=96$, 128 & tensor (T) & 64 development \\
 \S\ref{sec:burgers} & Burgers 2D, $256^2$ & span $R'=128$ to $512$ & all nodes (D) & 6 development, 8 held-out \\
-\S\ref{sec:burgers:rule} & Burgers 2D, $256^2$ & span $R'=512$, tests by \eqref{eq:rule}; head $k=16$ & all nodes (D) & 6 development, \numUniBurgersHoCases{} held-out \\
+\S\ref{sec:burgers:rule} & Burgers 2D, $256^2$ & span $R'=512$, tests by \eqref{eq:rule} & all nodes (D) & 6 development, \numUniBurgersHoCases{} held-out \\
 \S\ref{sec:burgers:rule} & Burgers 3D, $64^3$ & span $R'=512$, tests by \eqref{eq:rule} & all nodes (D) & \numUniBthreeDevCases{} development, \numUniBthreeHoCases{} held-out \\
 \S\ref{sec:quad:points} & Burgers 2D, $256^2$ to $4096^2$ & span $R'=384$ & quadrature (Q) & \numQuadLadderNTwo{} development, \numQuadAllTwo{} held-out \\
 \S\ref{sec:quad:points} & Burgers 3D, $64^3$ to $256^3$ & span $R'=512$ & quadrature (Q) & \numQuadLadderNThree{} development, \numQuadAllThree{} held-out \\
-\S\ref{sec:cost} & Navier--Stokes 3D, $64^3$ & head, span, POD & tensor (T) & 16 development \\
+\S\ref{sec:cost} & Navier--Stokes 3D, $64^3$ & span $R=64$; POD span & tensor (T) & 16 development, \numCostHoCases{} held-out \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -132,7 +130,7 @@ Section & Problem & Reduced model & Advection & Cases \\
 \subsection{Choosing the number of tests from the bank}\label{sec:method:rule}
 
 Up to this point the number of tests $M$ is a setting chosen with the width. The comparisons of
-\S\ref{sec:ns} show that it decides whether the span is usable, so for the span, our default form, we fix it
+\S\ref{sec:ns} show that it decides the accuracy of the span, so we fix it
 by a rule that uses the bank alone. The Fourier and sine tests are orthonormal in the discrete
 inner product $u\T\mathsf M v$, with $\mathsf M$ the diagonal matrix of cell volumes. Let $w_m$
 be the $m$th test and $g_j$ the $j$th ordered bank function on the mesh. The fraction of $g_j$ that the first $M$ tests see is
@@ -169,33 +167,3 @@ $10^{-6}$ of the largest. This keeps \numUniRowsNs{} rows for the bank of \S\ref
 truncation is an approximation without an error bound, and \S\ref{sec:ns:rule} measures its effect. In the Burgers
 studies advection is evaluated at all nodes (D) and projected onto the tests by a fast
 transform whose cost does not depend on $M$, so no compression is used.
-
-\subsection{Initial fit of the head}\label{sec:method:init}
-
-A span run started on its own takes the projection of the initial field onto the bank, with
-coefficients $a_0$. The head needs a code, obtained from
-\begin{equation}
-  z_0=\argmin_{z}\ \tfrac12\,\norm{h(z)-a_0}_2^2 .
-  \label{eq:initfit}
-\end{equation}
-The Navier--Stokes bank is orthonormal on the grid, so distances between coefficient vectors
-equal distances between fields. The problem is small but not convex. We start
-Levenberg--Marquardt from the four stored training codes whose images $h(z)$ are nearest to
-$a_0$ and select the endpoint of lowest objective $f_{\min}$. A stationary endpoint may replace a
-non-stationary one only if its objective is at most $f_{\min}(1+1024\,\epsilon)$, with
-$\epsilon=2^{-52}$; otherwise the fit fails.
-
-Evaluating $h(z)-a_0$ near a good fit subtracts nearly equal numbers and loses relative
-accuracy. With the original implementation, two of sixteen new cases ended at a point that
-missed the stationarity tolerance $\varepsilon_{\mathrm g}=10^{-9}$ by a small factor, although
-their fitted fields at two tolerances were identical. We therefore evaluate the residual of
-\eqref{eq:initfit} about a fixed anchor code $z_*$ as $h(z_*)-a_0+\big(h(z)-h(z_*)\big)$, with
-the increment propagated through the network in a form that avoids the cancellation
-(\ref{app:init}). The network, the four starting codes and the tolerance are unchanged. The modified
-procedure also runs two implementations of the original solver from each starting code
-(\ref{app:init}). Its fitted initial fields differ from the original ones by less than
-\numInitMaxGap{} of the norm of the initial field. The modified procedure met its conditions in all \numInitChecks{}
-tested combinations of case, model, form of the input and tolerance on \numFreshCases{}
-held-out cases. An earlier modification, which changed only the linear algebra of the
-iteration, met them in \numInitFirstRepairQualified{} of \numInitChecks{} combinations on
-development cases (\ref{app:init}).

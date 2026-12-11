@@ -68,9 +68,10 @@ the mesh (\S\ref{sec:mesh}).
 training, three settings remain free and are chosen for each query, and none of them requires
 retraining. The first is the width $R'$, the number of ordered bank functions that are kept. The
 second is the number of integration points for the nonlinear term. The third is the number of
-time steps. The number of tests is not left to the user. In the controlled studies it is fixed from the
-bank, so that the tests see every bank function to 98\,\% (\S\ref{sec:method:rule}); the
-benchmarks use the counts stated with them. On a two-dimensional
+time steps. The functions of the bank are fixed after training, while the number of tests can still be
+changed. The benchmarks use about four tests per bank function, and the controlled studies
+fix the number from the bank, so that the tests see every bank function to 98\,\%
+(\S\ref{sec:method:rule}). On a two-dimensional
 Burgers family, raising the width from 128 to 512, with the number of tests raised with it,
 lowers the largest error on held-out cases from
 \numFreshWidthNarrowWorstPct\,\% to \numFreshWidthWideWorstPct\,\% (\S\ref{sec:burgers}). The

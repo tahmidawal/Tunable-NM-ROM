@@ -51,10 +51,12 @@ settings, chosen when the model is used, control cost and accuracy: how many ban
 kept, the number of integration points for the nonlinear term, and the number of time steps.
 The cost of the reduced solve stays flat as the mesh is refined: it does not grow with the
 number of mesh points, and only projecting the input and forming the output do. Compared with
-conventional solvers matched in accuracy, the model is up to \numBenchMaxSpeed{} times faster,
-depending on the problem. The largest gains are for Poisson on an L-shaped domain and for flow
-past a cylinder (\numBenchCylFast{} times), with smaller gains for Burgers and Navier--Stokes
-problems on fine meshes.
+conventional solvers matched in accuracy and timed on the same hardware, the model is up to
+\numBenchMaxSpeed{} times faster in online time, depending on the problem. The largest gains are
+for Poisson on an L-shaped domain and for flow past a cylinder, where a simulation is
+\numBenchCylFast{} times faster than the cheapest finite-element run that meets the same
+accuracy targets, and \numBenchCylFastOut{} times when the output fields are written. The gains
+are smaller for Burgers and Navier--Stokes problems on fine meshes.
 \end{abstract}
 
 \begin{keyword}

@@ -155,3 +155,5 @@ control compares only identical (arm, step) pairs present in both, with case cov
 `smoke: true`; fits read only the production attempts `c2oR128…c2oR512`, `c3fW256…c3fW1024` and refuse duplicate
 observations. The 2D G-score is `gscore2d.py` (score.py's `--check` reads c2grid-only fields); E0 scoring uses
 `score.py --refs 2d_e0|3d_e0` unchanged. The stager now fails on a failed dry-run inventory.
+
+A1.9 **Concurrency** (2026-12-11): the lane cap is raised from 4 to 8 concurrent `cx_` jobs so the four 2D jobs run beside the four 3D jobs (CLAUDE.md: independent cells are submitted simultaneously). GPU-hour cap unchanged (25).

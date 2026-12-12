@@ -1,6 +1,6 @@
 # Convergence orders and cost exponents of the full-order solver and the reduced model (2D and 3D Burgers)
 
-Empirical space and time convergence orders, cost-versus-size exponents, width floors and quadrature convergence of the full-order finite-difference solvers and of the span model, as asked at the 2026-12-11 meeting. Every number is generated from `experiments/conv-complexity/checks/fits.json` (branch `exp/2026-12-11-convergence-complexity`). 7 of the 8 production attempts are accepted so far; every result built on them is marked provisional.
+Empirical space and time convergence orders, cost-versus-size exponents, width floors and quadrature convergence of the full-order finite-difference solvers and of the span model, as asked at the 2026-12-11 meeting. Every number is generated from `experiments/conv-complexity/checks/fits.json` (branch `exp/2026-12-11-convergence-complexity`). All eight production attempts are accepted (gate passed, all artifacts bound to the same result); the numbers are final for this design.
 
 ## The answer in brief
 
@@ -8,8 +8,8 @@ Empirical space and time convergence orders, cost-versus-size exponents, width f
 - **Reduced model against the mesh.** Over the tested meshes the model error is flat in $h$: fitted slopes lie in $[-0.003, 0.013]$ and 10 of 10 configurations have a 95% CI inside $\pm0.1$. The solve stage has $\alpha\in[-0.008, 0.003]$ (2D evolve stage; 3D mesh-free query), i.e. no measurable growth with $n$ over the tested range; decoding onto a mesh grows with $n$.
 - **Width floor (2D).** The time-converged error floor falls with the bank width $R'$ at fitted rate $R'^{-1.65}$ over $R'\in\{128, 256, 384, 512\}$ (95% CI [-1.82, -1.34]); the floor is not monotone (minimum at $R'=384$, medians 0.414%, 0.091%, 0.034%, 0.0564%); up to the minimum the rate is -2.27 (descriptive). Conditional on each width's test count and quadrature rule.
 - **Width floor (3D).** The time-converged error floor falls with the bank width $R'$ at fitted rate $R'^{-1.57}$ over $R'\in\{256, 512, 768, 1024\}$ (95% CI [-1.70, -1.40]). Conditional on each width's test count and quadrature rule.
-- **Reduced model in time (Galerkin, the only form with a formal order).** Self-convergence orders: R128 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.06], 4-point fit); R128 · GAL · CN $q=2.00$ (CI [2.00, 2.00], 4-point fit); R256 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.07], 4-point fit); R256 · GAL · CN $q=2.00$ (CI [2.00, 2.02], 4-point fit); R384 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.07], 4-point fit); R384 · GAL · CN $q=2.00$ (CI [1.99, 2.07], 4-point fit). *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
-- **Reduced model in time (LSPG and fixed sweeps: empirical orders).** Fitted orders over qualified pairs: R128 · LSPG · BDF2 1.54; R128 · LSPG · BE 0.97; R128 · LSPG · CNR 1.81; R128 · LSPG · CN 1.02; R256 · LSPG · BDF2 1.95; R256 · LSPG · BE 0.97; R256 · LSPG · CNR 1.95; R256 · LSPG · CN 1.70; R384 · LSPG · BDF2 1.98; R384 · LSPG · BE 0.97; R384 · LSPG · CNR 1.96; R384 · LSPG · CN 1.72; W1024 · ad-LSPG · BE 0.93; W1024 · ad-LSPG · CN 1.97; W256 · ad-LSPG · BE 0.92; W256 · ad-LSPG · CN 1.73; W512 · ad-LSPG · BE 0.92; W512 · ad-LSPG · CN 1.89; W768 · ad-LSPG · BE 0.93; W768 · ad-LSPG · CN 1.96. Pairwise orders per step are in Q3; where the second-order LSPG schemes fall toward one at small $\Delta t$, this is an observation, not a tested mechanism. *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+- **Reduced model in time (Galerkin, the only form with a formal order).** Self-convergence orders: R128 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.06], 4-point fit); R128 · GAL · CN $q=2.00$ (CI [2.00, 2.00], 4-point fit); R256 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.07], 4-point fit); R256 · GAL · CN $q=2.00$ (CI [2.00, 2.02], 4-point fit); R384 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.07], 4-point fit); R384 · GAL · CN $q=2.00$ (CI [1.99, 2.07], 4-point fit); R512 · GAL · BDF2 $q=2.03$ (CI [2.01, 2.07], 4-point fit); R512 · GAL · CN $q=2.10$ (CI [1.99, 2.18], 4-point fit).
+- **Reduced model in time (LSPG and fixed sweeps: empirical orders).** Fitted orders over qualified pairs: R128 · LSPG · BDF2 1.54; R128 · LSPG · BE 0.97; R128 · LSPG · CNR 1.81; R128 · LSPG · CN 1.02; R256 · LSPG · BDF2 1.95; R256 · LSPG · BE 0.97; R256 · LSPG · CNR 1.95; R256 · LSPG · CN 1.70; R384 · LSPG · BDF2 1.98; R384 · LSPG · BE 0.97; R384 · LSPG · CNR 1.96; R384 · LSPG · CN 1.72; R512 · LSPG · BDF2 1.93; R512 · LSPG · BE 0.97; R512 · LSPG · CNR 1.94; R512 · LSPG · CN 1.63; W1024 · ad-LSPG · BE 0.93; W1024 · ad-LSPG · CN 1.97; W256 · ad-LSPG · BE 0.92; W256 · ad-LSPG · CN 1.73; W512 · ad-LSPG · BE 0.92; W512 · ad-LSPG · CN 1.89; W768 · ad-LSPG · BE 0.93; W768 · ad-LSPG · CN 1.96. Pairwise orders per step are in Q3; where the second-order LSPG schemes fall toward one at small $\Delta t$, this is an observation, not a tested mechanism.
 
 ```mermaid
 flowchart LR
@@ -92,7 +92,7 @@ Slope of the median error against $h=1/L$, same trained model at every mesh (no 
 | 3D | W_C_W768 | 64, 128, 256, 384 | 0.335%, 0.329%, 0.327%, 0.327% | 0.0132 | [-0.0024, 0.0411] | flat |
 | 3D | W_C_old | 64, 128, 256, 384 | 0.642%, 0.631%, 0.632%, 0.632% | 0.0078 | [-0.0072, 0.0259] | flat |
 
-## Q3. Reduced model: time order by self-convergence *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+## Q3. Reduced model: time order by self-convergence
 
 $d(\Delta t)$ is the largest (over the five output times) relative distance between rollouts at $\Delta t$ and $\Delta t/2$; the pairwise order is $q=\log_2[d(\Delta t)/d(\Delta t/2)]$ (median over cases). A halving pair is qualified iff its median distance is at least ten times the solver-tolerance contamination at both steps (A1.3); the order is fitted over qualified pairs only, and the bootstrap repeats the qualification on every resample (A2.4). Only Galerkin carries a formal expectation (A1.2).
 
@@ -152,6 +152,24 @@ $d(\Delta t)$ is the largest (over the five output times) relative distance betw
 | 2D | R384 · LSPG · CN · prod | 38/38 | 1.9e-04, 5.2e-05, 1.7e-05, 6.0e-06 | 1e-06, 4e-06, 4e-06, 4e-06 | QQ·· | 1.92, 1.33, 1.24 | 1.90 | [1.63, 2.23] | 0.039 | two-point slope |
 | 2D | R384 · LSPG · CN · tight | 38/38 | 2.0e-04, 5.2e-05, 1.6e-05, 5.5e-06 | 4e-10, 4e-10, 1e-10, 2e-11 | QQQQ | 1.93, 1.57, 1.17 | 1.72 | [1.49, 1.87] | 0.000 | 4-point fit |
 | 2D | R384 · LSPG · CN · tighter | 38/38 | 2.0e-04, 5.2e-05, 1.6e-05, 5.5e-06 | 4e-10, 4e-10, 1e-10, 2e-11 | QQQQ | 1.93, 1.57, 1.17 | 1.72 | [1.49, 1.87] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · BDF2 · prod | 38/38 | 8.9e-04, 2.1e-04, 5.2e-05, 1.3e-05 | 9e-11, 9e-11, 5e-11, 1e-11 | QQQQ | 2.05, 2.03, 2.01 | 2.03 | [2.01, 2.07] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · BDF2 · tight | 38/38 | 8.9e-04, 2.1e-04, 5.2e-05, 1.3e-05 | 2e-13, 3e-13, 3e-13, 2e-13 | QQQQ | 2.05, 2.03, 2.01 | 2.03 | [2.01, 2.07] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · BDF2 · tighter | 38/38 | 8.9e-04, 2.1e-04, 5.2e-05, 1.3e-05 | 2e-13, 3e-13, 3e-13, 2e-13 | QQQQ | 2.05, 2.03, 2.01 | 2.03 | [2.01, 2.07] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · CN · prod | 38/38 | 2.5e-04, 5.0e-05, 1.3e-05, 3.1e-06 | 8e-11, 8e-11, 5e-11, 1e-11 | QQQQ | 2.00, 2.00, 2.00 | 2.10 | [1.99, 2.18] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · CN · tight | 38/38 | 2.5e-04, 5.0e-05, 1.3e-05, 3.1e-06 | 2e-13, 2e-13, 2e-13, 2e-13 | QQQQ | 2.00, 2.00, 2.00 | 2.10 | [1.99, 2.18] | 0.000 | 4-point fit |
+| 2D | R512 · GAL · CN · tighter | 38/38 | 2.5e-04, 5.0e-05, 1.3e-05, 3.1e-06 | 2e-13, 2e-13, 2e-13, 2e-13 | QQQQ | 2.00, 2.00, 2.00 | 2.10 | [1.99, 2.18] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · BDF2 · prod | 38/38 | 8.9e-04, 2.2e-04, 5.6e-05, 1.6e-05 | 9e-07, 4e-06, 7e-06, 7e-06 | QQ·· | 2.02, 1.95, 1.59 | 2.01 | [1.89, 2.08] | 0.000 | two-point slope |
+| 2D | R512 · LSPG · BDF2 · tight | 38/38 | 8.9e-04, 2.2e-04, 5.6e-05, 1.6e-05 | 5e-10, 5e-10, 1e-10, 3e-11 | QQQQ | 2.02, 1.95, 1.63 | 1.93 | [1.75, 1.99] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · BDF2 · tighter | 38/38 | 8.9e-04, 2.2e-04, 5.6e-05, 1.6e-05 | 5e-10, 5e-10, 1e-10, 3e-11 | QQQQ | 2.02, 1.95, 1.63 | 1.93 | [1.75, 1.99] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · BE · prod | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.4e-04 | 6e-07, 3e-06, 5e-06, 5e-06 | QQQQ | 0.95, 0.98, 0.98 | 0.97 | [0.96, 0.98] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · BE · tight | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.4e-04 | 5e-10, 5e-10, 1e-10, 2e-11 | QQQQ | 0.95, 0.97, 0.99 | 0.97 | [0.96, 0.98] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · BE · tighter | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.4e-04 | 5e-10, 5e-10, 1e-10, 2e-11 | QQQQ | 0.95, 0.97, 0.99 | 0.97 | [0.96, 0.98] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · CNR · prod | 38/38 | 1.4e-03, 3.6e-04, 9.3e-05, 2.5e-05 | 1e-06, 5e-06, 5e-06, 5e-06 | QQQ· | 1.95, 1.98, 1.66 | 1.96 | [1.86, 2.00] | 0.000 | 3-point fit |
+| 2D | R512 · LSPG · CNR · tight | 38/38 | 1.4e-03, 3.6e-04, 9.5e-05, 2.5e-05 | 6e-10, 6e-10, 8e-11, 2e-11 | QQQQ | 1.95, 1.96, 1.88 | 1.94 | [1.84, 1.98] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · CNR · tighter | 38/38 | 1.4e-03, 3.6e-04, 9.5e-05, 2.5e-05 | 6e-10, 6e-10, 8e-11, 2e-11 | QQQQ | 1.95, 1.96, 1.88 | 1.94 | [1.84, 1.98] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · CN · prod | 38/38 | 2.6e-04, 5.5e-05, 2.0e-05, 9.3e-06 | 1e-06, 5e-06, 5e-06, 5e-06 | QQ·· | 1.84, 1.12, 1.06 | 2.22 | [1.77, 2.53] | 0.354 | two-point slope |
+| 2D | R512 · LSPG · CN · tight | 38/38 | 2.6e-04, 5.5e-05, 1.9e-05, 8.4e-06 | 5e-10, 5e-10, 9e-11, 2e-11 | QQQQ | 1.85, 1.33, 0.98 | 1.63 | [1.41, 1.78] | 0.000 | 4-point fit |
+| 2D | R512 · LSPG · CN · tighter | 38/38 | 2.6e-04, 5.5e-05, 1.9e-05, 8.4e-06 | 5e-10, 5e-10, 9e-11, 2e-11 | QQQQ | 1.85, 1.33, 0.98 | 1.63 | [1.41, 1.78] | 0.000 | 4-point fit |
 | 3D | W1024 · ad-LSPG · BE · tight | 64/64 | 7.3e-03, 3.9e-03, 2.0e-03 | 1e-10, 3e-10, 3e-10 | QQQ | 0.92, 0.96 | 0.93 | [0.91, 0.95] | 0.000 | 3-point fit |
 | 3D | W1024 · ad-LSPG · BE · tighter | 64/64 | 7.3e-03, 3.9e-03, 2.0e-03 | 1e-10, 3e-10, 3e-10 | QQQ | 0.92, 0.96 | 0.93 | [0.91, 0.95] | 0.000 | 3-point fit |
 | 3D | W1024 · ad-LSPG · CN · tight | 64/64 | 5.4e-04, 1.3e-04, 3.5e-05 | 1e-10, 2e-10, 2e-10 | QQQ | 2.00, 1.99 | 1.97 | [1.91, 2.01] | 0.000 | 3-point fit |
@@ -199,7 +217,7 @@ Floor = median E0 error of Galerkin-BDF2 with a tight solve at $\Delta t_0/16$. 
 | 2D | 128 | 512 | 38 | 0.414% | 5.64% | 0.012% | yes | 1.27e-05 | 0.1% |
 | 2D | 256 | 1024 | 38 | 0.091% | 2.72% | 0.026% | yes | 1.29e-05 | 0.47% |
 | 2D | 384 | 1536 | 38 | 0.034% | 1.84% | 0.019% | yes | 1.29e-05 | 1.3% |
-| 2D | 512 | — | 38 | 0.0564% | 2.31% | 0.032% | yes | 1.29e-05 | 0.77% |
+| 2D | 512 | 2048 | 38 | 0.0564% | 2.31% | 0.032% | yes | 1.29e-05 | 0.77% |
 | 3D | 256 | 1027 | 64 | 0.566% | 6.73% | 0.036% | yes | 4.40e-05 | 0.26% |
 | 3D | 512 | 2052 | 64 | 0.167% | 6.09% | 0.3% | yes | 4.44e-05 | 0.88% |
 | 3D | 768 | 3076 | 64 | 0.0878% | 8.4% | 0.19% | yes | 4.47e-05 | 1.7% |
@@ -212,7 +230,7 @@ Floor = median E0 error of Galerkin-BDF2 with a tight solve at $\Delta t_0/16$. 
 
 Rates are conditional on each setting's test count M and quadrature rule (A1.6, A2.7). $M$ is the number of test functions ($M\ge4R'$; 3D completes eigenvalue shells). Archived floors; validity flags are not archived in those score files.
 
-2D total E0 error against $\Delta t$, new runs (driver-valid rollouts only; 1 invalid rollouts excluded): *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+2D total E0 error against $\Delta t$, new runs (driver-valid rollouts only; 1 invalid rollouts excluded):
 
 | arm | $\Delta t$ | median error | worst error | cases |
 |---|---|---|---|---|
@@ -252,8 +270,20 @@ Rates are conditional on each setting's test count M and quadrature rule (A1.6, 
 | R384 · LSPG · CNR · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.034%, 0.03415%, 0.03673%, 0.06683%, 0.1979% | 1.83%, 1.83%, 1.82%, 1.8%, 1.78% | 38 |
 | R384 · LSPG · CN · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.034%, 0.03401%, 0.03407%, 0.0349%, 0.05075% | 1.84%, 1.82%, 1.82%, 1.8%, 1.78% | 38 |
 | R384 · LSPG · CN · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.03399%, 0.03401%, 0.03407%, 0.0349%, 0.0508% | 1.83%, 1.83%, 1.82%, 1.8%, 1.78% | 38 |
+| R512 · GAL · BDF2 · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05636%, 0.05638%, 0.0565%, 0.06055%, 0.1266% | 2.31%, 2.31%, 2.32%, 2.34%, 2.39% | 38 |
+| R512 · GAL · BDF2 · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05636%, 0.05638%, 0.0565%, 0.06055%, 0.1266% | 2.31%, 2.31%, 2.32%, 2.34%, 2.39% | 38 |
+| R512 · GAL · CN · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05636%, 0.05637%, 0.05641%, 0.05664%, 0.07529% | 2.31%, 2.31%, 2.32%, 2.32%, 2.35% | 38 |
+| R512 · GAL · CN · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05636%, 0.05637%, 0.05641%, 0.05664%, 0.07529% | 2.31%, 2.31%, 2.32%, 2.32%, 2.35% | 38 |
+| R512 · LSPG · BDF2 · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05659%, 0.05667%, 0.05705%, 0.06221%, 0.1264% | 2.29%, 2.27%, 2.24%, 2.21%, 2.21% | 38 |
+| R512 · LSPG · BDF2 · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05653%, 0.05669%, 0.05705%, 0.06221%, 0.1264% | 2.29%, 2.27%, 2.24%, 2.21%, 2.21% | 38 |
+| R512 · LSPG · BE · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.08451%, 0.133%, 0.2635%, 0.5105%, 0.9795% | 2.2%, 2.12%, 2.08%, 2.19%, 3.09% | 38 |
+| R512 · LSPG · BE · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.0845%, 0.1329%, 0.2635%, 0.5105%, 0.9795% | 2.2%, 2.12%, 2.08%, 2.19%, 3.09% | 38 |
+| R512 · LSPG · CNR · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05647%, 0.05659%, 0.05689%, 0.07101%, 0.1993% | 2.29%, 2.27%, 2.25%, 2.21%, 2.17% | 38 |
+| R512 · LSPG · CNR · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05648%, 0.05659%, 0.05689%, 0.071%, 0.1992% | 2.3%, 2.28%, 2.25%, 2.21%, 2.17% | 38 |
+| R512 · LSPG · CN · prod | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05648%, 0.0566%, 0.05685%, 0.05719%, 0.06542% | 2.29%, 2.27%, 2.25%, 2.21%, 2.17% | 38 |
+| R512 · LSPG · CN · tight | 0.0003125, 0.000625, 0.00125, 0.0025, 0.005 | 0.05649%, 0.05661%, 0.05685%, 0.0572%, 0.06546% | 2.3%, 2.28%, 2.25%, 2.21%, 2.17% | 38 |
 
-3D total E0 error against $\Delta t$, new runs (driver-valid rollouts only; 0 invalid rollouts excluded): *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+3D total E0 error against $\Delta t$, new runs (driver-valid rollouts only; 0 invalid rollouts excluded):
 
 | arm | $\Delta t$ | median error | worst error | cases |
 |---|---|---|---|---|
@@ -274,7 +304,7 @@ Rates are conditional on each setting's test count M and quadrature rule (A1.6, 
 | W768 · fs · BE · K1 | 0.00125, 0.0025, 0.005, 0.01 | 0.244%, 0.4286%, 0.8152%, 1.538% | 7.51%, 6.81%, 5.88%, 5.28% | 64 |
 | W768 · fs · CN · K1 | 0.00125, 0.0025, 0.005, 0.01 | 0.08819%, 0.08895%, 0.09507%, 0.158% | 8.2%, 8.01%, 7.68%, 7.17% | 64 |
 
-Reproduction of archived arms at identical (arm, $\Delta t$): 66 cells, 3132 case comparisons, worst relative difference 2.43e-12. *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+Reproduction of archived arms at identical (arm, $\Delta t$): 80 cells, 3664 case comparisons, worst relative difference 2.43e-12.
 
 ## Q5. Cost exponents of the reduced model
 
@@ -313,7 +343,7 @@ Per-step kernels against the width $R'$ at fixed test count and quadrature (expo
 | 3D | N | 1.01 | [0.985, 1.036] | 1.00 | 1.00 |
 | 3D | chol | 1.03 | [1.031, 1.037] | 2.98 | 2.00 |
 
-3D query time against the number of steps (in-job A–B–A panels, valid panels only; end-to-end query incl. projection, adaptive start and decode): *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+3D query time against the number of steps (in-job A–B–A panels, valid panels only; end-to-end query incl. projection, adaptive start and decode):
 
 | arm | steps | median time (ms) | exponent | pairwise |
 |---|---|---|---|---|
@@ -328,12 +358,13 @@ Per-step kernels against the width $R'$ at fixed test count and quadrature (expo
 
 ## Q6. Quadrature convergence
 
-New panel (2D, LSPG-CN, $\Delta t_0/4$, tight): distance to the finest rule against the point count $m$. *(provisional: 7 of 8 production attempts accepted: c2oR128, c2oR256, c2oR384, c3fW256, c3fW512, c3fW768, c3fW1024)*
+New panel (2D, LSPG-CN, $\Delta t_0/4$, tight): distance to the finest rule against the point count $m$.
 
 | setting | rules | finest | valid cases | median distance to finest | worst distance to finest | slope in $m$ | 95% CI |
 |---|---|---|---|---|---|---|---|
 | R256 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.3e-05, 1.2e-05, 1.9e-06, 9.9e-07, 3.3e-07 | 1.4e-03, 6.0e-04, 2.8e-04, 8.8e-05, 4.2e-05 | -2.03 | [-2.353, -1.861] |
 | R384 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.5e-05, 1.1e-05, 1.6e-06, 9.5e-07, 3.7e-07 | 4.3e-03, 1.2e-03, 1.9e-04, 7.8e-05, 3.7e-05 | -2.03 | [-2.441, -1.821] |
+| R512 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 2.5e-04, 1.5e-05, 4.2e-06, 1.4e-06, 6.1e-07 | 1.2e-02, 1.6e-03, 6.8e-04, 5.5e-04, 2.3e-04 | -2.32 | [-2.879, -1.965] |
 
 Archived evidence (archived P1e quadrature check (jcp-p1-scaling); rollout_bar = registered pass flag):
 
@@ -354,7 +385,7 @@ Archived evidence (archived P1e quadrature check (jcp-p1-scaling); rollout_bar =
 | c2oR128 | accepted | 8223091 | NVIDIA A100 80GB PCIe | 61560 | 3.47e-17 | 1/3420 |
 | c2oR256 | accepted | 8223092 | NVIDIA A100 80GB PCIe | 65664 | 7.29e-17 | 0/3648 |
 | c2oR384 | accepted | 8223093 | NVIDIA A100 80GB PCIe | 65664 | 5.90e-17 | 0/3648 |
-| c2oR512 | missing: result, gate, e0, selfconv | — | — | — | — | — |
+| c2oR512 | accepted | 8223097 | NVIDIA A100 80GB PCIe | 65664 | 7.63e-17 | 0/3648 |
 | c3fW256 | accepted | 8222997 | NVIDIA H200 | 9600 | 4.16e-17 | 0/1600 |
 | c3fW512 | accepted | 8223000 | NVIDIA H200 | 9600 | 5.55e-17 | 0/1600 |
 | c3fW768 | accepted | 8223001 | NVIDIA H200 | 9600 | 5.55e-17 | 0/1600 |

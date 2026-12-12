@@ -105,8 +105,10 @@ def build(F):
         gal = {k: v for k, v in q3.items() if '|GAL|' in k and k.endswith('|tight') and 'median_d' in v}
         if gal:
             w('- **Reduced model in time (Galerkin, the only form with a formal order).** Self-convergence orders: '
-              + '; '.join(f'{nm(k.split("|", 1)[1].rsplit("|", 1)[0])} $q={f(v["q"])}$ (CI {ci(v["ci"], 2)}, {v["label"]})'
-                          for k, v in sorted(gal.items())) + '.' + P)
+              + '; '.join(f'{nm(k.split("|", 1)[1].rsplit("|", 1)[0])} $q={f(v["q"])}$ (CI {ci(v["ci"], 2)}; pairwise medians '
+                          f'{", ".join(f(x) for x in v["pair_order_median"])})' for k, v in sorted(gal.items()))
+              + '. The fitted $q$ is the slope of the median distances; the pairwise medians are per-case orders, which are '
+                'robust to a few cases that are pre-asymptotic at the coarsest step.' + P)
         lsp = {k: v for k, v in q3.items() if 'LSPG|' in k and k.endswith('|tight') and 'median_d' in v}
         if lsp:
             w('- **Reduced model in time (LSPG and fixed sweeps: empirical orders).** Fitted orders over qualified pairs: '

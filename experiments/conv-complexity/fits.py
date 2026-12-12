@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+import accept as ACC  # noqa: E402  (same directory)
+
 HERE = Path(__file__).resolve().parent
 DATA, CHECKS, RUNS = HERE / 'data', HERE / 'checks', HERE / 'runs'
 B, SEED = 2000, 20261211
@@ -122,13 +124,9 @@ def inventory():
                      for n, v in res['settings'].items()}
                 timing = res['timing']
             ar = CHECKS / f'accept-{a}.json'                                   # codex-code-3 items 1-3
-            if ar.exists():
-                rec = load(ar)
-                out_ = files['result'].parent
-                chk['accept_record'] = (rec.get('result_sha256') == sha and
-                                        all(sha_file(out_ / n) == h for n, h in rec['archives'].items()) and
-                                        set(rec['archives']) == {p.name for p in out_.glob('W_*.npz')} and
-                                        all(sha_file(HERE / v['path']) == v['sha256'] for v in rec['files'].values()))
+            if ar.exists():                                                   # re-verified, not trusted (codex-code-4 item 2)
+                fresh, probs = ACC.verify(a)
+                chk['accept_record'] = not probs and load(ar) == fresh
             else:
                 chk['accept_record'] = False
             ok = all(chk.values())
@@ -247,7 +245,7 @@ def q1_fom():
                                                       p_h=slope(1. / np.array(Li, float)[use], e[use])),
                                 alpha_per_run=slope([Li[i] ** 3 for i in top], [sec[i] for i in top]),
                                 alpha_fit_L=[Li[i] for i in top], gpu=m3.get('gpu'),
-                                note='one job (speed3d m1); fixed dt = 0.01, so the error stalls at the time-step error')
+                                note='one job (speed3d m1), fixed dt = 0.01: mesh refinement mixes space and time error; no registered space fit')
     return out
 
 

@@ -16,6 +16,8 @@ rsync -e "$SSH" -a --exclude refs --exclude cache --exclude tmp --exclude '*.pkl
 # before deleting the cluster copy (codex-code-3 item 3): manifest lists exactly the output files; the result's own job
 # log shows GPU, x64, highest precision and completion
 (cd "$L" && diff <(awk '{print $2}' OUTPUTS.sha256 | sort) <(find output -maxdepth 1 -type f | sort)) || { echo "manifest != output files"; exit 3; }
+for need in output/COMPLETE output/result.json; do grep -q " $need\$" "$L/OUTPUTS.sha256" || { echo "manifest lacks $need; cluster copy kept"; exit 3; }; done
+grep -qE ' output/W_[A-Za-z0-9]+\.npz$' "$L/OUTPUTS.sha256" || { echo "manifest lacks a coefficient archive; cluster copy kept"; exit 3; }
 JOB=$(/home/tahmid/Dev/.venv/bin/python -c "import json,sys; print(json.load(open(sys.argv[1]))['job_id'])" "$L/output/result.json")
 for pat in '^jax_backend=gpu$' 'x64=True' 'precision=highest' '^ALL-DONE$'; do
   grep -qE "$pat" "$L/logs/$JOB.out" || { echo "job log $JOB lacks $pat; cluster copy kept"; exit 3; }

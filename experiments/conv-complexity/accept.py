@@ -32,6 +32,41 @@ def sha(p):
     return h.hexdigest()
 
 
+def halving(dts):
+    s = sorted(set(dts), reverse=True)
+    return sorted(x for x, y in zip(s, s[1:]) if abs(x / y - 2.) < 1e-9)
+
+
+def expected_ladders(dim, res):
+    """{setting: {time: {tag: [coarse steps]}, cases: n, quad: bool}} derived from the result rows alone."""
+    from collections import defaultdict
+    lad = defaultdict(lambda: defaultdict(set))
+    cases, quad = defaultdict(set), defaultdict(bool)
+    for r in res['rows']:
+        n = r['setting']
+        if dim == 2:
+            p = r['run'].split('|')
+            cases[n].add(f"{r['cohort']}|{r['case']}")
+            if len(p) > 4:
+                quad[n] = True
+                continue
+            lad[n][f'{p[0]}|{p[1]}|{p[3]}'].add(float(p[2]))
+        else:
+            p = r['spec'].split('|')
+            cases[n].add(r['case'])
+            if p[0] == 'vendor':
+                continue
+            if p[0] == 'fs':
+                lad[n][f'fs|{p[1]}|{p[3]}'].add(float(p[2]))
+            else:
+                lad[n][f'ad-{p[1]}|{p[2]}|{p[4]}'].add(float(p[3]))
+    out = {}
+    for n in cases:
+        t = {tag: halving(d) for tag, d in lad[n].items()}
+        out[n] = dict(time={k: v for k, v in t.items() if v}, cases=len(cases[n]), quad=quad[n])
+    return out
+
+
 def record_path(a):
     return HERE / 'checks' / f'accept-{a}.json'
 
@@ -44,6 +79,9 @@ def verify(a):
     out = D / 'output'
     res = json.loads((out / 'result.json').read_text())
     cfg, reg = res['config'], json.loads((HERE / 'configs' / f'{a}.json').read_text())
+    for k, (lit, _) in PLACEHOLDER.items():                      # a literal placeholder in a result is never accepted
+        if cfg.get(k) == lit:
+            probs.append(f'unsubstituted placeholder {k}')
     for k in set(cfg) | set(reg):
         if cfg.get(k) == reg.get(k):
             continue
@@ -89,8 +127,20 @@ def verify(a):
     if set(e['scores']) != rows:
         probs.append(f'E0 score keys != result rows ({len(set(e["scores"]) - rows)} extra, {len(rows - set(e["scores"]))} missing)')
     names = {x['name'] for x in cfg['settings']}
-    if set(s['settings']) != names or not all(s['settings'][n]['time'] for n in names):
-        probs.append('self-convergence does not cover every setting with a time ladder')
+    if set(s['settings']) != names:
+        probs.append('self-convergence settings differ from the configuration')
+    else:
+        exp = expected_ladders(dim, res)                         # exact ladder / step / case coverage (codex-code-4 item 1)
+        for n in names:
+            S = s['settings'][n]
+            got = {tag: sorted(float(d) for d in byd) for tag, byd in S['time'].items()}
+            if got != exp[n]['time']:
+                probs.append(f'self-convergence ladders of {n} differ from the result rows')
+            ncase = exp[n]['cases']
+            if any(len(v) != ncase for byd in S['time'].values() for v in byd.values()):
+                probs.append(f'self-convergence case count of {n} differs from {ncase}')
+            if dim == 2 and bool(S.get('quad')) != exp[n]['quad']:
+                probs.append(f'quadrature panel of {n} missing or unexpected')
     rec = dict(attempt=a, dim=dim, job_id=res['job_id'], result_sha256=rsha,
                archives={p.name: sha(p) for p in sorted(out.glob('W_*.npz'))},
                files={k: dict(path=str(p.relative_to(HERE)), sha256=sha(p)) for k, p in files.items()})

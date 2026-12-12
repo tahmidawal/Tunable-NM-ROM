@@ -319,15 +319,18 @@ def build(F):
             continue
         rows.append([nm(k[3:]), ', '.join(map(str, v['L'])), ', '.join(ms(x) for x in v['t_evolve']['seconds']),
                      f(v['t_init']['alpha'], 3), f(v['t_evolve']['alpha'], 3), f(v['t_decode']['alpha'], 2),
-                     f(v['sum_of_stage_medians']['alpha'], 3)])
-    w(tab(['configuration', '$L$', 'evolve time (ms)', '$\\alpha$ input', '$\\alpha$ evolve', '$\\alpha$ decode', '$\\alpha$ sum'], rows))
+                     f(v['sum_of_stage_medians']['alpha'], 3), ', '.join(f(x, 3) for x in v['t_evolve']['pairwise']),
+                     ', '.join(f(x, 2) for x in v['t_decode']['pairwise'])])
+    w(tab(['configuration', '$L$', 'evolve time (ms)', '$\\alpha$ input', '$\\alpha$ evolve', '$\\alpha$ decode', '$\\alpha$ sum',
+           'pairwise $\\alpha$ evolve', 'pairwise $\\alpha$ decode'], rows))
     w('')
-    rows = [[nm(k[3:]), ', '.join(map(str, v['L'])), ', '.join(ms(x) for x in v['seconds']), f(v['alpha'], 4)]
+    rows = [[nm(k[3:]), ', '.join(map(str, v['L'])), ', '.join(ms(x) for x in v['seconds']), f(v['alpha'], 4),
+             ', '.join(f(x, 4) for x in v['pairwise'])]
             for k, v in sorted(q5.items()) if k.startswith('3d|') and isinstance(v, dict) and 'alpha' in v]
     w('3D (speed3d m1, H200), mesh-free query on the scoring lattice. C_old, C_W768, C_W1024 are speed3d\'s deployed '
       'comparators; W_C is speed3d\'s screening winner against comparator C:')
     w('')
-    w(tab(['configuration', '$L$', 'query time (ms)', '$\\alpha$'], rows))
+    w(tab(['configuration', '$L$', 'query time (ms)', '$\\alpha$', 'pairwise $\\alpha$'], rows))
     w('')
     K = q5['kernels_vs_Rp']
     rows = [[d, name, f(v['point']['p']), ci(v['ci']), f(v['p_flops']), f(v['p_bytes'])]
@@ -353,11 +356,12 @@ def build(F):
         if new:
             rows = [[k[3:], ', '.join(v['rules'][:-1]), v['finest'], f'{v["cases_valid"]}/{v["cases_total"]}',
                      ', '.join(sci(x, 1) for x in v.get('median_to_finest', [])), ', '.join(sci(x, 1) for x in v.get('worst_to_finest', [])),
-                     f(v.get('slope_vs_m')), ci(v.get('ci'))] for k, v in sorted(new.items())]
+                     f(v.get('slope_vs_m')), ci(v.get('ci')), ', '.join(f(x) for x in v.get('pairwise', [])) or v.get('note', '')]
+                    for k, v in sorted(new.items())]
             w('New panel (2D, LSPG-CN, $\\Delta t_0/4$, tight): distance to the finest rule against the point count $m$.' + P)
             w('')
             w(tab(['setting', 'rules', 'finest', 'valid cases', 'median distance to finest', 'worst distance to finest',
-                   'slope in $m$', '95% CI'], rows))
+                   'slope in $m$', '95% CI', 'pairwise slopes / note'], rows))
             w('')
             rows = [[k[3:], nm(pr.replace('->', ' → ')), c['cases'], sci(c['median'], 2), sci(c['worst'], 2)]
                     for k, v in sorted(new.items()) for pr, c in sorted(v['consecutive'].items(), key=lambda kv: int(kv[0].split('->')[0][5:]))]
@@ -374,7 +378,8 @@ def build(F):
                 for k, B_ in sorted(A['pairs'].items()) for pr, v in B_.items()]
         w(f'Archived evidence ({A["label"]}). "Worst nonlinear-term discrepancy" is the largest relative difference of the '
           'nonlinear advection vector between the two rules, evaluated at the coarser rule\'s states (jcp-p1-scaling P1e); '
-          'the rollout criterion is that lane\'s registered pass flag:')
+          'the rollout criterion is that lane\'s registered pass flag (its solver settings and threshold: '
+          '`experiments/jcp-p1-scaling/DESIGN.md`, P1e):')
         w('')
         w(tab(['setting', 'rules', '$m$', 'cases', 'median distance', 'worst distance', 'rollout criterion',
                'worst nonlinear-term discrepancy'], rows))

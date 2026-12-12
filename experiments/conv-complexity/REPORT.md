@@ -312,25 +312,25 @@ Reproduction of archived arms at identical (arm, $\Delta t$): 80 cells, 3664 cas
 
 2D (p1-scaling, H200): stage medians against $n=L^2$. "Sum" is the sum of the stage medians, not a measured end-to-end latency. "frozen" uses one test-mode list for every mesh; "nominal" uses each mesh's own list.
 
-| configuration | $L$ | evolve time (ms) | $\alpha$ input | $\alpha$ evolve | $\alpha$ decode | $\alpha$ sum |
-|---|---|---|---|---|---|---|
-| R128 · BE · frozen | 256, 1024, 4096 | 22.1, 22, 21.1 | 0.013 | -0.008 | 0.68 | 0.034 |
-| R128 · CNR · frozen | 256, 1024, 4096 | 21.9, 21.9, 21.9 | 0.007 | -0.000 | 0.68 | 0.040 |
-| R256 · BE · frozen | 256, 1024, 4096 | 51.7, 51.6, 51.8 | 0.002 | 0.000 | 0.75 | 0.031 |
-| R256 · CNR · frozen | 256, 1024, 4096 | 51.2, 51.6, 51.3 | 0.002 | 0.001 | 0.75 | 0.032 |
-| R384 · BE · frozen | 256, 1024, 4096 | 87.8, 86.6, 88.3 | -0.001 | 0.001 | 0.79 | 0.028 |
-| R384 · BE · nominal | 256, 1024, 4096 | 87.2, 86.6, 87.7 | -0.006 | 0.001 | 0.79 | 0.028 |
-| R384 · CNR · frozen | 256, 1024, 4096 | 87.2, 88.7, 87.9 | 0.008 | 0.001 | 0.79 | 0.028 |
-| R384 · CNR · nominal | 256, 1024, 4096 | 86.8, 88.7, 88.5 | 0.000 | 0.003 | 0.79 | 0.030 |
+| configuration | $L$ | evolve time (ms) | $\alpha$ input | $\alpha$ evolve | $\alpha$ decode | $\alpha$ sum | pairwise $\alpha$ evolve | pairwise $\alpha$ decode |
+|---|---|---|---|---|---|---|---|---|
+| R128 · BE · frozen | 256, 1024, 4096 | 22.1, 22, 21.1 | 0.013 | -0.008 | 0.68 | 0.034 | -0.001, -0.015 | 0.39, 0.96 |
+| R128 · CNR · frozen | 256, 1024, 4096 | 21.9, 21.9, 21.9 | 0.007 | -0.000 | 0.68 | 0.040 | 0.001, -0.001 | 0.40, 0.96 |
+| R256 · BE · frozen | 256, 1024, 4096 | 51.7, 51.6, 51.8 | 0.002 | 0.000 | 0.75 | 0.031 | -0.001, 0.001 | 0.53, 0.97 |
+| R256 · CNR · frozen | 256, 1024, 4096 | 51.2, 51.6, 51.3 | 0.002 | 0.001 | 0.75 | 0.032 | 0.003, -0.002 | 0.52, 0.98 |
+| R384 · BE · frozen | 256, 1024, 4096 | 87.8, 86.6, 88.3 | -0.001 | 0.001 | 0.79 | 0.028 | -0.005, 0.007 | 0.60, 0.98 |
+| R384 · BE · nominal | 256, 1024, 4096 | 87.2, 86.6, 87.7 | -0.006 | 0.001 | 0.79 | 0.028 | -0.003, 0.004 | 0.61, 0.97 |
+| R384 · CNR · frozen | 256, 1024, 4096 | 87.2, 88.7, 87.9 | 0.008 | 0.001 | 0.79 | 0.028 | 0.006, -0.004 | 0.61, 0.98 |
+| R384 · CNR · nominal | 256, 1024, 4096 | 86.8, 88.7, 88.5 | 0.000 | 0.003 | 0.79 | 0.030 | 0.008, -0.001 | 0.60, 0.98 |
 
 3D (speed3d m1, H200), mesh-free query on the scoring lattice. C_old, C_W768, C_W1024 are speed3d's deployed comparators; W_C is speed3d's screening winner against comparator C:
 
-| configuration | $L$ | query time (ms) | $\alpha$ |
-|---|---|---|---|
-| C_W1024 | 64, 128, 256, 384 | 522, 522, 525, 523 | 0.0007 |
-| C_old | 64, 128, 256, 384 | 60.7, 64.9, 61, 61.4 | -0.0013 |
-| W_C_W768 | 64, 128, 256, 384 | 28.4, 28.9, 28.7, 28.6 | 0.0009 |
-| W_C_old | 64, 128, 256, 384 | 29.2, 31.9, 30.3, 29.7 | 0.0008 |
+| configuration | $L$ | query time (ms) | $\alpha$ | pairwise $\alpha$ |
+|---|---|---|---|---|
+| C_W1024 | 64, 128, 256, 384 | 522, 522, 525, 523 | 0.0007 | 0.0005, 0.0029, -0.0042 |
+| C_old | 64, 128, 256, 384 | 60.7, 64.9, 61, 61.4 | -0.0013 | 0.0318, -0.0293, 0.0042 |
+| W_C_W768 | 64, 128, 256, 384 | 28.4, 28.9, 28.7, 28.6 | 0.0009 | 0.0085, -0.0030, -0.0042 |
+| W_C_old | 64, 128, 256, 384 | 29.2, 31.9, 30.3, 29.7 | 0.0008 | 0.0417, -0.0245, -0.0161 |
 
 Per-step kernels against the width $R'$ at fixed test count and quadrature: exponent $p$ of the fit $t=a+b\,R'^{p}$ (nonlinear least squares, p1-scaling contract; CIs: p1-scaling contract: 10000 resamples, seed 20261017 (jcp-p1-scaling/p1stats.py)):
 
@@ -362,11 +362,11 @@ Per-step kernels against the width $R'$ at fixed test count and quadrature: expo
 
 New panel (2D, LSPG-CN, $\Delta t_0/4$, tight): distance to the finest rule against the point count $m$.
 
-| setting | rules | finest | valid cases | median distance to finest | worst distance to finest | slope in $m$ | 95% CI |
-|---|---|---|---|---|---|---|---|
-| R256 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.3e-05, 1.2e-05, 1.9e-06, 9.9e-07, 3.3e-07 | 1.4e-03, 6.0e-04, 2.8e-04, 8.8e-05, 4.2e-05 | -2.03 | [-2.353, -1.861] |
-| R384 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.5e-05, 1.1e-05, 1.6e-06, 9.5e-07, 3.7e-07 | 4.3e-03, 1.2e-03, 1.9e-04, 7.8e-05, 3.7e-05 | -2.03 | [-2.441, -1.821] |
-| R512 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 2.5e-04, 1.5e-05, 4.2e-06, 1.4e-06, 6.1e-07 | 1.2e-02, 1.6e-03, 6.8e-04, 5.5e-04, 2.3e-04 | -2.32 | [-2.879, -1.965] |
+| setting | rules | finest | valid cases | median distance to finest | worst distance to finest | slope in $m$ | 95% CI | pairwise slopes / note |
+|---|---|---|---|---|---|---|---|---|
+| R256 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.3e-05, 1.2e-05, 1.9e-06, 9.9e-07, 3.3e-07 | 1.4e-03, 6.0e-04, 2.8e-04, 8.8e-05, 4.2e-05 | -2.03 | [-2.353, -1.861] | -2.64, -2.21, -1.17, -2.43 |
+| R384 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 5.5e-05, 1.1e-05, 1.6e-06, 9.5e-07, 3.7e-07 | 4.3e-03, 1.2e-03, 1.9e-04, 7.8e-05, 3.7e-05 | -2.03 | [-2.441, -1.821] | -2.79, -2.36, -0.94, -2.14 |
+| R512 | gauss48, gauss64, gauss96, gauss128, gauss160 | gauss192 | 38/38 | 2.5e-04, 1.5e-05, 4.2e-06, 1.4e-06, 6.1e-07 | 1.2e-02, 1.6e-03, 6.8e-04, 5.5e-04, 2.3e-04 | -2.32 | [-2.879, -1.965] | -4.88, -1.58, -1.88, -1.91 |
 
 Consecutive rules (same case population):
 
@@ -388,7 +388,7 @@ Consecutive rules (same case population):
 | R512 | gauss128 → gauss160 | 38 | 1.37e-06 | 3.44e-04 |
 | R512 | gauss160 → gauss192 | 38 | 6.07e-07 | 2.35e-04 |
 
-Archived evidence (archived P1e quadrature check (jcp-p1-scaling); rollout_bar = registered pass flag). "Worst nonlinear-term discrepancy" is the largest relative difference of the nonlinear advection vector between the two rules, evaluated at the coarser rule's states (jcp-p1-scaling P1e); the rollout criterion is that lane's registered pass flag:
+Archived evidence (archived P1e quadrature check (jcp-p1-scaling); rollout_bar = registered pass flag). "Worst nonlinear-term discrepancy" is the largest relative difference of the nonlinear advection vector between the two rules, evaluated at the coarser rule's states (jcp-p1-scaling P1e); the rollout criterion is that lane's registered pass flag (its solver settings and threshold: `experiments/jcp-p1-scaling/DESIGN.md`, P1e):
 
 | setting | rules | $m$ | cases | median distance | worst distance | rollout criterion | worst nonlinear-term discrepancy |
 |---|---|---|---|---|---|---|---|

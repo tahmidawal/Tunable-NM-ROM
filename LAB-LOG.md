@@ -24399,3 +24399,7 @@ User found the error-against-cost scatter (`fig-bench-tunability`) hard to under
 ### Analysis section commented out — Claude Code
 
 User instruction (2026-12-11): comment out the analysis section "for now". `\input{sections/03-analysis}` is commented in `main.tex` (lane commit mirrored; Overleaf updated, compiles, 81 pages). The file is untouched. Eleven references to its labels now print as "??": `sec:analysis` (pp. 3, 4), `sec:analysis:visibility` (pp. 23, 42), `prop:onestep` (pp. 24, 31), `sec:analysis:checks` (pp. 25, 32), `cor:tests` and `eq:pythagoras` (p. 28), `prop:nested` (p. 29). Left as they are because the removal is temporary; if it becomes permanent those sentences must be reworded and the numerical-checks subsection moved.
+
+### Analysis section restored — Claude Code
+
+User asked for the analysis section back the same day. `\input{sections/03-analysis}` is active again in `main.tex`; 85 pages, no undefined references; lane mirrored, Overleaf `neurips26` updated and compiled.

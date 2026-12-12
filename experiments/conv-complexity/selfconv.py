@@ -190,6 +190,7 @@ def main():
     a = ap.parse_args()
     run = Path(a.run)
     o = two_d(run) if a.dim == 2 else three_d(run)
+    o['result_sha256'] = SC.sha_file(run / 'result.json')         # binds this file to the gated result (A2.6)
     Path(a.out).write_text(json.dumps(o, indent=1) + '\n')
     print('wrote', a.out)
 

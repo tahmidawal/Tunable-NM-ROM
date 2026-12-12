@@ -157,3 +157,38 @@ observations. The 2D G-score is `gscore2d.py` (score.py's `--check` reads c2grid
 `score.py --refs 2d_e0|3d_e0` unchanged. The stager now fails on a failed dry-run inventory.
 
 A1.9 **Concurrency** (2026-12-11): the lane cap is raised from 4 to 8 concurrent `cx_` jobs so the four 2D jobs run beside the four 3D jobs (CLAUDE.md: independent cells are submitted simultaneously). GPU-hour cap unchanged (25).
+
+## Amendment A2 (2026-12-11, after Codex review 2, `audits/codex-code-2.md`; results of c2oR128, c3fW256, c3fW512 had been read, so every A2 change is labelled post data where it changes a statistic)
+
+A2.1 **Family identities (report error, no rule change).** In the 2D full-order ladder (jcp-fom2d) CC is central advection
+with Crank–Nicolson + Rannacher start (second order) and UB is sign-upwind advection with backward Euler (first order in
+space and time). They share one initial-condition population. The UB orders near one are the expected first-order result.
+The E0 Richardson orders certify the CD + CN reference solver only.
+
+A2.2 **Cost to accuracy.** The registered front is jcp-fom2d's C1 Pareto front (configurations not beaten in screening
+cost, median error and worst error), all points of one job, fit of $\log t$ on $\log(\text{median }e)$. The median-only
+front restricted to $[3\times10^{-4},3\times10^{-2}]$ (A1.5) stays a labelled sensitivity analysis.
+
+A2.3 **Validity populations (post data).** New-run E0 tables (Q4) use only rollouts valid by their driver's flag (2D
+`verified` and `finite`, 3D `valid`); exclusions are counted. Contamination medians are taken over the ladder's own valid
+case population; missing comparator measurements are counted. Archived score files carry no validity flag; archived
+tables are labelled "all scored cases".
+
+A2.4 **Bootstrap of Q3 (post data).** Qualification is repeated on every bootstrap resample (distances and contamination
+resampled jointly by case); the interval is taken over resamples with at least two qualified pairs, and the fraction of
+resamples with fewer is reported.
+
+A2.5 **3D cost against steps (post data).** The A subject of each 3D A–B–A panel (fixed-sweep BE at $\Delta t_0$) enters
+the BE ladder as the median over all invocations of $\tfrac12(t_{A1}+t_{A2})$; only valid panels are fitted. These are
+end-to-end query timings (projection, adaptive start, sweeps, decode on the scoring lattice).
+
+A2.6 **Inventory binding.** An attempt is accepted only if its gate passed and its gate, E0 score and self-convergence
+files carry the same `result.json` sha256 and the result is complete; only accepted attempts enter any fit, and the report
+is final only when all eight are accepted. `process.sh` accepts only the eight production names, always verifies
+`OUTPUTS.sha256`, and checks the result job's own log.
+
+A2.7 **Reporting.** The all-width floor rate leads; the fit up to the minimum is descriptive. The anchor-based residual
+time error is a conditional Richardson estimate (assumes asymptotic second order), not a bound. Actual test counts $M$
+(3D: eigenvalue shells complete, $M\ge4R'$) are reported. Fixed-sweep = adaptive start, then $K$ sweeps per step.
+The archived P1e quadrature evidence is reported beside the new quadrature panel. Unavailable numbers are `null` in
+fits.json (strict JSON).

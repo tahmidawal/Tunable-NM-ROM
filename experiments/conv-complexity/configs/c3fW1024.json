@@ -1,0 +1,50 @@
+{
+ "attempt": "c3fW1024",
+ "driver": "c3run",
+ "mode": "grid",
+ "mesh": 65,
+ "cohort_seed": 923801,
+ "cohort_count": 64,
+ "refined_ref": "REF3D",
+ "gtol": 0.001,
+ "trust_fraction": 0.05,
+ "conv_bar": 2.5e-05,
+ "settings": [
+  {
+   "name": "W1024",
+   "bank": "W1024",
+   "Rp": 1024,
+   "a": 6,
+   "rule": "lat65536",
+   "converged": "gl80"
+  }
+ ],
+ "timing": {
+  "cases": 8,
+  "reps": 3,
+  "burn": 0.1,
+  "seed": 20261013,
+  "common_cases": 4,
+  "common_reps": 2,
+  "common_seed": 20261013
+ },
+ "grid": {
+  "dt_factors": [
+   1,
+   0.5,
+   0.25,
+   0.125
+  ],
+  "fs_schemes": [
+   "CN"
+  ],
+  "Ks": [
+   1
+  ],
+  "gal_factors": [],
+  "anchor_factors": []
+ },
+ "common_baseline": "W1024",
+ "common_baseline_fallback": "W1024",
+ "note": "conv-complexity: finer-step ladder of the archived c3grid (jcp-combined) setting; factor 1 repeats c3grid as a reproduction control"
+}

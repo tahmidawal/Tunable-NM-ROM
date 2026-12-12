@@ -1,0 +1,37 @@
+host=pax008 source_commit=0693946b6b3d90ad6888d5e9e87b03c12c9a1a19
+NVIDIA H200, GPU-0603978b-01ce-16f6-4753-599dad36006b, 143771 MiB
+10.235.106.36:/projects/paralab  4.6T  2.8T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+jax_backend=gpu x64=True precision=highest
+[mesh 65] bank rows [(512, 250047), (512, 250047)] 4.5s
+[mesh 65] Gram cond 1.0000, A (2052, 1024) 7.9s
+SETUP 18.4
+RUN W512 lat32768 vendor|BE|0.01|K1 11.0s eligible True 0 / 1600 33.4
+RUN W512 lat32768 fs|BE|0.01|K1 8.1s eligible True 0 / 1600 41.5
+RUN W512 lat32768 fs|CN|0.01|K1 8.9s eligible True 0 / 1600 51.7
+RUN W512 lat32768 ad|LSPG|BE|0.01|tight 12.8s eligible True 0 / 1600 64.6
+RUN W512 lat32768 ad|LSPG|BE|0.01|tighter 10.7s eligible True 0 / 1600 75.3
+RUN W512 lat32768 ad|LSPG|CN|0.01|tight 10.2s eligible True 0 / 1600 85.5
+RUN W512 lat32768 ad|LSPG|CN|0.01|tighter 10.8s eligible True 0 / 1600 96.3
+RUN W512 lat32768 fs|BE|0.005|K1 15.6s eligible True 0 / 3200 111.9
+RUN W512 lat32768 fs|CN|0.005|K1 16.8s eligible True 0 / 3200 128.7
+RUN W512 lat32768 ad|LSPG|BE|0.005|tight 17.6s eligible True 0 / 3200 146.3
+RUN W512 lat32768 ad|LSPG|BE|0.005|tighter 19.6s eligible True 0 / 3200 165.9
+RUN W512 lat32768 ad|LSPG|CN|0.005|tight 17.2s eligible True 0 / 3200 183.1
+RUN W512 lat32768 ad|LSPG|CN|0.005|tighter 19.2s eligible True 0 / 3200 202.3
+RUN W512 lat32768 fs|BE|0.0025|K1 18.4s eligible True 0 / 6400 220.7
+RUN W512 lat32768 fs|CN|0.0025|K1 18.4s eligible True 0 / 6400 239.2
+RUN W512 lat32768 ad|LSPG|BE|0.0025|tight 29.3s eligible True 0 / 6400 268.5
+RUN W512 lat32768 ad|LSPG|BE|0.0025|tighter 33.6s eligible True 0 / 6400 302.0
+RUN W512 lat32768 ad|LSPG|CN|0.0025|tight 28.7s eligible True 0 / 6400 330.7
+RUN W512 lat32768 ad|LSPG|CN|0.0025|tighter 32.5s eligible True 0 / 6400 363.2
+RUN W512 lat32768 fs|BE|0.00125|K1 34.6s eligible True 0 / 12800 397.8
+RUN W512 lat32768 fs|CN|0.00125|K1 34.8s eligible True 0 / 12800 432.6
+RUN W512 lat32768 ad|LSPG|BE|0.00125|tight 54.4s eligible True 0 / 12800 487.0
+RUN W512 lat32768 ad|LSPG|BE|0.00125|tighter 56.8s eligible True 0 / 12800 543.8
+RUN W512 lat32768 ad|LSPG|CN|0.00125|tight 54.5s eligible True 0 / 12800 598.3
+RUN W512 lat32768 ad|LSPG|CN|0.00125|tighter 55.5s eligible True 0 / 12800 653.8
+TIMING setting|W512 240 valid True 842.1
+TIMING common 8 valid True 850.7
+C3RUN COMPLETE
+ALL-DONE

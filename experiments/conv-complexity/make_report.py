@@ -87,10 +87,16 @@ def main():
       f'$R\'^{{{f(wr2.get("rate_up_to_min", wr2["rate"]))}}}$ in 2D (up to $R\'={int(wr2.get("Rp_min", 0)) or "—"}$) and '
       f'$R\'^{{{f(wr3["rate"])}}}$ in 3D. These rates are conditional on the quadrature sizes used.')
     if q3:
-        gal = [v for k, v in q3.items() if '|GAL|' in k and ok(v.get('q'))]
-        w(f'- **Reduced model in time.** By self-convergence, Galerkin rollouts reach their scheme order: '
-          + (', '.join(f'{k.split("|")[1]} {k.split("|")[3]} $q={f(v["q"])}$' for k, v in q3.items()
-                       if '|GAL|' in k and ok(v.get('q'))) or 'pending') + '.' + P)
+        gal = {k: v for k, v in q3.items() if '|GAL|' in k and k.endswith('|tight') and ok(v.get('q'))}
+        lsp = {k: v for k, v in q3.items() if 'LSPG|' in k and k.endswith('|tight') and 'pair_order_median' in v}
+        w(f'- **Reduced model in time.** By self-convergence (distance between rollouts at $\\Delta t$ and $\\Delta t/2$), '
+          f'Galerkin rollouts reach their scheme order: '
+          + (', '.join(f'{k.split("|")[1]} {k.split("|")[3]} $q={f(v["q"])}$ (CI {ci(v["ci"], 2)})' for k, v in sorted(gal.items()))
+             or 'pending') + '. LSPG second-order schemes lose order as $\\Delta t$ falls (finest-pair orders '
+          + ', '.join(f'{k.split("|")[1]} {k.split("|")[3]} {f(v["pair_order_median"][-1])}' for k, v in sorted(lsp.items())
+                      if '|BE|' not in k)
+          + '), consistent with the LSPG test space itself depending on $\\Delta t$ (not tested here); their error is dominated by the width floor at '
+            'every step used here.' + P)
     w('')
     w('```mermaid')
     w('flowchart LR')

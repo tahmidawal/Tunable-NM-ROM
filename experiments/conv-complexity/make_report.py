@@ -104,14 +104,18 @@ def build(F):
     if q3:
         gal = {k: v for k, v in q3.items() if '|GAL|' in k and k.endswith('|tight') and 'median_d' in v}
         if gal:
-            w('- **Reduced model in time (Galerkin, the only form with a formal order).** Self-convergence orders: '
+            w('- **Reduced model in time (Galerkin, tight solves; the only form with a formal order).** Self-convergence orders: '
               + '; '.join(f'{nm(k.split("|", 1)[1].rsplit("|", 1)[0])} $q={f(v["q"])}$ (CI {ci(v["ci"], 2)}; pairwise medians '
                           f'{", ".join(f(x) for x in v["pair_order_median"])})' for k, v in sorted(gal.items()))
               + '. The fitted $q$ is the slope of the median distances; the pairwise medians are per-case orders, which are '
-                'robust to a few cases that are pre-asymptotic at the coarsest step.' + P)
-        lsp = {k: v for k, v in q3.items() if 'LSPG|' in k and k.endswith('|tight') and 'median_d' in v}
+                'robust to a few cases that are pre-asymptotic at the coarsest step'
+              + ''.join(f' (e.g. {nm(k.split("|", 1)[1].rsplit("|", 1)[0])}: coarsest-pair order {f(math.log2(v["median_d"][0] / v["median_d"][1]))} '
+                        f'from the median distances, {f(v["pair_order_median"][0])} as the median of case orders)'
+                        for k, v in sorted(gal.items())[:99] if abs(math.log2(v['median_d'][0] / v['median_d'][1]) - v['pair_order_median'][0]) > .1)
+              + '.' + P)
+        lsp = {k: v for k, v in q3.items() if 'median_d' in v and (('LSPG|' in k and k.endswith('|tight')) or '|fs|' in k)}
         if lsp:
-            w('- **Reduced model in time (LSPG and fixed sweeps: empirical orders).** Fitted orders over qualified pairs: '
+            w('- **Reduced model in time (LSPG with tight solves, and 3D fixed sweeps: empirical orders).** Fitted orders over qualified pairs: '
               + '; '.join(f'{nm(k.split("|", 1)[1].rsplit("|", 1)[0])} {f(v["q"])}' for k, v in sorted(lsp.items()))
               + '. Pairwise orders per step are in Q3; where the second-order LSPG schemes fall toward one at small '
                 '$\\Delta t$, this is an observation, not a tested mechanism.' + P)
@@ -159,7 +163,7 @@ def build(F):
         s, t = v['space'], v['time']
         rows.append([fam, 'space order (registered)', f(s['p_h']), s['label'], f'$\\Delta t={s["dt"]}$, $L$ = {", ".join(map(str, s["fit_L"]))}'])
         rows.append([fam, 'time order (registered)', f(t['registered']['q']), t['registered']['label'],
-                     f'$L={t["L"]}$; error $\\ge$ {sci(t["registered"]["threshold"])} (3 × the $L={t["registered"]["reference_mesh"]}$ smallest-step error)'])
+                     f'$L={t["L"]}$; error $\\ge$ {sci(t["registered"]["threshold"], 4)} (3 × the $L={t["registered"]["reference_mesh"]}$ smallest-step error)'])
         rows.append([fam, 'time order (sensitivity)', f(t['sensitivity']['q']), t['sensitivity']['label'], '$\\Delta t\\le0.0125$'])
         a_ = v['alpha_per_run']
         rows.append([fam, 'cost per run $\\alpha$', f(a_['median']), f'range {f(a_["range"][0])}–{f(a_["range"][1])}',
@@ -187,8 +191,10 @@ def build(F):
     w('')
     w(tab(['solver', '$L$', 'median error', 'seconds per run', '$\\alpha$ ($L\\ge128$)', 'registered space fit'], rows))
     w('')
-    w('At fixed $\\Delta t$ the 3D error stalls at the time-step error, so the registered rule admits no mesh range; the 3D '
-      'order is the E0 Richardson value above.')
+    w(f'These 3D ladders use {q1["3d|CC|0.01"]["n_cases"]} cases at one fixed step, so mesh refinement mixes space and '
+      'time error; neither ladder admits a registered space fit (pairwise slopes: '
+      + '; '.join(f'{fam.split("|")[0]} ' + ', '.join(f(x) for x in q1[f"3d|{fam}"]["pairwise_p_h"]) for fam in ('CC|0.01', 'UB|0.01'))
+      + '). The E0 Richardson orders above belong to the reference solver alone.')
     w('')
     # ---------------------------------------------------------------- Q2
     w('## Q2. Reduced model: error against the output mesh')
@@ -200,11 +206,11 @@ def build(F):
     for k, v in sorted(q2.items()):
         d, cfg = k.split('|', 1)
         if 'p_h' not in v:
-            rows.append([d.upper(), nm(cfg), ', '.join(map(str, v['L'])), '—', '—', '—', v.get('note', '')])
+            rows.append([d.upper(), nm(cfg), ', '.join(map(str, v['L'])), '—', '—', '—', '—', '—', v.get('note', '')])
             continue
-        rows.append([d.upper(), nm(cfg), ', '.join(map(str, v['L'])), ', '.join(pct(x) for x in v['median']), f(v['p_h'], 4),
-                     ci(v['ci'], 4), 'flat' if v['flat'] else 'not flat'])
-    w(tab(['dim', 'configuration', '$L$', 'median error', 'slope $p_h$', '95% CI', 'verdict'], rows))
+        rows.append([d.upper(), nm(cfg), ', '.join(map(str, v['L'])), v['cases'], ', '.join(pct(x) for x in v['median']),
+                     ', '.join(f(x, 3) for x in v['pairwise']), f(v['p_h'], 4), ci(v['ci'], 4), 'flat' if v['flat'] else 'not flat'])
+    w(tab(['dim', 'configuration', '$L$', 'cases', 'median error', 'pairwise slopes', 'slope $p_h$', '95% CI', 'verdict'], rows))
     w('')
     # ---------------------------------------------------------------- Q3
     w('## Q3. Reduced model: time order by self-convergence' + P)
@@ -224,12 +230,19 @@ def build(F):
                 continue
             d, rest = k.split('|', 1)
             qual = ''.join('Q' if x else '·' for x in v['qualified'])
-            rows.append([d.upper(), nm(rest), f'{v["cases_valid"]}/{v["cases_total"]}', ', '.join(sci(x, 1) for x in v['median_d']),
-                         ', '.join(sci(x, 0) if ok(x) else '—' for x in v['contamination']), qual,
-                         ', '.join(f(x) for x in v['pair_order_median']), f(v.get('q')), ci(v.get('ci'), 2),
-                         f(v['bootstrap_insufficient_fraction'], 3), v['label']])
+            rows.append([d.upper(), nm(rest), f'{v["cases_valid"]}/{v["cases_total"]}', ', '.join(sci(x, 2) for x in v['median_d']),
+                         ', '.join(sci(x, 2) if ok(x) else '—' for x in v['contamination']),
+                         ', '.join(f'{x:.3g}' if ok(x) else '—' for x in v['ratio_to_threshold']), qual,
+                         ', '.join(f(x) + ('' if a_ else '*') for x, a_ in zip(v['pair_order_median'], v['pair_order_all_qualified'])),
+                         f(v.get('q')), ci(v.get('ci'), 2), f(v['bootstrap_insufficient_fraction'], 3),
+                         sum(v['contamination_missing_cases']), v['label']])
         w(tab(['dim', 'setting · form · scheme · level', 'valid cases', 'median $d$, coarse→fine', 'contamination',
-               'qualified', 'pairwise order', 'fitted $q$', '95% CI', 'resamples < 2 pairs', 'fit'], rows))
+               '$d$ / threshold', 'qualified', 'pairwise order', 'fitted $q$', '95% CI', 'resamples < 2 pairs',
+               'missing contamination values', 'fit'], rows))
+        w('')
+        w('Pairwise orders marked * involve at least one unqualified distance. "$d$ / threshold" is the median distance '
+          'divided by ten times the contamination; a pair qualifies iff it is at least 1. The requalifying bootstrap and '
+          'the validity populations are post-data amendments (A2.3, A2.4).')
         w('')
         fsa = {k: v for k, v in q3.items() if 'fs_vs_adaptive' in k}
         if fsa:
@@ -276,11 +289,15 @@ def build(F):
         new = {k: v for k, v in T[d]['new'].items() if '|tighter' not in k and 'rule=' not in k}
         if not new:
             continue
-        w(f'{d.upper()} total E0 error against $\\Delta t$, new runs (driver-valid rollouts only; '
-          f'{sum(T[d]["new_excluded_invalid"].values())} invalid rollouts excluded):' + P)
+        X = T[d]['new_excluded_invalid']
+        w(f'{d.upper()} total E0 error against $\\Delta t$, new runs, driver-valid rollouts only (A2.3, post data). '
+          f'The `tighter` arms (solver-contamination controls) and the quadrature-panel runs are omitted from this table; '
+          f'{len(X["detail"])} invalid rollout(s) excluded'
+          + (': ' + '; '.join(f'{nm(x["attempt"] + "|" + x["arm"])} at $\\Delta t={x["dt"]:g}$, case {x["case"]}' for x in X['detail']) if X['detail'] else '')
+          + '.' + P)
         w('')
         rows = [[nm(k), ', '.join(f'{x:g}' for x in v['dt']), ', '.join(pct(x, 4) for x in v['median']),
-                 ', '.join(pct(x, 3) for x in v['worst']), ', '.join(map(str, sorted(set(v['n']))))] for k, v in sorted(new.items())]
+                 ', '.join(pct(x, 3) for x in v['worst']), ', '.join(map(str, v['n']))] for k, v in sorted(new.items())]
         w(tab(['arm', '$\\Delta t$', 'median error', 'worst error', 'cases'], rows))
         w('')
     rep = q4['reproduction']
@@ -315,7 +332,8 @@ def build(F):
     K = q5['kernels_vs_Rp']
     rows = [[d, name, f(v['point']['p']), ci(v['ci']), f(v['p_flops']), f(v['p_bytes'])]
             for d, KK in (('2D', K['d2']), ('3D', K['d3'])) for name, v in KK.items()]
-    w(f"Per-step kernels against the width $R'$ at fixed test count and quadrature (exponent of time in $R'$; CIs: {K['bootstrap']}):")
+    w(f"Per-step kernels against the width $R'$ at fixed test count and quadrature: exponent $p$ of the fit $t=a+b\\,R'^{{p}}$ "
+      f"(nonlinear least squares, p1-scaling contract; CIs: {K['bootstrap']}):")
     w('')
     w(tab(['dim', 'kernel', 'measured exponent', '95% CI', 'flop-count exponent', 'byte-count exponent'], rows))
     w('')
@@ -323,7 +341,7 @@ def build(F):
         rows = [[nm(k), ', '.join(map(str, v['steps'])), ', '.join(ms(x) for x in v['median_seconds']), f(v['exponent_vs_steps'], 3),
                  ', '.join(f(x) for x in v['pairwise'])] for k, v in sorted(q5['cost_vs_dt_3d'].items())]
         w('3D query time against the number of steps (in-job A–B–A panels, valid panels only; end-to-end query incl. '
-          'projection, adaptive start and decode):' + P)
+          'projection, adaptive start and decode; the A subject enters as the median of $(t_{A1}+t_{A2})/2$, A2.5, post data):' + P)
         w('')
         w(tab(['arm', 'steps', 'median time (ms)', 'exponent', 'pairwise'], rows))
         w('')
@@ -341,6 +359,12 @@ def build(F):
             w(tab(['setting', 'rules', 'finest', 'valid cases', 'median distance to finest', 'worst distance to finest',
                    'slope in $m$', '95% CI'], rows))
             w('')
+            rows = [[k[3:], nm(pr.replace('->', ' → ')), c['cases'], sci(c['median'], 2), sci(c['worst'], 2)]
+                    for k, v in sorted(new.items()) for pr, c in sorted(v['consecutive'].items(), key=lambda kv: int(kv[0].split('->')[0][5:]))]
+            w('Consecutive rules (same case population):')
+            w('')
+            w(tab(['setting', 'rules', 'cases', 'median distance', 'worst distance'], rows))
+            w('')
         else:
             w('*New panel pending.*')
             w('')
@@ -348,9 +372,12 @@ def build(F):
         rows = [[nm(k), f'{v["rules"][0]} → {v["rules"][1]}', f'{v["m"][0]} → {v["m"][1]}', v['cases'], sci(v['median'], 1),
                  sci(v['worst'], 1), 'pass' if v['rollout_bar'] else 'FAIL', sci(v['worst_rho'], 1)]
                 for k, B_ in sorted(A['pairs'].items()) for pr, v in B_.items()]
-        w(f'Archived evidence ({A["label"]}):')
+        w(f'Archived evidence ({A["label"]}). "Worst nonlinear-term discrepancy" is the largest relative difference of the '
+          'nonlinear advection vector between the two rules, evaluated at the coarser rule\'s states (jcp-p1-scaling P1e); '
+          'the rollout criterion is that lane\'s registered pass flag:')
         w('')
-        w(tab(['setting', 'rules', '$m$', 'cases', 'median distance', 'worst distance', 'rollout criterion', 'worst residual ratio'], rows))
+        w(tab(['setting', 'rules', '$m$', 'cases', 'median distance', 'worst distance', 'rollout criterion',
+               'worst nonlinear-term discrepancy'], rows))
         w('')
     # ---------------------------------------------------------------- gates
     w('## Attempts and gates')

@@ -121,6 +121,16 @@ def inventory():
                 M = {n: dict(Rp=v['Rp'], M=v['M'], rule=next(x['rule'] for x in cfg['settings'] if x['name'] == n))
                      for n, v in res['settings'].items()}
                 timing = res['timing']
+            ar = CHECKS / f'accept-{a}.json'                                   # codex-code-3 items 1-3
+            if ar.exists():
+                rec = load(ar)
+                out_ = files['result'].parent
+                chk['accept_record'] = (rec.get('result_sha256') == sha and
+                                        all(sha_file(out_ / n) == h for n, h in rec['archives'].items()) and
+                                        set(rec['archives']) == {p.name for p in out_.glob('W_*.npz')} and
+                                        all(sha_file(HERE / v['path']) == v['sha256'] for v in rec['files'].values()))
+            else:
+                chk['accept_record'] = False
             ok = all(chk.values())
             info[a] = dict(status='accepted' if ok else 'rejected', checks=chk, job_id=res.get('job_id'), gpu=res.get('gpu'),
                            commit=res.get('commit'), result_sha256=sha, settings=M,
@@ -315,9 +325,13 @@ def q3_order(acc):
                         if c1 is None or c2 is None:
                             cont.append(None)
                             continue
-                        c = max(fmed(c1[idx]), fmed(c2[idx]))
+                        m1, m2 = fmed(c1[idx]), fmed(c2[idx])
+                        if not (np.isfinite(m1) and np.isfinite(m2)):           # an endpoint unmeasured in this sample
+                            cont.append(None)
+                            continue
+                        c = max(m1, m2)
                         cont.append(c)
-                        if np.isfinite(c) and md[i] >= 10 * c:
+                        if md[i] >= 10 * c:
                             ok.append(i)
                     return md, ok, cont
 
@@ -339,6 +353,8 @@ def q3_order(acc):
                            contamination=cont, contamination_source=[f'{a[1]}/{b[1]}' if a[1] != b[1] else a[1] for a, b in C],
                            contamination_missing_cases=[a[2] + b[2] for a, b in C],
                            qualified=[i in ok for i in range(len(dts))], qualified_pairs=[dts[i] for i in ok],
+                           ratio_to_threshold=[None if c is None or c == 0 else float(md[i] / (10 * c)) for i, c in enumerate(cont)],
+                           pair_order_all_qualified=[bool(i in ok and i + 1 in ok) for i in range(len(dts) - 1)],
                            solver_limited_pairs=[dts[i] for i in range(len(dts)) if cont[i] is not None and i not in ok],
                            unmeasured_pairs=[dts[i] for i in range(len(dts)) if cont[i] is None],
                            bootstrap_insufficient_fraction=short / B)
@@ -373,7 +389,7 @@ def table(arms):
 def new_scores(acc, dim):
     """{arm: {dt: {case: e}}} from the accepted attempts' E0 scores, driver-valid rollouts only (A2.3)."""
     arms = defaultdict(lambda: defaultdict(dict))
-    used, excluded = [], defaultdict(int)
+    used, excluded, detail = [], defaultdict(int), []
     for att, A in acc.items():
         if A['dim'] != dim:
             continue
@@ -398,11 +414,12 @@ def new_scores(acc, dim):
                 case = p[-1]
             if not A['valid'][k]:
                 excluded[arm] += 1
+                detail.append(dict(attempt=att, arm=arm, dt=float(d), case=case))
                 continue
             d = f'{float(d):.10g}'
             assert case not in arms[arm][d], ('duplicate observation', dim, arm, d, case)
             arms[arm][d][case] = e
-    return arms, used, dict(excluded)
+    return arms, used, dict(excluded=dict(excluded), detail=detail)
 
 
 def q4_floor(acc):
@@ -551,7 +568,7 @@ def q6_quad(acc):
             rec = dict(attempt=att, run=qr, rules=rules, m=m, finest=qr['finest'], cases_total=len(raw[0]), cases_valid=len(okc))
             cons = {}
             for k, v in S['quad']['consecutive'].items():
-                a_ = np.array([np.nan if x is None else x for x in v], float)
+                a_ = np.array([np.nan if v[c] is None else v[c] for c in okc], float)      # common population (codex-code-3 item 7)
                 cons[k] = dict(median=fmed(a_), worst=float(np.nanmax(a_)) if np.isfinite(a_).any() else None,
                                cases=int(np.isfinite(a_).sum()))
             rec['consecutive'] = cons

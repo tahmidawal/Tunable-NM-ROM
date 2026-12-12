@@ -1,0 +1,27 @@
+{
+ "run": "runs/c2oR128/archive/output",
+ "result_sha256": "5fbe1e67d326d3c46c4215a000cd71f9a0a24eb90d2f3dd40783d1f6e1b6a3c2",
+ "smoke": false,
+ "attempt": "c2oR128",
+ "gate": {
+  "compared": 61560,
+  "expected": 61560,
+  "worst": 3.469446951953614e-17,
+  "failures": 0,
+  "nonfinite": 0,
+  "rows_without_archive": 0,
+  "archive_without_rows": 0,
+  "inventory_mismatch": 0,
+  "unverified_rows": 1,
+  "g1a_all_passed": true,
+  "g1a_count": 38,
+  "status": "pass"
+ },
+ "controls": {
+  "case_swap": 1.116835354898854,
+  "time_shift": 0.1756991264695649,
+  "ST_S_swap": 0.002903119900703492,
+  "coordinate_shift_field_t005": 0.022393561822630026,
+  "all_break": true
+ }
+}

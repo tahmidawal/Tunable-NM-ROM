@@ -1,12 +1,13 @@
 # Convergence orders and cost exponents of the full-order solver and the reduced model (2D and 3D Burgers)
 
-Empirical spatial and temporal convergence orders, cost-versus-size exponents, width floors and quadrature convergence for the full-order central-difference solver and the span model, as asked at the 2026-12-11 meeting. Numbers are generated from `experiments/conv-complexity/checks/fits.json` on branch `exp/2026-12-11-convergence-complexity`. 0 of the 8 production attempts are in; every table built on them is marked provisional.
+Empirical spatial and temporal convergence orders, cost-versus-size exponents, width floors and quadrature convergence for the full-order central-difference solver and the span model, as asked at the 2026-12-11 meeting. Numbers are generated from `experiments/conv-complexity/checks/fits.json` on branch `exp/2026-12-11-convergence-complexity`. 2 of the 8 production attempts are in; every table built on them is marked provisional.
 
 ## The answer in brief
 
 - **Full-order solver.** Second order in space and time, as designed: the Richardson order of the reference solver is $p=1.994$ in 2D (95% CI [1.989, 1.998], 38 cases) and $p=1.999$ in 3D (64 cases). Its cost per run grows like $n^{\alpha}$ with $\alpha=0.99$ (2D) and $\alpha=1.05$ (3D), where $n$ is the number of grid points.
 - **Reduced model against the mesh.** The model error does not change with the output mesh: the fitted $e\propto h^{p}$ slopes lie in $[-0.003, 0.013]$ over 6 2D and 4 3D configurations, with every bootstrap CI inside $\pm 0.1$. The model solve time has $\alpha\in[-0.008, 0.003]$, so it is independent of $n$; only decoding onto a mesh grows with $n$.
 - **Reduced model against its width.** The converged error floor falls with the bank width $R'$ at rate $R'^{-2.27}$ in 2D (up to $R'=384$) and $R'^{-1.57}$ in 3D. These rates are conditional on the quadrature sizes used.
+- **Reduced model in time.** By self-convergence, Galerkin rollouts reach their scheme order: R128 BDF2 $q=2.03$, R128 BDF2 $q=2.03$, R128 BDF2 $q=2.03$, R128 CN $q=2.00$, R128 CN $q=2.00$, R128 CN $q=2.00$. *(provisional: production attempts gated so far: c2oR128, c3fW256)*
 
 ```mermaid
 flowchart LR
@@ -80,9 +81,36 @@ Slope of the median error against $h=1/L$; a slope of zero means the model error
 | 3D | W_C_W768 | 64, 128, 256, 384 | 0.335%, 0.329%, 0.327%, 0.327% | 0.0132 | [-0.0024, 0.0411] | flat |
 | 3D | W_C_old | 64, 128, 256, 384 | 0.642%, 0.631%, 0.632%, 0.632% | 0.0078 | [-0.0072, 0.0259] | flat |
 
-## Q3. Reduced model: time order by self-convergence *(provisional: production attempts gated so far: none)*
+## Q3. Reduced model: time order by self-convergence *(provisional: production attempts gated so far: c2oR128, c3fW256)*
 
-*Pending: no production self-convergence file yet.*
+Observed order $q=\log_2 d(\Delta t)/d(\Delta t/2)$, where $d$ is the distance between rollouts at $\Delta t$ and $\Delta t/2$. A halving pair counts only if its distance is at least ten times the solver-tolerance contamination of both rollouts. Only Galerkin (GAL) carries a formal order expectation (the scheme order); LSPG and fixed-sweep (fs) orders are empirical.
+
+| dim | setting|form|scheme|level | valid cases | median $d$ (coarse→fine) | pairwise order | qualified pairs | fitted $q$ | 95% CI | fit |
+|---|---|---|---|---|---|---|---|---|
+| 2D | R128|GAL|BDF2|prod | 38/38 | 8.6e-04, 2.1e-04, 5.1e-05, 1.3e-05 | 2.05, 2.02, 2.01 | 4 | 2.03 | [2.01, 2.06] | 4-point fit |
+| 2D | R128|GAL|BDF2|tight | 38/38 | 8.6e-04, 2.1e-04, 5.1e-05, 1.3e-05 | 2.05, 2.02, 2.01 | 4 | 2.03 | [2.01, 2.06] | 4-point fit |
+| 2D | R128|GAL|BDF2|tighter | 38/38 | 8.6e-04, 2.1e-04, 5.1e-05, 1.3e-05 | 2.05, 2.02, 2.01 | 4 | 2.03 | [2.01, 2.06] | 4-point fit |
+| 2D | R128|GAL|CN|prod | 38/38 | 1.9e-04, 4.6e-05, 1.2e-05, 2.9e-06 | 2.00, 2.00, 2.00 | 4 | 2.00 | [2.00, 2.00] | 4-point fit |
+| 2D | R128|GAL|CN|tight | 38/38 | 1.9e-04, 4.6e-05, 1.2e-05, 2.9e-06 | 2.00, 2.00, 2.00 | 4 | 2.00 | [2.00, 2.00] | 4-point fit |
+| 2D | R128|GAL|CN|tighter | 38/38 | 1.9e-04, 4.6e-05, 1.2e-05, 2.9e-06 | 2.00, 2.00, 2.00 | 4 | 2.00 | [2.00, 2.00] | 4-point fit |
+| 2D | R128|LSPG|BDF2|prod | 38/38 | 9.1e-04, 2.3e-04, 7.6e-05, 3.9e-05 | 1.83, 1.47, 1.05 | 2 | 1.99 | [1.68, 2.06] | two-point slope |
+| 2D | R128|LSPG|BDF2|tight | 38/38 | 9.0e-04, 2.3e-04, 7.7e-05, 3.7e-05 | 1.82, 1.43, 1.12 | 4 | 1.54 | [1.40, 1.80] | 4-point fit |
+| 2D | R128|LSPG|BDF2|tighter | 37/38 | 9.1e-04, 2.4e-04, 7.8e-05, 3.7e-05 | 1.82, 1.42, 1.11 | 4 | 1.55 | [1.39, 1.82] | 4-point fit |
+| 2D | R128|LSPG|BE|prod | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.5e-04 | 0.95, 0.97, 0.98 | 4 | 0.96 | [0.95, 0.98] | 4-point fit |
+| 2D | R128|LSPG|BE|tight | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.5e-04 | 0.95, 0.97, 0.99 | 4 | 0.97 | [0.95, 0.98] | 4-point fit |
+| 2D | R128|LSPG|BE|tighter | 38/38 | 4.8e-03, 2.5e-03, 1.3e-03, 6.5e-04 | 0.95, 0.97, 0.99 | 4 | 0.97 | [0.95, 0.98] | 4-point fit |
+| 2D | R128|LSPG|CNR|prod | 38/38 | 1.4e-03, 3.8e-04, 1.1e-04, 3.7e-05 | 1.87, 1.70, 1.35 | 2 | 1.91 | [1.75, 1.96] | two-point slope |
+| 2D | R128|LSPG|CNR|tight | 38/38 | 1.4e-03, 3.8e-04, 1.0e-04, 3.4e-05 | 1.87, 1.73, 1.42 | 4 | 1.81 | [1.60, 1.88] | 4-point fit |
+| 2D | R128|LSPG|CNR|tighter | 38/38 | 1.4e-03, 3.8e-04, 1.0e-04, 3.4e-05 | 1.87, 1.73, 1.42 | 4 | 1.81 | [1.60, 1.88] | 4-point fit |
+| 2D | R128|LSPG|CN|prod | 38/38 | 2.2e-04, 9.0e-05, 4.8e-05, 2.7e-05 | 1.08, 0.91, 0.97 | 1 | — | — | insufficient qualified pairs |
+| 2D | R128|LSPG|CN|tight | 38/38 | 2.2e-04, 8.7e-05, 4.9e-05, 2.5e-05 | 1.12, 0.92, 0.94 | 4 | 1.02 | [0.92, 1.32] | 4-point fit |
+| 2D | R128|LSPG|CN|tighter | 38/38 | 2.2e-04, 8.7e-05, 4.9e-05, 2.5e-05 | 1.12, 0.92, 0.94 | 4 | 1.02 | [0.92, 1.32] | 4-point fit |
+| 3D | W256|ad-LSPG|BE|tight | 64/64 | 7.4e-03, 4.0e-03, 2.1e-03 | 0.91, 0.95 | 3 | 0.92 | [0.90, 0.95] | 3-point fit |
+| 3D | W256|ad-LSPG|BE|tighter | 64/64 | 7.4e-03, 4.0e-03, 2.1e-03 | 0.91, 0.95 | 3 | 0.92 | [0.90, 0.95] | 3-point fit |
+| 3D | W256|ad-LSPG|CN|tight | 64/64 | 5.1e-04, 1.5e-04, 4.6e-05 | 1.83, 1.35 | 3 | 1.73 | [1.39, 1.92] | 3-point fit |
+| 3D | W256|ad-LSPG|CN|tighter | 64/64 | 5.1e-04, 1.5e-04, 4.6e-05 | 1.83, 1.35 | 3 | 1.73 | [1.39, 1.92] | 3-point fit |
+| 3D | W256|fs|BE|K1 | 64/64 | 7.4e-03, 4.0e-03, 2.1e-03 | 0.91, 0.96 | 3 | 0.92 | [0.90, 0.95] | 3-point fit |
+| 3D | W256|fs|CN|K1 | 64/64 | 5.1e-04, 1.5e-04, 5.1e-05 | 1.87, 1.16 | 3 | 1.67 | [1.36, 1.90] | 3-point fit |
 
 ## Q4. Width floor and total error against $\Delta t$
 
@@ -105,6 +133,8 @@ Floor = Galerkin-BDF2 error at $\Delta t_0/16$ with a tight solve, i.e. the erro
 | 3D | 256, 512, 768, 1024 | -1.57 | [-1.701, -1.398] | — | — | -1.76, -1.59, -0.90 |
 
 Rates are conditional on M = 4R' and the settings' quadrature rules (A1.6). In 2D the floor at $R'=512$ is above the $R'=384$ floor, so the fit up to the minimum is reported alongside the all-width fit.
+
+Reproduction of archived arms by the new runs at identical (arm, $\Delta t$): 20 cells compared, worst relative difference 3.12e-13. *(provisional: production attempts gated so far: c2oR128, c3fW256)*
 
 ## Q5. Cost exponents of the reduced model
 
@@ -143,13 +173,23 @@ Per-step kernels against the width $R'$ at fixed quadrature (exponent of time in
 | 3D | N | 1.01 | [0.985, 1.036] | 1.00 | 1.00 |
 | 3D | chol | 1.03 | [1.031, 1.037] | 2.98 | 2.00 |
 
-## Q6. Quadrature convergence *(provisional: production attempts gated so far: none)*
+3D solve time against the number of steps (in-job A–B–A timing panels): *(provisional: production attempts gated so far: c2oR128, c3fW256)*
+
+| arm | steps | median seconds | exponent | panel valid |
+|---|---|---|---|---|
+| W256|fs|BE|K1 | 200, 100, 50 | 126 ms, 67.6 ms, 34.6 ms | 0.933 | True |
+| W256|fs|CN|K1 | 200, 100, 50, 25 | 125 ms, 66.8 ms, 34.2 ms, 18.3 ms | 0.927 | True |
+
+## Q6. Quadrature convergence *(provisional: production attempts gated so far: c2oR128, c3fW256)*
 
 *Pending: no production quadrature panel yet.*
 
 ## Gates
 
-*No production gate yet.*
+| attempt | status | compared | worst | controls break |
+|---|---|---|---|---|
+| c2oR128 | pass | 61560 | 3.47e-17 | True |
+| c3fW256 | pass | 9600 | 4.16e-17 | True |
 
 ## Glossary
 

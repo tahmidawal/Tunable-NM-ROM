@@ -1,0 +1,37 @@
+host=pax009 source_commit=0693946b6b3d90ad6888d5e9e87b03c12c9a1a19
+NVIDIA H200, GPU-fcc62a4a-0c50-98b3-7ea0-5b7c13f182ec, 143771 MiB
+10.235.106.35:/projects/paralab  4.6T  2.8T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+jax_backend=gpu x64=True precision=highest
+[mesh 65] bank rows [(256, 250047), (768, 250047)] 6.1s
+[mesh 65] Gram cond 1.0000, A (1027, 1024) 9.8s
+SETUP 20.8
+RUN W256 gl24 vendor|BE|0.01|K1 7.7s eligible True 0 / 1600 32.4
+RUN W256 gl24 fs|BE|0.01|K1 4.8s eligible True 0 / 1600 37.2
+RUN W256 gl24 fs|CN|0.01|K1 5.6s eligible True 0 / 1600 44.2
+RUN W256 gl24 ad|LSPG|BE|0.01|tight 5.1s eligible True 0 / 1600 49.3
+RUN W256 gl24 ad|LSPG|BE|0.01|tighter 3.2s eligible True 0 / 1600 52.5
+RUN W256 gl24 ad|LSPG|CN|0.01|tight 3.0s eligible True 0 / 1600 55.4
+RUN W256 gl24 ad|LSPG|CN|0.01|tighter 3.1s eligible True 0 / 1600 58.6
+RUN W256 gl24 fs|BE|0.005|K1 9.4s eligible True 0 / 3200 68.0
+RUN W256 gl24 fs|CN|0.005|K1 11.3s eligible True 0 / 3200 79.3
+RUN W256 gl24 ad|LSPG|BE|0.005|tight 4.8s eligible True 0 / 3200 84.1
+RUN W256 gl24 ad|LSPG|BE|0.005|tighter 5.4s eligible True 0 / 3200 89.4
+RUN W256 gl24 ad|LSPG|CN|0.005|tight 4.7s eligible True 0 / 3200 94.1
+RUN W256 gl24 ad|LSPG|CN|0.005|tighter 5.3s eligible True 0 / 3200 99.4
+RUN W256 gl24 fs|BE|0.0025|K1 5.8s eligible True 0 / 6400 105.2
+RUN W256 gl24 fs|CN|0.0025|K1 5.8s eligible True 0 / 6400 110.9
+RUN W256 gl24 ad|LSPG|BE|0.0025|tight 7.6s eligible True 0 / 6400 118.6
+RUN W256 gl24 ad|LSPG|BE|0.0025|tighter 8.9s eligible True 0 / 6400 127.5
+RUN W256 gl24 ad|LSPG|CN|0.0025|tight 7.5s eligible True 0 / 6400 134.9
+RUN W256 gl24 ad|LSPG|CN|0.0025|tighter 8.6s eligible True 0 / 6400 143.5
+RUN W256 gl24 fs|BE|0.00125|K1 9.7s eligible True 0 / 12800 153.2
+RUN W256 gl24 fs|CN|0.00125|K1 9.6s eligible True 0 / 12800 162.8
+RUN W256 gl24 ad|LSPG|BE|0.00125|tight 13.8s eligible True 0 / 12800 176.7
+RUN W256 gl24 ad|LSPG|BE|0.00125|tighter 14.4s eligible True 0 / 12800 191.1
+RUN W256 gl24 ad|LSPG|CN|0.00125|tight 13.8s eligible True 0 / 12800 204.9
+RUN W256 gl24 ad|LSPG|CN|0.00125|tighter 14.0s eligible True 0 / 12800 218.9
+TIMING setting|W256 240 valid True 329.8
+TIMING common 8 valid True 336.2
+C3RUN COMPLETE
+ALL-DONE

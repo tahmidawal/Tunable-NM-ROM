@@ -1,0 +1,102 @@
+{
+ "attempt": "c2oR384",
+ "driver": "c2order",
+ "mesh": 1024,
+ "cohorts": [
+  "dev6",
+  "val32"
+ ],
+ "settings": [
+  {
+   "name": "R384",
+   "Rp": 384,
+   "rule": "gauss128"
+  }
+ ],
+ "ladder": {
+  "forms_schemes": [
+   [
+    "LSPG",
+    "BE"
+   ],
+   [
+    "LSPG",
+    "CN"
+   ],
+   [
+    "LSPG",
+    "CNR"
+   ],
+   [
+    "LSPG",
+    "BDF2"
+   ],
+   [
+    "GAL",
+    "CN"
+   ],
+   [
+    "GAL",
+    "BDF2"
+   ]
+  ],
+  "dt_factors": [
+   1,
+   0.5,
+   0.25,
+   0.125,
+   0.0625
+  ],
+  "levels": [
+   "prod",
+   "tight"
+  ],
+  "tighter_factors": [
+   1,
+   0.5,
+   0.25,
+   0.125,
+   0.0625
+  ]
+ },
+ "quad": {
+  "settings": [
+   "R256",
+   "R384",
+   "R512"
+  ],
+  "run": [
+   "LSPG",
+   "CN",
+   0.25,
+   "tight"
+  ],
+  "rules": [
+   "gauss48",
+   "gauss64",
+   "gauss96",
+   "gauss128",
+   "gauss160",
+   "gauss192"
+  ]
+ },
+ "refs": "/cluster/tufts/paralab/tawal01/conv-cx/c2oR384/refs",
+ "ref_contract": {
+  "mesh": 8192,
+  "refs": {
+   "ST": {
+    "dt": 0.0003125,
+    "ntol": 1e-11,
+    "ltol": 1e-09,
+    "accept_residual": 2e-11
+   },
+   "S": {
+    "dt": 0.005,
+    "ntol": 1e-11,
+    "ltol": 1e-09,
+    "accept_residual": 2e-11
+   }
+  }
+ },
+ "note": "conv-complexity 2D: step ladder dt0*{1..1/16} at prod and tight, tighter at every step (solver contamination of every tight ladder point, codex-code-1 item 4); quadrature ladder at dt0/4, LSPG-CN tight; settings and rules as jcp-combined c2grid"
+}

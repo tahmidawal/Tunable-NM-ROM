@@ -7,7 +7,10 @@ feature rows at the 63^3 lattice x = k/64), and writes per case:
   time   for each ladder (setting, form/path, scheme, level-or-K): d(dt) = max_{k=1..5} ||u_dt(t_k) - u_{dt/2}(t_k)|| / n0
          for every consecutive pair of the halving ladder (the observed order is log2 d(dt)/d(dt/2));
   solver d_prod_tight(dt) and d_tight_tighter(dt) (same metric) where both levels exist (solver contamination);
-  quad   (2D quadrature panel) distances between consecutive rules (ordered by point count) and to the finest rule.
+  quad   (2D quadrature panel) distances between consecutive rules (ordered by point count) and to the finest rule;
+  fs_vs_adaptive (3D, descriptive) fixed-sweep solution against the adaptive LSPG-tight solution at the same scheme/step.
+A distance is None when either rollout is flagged invalid by its driver (2D verified and finite; 3D valid) and NaN when
+any evolved frame is non-finite; fits.py uses the case population valid in every pair of a ladder.
 
 n0 = ||u(t_0)|| on the scoring lattice with the same convention as score.py (2D: ||initial(256)||; 3D: interior 63^3).
 CPU only (score.py imports `offline`: CPU, x64, highest precision).
@@ -31,7 +34,16 @@ import numpy as np  # noqa: E402
 
 
 def dist(A, B, n0):
+    """max over the five evolved outputs; NaN if any frame of either trajectory is non-finite (codex-code-1 item 3)."""
+    A, B = np.asarray(A), np.asarray(B)
+    if not (np.isfinite(A[1:]).all() and np.isfinite(B[1:]).all()):
+        return float('nan')
     return max(float(np.linalg.norm(A[k] - B[k])) / n0 for k in range(1, 6))
+
+
+def valid_dist(A, B, n0, ok_a, ok_b):
+    """dist() only when both rollouts are valid per the driver's own flags; otherwise None (excluded, counted)."""
+    return dist(A, B, n0) if (ok_a and ok_b) else None
 
 
 def halving_pairs(dts):
@@ -52,10 +64,13 @@ def two_d(run):
     Rps = [res['setup'][s['name']]['Rp'] for s in res['config']['settings']]
     Q, G = SC.bank2d(max(Rps))
     phys = {coh: np.asarray(v['physical']) for coh, v in res['cohorts'].items()}
+    okrow = {(r['setting'], r['run'], f"{r['cohort']}|{r['case']}"): bool(r['verified'] and r['finite']) for r in res['rows']}
     out = dict(dim=2, run=str(run), job_id=res.get('job_id'), gpu=res.get('gpu'), commit=res.get('commit'), settings={})
     for s in res['config']['settings']:
         z = np.load(run / f"W_{s['name']}.npz")
         W, keys, cases = z['W'], [str(k) for k in z['runs']], [str(c) for c in z['cases']]
+        assert W.shape[:2] == (len(cases), len(keys)), 'archive shape does not match its case/run lists'
+        assert all((s['name'], k, c) in okrow for k in keys for c in cases), 'archive entry without a result row'
         parsed = []
         for k in keys:
             p = k.split('|')
@@ -75,25 +90,26 @@ def two_d(run):
             n0 = float(np.linalg.norm(Q.e.initial(256, phys[coh][int(c)])))
             U = {}
             dec = lambda i: U.setdefault(i, SC.decode2d(G, W[ci, i]))
+            ok = lambda i: okrow[(s['name'], keys[i], ck)]
+            vd = lambda i, j: valid_dist(dec(i), dec(j), n0, ok(i), ok(j)) if (ok(i) and ok(j)) else None
             for (form, sc, lev), dd in lad.items():
                 tag = f'{form}|{sc}|{lev}'
                 for a, b in halving_pairs(dd):
-                    S['time'].setdefault(tag, {}).setdefault(f'{a:.8g}', []).append(dist(dec(dd[a]), dec(dd[b]), n0))
+                    S['time'].setdefault(tag, {}).setdefault(f'{a:.8g}', []).append(vd(dd[a], dd[b]))
             for (form, sc), _ in {(f, s_): 0 for f, s_, _ in lad}.items():
                 levs = {lev: lad[(form, sc, lev)] for f_, s_, lev in lad if (f_, s_) == (form, sc)}
                 for l1, l2 in (('prod', 'tight'), ('tight', 'tighter')):
                     if l1 in levs and l2 in levs:
                         for dt in sorted(set(levs[l1]) & set(levs[l2])):
                             S['solver'].setdefault(f'{form}|{sc}|{l1}-{l2}', {}).setdefault(f'{dt:.8g}', []).append(
-                                dist(dec(levs[l1][dt]), dec(levs[l2][dt]), n0))
+                                vd(levs[l1][dt], levs[l2][dt]))
             if quad:
                 rules = sorted(quad, key=gauss_m)
                 fin = rules[-1]
                 for r1, r2 in zip(rules, rules[1:]):
-                    S['quad'].setdefault('consecutive', {}).setdefault(f'{r1}->{r2}', []).append(
-                        dist(dec(quad[r1]), dec(quad[r2]), n0))
+                    S['quad'].setdefault('consecutive', {}).setdefault(f'{r1}->{r2}', []).append(vd(quad[r1], quad[r2]))
                 for r1 in rules[:-1]:
-                    S['quad'].setdefault('to_finest', {}).setdefault(r1, []).append(dist(dec(quad[r1]), dec(quad[fin]), n0))
+                    S['quad'].setdefault('to_finest', {}).setdefault(r1, []).append(vd(quad[r1], quad[fin]))
             U.clear()
         if quad:
             S['quad_run'] = dict(form=qrun[0], scheme=qrun[1], dt=qrun[2], level=qrun[3],
@@ -113,6 +129,12 @@ def three_d(run):
     X65 = np.stack(np.meshgrid(*(np.arange(1, 64) / 64.,) * 3, indexing='ij'), -1).reshape(-1, 3)
     n0 = {j: float(np.linalg.norm(np.asarray(C3.C.initial_interior(65, tab, j))[i65])) for j in cases}
     Wz = np.load(run / f"W_{res['mode']}.npz")
+    okrow = {(r['setting'], r['rule'], r['spec'], int(r['case'])): bool(r['valid']) for r in res['rows']}
+    for key in Wz.files:                           # case alignment of every trajectory, once (codex-code-1 item 13)
+        if key.startswith(('w0|', 'cases|')):
+            continue
+        assert [int(x) for x in Wz[f'cases|{key}']] == list(cases), ('case ids differ from the cohort plan', key)
+        assert Wz[key].shape[:2] == (len(cases), 6), key
     G = {}
     for s in cfg['settings']:
         bk = C3.load_bank(s['bank'])
@@ -132,20 +154,31 @@ def three_d(run):
     out = dict(dim=3, run=str(run), job_id=res.get('job_id'), gpu=res.get('gpu'), commit=res.get('commit'), settings={})
     for (sname, rule, path, sc, lev), dd in lad.items():
         S = out['settings'].setdefault(sname, dict(rule=rule, cases=cases, time={}, solver={}))
+        spec_of = lambda key: key.split('|', 2)[2]
         for a, b in halving_pairs(dd):
             A, B = Wz[dd[a]], Wz[dd[b]]
-            ids_a = [int(x) for x in Wz[f'cases|{dd[a]}']]
-            ids_b = [int(x) for x in Wz[f'cases|{dd[b]}']]
-            assert ids_a == ids_b == list(cases), 'case ids differ between ladder members'
             S['time'].setdefault(f'{path}|{sc}|{lev}', {})[f'{a:.8g}'] = [
-                dist(A[ci] @ G[sname], B[ci] @ G[sname], n0[j]) for ci, j in enumerate(cases)]
-    for (sname, rule, path, sc, lev), dd in lad.items():          # solver: tight vs tighter (adaptive LSPG path)
+                valid_dist(A[ci] @ G[sname], B[ci] @ G[sname], n0[j], okrow[(sname, rule, spec_of(dd[a]), j)],
+                           okrow[(sname, rule, spec_of(dd[b]), j)]) for ci, j in enumerate(cases)]
+    spec_of = lambda key: key.split('|', 2)[2]
+    for (sname, rule, path, sc, lev), dd in lad.items():
+        S = out['settings'][sname]
+        # solver: tight vs tighter (adaptive LSPG path)
         if path.startswith('ad') and lev == 'tight' and (sname, rule, path, sc, 'tighter') in lad:
             d2 = lad[(sname, rule, path, sc, 'tighter')]
             for dt in sorted(set(dd) & set(d2)):
                 A, B = Wz[dd[dt]], Wz[d2[dt]]
-                out['settings'][sname]['solver'].setdefault(f'{path}|{sc}|tight-tighter', {})[f'{dt:.8g}'] = [
-                    dist(A[ci] @ G[sname], B[ci] @ G[sname], n0[j]) for ci, j in enumerate(cases)]
+                S['solver'].setdefault(f'{path}|{sc}|tight-tighter', {})[f'{dt:.8g}'] = [
+                    valid_dist(A[ci] @ G[sname], B[ci] @ G[sname], n0[j], okrow[(sname, rule, spec_of(dd[dt]), j)],
+                               okrow[(sname, rule, spec_of(d2[dt]), j)]) for ci, j in enumerate(cases)]
+        # descriptive: fixed-sweep solution against the adaptive LSPG-tight solution, same scheme and step
+        if path == 'fs' and (sname, rule, 'ad-LSPG', sc, 'tight') in lad:
+            d2 = lad[(sname, rule, 'ad-LSPG', sc, 'tight')]
+            for dt in sorted(set(dd) & set(d2)):
+                A, B = Wz[dd[dt]], Wz[d2[dt]]
+                S.setdefault('fs_vs_adaptive', {}).setdefault(f'{sc}|{lev}', {})[f'{dt:.8g}'] = [
+                    valid_dist(A[ci] @ G[sname], B[ci] @ G[sname], n0[j], okrow[(sname, rule, spec_of(dd[dt]), j)],
+                               okrow[(sname, rule, spec_of(d2[dt]), j)]) for ci, j in enumerate(cases)]
     return out
 
 

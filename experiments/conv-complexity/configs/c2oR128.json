@@ -52,6 +52,9 @@
    "tight"
   ],
   "tighter_factors": [
+   1,
+   0.5,
+   0.25,
    0.125,
    0.0625
   ]
@@ -95,5 +98,5 @@
    }
   }
  },
- "note": "conv-complexity 2D: step ladder dt0*{1..1/16} at prod and tight (+tighter at 1/8, 1/16); quadrature ladder at dt0/4, LSPG-CN tight; settings and rules as jcp-combined c2grid"
+ "note": "conv-complexity 2D: step ladder dt0*{1..1/16} at prod and tight, tighter at every step (solver contamination of every tight ladder point, codex-code-1 item 4); quadrature ladder at dt0/4, LSPG-CN tight; settings and rules as jcp-combined c2grid"
 }

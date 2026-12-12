@@ -106,3 +106,52 @@ reported; outputs pulled, SHA256-verified, cluster directory removed.
 Every lane file (`c2order.py`, `selfconv.py`, `collect_sources.py`, `fits.py`, `make_report.py`, `cluster/*`,
 configs) is reviewed by Codex `gpt-6.3-astra` (read-only brief) before the numbers are reported; findings and their
 resolution are saved in `audits/`.
+
+## Amendment A1 (2026-12-11, after Codex code review 1, `audits/codex-code-1.md`; before any 2D production job and before any new 3D result was read)
+
+A1.1 **Mesh independence is not "by construction"** (review item 5). The reduced operators are built per mesh: projected
+bank matrices and discrete-Laplacian eigenvalues depend on $L$ (`jcp-combined/c2common.py` Bank, `vendor/quad2d/vendor/hops.py`;
+3D `jcp-speed3d/bigtables.py`). Section 0's sentence "gives $p\approx0$ by construction" is withdrawn: the flat error
+against $h$ is an **empirical** result at fixed model resolution, reported with its confidence interval (Q2).
+
+A1.2 **Expected time orders** (item 6). Only Galerkin (GAL) solves carry a formal expectation (BE 1; CN, BDF2 2).
+LSPG minimises a step-dependent weighted residual, so the order of the underlying multistep scheme need not transfer;
+LSPG and fixed-sweep orders are **empirical**, reported without a pass/fail band.
+
+A1.3 **Solver contamination** (item 4). 2D: `tighter` is run at every step factor (configs updated), so every `tight`
+ladder point has a measured contamination $s=\lVert u^{\rm tight}-u^{\rm tighter}\rVert$ and every `prod` point
+$s=\lVert u^{\rm prod}-u^{\rm tight}\rVert$. A halving pair is **qualified** iff its median distance is at least
+$10\max(\tilde s(\Delta t),\tilde s(\Delta t/2))$ (both endpoints). `tighter` ladders: no finer level exists; their
+contamination is bounded by the measured tight–tighter distance at the same step (used as $\tilde s$). Fixed-sweep (`fs`,
+$K=1$) ladders have no stopping tolerance (a fixed number of Gauss–Newton sweeps per step defines the method), so
+$\tilde s=0$; their distance to the adaptive LSPG-tight solution at the same scheme and step is reported as a method
+difference, not as contamination. An order is fitted only with at least two qualified pairs; otherwise "insufficient
+qualified pairs". Pairs that are not qualified are "solver-limited" only when contamination was measured; unmeasured
+pairs are reported as unmeasured.
+
+A1.4 **Validity** (item 3). A case enters a ladder's fit only if every rollout of the ladder is valid by its driver's flag
+(2D `verified` and `finite`; 3D `valid`) and every evolved frame is finite; the population and exclusions are reported.
+
+A1.5 **Full-order fits** (items 7, 8). The registered rules of section 4 are reported **first**, as registered. Where a
+registered rule admits only two points the result is labelled a two-point slope; where it admits none, "no admissible
+range". The following are **sensitivity analyses** added after the data were seen, labelled as such: FOM time order on
+$\Delta t\le0.0125$ at the largest mesh; cost-to-accuracy slope on the Pareto front for median errors in
+$[3\times10^{-4},3\times10^{-2}]$. Wall-clock exponents use configurations of **one job** only (2D: CC from `fcc`; UB
+from `fub`, i.e. $L\le2048$; the $L=4096$ UB row from `fub4k` is not mixed in). The E0 Richardson orders (production
+cases) and the manufactured-solution gate G2 are reported separately; excluded E0 cases are counted.
+
+A1.6 **Width floor** (item 9). The floor criterion of section 4 stays as a descriptive statistic. In addition, the
+archived distance between the two GAL-BDF2 anchors ($\Delta t_0/8$, $\Delta t_0/16$) is reported per width, with the
+Richardson estimate of the remaining time error of the finer anchor, $d/(2^2-1)$, relative to the floor. The width rate
+is stated as conditional on the settings' different test counts ($M=4R'$) and quadrature rules.
+
+A1.7 **Cost** (item 11). The 2D "query" time from P1 is the **sum of stage medians** (input, solve, output), labelled
+so; it is not a measured complete-query latency. Cost against $\Delta t$ is taken from the 3D jobs' own A–B–A timing
+panels (fixed-sweep BE and CN at each step); the 2D jobs record first-call seconds only (descriptive, compile included
+for the first case).
+
+A1.8 **Run hygiene** (items 2, 10, 12–14). Archived and new scores are kept in separate tables; the reproduction
+control compares only identical (arm, step) pairs present in both, with case coverage reported. Smoke configs carry
+`smoke: true`; fits read only the production attempts `c2oR128…c2oR512`, `c3fW256…c3fW1024` and refuse duplicate
+observations. The 2D G-score is `gscore2d.py` (score.py's `--check` reads c2grid-only fields); E0 scoring uses
+`score.py --refs 2d_e0|3d_e0` unchanged. The stager now fails on a failed dry-run inventory.

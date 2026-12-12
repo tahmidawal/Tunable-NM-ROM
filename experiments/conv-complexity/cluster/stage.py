@@ -60,7 +60,7 @@ def main():
     remote = f'{NAMESPACE}/{a.attempt}'
     commit = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip()
     dirty = subprocess.check_output(['git', '-C', str(ROOT), 'status', '--porcelain', '--', LANE, DRV], text=True)
-    assert not [l for l in dirty.splitlines() if not l[3:].startswith(f'{LANE}/runs')], dirty
+    assert not [l for l in dirty.splitlines() if not l[3:].startswith((f'{LANE}/runs', f'{LANE}/audits'))], dirty
     cert = json.loads(git_show(commit, f'{DRV}/checks/test_fs.json'))
     assert cert['all_pass'], 'manufactured tests (G-FS2) did not pass'
     for f, h in cert['source_sha256'].items():
@@ -162,6 +162,9 @@ echo ALL-DONE
     inv = subprocess.run(['/home/tahmid/Dev/.venv/bin/python', f'{driver}.py', '--config', f'configs/{a.attempt}.json',
                           '--out', '/nonexistent-dry-run', '--dry-run'],
                          cwd=out / rundir, env=env, capture_output=True, text=True)
+    assert inv.returncode == 0, ('dry-run inventory failed', inv.stderr[-2000:])        # codex-code-1 item 14
+    inv_j = json.loads(inv.stdout)
+    assert inv_j, 'empty dry-run inventory'
     print('dry-run inventory:', inv.stdout[:1500])
     manifest = [f'{hashlib.sha256(p_.read_bytes()).hexdigest()}  {p_.relative_to(out)}'
                 for p_ in sorted(out.rglob('*')) if p_.is_file()]

@@ -73,7 +73,11 @@ def build(F):
     ]
     jobs = ", ".join(f'{a} ({v["job"]}, {v["gpu"].split(",")[0]})' for a,v in inv.items())
     charge = f'{F["seconds"]} allocated GPU-seconds ({F["seconds"]/3600:.4f} GPU-hours)'
-    gate = (f'The largest absolute score discrepancy was {sci(max(v["worst"] for v in inv.values()),3)}. '
+    failures = " ".join(f'Job {x["job"]} ({x["attempt"]}, {x["seconds"]} GPU-seconds) stopped when two norm calculations '
+                        f'differed by {sci(x["gap"],4)} on an unidentified classical candidate. Its measurements are excluded. '
+                        'Amendment A1 retained the same rejection threshold and allowed the retry to finish other candidates.'
+                        for x in F["failed"])
+    gate = (f'The largest absolute score discrepancy among accepted comparisons was {sci(max(v["worst"] for v in inv.values()),3)}. '
             f'The smallest discrepancies after swapping cases and shifting output times were '
             f'{sci(min(v["negative_min"][0] for v in inv.values()))} and '
             f'{sci(min(v["negative_min"][1] for v in inv.values()))}. '
@@ -186,6 +190,7 @@ def build(F):
           [[int(x),sci(y),sci(z),sci(a["median"]),f(b,3)] for x,y,z,a,b in zip(q6["fit"]["x"],q6["fit"]["median"],
               q6["fit"]["worst"],q6["adjacent"],q6["fit"]["pair"]+[None])]))
     w("## Verification and limits")
+    w(failures)
     w(f'The jobs used {charge}. '+gate)
     w(tab(["attempt","job","GPU","source","seconds","rollouts","scores","max replay gap","swap","time shift","Jacobian gap"],
           [[a,v["job"],v["gpu"].split(",")[0],v["commit"][:10],v["seconds"],v["rollouts"],v["scores"],sci(v["worst"]),
@@ -216,7 +221,7 @@ def build(F):
     ]))
     log = ["## Original-family Navier–Stokes convergence and cost",
            f'Lane `exp/2026-12-17-conv-ns3d` under `experiments/conv-ns3d/`. Tufts `conv-ns3d` jobs {jobs} used {charge}.',
-           "\n".join("- "+s for s in summary),gate+" "+caveats,
+           "\n".join("- "+s for s in summary),failures,gate+" "+caveats,
            "The paper used a stored advection tensor. This study assembled it by shifted quadrature and checked its resolved limit. "
            "No paper measurement was retracted. "+limits,
            "The archives, generated `REPORT.md` and `checks/fits.json` are in the lane. The remote job directories were checksum-verified and removed."]

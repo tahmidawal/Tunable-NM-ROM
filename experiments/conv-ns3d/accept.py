@@ -96,6 +96,7 @@ def verify(a):
     rng = np.random.default_rng(P["seed"])
     inventory = {"output/COMPLETE","output/result.json"}
     gaps, negatives, invalid, reproduction, jac, reference_fail, tolerance_fail = [],[],[],[],[],[],[]
+    failed_comparators = []
     if kind=="core":
         old = archived()
 
@@ -161,11 +162,21 @@ def verify(a):
             assert set(runs)==expected_keys
             reproduction.append(abs(runs["64_20_tight"]["e"]-old[ci]))
             for k in P["steps"]:
-                score(c["time"][str(k)],20)
+                item = c["time"][str(k)]
+                score(item,20)
+                assert item["reference_ok"]==(refgap<=min(1e-5,.01*item["e"]))
             assert set(c["classical"])=={f"{s}_{n}_{k}" for n in P["comparators"] for s in ("cnab2","rk4") for k in P[s]}
-            for x in c["classical"].values():
-                if not x.get("failed"):
+            for key,x in c["classical"].items():
+                if x.get("failed"):
+                    assert not x["reference_ok"] and x["failed"] in ("score","nonfinite")
+                    if x["failed"]=="score":
+                        assert x["replay"]==max(abs(np.subtract(x["errors"],x["recheck"])))>1e-9
+                    else:
+                        assert x["e"] is None
+                    failed_comparators.append(dict(case=ci,key=key,reason=x["failed"],e=x["e"],gap=x.get("replay")))
+                else:
                     score(x,5)
+                    assert x["reference_ok"]==(refgap<=min(1e-5,.01*x["e"]))
         else:
             for n in P["space"]:
                 score(c["space"][str(n)],20)
@@ -175,6 +186,10 @@ def verify(a):
                 ref = v["reference"]
                 score(ref,20)
                 witness(v["model"],f"m{n}",20,64,"tight",20,ref["e"])
+                with np.load(out/v["model"]["file"]) as z:
+                    if n==P["meshes"][0]:
+                        base = (z["w"],z["centers"])
+                    assert np.array_equal(base[0],z["w"]) and np.array_equal(base[1],z["centers"])
                 assert len(v["timing"])==P["reps"]
                 for rep,row in enumerate(v["timing"]):
                     assert set(row)==({f"{m}_{k}" for m in ("fom","model") for k in P["cost_steps"]}
@@ -189,12 +204,14 @@ def verify(a):
                             assert min(times)>0 and abs(sum(times)-x["query"])<1e-9
                         else:
                             score(x,5)
+                            assert x["reference_ok"]==(max(ref["errors"][::4])<=min(1e-5,.01*x["e"]))
     assert inventory==set(man) and negatives
     assert max(reproduction,default=0)<=1e-8, reproduction
     rec = dict(attempt=a,job=job,commit=commit,gpu=res["gpu"],seconds=int(t),result_sha256=man["output/result.json"],
                archive_sha256=sha(d/"ARCHIVE.sha256"),rollouts=len(jac),scores=len(gaps),worst=max(gaps),
                jacobian=max(jac),negative_min=np.min(negatives,axis=0).tolist(),invalid=invalid,
-               reference_failed=reference_fail,tolerance_failed=tolerance_fail,reproduction=reproduction)
+               reference_failed=reference_fail,tolerance_failed=tolerance_fail,reproduction=reproduction,
+               failed_comparators=failed_comparators)
     return rec,res
 
 

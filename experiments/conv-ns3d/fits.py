@@ -213,11 +213,25 @@ def main():
     for c,m in zip(data["core"],data["mesh"]):
         assert c["params"]==m["params"]
     core,mesh = data["core"], data["mesh"]
-    charges = [p.read_text().strip().split("|") for p in (A.HERE/"runs").glob("*/accounting.txt")]
+    charges = [p.read_text().strip().split("|") for p in sorted((A.HERE/"runs").glob("*/accounting.txt"))]
     assert len({x[0] for x in charges})==len(charges)
+    assert {x[1] for x in charges}=={"n3_"+a for a in A.PROD+["core1"]}
+    attempts = []
+    for job,name,state,seconds,code,tres,folder in charges:
+        run = A.HERE/"runs"/name.removeprefix("n3_")
+        assert "gres/gpu=1" in tres and folder==A.NS+"/"+run.name
+        if run.name in inventory:
+            continue
+        d = run/"archive"
+        assert state=="FAILED" and (run/"removed.txt").read_text().split()==[folder,job,A.sha(d/"ARCHIVE.sha256")]
+        for path,h in A.manifest(d,"ARCHIVE.sha256").items():
+            assert A.sha(d/path)==h
+        err = (d/f"logs/{job}.err").read_text()
+        assert "classical" in err and "full_score" in err
+        attempts.append(dict(job=job,attempt=run.name,seconds=int(seconds),gap=float(err.split("AssertionError:")[-1])))
     total = sum(int(x[3]) for x in charges)
     assert total <= 40*3600
-    report = dict(inventory=inventory,charges=charges,seconds=total,plan=P,bootstrap=B,seed=SEED,
+    report = dict(inventory=inventory,charges=charges,failed=attempts,seconds=total,plan=P,bootstrap=B,seed=SEED,
                   q1=q1(core,mesh),q2=q2(mesh),q3=q3(core),q4=q4(core),q5=q5(mesh),q6=q6(core))
     (A.HERE/"checks/fits.json").write_text(json.dumps(clean(report),sort_keys=True,allow_nan=False,indent=1)+"\n")
     print("Fitted",list(inventory),total,"GPU-seconds")

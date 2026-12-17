@@ -1,0 +1,31 @@
+{
+ "attempt": "lad01",
+ "job": "8408774",
+ "seconds": 50,
+ "panel": "ladder",
+ "gpu": "NVIDIA A100 80GB PCIe",
+ "commit": "7acce0fa005ee7b4505e6737f5da42211c446dc4",
+ "result_sha256": "6a7a07f42924c1ce02d02869326b72fa3c2e62653bf57acf659597cf46ae1148",
+ "files": {
+  "LOGS.sha256": "a2bfd6126be1688bf9a732f1607abc65330eb19c5a2813ac0efb7ef949ad0e75",
+  "OUTPUTS.sha256": "b4b31ddbb05307d974fb0af73a815cf0f9b8c1db4c5bea04a68130a96ff770a8",
+  "MANIFEST.sha256": "ee4befe6b9f4791af69e59a3be3ae014d183e2384c07928c2379f84664b11e10"
+ },
+ "compared": 864,
+ "worst": 2.0816681711721685e-17,
+ "controls": {
+  "swap": {
+   "failures": 736,
+   "total": 736,
+   "worst": 0.0675136531214571
+  },
+  "shift": {
+   "failures": 736,
+   "total": 736,
+   "worst": 0.1332955843766773
+  }
+ },
+ "details": {
+  "invalid": []
+ }
+}

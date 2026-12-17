@@ -15,7 +15,7 @@ def git(*args):
 
 def main():
     attempt, panel, gpu, hours = sys.argv[1:]
-    assert attempt.isalnum() and panel in ('validate', 'ladder', 'model', 'cost')
+    assert attempt.isalnum() and panel in ('validate', 'ladder', 'model', 'cost', 'native')
     assert gpu in ('a100', 'h100', 'h200') and 1 <= int(hours) <= 12
     out = ROOT / LANE / 'stage' / attempt
     remote = f'{NS}/{attempt}'

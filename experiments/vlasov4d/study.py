@@ -170,12 +170,49 @@ def cost(a, k, data, row, B, operators):
                 row['solvers'][label] = [z[1][1:] for z in samples]
 
 
+
+def paired(a, k, truth, data, row, B, operators):
+    """A1. Score full native fields of the very same calls, outside the timer."""
+    P = j.asarray(prolongation())
+    X, V = jax.device_put(b.tables(64))
+    a, k = jax.device_put((a, k))
+    norm = j.linalg.norm(vp.initial(64, a))
+    ref = truth[-1]
+    flat = ref.reshape(4096, 4096)
+    coeff = (X.T@flat)/4096
+    data.update(ref2=np.asarray(j.sum(ref**2)), adj=np.asarray(prolong(ref, P.T)),
+                modes=np.asarray(coeff), orth=np.asarray(j.linalg.norm(flat-X@coeff)))
+    row.update(scores={}, timings={})
+
+    def baseline():
+        start = time.perf_counter()
+        f = vp.solve(16, a, k, 32, False, frames=1)
+        y = prolong(f[0], P).block_until_ready()
+        seconds = time.perf_counter()-start
+        return (np.asarray(f[0]), float(j.linalg.norm(y-ref)/norm)), seconds
+
+    def model_call():
+        start = time.perf_counter()
+        W, residual, it = jax.block_until_ready(b.evolve(operators[16,36], a, k, 32, b.TOLS[0]))
+        y = b.decode(B, X, V, W[-1]).block_until_ready()
+        seconds = time.perf_counter()-start
+        return (np.asarray(W), float(j.linalg.norm(y-flat)/norm), float(residual), int(it)), seconds
+
+    for name, fn in [('coarse', baseline), ('model', model_call)]:
+        times, samples = block(fn)
+        row['timings'][name] = times
+        row['scores'][name] = [s[1] for s in samples]
+        data[name] = np.stack([s[0] for s in samples])
+        if name == 'model':
+            row['solvers'] = [s[2:] for s in samples]
+
+
 def run(r):
     panel = r['panel']
     r.update(train=vp.cases('train'), test=vp.cases('test'), grids=NS, solver_steps=TS,
              widths=b.WIDTHS, rules=b.RULES, steps=b.STEPS, tolerances=b.TOLS,
              reference=[64, 256], scoring=[8, 8, 16, 16], outputs=4, rows=[])
-    if panel in ('model', 'cost'):
+    if panel in ('model', 'cost', 'native'):
         B, sigma = b.train()
         np.savez(OUT/'bank.npz', B=B, sigma=sigma)
         operations = {}
@@ -187,7 +224,7 @@ def run(r):
             r['settings'][f'{width}_{rule}'] = meta
         B = j.asarray(B)
         print('trained, spectrum', sigma[:16], flush=True)
-        if panel == 'cost':
+        if panel in ('cost', 'native'):
             r.update(repetitions=REPS, timing_stages=['complete', 'evolve', 'decode'])
     for i, (a, k) in enumerate(r['test']):
         truth = vp.solve(64, a, k, 256)
@@ -197,6 +234,8 @@ def run(r):
             ladder(a, k, truth, data, row)
         elif panel == 'model':
             model(a, k, truth, data, row, B, operations)
+        elif panel == 'native':
+            paired(a, k, truth, data, row, B, operations)
         elif panel == 'cost':
             cost(a, k, data, row, B, operations)
         else:

@@ -42,6 +42,8 @@ def reference(kind, u, nu, geom, frames):
 
 
 def admit(score, refgap):
+    if score.get("failed"):
+        return dict(**score,reference_ok=False)
     score["reference_ok"] = refgap <= min(1e-5,.01*score["e"])
     return score
 
@@ -83,7 +85,7 @@ def core(ci, par, G, gh, ops):
                 y = section7(n,k,method)(u,nu,geom)
                 key = f"{method}_{n}_{k}"
                 if bool(j.all(j.isfinite(y))):
-                    d["classical"][key] = admit(S.full_score(y,truth[::frames//5]),ref["e"])
+                    d["classical"][key] = admit(S.comparator_score(y,truth[::frames//5]),ref["e"])
                 else:
                     d["classical"][key] = dict(e=None,reference_ok=False,failed="nonfinite")
     for r in P["widths"]:

@@ -111,7 +111,7 @@ def q1(core, mesh):
                 obs = [c["classical"][f"{s}_{n}_{k}"] for c in core]
                 valid = [x["e"] for x in obs if x["reference_ok"]]
                 candidates.append(dict(method=s,N=n,k=k,fail=len(obs)-len(valid),
-                                       nonfinite=sum(x["e"] is None for x in obs),**summary(valid)))
+                                       nonfinite=sum(x.get("failed")=="nonfinite" for x in obs),rejected=sum(x.get("failed")=="score" for x in obs),**summary(valid)))
     return dict(space=spatial,time=time,fit=q,steps=keep,comparators=candidates,
                 refmax=max(c["reference"]["e"] for c in core))
 

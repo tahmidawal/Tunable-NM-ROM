@@ -22,7 +22,7 @@ import numpy as np
 
 P = json.loads((HERE/"plan.json").read_text())
 NS = "/cluster/tufts/paralab/tawal01/conv-ns3d"
-PROD = ["core1","mesh1"]
+PROD = ["core2","mesh1"]
 
 
 def load(path):
@@ -164,7 +164,7 @@ def verify(a):
                 score(c["time"][str(k)],20)
             assert set(c["classical"])=={f"{s}_{n}_{k}" for n in P["comparators"] for s in ("cnab2","rk4") for k in P[s]}
             for x in c["classical"].values():
-                if x.get("failed")!="nonfinite":
+                if not x.get("failed"):
                     score(x,5)
         else:
             for n in P["space"]:

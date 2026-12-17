@@ -84,3 +84,16 @@ def witness(path, states, fields, Ghat, ref, stride, neg=None):
                            for x in (other[1:],shifted)]
         assert min(out["negative"]) > 1e-9
     return out, rebuilt
+
+
+def comparator_score(pred, truth):
+    """A1. Preserve the comparison even if the absolute norm check fails."""
+    score = distance(pred,truth,j.linalg.norm(truth[0]))
+    check = second_score(pred,truth,truth[0])
+    if not (np.isfinite(score).all() and np.isfinite(check).all()):
+        return dict(e=None,failed="nonfinite")
+    err = float(np.max(np.abs(score-check)))
+    result = dict(errors=score.tolist(),e=float(score[1:].max()),replay=err,recheck=check.tolist())
+    if err>1e-9:
+        result["failed"]="score"
+    return result

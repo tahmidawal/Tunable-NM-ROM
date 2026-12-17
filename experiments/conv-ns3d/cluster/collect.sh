@@ -10,7 +10,7 @@ IFS='|' read -r id name state seconds code tres dir < "$L/accounting.txt"
 [[ "$id" = "$JOB" && "$name" = "n3_$A" && "$dir" = "$R" && "$seconds" =~ ^[0-9]+$ ]]
 [[ "$state" =~ ^(COMPLETED|FAILED|OUT_OF_MEMORY|TIMEOUT|NODE_FAIL)$ ]]
 $SSH tufts-login "cd $R && test -f logs/$JOB.out && sha256sum -c MANIFEST.sha256 --quiet && find logs output -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum > ARCHIVE.sha256"
-rsync -a -e "$SSH" --exclude experiments --exclude cache --exclude tmp "tufts-login:$R/" "$D/"
+rsync -a -e "$SSH" --exclude .nv --exclude experiments --exclude cache --exclude tmp "tufts-login:$R/" "$D/"
 cmp "$D/MANIFEST.sha256" "$L/stage/MANIFEST.sha256"
 (cd "$D" && sha256sum -c ARCHIVE.sha256 --quiet)
 test -f "$D/logs/$JOB.out" && test -f "$D/logs/$JOB.err"

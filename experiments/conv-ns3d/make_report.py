@@ -120,10 +120,10 @@ def build(F):
     for method,title in [("cnab2","Second-order CN/AB"),("rk4","Fourth-order Runge–Kutta")]:
         by = {(x["N"],x["k"]):x for x in q1["comparators"] if x["method"]==method}
         def cell(x):
-            return pct(x["median"]) + (f' ({x["fail"]} excluded)' if x["fail"] else "")
+            return pct(x["median"]) + (f' ({x["fail"]} excluded, descriptive)' if x["fail"] else "")
         w("### "+title)
         w(tab(["$N$"]+[f"{k} steps" for k in P[method]],[[n]+[cell(by[n,k]) for k in P[method]] for n in P["comparators"]]))
-    w(f'Nonfinite comparator trajectories totaled {sum(v["nonfinite"] for v in q1["comparators"])}. '
+    w(f'Under post-data amendment A1, {sum(v["rejected"] for v in q1["comparators"])} comparator rows failed the score check. Nonfinite comparator trajectories totaled {sum(v["nonfinite"] for v in q1["comparators"])}. '
       'Per-configuration intervals, maxima and exclusions are in `checks/fits.json`.')
     w("## Q2. Error against output resolution")
     w(f'The full-width tight solution with {P["steps"][0]} steps was sampled on each output grid. '

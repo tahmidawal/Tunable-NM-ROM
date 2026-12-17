@@ -3,6 +3,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+from curves import curves
 
 HERE = Path(__file__).resolve().parent
 def ok(x):
@@ -51,9 +52,10 @@ def build(F):
     P = F["plan"]
     q1,q2,q3,q4,q5,q6 = [F[f"q{i}"] for i in range(1,7)]
     inv = F["inventory"]
-    core,mesh = [next(v for k,v in inv.items() if k.startswith(name)) for name in ("core","mesh")]
-    def cost(method,stage):
-        row = next((v for v in q5 if v.get("stage")==stage and v["method"]==method and v["axis"]=="n"),None)
+    core,mesh,repeat = inv["core2"],inv["mesh1"],inv["mesh2"]
+    confirm = F["confirmation"]
+    def cost(method,stage,panel=q5,axis="n"):
+        row = next((v for v in panel if v.get("stage")==stage and v["method"]==method and v["axis"]==axis),None)
         return estimate(row)+(" (descriptive)" if row and row["descriptive"] else "")
     flat = "flat" if q2["fit"]["flat"] else "flatness not established"
     decision = "time and solver checks passed" if q4["converged"] else "descriptive only, convergence check failed"
@@ -70,7 +72,9 @@ def build(F):
         f'The median errors at the finest step were {series(q4["fit"]["median"],pct)}.',
         f'**Query cost.** The fitted exponents in $n$ were {cost("fom","query")} for CN/AB, '
         f'{cost("model","evolve")} for reduced evolution, {cost("model","decode")} for decode and transfer, '
-        f'and {cost("model","query")} for the complete model query.',
+        f'and {cost("model","query")} for the complete model query. '
+        f'The post-data CN/AB repeat gave {cost("fom","query",confirm["cost"])} in $n$ '
+        f'and {cost("fom","query",confirm["cost"],"steps")} in step count.',
         f'**Quadrature.** Distance to the finest shifted rule had finite-range slope {estimate(q6["fit"])} in $m$.'
     ]
     jobs = ", ".join(f'{a} ({v["job"]}, {v["gpu"].split(",")[0]})' for a,v in inv.items())
@@ -88,10 +92,11 @@ def build(F):
             f'{sci(min(v["negative_min"][0] for v in inv.values()))} and '
             f'{sci(min(v["negative_min"][1] for v in inv.values()))}. '
             f'The largest absolute change from the archived matching development scores was {sci(max(core["reproduction"]))}.')
-    caveats = (f'Across both jobs, {sum(len(v["invalid"]) for v in inv.values())} saved rollouts missed stationarity, '
+    caveats = (f'Across {len(inv)} accepted jobs, {sum(len(v["invalid"]) for v in inv.values())} saved rollouts missed stationarity, '
                f'{sum(len(v["reference_failed"]) for v in inv.values())} missed the reference check and '
                f'{sum(len(v["tolerance_failed"]) for v in inv.values())} paired solves missed the tolerance check. '
-               f'{sum(x.get("descriptive",False) for x in q5)} timing fits are descriptive under the drift and accuracy rules.')
+               f'{sum(x.get("descriptive",False) for x in q5)} primary timing fits and '
+               f'{sum(x.get("descriptive",False) for x in confirm["cost"])} repeat fits are descriptive under the drift and accuracy rules.')
     limits = ("Only development cases were used. Output sampling holds the projected bank fixed. The shifted quadrature "
               "is assembled offline. Transfer to new families, rebuilding the bank per mesh and the cost of direct online "
               "point evaluation remain open. The harder family was outside this registration.")
@@ -101,6 +106,7 @@ def build(F):
     w("These results are final for the registered development study. Brackets give paired case-bootstrap intervals. "
       "Timing or convergence checks that limit a claim are identified beside the estimate.")
     w("\n".join("- "+s for s in summary))
+    w("![Case medians for the six registered questions](curves.svg)")
     w("## What was held fixed")
     w(f'The unforced periodic two-vortex problem uses development seed {P["seed"]}, with {P["core"]["cases"]} cases for '
       f'the solver and quadrature study and the first {P["mesh"]["cases"]} for mesh and timing. '
@@ -112,7 +118,8 @@ def build(F):
       +f' with $T={P["T"]}$. The time and width study uses every reduced step. Mesh comparisons use every '
       f'{P["T"]/P["steps"][0]:g} and timed queries use the five evolved fields. '
       f'Fits use least squares on log medians and log abscissae. Each 95% interval uses {F["bootstrap"]} paired '
-      f'case resamples with seed {F["seed"]}. All fits were registered. Intervals describe case variation on this sample.')
+      f'case resamples with seed {F["seed"]}. The primary fits were registered before production. '
+      'The amendments identify post-data analyses. Intervals describe case variation on this sample.')
     w("## Q1. Fourier resolution and time order")
     w(f'The spatial comparison pads each dealiased Fourier solution to ${max(P["meshes"])}^3$ at the same '
       f'{P["mesh"]["ref"]} steps. The table shows errors by mode count without a spatial power fit.')
@@ -157,6 +164,9 @@ def build(F):
     w(('Both fine grids passed' if q2["tail_pass"] else 'At least one fine grid failed')+
       ' the spectral-tail check. The tail is the fraction in norm outside 80% of the retained per-axis cutoff, '
       'maximized over cases and times. Its threshold is $10^{-5}$. These are same-grid errors, including on the coarsest mesh.')
+    s = q2["sensitivity"]
+    w(f'The coarsest mesh has the largest reference tail. The slope on side lengths {series(P["meshes"][1:])} alone '
+      f'was {sci(s["slope"],3)} [{series(s["ci"],sci)}] (post-data sensitivity, A3). The four-grid test remains primary.')
     w("## Q3. Time self-convergence")
     w(f'Step counts were {series(P["steps"])}. Stationarity tolerances were '
       + ", ".join(f'{k} {v:g}' for k,v in P["tolerances"].items())+
@@ -174,7 +184,7 @@ def build(F):
     w("## Q4. Width and the remaining error")
     w(f'The all-width log slope at {max(P["steps"])} steps is **{estimate(q4["fit"])}** on {q4["fit"]["n"]} cases '
       f'({decision}). Both the median error change and the median displacement after tightening the solve must be '
-      'less than 1% of the finest tight error. The width rate includes changes in test count and compression.')
+      'less than 1% of the finest tight error. All prefixes selected the same test count. The compression rank varied.')
     widths = core["setup"]["widths"]
     w(tab(["width","tests","retained rows","median error","change","anchor distance","solver share","passed"],
           [[v["r"],widths[str(v["r"])]["M"],widths[str(v["r"])]["rows"],pct(v["e"]),pct(v["change"]),
@@ -183,7 +193,7 @@ def build(F):
           [[r,l,series([v["median"] for v in block],pct),series([v["worst"] for v in block],pct),series([v["n"] for v in block])]
            for r in P["widths"] for l in ("prod","tight") for block in [[v for v in q4["total"] if v["r"]==r and v["level"]==l]]]))
     w("## Q5. Warm query cost")
-    w(f'All times came from job {mesh["job"]} on one {mesh["gpu"].split(",")[0]}. Each query returns six fields to the host. '
+    w(f'Primary times came from job {mesh["job"]} on one {mesh["gpu"].split(",")[0]}. Each query returns six fields to the host. '
       f'The mesh ladder uses {P["cost_steps"][-1]} CN/AB steps on native input and {P["cost_steps"][0]} model steps with fixed '
       f'${P["base"]}^3$ input. These slopes describe scaling under different input and step contracts. '
       f'The step ladder uses ${P["base"]}^3$ for both. We retain all {P["reps"]} repetitions and take the median of per-case medians.')
@@ -198,6 +208,18 @@ def build(F):
       'Drift compares the first and last round medians of complete queries as larger divided by smaller. '
       'Drift above 1.10 or any unresolved timed error makes the associated fit descriptive. '
       'Outliers exceed twice their case median. Each timed call supplied its own accuracy measurement.')
+    w("### Post-data confirmation with a finer reference (A3)")
+    k = repeat["reference_steps"]
+    w(f'The original reference check failed for every full-order call at {P["cost_steps"][-1]} steps. '
+      f'Job {repeat["job"]} repeated the whole panel on a single {repeat["gpu"].split(",")[0]} with {k} reference steps '
+      f'checked against {2*k}. The largest half-step discrepancy was {sci(max(x["gap"] for x in confirm["mesh"]["mesh"]))}. '
+      f'The maximum absolute change in a model error was {sci(confirm["model_error_change"])}. '
+      'Both fine-grid tail checks '+('passed' if confirm["mesh"]["tail_pass"] else 'did not pass')+
+      '. Each timing slope uses only this repeat allocation.')
+    w(tab(["axis","method","stage","cases","median times (ms)","slope [95%]","max drift","outliers / calls","reference failures","status"],
+          [[v["axis"],v["method"],v["stage"],v["n"],series(v["median"],ms),estimate(v),f(max(v["drift"]),3),
+            f'{v["outliers"]} / {v["calls"]}',v["ref_fail"],"descriptive" if v["descriptive"] else "qualified"]
+           if v["n"] else [v["axis"],v["method"],"—",0,"—","—","—","—","—","no valid cases"] for v in confirm["cost"]]))
     w("## Q6. Shifted off-mesh quadrature")
     w(f'At full width with {P["steps"][0]} tight steps the fitted slope in $m$ was **{estimate(q6["fit"])}** '
       f'over {q6["fit"]["n"]} cases. The fixed compressed test space isolates changes in quadrature. '
@@ -238,12 +260,13 @@ def build(F):
         ("Provenance","The attempt identifies a job directory, source identifies its git revision, and seconds measure allocated GPU time. A dash means no estimate.")
     ]))
     log = ["## Original-family Navier–Stokes convergence and cost",
-           f'Lane `exp/2026-12-17-conv-ns3d` under `experiments/conv-ns3d/`. Tufts `conv-ns3d` jobs {jobs} used {charge}.',
+           f'Lane `exp/2026-12-17-conv-ns3d` under `experiments/conv-ns3d/`. Accepted Tufts `conv-ns3d` jobs were {jobs}. '
+           f'The lane used {charge} including failed attempts.',
            "\n".join("- "+s for s in summary),failures,gate+" "+caveats,
            "The paper used a stored advection tensor. This study assembled it by shifted quadrature and checked its resolved limit. "
            "No paper measurement was retracted. "+limits,
            "The archives, generated `REPORT.md` and `checks/fits.json` are in the lane. The remote job directories were checksum-verified and removed."]
-    return {"REPORT.md":"\n\n".join(L)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n"}
+    return {"REPORT.md":"\n\n".join(L)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n","curves.svg":curves(F)}
 
 
 if __name__=="__main__":

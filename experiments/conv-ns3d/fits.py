@@ -128,8 +128,10 @@ def q2(mesh):
                          **summary([v["model"]["e"] for v in vals])))
     good = [c for c in mesh if all(v["model"]["valid"] and v["model"]["reference_ok"] for v in c["mesh"].values())]
     f = fit([1/n for n in P["meshes"]],[[c["mesh"][str(n)]["model"]["e"] for n in P["meshes"]] for c in good])
+    sizes = P["meshes"][1:]
+    sensitivity = fit([1/n for n in sizes],[[c["mesh"][str(n)]["model"]["e"] for n in sizes] for c in good])
     f["flat"] = f["ci"][0] is not None and -.1<=f["ci"][0]<=f["ci"][1]<=.1
-    return dict(mesh=rows,fit=f,tail_pass=all(x["tail"]<1e-5 for x in rows if x["N"]>=128))
+    return dict(mesh=rows,fit=f,sensitivity=sensitivity,tail_pass=all(x["tail"]<1e-5 for x in rows if x["N"]>=128))
 
 
 def q3(core):
@@ -219,10 +221,13 @@ def main():
         checks = [v for c in res["cases"] for v in model_scores(c)]
         assert len(checks)==rec["rollouts"]
         inventory[a] = dict(**rec,setup=res["setup"],model_gap=max(x["replay"] for x in checks))
-        data[res["kind"]] = res["cases"]
-    for c,m in zip(data["core"],data["mesh"]):
-        assert c["params"]==m["params"]
-    core,mesh = data["core"], data["mesh"]
+        data[a] = res["cases"]
+        inventory[a]["reference_steps"] = res["config"][res["kind"]]["ref"]
+    core,mesh,repeat = data["core2"],data["mesh1"],data["mesh2"]
+    for c,m,r in zip(core,mesh,repeat):
+        assert c["params"]==m["params"]==r["params"]
+    change = max(abs(m["mesh"][str(n)]["model"]["e"]-r["mesh"][str(n)]["model"]["e"])
+                 for m,r in zip(mesh,repeat) for n in P["meshes"])
     charges = [p.read_text().strip().split("|") for p in sorted((A.HERE/"runs").glob("*/accounting.txt"))]
     assert len({x[0] for x in charges})==len(charges)
     assert {x[1] for x in charges}=={"n3_"+a for a in A.PROD+["core1"]}
@@ -242,7 +247,8 @@ def main():
     total = sum(int(x[3]) for x in charges)
     assert total <= 40*3600
     report = dict(inventory=inventory,charges=charges,failed=attempts,seconds=total,plan=P,bootstrap=B,seed=SEED,
-                  q1=q1(core,mesh),q2=q2(mesh),q3=q3(core),q4=q4(core),q5=q5(mesh),q6=q6(core))
+                  q1=q1(core,mesh),q2=q2(mesh),q3=q3(core),q4=q4(core),q5=q5(mesh),q6=q6(core),
+                  confirmation=dict(cost=q5(repeat),mesh=q2(repeat),model_error_change=change))
     (A.HERE/"checks/fits.json").write_text(json.dumps(clean(report),sort_keys=True,allow_nan=False,indent=1)+"\n")
     print("Fitted",list(inventory),total,"GPU-seconds")
 

@@ -153,7 +153,7 @@ def cost(r):
                 info[name if j==0 else field] = dict(fit(x,y), error=summary(med(errors,axis=2)),
                                                       worst_case=y.max(0))
         out[axis] = info
-    out['coarse'] = dict(seconds=med([med(x['timings']['coarse_64_32']) for x in rows]),
+    out['coarse'] = dict(seconds=med([med(x['timings']['coarse_64_32'], axis=None) for x in rows]),
                          error=summary(np.array([med(x['scores']['coarse_64_32']) for x in rows])))
     out['same_grid_ratio'] = out['n']['fft']['median'][-1]/out['n']['model']['median'][-1]
     return out

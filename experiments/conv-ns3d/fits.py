@@ -104,15 +104,17 @@ def q1(core, mesh):
         time.append(dict(k=k,fail=sum(not o["reference_ok"] for o in obs),**summary([o["e"] for o in obs])))
     keep = [v["k"] for v in time if not v["fail"]]
     q = fit([P["T"]/k for k in keep],[[c["time"][str(k)]["e"] for k in keep] for c in core]) if keep else None
+    last = keep[-3:]
+    sensitivity = fit([P["T"]/k for k in last],[[c["time"][str(k)]["e"] for k in last] for c in core]) if len(last)==3 else None
     candidates = []
     for s in ("cnab2","rk4"):
         for n in P["comparators"]:
             for k in P[s]:
                 obs = [c["classical"][f"{s}_{n}_{k}"] for c in core]
                 valid = [x["e"] for x in obs if x["reference_ok"]]
-                candidates.append(dict(method=s,N=n,k=k,fail=len(obs)-len(valid),
+                candidates.append(dict(method=s,N=n,k=k,fail=len(obs)-len(valid),above_one=sum(e>1 for e in valid),
                                        nonfinite=sum(x.get("failed")=="nonfinite" for x in obs),rejected=sum(x.get("failed")=="score" for x in obs),**summary(valid)))
-    return dict(space=spatial,time=time,fit=q,steps=keep,comparators=candidates,
+    return dict(space=spatial,time=time,fit=q,steps=keep,comparators=candidates,sensitivity=sensitivity,
                 refmax=max(c["reference"]["e"] for c in core))
 
 
@@ -208,7 +210,15 @@ def main():
     for a in A.PROD:
         rec,res = A.verify(a)
         assert rec==A.load(A.record(a))
-        inventory[a] = dict(**rec,setup=res["setup"])
+        def model_scores(c):
+            if "runs" in c:
+                return list(c["runs"].values())
+            return ([v["model"] for v in c["mesh"].values()]+
+                    [item for v in c["mesh"].values() for row in v["timing"]
+                     for name,item in row.items() if name.startswith("model")])
+        checks = [v for c in res["cases"] for v in model_scores(c)]
+        assert len(checks)==rec["rollouts"]
+        inventory[a] = dict(**rec,setup=res["setup"],model_gap=max(x["replay"] for x in checks))
         data[res["kind"]] = res["cases"]
     for c,m in zip(data["core"],data["mesh"]):
         assert c["params"]==m["params"]

@@ -58,7 +58,9 @@ def build(F):
     flat = "flat" if q2["fit"]["flat"] else "flatness not established"
     decision = "time and solver checks passed" if q4["converged"] else "descriptive only, convergence check failed"
     summary = [
-        f'**Full order.** The CN/AB time order was {estimate(q1["fit"])}. The equal-step spectral errors at the two ends of the mode ladder were '
+        f'**Full order.** The registered CN/AB time order was {estimate(q1["fit"])}. '
+        f'The three finest qualified steps gave {estimate(q1["sensitivity"])} (post-data sensitivity). '
+        f'The equal-step spectral errors at the two ends of the mode ladder were '
         f'{sci(q1["space"][0]["median"])} and {sci(q1["space"][-1]["median"])}.',
         f'**Output mesh.** The error slope in $h$ was {estimate(q2["fit"])} ({flat}). '
         f'The median errors were {series(q2["fit"]["median"],pct)} in increasing mesh order.',
@@ -77,7 +79,11 @@ def build(F):
                         f'differed by {sci(x["gap"],4)} on an unidentified classical candidate. Its measurements are excluded. '
                         'Amendment A1 retained the same rejection threshold and allowed the retry to finish other candidates.'
                         for x in F["failed"])
-    gate = (f'The largest absolute score discrepancy among accepted comparisons was {sci(max(v["worst"] for v in inv.values()),3)}. '
+    failures += (f' The retry excluded {sum(v["rejected"] for v in q1["comparators"])} comparator observations for score disagreement, '
+                 f'{sum(v["nonfinite"] for v in q1["comparators"])} for nonfinite values and '
+                 f'{sum(v["fail"]-v["rejected"]-v["nonfinite"] for v in q1["comparators"])} for reference uncertainty.')
+    gate = (f'The largest model score discrepancy was {sci(max(v["model_gap"] for v in inv.values()),3)}. '
+            f'Including classical comparisons that passed the arithmetic check, the maximum was {sci(max(v["worst"] for v in inv.values()),3)}. '
             f'The smallest discrepancies after swapping cases and shifting output times were '
             f'{sci(min(v["negative_min"][0] for v in inv.values()))} and '
             f'{sci(min(v["negative_min"][1] for v in inv.values()))}. '
@@ -117,6 +123,11 @@ def build(F):
       'Rows failing the reference check on any case are excluded from this fit.')
     w(tab(["steps","median error","95% interval","worst error","reference failures"],
           [[x["k"],sci(x["median"]),series(x["ci"],sci),sci(x["worst"]),x["fail"]] for x in q1["time"]]))
+    if q1["sensitivity"]:
+        w(f'The successive orders on the qualified points were {series(q1["fit"]["pair"],lambda x:f(x,3))}. '
+          f'The large first drop makes the registered order sensitive to the coarsest step. '
+          f'Using only {series(q1["steps"][-3:])} steps gives **{estimate(q1["sensitivity"])}** '
+          '(post-data sensitivity, A2). The finer pairs are the more relevant evidence for second-order behavior.')
     w(f'The §7 comparison takes ${P["base"]}^3$ input, restricts it spectrally, then pads the result to that grid. '
       'The second-order solver is CN/AB on the same Fourier discretization. RK4 is the other integrator. '
       'There is no separate iterative full-order method in this problem. Each cell gives the median qualified error '
@@ -129,6 +140,13 @@ def build(F):
         w(tab(["$N$"]+[f"{k} steps" for k in P[method]],[[n]+[cell(by[n,k]) for k in P[method]] for n in P["comparators"]]))
     w(f'Under post-data amendment A1, {sum(v["rejected"] for v in q1["comparators"])} comparator rows failed the score check. Nonfinite comparator trajectories totaled {sum(v["nonfinite"] for v in q1["comparators"])}. '
       'Per-configuration intervals, maxima and exclusions are in `checks/fits.json`.')
+    w("Passing the arithmetic and reference checks does not guarantee a useful solution. Some trajectories diverged. "
+      "The post-data count above unit relative error (A2) includes every such observation in the reported medians.")
+    w(tab(["method","qualified","error above unity","worst qualified error","nonfinite","score mismatch","reference failures"],
+          [[method,sum(v["n"] for v in rows),sum(v["above_one"] for v in rows),
+            sci(max((v["worst"] for v in rows if v["n"]),default=None)),sum(v["nonfinite"] for v in rows),
+            sum(v["rejected"] for v in rows),sum(v["fail"]-v["nonfinite"]-v["rejected"] for v in rows)]
+           for method in ("cnab2","rk4") for rows in [[v for v in q1["comparators"] if v["method"]==method]]]))
     w("## Q2. Error against output resolution")
     w(f'The full-width tight solution with {P["steps"][0]} steps was sampled on each output grid. '
       f'Each reference was solved natively with {P["mesh"]["ref"]} steps and checked with twice as many. '

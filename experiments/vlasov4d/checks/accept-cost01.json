@@ -1,0 +1,41 @@
+{
+ "attempt": "cost01",
+ "job": "8408777",
+ "seconds": 125,
+ "panel": "cost",
+ "gpu": "NVIDIA A100-PCIE-40GB",
+ "commit": "7acce0fa005ee7b4505e6737f5da42211c446dc4",
+ "result_sha256": "77401da6140a295329c04a14cb37a0c2f04862d4fd835c2a3247058aedafc078",
+ "files": {
+  "LOGS.sha256": "d94fd4925106f89ece3a5600b9712382ef819fd8e1227f09db519b1bfdd022c2",
+  "OUTPUTS.sha256": "f5e43e5a62b7f7588c53527db8aa0bfea8d9665641826d8152a0ff16226b75a6",
+  "MANIFEST.sha256": "c484fbf82d932c861becb9301edfc07f59a107a2c5182663e82976fe1723bcfb"
+ },
+ "compared": 528,
+ "worst": 2.667137344314341e-17,
+ "controls": {
+  "coefficient_swap": {
+   "failures": 168,
+   "total": 168,
+   "worst": 0.05438214764581237
+  },
+  "coefficient_shift": {
+   "failures": 168,
+   "total": 168,
+   "worst": 0.06604193867316596
+  },
+  "swap": {
+   "failures": 528,
+   "total": 528,
+   "worst": 0.05467050208661338
+  },
+  "shift": {
+   "failures": 528,
+   "total": 528,
+   "worst": 0.06705111492248747
+  }
+ },
+ "details": {
+  "invalid": []
+ }
+}

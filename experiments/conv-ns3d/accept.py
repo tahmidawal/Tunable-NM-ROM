@@ -22,7 +22,7 @@ import numpy as np
 
 P = json.loads((HERE/"plan.json").read_text())
 NS = "/cluster/tufts/paralab/tawal01/conv-ns3d"
-PROD = ["core2","mesh1"]
+PROD = ["core2","mesh1","mesh2"]
 
 
 def load(path):
@@ -84,7 +84,10 @@ def verify(a):
         assert src[p]==entry["sha256"]==hashlib.sha256(b).hexdigest()
     assert src["PROVENANCE.json"]==sha(d/"PROVENANCE.json") and src["run.sbatch"]==sha(d/"run.sbatch")
     assert prov["attempt"]==res["attempt"]==(out/"COMPLETE").read_text().strip()==a
-    assert res["kind"]==kind and res["complete"] and res["config"]==P and res["job_id"]==job
+    expected_plan = load(HERE/"plan.json")
+    if a=="mesh2":
+        expected_plan["mesh"]["ref"] *= 2
+    assert res["kind"]==kind and res["complete"] and res["config"]==expected_plan and res["job_id"]==job
     assert P[kind]["gpu"].upper() in res["gpu"] and res["gpu"].split(",")[0] in log
     assert res["x64"] and res["precision"]=="highest" and res["jax_backend"]=="gpu"
     setup = res["setup"]

@@ -230,6 +230,8 @@ def main():
     a = sys.argv[1]
     assert re.fullmatch("(core|mesh)[0-9]+",a)
     kind = a.rstrip("0123456789")
+    if a=="mesh2":  # A3. Same driver and timing panel, doubled reference resolution.
+        P["mesh"]["ref"] *= 2
     assert Path.cwd()==Path("/cluster/tufts/paralab/tawal01/conv-ns3d")/a
     assert os.environ["SLURM_JOB_NAME"]=="n3_"+a
     assert jax.default_backend()=="gpu" and jax.config.jax_enable_x64

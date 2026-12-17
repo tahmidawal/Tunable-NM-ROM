@@ -8,7 +8,7 @@ assert kind in ("mesh","core")
 d.N,d.R=12,4
 P.update(widths=[4],steps=[20,40],meshes=[12,16],space=[12],quad=[8,12],
          comparators=[12],cnab2=[20],rk4=[10],cost_steps=[20],reps=1)
-P[kind]["ref"]=80
+P[kind]["ref"]=160 if kind=="mesh" else 80
 d.burn=lambda: None  # no production timing from smoke
 G,ops,meta=d.setup(kind,True)
 gh=d.S.spectral_basis(G,12)

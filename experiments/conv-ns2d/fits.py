@@ -210,12 +210,47 @@ def q6(rows,d):
     return ret
 
 
+def q1_self(rows):
+    """A1 post-data comparison. Parseval with the Hermitian half-plane weights."""
+    def norm(f):
+        power = abs(f)**2
+        return np.sqrt(power.sum((-3,-2,-1))+power[...,1:-1].sum((-3,-2,-1)))
+    out = {}
+    with np.load('runs/classical/archive/output/fields.npz') as data:
+        for name,grid in [('time',C['fom_time']),('fdTime',C['fd_time'])]:
+            values = []
+            for i in range(C['cases']):
+                rr = [rows[f'{name}/{s}/{i}'] for s in grid]
+                scale = norm(data[rr[0]['ref']][0])
+                u = [data[r['field']][1:] for r in rr]
+                values.append([norm(a-b).max()/scale for a,b in zip(u,u[1:])])
+            out[name] = fit(C['T']/np.array(grid[:-1]),np.array(values))
+    return out
+
+
+def failure(a):
+    import re
+    d = Path('runs')/a
+    root = d/'archive'
+    job,name,part,status,code,secs,tres,wd = (d/'accounting.psv').read_text().strip().split('|')
+    assert name=='n2_'+a and status=='FAILED' and part=='gpu' and 'gres/gpu=1' in tres
+    assert (d/'deleted').read_text().strip()==job+' '+wd
+    for p,h in accept.manifest(d/'TRANSFER.sha256').items():
+        if (root/p).exists():
+            assert accept.sha(root/p)==h
+    err = (root/'logs'/f'{job}.err').read_text()
+    log = (root/'logs'/f'{job}.out').read_text()
+    r,gap = re.search(r'AssertionError: \((\d+), ([.e+\d-]+)\)',err).groups()
+    return dict(attempt=a,job=job,seconds=int(secs),width=int(r),gap=float(gap),gpu=log.splitlines()[1],
+                affinity=err.count('hwloc_set_cpubind'),commit=(root/'COMMIT.txt').read_text().strip())
+
+
 def main():
     jobs,inventory = {},{}
-    for a in ['classical','span']:
+    for a in ['classical','span2']:
         proof,res = accept.verify(a)
         assert proof==accept.load(Path(f'checks/accept-{a}.json'))
-        inventory[a],jobs[a] = proof,res
+        inventory[res['task']],jobs[res['task']] = proof,res
     assert jobs['classical']['parameters']==jobs['span']['parameters']
     A,B_ = jobs['classical']['rows'],jobs['span']['rows']
     repeat = max(abs(np.array(A[f'timeGap/{i}']['scores'])-B_[f"gap/{C['ref_grid']}/{i}"]['scores']).max()
@@ -225,12 +260,16 @@ def main():
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=inventory['span']['manifest'],cases=D),
                                                        sort_keys=True,allow_nan=False)+'\n')
     orders,floors = q34(B_,D)
-    seconds = sum(rec['seconds'] for rec in inventory.values())
+    rejected = failure('span')
+    seconds = sum(rec['seconds'] for rec in inventory.values())+rejected['seconds']
     assert seconds<=3600*C['gpu_hours']
     smoke = json.loads(Path('checks/smoke.log').read_text().splitlines()[-1])
+    for proof in inventory.values():
+        proof['affinity']=(Path('runs')/proof['attempt']/'archive/logs'/f"{proof['job']}.err").read_text().count('hwloc_set_cpubind')
     results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,
                    meta=jobs['span']['meta']['bank'],train=jobs['span']['meta']['loss'],
-                   newton=jobs['classical']['meta']['max_newton_residual'],
+                   newton=jobs['classical']['meta']['max_newton_residual'],rejected=rejected,
+                   quadrature=QUAD,q1_sensitivity=q1_self(A),
                    q1=q1(A),q2=q2(B_),q3=orders,q4=floors,q5=q5(B_),q6=q6(B_,D))
     Path('checks/fits.json').write_text(json.dumps(clean(results),indent=1,sort_keys=True,allow_nan=False)+'\n')
     print('Fitted',seconds,'GPU-seconds, source and gate hashes rechecked')

@@ -51,3 +51,29 @@ def calculate(res):
         record(f'quad/{r}',{q:f'quad/{r}/{q}' for q in QUAD})
     W.close()
     return table
+
+
+def cross_check(res,table):
+    """A2 small physical checks independent of the modal distance formula."""
+    from audit import decode
+    root = Path('runs')/res['attempt']/'archive'/'output'
+    differences = []
+    with np.load(root/'bank.npz') as bank, np.load(root/'W.npz') as W, np.load(root/'fields.npz') as refs:
+        k,G = bank['k'],bank['G']
+        n = C['ref_grid']
+        ref = res['rows'][f'gap/{n}/0']['ref']
+        norm = np.linalg.norm(np.fft.irfft2(refs[ref][0],norm='forward'))
+        def verify(x,y,value):
+            a,b = [decode(W[z+'/0'],G,k,n) for z in (x,y)]
+            actual = max(np.linalg.norm(v.ravel()) for v in (a-b)[1:])/norm
+            diff = abs(actual-value)
+            assert diff<=C['gate_atol']+C['gate_rtol']*value,(x,y,actual,value)
+            differences.append(float(diff))
+        for r in C['widths']:
+            for m in C['methods']:
+                a,b = [f'run/{r}/{m}/{s}' for s in C['steps'][:2]]
+                data = table[f'{r}/{m}/tight']
+                verify(a+'/tight',b+'/tight',data['distance'][0][0])
+                verify(a+'/tight',a+'/tighter',data['contaminant'][0][0])
+            verify(f'quad/{r}/{QUAD[0]}',f'quad/{r}/{QUAD[-1]}',table[f'quad/{r}']['finest'][0][0])
+    return dict(count=len(differences),worst=max(differences))

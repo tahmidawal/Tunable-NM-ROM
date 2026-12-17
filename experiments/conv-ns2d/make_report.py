@@ -67,7 +67,7 @@ def headlines(F):
     C,A,H,T,W,P,Q,I,X = setup(F)
     flat = sum(v['flat'] for k,v in H.items() if k!='gap')
     width = C['cost_width']
-    a,b = A['space']['median'][::len(A['space']['median'])-1]
+    a,b = A['space']['median'][0],A['space']['median'][-1]
     lines = [
         f"Spectral spatial error falls from {sci(a)} to {sci(b)}. The registered CN/AB time order is {est(A['time']['fit'])}. "
         f"The post-data self-convergence check gives {est(F['q1_sensitivity']['time'])}. "
@@ -125,6 +125,7 @@ def report(F):
       'The original finest quadrature comparison remains provisional because its tensor check failed.')
     w('## Findings')
     w('\n'.join(f'- {v}' for v in headlines(F)))
+    w('![Measured convergence and query times with paired case intervals](checks/ladders.png)')
     w('## Experiment and intervals')
     w(f"Two smooth co-rotating vortices evolve on a periodic unit square through $T={C['T']}$. "
       f"The viscosity is log-uniform on $[{seq(C['nu'])}]$. The bank uses {C['train_count']} training cases and "
@@ -158,6 +159,10 @@ def report(F):
         a = A[key]
         rows.append([label,seq(a['levels']),seq(a['median'],sci),seq(a['outliers']),seq(a['fit']['pair'],f),est(a['fit'])])
     w(tab(['Registered fit','Steps or grid sides','Median errors','Outliers','Adjacent orders in fit','Order [95% CI]'],rows))
+    w(f"Reference flags by level (A2) count cases where refinement exceeds the smaller of {sci(C['ref_limit'])} "
+      f"and {pct(C['floor'])} of the observed error. Spectral space has {seq(A['space']['flags'])}, "
+      f"coarse has {seq(A['coarse']['flags'])}, spectral time has {seq(A['time']['flags'])} "
+      f"and FD space has {seq(A['fdSpace']['flags'])}. The FD time comparison has no separate finer reference check.")
     sensitive = [n for n,v in zip(A['time']['levels'],A['time']['sensitive']) if v]
     w(f"**Post-data sensitivity, A1.** At step counts {seq(sensitive)} the reference time difference exceeds "
       f"{pct(C['floor'])} of the median CN/AB error. A finite comparison step can steepen the apparent order. "
@@ -259,6 +264,8 @@ def report(F):
     w('## Verification, failed attempt and limitations')
     w(failure(F))
     w(quality(F))
+    w(f"Direct physical reconstruction of {F['physical']['count']} trajectory distances agreed with the modal calculation "
+      f"within {sci(F['physical']['worst'])} in absolute terms (A2).")
     rows = []
     for a in [I['classical'],X,I['span']]:
         gate = a.get('gate',{})
@@ -314,6 +321,14 @@ def main():
     parser.add_argument('--check',action='store_true')
     args = parser.parse_args()
     F = json.loads((HERE/'checks/fits.json').read_text())
+    from plots import chart
+    figure = HERE/'checks/ladders.png'
+    pixels = chart(F)
+    if args.check:
+        if figure.read_bytes()!=pixels:
+            raise SystemExit('STALE '+str(figure))
+    else:
+        figure.write_bytes(pixels)
     for name,fn in [('REPORT.md',report),('LAB-LOG-ENTRY.md',lab)]:
         path = HERE/name
         text = fn(F).encode()

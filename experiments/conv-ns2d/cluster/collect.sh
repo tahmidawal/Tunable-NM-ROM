@@ -11,7 +11,7 @@ $SSH tufts-login "sacct -nPX -j $id -o JobIDRaw,JobName,Partition,State,ExitCode
 cat "$D/accounting.psv"
 grep -Eq "^$id\|n2_$A\|gpu\|(COMPLETED|FAILED|CANCELLED|TIMEOUT|OUT_OF_MEMORY)\|" "$D/accounting.psv"
 grep -qF "|$NS/$A" "$D/accounting.psv"
-$SSH tufts-login "set -eo pipefail; cd $NS/$A; test -z \"\$(squeue -h -j $id -o %i)\"; test -f logs/$id.out; test -f logs/$id.err; sha256sum -c MANIFEST.sha256 --quiet; find . -type f ! -path './tmp/*' ! -path './cache/*' -print0 | sort -z | xargs -0 sha256sum" > "$D/TRANSFER.sha256"
+$SSH tufts-login "set -eo pipefail; cd $NS/$A; q=\$(squeue -u \"\$USER\" -h -o %i); ! grep -qx $id <<< \"\$q\" || exit 4; test -f logs/$id.out; test -f logs/$id.err; sha256sum -c MANIFEST.sha256 --quiet; find . -type f ! -path './tmp/*' ! -path './cache/*' -print0 | sort -z | xargs -0 sha256sum" > "$D/TRANSFER.sha256"
 rsync -e "$SSH" -a --partial --exclude cache --exclude tmp "tufts-login:$NS/$A/" "$L/"
 (cd "$L"; sha256sum -c ../TRANSFER.sha256 --quiet; sha256sum -c MANIFEST.sha256 --quiet)
 (cd "$L"; diff <(awk '{print $2}' ../TRANSFER.sha256 | sort) <(find . -type f | sort))

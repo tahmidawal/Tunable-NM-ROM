@@ -118,6 +118,11 @@ def q1(rows):
         ret[name]=summary(errors(rows,[name],ids))
     for name,gap in [('space','spaceGap'),('time','timeGap'),('fdSpace','timeGap'),('coarse','spaceGap')]:
         ret[name]['sensitive'] = [bool(ret[gap]['median'][0]>C['floor']*v) for v in ret[name]['median']]
+        keys = ['coarse'] if name=='coarse' else [f'{name}/{n}' for n in ret[name]['levels']]
+        ref = errors(rows,[gap],ids)
+        if name=='fdSpace':
+            ref = np.maximum(ref,errors(rows,['spaceGap'],ids))
+        ret[name]['flags'] = (ref>np.minimum(C['ref_limit'],C['floor']*errors(rows,keys,ids))).sum(0).tolist()
     return ret
 
 
@@ -257,6 +262,7 @@ def main():
                  for i in range(C['cases']))
     assert repeat<C['gate_atol']
     D = selfconv.calculate(jobs['span'])
+    physical = selfconv.cross_check(jobs['span'],D)
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=inventory['span']['manifest'],cases=D),
                                                        sort_keys=True,allow_nan=False)+'\n')
     orders,floors = q34(B_,D)
@@ -266,7 +272,7 @@ def main():
     smoke = json.loads(Path('checks/smoke.log').read_text().splitlines()[-1])
     for proof in inventory.values():
         proof['affinity']=(Path('runs')/proof['attempt']/'archive/logs'/f"{proof['job']}.err").read_text().count('hwloc_set_cpubind')
-    results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,
+    results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
                    meta=jobs['span']['meta']['bank'],train=jobs['span']['meta']['loss'],
                    newton=jobs['classical']['meta']['max_newton_residual'],rejected=rejected,
                    quadrature=QUAD,q1_sensitivity=q1_self(A),

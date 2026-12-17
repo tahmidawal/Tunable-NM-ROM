@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 C = json.loads(Path(__file__).with_name('study.json').read_text())
 levels = ('prod','tight','tighter')
+QUAD = C['quadrature'] + [96]  # A1 after the original finest tensor failed
 
 
 def costs():
@@ -39,7 +40,7 @@ def expected(task):
         keys += [f'gap/{n}' for n in C['meshes']]
         keys += [f'run/{r}/{m}/{s}/{l}' for r,m,s,l,q in models()]
         keys += [f'mesh/{r}/{m}/{n}' for r in C['widths'] for m in C['methods'] for n in C['meshes']]
-        keys += [f'quad/{r}/{q}' for r in C['widths'] for q in C['quadrature']]
+        keys += [f'quad/{r}/{q}' for r in C['widths'] for q in QUAD]
     out = {f'{key}/{i}' for key in keys for i in range(C['cases'])}
     assert len(out)==len(keys)*C['cases']
     if task=='span':

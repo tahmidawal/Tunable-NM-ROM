@@ -14,7 +14,7 @@ import bank
 import flow
 import reduced
 from flow import j, jax, initial, draw, spectral
-from plan import C, costs, expected, models
+from plan import QUAD, C, costs, expected, models
 
 out = Path('output')
 N = C['ref_grid']
@@ -160,10 +160,10 @@ def span(rec,params):
     meta,ops = {},{}
     for r in C['widths']:
         M,seen = reduced.rules(G[:,:r])
-        for q in C['quadrature']:
+        for q in QUAD:
             ops[r,q] = reduced.operators(G[:,:r],k,q)
         exact = reduced.operators(G[:,:r],k,4*C['band'],True)[-1]
-        diff = ops[r,C['quadrature'][-1]][-1]-exact
+        diff = ops[r,QUAD[-1]][-1]-exact
         gap = float(j.linalg.norm(diff)/j.linalg.norm(exact))
         assert gap<1e-9,(r,gap)
         meta[r] = dict(M=M,min_seen=seen,tensor_gap=gap)
@@ -192,12 +192,12 @@ def span(rec,params):
             for m in C['methods']:
                 for n in C['meshes']:
                     solve(f'mesh/{r}/{m}/{n}',r,m,C['mesh_steps'],'prod',C['rule'],n)
-            for q in C['quadrature']:
+            for q in QUAD:
                 solve(f'quad/{r}/{q}',r,'LSPG',C['quad_steps'],'tight',q,N)
         print('span',i,len(rec.rows),flush=True)
     r = C['cost_width']
     order = timing(rec,params[:C['cost_cases']],refs,g[r],k,ops[r,C['rule']],decode)
-    return dict(bank=meta,timing_order=order,loss=[float(net['loss'][idx]) for idx in [0,-1]])
+    return dict(quadrature=QUAD,bank=meta,timing_order=order,loss=[float(net['loss'][idx]) for idx in [0,-1]])
 
 
 def main():

@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 import numpy as np
-from plan import C, expected
+from plan import QUAD, C, expected
 
 NS = '/cluster/tufts/paralab/tawal01/conv-ns2d'
 
@@ -92,6 +92,7 @@ def verify(a,predelete=False):
                 assert abs(t['total']-sum(t[f] for f in ('project','evolve','decode')))<1e-10
     if task=='span':
         order = res['meta']['timing_order']
+        assert res['meta']['quadrature']==QUAD
         assert len(order)==len(set(order)) and set(order)=={k for k in rows if k.startswith('cost/')}
         assert gate['bank_gap']<1e-9
         for r in C['widths']:

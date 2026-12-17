@@ -1,0 +1,12 @@
+E1217 18:15:26.577948 1858765 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1217 18:15:28.787995 1858849 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/conv-ns2d/span/run.py", line 222, in <module>
+    main()
+    ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/conv-ns2d/span/run.py", line 213, in main
+    meta = {'classical':classical,'span':span}[task](rec,params)
+  File "/cluster/tufts/paralab/tawal01/conv-ns2d/span/run.py", line 168, in span
+    assert gap<1e-9,(r,gap)
+           ^^^^^^^^
+AssertionError: (8, 1.1856222186771015e-07)

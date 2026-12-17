@@ -57,5 +57,3 @@ def lm(evaluate, x0, gtol, budget):
     s = jax.lax.while_loop(cond, body, dict(x=x0, res=res, jac=jac, cost=cost, damping=jnp.float64(1e-4),
                                             it=jnp.int32(0), reason=r0, go=r0 == 0))
     return s['x'], jnp.array([s['it'], s['reason'], _stat(s['res'], s['jac'])], dtype=jnp.float64)
-
-

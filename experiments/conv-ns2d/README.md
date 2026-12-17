@@ -9,6 +9,7 @@ Run the following inside `experiments/conv-ns2d` in the original worktree. The l
 ```bash
 bash local.sh make_report.py --check
 bash local.sh test_fits.py
+bash local.sh test_panels.py
 bash finalize.sh
 ```
 

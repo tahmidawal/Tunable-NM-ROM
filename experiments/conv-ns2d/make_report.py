@@ -11,7 +11,9 @@ def ok(x):
 
 
 def f(x, d=2):
-    return f'{x:.{d}f}' if ok(x) else '—'
+    if not ok(x):
+        return '—'
+    return f'{round(x,d)+0.:.{d}f}'
 
 
 def pct(x, d=3):
@@ -30,9 +32,8 @@ def ms(x):
     return f'{1e3 * x:.3g}' if ok(x) else '—'
 
 
-def nm(s):
-    """Arm / configuration name for a table cell: components separated by ' · ' (no raw pipes)."""
-    return str(s).replace('|', ' · ')
+def ordered(panel):
+    return sorted(panel.items(), key=lambda kv:(int(kv[0].split('/')[0]),kv[0]))
 
 
 def tab(head, rows):
@@ -52,6 +53,10 @@ def seq(x,fn=str):
 def est(a,d=3):
     if a['rate'] is None:
         return 'insufficient pairs'
+    if d==5 and abs(a['rate'])<1e-5:
+        return f"{sci(a['rate'])} [{seq(a['ci'],sci)}]"
+    if ok(a['ci'][0]) and abs(a['ci'][0]-a['ci'][1])<.001:
+        d = max(d,4)
     return f"{f(a['rate'],d)} {ci(a['ci'],d)}"
 
 
@@ -67,23 +72,30 @@ def headlines(F):
     C,A,H,T,W,P,Q,I,X = setup(F)
     flat = sum(v['flat'] for k,v in H.items() if k!='gap')
     width = C['cost_width']
+    pairs = sum(sum(v['used']) for v in T.values())
+    total = sum(len(v['used']) for v in T.values())
     a,b = A['space']['median'][0],A['space']['median'][-1]
     lines = [
-        f"Spectral spatial error falls from {sci(a)} to {sci(b)}. The registered CN/AB time order is {est(A['time']['fit'])}. "
+        f"Spectral spatial error falls from {sci(a)} to {sci(b)}. The registered CN/AB time order is {est(A['time']['fit'])} "
+        f"with measurable sensitivity to the finite reference. "
         f"The post-data self-convergence check gives {est(F['q1_sensitivity']['time'])}. "
         f"Finite differences give {est(A['fdSpace']['fit'])} in space and {est(A['fdTime']['fit'])} in time.",
         f"Output-mesh error meets the flatness criterion for {flat} of {len(H)-1} settings. "
         f"At width {width} the LSPG slope is {est(H[f'{width}/LSPG'],5)}.",
-        f"At width {width}, tight midpoint time orders are " +
+        f"{pairs} of {total} halving pairs passed the solver check. At width {width}, tight midpoint time orders are " +
         ' and '.join(f"{m} {est(T[f'{width}/{m}/tight'])}" for m in ['GAL','LSPG'])+'.',
         f"At widths {seq(C['widths'])}, the tight Galerkin medians are {seq(W['GAL']['median'],pct)}. "
         f"The all-width rate is {est(W['GAL'])}" +
-        ('.' if W['GAL']['anchors'] and all(x['converged'] for x in W['GAL']['anchors']) else ' (descriptive, convergence unconfirmed).'),
+        ('.' if W['GAL']['anchors'] and all(x['converged'] for x in W['GAL']['anchors']) else ' (descriptive, convergence unconfirmed).') +
+        (f" The median reaches its minimum at width {C['widths'][W['GAL']['median'].index(min(W['GAL']['median']))]}."
+         if W['GAL']['median'] and W['GAL']['median'][-1]>min(W['GAL']['median']) else ''),
         f"Cost exponents against grid points are {est(P['PS/mesh']['stages']['total'])} for the spectral query, "
         f"{est(P['model/mesh']['stages']['total'])} for the model query, "
-        f"{est(P['model/mesh']['stages']['evolve'])} for evolution and {est(P['model/mesh']['stages']['decode'])} for decoding.",
-        f"Distance to the amended finest Gauss rule has descriptive slopes " +
-        ', '.join(f"{r} modes {est(Q[str(r)])}" for r in C['widths'])+'.'
+        f"{est(P['model/mesh']['stages']['evolve'])} for evolution and {est(P['model/mesh']['stages']['decode'])} for decoding. "
+        f"Against step count the complete-query exponents are {est(P['PS/steps']['stages']['total'])} for the spectral solver "
+        f"and {est(P['model/steps']['stages']['total'])} for the model.",
+        f"The descriptive quadrature slopes at widths {seq(C['widths'])} are " +
+        ', '.join(est(Q[str(r)]) for r in C['widths'])+'. The final change in quadrature order strongly affects these slopes.'
     ]
     return lines
 
@@ -121,7 +133,7 @@ def report(F):
     lines = []
     w = lines.append
     w('# Convergence and query cost for two-dimensional incompressible Navier–Stokes')
-    w('The accepted Tufts jobs give final estimates for the registered vortex family and the labelled amendment. '
+    w('The accepted Tufts jobs give final estimates for the registered vortex family and the labelled amendments. '
       'The original finest quadrature comparison remains provisional because its tensor check failed.')
     w('## Findings')
     w('\n'.join(f'- {v}' for v in headlines(F)))
@@ -139,13 +151,13 @@ def report(F):
       "The [design](DESIGN.md) and [numerical settings](study.json) identify all registered rules.")
     w('## Q1. How quickly do the full-order solvers converge?')
     w(f"At {C['reference']} steps the Fourier solver uses the strict two-thirds rule and a reference with "
-      f"{C['ref_grid']} nodes per side. Its spatial decay is spectral, not a power law. No single spatial order is fitted. "
+      f"{C['ref_grid']} nodes per side. The spatial decay is spectral and has no fixed power-law order. "
       f"The coarse solver restricts that grid's input to {C['coarse']} nodes per side, evolves it and pads the output back.")
     a = A['space']
-    rows = [[n,k,interval(a,i),sci(a['worst'][i]),a['outliers'][i]] for i,(n,k) in enumerate(zip(a['levels'],a['cutoff']))]
+    rows = [[n,k,interval(a,i),sci(a['worst'][i]),a['outliers'][i],a['flags'][i]] for i,(n,k) in enumerate(zip(a['levels'],a['cutoff']))]
     a = A['coarse']
-    rows.append([f"coarse {C['coarse']}",(C['coarse']-1)//3,interval(a,0),sci(a['worst'][0]),a['outliers'][0]])
-    w(tab(['Grid side','Mode cutoff per axis','Median error [95% CI]','Maximum','Outliers'],rows))
+    rows.append([f"coarse {C['coarse']}",(C['coarse']-1)//3,interval(a,0),sci(a['worst'][0]),a['outliers'][0],a['flags'][0]])
+    w(tab(['Grid side','Mode cutoff per axis','Median error [95% CI]','Maximum','Outliers','Reference flags'],rows))
     w(f"Refining the reference grid to {C['check_grid']} changes the velocity by {interval(A['spaceGap'],0)} in the median "
       f"(maximum {sci(A['spaceGap']['worst'][0])}). Doubling the step count gives {interval(A['timeGap'],0)} "
       f"(maximum {sci(A['timeGap']['worst'][0])}). The absolute warning threshold is {sci(C['ref_limit'])}.")
@@ -160,8 +172,7 @@ def report(F):
         rows.append([label,seq(a['levels']),seq(a['median'],sci),seq(a['outliers']),seq(a['fit']['pair'],f),est(a['fit'])])
     w(tab(['Registered fit','Steps or grid sides','Median errors','Outliers','Adjacent orders in fit','Order [95% CI]'],rows))
     w(f"Reference flags by level (A2) count cases where refinement exceeds the smaller of {sci(C['ref_limit'])} "
-      f"and {pct(C['floor'])} of the observed error. Spectral space has {seq(A['space']['flags'])}, "
-      f"coarse has {seq(A['coarse']['flags'])}, spectral time has {seq(A['time']['flags'])} "
+      f"and {pct(C['floor'])} of the observed error. Spectral time has {seq(A['time']['flags'])} "
       f"and FD space has {seq(A['fdSpace']['flags'])}. The FD time comparison has no separate finer reference check.")
     sensitive = [n for n,v in zip(A['time']['levels'],A['time']['sensitive']) if v]
     w(f"**Post-data sensitivity, A1.** At step counts {seq(sensitive)} the reference time difference exceeds "
@@ -179,15 +190,17 @@ def report(F):
       f"The moving-frame solve uses all selected rows and a stored tensor assembled at {C['rule']**2} off-mesh points.")
     w(tab(['Width','Tests','Minimum coverage','Finest tensor discrepancy'],
           [[r,F['meta'][str(r)]['M'],pct(F['meta'][str(r)]['min_seen'],5),sci(F['meta'][str(r)]['tensor_gap'])] for r in C['widths']]))
-    w(f"On grid sides {seq(C['meshes'])}, reproject the input and decode the same bank. Each grid has its own spectral reference. "
+    w(f"On grid sides {seq(C['meshes'])}, we reprojected the input and decoded the same bank. Each grid has its own spectral reference. "
       f"Step-halving differences have medians {seq(H['gap']['median'],sci)} and maxima {seq(H['gap']['worst'],sci)}. "
       f"The model takes {C['mesh_steps']} production steps. Flat requires the entire interval in "
       f"$[-{C['flat']},{C['flat']}]$ for the slope in $h=1/N$. Reference flags count cases over the smaller of "
       f"{sci(C['ref_limit'])} and {pct(C['floor'])} of model error.")
     w(tab(['Width / form','Cases','Median error','Outliers','Reference flags','Adjacent slopes','Slope [95% CI]','Flat'],
           [[k,a['cases'],seq(a['median'],lambda x:pct(x,5)),seq(a['outliers']),seq(a['ref_flags']),
-            seq(a['pair'],lambda x:f(x,5)),est(a,5),'yes' if a['flat'] else 'no']
-           for k,a in H.items() if k!='gap']))
+            seq(a['pair'],sci),est(a,5),'yes' if a['flat'] else 'no']
+           for k,a in ordered({k:a for k,a in H.items() if k!='gap'})]))
+    w("Every output grid resolves the retained bank frequencies. Refining the grid changes the sampled input and reference, "
+      "while the space of candidate velocity fields stays fixed. The tiny fitted slopes should be read as flat within this family.")
     w('## Q3. What time order survives the tolerance check?')
     w(f"Midpoint step counts are {seq(C['steps'])}. Production, tight and audit tolerances are {sci(C['prod'])}, "
       f"{sci(C['tight'])} and {sci(C['tighter'])}. LSPG tests the column-normalized residual gradient. "
@@ -197,12 +210,13 @@ def report(F):
       f"The threshold is {C['qual']} times the larger endpoint median of $s$. Each bootstrap draw repeats the comparison. "
       "Only passing distances enter the fit. The interval conditions on draws with at least two qualifying distances.")
     rows = []
-    for k,a in T.items():
+    for k,a in ordered(T):
         mark = ''.join('Y' if v else '–' for v in a['used'])
         adj = [f(v)+('' if a['used'][i] and a['used'][i+1] else '*') for i,v in enumerate(a.get('case_order',[]))]
         rows.append([k,a['cases'],seq(a['median'],sci),seq(a.get('threshold',[]),sci),mark,seq(adj),est(a),pct(a['short'])])
     w(tab(['Width / form / level','Cases','Median $d$','Threshold','Qualified','Adjacent orders','Order [95% CI]','Short draws'],rows))
-    w('Adjacent orders are medians of case orders. An asterisk identifies a comparison with an unqualified distance. '
+    w('Galerkin shows second-order decay at every width. LSPG is close to first order even at tight tolerance. '
+      'Adjacent orders are medians of case orders. An asterisk identifies a comparison with an unqualified distance. '
       'A two-distance fit gives a two-point slope. All endpoint contamination medians and eligible case IDs are in `checks/fits.json`.')
     w('## Q4. What error remains at each width?')
     w(f"At {C['steps'][-1]} tight steps, compare with {C['steps'][-2]} steps. The change in median error, trajectory distance and "
@@ -217,11 +231,13 @@ def report(F):
     w(tab(['Form','Width','Cases','Median error [95% CI]','Maximum','Outliers','Change / floor','Distance / floor',
            'Solver / floor','Converged'],rows))
     w(tab(['Form','All-width rate [95% CI]','Adjacent rates','Interpretation'],
-          [[m,est(a),seq(a['pair'],f),'converged' if a['anchors'] and all(v['converged'] for v in a['anchors']) else 'descriptive']
+          [[m,est(a),seq(a['pair'],lambda x:f(x,4)),'converged' if a['anchors'] and all(v['converged'] for v in a['anchors']) else 'descriptive']
            for m,a in W.items()]))
+    w(f"The improvement is concentrated in the first doubling. The median rises slightly from width {C['widths'][-2]} "
+      f"to {C['widths'][-1]} for both forms. The all-width fit therefore gives little guidance about further widening.")
     w('### Total error as the step count increases')
     w(tab(['Width / form / level','Median error','Maximum','Outliers'],
-          [[k,seq(a['total']['median'],lambda x:pct(x,4)),seq(a['total']['worst'],pct),seq(a['total']['outliers'])] for k,a in T.items()]))
+          [[k,seq(a['total']['median'],lambda x:pct(x,4)),seq(a['total']['worst'],pct),seq(a['total']['outliers'])] for k,a in ordered(T)]))
     w('## Q5. Where does query time go?')
     cost = I['span']
     w(f"All timing measurements came from job {cost['job']} on {cost['gpu'].split(',')[0]}. "
@@ -234,7 +250,8 @@ def report(F):
         w(f"**Timing caveat.** The job emitted {cost['affinity']} CPU-affinity warnings. Host scheduling can affect these measurements.")
     w(f"The mesh comparison uses {C['cost_fixed']} steps for both Fourier paths and {C['mesh_steps']} steps for production "
       f"LSPG at width {C['cost_width']}. The coarse path includes restriction and prolongation. The step comparison uses grid side {C['cost_grid']}. "
-      "The mesh fit is against grid points $n=N^2$. The step fit is against the number of steps.")
+      "The mesh fit is against grid points $n=N^2$. The step fit is against the number of steps. "
+      "The spectral solver and decoding both grow fastest on the last refinement. The exponents summarize warm GPU latency over these meshes only.")
     rows,acc = [],[]
     for key,a in P.items():
         sizes = seq([n if key.endswith('mesh') else s for n,s in a['grid']])
@@ -258,9 +275,15 @@ def report(F):
     w(tab(['Width','Comparison','Cases','Median distances to finest','Outliers','Adjacent slopes','Slope in $m$ [95% CI]'],rows))
     w(tab(['Width','Consecutive median distances','Maximum distances to A1 finest','Base contamination','Small distances at orders'],
           [[r,seq(a['consecutive']['median'],sci),seq(a['worst'],sci),sci(a.get('noise')),
-            seq([q for q,v in zip(qs,a.get('small',[])) if v])] for r,a in Q.items()]))
-    w(f"Small marks a distance at or below the larger of $10^{{-13}}$ and {C['qual']} times the median tight-to-audit gap "
-      f"for the base rule. This is a diagnostic. The quadrature panel did not re-solve every order at the audit tolerance.")
+            seq([q for q,v in zip(qs,a.get('small',[])) if v])] for r,a in ordered(Q)]))
+    v = Q[str(C['cost_width'])]
+    w(f"At width {C['cost_width']}, the median distance to the finest solution was "
+      f"{sci(v['median'][qs.index(C['rule'])])} at the deployed {C['rule']**2} points and "
+      f"{sci(v['median'][-1])} at {qs[-2]**2} points. "
+      f"The last adjacent slope was {f(v['pair'][-1])}, which helps explain the steep all-level fit.")
+    w(f"Small marks a distance at or below the larger of {sci(F['noise_floor'])} and {C['qual']} times the median tight-to-audit gap "
+      "for the base rule. This is a diagnostic. The quadrature panel did not re-solve every order at the audit tolerance. "
+      "The last comparison at the two narrower widths is close enough to this scale to warrant caution.")
     w('## Verification, failed attempt and limitations')
     w(failure(F))
     w(quality(F))
@@ -272,7 +295,7 @@ def report(F):
         rows.append([a['attempt'],a['job'],a['commit'][:10],a['gpu'].split(',')[0],a['seconds'],
                      gate.get('status','rejected'),gate.get('compared','—'),sci(gate.get('worst')),a.get('invalid','—'),a['affinity']])
     w(tab(['Attempt','Job','Commit','GPU','GPU-seconds','Decision','Frames','Largest difference','Invalid records','Affinity warnings'],rows))
-    rows = [[k,tag,sci(diff[0]),sci(diff[1])] for k,v in I.items() for tag,diff in v['gate']['controls'].items()]
+    rows = [[v['attempt'],tag,sci(diff[0]),sci(diff[1])] for v in I.values() for tag,diff in v['gate']['controls'].items()]
     w(tab(['Attempt group','Control trajectory','Case swap','Time shift'],rows))
     w(f"All controls must break agreement by more than {sci(C['control'])}. The frame gate allows {sci(C['gate_atol'])} plus "
       f"{sci(C['gate_rtol'])} times the error. The independent analytic network reconstruction differs by at most "
@@ -300,7 +323,7 @@ def report(F):
         ('Quadrature, order, finest','Numerical integration using weighted samples outside the output grid. Order counts nodes per axis. Finest denotes the largest comparison rule.'),
         ('Project, evolve, decode','Map input to coefficients, advance those coefficients and shifts, then reconstruct the output velocity fields. Repetition spread is the largest within-case error range.'),
         ('Attempt, invalid, control','A job directory, a record missing solver convergence, and a deliberate mismatch that scoring must detect. Frame counts include initial states. Affinity warnings concern binding a process to a CPU.'),
-        ('Registered, A1, provisional','Fixed before production, added in the dated amendment, or subject to an unresolved verification issue.')]
+        ('Registered, A1, A2, provisional','Fixed before production, added by the quadrature amendment, added by the verification amendment, or subject to an unresolved verification issue.')]
     w('\n'.join(f'- **{t}** — {v}' for t,v in terms))
     return '\n\n'.join(lines)+'\n'
 

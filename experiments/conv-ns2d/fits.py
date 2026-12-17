@@ -7,6 +7,7 @@ import accept
 import selfconv
 from plan import C,levels,QUAD
 B,SEED = C['bootstrap'],C['boot_seed']
+NOISE_FLOOR = 1e-13
 
 def slope(x, y):
     """Least-squares slope of log y on log x; NaN unless >= 2 distinct x and every value finite and > 0."""
@@ -210,7 +211,7 @@ def q6(rows,d):
         a.update(ids=ids,consecutive=summary(np.array(rec['consecutive']).T[ids]))
         if ids:
             s = med(np.array(d[f'{r}/LSPG/tight']['contaminant'][C['steps'].index(C['quad_steps'])])[ids])
-            a.update(noise=s,small=(np.array(a['median'])<=max(1e-13,C['qual']*s)).tolist())
+            a.update(noise=s,small=(np.array(a['median'])<=max(NOISE_FLOOR,C['qual']*s)).tolist())
         ret[r]=a
     return ret
 
@@ -275,7 +276,7 @@ def main():
     results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
                    meta=jobs['span']['meta']['bank'],train=jobs['span']['meta']['loss'],
                    newton=jobs['classical']['meta']['max_newton_residual'],rejected=rejected,
-                   quadrature=QUAD,q1_sensitivity=q1_self(A),
+                   quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_sensitivity=q1_self(A),
                    q1=q1(A),q2=q2(B_),q3=orders,q4=floors,q5=q5(B_),q6=q6(B_,D))
     Path('checks/fits.json').write_text(json.dumps(clean(results),indent=1,sort_keys=True,allow_nan=False)+'\n')
     print('Fitted',seconds,'GPU-seconds, source and gate hashes rechecked')

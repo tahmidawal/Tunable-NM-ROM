@@ -96,6 +96,8 @@ def learn(r,kind):
 def run(r,panel,kind):
     if panel=='learn':
         return learn(r,kind)
+    if panel=="extra":
+        return extra(r,kind)
     if panel in ('scale','match'):
         return benchmark(r,kind,panel=='scale')
     raise ValueError(panel)
@@ -220,3 +222,27 @@ if __name__=='__main__':
     u = j.ones((4,)*4)
     assert bool(j.all(prolong(u,a,a)==u))
     print('timing inventories',len(menu(True)),len(menu(False)))
+
+
+def extra(r,kind):
+    weights = dict(np.load('weights.npz'))
+    specs = [(w,96,s,l) for w in p.WIDTHS for s,l in [(8192,1),(16384,1),(16384,0)]]
+    specs += [(40,b,512,1) for b in [96,128,160,192,224]]
+    r.update(weight_sha=hashlib.sha256(Path('weights.npz').read_bytes()).hexdigest(),
+             extra_steps=[8192,16384],extra_rules=[96,128,160,192,224])
+    tables = {w:net.decode_data(weights,kind,64,w) for w in p.WIDTHS}
+    operators = setup(r,weights,kind,set(spec[:2] for spec in specs))
+    for i,(a,k) in enumerate(r['test']):
+        truth = p.solve(kind,64,64,a,k,1024)
+        row,d = dict(case=i,scores={},stats={}),dict(params=[a,k])
+        store_ref(d,truth,kind,64)
+        for spec in specs:
+            w,b,s,l = spec
+            C,err,it = net.evolve(operators[w,b],a,k,s,p.TOLS[l])
+            assert float(err)<=p.TOLS[l]
+            row['stats'][key(spec)] = [float(err),int(it)]
+            d[key(spec)] = np.asarray(C)
+            row['scores'][key(spec)] = np.asarray(dense_score(tables[w],C,truth,p.eq(kind,64)))
+        np.savez_compressed(p.OUT/f'case{i}.npz',**d)
+        r['rows'].append(row)
+        print('extended',i,flush=True)

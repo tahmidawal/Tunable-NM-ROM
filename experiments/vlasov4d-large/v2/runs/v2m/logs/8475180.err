@@ -1,0 +1,11 @@
+W1218 12:23:47.968015 2357883 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.25GiB (rounded to 13153337344)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1218 12:23:47.969069 2357883 bfc_allocator.cc:525] *______********************_______***********************************************************_______
+W1218 12:24:11.336563 2357882 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 12.25GiB (rounded to 13153337344)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1218 12:24:11.337581 2357882 bfc_allocator.cc:525] *______******************************************************************************_______________
+[2026-12-18T12:24:39.210] error: *** JOB 8475180 ON pax049 CANCELLED AT 2026-12-18T12:24:39 DUE to SIGNAL Terminated ***

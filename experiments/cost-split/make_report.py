@@ -60,6 +60,23 @@ def overview(panels):
                   'Total ms','Fastest full ladder','I/O ratio','Similar and cheaper?'],rows)
 
 
+def endpoints(panels):
+    rows = []
+    for p in panels:
+        cfg,c,f = p['config'],p['curves'],p['claim']
+        last = cfg['sizes'][-1]
+        k = f['fastest']
+        obs = {x['method']:x for x in p['observations'] if x['side']==last and x['accepted']}
+        if k is None or 'Model' not in obs:
+            continue
+        io,base = c['I/O'],c[k]
+        rows.append([cfg['name'],last**cfg['d'],LABEL.get(k,k),ms(value(base,last)),
+                     ms(value(io,last)),estimate(base),estimate(io),
+                     pct(obs[k]['median']),pct(obs['Model']['median'])])
+    return table(['Family','$n$','Fastest eligible','Full ms','I/O ms','Full $\\alpha$ [CI]',
+                  'I/O $\\alpha$ [CI]','Full error','ROM error'],rows)
+
+
 def evidence(p,plan):
     cfg,curves,claim = p['config'],p['curves'],p['claim']
     rows = p['observations']
@@ -93,6 +110,13 @@ def evidence(p,plan):
         msg.append(f"At $L={top}$, {LABEL.get(k,k)} takes {ms(value(curves[k],top))} ms. "
                    f"Encoding and decoding together take {ms(value(curves['I/O'],top))} ms. "
                    f"March flat — {yes(claim['solve'])}. I/O slope similar with smaller endpoint cost — {yes(claim['io'])}.")
+        if not curves['solve']['qualified']:
+            msg.append(f"The {LABEL.get(p['proxy'],p['proxy'])} throughput window is incomplete or too short. "
+                       "The descriptive slope cannot settle the flatness test.")
+        elif claim['io'] is not None:
+            diff = abs(curves['I/O']['estimate'][0]-curves[k]['estimate'][0])
+            msg.append(f"The absolute I/O slope gap is {fmt(diff)} compared with the limit {plan['similar']}. "
+                       f"The I/O endpoint cost is {pct(claim['ratio'])} of the classical cost.")
     fitrows = []
     for name,c in curves.items():
         side = c['common']
@@ -172,6 +196,14 @@ def generate(data):
               heading,summary,failures,gates,
               'The comparison holds time steps fixed within each method. A smaller time at a given mesh provides no matched-accuracy speedup. '
               'Within each row, the fastest full-ladder method is selected at the largest mesh. The I/O ratio divides combined encoder and decoder time by its time.',
+              '## Cost and accuracy at the largest grid',
+              'The times and median errors refer to the endpoint. The two slopes use the fit sides in each panel. '
+              'Errors are provisional estimates of continuum accuracy because each comparison uses a finite reference on sampled nodes.',
+              endpoints(all_panels),
+              'All timing ratios use a single GPU within one job. The reduced solve works at fixed width, quadrature and time resolution. '
+              'Its operation count can stay flat even if input projection or reconstruction becomes the dominant cost. '
+              'The iteration panel distinguishes that behavior from the growing work of an iterative full-order method. '
+              'Flat iteration counts alone do not imply flat elapsed time.',
               '## Measurement and interpretation',
               f"Each panel has {plan['cases']} paired cases with {plan['reps']} timed repetitions, one job and one GPU. "
               f"Compile and warm each function, burn the GPU for at least {plan['burn']} seconds before measurement and synchronize after each stage. "

@@ -75,7 +75,7 @@ def make(path):
         for (method,k),pairs in series.items():
             color,m,line = STYLE['solve' if k=='model' else method]
             if k=='model':
-                label = ('Fixed sweeps' if p['tag']=='hard' else 'Fixed point' if d==4 else 'ROM LM')
+                label = ('Fixed sweeps' if p['tag'] in ('hard','fine') else 'Fixed point' if d==4 else 'ROM LM')
             else:
                 label = method+' '+NAMES[k]
             x,y = zip(*pairs)

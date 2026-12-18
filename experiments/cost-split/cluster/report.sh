@@ -13,7 +13,7 @@ stage=$PWD/$L/stage
 dest=$stage/experiments/cost-split
 mkdir -p "$stage/logs" "$dest"
 echo "$rev" > "$stage/COMMIT.txt"
-cp plan.json analyze.py make_report.py test_stats.py figures.py "$dest"
+cp plan.json sensitivity.json analyze.py make_report.py test_stats.py figures.py "$dest"
 mkdir "$dest/checks"
 for dir in runs/*; do
   [[ -e "$dir/job.id" && "$dir" != runs/report_* ]] || continue

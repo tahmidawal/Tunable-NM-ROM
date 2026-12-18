@@ -9,9 +9,10 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 PLAN = json.loads((HERE/'plan.json').read_text())
+FINE = dict(PLAN['panels']['hard'], **json.loads((HERE/'sensitivity.json').read_text()))
 STAGES = ('encode','solve','decode','I/O','total')
 GROUPS = {'burgers2d':['b2'],'burgers3d':['b3'],'ns2d':['easy','shear'],
-          'ns3d':['hard'],'vlasov4d':['landau','stream']}
+          'ns3d':['hard','fine'],'vlasov4d':['landau','stream']}
 
 
 def digest(path):
@@ -97,8 +98,14 @@ def summarize(row,cfg,out):
           and len(audit['controls'])==cases and np.min(audit['controls'])>PLAN['negative'])
     assert bool(ok)==row['accepted']
     steps = cfg['steps'] if model else cfg['full']+2*int(name=='CC')
+    if name == 'CNAB2':
+        steps = cfg.get('spectral_steps',steps)
     item = dict(side=L,n=L**cfg['d'],method=name,accepted=bool(ok),audit=audit,steps=steps,
                 rejected=sum(not x['ok'] for x in row['runs']))
+    item['nonfinite'] = sorted({x['case'] for x in row['runs'] if x['errors'] is None})
+    if item['nonfinite']:
+        item['finite_worst'] = max((max(x['errors'][-cfg['outputs']:]) for x in row['runs']
+                                    if x['errors'] is not None),default=None)
     errors,seconds,counts = [],{},{}
     for i in range(cases):
         calls = [observed[i,r,'total'] for r in range(reps)]
@@ -127,7 +134,7 @@ def summarize(row,cfg,out):
             for k,t in zip(keys,np.median(data,axis=0)):
                 counts.setdefault(k,[]).append(float(t))
     item.update(medians=seconds,iterations=counts,errors=errors,median=float(np.median(errors)),
-                worst=max(errors),outliers=int(np.sum(errors>3*np.median(errors))))
+                worst=max(errors),outliers=int(np.sum(np.asarray(errors)>3*np.median(errors))))
     if model:
         item['gap'] = abs(np.median(seconds['staged'])/np.median(seconds['total'])-1).item()
     return item
@@ -135,14 +142,16 @@ def summarize(row,cfg,out):
 
 def analyze(job,data,out):
     tag = data['panel']
-    cfg = PLAN['panels'][tag]
+    cfg = FINE if tag == 'fine' else PLAN['panels'][tag]
+    if tag == 'fine':
+        assert data['config'] == FINE
     items = [summarize(row,cfg,out) for row in data['rows']]
     lookup = {(x['method'],x['side']):x for x in items}
     base = 'CC' if tag in ('b2','b3') else 'Strang' if cfg['d']==4 else 'CNAB2'
     methods = (['CC','UB'] if base=='CC' else ['Strang','Centered'] if base=='Strang'
                else ['CNAB2','FD-FFT']+(['Strip'] if tag=='shear' else []))
     grids = {k:cfg['sizes'] for k in methods+['Model']}
-    if 'iter' in cfg:
+    if cfg.get('iter'):
         grids.update(MGPCG=cfg['iter'], CG=[s for s in cfg['iter'] if s<=cfg['plain']])
     assert len(lookup)==len(items) and set(lookup)=={(k,L) for k,g in grids.items() for L in g}
     speed = {L:L**cfg['d']/np.median(lookup[base,L]['medians'][base])
@@ -154,13 +163,15 @@ def analyze(job,data,out):
         sizes = [s for s in sides if s in speed]
         selected,registered = window(sizes,speed) if sizes else ([],False)
         # Missing observations can never improve the registered range.
-        registered &= sizes == grid
+        if sizes != grid:
+            selected,registered = sides[-3:],False
         for key in STAGES if method=='Model' else [method]:
             def values(s):
                 return lookup[method,s]['medians'][key]
             estimate = fit([s**cfg['d'] for s in selected],[values(s) for s in selected],draws) if len(selected)>=3 else None
             common = [s for s in sides if lookup['Model',s]['accepted']]
-            curves[key] = dict(estimate=estimate,registered=registered,sizes=selected,
+            curves[key] = dict(estimate=estimate,registered=registered and tag!='fine',
+                qualified=registered,post_data=tag=='fine',sizes=selected,
                 sides=sides,seconds=[float(np.median(values(s))) for s in sides],
                 common=max(common) if common else None)
     top = cfg['sizes'][-1]
@@ -168,7 +179,7 @@ def analyze(job,data,out):
     fastest = min(eligible,key=lambda m:curves[m]['seconds'][-1]) if eligible else None
     claim = dict(fastest=fastest,solve=None,io=None,iterations=None)
     st = curves['solve']
-    if st['registered']:
+    if st['qualified']:
         a,lo,hi = st['estimate']
         claim['solve'] = bool(lo>=-PLAN['flat'] and hi<=PLAN['flat'])
     if st['sides']:
@@ -179,7 +190,7 @@ def analyze(job,data,out):
         io = curves['I/O']
         classical = curves[fastest]
         claim['ratio'] = io['seconds'][-1]/classical['seconds'][-1]
-        if (io['registered'] and classical['registered']
+        if (io['qualified'] and classical['qualified']
             and all(lookup['Model',s]['gap']<=PLAN['additivity'] for s in io['sizes'])):
             claim['io'] = bool(abs(io['estimate'][0]-classical['estimate'][0])<=PLAN['similar']
                                and claim['ratio']<1)
@@ -198,7 +209,7 @@ def main(check=False):
             assert data['panel'] not in panels
             panels[data['panel']] = analyze(job,data,folder/'archive/output')
     assert sum(j['seconds'] for j in jobs)<=PLAN['gpu_seconds']
-    assert set(panels)==set(PLAN['panels'])
+    assert set(panels)==set(PLAN['panels'])|{'fine'}
     results = {'checks/summary.json':dict(jobs=jobs,plan=PLAN,panels=panels)}
     results.update({f'figures/{k}.json':[panels[t] for t in v] for k,v in GROUPS.items()})
     for name,obj in results.items():

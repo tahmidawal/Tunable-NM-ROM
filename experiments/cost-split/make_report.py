@@ -37,7 +37,8 @@ def estimate(curve):
     if curve['estimate'] is None:
         return 'insufficient'
     a,lo,hi = curve['estimate']
-    return f'{a:.3f} [{lo:.3f}, {hi:.3f}]'+('' if curve['registered'] else ' descriptive')
+    status = '' if curve['registered'] else ' post-data' if curve['post_data'] and curve['qualified'] else ' descriptive'
+    return f'{a:.3f} [{lo:.3f}, {hi:.3f}]'+status
 
 
 def value(curve,side):
@@ -50,7 +51,7 @@ def overview(panels):
         c,f = p['curves'],p['claim']
         end = p['config']['sizes'][-1]
         iters = '–'.join(fmt(x) for x in f.get('range',[])) or '—'
-        if p['tag']=='hard':
+        if p['tag'] in ('hard','fine'):
             iters += ' fixed'
         rows.append([p['config']['name'],end,estimate(c['solve']),yes(f['solve']),iters,
                      ms(value(c['total'],end)),LABEL.get(f['fastest'],f['fastest'] or '—'),
@@ -70,8 +71,11 @@ def evidence(p,plan):
            f"Seed {cfg['seed']}, width {cfg['width']}, rule `{cfg['rule']}`. "
            f"March {cfg['steps']} steps to $T={cfg['T']}$ with {cfg['outputs']} positive output times. "
            f"Reference side {cfg['ref'][0]} with {cfg['ref'][1]} steps. Score side {cfg['score']}."]
-    if p['tag']=='hard':
+    if p['tag'] in ('hard','fine'):
         msg.append(f"The seed-zero head uses {p['setup']['iters']} prescribed sweeps. Its iteration count cannot demonstrate adaptive convergence.")
+        if p['tag']=='fine':
+            msg.append(f"Post-data sensitivity A2 uses {cfg['spectral_steps']} spectral steps. "
+                       f"The {cfg['full']}-step FD-FFT and model were timed again in this allocation. All judgments in this panel are descriptive.")
     elif p['tag']=='shear':
         msg.append('The small input grids can alias the shear profile and the decoder clips unresolved modes. The strip solver exploits the shorter streamwise period and returns the full square.')
     elif p['tag'] in ('stream','landau'):
@@ -102,8 +106,9 @@ def evidence(p,plan):
                    + ' and '.join(fmt(min(pair[i] for x in valid for pair in x['audit']['controls'])) for i in range(2))+'.')
     if missed:
         msg.append('Excluded cells follow. A failed solve, invalid score or failed audit removes that whole cell from comparisons.')
-        msg.append(table(['Method','Side','Rejected calls','Replay gap','Minimum control change'],
-                         [[x['method'],x['side'],x['rejected'],fmt(x['audit']['worst']),
+        msg.append(table(['Method','Side','Rejected calls','Nonfinite case IDs','Worst finite error (provisional)','Finite replay gap','Minimum control change'],
+                         [[x['method'],x['side'],x['rejected'],', '.join(map(str,x['nonfinite'])) or '—',
+                           pct(x.get('finite_worst',x.get('worst'))),fmt(x['audit']['worst']),
                            fmt(min((min(t) for t in x['audit']['controls']),default=None))] for x in missed]))
     stages,details = [],[]
     for row in sorted(rows,key=lambda x:(x['side'],x['method'])):
@@ -131,31 +136,49 @@ def evidence(p,plan):
 def generate(data):
     jobs,plan = data['jobs'],data['plan']
     panels = [data['panels'][k] for k in plan['panels']]
+    sensitivity = data['panels']['fine']
+    all_panels = panels+[sensitivity]
     n = len(panels)
     hours = sum(j['seconds'] for j in jobs)/3600
     failed = [j for j in jobs if j['state']!='COMPLETED']
-    rejected = sum(not x['accepted'] for p in panels for x in p['observations'])
+    observed = [x for p in all_panels for x in p['observations']]
+    accepted = [x for x in observed if x['accepted']]
+    rejected = len(observed)-len(accepted)
     heading = ('## Cost versus mesh size\n\n'+
                f"The registered interval supports a flat reduced march in {sum(p['claim']['solve'] is True for p in panels)} of {n} panels. "
                f"Combined encoding and decoding satisfy both the slope and endpoint criteria in {sum(p['claim']['io'] is True for p in panels)}. "
                'An unresolved test has insufficient qualified evidence.')
-    summary = overview(panels)
+    summary = overview(panels)+'\n\n**Post-data sensitivity** (excluded from the primary totals)\n\n'+overview([sensitivity])
+    excluded = [f"{p['config']['name']} {LABEL.get(r['method'],r['method'])} at $L={r['side']}$"+
+                (" (nonfinite cases "+', '.join(map(str,r['nonfinite']))+")" if r['nonfinite'] else " (failed gate)")
+                for p in all_panels for r in p['observations'] if not r['accepted']]
+    failures = ('Excluded from cost claims — '+', '.join(excluded)+'. ' if excluded else '')+(
+        f"Amendment A2 tests {sensitivity['config']['spectral_steps']} spectral steps after the "
+        f"{plan['panels']['hard']['full']}-step failures. "
+        f"The new spectral curve passes at {len(sensitivity['curves']['CNAB2']['sides'])} of "
+        f"{len(sensitivity['config']['sizes'])} sizes. The original exclusions stand. No prior result was retracted.")
+    gates = (f"Across {len(accepted)} accepted cells, the largest replay discrepancy is "
+             f"{fmt(max(r['audit']['worst'] for r in accepted))}. "
+             "The smallest changes from swapping cases and shifting times are "+
+             ' and '.join(fmt(min(q[i] for r in accepted for q in r['audit']['controls'])) for i in range(2))+
+             f". The largest accepted stage-sum discrepancy is {pct(max(r['gap'] for r in accepted if 'gap' in r))}.")
     inventory = (f"{len(jobs)} Tufts simulation jobs used {hours:.4f} allocated GPU-hours in `cost-split`. "
                  f"Failed attempts total {len(failed)}. Excluded method and mesh combinations total {rejected}.")
     report = ['# What changes when the output grid grows?',
               'This study separates input projection, latent evolution and full-field reconstruction on a GPU. '
               'Timings are final for accepted cells in the registered ladders. Errors remain provisional as measures of continuum accuracy.',
-              heading,summary,
+              heading,summary,failures,gates,
               'The comparison holds time steps fixed within each method. A smaller time at a given mesh provides no matched-accuracy speedup. '
               'Within each row, the fastest full-ladder method is selected at the largest mesh. The I/O ratio divides combined encoder and decoder time by its time.',
               '## Measurement and interpretation',
-              f"Each family has {plan['cases']} paired cases with {plan['reps']} timed repetitions, one job and one GPU. "
+              f"Each panel has {plan['cases']} paired cases with {plan['reps']} timed repetitions, one job and one GPU. "
               f"Compile and warm each function, burn the GPU for at least {plan['burn']} seconds before measurement and synchronize after each stage. "
               'Time a separate chained call with a single final barrier for total latency. Start with device-resident inputs. '
               'Charge the reduced residual and Jacobian to the march. Exclude offline table construction, compilation, host transfer and error checks.',
               r'Fit $t=Cn^\alpha$ on the medians of case-specific repetition medians. The horizontal coordinate is $n=L^d$. '
               +f"Use the longest suffix where the direct comparator processes at least {pct(plan['saturation'])} of peak grid points per second. "
-              f"With fewer than three points use the descriptive fallback. Paired percentile intervals use {plan['B']} whole-case draws at seed {plan['seed']}. "
+              f"Use CC for Burgers, spectral CN/AB2 for NS and spectral Strang for Vlasov. A failed proxy cell or fewer than three qualifying sizes "
+              f"triggers a descriptive fit on the last three accepted sizes of that curve. Paired 95% percentile intervals use {plan['B']} whole-case draws at seed {plan['seed']}. "
               'They condition on the chosen window and measured times. They do not estimate training or machine variability.',
               f"Flat requires the entire march interval within $\\pm {plan['flat']}$. Similar requires an absolute I/O slope difference of at most {plan['similar']}. "
               f"Cheaper requires an I/O ratio below unity. The stage-sum tolerance is {pct(plan['additivity'])}. "
@@ -163,7 +186,7 @@ def generate(data):
               'The shaded range marks the registered march window. Direct solutions have no iteration series.',
               '## Validation before timing']
     verification = []
-    for p in panels:
+    for p in all_panels:
         v = p['validation']
         if 'pressure' in v:
             for k in ('pressure','viscous'):
@@ -192,7 +215,7 @@ def generate(data):
                    'Each job has an isolated directory. The archive includes input hashes, timed repetitions, execution logs, outputs, scheduler accounting and verified cleanup evidence. '
                    'See [the plan](DESIGN.md) and [the generated data](checks/summary.json).',
                    '## Glossary',GLOSSARY])
-    entry = ['## 2026-12-18','### Cost split at fixed reduced resolution',inventory,provenance,heading,summary,
+    entry = ['## 2026-12-18','### Cost split at fixed reduced resolution',inventory,provenance,heading,summary,failures,gates,
              'All accepted timing calls passed the independent score check. Wrong-case and shifted-time controls failed as required. '
              'Excluded cells and failed attempts are listed in the report. No historical result is superseded by an equal-accuracy claim. '
              'The fixed head count and finite reference grids limit interpretation. Accuracy matching and asymptotic guarantees remain open.',

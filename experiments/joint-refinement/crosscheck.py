@@ -39,7 +39,9 @@ def check(r,est,plan):
     n = len(r["held"])
     rng = np.random.default_rng(plan["seed"])
     draws = [range(n),*rng.choice(n,size=(plan["bootstrap"],n),replace=True).tolist()]
+    menus = []
     for group in ("model","full"):
+        paired = []
         costs,errors,widths = {},{},{}
         for key,spec in r["menu"].items():
             if spec["kind"]!=group:
@@ -61,6 +63,7 @@ def check(r,est,plan):
                     kept.append(pt)
             if i==0:
                 assert [k for _,_,k in kept]==est["groups"][group]["time"]["keys"]
+            paired.append((kept,points))
             s = slope([e for _,e,_ in kept],[t for t,_,_ in kept])
             rates.append(s)
             factors.append(2**s if s is not None and kept[0][1]>=2*kept[-1][1] else None)
@@ -68,6 +71,27 @@ def check(r,est,plan):
             confirm(est["groups"][group]["width"],orders)
         confirm(est["groups"][group]["time"]["slope"],rates)
         confirm(est["groups"][group]["time"]["factor"],factors)
+        menus.append(paired)
+    for rule in ("common","tight"):
+        ratios = {"model":[],"full":[]}
+        for i,((m,mm),(f,ff)) in enumerate(zip(*menus)):
+            low = max(m[-1][1],f[-1][1])
+            high = min(m[0][1],f[0][1])
+            start = (high if rule=="common" else low*2) if high>=low*2 else None
+            if i==0:
+                assert start==est[rule]["start"]
+            for name,points in (("model",mm),("full",ff)):
+                if start is None:
+                    ratios[name].append(None)
+                    continue
+                # Look up both prices over all valid configurations, including
+                # dominated ones. Front restriction should give the same result.
+                prices = [min(t for t,e,k in points if e<=lim) for lim in (start,start/2)]
+                if i==0:
+                    assert prices==est[rule][name]["seconds"]
+                ratios[name].append(prices[1]/prices[0])
+        for name,series in ratios.items():
+            confirm(est[rule][name],series)
 
 
 if __name__=="__main__":
@@ -75,7 +99,7 @@ if __name__=="__main__":
     for key,est in report["panels"].items():
         run = Path("runs")/est["job"]["attempt"]
         check(json.loads((run/"archive/output/result.json").read_text()),est,report["plan"])
-        print("Independent width and time fits agree",key,flush=True)
+        print("Independent width, time and shared-target estimates agree",key,flush=True)
     from accept import corrected_result
     r = json.loads(Path("runs/b3_2/archive/output/result.json").read_text())
     check(r,report["dual"]["original"],report["plan"])

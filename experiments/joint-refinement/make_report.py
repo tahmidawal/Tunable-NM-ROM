@@ -8,6 +8,8 @@ DASH = "—"
 
 
 def fmt(v, digits=3):
+    if v is not None and 1000<=abs(v)<1e6:
+        return f"{float(f'{v:.{digits}g}'):,.0f}"
     return DASH if v is None else f"{v:.{digits}g}"
 
 
@@ -86,6 +88,20 @@ def reading(data):
             'A smaller growth factor alone does not imply a faster solver.')
 
 
+def support(data):
+    hard = data["panels"]["n3"]
+    m = hard["groups"]["model"]
+    lo,hi = [m["rows"][k]["error"] for k in (m["order"][-1],m["order"][0])]
+    missing = m["time"]["factor"]["missing"]
+    provisional = data["panels"]["b3"]["groups"]["model"]
+    final = provisional["rows"][provisional["order"][-1]]
+    return (f'Hard NS spans only a {fmt(hi/lo)}× reduction in model error. '
+            f'{missing} of {data["plan"]["bootstrap"]} draws did not support a halving. '
+            'Its time and update intervals condition on the remaining draws. '
+            f'For Burgers 3D, {final["ref_close"]} of {data["plan"]["cases"]} cases at the widest level '
+            'are within ten times the estimated reference uncertainty. The fitted time factors are provisional.')
+
+
 def overlap(data,mode="common"):
     rows = []
     for key,cfg in data["plan"]["panels"].items():
@@ -135,7 +151,7 @@ def laws(key,panel):
             unit = {"time":"seconds","steps":"steps","iterations":"iterations"}[cost]
             endpoints = [g["rows"][k] for k in f["keys"][::max(1,n-1)]]
             errors = " → ".join(pct(r["error"]) for r in endpoints) or DASH
-            costs = " → ".join(fmt(r[unit]*(1000 if cost=="time" else 1)) for r in endpoints) or DASH
+            costs = " → ".join(fmt(r[unit]*1000) if cost=="time" else f'{r[unit]:g}' for r in endpoints) or DASH
             records.append([who+" "+cost,n,errors,costs,interval(f["slope"])+note(key,f["provisional"],n),
                             interval(f["factor"],"×"),str(f["slope"]["missing"])+"/"+str(f["factor"]["missing"])])
     return table(["Cost","Points","Peak range","Cost range","$s$","Cost for half error","Missing slope / factor"],records)
@@ -173,7 +189,7 @@ def limitations(key,m):
         "b2": "The [earlier Burgers study](../conv-complexity/REPORT.md) found the same reversal with a finer time schedule. Adding columns changes the projected evolution and its tests. A nested span can still produce a worse trajectory.",
         "n2": "The [earlier vortex study](../conv-ns2d/REPORT-v2.md) also found that projection errors on training snapshots flattened at high width. Limited improvement in the learned basis is a plausible contributor.",
         "sh": "In the [earlier shear study](../conv-ns2d/REPORT.md), the best aligned projection error stayed nearly flat as the evolved error rose. That points to an evolution problem on top of a representation limit. Test compression and the dynamics remain confounded.",
-        "n3": "As in the [earlier hard study](../conv-ns3d/REPORT.md), changing width also changes the learned coefficient map and tests. The width fit compares whole packages."
+        "n3": "As in the [earlier hard study](../conv-ns3d/REPORT.md), changing width also changes the learned coefficient map and tests. The width fit compares whole packages. Some resamples of the full solver have very little change in error along the step-count front. This makes its fitted step exponent unstable. The supported halving interval excludes draws without a twofold range."
     }
     if key in context:
         text.append(context[key])
@@ -334,10 +350,10 @@ def reports(data):
         "![Fitted time multipliers with paired case intervals by family](figures/overview.svg)",
         summary(data),
         "The time and update columns give multipliers for halving the error over each solver’s own observed range. Brackets give conditional 95% intervals. A dash means the data do not support a halving prediction or the solver has no nonlinear iterations. The measured target comparison below uses a common interval.",
-        reading(data),
+        support(data),reading(data),
         "### Same targets, measured configurations",
         overlap(data),
-        "For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range.",
+        "For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range. Because the chosen configuration can jump between draws, a percentile interval can miss the original estimate, as in the Burgers 2D full ratio. A separate search over all valid settings reproduced the prices.",
         "### Where does more resolution stop helping?",
         floors(data),
         "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation. Counts of individual cases that worsened are descriptive additions under amendment A4. Earlier studies provide context on separate cohorts.",
@@ -368,7 +384,7 @@ def reports(data):
     entry = ["## 2026-12-18","### Joint refinement at fixed output resolution",
              "Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. "+status,
              jobs(data),"Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.",
-             summary(data),reading(data),overlap(data),floors(data),reference_sensitivity(data,True),
+             summary(data),support(data),reading(data),overlap(data),floors(data),reference_sensitivity(data,True),
              "### Joint refinement checks and limitations",verified,exclusions(data),history,caveats,
              "See `experiments/joint-refinement/DESIGN.md`, `REPORT.md` and `checks/fits.json` for the registration, interpretation and raw-result links."]
     # The coordinator pastes this entry into the project-root log.

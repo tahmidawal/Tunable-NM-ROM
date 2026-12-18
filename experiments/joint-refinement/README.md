@@ -18,7 +18,7 @@ bash local.sh make_report.py
 bash check.sh
 ```
 
-[crosscheck.py](crosscheck.py) also rebuilds the width and time fits from the invocation arrays using separate sorting, median, least-squares and percentile code. It checks the point estimates, time-front membership, interval endpoints and missing draws.
+[crosscheck.py](crosscheck.py) also rebuilds the width and time fits from the invocation arrays using separate sorting, median, least-squares and percentile code. It checks the point estimates, time-front membership, interval endpoints and missing draws. For the shared targets, it verifies both prices and the ratio intervals by looking up costs over the entire valid menu.
 
 The code-only mirror is enough for the last rendering step with the same plotting environment. Source verification requires each job's original git objects, including the larger upstream training assets. Hard NS loads the original frozen bank and head files read-only on Tufts and checks them against the merged lane's `MODELS.sha256`. The local audit verifies the recorded hashes against the same manifest.
 

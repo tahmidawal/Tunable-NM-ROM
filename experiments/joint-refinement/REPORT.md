@@ -1,14 +1,32 @@
-# The cost of halving trajectory error under joint refinement
+# Which solver costs less at the same trajectory error?
 
-This study measures how accuracy and warm query cost change as bank width, quadrature and time resolution increase together. Results are final for the measured menus except where flagged provisional or descriptive.
+**The full solver was faster at the tighter shared error target in 6 of 6 eligible panels**, including the provisional Burgers 3D comparison. The model was faster at the looser target in 3 of 6. The original shear bank did not span a halving.
 
-9 Tufts jobs used 2.5089 GPU-hours in `joint-refinement`. 7 of 7 panels passed every reference check. Individual rows also flag proximity to reference uncertainty.
+## Absolute time at shared targets
 
-## How much longer does halving the error take?
+The arrows run from the looser target to half that error. Each time is the lowest measured median in milliseconds for a complete configuration meeting that target on the same GPU, including field decoding. Results are final for these menus except where flagged. The ratios show how much each solver’s measured cost changed. Brackets show the middle 95% of eligible case-bootstrap draws.
 
-![Fitted time multipliers with paired case intervals by family](figures/overview.svg)
+| Family | Shared targets | Model ms | Full ms | Cheaper solver | Model ratio | Full ratio | Missing draws |
+|---|---|---|---|---|---|---|---|
+| Burgers 2D | 0.279% → 0.139% | 41.7 → 175 | 47 → 91.7 | Model → Full | 4.19× [3.81, 4.44] | 1.95× [1, 1.93] | 0 |
+| Burgers 3D | 0.334% → 0.167% · provisional | 64.1 → 779 | 98.4 → 159 | Model → Full | 12.2× [12.1, 12.2] | 1.62× [1, 2.48] | 0 |
+| NS 2D vortex pair v2 | 0.0549% → 0.0275% | 30 → 65.9 | 3.26 → 3.26 | Full → Full | 2.19× [1.96, 2.31] | 1× [1, 1.85] | 0 |
+| NS 3D hard B v2 | 1.16% → 0.579% | 20.7 → 190 | 30.5 → 64.9 | Model → Full | 9.19× [2.97, 9.23] | 2.13× [1.29, 2.74] | 446 |
+| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | — | 2000 |
+| Vlasov 4D Landau | 7.25% → 3.63% | 24.6 → 24.6 | 5.27 → 6 | Full → Full | 1× [1, 1] | 1.14× [1.11, 1.57] | 0 |
+| Vlasov 4D two-stream | 4.39% → 2.19% | 15 → 29.1 | 7.09 → 9.46 | Full → Full | 1.94× [1.92, 1.98] | 1.33× [1.06, 1.35] | 0 |
 
-| Family | Width order $p$ | Model time | Full time | Model updates | Full updates |
+**NS 3D barely supports a halving.** The observed model error range is 2.16×. 446 of 2,000 bootstrap draws lacked a twofold range. The model’s halving intervals are conditional percentile ranges over the remaining 1,554 draws. They should not be read as confidence intervals. For Burgers 3D, 5 of 8 cases at the widest level are within ten times the estimated reference uncertainty. The fitted time factors are provisional.
+
+![Absolute times at the tighter shared target and descriptive multipliers over each solver’s own range](figures/overview.svg)
+
+We start at the looser endpoint of the shared range. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates both targets. Because the cheapest qualifying configuration can change between draws, a percentile range can miss the original estimate, as in the Burgers 2D full ratio. A separate search over all valid settings reproduced the prices.
+
+## Descriptive slopes over each solver’s own range
+
+These halving multipliers summarize descriptive slopes fitted over each solver’s own observed error range. The ranges differ, so the factors do not give a like-for-like comparison of costs. Use the shared-target times above to compare solvers. Brackets show the middle 95% of eligible case-bootstrap draws. A dash means a halving was unsupported or the solver performs no nonlinear updates.
+
+| Family | Width order $p$ | Model time factor | Full time factor | Model update factor | Full update factor |
 |---|---|---|---|---|---|
 | Burgers 2D | 1.69 [1.12, 1.78] | 2.22× [2.09, 3.05] | 1.39× [1.37, 1.43] | 1.26× [1.23, 1.37] | 1.29× [1.26, 1.33] |
 | Burgers 3D | 1.33 [0.959, 1.5] · provisional | 7.47× [6.35, 13.3] · provisional | 1.83× [1.67, 1.85] · provisional | 1.89× [1.77, 2.3] · provisional | 1.32× [1.3, 1.42] · provisional |
@@ -18,29 +36,11 @@ This study measures how accuracy and warm query cost change as bank width, quadr
 | Vlasov 4D Landau | 3.52 [3.21, 3.63] | 1.28× [1.27, 1.32] | 1.49× [1.47, 1.52] | 1.32× [1.31, 1.36] | — |
 | Vlasov 4D two-stream | 2.01 [1.94, 2.12] | 1.55× [1.52, 1.56] | 1.39× [1.38, 1.39] | 1.61× [1.58, 1.62] | — |
 
-The time and update columns give multipliers for halving the error over each solver’s own observed range. Brackets give conditional 95% intervals. A dash means the data do not support a halving prediction or the solver has no nonlinear iterations. The measured target comparison below uses a common interval.
+**Landau illustrates why the distinction matters.** The first increase in width drops median error from 49.4% to 0.588%. This jump helps explain the model’s 1.28× fitted multiplier. At the shared 3.63% target the model takes 24.6 ms and the full solver 6 ms. Across both pairs of shared targets, including the descriptive comparison at higher accuracy below, the model takes 3.17× to 4.98× as long.
 
-Hard NS spans only a 2.16× reduction in model error. 446 of 2000 draws did not support a halving. Its time and update intervals condition on the remaining draws. For Burgers 3D, 5 of 8 cases at the widest level are within ten times the estimated reference uncertainty. The fitted time factors are provisional.
+Between targets the gap can be larger. The 18.7 ms full-solver setting used in that second pair actually reaches 0.18015% error. The cheapest model setting meeting that error takes 182 ms, or 9.72× as long. This is a descriptive example from the plotted configurations.
 
-For Landau, the first increase in width drops median error from 49.4% to 0.588%. This large jump helps explain the fitted 1.28× time factor. At the accurate end of the shared range, the measured model cost instead rises from 93.2 to 182 ms, a 1.95× change (descriptive comparison below). Use the measured times for a specific target. A smaller growth factor alone does not imply a faster solver.
-
-### Same targets, measured configurations
-
-| Family | Shared targets | Model ms | Model ratio | Full ms | Full ratio | Missing draws |
-|---|---|---|---|---|---|---|
-| Burgers 2D | 0.279% → 0.139% | 41.7 → 175 | 4.19× [3.81, 4.44] | 47 → 91.7 | 1.95× [1, 1.93] | 0 |
-| Burgers 3D | 0.334% → 0.167% · provisional | 64.1 → 779 | 12.2× [12.1, 12.2] | 98.4 → 159 | 1.62× [1, 2.48] | 0 |
-| NS 2D vortex pair v2 | 0.0549% → 0.0275% | 30 → 65.9 | 2.19× [1.96, 2.31] | 3.26 → 3.26 | 1× [1, 1.85] | 0 |
-| NS 3D hard B v2 | 1.16% → 0.579% | 20.7 → 190 | 9.19× [2.97, 9.23] | 30.5 → 64.9 | 2.13× [1.29, 2.74] | 446 |
-| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | 2000 |
-| Vlasov 4D Landau | 7.25% → 3.63% | 24.6 → 24.6 | 1× [1, 1] | 5.27 → 6 | 1.14× [1.11, 1.57] | 0 |
-| Vlasov 4D two-stream | 4.39% → 2.19% | 15 → 29.1 | 1.94× [1.92, 1.98] | 7.09 → 9.46 | 1.33× [1.06, 1.35] | 0 |
-
-At the tighter of these two common targets the full solver took less time in 6 of 6 eligible panels, including the provisional Burgers 3D comparison. This compares the observed medians at those targets. It is not a claim about every error tolerance.
-
-For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range. Because the chosen configuration can jump between draws, a percentile interval can miss the original estimate, as in the Burgers 2D full ratio. A separate search over all valid settings reproduced the prices.
-
-### Where does more resolution stop helping?
+## Where does more resolution stop helping?
 
 | Family | First valid peak | Best peak at width | Last peak | Plateau widths | Step change | Rule change |
 |---|---|---|---|---|---|---|
@@ -52,7 +52,7 @@ For each target take the cheapest complete configuration meeting it. Start at th
 | Vlasov 4D Landau | 49.4% | 0.118% at 40 | 0.118% | none | 3.66% | 15.2% |
 | Vlasov 4D two-stream | 4.39% | 0.137% at 40 | 0.137% | none | 2.72% | 1.6% |
 
-A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation. Counts of individual cases that worsened are descriptive additions under amendment A4. The provisional Burgers 3D plateau classification changes under the reference check in amendment A5. Earlier studies provide context on separate cohorts.
+A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase for the original learned bank. Neither individual refinement explains these reversals. The separate shear study found nearly flat errors at larger widths with a replacement bank. Counts of individual cases that worsened are descriptive additions under amendment A4. The provisional Burgers 3D plateau classification changes under the reference check in amendment A5.
 
 ## What the fits measure
 
@@ -89,7 +89,7 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 
 The lowest model median was 0.0225% at $R'=384$. The plateau rule flagged $R'=512$ (1.49× the preceding median, 7 cases worsened). At the widest bank, doubling to 800 steps changed the trajectory by 3.99% of its error (new median 0.0337%). The finer rule `gauss224` changed it by 0.0217% (new median 0.0336%). Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. The [earlier Burgers study](../conv-complexity/REPORT.md) found the same reversal with a finer time schedule. Adding columns changes the projected evolution and its tests. A nested span can still produce a worse trajectory.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 3 | 0.279% → 0.0225% | 41.7 → 940 | 1.15 [1.06, 1.61] | 2.22× [2.09, 3.05] | 0/0 |
 | model iterations | 3 | 0.279% → 0.0225% | 83.5 → 208 | 0.332 [0.295, 0.457] | 1.26× [1.23, 1.37] | 0/0 |
@@ -136,7 +136,7 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 
 The lowest model median was 0.0565% at $R'=1024$ · provisional. Every adjacent increase reduced median error beyond the plateau threshold. The final point is an observed limit, with no established floor. At the widest bank, doubling to 480 steps changed the trajectory by 0.794% of its error (new median 0.0565%) · provisional. The finer rule `lat131072` changed it by 0.029% (new median 0.0565%) · provisional. Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 4 | 0.334% → 0.0565% | 64.1 → 17,700 | 2.9 [2.67, 3.73] · provisional | 7.47× [6.35, 13.3] | 0/0 |
 | model iterations | 4 | 0.334% → 0.0565% | 31 → 195.5 | 0.918 [0.824, 1.2] · provisional | 1.89× [1.77, 2.3] | 0/0 |
@@ -178,7 +178,7 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 
 The lowest model median was 0.00895% at $R'=96$. The plateau rule flagged $R'=128$ (1.01× the preceding median, 4 cases worsened). At the widest bank, doubling to 320 steps changed the trajectory by 2.21% of its error (new median 0.00906%). The finer rule `128` changed it by 3.14e-08% (new median 0.00904%). Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. The [earlier vortex study](../conv-ns2d/REPORT-v2.md) also found that projection errors on training snapshots flattened at high width. Limited improvement in the learned basis is a plausible contributor.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 3 | 0.0549% → 0.00895% | 30 → 168 | 0.788 [0.627, 1.07] | 1.73× [1.54, 2.1] | 0/0 |
 | model iterations | 3 | 0.0549% → 0.00895% | 65.5 → 370.5 | 0.826 [0.64, 1.02] | 1.77× [1.56, 2.02] | 0/0 |
@@ -215,15 +215,17 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 | 2 | 128 | 584 | 175616 | 80 | 0.795% | 1.03% | 61.3 | 240 | 0.459 | 0.876/1.83 | 0/0 | 0 | 0 | front |
 | 3 | 192 | 1168 | 373248 | 160 | 0.537% | 0.723% | 190 | 480 | 0.968 | 0.675/3.11 | 0/0 | 0 | 0 | front |
 
-The lowest model median was 0.537% at $R'=192$. Every adjacent increase reduced median error beyond the plateau threshold. The final point is an observed limit, with no established floor. At the widest bank, doubling to 320 steps changed the trajectory by 0.272% of its error (new median 0.537%). The finer rule `80` changed it by 1.03e-10% (new median 0.537%). Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. As in the [earlier hard study](../conv-ns3d/REPORT.md), changing width also changes the learned coefficient map and tests. The width fit compares whole packages. Some resamples of the full solver have very little change in error along the step-count front. This makes its fitted step exponent unstable. The supported halving interval excludes draws without a twofold range.
+The lowest model median was 0.537% at $R'=192$. Every adjacent increase reduced median error beyond the plateau threshold. The final point is an observed limit, with no established floor. At the widest bank, doubling to 320 steps changed the trajectory by 0.272% of its error (new median 0.537%). The finer rule `80` changed it by 1.03e-10% (new median 0.537%). Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. As in the [earlier hard study](../conv-ns3d/REPORT.md), changing width also changes the learned coefficient map and tests. The width fit compares whole packages.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+**NS 3D barely supports a halving.** The observed model error range is 2.16×. 446 of 2,000 bootstrap draws lacked a twofold range. The model’s halving intervals are conditional percentile ranges over the remaining 1,554 draws. They should not be read as confidence intervals. The full solver’s step-slope interval [0.67, 356] is **uninformative**. In some draws, increasing the step count barely changes error, so fitting the slope against that tiny change makes the exponent unstable.
+
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 4 | 1.16% → 0.537% | 20.7 → 190 | 2.96 [1.93, 3.52] | 7.77× [3.7, 9.43] | 0/446 |
 | model iterations | 4 | 1.16% → 0.537% | 60 → 480 | 2.73 [1.87, 3.19] | 6.62× [3.6, 7.94] | 0/446 |
 | model steps | 4 | 1.16% → 0.537% | 20 → 160 | 2.73 [1.87, 3.19] | 6.62× [3.6, 7.94] | 0/446 |
 | full time | 20 | 9.49% → 0.0695% | 5.44 → 878 | 0.905 [0.645, 1] | 1.87× [1.56, 2] | 0/0 |
-| full steps | 5 | 0.236% → 0.0695% | 20 → 120 | 1.02 [0.673, 356] | 2.02× [1.59, 3.19] | 0/533 |
+| full steps | 5 | 0.236% → 0.0695% | 20 → 120 | 1.02 [0.673, 356] · uninformative | 2.02× [1.59, 3.19] | 0/533 |
 
 Unavailable bootstrap draws for the width fit numbered 0. Of 84 full configurations, 9 failed on at least one case. Exclusions with failed case counts were `cnab2_48_20` (4), `cnab2_56_20` (6), `cnab2_64_20` (7), `cnab2_64_40` (2), `cnab2_80_20` (8), `cnab2_80_40` (5), `cnab2_96_20` (8), `cnab2_96_40` (6), `cnab2_96_60` (3).
 
@@ -267,9 +269,11 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 | 2 | 96 | 14168 | 50176 | 80 | 0.222% · descriptive | 0.239% | 62.6 | 160 | -0.722 | 1.34/2.68 | 0/0 | 0 | 0 | dominated |
 | 3 | 128 | 14348 | 65536 | 160 | 0.268% · descriptive | 0.303% | 157 | 320 | -0.645 | 1.2/2.51 | 0/0 | 0 | 0 | dominated |
 
-The lowest model median was 0.131% at $R'=32$ · descriptive. The plateau rule flagged $R'=64$ (1.27× the preceding median, 8 cases worsened), $R'=96$ (1.34× the preceding median, 8 cases worsened), $R'=128$ (1.2× the preceding median, 8 cases worsened). At the widest bank, doubling to 320 steps changed the trajectory by 3.11% of its error (new median 0.273%) · descriptive. The finer rule `1152` changed it by 1.1e-11% (new median 0.268%) · descriptive. Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. In the [earlier shear study](../conv-ns2d/REPORT.md), the best aligned projection error stayed nearly flat as the evolved error rose. That points to an evolution problem on top of a representation limit. Test compression and the dynamics remain confounded.
+The lowest model median was 0.131% at $R'=32$ · descriptive. The plateau rule flagged $R'=64$ (1.27× the preceding median, 8 cases worsened), $R'=96$ (1.34× the preceding median, 8 cases worsened), $R'=128$ (1.2× the preceding median, 8 cases worsened). At the widest bank, doubling to 320 steps changed the trajectory by 3.11% of its error (new median 0.273%) · descriptive. The finer rule `1152` changed it by 1.1e-11% (new median 0.268%) · descriptive. Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits. In the [earlier shear study](../conv-ns2d/REPORT.md), the best aligned projection error stayed nearly flat as the evolved error rose. That points to an evolution problem on top of a representation limit.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+**Separate shear study.** This lane used the original learned bank. On its own 12 held-out cases, `exp/2026-12-18-ns2d-width` replaced that bank with a training-data POD bank. At width 128 the median peak projection error fell from 0.1274% to 0.0108% (11.81× lower). The median peak LSPG rollout error fell by a factor of 24.38 at that width. The pronounced increase with width disappeared. At widths 32, 64, 96, 128, the replacement bank’s rollout medians were 0.0207%, 0.0113%, 0.0114%, 0.0117%. They were nearly flat after the minimum at width 64. The classical strip solver was faster in all 24 matches in that study. Source — `experiments/ns2d-width/REPORT.md` at commit `f8cccd3db6` and the [extract of its committed JSON](checks/ns2d-width.json).
+
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 1 | 0.131% | 11 | — · descriptive | — | 2000/2000 |
 | model iterations | 1 | 0.131% | 41.5 | — · descriptive | — | 2000/2000 |
@@ -313,7 +317,7 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 
 The lowest model median was 0.118% at $R'=40$. Every adjacent increase reduced median error beyond the plateau threshold. The final point is an observed limit, with no established floor. At the widest bank, doubling to 4096 steps changed the trajectory by 3.66% of its error (new median 0.117%). The finer rule `160` changed it by 15.2% (new median 0.123%). The final solution remains sensitive to quadrature. This prevents isolating a representation floor.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 5 | 49.4% → 0.118% | 14.4 → 182 | 0.361 [0.35, 0.401] | 1.28× [1.27, 1.32] | 0/0 |
 | model iterations | 5 | 49.4% → 0.118% | 256 → 4096 | 0.402 [0.389, 0.446] | 1.32× [1.31, 1.36] | 0/0 |
@@ -363,7 +367,7 @@ Reference checks failed on 0 cases. Median and maximum estimated uncertainty wer
 
 The lowest model median was 0.137% at $R'=40$. Every adjacent increase reduced median error beyond the plateau threshold. The final point is an observed limit, with no established floor. At the widest bank, doubling to 4096 steps changed the trajectory by 2.72% of its error (new median 0.137%). The finer rule `160` changed it by 1.6% (new median 0.138%). Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits.
 
-| Cost | Points | Peak range | Cost range | $s$ | Cost for half error | Missing slope / factor |
+| Cost | Points | Peak range | Cost range | Descriptive $s$ | Fitted factor | Missing slope / factor |
 |---|---|---|---|---|---|---|
 | model time | 5 | 4.39% → 0.137% | 15 → 183 | 0.634 [0.608, 0.644] | 1.55× [1.52, 1.56] | 0/0 |
 | model iterations | 5 | 4.39% → 0.137% | 288 → 4096 | 0.691 [0.66, 0.699] | 1.61× [1.58, 1.62] | 0/0 |
@@ -436,15 +440,15 @@ This descriptive analysis was added after examining the NS 2D panels. The strict
 
 This descriptive comparison was added after examining the NS 2D and Landau results. It uses the best median error both solvers can attain as the tighter target and twice that value as the looser target. It preserves the same eligibility and paired resampling rules. See amendment A2 in the registration.
 
-| Family | Shared targets | Model ms | Model ratio | Full ms | Full ratio | Missing draws |
-|---|---|---|---|---|---|---|
-| Burgers 2D | 0.0693% → 0.0346% | 175 → 940 | 5.38× [1, 5.75] | 91.7 → 484 | 5.28× [1.1, 5.48] | 0 |
-| Burgers 3D | 0.113% → 0.0565% · provisional | 779 → 17,700 | 22.8× [2.94, 24] | 159 → 943 | 5.93× [1, 8.96] | 0 |
-| NS 2D vortex pair v2 | 0.0179% → 0.00895% | 65.9 → 168 | 2.56× [2.39, 7.34] | 5.99 → 5.99 | 1× [1, 1.87] | 0 |
-| NS 3D hard B v2 | 1.07% → 0.537% | 33.5 → 190 | 5.69× [5.68, 5.7] | 30.5 → 64.9 | 2.13× [1, 2.74] | 446 |
-| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | 2000 |
-| Vlasov 4D Landau | 0.237% → 0.118% | 93.2 → 182 | 1.95× [1, 1.96] | 18.7 → 57.3 | 3.06× [3.03, 3.14] | 0 |
-| Vlasov 4D two-stream | 0.274% → 0.137% | 96.1 → 183 | 1.9× [1.86, 3.7] | 21.8 → 34 | 1.56× [1.18, 1.57] | 0 |
+| Family | Shared targets | Model ms | Full ms | Cheaper solver | Model ratio | Full ratio | Missing draws |
+|---|---|---|---|---|---|---|---|
+| Burgers 2D | 0.0693% → 0.0346% | 175 → 940 | 91.7 → 484 | Full → Full | 5.38× [1, 5.75] | 5.28× [1.1, 5.48] | 0 |
+| Burgers 3D | 0.113% → 0.0565% · provisional | 779 → 17,700 | 159 → 943 | Full → Full | 22.8× [2.94, 24] | 5.93× [1, 8.96] | 0 |
+| NS 2D vortex pair v2 | 0.0179% → 0.00895% | 65.9 → 168 | 5.99 → 5.99 | Full → Full | 2.56× [2.39, 7.34] | 1× [1, 1.87] | 0 |
+| NS 3D hard B v2 | 1.07% → 0.537% | 33.5 → 190 | 30.5 → 64.9 | Full → Full | 5.69× [5.68, 5.7] | 2.13× [1, 2.74] | 446 |
+| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | — | 2000 |
+| Vlasov 4D Landau | 0.237% → 0.118% | 93.2 → 182 | 18.7 → 57.3 | Full → Full | 1.95× [1, 1.96] | 3.06× [3.03, 3.14] | 0 |
+| Vlasov 4D two-stream | 0.274% → 0.137% | 96.1 → 183 | 21.8 → 34 | Full → Full | 1.9× [1.86, 3.7] | 1.56× [1.18, 1.57] | 0 |
 
 ### Burgers 3D reference sensitivity · descriptive
 
@@ -471,6 +475,8 @@ At the last width increase, median error fell by 8.03% against the finest grid (
 The two reductions were also checked against the triangle inequality for every frame. Both sets of calls and diagnostic controls are included below.
 
 ## Verification and execution
+
+9 Tufts jobs used 2.5089 GPU-hours in `joint-refinement`. 7 of 7 panels passed every reference check. Individual rows also flag proximity to reference uncertainty.
 
 Independent verification covered 9445 score checks and 1192 replays from saved model coefficients. The dual-reference repeat counts each held-out comparison and replay separately. The largest discrepancy was 2.53e-13. Both case swaps and cyclic shifts broke agreement on real held-out data for each model and full solver.
 
@@ -509,7 +515,7 @@ The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed
 | [vl_1](runs/vl_1/accounting.txt) | 8471566 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0864 |
 | [vt_1](runs/vt_1/accounting.txt) | 8471567 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0875 |
 
-Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/). The [independent fit check](crosscheck.py) uses separate medians, sorting, least squares and quantiles to verify the width and time estimates from the per-invocation arrays.
+Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/). The [independent fit check](crosscheck.py) uses separate medians, sorting, least squares and quantiles to verify the width and time estimates from the per-invocation arrays. The [coordinator’s independent calculation](coordination/verify/recompute.py) reproduced the shared-target times from the archived runs.
 
 The first hard NS run [job 8471522](runs/n3_1/archive/logs/8471522.err) stopped on the first held-out case. The absolute score gap for `cnab2_56_20` was 2.99e+51. We discarded that entire attempt. Both raw scores for that call were lost at the abort. Job 8471791 repeated the panel from the same seeds. We matched the development parameters, schedule choice and 10 checkpoint hashes. The development ratio changed by 6.33e-15. The same configuration failed on 6 cases in the retry. Across its timed menu the retry logged 93 nonfinite calls and 54 finite calls above unit error in both reductions. The latter had a maximum gap relative to the peak of 2.21e-16. These diagnostics are unscored. The original absolute agreement gate applies to every score. See amendment A3 in the registration. No fitted result from the failed job was retained.
 
@@ -525,13 +531,14 @@ The fits are local to these finite menus and the sampled families. The shear res
 * A **bank** is an ordered set of spatial functions. **Width** $R'$ is the number used. A **span** is a linear combination of those functions. A **head** maps a short numerical code to coefficients. **Decode** evaluates the resulting field. **Projection** fits the initial state in the chosen space.
 * A **level** jointly sets width, the number $m$ of quadrature points used to approximate integrals, and **steps**, the number of time intervals before startup subdivisions. $M$ counts smooth spatial tests before any projection or parity compression. **Time step** is the horizon divided by steps. A **frame** is a requested output field. A **trajectory** contains all frames for a case.
 * **NS** means incompressible Navier–Stokes flow. **Shear** is the thin double shear family. **Landau** and **two-stream** denote a damped and a growing kinetic perturbation. A **perturbation** is the difference from equilibrium. The dimension counts spatial and, for Vlasov, velocity coordinates.
+* **POD** is proper orthogonal decomposition, which extracts a basis from training snapshots. **LSPG** is least-squares Petrov–Galerkin, a method for choosing the coefficients at each step by minimizing a residual. A **rollout** evolves the model from the initial state. The **strip solver** uses the periodic symmetry of the shear layer to solve on a smaller domain.
 * A **full solver** advances the grid state directly. Its name gives the scheme, grid side or spatial × velocity sides, then steps. **CNR** uses Crank–Nicolson with two initial intervals replaced by four implicit half steps. **CNAB2** treats diffusion with Crank–Nicolson and advection with two-step Adams–Bashforth. **RK4** is fourth-order Runge–Kutta. **Strang** alternates transport directions in a symmetric split. Spectral methods use Fourier series.
-* **Error / time ratios** are the factors by which the previous level’s error and query time change. **Shared targets** are two error limits reachable on both time fronts. The two costs in each ms column meet the corresponding limits, and the time ratio divides the tighter cost by the looser one.
+* **Error / time ratios** are the factors by which the previous level’s error and query time change. **Shared targets** are two error limits reachable on both time fronts. The arrows show looser then tighter limits, costs and the **cheaper solver** at each. **Model ratio** and **full ratio** divide each solver’s tighter cost by its looser cost.
 * **Peak** is the median of the per-case largest evolved relative errors. **Worst** is their maximum. **ms** is median query time in milliseconds. **Updates** are median nonlinear iterations over a trajectory. **Outliers** gives case errors over triple the median, then individual times over twice their case median. **Failed** counts invalid cases. **Close** counts cases within ten times estimated reference uncertainty.
 * **First valid peak**, **best peak** and **last peak** refer to the first eligible width, the most accurate eligible width and the widest tested bank. **Plateau widths** list levels improving by less than the registered threshold. **Step change** and **rule change** measure how much the widest prediction moves, relative to its error, under additional time or quadrature refinement.
 * A **reference** is a finer numerical solution. **Space**, **time** and **velocity** diagnose changes under separate refinements. **Tail** measures energy near the spatial frequency cutoff. **Order** in the reference checks compares successive differences on nested grids. **Provisional** flags a failed reference check or at least one close case. A **plateau** is a small improvement or reversal along the measured ladder. A **floor** is a persistent accuracy limit.
 * **Time status** distinguishes the **front** of new best errors as cost rises, **dominated** points with a cheaper or equally cheap alternative at least as accurate, and **excluded** failures. **Points** counts configurations on a given cost front. $p$ is the fitted width order and **local** $p$ uses neighboring levels. $s$ is the cost exponent on a front. A **factor** multiplies cost when the target error halves.
 * **Peak range** and **cost range** give endpoints in order of increasing cost. Cost is time in milliseconds, nonlinear iterations or time steps. A **screened** front drops small gains in accuracy and its points column shows the counts before and after that test. A **solver** is a numerical method for approximating the evolving state.
-* A **bootstrap draw** samples whole cases with replacement. **Missing** counts draws without a fit, supported halving or common target. **Descriptive** flags shear or a slope supported by only two points. A dash means unavailable.
+* A **bootstrap draw** samples whole cases with replacement. **Missing** counts draws without a fit, supported halving or common target. A **conditional** range uses only draws where the estimate exists. **Descriptive** slopes summarize observed settings. The shear panel, two-point fits and post-data checks are also descriptive. A dash means unavailable.
 * **Checks** counts independently rescored calls across both paths, including development and sensitivity. **Replays** counts independent model decodes. **Max gap** is the largest normalized field or absolute score discrepancy. **Rejected / tried** counts held-out corruption pairs where both tests failed the agreement gate. **Swap min** and **shift min** are the smallest absolute score discrepancies from substituting a different reference case and rotating output times.
 * **Attempt** identifies an isolated job directory. **Job** is its scheduler ID, **GPU** the graphics processor, **commit** the source revision and **state** the scheduler outcome. **GPU-hours** are elapsed allocated hours on one device per job, including setup and checks.

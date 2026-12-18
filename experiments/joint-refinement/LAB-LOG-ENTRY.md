@@ -4,21 +4,23 @@
 
 Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. 9 Tufts jobs used 2.5089 GPU-hours in `joint-refinement`. 7 of 7 panels passed every reference check. Individual rows also flag proximity to reference uncertainty.
 
-| Attempt | Job | GPU | Commit | State | GPU-hours |
-|---|---|---|---|---|---|
-| [b2_1](experiments/joint-refinement/runs/b2_1/accounting.txt) | 8471554 | NVIDIA A100 80GB PCIe | `304d63637fda` | COMPLETED | 0.3008 |
-| [b3_1](experiments/joint-refinement/runs/b3_1/accounting.txt) | 8471561 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.5100 |
-| [b3_2](experiments/joint-refinement/runs/b3_2/accounting.txt) | 8473775 | NVIDIA A100 80GB PCIe | `12587d211220` | COMPLETED | 0.5133 |
-| [n2_1](experiments/joint-refinement/runs/n2_1/accounting.txt) | 8471546 | NVIDIA A100-PCIE-40GB | `304d63637fda` | COMPLETED | 0.0814 |
-| [n3_1](experiments/joint-refinement/runs/n3_1/accounting.txt) | 8471522 | NVIDIA A100 80GB PCIe | `177a22a02ced` | FAILED | 0.1892 |
-| [n3_2](experiments/joint-refinement/runs/n3_2/accounting.txt) | 8471791 | NVIDIA A100 80GB PCIe | `480378fa3d2c` | COMPLETED | 0.6886 |
-| [sh_1](experiments/joint-refinement/runs/sh_1/accounting.txt) | 8471562 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0517 |
-| [vl_1](experiments/joint-refinement/runs/vl_1/accounting.txt) | 8471566 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0864 |
-| [vt_1](experiments/joint-refinement/runs/vt_1/accounting.txt) | 8471567 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0875 |
+**The full solver was faster at the tighter shared error target in 6 of 6 eligible panels**, including the provisional Burgers 3D comparison. The model was faster at the looser target in 3 of 6. The original shear bank did not span a halving.
 
-Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.
+| Family | Shared targets | Model ms | Full ms | Cheaper solver | Model ratio | Full ratio | Missing draws |
+|---|---|---|---|---|---|---|---|
+| Burgers 2D | 0.279% → 0.139% | 41.7 → 175 | 47 → 91.7 | Model → Full | 4.19× [3.81, 4.44] | 1.95× [1, 1.93] | 0 |
+| Burgers 3D | 0.334% → 0.167% · provisional | 64.1 → 779 | 98.4 → 159 | Model → Full | 12.2× [12.1, 12.2] | 1.62× [1, 2.48] | 0 |
+| NS 2D vortex pair v2 | 0.0549% → 0.0275% | 30 → 65.9 | 3.26 → 3.26 | Full → Full | 2.19× [1.96, 2.31] | 1× [1, 1.85] | 0 |
+| NS 3D hard B v2 | 1.16% → 0.579% | 20.7 → 190 | 30.5 → 64.9 | Model → Full | 9.19× [2.97, 9.23] | 2.13× [1.29, 2.74] | 446 |
+| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | — | 2000 |
+| Vlasov 4D Landau | 7.25% → 3.63% | 24.6 → 24.6 | 5.27 → 6 | Full → Full | 1× [1, 1] | 1.14× [1.11, 1.57] | 0 |
+| Vlasov 4D two-stream | 4.39% → 2.19% | 15 → 29.1 | 7.09 → 9.46 | Full → Full | 1.94× [1.92, 1.98] | 1.33× [1.06, 1.35] | 0 |
 
-| Family | Width order $p$ | Model time | Full time | Model updates | Full updates |
+**NS 3D barely supports a halving.** The observed model error range is 2.16×. 446 of 2,000 bootstrap draws lacked a twofold range. The model’s halving intervals are conditional percentile ranges over the remaining 1,554 draws. They should not be read as confidence intervals. The full solver’s step-slope interval [0.67, 356] is **uninformative**. In some draws, increasing the step count barely changes error, so fitting the slope against that tiny change makes the exponent unstable.
+
+These halving multipliers summarize descriptive slopes fitted over each solver’s own observed error range. The ranges differ, so the factors do not give a like-for-like comparison of costs. Use the shared-target times above to compare solvers. Brackets show the middle 95% of eligible case-bootstrap draws. A dash means a halving was unsupported or the solver performs no nonlinear updates.
+
+| Family | Width order $p$ | Model time factor | Full time factor | Model update factor | Full update factor |
 |---|---|---|---|---|---|
 | Burgers 2D | 1.69 [1.12, 1.78] | 2.22× [2.09, 3.05] | 1.39× [1.37, 1.43] | 1.26× [1.23, 1.37] | 1.29× [1.26, 1.33] |
 | Burgers 3D | 1.33 [0.959, 1.5] · provisional | 7.47× [6.35, 13.3] · provisional | 1.83× [1.67, 1.85] · provisional | 1.89× [1.77, 2.3] · provisional | 1.32× [1.3, 1.42] · provisional |
@@ -28,21 +30,9 @@ Time and nonlinear update multipliers for halving median error along each fitted
 | Vlasov 4D Landau | 3.52 [3.21, 3.63] | 1.28× [1.27, 1.32] | 1.49× [1.47, 1.52] | 1.32× [1.31, 1.36] | — |
 | Vlasov 4D two-stream | 2.01 [1.94, 2.12] | 1.55× [1.52, 1.56] | 1.39× [1.38, 1.39] | 1.61× [1.58, 1.62] | — |
 
-Hard NS spans only a 2.16× reduction in model error. 446 of 2000 draws did not support a halving. Its time and update intervals condition on the remaining draws. For Burgers 3D, 5 of 8 cases at the widest level are within ten times the estimated reference uncertainty. The fitted time factors are provisional.
+**Landau illustrates why the distinction matters.** The first increase in width drops median error from 49.4% to 0.588%. This jump helps explain the model’s 1.28× fitted multiplier. At the shared 3.63% target the model takes 24.6 ms and the full solver 6 ms. Across both pairs of shared targets, including the descriptive comparison at higher accuracy below, the model takes 3.17× to 4.98× as long.
 
-For Landau, the first increase in width drops median error from 49.4% to 0.588%. This large jump helps explain the fitted 1.28× time factor. At the accurate end of the shared range, the measured model cost instead rises from 93.2 to 182 ms, a 1.95× change (descriptive comparison below). Use the measured times for a specific target. A smaller growth factor alone does not imply a faster solver.
-
-| Family | Shared targets | Model ms | Model ratio | Full ms | Full ratio | Missing draws |
-|---|---|---|---|---|---|---|
-| Burgers 2D | 0.279% → 0.139% | 41.7 → 175 | 4.19× [3.81, 4.44] | 47 → 91.7 | 1.95× [1, 1.93] | 0 |
-| Burgers 3D | 0.334% → 0.167% · provisional | 64.1 → 779 | 12.2× [12.1, 12.2] | 98.4 → 159 | 1.62× [1, 2.48] | 0 |
-| NS 2D vortex pair v2 | 0.0549% → 0.0275% | 30 → 65.9 | 2.19× [1.96, 2.31] | 3.26 → 3.26 | 1× [1, 1.85] | 0 |
-| NS 3D hard B v2 | 1.16% → 0.579% | 20.7 → 190 | 9.19× [2.97, 9.23] | 30.5 → 64.9 | 2.13× [1.29, 2.74] | 446 |
-| NS 2D shear v3 (descriptive) | No shared halving | — | — | — | — | 2000 |
-| Vlasov 4D Landau | 7.25% → 3.63% | 24.6 → 24.6 | 1× [1, 1] | 5.27 → 6 | 1.14× [1.11, 1.57] | 0 |
-| Vlasov 4D two-stream | 4.39% → 2.19% | 15 → 29.1 | 1.94× [1.92, 1.98] | 7.09 → 9.46 | 1.33× [1.06, 1.35] | 0 |
-
-At the tighter of these two common targets the full solver took less time in 6 of 6 eligible panels, including the provisional Burgers 3D comparison. This compares the observed medians at those targets. It is not a claim about every error tolerance.
+Between targets the gap can be larger. The 18.7 ms full-solver setting used in that second pair actually reaches 0.18015% error. The cheapest model setting meeting that error takes 182 ms, or 9.72× as long. This is a descriptive example from the plotted configurations.
 
 | Family | First valid peak | Best peak at width | Last peak | Plateau widths | Step change | Rule change |
 |---|---|---|---|---|---|---|
@@ -53,6 +43,8 @@ At the tighter of these two common targets the full solver took less time in 6 o
 | NS 2D shear v3 (descriptive) | 0.131% | 0.131% at 32 | 0.268% | 64, 96, 128 | 3.11% | 1.1e-11% |
 | Vlasov 4D Landau | 49.4% | 0.118% at 40 | 0.118% | none | 3.66% | 15.2% |
 | Vlasov 4D two-stream | 4.39% | 0.137% at 40 | 0.137% | none | 2.72% | 1.6% |
+
+**Separate shear study.** This lane used the original learned bank. On its own 12 held-out cases, `exp/2026-12-18-ns2d-width` replaced that bank with a training-data POD bank. At width 128 the median peak projection error fell from 0.1274% to 0.0108% (11.81× lower). The median peak LSPG rollout error fell by a factor of 24.38 at that width. The pronounced increase with width disappeared. At widths 32, 64, 96, 128, the replacement bank’s rollout medians were 0.0207%, 0.0113%, 0.0114%, 0.0117%. They were nearly flat after the minimum at width 64. The classical strip solver was faster in all 24 matches in that study. Source — `experiments/ns2d-width/REPORT.md` at commit `f8cccd3db6` and the [extract of its committed JSON](experiments/joint-refinement/checks/ns2d-width.json).
 
 #### Burgers 3D reference sensitivity · descriptive
 
@@ -70,6 +62,18 @@ The [log](experiments/joint-refinement/runs/b3_2/archive/logs/8473775.err) recor
 At the last width increase, median error fell by 8.03% against the finest grid (provisional) and 4.86% against the extrapolation. Only the latter change meets the plateau criterion. The exact floor diagnosis depends on the reference. Both comparisons show diminishing gains at high cost.
 
 #### Joint refinement checks and limitations
+
+| Attempt | Job | GPU | Commit | State | GPU-hours |
+|---|---|---|---|---|---|
+| [b2_1](experiments/joint-refinement/runs/b2_1/accounting.txt) | 8471554 | NVIDIA A100 80GB PCIe | `304d63637fda` | COMPLETED | 0.3008 |
+| [b3_1](experiments/joint-refinement/runs/b3_1/accounting.txt) | 8471561 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.5100 |
+| [b3_2](experiments/joint-refinement/runs/b3_2/accounting.txt) | 8473775 | NVIDIA A100 80GB PCIe | `12587d211220` | COMPLETED | 0.5133 |
+| [n2_1](experiments/joint-refinement/runs/n2_1/accounting.txt) | 8471546 | NVIDIA A100-PCIE-40GB | `304d63637fda` | COMPLETED | 0.0814 |
+| [n3_1](experiments/joint-refinement/runs/n3_1/accounting.txt) | 8471522 | NVIDIA A100 80GB PCIe | `177a22a02ced` | FAILED | 0.1892 |
+| [n3_2](experiments/joint-refinement/runs/n3_2/accounting.txt) | 8471791 | NVIDIA A100 80GB PCIe | `480378fa3d2c` | COMPLETED | 0.6886 |
+| [sh_1](experiments/joint-refinement/runs/sh_1/accounting.txt) | 8471562 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0517 |
+| [vl_1](experiments/joint-refinement/runs/vl_1/accounting.txt) | 8471566 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0864 |
+| [vt_1](experiments/joint-refinement/runs/vt_1/accounting.txt) | 8471567 | NVIDIA A100 80GB PCIe | `cf1032e76c8d` | COMPLETED | 0.0875 |
 
 Independent verification covered 9445 score checks and 1192 replays from saved model coefficients. The dual-reference repeat counts each held-out comparison and replay separately. The largest discrepancy was 2.53e-13. Both case swaps and cyclic shifts broke agreement on real held-out data for each model and full solver.
 

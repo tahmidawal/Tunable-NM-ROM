@@ -21,56 +21,120 @@ mpl.rcParams.update({"font.family":"DejaVu Sans","font.size":10,"axes.labelcolor
                      "axes.spines.right":False, "axes.axisbelow":True})
 
 
+def landau_comparison(panel):
+    """Read off the two shared pairs and the achieved error at the A2 start."""
+    ratios = [pair["model"]["seconds"][i]/pair["full"]["seconds"][i]
+              for pair in (panel["common"],panel["tight"]) for i in (0,1)]
+    full_time = panel["tight"]["full"]["seconds"][0]
+    full,model = (panel["groups"][k] for k in ("full","model"))
+    point, = [full["rows"][k] for k in full["time"]["keys"] if full["rows"][k]["seconds"]==full_time]
+    model_time = min(model["rows"][k]["seconds"] for k in model["time"]["keys"]
+                     if model["rows"][k]["error"]<=point["error"])
+    return min(ratios),max(ratios),point["error"],model_time,full_time
+
+
 def overview(data):
-    """Dimensionless, within-job multipliers only. Keep unsupported rows visible."""
-    families = list(data["plan"]["panels"].items())
+    """Show measured times first. The interval plot summarizes separate fits."""
+    families = sorted(data["plan"]["panels"].items(),key=lambda row: row[0] in ("vl","vt"))
     n = len(families)
-    fig = plt.figure(figsize=(11.2,2.35+.65*n))
-    ax = fig.add_axes([.27,.15,.445,.69])
-    fig.text(.025,.925,"Time to halve the error",weight="bold",fontsize=16)
-    fig.text(.025,.865,"Fitted multipliers and paired 95% case intervals over each solver’s own accuracy range",color=GREY)
-    ax.set_xscale("log")
-    ax.set_ylim(-.5,n-.5)
-    ax.set_yticks([])
-    ax.grid(axis="x",lw=.8,color="#dfe5eb")
-    ax.xaxis.set_minor_locator(FixedLocator([]))
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(length=0,pad=6)
-    ax.set_xlabel("Time multiplier   ·   lower means less growth in cost",labelpad=8)
-    hi = 2.
+    # The last two intervals are narrower than a marker on the full scale.
+    # Give the kinetic panels an explicitly labelled, expanded factor axis.
+    gap = .7
+    step = .59/(n+gap)
+    fig = plt.figure(figsize=(13.4,2.6+.75*(n+gap)))
+    clock = fig.add_axes([.218,.197,.205,.59])
+    growth = fig.add_axes([.581,.197+(2+gap)*step,.218,(n-2)*step])
+    detail = fig.add_axes([.581,.197,.218,2*step])
+    for ax in (clock,growth,detail):
+        if ax is not detail:
+            ax.set_xscale("log")
+        ax.set_yticks([])
+        ax.grid(axis="x",lw=.85,color="#dce5ed")
+        ax.xaxis.set_minor_locator(FixedLocator([]))
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(length=0,pad=6,labelsize=9)
+    clock.set_ylim(-.5,n+gap-.5)
+    growth.set_ylim(1.5+gap,n+gap-.5)
+    detail.set_ylim(-.5,1.5)
+    detail.set_xlim(1.2,1.6)
+    detail.xaxis.set_major_locator(FixedLocator([1.2,1.3,1.4,1.5,1.6]))
+    detail.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:g}×"))
+    clock.set_xlim(2.5,1100)
+    clock.xaxis.set_major_locator(FixedLocator([3,10,30,100,300,1000]))
+    clock.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:g}"))
+    growth.set_xlim(1.,15.)
+    growth.xaxis.set_major_locator(FixedLocator([1,1.5,2,3,5,8,12]))
+    growth.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:g}×"))
+
+    def text(x,y,s,**kwargs):
+        fig.text(x,y,s,va="center",**kwargs)
+
+    panels = data["panels"]
+    pairs = [p["common"] for p in panels.values() if p["common"]["start"] is not None]
+    full_wins = sum(p["full"]["seconds"][1]<p["model"]["seconds"][1] for p in pairs)
+    text(.023,.946,f"Full solver faster at the tighter shared target in {full_wins} of {len(pairs)} comparisons",
+         fontsize=16,weight="bold")
+    text(.023,.885,"Measured time at the same error target",fontsize=12,weight="bold")
+    text(.023,.837,"Median milliseconds per trajectory, including output fields",color=GREY)
+    text(.581,.885,"Descriptive time factor for halving error",fontsize=12,weight="bold")
+    text(.581,.837,"Each fit spans that solver’s own error range",color=GREY)
+    text(.581,.197+2.15*step,"Vlasov   /   expanded factor scale",color=GREY,weight="bold",fontsize=9)
+    fig.add_artist(Line2D([.554,.554],[.14,.904],transform=fig.transFigure,color="#cbd7e1",lw=1))
     for index,(key,cfg) in enumerate(families):
-        y = n-1-index
-        p = data["panels"][key]
-        trans = ax.get_yaxis_transform()
-        ax.text(-.55,y,cfg["family"],transform=trans,va="center",weight="bold")
+        kinetic = key in ("vl","vt")
+        axis = detail if kinetic else growth
+        y = n-1-index+(0 if kinetic else gap)
+        mid = .197+step*(y+.5)
+        p = panels[key]
+        pair = p["common"]
+        start = pair["start"]
+        family = cfg["family"]
+        if any(g["time"]["provisional"] for g in p["groups"].values()):
+            family += " *"
+        if key=="n3":
+            family += " †"
+        text(.023,mid+.014,family,fontsize=10.5,weight="bold")
+        target = f"Target {50*start:.3g}%" if start else "No shared halving"
+        text(.023,mid-.016,target,color=GREY,fontsize=9.5)
         if index:
-            ax.plot([-.55,1.51],[y+.5,y+.5],transform=trans,clip_on=False,color="#e0e7ef",lw=.8)
-        for name,color,marker,delta in (("model",BLUE,"o",.16),("full",GOLD,"s",-.16)):
-            t = p["groups"][name]["time"]
-            v,ci = t["factor"]["point"],t["factor"]["ci"]
-            label = "Model" if name=="model" else "Full"
-            if v is None:
-                caption = "no supported halving"
-            else:
-                hi = max(hi,v,*(ci or []))
+            top = mid+step/2
+            fig.add_artist(Line2D([.023,.975],[top,top],transform=fig.transFigure,color="#e3e9ef",lw=.8))
+        if start:
+            prices = [1000*pair[k]["seconds"][1] for k in ("model","full")]
+            clock.plot(prices,[y,y],color="#9bacbd",lw=2)
+        for i,(name,color,marker,delta) in enumerate((
+                ("model",BLUE,"o",.17),("full",GOLD,"s",-.17))):
+            row = mid+step*delta
+            label = "Model" if not i else "Full"
+            if start:
+                clock.scatter(prices[i],y,s=51,marker=marker,color=color,zorder=3)
+                text(.441,row,label,color=color,fontsize=9.5)
+                text(.534,row,f"{prices[i]:.3g}",color=color,ha="right",weight="bold")
+            t = p["groups"][name]["time"]["factor"]
+            v,ci = t["point"],t["ci"]
+            label_value = "Unsupported"
+            if v is not None:
+                label_value = f"{v:.3g}×"
                 if ci:
-                    ax.plot(ci,[y+delta]*2,color=color,lw=2,solid_capstyle="round")
-                ax.scatter(v,y+delta,s=65,color=color,marker=marker,edgecolor="white",lw=1,zorder=4)
-                caption = f"{v:.3g}×"
-            if key=="sh" or len(t["keys"])==2:
-                caption += " †"
-            if t["provisional"]:
-                caption += " *"
-            ax.text(1.04,y+delta,label,color=color,transform=trans,va="center",weight="bold")
-            ax.text(1.18,y+delta,caption,color=color,transform=trans,va="center")
-    ticks = [1,1.25,1.5,2,2.5,3,4,5,6,8,10] if hi<=10 else [1,1.5,2,3,5,8,12,20,30,50,80,120]
-    ax.set_xlim(.97,hi*1.07)
-    ax.xaxis.set_major_locator(FixedLocator(ticks))
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:g}×"))
-    fig.text(.025,.035,"† Descriptive     * Provisional",color=GREY,fontsize=9)
-    fig.text(.972,.035,"Intervals condition on draws with a supported halving",ha="right",color=GREY,fontsize=9)
+                    # Offset the estimate above the capped range so even short
+                    # kinetic intervals stay unobscured. Print both endpoints.
+                    axis.hlines(y+delta,*ci,lw=1.8,color=color)
+                    axis.vlines(ci,y+delta-.052,y+delta+.052,lw=1,color=color)
+                    label_value += f"  [{ci[0]:.3g}, {ci[1]:.3g}]"
+                axis.plot(v,y+delta+.11,marker="v",ms=4,color=color,mew=0)
+            text(.817,row,label,color=color,fontsize=9.5)
+            text(.868,row,label_value,color=color,fontsize=9.5)
+    text(.023,.122,"* Burgers 3D is provisional. The full solver and model were timed on the same device within each family.",color=GREY,fontsize=9)
+    missing = panels["n3"]["groups"]["model"]["time"]["factor"]["missing"]
+    draws = data["plan"]["bootstrap"]
+    text(.023,.082,f"† NS 3D barely spans a halving. Its model interval uses {draws-missing:,} of {draws:,} draws.",color=GREY,fontsize=9)
+    text(.581,.122,"Triangles mark fitted factors. Capped lines and brackets",color=GREY,fontsize=9)
+    text(.581,.082,"show the middle 95% of draws supporting a halving.",color=GREY,fontsize=9)
+    low,high,e,tm,tf = landau_comparison(panels["vl"])
+    text(.023,.034,f"Landau   /   Model time was {low:.3g}–{high:.3g}× full-solver time across both target pairs and {tm/tf:.3g}× at the intermediate {100*e:.5g}% point (descriptive).",
+         color=INK,fontsize=9.5,weight="bold")
     f = BytesIO()
-    fig.savefig(f,format="svg",metadata={"Date":None,"Title":"Time to halve the error"})
+    fig.savefig(f,format="svg",metadata={"Date":None,"Title":"Shared-target times and descriptive time factors"})
     plt.close(fig)
     return f.getvalue().replace(b" \n",b"\n")
 

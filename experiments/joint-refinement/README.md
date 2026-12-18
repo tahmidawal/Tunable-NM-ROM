@@ -10,15 +10,22 @@ Run from this lane in the original worktree with the local research environment 
 bash check.sh
 ```
 
-The check makes no submissions. Every local invocation uses [local.sh](local.sh), the coordinator's slot script and an exclusive lane lock. [test_fits.py](test_fits.py) checks synthetic fits, ties, support, paired resampling and failed configurations. [process.py](process.py) verifies the archived attempts, recomputes the paired bootstrap and byte-compares [checks/fits.json](checks/fits.json). [make_report.py](make_report.py) then byte-compares the report, handoff and every SVG using only that JSON. To regenerate the files use
+The check makes no submissions. Every local invocation uses [local.sh](local.sh), the coordinator's slot script and an exclusive lane lock. [test_fits.py](test_fits.py) checks synthetic fits, ties, support, paired resampling and failed configurations. [process.py](process.py) verifies the archived attempts, recomputes the paired bootstrap and byte-compares [checks/fits.json](checks/fits.json). [shear_context.py](shear_context.py) checks the [separate shear study extract](checks/ns2d-width.json) against its committed JSON and report at `f8cccd3db6`. [make_report.py](make_report.py) byte-compares the report, handoff and every SVG generated from those two JSON files. To regenerate the files use
 
 ```bash
 bash local.sh process.py
+bash local.sh shear_context.py
 bash local.sh make_report.py
 bash check.sh
 ```
 
 [crosscheck.py](crosscheck.py) also rebuilds the width and time fits from the invocation arrays using separate sorting, median, least-squares and percentile code. It checks the point estimates, time-front membership, interval endpoints and missing draws. For the shared targets, it verifies both prices and the ratio intervals by looking up costs over the entire valid menu.
+
+The [coordinator's verification script](coordination/verify/recompute.py) is archived unchanged and uses the original absolute worktree path. To inspect its front and price calculations there, run
+
+```bash
+bash local.sh coordination/verify/recompute.py b2_1 b3_1 n2_1 n3_2 sh_1 vl_1 vt_1
+```
 
 The code-only mirror is enough for the last rendering step with the same plotting environment. Source verification requires each job's original git objects, including the larger upstream training assets. Hard NS loads the original frozen bank and head files read-only on Tufts and checks them against the merged lane's `MODELS.sha256`. The local audit verifies the recorded hashes against the same manifest.
 

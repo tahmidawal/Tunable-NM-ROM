@@ -63,7 +63,10 @@ def main():
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', T=vp.T, family='weak Landau', seeds=vp.SEEDS)
-    if panel == 'validate':
+    if panel[-1] in "LT":
+        import physics
+        physics.run(r)
+    elif panel == "validate":
         validation(r)
     else:
         import study

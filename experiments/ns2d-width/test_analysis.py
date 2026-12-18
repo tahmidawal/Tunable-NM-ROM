@@ -41,3 +41,30 @@ trial_fit=dict(f,converged=True,projection=f)
 fig=dict(config=C,old=dict(GAL=f,LSPG=f,projection=f),floors=dict(GAL=[trial_fit],LSPG=[trial_fit]))
 ElementTree.fromstring(chart(fig))
 print('Synthetic SVG parsed')
+
+from analyze import Cases,floor
+from unittest.mock import patch
+from plan import series
+# Inject a relative perturbation in a single coordinate of the fine state.
+# Include a failed case at only one width and verify common-case exclusion.
+obj=object.__new__(Cases)
+obj.n=3
+obj.norm=np.ones(obj.n)
+obj.rows={}
+obj.states={}
+for i in range(obj.n):
+    for r in R:
+        e=.01/r
+        obj.rows[f'best/{r}/{i}']=dict(scores=[0.,e*.5],valid=True)
+        for t,m,s,l in series('floor'):
+            key=f'{t}/{r}/{m}/{s}/{l}/{i}'
+            obj.rows[key]=dict(scores=[0.,e],valid=not(i==2 and r==R[0]))
+            x=np.zeros((2,r+2))
+            if s==320: x[1,0]=.009*e
+            if s==1280: x[1,0]=.011*e
+            obj.states[key]=x
+with patch('analyze.Cases',return_value=obj):
+    panel=floor(dict(task='floor'))
+    assert panel['GAL']['converged'] and not panel['LSPG']['converged']
+    assert all(list(row['ids'])==[0,1] for row in panel.values())
+print('Width thresholds and common-case exclusion checks passed')

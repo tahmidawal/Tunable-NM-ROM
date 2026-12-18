@@ -5,6 +5,7 @@ from analyze import decision,accept_attempt,check,matches,floor,dump,clean
 from accept import load,sha
 from plan import C
 from describe import describe
+from validate import verify_order,verify_frozen,check_width
 
 def combine(held):
     selected=load(Path('checks/decision.json'))
@@ -20,20 +21,24 @@ def combine(held):
     assert sha(past)==prior['inventory']['match2']['gate']['hashes']['result.json']
     oldrun=load(past)
     check(oldrun,original['match'])
+    old_gap=verify_order(oldrun)
     assert clean(matches(oldrun['rows']))==original['match']
     proofs=dict(selected['proofs'])
     paths={}
     records={}
     for a in held:
         p,res=accept_attempt(a)
+        verify_frozen(res)
         assert res['parameters']==oldrun['parameters']
         assert res['task'] not in proofs
         proofs[res['task']]=p
         if res['task']=='match':
             m=clean(matches(res['rows']))
             check(res,m)
+            new_gap=verify_order(res)
         else:
             paths[a]=floor(res)
+            for method,row in paths[a].items(): check_width(res,method,row)
     assert 'floor' in proofs and 'match' in proofs
     for method in C['methods']:
         levels=sorted([v[method] for v in paths.values() if method in v],key=lambda a:a['steps'])
@@ -49,8 +54,9 @@ def combine(held):
     jobs.update(selected["a1"]["first_attempts"])
     assert set(jobs)==set(budget) and sum(budget.values())<=3600*C['gpu_hours']
     assert all(v['seconds']<=budget[k] for k,v in jobs.items())
+    assert all(Path("runs",a,"deleted").is_file() for a in jobs)
     return dict(config=C,choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
-                jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
+                rep_gaps=[old_gap,new_gap],jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
 
 if __name__=='__main__':
     import sys

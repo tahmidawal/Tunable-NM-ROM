@@ -1,0 +1,8 @@
+Frozen decision reproduced.
+Reproduced 24 matches including resampled winner frequencies and intervals for wmatch2
+v3 estimates reproduced exactly.
+span 8424638 NVIDIA H100 PCIe, GPU-67432612-9218-18d2-0eab-06c24b0c78f6 1.8648277366750676e-17
+floor 8424830 NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295 1.5829351718288365e-17
+match2 8424829 NVIDIA A100 80GB PCIe, GPU-ddaed0e6-973b-70bc-7131-3e8516bfa534 1.7763568394002505e-15
+v3 0.5467188129879189 0.5452026687784739
+additional checks {'original': {'active': {'error': {'value': np.float64(2.2593394661890773), 'ci': [1.7831556771824466, 2.6436889859405754]}, 'drift': {'value': np.float64(5.939059094866735), 'ci': [4.324292921983619, 6.894717647914883]}}, 'full': {'error': {'value': np.float64(2.052047218185837), 'ci': [1.6971294760036768, 2.399321704962528]}, 'drift': {'value': np.float64(5.017600410239359), 'ci': [3.9811027961727126, 5.882193368945577]}}}, 'refit': {'active': {'error': {'value': np.float64(0.5141804691096582), 'ci': [0.35610671748990197, 0.6278121089946613]}, 'drift': {'value': np.float64(0.2022355064226512), 'ci': [0.12162235631419072, 0.4665013272699986]}}, 'full': {'error': {'value': np.float64(0.5130112486206592), 'ci': [0.35783011064647957, 0.6375328149013372]}, 'drift': {'value': np.float64(0.23115968727632796), 'ci': [0.122167491249535, 0.47679705179816323]}}}, 'omitted': {'cases': 8, 'median': [9.186455621695448e-05], 'worst': [0.0001169796008206552], 'outliers': [0], 'median_ci': [[8.683261572687457e-05], [9.898702588851512e-05]], 'gap': np.float64(1.3552527156068805e-20)}}

@@ -15,7 +15,7 @@ stage=$PWD/$L/stage
 dest=$stage/experiments/cost-split
 mkdir -p "$stage/logs" "$dest"
 echo "$rev" > "$stage/COMMIT.txt"
-cp plan.json sensitivity.json analyze.py make_report.py test_stats.py figures.py "$dest"
+cp plan.json sensitivity.json analyze.py comparisons.py make_report.py test_stats.py figures.py "$dest"
 mkdir "$dest/checks"
 if [[ $mode == --basis ]]; then
   cp basis_build.py burgers.py measure.py dirichlet.py "$dest/"

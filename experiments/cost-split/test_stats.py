@@ -35,3 +35,24 @@ with TemporaryDirectory() as tmp:
     with np.testing.assert_raises(AssertionError):
         rescore(*args)
 print('archive sample and control corruption detected')
+
+# Selection must use raw errors, minimize over methods and sizes, and reject
+# even a much faster cell when it is inadmissible or just misses the target.
+from comparisons import compare
+def cell(name,L,error,time,ok=True):
+    return dict(method=name,side=L,errors=[error]*4,median=error,steps=5,accepted=ok,
+                medians={'total' if name=='Model' else name:[time]*4})
+
+fixture = dict(config=dict(sizes=[4,8,16]),job=dict(id='test'),claim=dict(fastest='A'),
+               observations=[cell('Model',16,.01,10),cell('A',16,.0001,40),
+                             cell('A',8,.01,8),cell('A',4,.01000001,1),cell('B',4,.003,2,False),
+                             cell('B',8,.009,9)],
+               curves={'total':dict(sides=[16],seconds=[10]),
+                       'A':dict(sides=[4,8,16],seconds=[1,8,40]),
+                       'B':dict(sides=[8],seconds=[9])})
+screen = compare(fixture)
+assert screen['error_ratio']==100
+assert screen['post_data']['time_multiple']==.8
+assert screen['post_data']['selected']['side']==8
+assert screen['post_data']['eligible']==3
+print('unrounded eligibility, equal-error inclusion and time direction passed')

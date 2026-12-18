@@ -33,12 +33,18 @@ def table(head,rows):
         '| '+' | '.join(map(str,r))+' |' for r in rows])
 
 
+def interval(result):
+    a,lo,hi = result
+    def show(v):
+        return f'{v:.3f}' if abs(v)>=.0005 or v==0 else f'{v:.2g}'
+    return f'{show(a)} [{show(lo)}, {show(hi)}]'
+
+
 def estimate(curve):
     if curve['estimate'] is None:
         return 'insufficient'
-    a,lo,hi = curve['estimate']
     status = '' if curve['registered'] else ' post-data' if curve['post_data'] and curve['qualified'] else ' descriptive'
-    return f'{a:.3f} [{lo:.3f}, {hi:.3f}]'+status
+    return interval(curve['estimate'])+status
 
 
 def value(curve,side):
@@ -77,6 +83,21 @@ def endpoints(panels):
                   'I/O $\\alpha$ [CI]','Full error','ROM error'],rows)
 
 
+def shear_sensitivity(p,plan):
+    extra = p['setup']['resolved_sensitivity']
+    k = p['claim']['fastest']
+    gap = abs(extra['I/O'][0]-extra[k][0])
+    similar = gap<=plan['similar']
+    def show(name):
+        return interval(extra[name])
+    return ('**Post-data double-shear sensitivity A5.** Keeping only sizes in the original fit that resolve every bank frequency '
+            f"($L={', '.join(map(str,extra['sizes']))}$), the march slope is {show('solve')}, "
+            f"the I/O slope is {show('I/O')} and the {LABEL.get(k,k).lower()} slope is {show(k)}. "
+            f"The absolute I/O slope gap is {fmt(gap)}, "+('within' if similar else 'above')+
+            f" the {plan['similar']} limit. The model iteration range is "
+            + '–'.join(fmt(t) for t in extra['iteration_range'])+' per step. The registered fit remains unchanged.')
+
+
 def evidence(p,plan):
     cfg,curves,claim = p['config'],p['curves'],p['claim']
     rows = p['observations']
@@ -103,6 +124,7 @@ def evidence(p,plan):
         msg.append(table(['Sub-Nyquist $L$','Masked modes','Out-of-range input indices','Worst provisional ROM error'],
                          [[a['side'],a['masked'],a['bounds'],pct(next((r['worst'] for r in model if r['side']==a['side']),None))]
                           for a in setup['coarse']]))
+        msg.append(shear_sensitivity(p,plan))
     elif p['tag'] in ('stream','landau'):
         msg.append('The input is a pair of scalar parameters. Its analytic projection does not read a dense distribution. The implicit march uses fixed-point iterations. Neither classical transport routine uses Krylov iteration.')
     elif p['tag'] in ('b2','b3'):
@@ -182,6 +204,18 @@ def generate(data):
                f"The registered interval supports a flat reduced march in {sum(p['claim']['solve'] is True for p in panels)} of {n} panels. "
                f"Combined encoding and decoding satisfy both the slope and endpoint criteria in {sum(p['claim']['io'] is True for p in panels)}. "
                'An unresolved test has insufficient qualified evidence.')
+    ratios = [p['claim']['ratio'] for p in panels if 'ratio' in p['claim']]
+    heading += (f" At the largest grids the I/O cost ranges from {pct(min(ratios))} to {pct(max(ratios))} of the fastest eligible "
+                "classical cost. In planar Burgers and both phase-space families, I/O grows more slowly than the similarity criterion allows. "
+                "The vortex-pair window is too short and the original three-dimensional NS spectral curve is incomplete.")
+    pressure = [r for r in data['panels']['easy']['observations'] if r['accepted'] and r['method'] in ('CG','MGPCG')]
+    counts = {(r['method'],r['side']):median(r['iterations']['pressure']) for r in pressure}
+    sides = sorted(s for m,s in counts if m=='CG' and ('MGPCG',s) in counts)
+    trend = (f"For vortex-pair pressure solves from $L={sides[0]}$ to $L={sides[-1]}$, median CG iterations per step rise from "
+             f"{fmt(counts['CG',sides[0]])} to {fmt(counts['CG',sides[-1]])}. Multigrid-preconditioned CG uses "
+             f"{fmt(counts['MGPCG',sides[0]])} to {fmt(counts['MGPCG',sides[-1]])} cycles over the same endpoints. "
+             f"The reduced model uses {fmt(data['panels']['easy']['claim']['range'][0])} nonlinear iterations per step. "
+             "These counts describe different units of work. Timings measure their costs.")
     summary = overview(panels)+'\n\n**Post-data sensitivity** (excluded from the primary totals)\n\n'+overview([sensitivity])
     excluded = [f"{p['config']['name']} {LABEL.get(r['method'],r['method'])} at $L={r['side']}$"+
                 (" (nonfinite cases "+', '.join(map(str,r['nonfinite']))+")" if r['nonfinite'] else " (failed gate)")
@@ -203,7 +237,7 @@ def generate(data):
     report = ['# What changes when the output grid grows?',
               'This study separates input projection, latent evolution and full-field reconstruction on a GPU. '
               'Timings are final for accepted cells in the registered ladders. Errors remain provisional as measures of continuum accuracy.',
-              heading,summary,failures,gates,
+              heading,summary,trend,failures,gates,
               'The comparison holds time steps fixed within each method. A smaller time at a given mesh provides no matched-accuracy speedup. '
               'Within each row, the fastest full-ladder method is selected at the largest mesh. The I/O ratio divides combined encoder and decoder time by its time.',
               '## Cost and accuracy at the largest grid',
@@ -260,7 +294,8 @@ def generate(data):
                    'Each job has an isolated directory. The archive includes input hashes, timed repetitions, execution logs, outputs, scheduler accounting and verified cleanup evidence. '
                    'See [the plan](DESIGN.md) and [the generated data](checks/summary.json).',
                    '## Glossary',GLOSSARY])
-    entry = ['## 2026-12-18','### Cost split at fixed reduced resolution',inventory,provenance,heading,summary,failures,gates,
+    entry = ['## 2026-12-18','### Cost split at fixed reduced resolution',inventory,provenance,
+             heading.split('\n\n',1)[1],summary,trend,failures,shear_sensitivity(data['panels']['shear'],plan),gates,
              'All accepted timing calls passed the independent score check. Wrong-case and shifted-time controls failed as required. '
              'Excluded cells and failed attempts are listed in the report. No historical result is superseded by an equal-accuracy claim. '
              'The fixed head count and finite reference grids limit interpretation. Accuracy matching and asymptotic guarantees remain open.',

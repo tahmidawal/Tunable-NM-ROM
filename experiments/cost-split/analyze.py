@@ -268,6 +268,16 @@ def analyze(job,data,out):
                 shape = np.array([L//8,L])
                 bad = int(np.sum(np.any((ind>=shape)|(ind< -shape),axis=1)))
                 setup['coarse'].append(dict(side=L,masked=masked,bounds=bad))
+        masked_sides = {r['side'] for r in setup['coarse']}
+        subset = [s for s in st['sizes'] if s not in masked_sides]
+        assert len(subset)>=3 and all(s in curves[fastest]['sizes'] for s in subset)
+        counts = [float(np.median(lookup['Model',s]['iterations']['model'])) for s in subset]
+        extra = dict(sizes=subset,iteration_range=[min(counts),max(counts)],post_data=True)
+        for key in ('solve','I/O',fastest):
+            method = fastest if key==fastest else 'Model'
+            extra[key] = fit([s**cfg['d'] for s in subset],
+                             [lookup[method,s]['medians'][key] for s in subset],draws)
+        setup['resolved_sensitivity'] = extra
     return dict(tag=tag,config=cfg,job=job,setup=setup,validation=data['validation'],
                 curves=curves,observations=items,claim=claim,proxy=base)
 

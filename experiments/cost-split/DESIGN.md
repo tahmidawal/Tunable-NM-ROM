@@ -59,3 +59,7 @@ In addition to the job's coefficient replay, re-score the pulled sample arrays u
 ### Diagnostic amendment A4, 2026-12-18 after the shear archive
 
 For the registered sub-Nyquist labels, count modes removed by the inherited output mask. Also count signed indices outside the input FFT array, which can occur even before considering Nyquist aliasing. Derive both from the exact staged v3 bank. Show worst-case error beside these diagnostics, retain the original solver and gates, and make no accuracy claim for the coarse projection. This post-data diagnostic changes no timing or selection.
+
+### Post-data amendment A5, 2026-12-18 after the first report
+
+The registered shear fit starts at side 512, where the decoder still masks 1625 frequencies. As a descriptive sensitivity, intersect the original shear fit window with the sides where the decoder masks no bank frequency. Keep the registered endpoint comparator, case draws, time measurements and thresholds. Report the march, combined I/O and comparator slopes, plus the iteration range. Do not refit the saturation rule, replace a primary estimate or run additional simulations. The second report allocation repeats the entire archive check.

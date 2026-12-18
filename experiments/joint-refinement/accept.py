@@ -105,6 +105,46 @@ def retry_evidence(run,r):
     return dict(ratio_delta=delta,hashes=len(r["hashes"]))
 
 
+def corrected_result(r):
+    """View the same query records against the A5 extrapolated reference."""
+    held = []
+    for case in r["held"]:
+        rows = {}
+        for key,row in case["rows"].items():
+            rows[key] = row["corrected"].copy()
+            if "gap" in row:
+                # Shared returned fields and normalization imply the same probe movement.
+                rows[key]["gap"] = row["gap"]
+        held.append(dict(case,rows=rows,truth=dict(case["truth"],eps=case["truth"]["corrected_eps"])))
+    return dict(r,held=held,audit=r["corrected_audit"])
+
+
+def check_corrected(r,out):
+    alt = corrected_result(r)
+    audit = alt["audit"]
+    gaps,replays = [],0
+    for original,c in zip(r["held"],alt["held"],strict=True):
+        truth = original["truth"]
+        assert np.isfinite(c["truth"]["eps"]) and c["truth"]["eps"]>=0
+        assert abs(truth["eps"]-truth["correction"])<=GATE
+        for key,s in r["menu"].items():
+            row,dual = original["rows"][key],c["rows"][key]
+            assert all(row[k]==dual[k] for k in ("witnesses","times","iterations","failures"))
+            reps = len(row["times"]) or 1
+            calls = verify_row(dual,s["kind"],r["config"]["frames"],reps,out)
+            gaps.extend(calls)
+            if s["kind"]!="full":
+                replays += len(calls)
+            for a,b in zip(row["errors"],dual["errors"],strict=True):
+                assert np.max(np.abs(np.subtract(a,b)))<=truth["correction"]+GATE
+    assert len(gaps)==audit["checks"] and replays==audit["replays"]
+    assert max(gaps)==audit["max"] and audit["max"]<=GATE
+    for model in (True,False):
+        subset = [v for k,v in audit["controls"].items()
+                  if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]
+        assert subset and min(min(v) for v in subset)>GATE
+
+
 def verify(run):
     assert re.fullmatch("(b[23]|n[23]|sh|v[lt])_[0-9]+",run.name)
     panel = run.name.split("_")[0]
@@ -149,6 +189,17 @@ def verify(run):
     assert log.index("development decision")<log.index("held 0 reference")
     if panel=="n3":
         receipt["retry"] = retry_evidence(run,r)
+    assert ("corrected_audit" in r)==(run.name=="b3_2")
+    if run.name=="b3_2":
+        first = read_json(run.with_name("b3_1")/"archive/output/result.json")
+        assert all(r[k]==first[k] for k in ("menu","checkpoint","config"))
+        assert all(r["decision"][k]==first["decision"][k] for k in ("multiplier","pairs","failures"))
+        assert abs(r["decision"]["ratio"]-first["decision"]["ratio"])<=GATE
+        for part in ("dev","held"):
+            assert [c["params"] for c in r[part]]==[c["params"] for c in first[part]]
+        check_corrected(r,out)
+        alt = r["corrected_audit"]
+        assert f'corrected verified {alt["checks"]} {alt["max"]}' in log
     controls = r["audit"]["controls"]
     for model in (True, False):
         subset = [v for k,v in controls.items() if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]

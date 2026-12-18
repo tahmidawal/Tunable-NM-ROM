@@ -76,3 +76,8 @@ if __name__=="__main__":
         run = Path("runs")/est["job"]["attempt"]
         check(json.loads((run/"archive/output/result.json").read_text()),est,report["plan"])
         print("Independent width and time fits agree",key,flush=True)
+    from accept import corrected_result
+    r = json.loads(Path("runs/b3_2/archive/output/result.json").read_text())
+    check(r,report["dual"]["original"],report["plan"])
+    check(corrected_result(r),report["dual"]["corrected"],report["plan"])
+    print("Both A5 fits agree")

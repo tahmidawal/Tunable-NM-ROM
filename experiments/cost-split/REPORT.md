@@ -4,12 +4,12 @@ This study separates input projection, latent evolution and full-field reconstru
 
 ## Cost versus mesh size
 
-The registered interval supports a flat reduced march in 5 of 7 panels. Combined encoding and decoding satisfy both the slope and endpoint criteria in 2. An unresolved test has insufficient qualified evidence.
+The registered interval supports a flat reduced march in 5 of 7 panels. Combined encoding and decoding satisfy both the slope and endpoint criteria in 2. An unresolved test has insufficient qualified evidence. At the largest grids the I/O cost ranges from 0.2024% to 1.689% of the fastest eligible classical cost. In planar Burgers and both phase-space families, I/O grows more slowly than the similarity criterion allows. The vortex-pair window is too short and the original three-dimensional NS spectral curve is incomplete.
 
 | Family | Max $L$ | March $\alpha$ [CI] | Flat? | Iterations/step | Total ms | Fastest full ladder | I/O ratio | Similar and cheaper? |
 |---|---|---|---|---|---|---|---|---|
 | Burgers 2D | 5120 | 0.003 [0.001, 0.004] | yes | 1.02–1.02 | 50.65 | CC | 0.004267 | no |
-| Burgers 3D | 384 | 0.001 [-0.000, 0.001] | yes | 2.06–2.06 | 71.53 | CC | 0.004149 | yes |
+| Burgers 3D | 384 | 0.001 [-0.00021, 0.001] | yes | 2.06–2.06 | 71.53 | CC | 0.004149 | yes |
 | NS 2D · vortex pair | 5120 | 0.001 [-0.003, 0.028] descriptive | unresolved | 4.238–4.238 | 113.3 | Spectral | 0.003171 | unresolved |
 | NS 2D · double shear | 5120 | 0.001 [0.001, 0.002] | yes | 2–3.006 | 53.97 | Spectral strip | 0.00501 | yes |
 | NS 3D · family B | 320 | 0.001 [-0.001, 0.018] descriptive | unresolved | 3–3 fixed | 53.01 | FD-FFT | 0.01689 | unresolved |
@@ -20,7 +20,9 @@ The registered interval supports a flat reduced march in 5 of 7 panels. Combined
 
 | Family | Max $L$ | March $\alpha$ [CI] | Flat? | Iterations/step | Total ms | Fastest full ladder | I/O ratio | Similar and cheaper? |
 |---|---|---|---|---|---|---|---|---|
-| NS 3D · family B (post-data sensitivity) | 320 | -0.001 [-0.001, -0.000] post-data | yes | 3–3 fixed | 52.9 | FD-FFT | 0.01684 | no |
+| NS 3D · family B (post-data sensitivity) | 320 | -0.001 [-0.001, -0.00025] post-data | yes | 3–3 fixed | 52.9 | FD-FFT | 0.01684 | no |
+
+For vortex-pair pressure solves from $L=256$ to $L=1024$, median CG iterations per step rise from 210.1 to 856.3. Multigrid-preconditioned CG uses 5.005 to 5.855 cycles over the same endpoints. The reduced model uses 4.238 nonlinear iterations per step. These counts describe different units of work. Timings measure their costs.
 
 Excluded from cost claims — NS 3D · family B Spectral at $L=256$ (nonfinite cases 0, 1), NS 3D · family B Spectral at $L=320$ (nonfinite cases 0, 1). Amendment A2 tests 640 spectral steps after the 160-step failures. The new spectral curve passes at 7 of 7 sizes. The original exclusions stand. No prior result was retracted.
 
@@ -173,8 +175,8 @@ The absolute I/O slope gap is 0.1175 compared with the limit 0.15. The I/O endpo
 |---|---|---|---|---|---|---|
 | CC | 128, 192, 256, 320, 384 | 1.042 [1.041, 1.049] | 384 | 56623104 | 7327 | 71.53 |
 | UB | 128, 192, 256, 320, 384 | 1.057 [1.053, 1.134] | 384 | 56623104 | 8742 | 71.53 |
-| Encode | 128, 192, 256, 320, 384 | 0.000 [-0.003, 0.002] | 384 | 56623104 | 0.2801 | 71.53 |
-| March | 128, 192, 256, 320, 384 | 0.001 [-0.000, 0.001] | 384 | 56623104 | 41.35 | 71.53 |
+| Encode | 128, 192, 256, 320, 384 | 0.00014 [-0.003, 0.002] | 384 | 56623104 | 0.2801 | 71.53 |
+| March | 128, 192, 256, 320, 384 | 0.001 [-0.00021, 0.001] | 384 | 56623104 | 41.35 | 71.53 |
 | Decode | 128, 192, 256, 320, 384 | 0.987 [0.986, 0.987] | 384 | 56623104 | 30.12 | 71.53 |
 | Encode + decode | 128, 192, 256, 320, 384 | 0.925 [0.924, 0.925] | 384 | 56623104 | 30.4 | 71.53 |
 | ROM total | 128, 192, 256, 320, 384 | 0.150 [0.144, 0.151] | 384 | 56623104 | 71.53 | 71.53 |
@@ -314,6 +316,8 @@ The strip solver exploits the shorter streamwise period and returns the full squ
 |---|---|---|---|
 | 256 | 4825 | 1613 | 20.5% |
 | 512 | 1625 | 0 | 0.2261% |
+
+**Post-data double-shear sensitivity A5.** Keeping only sizes in the original fit that resolve every bank frequency ($L=1024, 1536, 2048, 3072, 4096, 5120$), the march slope is 0.001 [0.001, 0.002], the I/O slope is 0.900 [0.898, 0.903] and the spectral strip slope is 0.971 [0.971, 0.972]. The absolute I/O slope gap is 0.07143, within the 0.15 limit. The model iteration range is 2–2 per step. The registered fit remains unchanged.
 
 Median iteration count stays within 10% across the accepted ladder — no. The largest split discrepancy is 1.02%. 0 of 8 sizes exceed 20%.
 
@@ -504,7 +508,7 @@ The absolute I/O slope gap is 0.6895 compared with the limit 0.15. The I/O endpo
 | Spectral | 64, 96, 128, 192, 256, 320 | 0.953 [0.953, 0.953] post-data | 320 | 32768000 | 1.546e+04 | 52.9 |
 | FD-FFT | 64, 96, 128, 192, 256, 320 | 0.915 [0.915, 0.916] post-data | 320 | 32768000 | 2741 | 52.9 |
 | Encode | 64, 96, 128, 192, 256, 320 | 0.123 [0.119, 0.129] post-data | 320 | 32768000 | 6.501 | 52.9 |
-| March | 64, 96, 128, 192, 256, 320 | -0.001 [-0.001, -0.000] post-data | 320 | 32768000 | 7.113 | 52.9 |
+| March | 64, 96, 128, 192, 256, 320 | -0.001 [-0.001, -0.00025] post-data | 320 | 32768000 | 7.113 | 52.9 |
 | Decode | 64, 96, 128, 192, 256, 320 | 0.248 [0.248, 0.248] post-data | 320 | 32768000 | 39.66 | 52.9 |
 | Encode + decode | 64, 96, 128, 192, 256, 320 | 0.226 [0.224, 0.227] post-data | 320 | 32768000 | 46.16 | 52.9 |
 | ROM total | 64, 96, 128, 192, 256, 320 | 0.175 [0.175, 0.176] post-data | 320 | 32768000 | 52.9 | 52.9 |

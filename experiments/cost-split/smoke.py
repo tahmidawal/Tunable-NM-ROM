@@ -15,3 +15,4 @@ for d in (2, 3):
 import burgers
 for d in (2,3):
     print('Burgers',d,burgers.dirichlet.validate(d),flush=True)
+print('SMOKE PASSED',flush=True)

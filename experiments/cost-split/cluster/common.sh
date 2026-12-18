@@ -1,0 +1,12 @@
+# Adapted from conv-complexity and conv-ns3d/v2. Always run from this lane.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export TMPDIR="$PWD/.tmp"
+mkdir -p .tmp
+A=${1:?attempt required}
+[[ "$A" =~ ^(b2|b3|easy|shear|hard|landau|stream)_[0-9]+$ ]]
+TAG=${A%_*}
+NS=/cluster/tufts/paralab/tawal01/cost-split
+SSH="ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=.tmp/cs.sock -o ControlPersist=600 -o ConnectTimeout=30"
+L=runs/$A
+R=$NS/$A

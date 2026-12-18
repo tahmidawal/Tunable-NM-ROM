@@ -91,4 +91,127 @@ def learn(r,kind):
 def run(r,panel,kind):
     if panel=='learn':
         return learn(r,kind)
+    if panel in ('scale','match'):
+        return benchmark(r,kind,panel=='scale')
     raise ValueError(panel)
+
+
+import time
+import hashlib
+from pathlib import Path
+
+
+def interpolation(n):
+    delta = 2*np.pi*(np.arange(64)[:,None]/64-np.arange(n)/n)
+    return j.asarray((1+2*sum(np.cos(i*delta) for i in range(1,n//2))+np.cos(n//2*delta))/n)
+
+
+@jax.jit
+def prolong(u,A,B):
+    for P in (A,A,B,B):
+        u = (j.tensordot(u,P,axes=(0,1)) if len(P)!=P.shape[1] else j.moveaxis(u,0,-1))
+    return u
+
+
+def burn():
+    x = j.ones((1536,1536),j.float64)
+    (x@x).block_until_ready()
+    end = time.perf_counter()+.12
+    while time.perf_counter()<end:
+        (x@x).block_until_ready()
+
+
+def timed(fn):
+    fn()
+    burn()
+    return [fn() for _ in range(3)]
+
+
+def menu(scale):
+    if scale:
+        return [(name,n,n,64) for n in (32,48,64,80,96,112,128) for name in ('fft','fd','w40')]
+    grids = [(n,n) for n in (16,24,32,40,48,64)]+[(8,32),(12,48),(16,64)]
+    return ([(solver,n,m,s) for n,m in grids for s in (32,64,128,256) for solver in ('fft','fd')]
+            +[('w'+str(w),64,64,256) for w in (0,)+p.WIDTHS]
+            +[('w40',64,64,s) for s in (64,128)])
+
+
+def benchmark(r,kind,scale):
+    weights = dict(np.load('weights.npz'))
+    settings = {(40,96)} if scale else {(0,36)}|{(w,96) for w in p.WIDTHS}
+    ops = setup(r,weights,kind,settings)
+    r.update(reps=3,weight_sha=hashlib.sha256(Path('weights.npz').read_bytes()).hexdigest(),
+             menu=menu(scale),output='native' if scale else 64)
+    for i,(a,k) in enumerate(r['test'][:1 if scale else 6]):
+        row,d = dict(case=i,times={},scores={},stats={}),dict(params=[a,k])
+        truth = p.solve(kind,64,64,a,k,1024,frames=1)
+        ref = p.restrict(truth) if scale else truth
+        e = p.eq(kind,16 if scale else 64)
+        if scale:
+            d['ref'] = np.asarray(ref)
+        else:
+            store_ref(d,truth,kind,64)
+            cpu = np.asarray(ref[0])
+        a,k = jax.device_put((a,k))
+        for name,n,m,s in menu(scale):
+            label = key((name,n,m,s))
+            isnet = name.startswith('w')
+            if isnet:
+                w = int(name[1:])
+                tables = net.decode_data(weights,kind,n,w)
+                blocks = ops[w,96 if w else 36]
+            else:
+                A,B = interpolation(n),interpolation(m)
+            side = n if scale else 64
+
+            def invoke():
+                t0 = time.perf_counter()
+                if isnet:
+                    W,err,it = jax.block_until_ready(net.evolve(blocks,a,k,s,p.TOLS[0]))
+                    t1 = time.perf_counter()
+                    y = net.decode(tables,W[-1]).block_until_ready()
+                    t2 = time.perf_counter()
+                    elapsed = [t2-t0,t1-t0,t2-t1]
+                    coef = np.asarray(W)
+                    stats = [float(err),int(it)]
+                else:
+                    field = p.solve(kind,n,m,a,k,s,name=='fd',frames=1)[0]
+                    y = (field if scale or n==m==64 else prolong(field,A,B)).block_until_ready()
+                    elapsed = [time.perf_counter()-t0]
+                    coef,stats = None,None
+                y = y.reshape((1,)+(side,)*4)
+                if scale:
+                    y = p.restrict(y)
+                return elapsed,y,coef,stats,np.asarray(p.metrics(y,ref,e))[0]
+
+            reps = timed(invoke)
+            row['times'][label] = [v[0] for v in reps]
+            row['scores'][label] = [v[4] for v in reps]
+            # Deterministic repetitions are required, otherwise retain no fit.
+            assert all(bool(j.array_equal(v[1],reps[0][1])) for v in reps[1:])
+            if isnet:
+                d[label] = np.stack([v[2] for v in reps])
+                row['stats'][label] = [v[3] for v in reps]
+            elif scale:
+                d[label] = np.asarray(reps[0][1])
+            else:
+                # Independent host reduction of the actual dense timed output,
+                # preserving squared differences by spatial row.
+                diff = np.asarray(reps[0][1][0])-cpu
+                d[label] = np.einsum('ijkl,ijkl->i',diff,diff)
+                del diff
+            del reps
+            if scale or s==256:
+                print('timed',i,label,np.median(row['times'][label],0),row['scores'][label][0],flush=True)
+        np.savez_compressed(p.OUT/f'case{i}.npz',**d)
+        r['rows'].append(row)
+
+
+if __name__=='__main__':
+    from scipy.signal import resample
+    x = np.arange(8,dtype=float)
+    np.testing.assert_allclose(interpolation(8)@x,resample(x,64),atol=1e-13)
+    a = j.eye(4)
+    u = j.ones((4,)*4)
+    assert bool(j.all(prolong(u,a,a)==u))
+    print('timing inventories',len(menu(True)),len(menu(False)))

@@ -29,6 +29,12 @@ def main():
         blob = git('show', f'{commit}:{LANE}/{name}')
         assert blob == (ROOT / LANE / name).read_bytes()
         (out / name).write_bytes(blob)
+    if panel.startswith(('match','scale')):
+        job = 'n2'+panel[-1].lower()
+        source = f'{LANE}/runs/{job}/output/weights.npz'
+        checkpoint = git('show', f'{commit}:{source}')
+        assert checkpoint == (ROOT/source).read_bytes()
+        (out / 'weights.npz').write_bytes(checkpoint)
     (out / 'COMMIT.txt').write_text(commit+'\n')
     (out / 'logs').mkdir()
     script = f'''#!/bin/bash

@@ -1,343 +1,344 @@
-# Two-dimensional Navier–Stokes at paper scale
+# Thin double shear layers in two-dimensional Navier–Stokes
 
-This report gives the v2 convergence, cost and accuracy-matched results for the periodic vortex pair. Estimates are final for the registered cohort except where marked descriptive or provisional.
+The classical spectral solver was faster at matched accuracy at every tested width on the harder shear family. The v3 estimates are final for this bank and cohort, with the amended timing implementation and post-data checks identified below.
 
 ## Findings
 
-- In the post-data floor check at widths 32, 64, 96, 128, GAL medians are 0.07804%, 0.01472%, 0.01051%, 0.01055%. The converged width slope is -1.499 [-2.312, -0.613]. LSPG medians are 0.0827%, 0.01308%, 0.01046%, 0.0104%. The converged width slope is -1.539 [-2.419, -0.574].
-- At width 64, dense-time speedups are 0.08524× [0.07267, 0.09265] for median matching, 0.07284× [0.06978, 0.07586] for worst-case matching and 0.08524× [0.07267, 0.09265] for both. A ratio below unity means the classical query is cheaper.
-- Spectral spatial error decays from 8.62e-03 to 1.18e-12. Time orders by self-convergence are 2.005 [2.002, 2.008] for CN/AB and 2.001 [2.000, 2.001] for FD. The FD space order is 1.993 [1.987, 2.001].
-- 8 of 8 output-mesh fits are flat. 64 of 64 tested halving pairs qualify. At width 64, tight orders are 2.000 [2.000, 2.001] for GAL and 1.899 [1.779, 1.997] for LSPG.
-- The throughput-qualified exponents against grid points are 0.979 [0.976, 0.980] for the spectral solver, 0.823 [0.794, 0.828] for the full model and 0.909 [0.895, 0.915] for decoding.
-- Descriptive slopes against quadrature point count in width order are -8.763 [-8.918, -8.557], -9.168 [-9.349, -9.024], -9.503 [-9.636, -9.317], -9.580 [-9.780, -9.274].
+- The classical pilot first met 0.1% median error at sampled side 768. Below side 512, the missing Fourier modes force at least 0.2898% median error against that reference.
+- LSPG was faster at 0 of 4 matched widths when requiring both dense-time error thresholds. The widths are 32, 64, 96, 128. Values below unity favor the classical solver.
+- Over 20 evolved times, the cheapest joint match was strip/768/80 at 100.47 ms. Model times in width order were 129.90, 138.46, 156.46, 172.63 ms. The ratios of classical to model time were 0.7734× [0.7717, 0.7751], 0.7256× [0.724, 0.7274], 0.6421× [0.6395, 0.6439], 0.582× [0.5773, 0.5849].
+- Over 5 evolved times, the cheapest joint matches were strip/768/80 at 100.47 ms, strip/512/80 at 100.01 ms. The ratios of classical to model time were 0.7734× [0.7717, 0.7751], 0.7256× [0.724, 0.7274], 0.6421× [0.6395, 0.6439], 0.5793× [0.5764, 0.5842].
+- Q1 spectral error falls from 6.24e-02 to 5.48e-05. CN/AB time order is 1.998 [1.997, 1.998]. FD orders are 1.425 [1.392, 1.436] in space and 1.997 [1.996, 1.998] in time.
+- Q2 gives 8 flat fits out of 8. Q3 admits 80 of 80 halving pairs. At width 64 the tight orders are 1.996 [1.996, 1.998] for GAL and 0.959 [0.901, 1.014] for LSPG.
+- Q4 errors increased with width. GAL medians are 0.135%, 0.1775%, 0.2399%, 0.2867%. The converged width slope is 0.547 [0.495, 0.617]. LSPG medians are 0.135%, 0.1767%, 0.2374%, 0.2848%. The descriptive width slope is 0.541 [0.486, 0.611].
+- Post-data S1 used 2560 steps. LSPG medians are 0.135%, 0.1773%, 0.2392%, 0.2862%. The converged width slope is 0.545 [0.493, 0.615]. Independent projections of each held-out frame had median maximum errors of 0.12814%, 0.12741%, 0.1274%, 0.1274%.
+- Q5 grid-point exponents are 1.0283 [1.0277, 1.0284] for full-square spectral, 0.764 [0.760, 0.768] for the complete model and 0.939 [0.936, 0.940] for decoding.
+- Q6 descriptive slopes against quadrature count are -6.167 [-6.336, -6.091], -5.553 [-5.711, -5.444], -5.408 [-5.594, -5.256], -5.457 [-5.574, -5.297].
 
-**Pilot only.** The [v1 report](REPORT-v1.md) and [entry](LAB-LOG-ENTRY-v1.md) remain archived. Its widths 8, 16, 32 gave GAL medians 2.54%, 1.72%, 1.73%. The small-grid spectral exponent 0.2572 [0.2570, 0.2577] includes launch latency. Neither pilot cohort nor timing data enter the new fits.
+![Convergence and cost on the shear family](v3/checks/study.png)
 
-![Error, cost, and matching by bank width and mesh](v2/checks/study.png)
+The [v1 pilot](REPORT-v1.md) and [v2 smooth-pair study](REPORT-v2.md) use different flows. Their results remain separate. See the [registration and amendments](DESIGN-v3.md), [configuration](v3/study.json) and [fitted data](v3/checks/fits.json).
 
-## Experiment and intervals
+## Why the problem qualifies
 
-Two smooth co-rotating vortices evolve on a periodic unit square through $T=0.2$. The viscosity is log-uniform on $[0.002, 0.01]$. The bank uses 512 training cases and the study uses 16 separate evaluation cases. Training, network and evaluation seeds are 2026121801, 2026121802 and 2026121803. Outside matching, each score is the largest velocity error over 5 evolved outputs, divided by the initial reference norm.
+Two thin counter-flowing layers on the unit square evolve without forcing to $T=0.04$. The initial velocity has components $u=\tanh(\sin(2\pi Y)/(2\pi\delta))$ and $v=a\sin(16\pi X)+b\sin(32\pi X)$ in translated coordinates. The thickness parameter is 0.00225. The amplitudes are uniform on $[0.06, 0.1]$ and $[-0.035, 0.035]$. Viscosity is log-uniform on $[1.6\times 10^{-5}, 3.2\times 10^{-5}]$. The streamwise period is one eighth of the square. Restricting Fourier evolution to that strip retains all nonzero harmonics of the exact flow.
 
-$$ e=\max_{j>0}\frac{\lVert u(t_j)-u_{\rm ref}(t_j)\rVert_2}{\lVert u_{\rm ref}(0)\rVert_2}. $$
+$$e=\max_{j>0}\frac{\lVert u_j-u_j^{\rm ref}\rVert_2}{\lVert u_0^{\rm ref}\rVert_2}.$$
 
-Brackets give paired 95% percentile intervals from 2000 case resamples, seed 20261211. Slopes use log medians against the log of the stated variable. Outliers exceed 3 times their cell median and remain included. Each fit uses cases valid across its full comparison. Lists follow the stated order of levels. The [design](DESIGN-v2.md) and [numerical settings](v2/study.json) identify all registered rules.
+Use 20 evolved frames and report errors relative to the initial velocity norm. On 6 pilot cases (seed 2026121900), the reference side was 2048 with 1600 steps. Only classical outcomes were available when the problem was accepted.
 
-## Q1. How quickly do the full-order solvers converge?
-
-At 1600 steps the Fourier solver uses the strict two-thirds rule and a reference with 128 nodes per side. The spatial decay is spectral and has no fixed power-law order. The coarse solver restricts that grid's input to 32 nodes per side, evolves it and pads the output back.
-
-| Grid side | Mode cutoff per axis | Median error [95% CI] | Maximum | Outliers | Reference flags |
-|---|---|---|---|---|---|
-| 16 | 5 | 8.62e-03 [5.94e-03, 1.50e-02] | 1.77e-02 | 0 | 0 |
-| 24 | 7 | 1.54e-03 [7.87e-04, 3.49e-03] | 4.85e-03 | 1 | 0 |
-| 32 | 10 | 1.11e-04 [4.20e-05, 3.70e-04] | 7.21e-04 | 5 | 0 |
-| 48 | 15 | 1.87e-06 [4.66e-07, 1.25e-05] | 4.27e-05 | 7 | 0 |
-| 64 | 21 | 9.32e-09 [1.33e-09, 1.83e-07] | 1.05e-06 | 7 | 0 |
-| 96 | 31 | 1.18e-12 [5.10e-14, 1.98e-10] | 1.86e-09 | 7 | 5 |
-| coarse 32 | 10 | 1.11e-04 [4.20e-05, 3.70e-04] | 7.21e-04 | 5 | 0 |
-
-Refining the reference grid to 192 changes the velocity by 6.41e-16 [5.13e-16, 8.59e-14] in the median (maximum 1.66e-12). Doubling the step count gives 1.14e-07 [9.52e-08, 1.58e-07] (maximum 1.79e-07). The absolute warning threshold is 1.00e-05.
-
-The finite-difference comparator uses the September Arakawa scheme and implicit midpoint, solved with Newton–BiCGStab. The largest relative nonlinear residual was 9.95e-12. The spatial fit uses the finest 3 grids at 640 steps. Time fits use the 128 grid and each solver's own fine solution (1600 and 640 steps respectively).
-
-| Registered fit | Steps or grid sides | Median errors | Outliers | Adjacent orders in fit | Order [95% CI] |
-|---|---|---|---|---|---|
-| CN/AB time | 80, 160, 320, 640 | 6.11e-05, 1.51e-05, 3.66e-06, 7.99e-07 | 0, 0, 0, 0 | 2.02, 2.05, 2.19 | 2.082 [2.080, 2.084] |
-| FD space | 16, 32, 64, 128 | 6.19e-02, 1.65e-02, 4.16e-03, 1.04e-03 | 0, 0, 0, 0 | 1.99, 2.00 | 1.993 [1.987, 2.001] |
-| FD time | 20, 40, 80, 160 | 1.79e-04, 4.45e-05, 1.10e-05, 2.62e-06 | 0, 0, 0, 0 | 2.00, 2.02, 2.07 | 2.0295 [2.0291, 2.0298] |
-
-Reference flags by level count cases where refinement exceeds the smaller of 1.00e-05 and 1% of the observed error. Spectral time has 0, 0, 16, 16 and FD space has 0, 0, 0, 0. The FD time comparison has no separate finer reference check.
-
-**Registered sensitivity.** At step counts 320, 640 the reference time difference exceeds 1% of the median CN/AB error. A finite comparison step can steepen the apparent order. For a separate check, the following fits compare adjacent trajectories directly, using their coarser time step.
-
-| Solver | Median self-distances | Adjacent orders | Time order [95% CI] |
-|---|---|---|---|
-| CN/AB | 4.60e-05, 1.15e-05, 2.86e-06 | 2.01, 2.00 | 2.005 [2.002, 2.008] |
-| FD midpoint | 1.34e-04, 3.35e-05, 8.38e-06 | 2.00, 2.00 | 2.001 [2.000, 2.001] |
-
-### How the bank was trained
-
-Each of 512 trajectories contributes 21 snapshots including the initial condition. We center by kinetic energy and normalize by initial velocity norm, then keep the leading 512 singular components. Fixed Fourier features through frequency 4 feed 4 SiLU layers of width 512. The scalar-potential curls are projected to divergence-free modes through 15 per axis. This combines the original paper architecture with the later dense sampling. The periodic product initialization is specific to this port.
-
-Adam ran for 1000 updates at learning rate 1.00e-09. The two L-BFGS phases stopped on relative objective reduction after 4, 1 iterations. The initialization already accounts for much of the fit. The table separates squared projection loss, energy above frequency 10 and squared orthogonality error. The latter enters the final objective with weight 0.01.
-
-| Training stage | Projection loss | High energy | Orthogonality error |
-|---|---|---|---|
-| initial | 3.54e-08 | 9.06e-10 | 2.45e-25 |
-| Adam | 3.51e-08 | 4.23e-10 | 1.09e-05 |
-| LBFGS-0 | 3.51e-08 | 4.23e-10 | 1.09e-05 |
-| QR | 3.51e-08 | 4.23e-10 | 1.02e-24 |
-| LBFGS-1 | 3.51e-08 | 4.23e-10 | 4.55e-15 |
-
-After QR, a singular value decomposition orders normalized projected training snapshots. POD gives a training-only lower bound at the same retained band. The following errors are relative root-sum-squares over training snapshots. Each prefix uses the first multiple of four covering 98% of the energy of every column. The full tested tensor uses 9216 off-mesh Gauss points by default.
-
-| Width | POD error | Neural error | Tests | Minimum coverage | Finest tensor discrepancy |
-|---|---|---|---|---|---|
-| 32 | 0.05657% | 0.05905% | 392 | 98.009% | 1.29e-13 |
-| 64 | 0.006511% | 0.01962% | 516 | 98.2391% | 1.30e-13 |
-| 96 | 0.001382% | 0.01877% | 628 | 100% | 1.24e-13 |
-| 128 | 0.000371% | 0.01874% | 628 | 100% | 1.16e-13 |
-
-## Q2. Does a finer output grid improve the model?
-
-On grid sides 64, 128, 256, 512, we reprojected the input and decoded the same bank. Each grid has its own spectral reference. Step-halving differences have medians 1.14e-07, 1.14e-07, 1.14e-07, 1.14e-07 and maxima 1.79e-07, 1.79e-07, 1.79e-07, 1.79e-07. The model takes 40 production steps. Flat requires the entire interval in $[-0.1,0.1]$ for the slope in $h=1/N$. Reference flags count cases over the smaller of 1.00e-05 and 1% of model error.
-
-| Width / form | Cases | Median error | Outliers | Reference flags | Adjacent slopes | Slope [95% CI] | Flat |
+| Pilot | Job | First passing side | Unresolved norm | Grid refinement | Time refinement | Square vs strip | Qualified |
 |---|---|---|---|---|---|---|---|
-| 32/GAL | 16 | 0.0782%, 0.0782%, 0.0782%, 0.0782% | 0, 0, 0, 0 | 0, 0, 0, 0 | 3.08e-11, -7.34e-14, 6.45e-14 | 9.24e-12 [-2.99e-12, 4.79e-09] | yes |
-| 32/LSPG | 16 | 0.077948%, 0.077948%, 0.077948%, 0.077948% | 0, 0, 0, 0 | 0, 0, 0, 0 | 3.01e-11, 1.01e-14, 2.29e-14 | 9.04e-12 [-8.37e-12, 4.83e-09] | yes |
-| 64/GAL | 16 | 0.0155%, 0.0155%, 0.0155%, 0.0155% | 2, 2, 2, 2 | 0, 0, 0, 0 | -7.29e-10, 5.62e-14, 3.33e-14 | -2.19e-10 [-4.56e-10, 2.12e-08] | yes |
-| 64/LSPG | 16 | 0.015443%, 0.015443%, 0.015443%, 0.015443% | 2, 2, 2, 2 | 0, 0, 0, 0 | -7.27e-10, 9.61e-16, 1.80e-13 | -2.18e-10 [-4.56e-10, 2.14e-08] | yes |
-| 96/GAL | 16 | 0.011505%, 0.011505%, 0.011505%, 0.011505% | 4, 4, 4, 4 | 0, 0, 0, 0 | 2.16e-09, 9.19e-14, -1.88e-13 | 6.49e-10 [-1.41e-09, 2.47e-08] | yes |
-| 96/LSPG | 16 | 0.011272%, 0.011272%, 0.011272%, 0.011272% | 4, 4, 4, 4 | 0, 0, 0, 0 | 2.26e-09, 1.52e-13, -1.18e-13 | 6.77e-10 [-1.44e-09, 2.50e-08] | yes |
-| 128/GAL | 16 | 0.011531%, 0.011531%, 0.011531%, 0.011531% | 4, 4, 4, 4 | 0, 0, 0, 0 | 1.04e-10, -1.41e-13, 3.22e-14 | 3.11e-11 [-1.98e-09, 2.31e-08] | yes |
-| 128/LSPG | 16 | 0.011286%, 0.011286%, 0.011286%, 0.011286% | 5, 5, 5, 5 | 0, 0, 0, 0 | 4.50e-10, 7.03e-14, -1.05e-13 | 1.35e-10 [-1.94e-09, 2.33e-08] | yes |
+| Original | 8421301 | 768 | 0.28983% | 1.64e-07 | 2.92e-07 | 6.58e-05 | no |
+| P1 | 8421623 | 768 | 0.28983% | 1.64e-07 | 2.92e-07 | 4.63e-16 | yes |
 
-Every output grid resolves the retained bank frequencies. Refining the grid changes the sampled input and reference, while the space of candidate velocity fields stays fixed.
+**Failed original control.** The first square solve sampled the profile directly at side 512, introducing aliasing. P1 replaced only its initial field by the same spectral projection used on the strip. Both ladders are retained. The unresolved norm measures the median maximum component outside the square of modes through 170 per axis. Orthogonality makes it a lower bound on error for every smaller dealiased grid. We make no claim about the exact crossing between sampled sides.
 
-## Q3. What time order survives the tolerance check?
+## Q1. Classical convergence
 
-Midpoint step counts are 20, 40, 80, 160, 320. Production, tight and audit tolerances are 1.00e-07, 1.00e-09 and 1.00e-11. LSPG tests the column-normalized residual gradient. GAL solves the tangent equations with root residual scaled by column norms, time step and preceding state norm. The formal second-order expectation applies to Galerkin. LSPG orders are empirical.
+The frozen evaluation seed 2026121903 gave 12 fresh cases after training. Brackets are paired percentile 95% intervals over 2000 case resamples, seed 20261211. We regress log medians against the log of the stated variable. Outliers exceed 3 times the median and remain included. Lists follow the registered level order. All fits use common valid cases within a comparison.
 
-Distance $d$ compares consecutive steps in physical coordinates. Contamination $s$ compares a solve with the next tighter solve. The threshold is 10 times the larger endpoint median of $s$. Each bootstrap draw repeats the comparison. Only passing distances enter the fit. The interval conditions on draws with at least two qualifying distances.
+| Side | Mode cutoff | Pilot median | P1 median | Held-out median [95% CI] | Maximum | Outliers |
+|---|---|---|---|---|---|---|
+| 128 | 42 | 5.95e-02 | 5.95e-02 | 6.24e-02 [5.87e-02, 6.40e-02] | 6.58e-02 | 0 |
+| 256 | 85 | 1.97e-02 | 1.97e-02 | 1.97e-02 [1.97e-02, 1.98e-02] | 2.01e-02 | 0 |
+| 384 | 127 | 7.55e-03 | 7.55e-03 | 7.54e-03 [7.50e-03, 7.58e-03] | 7.62e-03 | 0 |
+| 448 | 149 | 4.58e-03 | 4.58e-03 | 4.56e-03 [4.53e-03, 4.60e-03] | 4.63e-03 | 0 |
+| 504 | 167 | 3.03e-03 | 3.03e-03 | 3.02e-03 [3.00e-03, 3.05e-03] | 3.17e-03 | 0 |
+| 512 | 170 | 2.90e-03 | 2.90e-03 | 2.90e-03 [2.87e-03, 3.03e-03] | 3.67e-03 | 0 |
+| 640 | 213 | 1.06e-03 | 1.06e-03 | 1.05e-03 [1.04e-03, 1.07e-03] | 1.24e-03 | 0 |
+| 768 | 255 | 4.01e-04 | 4.01e-04 | 3.98e-04 [3.91e-04, 4.06e-04] | 5.34e-04 | 0 |
+| 896 | 298 | 1.51e-04 | 1.51e-04 | 1.52e-04 [1.47e-04, 1.66e-04] | 2.53e-04 | 0 |
+| 1024 | 341 | 5.42e-05 | 5.42e-05 | 5.48e-05 [5.21e-05, 6.46e-05] | 1.05e-04 | 0 |
 
-| Width / form / level | Cases | Median $d$ | Threshold | Qualified | Adjacent orders | Order [95% CI] | Short draws |
+The coarse comparator is the first row. Spectral error decays with retained modes and has no fixed power-law order. Refining side 2048 to 3072 changed held-out trajectories by 1.68e-08 [1.35e-08, 4.07e-08] in the median, maximum 1.38e-07. Doubling the step count gave 2.55e-07 [1.85e-07, 2.71e-07], maximum 2.99e-07. The registered absolute tolerance is 1.00e-05.
+
+| Fit | Grid sides or coarse steps | Median errors or distances | Outliers | Order [95% CI] |
+|---|---|---|---|---|
+| Spectral time | 160, 320, 640 | 2.54e-05, 6.36e-06, 1.59e-06 | 0, 0, 0 | 1.998 [1.997, 1.998] |
+| FD space | 128, 256, 512, 1024 | 6.67e-02, 3.55e-02, 1.57e-02, 4.93e-03 | 0, 0, 0, 0 | 1.425 [1.392, 1.436] |
+| FD time | 80, 160, 320 | 7.16e-05, 1.79e-05, 4.49e-06 | 0, 0, 0 | 1.997 [1.996, 1.998] |
+
+Time order uses successive step halvings. The spectral side is 1024 and the Arakawa FD side is 512. FD space uses 1280 steps and fits the finest three sides. The observed spatial rate falls short of the stencil’s formal second order on these thin layers. The separate iterative midpoint FD solve on side 128 gave 6.67e-02 [6.33e-02, 6.84e-02] with largest Newton residual 2.31e-16.
+
+## Bank and tested equations
+
+The bank uses 512 training trajectories (seed 2026121901) with 21 frames each, grid side 1024 and 320 steps. The network seed is 2026121902. We align translations by the phases of the two fundamental harmonics. Joint inversion leaves the aligned potential even and its velocity odd. The translation is fixed in this symmetric subspace. The two free translation directions of the smooth-pair study decouple.
+
+The streamfunction network takes mixed cosine features derived from the first 256 training components, then applies 4 trainable SiLU layers of width 512 and a linear readout. Its Fourier interpolant gives the divergence-free curl. We retain 12 streamwise harmonics and transverse frequencies through 320. Adam used 1000 updates followed by two L-BFGS phases. The loss uses 512 compressed training components, penalizes energy above 304 and adds an orthogonality term after QR conditioning.
+
+| Stage | Projection loss | High energy | Orthogonality error | L-BFGS iterations |
+|---|---|---|---|---|
+| initial | 5.70e-08 | 4.56e-02 | 7.42e-06 | — |
+| Adam | 1.58e-06 | 2.16e-02 | 2.95e+00 | — |
+| LBFGS-0 | 4.97e-06 | 1.74e-04 | 1.12e+01 | 100 |
+| QR | 4.97e-06 | 3.03e-04 | 1.40e-27 | — |
+| LBFGS-1 | 1.26e-06 | 1.48e-04 | 1.97e-05 | 100 |
+
+| Width | Training POD error | Training neural error | Tests | Minimum coverage | Compressed rows | Discarded fraction | Tensor check |
 |---|---|---|---|---|---|---|---|
-| 32/GAL/prod | 16 | 1.38e-04, 3.44e-05, 8.59e-06, 2.15e-06 | 2.52e-08, 4.81e-08, 9.76e-08, 9.76e-08 | YYYY | 2.00, 2.00, 2.00 | 2.0003 [1.9998, 2.0006] | 0% |
-| 32/GAL/tight | 16 | 1.38e-04, 3.44e-05, 8.59e-06, 2.15e-06 | 2.78e-10, 1.98e-10, 3.27e-12, 2.04e-10 | YYYY | 2.00, 2.00, 2.00 | 2.0003 [1.9998, 2.0005] | 0% |
-| 32/LSPG/prod | 16 | 1.39e-04, 3.68e-05, 1.31e-05, 4.25e-06 | 3.66e-09, 6.67e-09, 6.67e-09, 6.16e-09 | YYYY | 1.94, 1.78, 1.45 | 1.657 [1.503, 1.857] | 0% |
-| 32/LSPG/tight | 16 | 1.39e-04, 3.68e-05, 1.31e-05, 4.26e-06 | 1.26e-11, 3.14e-11, 3.54e-11, 5.50e-11 | YYYY | 1.94, 1.78, 1.45 | 1.657 [1.503, 1.857] | 0% |
-| 64/GAL/prod | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 3.17e-08, 2.62e-07, 2.86e-07, 2.86e-07 | YYYY | 2.00, 2.00, 2.00 | 2.0003 [1.9998, 2.0008] | 0% |
-| 64/GAL/tight | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 3.64e-10, 2.70e-10, 1.12e-10, 1.66e-10 | YYYY | 2.00, 2.00, 2.00 | 2.000 [2.000, 2.001] | 0% |
-| 64/LSPG/prod | 16 | 1.37e-04, 3.50e-05, 9.40e-06, 2.64e-06 | 4.30e-09, 3.39e-09, 4.65e-09, 5.17e-09 | YYYY | 2.00, 1.99, 1.94 | 1.899 [1.779, 1.997] | 0% |
-| 64/LSPG/tight | 16 | 1.37e-04, 3.50e-05, 9.40e-06, 2.64e-06 | 2.27e-11, 2.37e-11, 3.22e-11, 3.34e-11 | YYYY | 2.00, 1.99, 1.94 | 1.899 [1.779, 1.997] | 0% |
-| 96/GAL/prod | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 5.69e-08, 3.92e-07, 5.86e-07, 5.86e-07 | YYYY | 2.00, 2.00, 2.00 | 2.000 [1.998, 2.001] | 0% |
-| 96/GAL/tight | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 1.22e-09, 1.22e-09, 2.23e-10, 1.09e-09 | YYYY | 2.00, 2.00, 2.00 | 2.000 [2.000, 2.001] | 0% |
-| 96/LSPG/prod | 16 | 1.38e-04, 3.58e-05, 1.00e-05, 2.66e-06 | 8.27e-09, 8.27e-09, 8.19e-09, 1.02e-08 | YYYY | 2.00, 1.99, 1.95 | 1.892 [1.738, 1.998] | 0% |
-| 96/LSPG/tight | 16 | 1.38e-04, 3.58e-05, 1.00e-05, 2.66e-06 | 3.76e-11, 4.70e-11, 6.34e-11, 6.36e-11 | YYYY | 2.00, 1.99, 1.95 | 1.892 [1.738, 1.998] | 0% |
-| 128/GAL/prod | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 1.17e-06, 1.20e-06, 1.29e-06, 1.29e-06 | YYYY | 2.00, 2.00, 2.00 | 2.000 [1.995, 2.001] | 0% |
-| 128/GAL/tight | 16 | 1.37e-04, 3.41e-05, 8.53e-06, 2.13e-06 | 2.17e-09, 2.17e-09, 7.90e-10, 1.65e-09 | YYYY | 2.00, 2.00, 2.00 | 2.000 [2.000, 2.001] | 0% |
-| 128/LSPG/prod | 16 | 1.38e-04, 3.57e-05, 1.00e-05, 2.66e-06 | 1.45e-08, 2.30e-08, 3.23e-08, 4.16e-08 | YYYY | 2.00, 1.99, 1.95 | 1.892 [1.726, 1.998] | 0% |
-| 128/LSPG/tight | 16 | 1.38e-04, 3.57e-05, 1.00e-05, 2.66e-06 | 3.14e-11, 4.79e-11, 1.07e-10, 1.85e-10 | YYYY | 2.00, 1.99, 1.95 | 1.892 [1.726, 1.998] | 0% |
+| 32 | 0.006466% | 0.1125% | 13348 | 98.031% | 320 | 8.09e-06 | 8.23e-16 |
+| 64 | 0.0007869% | 0.1123% | 13852 | 98% | 384 | 8.78e-06 | 8.40e-16 |
+| 96 | 0.0001659% | 0.1123% | 14168 | 98.034% | 448 | 4.59e-06 | 8.50e-16 |
+| 128 | 4.511e-05% | 0.1123% | 14348 | 98.019% | 512 | 1.84e-06 | 8.53e-16 |
 
-Adjacent orders are medians of case orders. An asterisk identifies an unqualified endpoint. The [fit archive](v2/checks/fits.json) includes all contamination medians and eligible cases.
+Training errors are relative root-sum-squares within the retained Fourier band. POD is a randomized training-only reference. A singular value decomposition orders the normalized projected snapshots. The smallest multiple of four tests covering 98% of every bank column fixes the nominal count. The even rows vanish by symmetry. LSPG retains the linear and viscous columns and the strongest quadratic interactions in an orthogonal row basis. The discarded fraction is the relative norm of the omitted tensor weighted by training spreads. It does not bound rollout error. GAL tests the span directly. Each method advances the span coefficients by implicit midpoint. GAL uses Newton iteration. LSPG uses Levenberg–Marquardt on the compressed weak residual.
 
-## Q4. What error remains at each width?
+## Q2. Output resolution
 
-**Registered comparison, descriptive.** At 320 tight steps the median errors changed little, but some trajectory distances from 160 steps exceeded 1% of the fine error. The original fits cannot establish the converged width rate.
+On sides 512, 1024, 2048, 4096, we evaluate the same 80-step production trajectory and the checked reference in each open Nyquist box. The coarsest side clips some bank frequencies. The finest side interpolates the resolved reference. Flat requires the full slope interval in $[-0.1,0.1]$ against $h=1/N$.
 
-| Form | Median errors by width | Distance / floor by width | Descriptive rate [95% CI] |
-|---|---|---|---|
-| GAL | 0.07804%, 0.01472%, 0.01051%, 0.01055% | 0.275%, 1.45%, 2.03%, 2.02% | -1.499 [-2.312, -0.613] |
-| LSPG | 0.078%, 0.01471%, 0.01047%, 0.01051% | 0.546%, 1.8%, 2.54%, 2.53% | -1.501 [-2.313, -0.615] |
+| Width / method | Cases | Median relative errors | Outliers | Slope [95% CI] | Flat |
+|---|---|---|---|---|---|
+| 32/GAL | 12 | 0.11664%, 0.13508%, 0.13508%, 0.13508% | 0, 0, 0, 0 | -0.06352 [-0.06591, -0.05561] | yes |
+| 32/LSPG | 12 | 0.11647%, 0.13493%, 0.13493%, 0.13493% | 0, 0, 0, 0 | -0.06368 [-0.06821, -0.05548] | yes |
+| 64/GAL | 12 | 0.16377%, 0.17761%, 0.17761%, 0.17761% | 0, 0, 0, 0 | -0.03509 [-0.03793, -0.03184] | yes |
+| 64/LSPG | 12 | 0.15897%, 0.17268%, 0.17268%, 0.17268% | 0, 0, 0, 0 | -0.03580 [-0.04093, -0.03275] | yes |
+| 96/GAL | 12 | 0.22826%, 0.24011%, 0.24011%, 0.24011% | 0, 0, 0, 0 | -0.02190 [-0.02473, -0.02141] | yes |
+| 96/LSPG | 12 | 0.21024%, 0.22227%, 0.22227%, 0.22227% | 0, 0, 0, 0 | -0.02407 [-0.02799, -0.02276] | yes |
+| 128/GAL | 12 | 0.27811%, 0.28676%, 0.28676%, 0.28676% | 0, 0, 0, 0 | -0.01326 [-0.01749, -0.01138] | yes |
+| 128/LSPG | 12 | 0.26555%, 0.27417%, 0.27417%, 0.27417% | 0, 0, 0, 0 | -0.01383 [-0.01968, -0.01216] | yes |
 
-**Post-data extension V2-A1.** Compare 1280 against 640 steps at the original tolerances. The change in median error, trajectory distance and tight-to-audit contamination must each be below 1% of the fine median. The width rate includes changing test counts. A failed check makes the corresponding rate descriptive.
+All slopes are slightly negative, and all intervals exclude zero. They meet the registered definition of practical flatness. The increase in error is concentrated between sides 512 and 1024, where more frequencies enter the comparison.
 
-| Form | Width | Cases | Median error [95% CI] | Maximum | Outliers | Change / floor | Distance / floor | Solver / floor | Converged |
+## Q3. Time refinement
+
+Step counts are 20, 40, 80, 160, 320, 640. Production, tight and audit thresholds are 1.00e-07, 1.00e-09 and 1.00e-11. Each distance compares a rollout with twice as many steps. Each resample requires the median distance to reach 10 times the larger median change on tightening at its two endpoints. Short draws have fewer than two qualifying distances and do not enter the interval.
+
+| Width / method / level | Cases | Median distances | Thresholds | Pass | Order [95% CI] | Short draws |
+|---|---|---|---|---|---|---|
+| 32/GAL/prod | 12 | 2.61e-04, 6.56e-05, 1.64e-05, 4.11e-06, 1.03e-06 | 0.00e+00, 3.55e-08, 3.55e-08, 1.34e-08, 6.22e-10 | YYYYY | 1.997 [1.996, 1.998] | 0% |
+| 32/GAL/tight | 12 | 2.61e-04, 6.56e-05, 1.64e-05, 4.11e-06, 1.03e-06 | 4.63e-11, 0.00e+00, 0.00e+00, 3.08e-10, 3.08e-10 | YYYYY | 1.997 [1.996, 1.998] | 0% |
+| 32/LSPG/prod | 12 | 2.57e-04, 7.69e-05, 2.93e-05, 1.42e-05, 6.97e-06 | 2.93e-09, 5.34e-10, 2.20e-10, 4.85e-11, 2.36e-11 | YYYYY | 1.285 [1.157, 1.353] | 0% |
+| 32/LSPG/tight | 12 | 2.57e-04, 7.69e-05, 2.93e-05, 1.42e-05, 6.97e-06 | 6.85e-13, 4.35e-11, 1.09e-10, 1.09e-10, 5.48e-11 | YYYYY | 1.285 [1.157, 1.353] | 0% |
+| 64/GAL/prod | 12 | 2.78e-04, 7.00e-05, 1.75e-05, 4.39e-06, 1.10e-06 | 0.00e+00, 6.82e-08, 6.82e-08, 1.91e-08, 8.26e-10 | YYYYY | 1.996 [1.996, 1.998] | 0% |
+| 64/GAL/tight | 12 | 2.78e-04, 7.00e-05, 1.75e-05, 4.39e-06, 1.10e-06 | 9.13e-11, 0.00e+00, 0.00e+00, 5.22e-10, 5.22e-10 | YYYYY | 1.996 [1.996, 1.998] | 0% |
+| 64/LSPG/prod | 12 | 3.14e-04, 1.35e-04, 7.43e-05, 4.00e-05, 2.08e-05 | 4.74e-09, 8.00e-10, 2.13e-10, 4.85e-11, 2.36e-11 | YYYYY | 0.959 [0.901, 1.014] | 0% |
+| 64/LSPG/tight | 12 | 3.14e-04, 1.35e-04, 7.43e-05, 4.00e-05, 2.08e-05 | 2.79e-12, 6.11e-11, 1.15e-10, 1.15e-10, 5.73e-11 | YYYYY | 0.959 [0.901, 1.014] | 0% |
+| 96/GAL/prod | 12 | 2.92e-04, 7.36e-05, 1.84e-05, 4.61e-06, 1.15e-06 | 0.00e+00, 7.81e-08, 7.81e-08, 2.06e-08, 8.71e-10 | YYYYY | 1.997 [1.996, 1.997] | 0% |
+| 96/GAL/tight | 12 | 2.92e-04, 7.36e-05, 1.84e-05, 4.61e-06, 1.15e-06 | 1.08e-10, 0.00e+00, 0.00e+00, 5.91e-10, 5.91e-10 | YYYYY | 1.997 [1.996, 1.997] | 0% |
+| 96/LSPG/prod | 12 | 3.99e-04, 2.22e-04, 1.27e-04, 6.80e-05, 3.52e-05 | 6.94e-09, 9.82e-10, 2.08e-10, 4.85e-11, 2.35e-11 | YYYYY | 0.871 [0.839, 0.915] | 0% |
+| 96/LSPG/tight | 12 | 3.99e-04, 2.22e-04, 1.27e-04, 6.80e-05, 3.52e-05 | 7.18e-12, 7.73e-11, 1.17e-10, 1.17e-10, 5.87e-11 | YYYYY | 0.871 [0.839, 0.915] | 0% |
+| 128/GAL/prod | 12 | 3.00e-04, 7.62e-05, 1.91e-05, 4.79e-06, 1.20e-06 | 0.00e+00, 9.01e-08, 9.01e-08, 2.20e-08, 9.24e-10 | YYYYY | 1.993 [1.991, 1.995] | 0% |
+| 128/GAL/tight | 12 | 3.00e-04, 7.62e-05, 1.91e-05, 4.79e-06, 1.20e-06 | 1.42e-10, 0.00e+00, 0.00e+00, 6.52e-10, 6.52e-10 | YYYYY | 1.993 [1.991, 1.995] | 0% |
+| 128/LSPG/prod | 12 | 4.83e-04, 2.80e-04, 1.61e-04, 8.73e-05, 4.54e-05 | 1.02e-08, 1.25e-09, 2.10e-10, 4.86e-11, 2.35e-11 | YYYYY | 0.850 [0.826, 0.879] | 0% |
+| 128/LSPG/tight | 12 | 4.83e-04, 2.80e-04, 1.61e-04, 8.73e-05, 4.54e-05 | 1.06e-11, 9.31e-11, 1.19e-10, 1.19e-10, 5.91e-11 | YYYYY | 0.850 [0.826, 0.879] | 0% |
+
+GAL tracks second order throughout this ladder. The LSPG rate decreases with width even after tightening. These rates describe convergence toward each method’s own trajectory. Time refinement need not reduce error against the reference.
+
+## Q4. Width floor
+
+Compare 640 tight steps against 320. The change in median error, median rollout distance and median audit change must each stay below 1% of the fine median. All-width rates are descriptive if any check fails. The rates include changing test counts.
+
+| Method | Width | Cases | Median [95% CI] | Maximum | Outliers | Change / floor | Distance / floor | Solver / floor | Pass |
 |---|---|---|---|---|---|---|---|---|---|
-| GAL | 32 | 16 | 7.80e-04 [5.62e-04, 1.05e-03] | 0.14% | 0 | 9.78e-05% | 0.0172% | 4.41e-06% | yes |
-| GAL | 64 | 16 | 1.47e-04 [8.98e-05, 3.43e-04] | 0.0659% | 2 | 0.00101% | 0.0905% | 0.000106% | yes |
-| GAL | 96 | 16 | 1.05e-04 [4.32e-05, 3.47e-04] | 0.0689% | 5 | 0.000253% | 0.127% | 0.000258% | yes |
-| GAL | 128 | 16 | 1.05e-04 [3.96e-05, 3.59e-04] | 0.0705% | 5 | 1.28e-05% | 0.126% | 0.000602% | yes |
-| LSPG | 32 | 15 | 8.27e-04 [5.71e-04, 1.05e-03] | 0.14% | 0 | 0.022% | 0.0983% | 8.29e-07% | yes |
-| LSPG | 64 | 15 | 1.31e-04 [8.98e-05, 3.99e-04] | 0.0659% | 4 | 0.0304% | 0.155% | 6.83e-06% | yes |
-| LSPG | 96 | 15 | 1.05e-04 [4.32e-05, 4.08e-04] | 0.0688% | 5 | 0.102% | 0.226% | 7.24e-06% | yes |
-| LSPG | 128 | 15 | 1.04e-04 [3.96e-05, 4.22e-04] | 0.0704% | 5 | 0.0956% | 0.216% | 3.14e-05% | yes |
+| GAL | 32 | 12 | 0.135% [0.1288%, 0.1426%] | 0.151% | 0 | 0.0017% | 0.0762% | 3.93e-07% | yes |
+| GAL | 64 | 12 | 0.1775% [0.1719%, 0.1989%] | 0.222% | 0 | 0.00324% | 0.0618% | 4.25e-07% | yes |
+| GAL | 96 | 12 | 0.2399% [0.2245%, 0.2479%] | 0.28% | 0 | 0.0043% | 0.0481% | 3.4e-07% | yes |
+| GAL | 128 | 12 | 0.2867% [0.2681%, 0.336%] | 0.41% | 0 | 0.000669% | 0.0417% | 3.04e-07% | yes |
+| LSPG | 32 | 12 | 0.135% [0.1287%, 0.1424%] | 0.15% | 0 | 0.0197% | 0.516% | 2.04e-07% | yes |
+| LSPG | 64 | 12 | 0.1767% [0.1711%, 0.198%] | 0.22% | 0 | 0.42% | 1.18% | 1.62e-07% | no |
+| LSPG | 96 | 12 | 0.2374% [0.2226%, 0.2458%] | 0.278% | 0 | 1.02% | 1.48% | 1.24e-07% | no |
+| LSPG | 128 | 12 | 0.2848% [0.2651%, 0.3331%] | 0.406% | 0 | 0.629% | 1.59% | 1.04e-07% | no |
 
-| Form | All-width rate [95% CI] | Adjacent rates | Interpretation |
-|---|---|---|---|
-| GAL | -1.499 [-2.312, -0.613] | -2.4062, -0.8324, 0.0138 | converged |
-| LSPG | -1.539 [-2.419, -0.574] | -2.6608, -0.5504, -0.0193 | converged |
+GAL medians are 0.135%, 0.1775%, 0.2399%, 0.2867%. The converged width slope is 0.547 [0.495, 0.617]. LSPG medians are 0.135%, 0.1767%, 0.2374%, 0.2848%. The descriptive width slope is 0.541 [0.486, 0.611].
 
-**Exclusion.** At width 128, case 8 in LSPG missed the 1.00e-11 audit threshold at 1 of 1280 steps (peak normalized gradient 1.21e-11). We excluded that case from all LSPG width comparisons in the extension. The two methods therefore use different cohorts.
+### Post-data sensitivity S1
 
-**Descriptive sensitivity.** On the same 15 cases, median errors by width are 0.08272%, 0.01308%, 0.01047%, 0.01041% for GAL and 0.0827%, 0.01308%, 0.01046%, 0.0104% for LSPG. The small difference at the widest bank gives little evidence that either method is more accurate.
+The original LSPG distance check failed at widths 64, 96, 128. We kept those estimates above and repeated the check at 1280 and 2560 steps. For a separate diagnostic we project each reference frame onto the trained prefix at the recovered input translation. This gives the smallest possible error at that alignment and width if coefficients were known at every frame.
 
-The smallest median in this extension is 0.010404% at width 128 with LSPG, below the requested 0.1% target. The first-to-last reduction factors are 7.40×, 7.95× for GAL and LSPG. From width 96 to 128, the changes are 0.399%, -0.553%. The training projection errors also flatten at high width while the POD tail keeps shrinking. The measured rate describes this width range. The plateau makes extrapolation unreliable.
+| Width | Best projection [95% CI] | Tight LSPG [95% CI] | Maximum LSPG | Outliers | Change / floor | Distance / floor | Solver / floor | Pass |
+|---|---|---|---|---|---|---|---|---|
+| 32 | 0.1281% [0.1175%, 0.1307%] | 0.135% [0.1287%, 0.1425%] | 0.151% | 0 | 0.00614% | 0.126% | 5.1e-08% | yes |
+| 64 | 0.1274% [0.1172%, 0.1296%] | 0.1773% [0.1717%, 0.1987%] | 0.221% | 0 | 0.111% | 0.302% | 4.05e-08% | yes |
+| 96 | 0.1274% [0.1172%, 0.1296%] | 0.2392% [0.224%, 0.2474%] | 0.28% | 0 | 0.265% | 0.377% | 3.08e-08% | yes |
+| 128 | 0.1274% [0.1172%, 0.1296%] | 0.2862% [0.2673%, 0.3353%] | 0.409% | 0 | 0.166% | 0.409% | 2.58e-08% | yes |
+
+Post-data S1 used 2560 steps. LSPG medians are 0.135%, 0.1773%, 0.2392%, 0.2862%. The converged width slope is 0.545 [0.493, 0.615]. Independent projections of each held-out frame had median maximum errors of 0.12814%, 0.12741%, 0.1274%, 0.1274%.
+
+Even the best aligned projection at the largest width misses the 0.1% target. The nested spans cannot lose approximation capacity as columns are added. The larger rollout errors arise during evolution in these tested spaces. This comparison does not isolate the effects of the test set, compression and dynamics. The training run and bank stayed fixed.
 
 ### Total error as the step count increases
 
 | Width / form / level | Median error | Maximum | Outliers |
 |---|---|---|---|
-| 32/GAL/prod | 0.08236%, 0.0782%, 0.07806%, 0.07804%, 0.07804% | 0.14%, 0.14%, 0.14%, 0.14%, 0.14% | 0, 0, 0, 0, 0 |
-| 32/GAL/tight | 0.08236%, 0.0782%, 0.07806%, 0.07804%, 0.07804% | 0.14%, 0.14%, 0.14%, 0.14%, 0.14% | 0, 0, 0, 0, 0 |
-| 32/LSPG/prod | 0.08222%, 0.07795%, 0.07791%, 0.07797%, 0.078% | 0.14%, 0.14%, 0.14%, 0.14%, 0.14% | 0, 0, 0, 0, 0 |
-| 32/LSPG/tight | 0.08222%, 0.07795%, 0.07791%, 0.07797%, 0.078% | 0.14%, 0.14%, 0.14%, 0.14%, 0.14% | 0, 0, 0, 0, 0 |
-| 64/GAL/prod | 0.02362%, 0.0155%, 0.01478%, 0.01473%, 0.01472% | 0.0695%, 0.0659%, 0.0659%, 0.0659%, 0.0659% | 0, 2, 2, 2, 2 |
-| 64/GAL/tight | 0.02362%, 0.0155%, 0.01478%, 0.01473%, 0.01472% | 0.0695%, 0.0659%, 0.0659%, 0.0659%, 0.0659% | 0, 2, 2, 2, 2 |
-| 64/LSPG/prod | 0.02357%, 0.01544%, 0.01475%, 0.01471%, 0.01471% | 0.0677%, 0.0647%, 0.0652%, 0.0656%, 0.0657% | 0, 2, 2, 2, 2 |
-| 64/LSPG/tight | 0.02357%, 0.01544%, 0.01475%, 0.01471%, 0.01471% | 0.0677%, 0.0647%, 0.0652%, 0.0656%, 0.0657% | 0, 2, 2, 2, 2 |
-| 96/GAL/prod | 0.02344%, 0.01151%, 0.01057%, 0.01051%, 0.01051% | 0.072%, 0.0688%, 0.0688%, 0.0689%, 0.0689% | 1, 4, 5, 5, 5 |
-| 96/GAL/tight | 0.02344%, 0.01151%, 0.01057%, 0.01051%, 0.01051% | 0.072%, 0.0688%, 0.0688%, 0.0689%, 0.0689% | 1, 4, 5, 5, 5 |
-| 96/LSPG/prod | 0.02337%, 0.01127%, 0.01044%, 0.01044%, 0.01047% | 0.0687%, 0.0666%, 0.0676%, 0.0682%, 0.0686% | 0, 4, 5, 5, 5 |
-| 96/LSPG/tight | 0.02337%, 0.01127%, 0.01044%, 0.01044%, 0.01047% | 0.0687%, 0.0666%, 0.0676%, 0.0682%, 0.0686% | 0, 4, 5, 5, 5 |
-| 128/GAL/prod | 0.02345%, 0.01153%, 0.01061%, 0.01055%, 0.01055% | 0.0734%, 0.0703%, 0.0704%, 0.0704%, 0.0705% | 1, 4, 5, 5, 5 |
-| 128/GAL/tight | 0.02345%, 0.01153%, 0.01061%, 0.01055%, 0.01055% | 0.0734%, 0.0703%, 0.0704%, 0.0704%, 0.0705% | 1, 4, 5, 5, 5 |
-| 128/LSPG/prod | 0.02337%, 0.01129%, 0.01047%, 0.01048%, 0.01051% | 0.0698%, 0.068%, 0.0691%, 0.0698%, 0.0701% | 0, 5, 5, 5, 5 |
-| 128/LSPG/tight | 0.02337%, 0.01129%, 0.01047%, 0.01048%, 0.01051% | 0.0698%, 0.068%, 0.0691%, 0.0698%, 0.0701% | 0, 5, 5, 5, 5 |
+| 32/GAL/prod | 0.1395%, 0.1355%, 0.1351%, 0.135%, 0.135%, 0.135% | 0.152%, 0.149%, 0.15%, 0.15%, 0.151%, 0.151% | 0, 0, 0, 0, 0, 0 |
+| 32/GAL/tight | 0.1395%, 0.1355%, 0.1351%, 0.135%, 0.135%, 0.135% | 0.152%, 0.149%, 0.15%, 0.15%, 0.151%, 0.151% | 0, 0, 0, 0, 0, 0 |
+| 32/LSPG/prod | 0.139%, 0.1355%, 0.1349%, 0.1349%, 0.135%, 0.135% | 0.153%, 0.149%, 0.15%, 0.15%, 0.15%, 0.15% | 0, 0, 0, 0, 0, 0 |
+| 32/LSPG/tight | 0.139%, 0.1355%, 0.1349%, 0.1349%, 0.135%, 0.135% | 0.153%, 0.149%, 0.15%, 0.15%, 0.15%, 0.15% | 0, 0, 0, 0, 0, 0 |
+| 64/GAL/prod | 0.184%, 0.1782%, 0.1776%, 0.1775%, 0.1775%, 0.1775% | 0.218%, 0.22%, 0.221%, 0.222%, 0.222%, 0.222% | 0, 0, 0, 0, 0, 0 |
+| 64/GAL/tight | 0.184%, 0.1782%, 0.1776%, 0.1775%, 0.1775%, 0.1775% | 0.218%, 0.22%, 0.221%, 0.222%, 0.222%, 0.222% | 0, 0, 0, 0, 0, 0 |
+| 64/LSPG/prod | 0.1712%, 0.1704%, 0.1727%, 0.1746%, 0.1759%, 0.1767% | 0.194%, 0.204%, 0.212%, 0.217%, 0.219%, 0.22% | 0, 0, 0, 0, 0, 0 |
+| 64/LSPG/tight | 0.1712%, 0.1704%, 0.1727%, 0.1746%, 0.1759%, 0.1767% | 0.194%, 0.204%, 0.212%, 0.217%, 0.219%, 0.22% | 0, 0, 0, 0, 0, 0 |
+| 96/GAL/prod | 0.2429%, 0.2409%, 0.2401%, 0.2399%, 0.2399%, 0.2399% | 0.274%, 0.278%, 0.279%, 0.28%, 0.28%, 0.28% | 0, 0, 0, 0, 0, 0 |
+| 96/GAL/tight | 0.2429%, 0.2409%, 0.2401%, 0.2399%, 0.2399%, 0.2399% | 0.274%, 0.278%, 0.279%, 0.28%, 0.28%, 0.28% | 0, 0, 0, 0, 0, 0 |
+| 96/LSPG/prod | 0.1987%, 0.2097%, 0.2223%, 0.2304%, 0.2349%, 0.2374% | 0.234%, 0.253%, 0.266%, 0.273%, 0.276%, 0.278% | 0, 0, 0, 0, 0, 0 |
+| 96/LSPG/tight | 0.1987%, 0.2097%, 0.2223%, 0.2304%, 0.2349%, 0.2374% | 0.234%, 0.253%, 0.266%, 0.273%, 0.276%, 0.278% | 0, 0, 0, 0, 0, 0 |
+| 128/GAL/prod | 0.288%, 0.2869%, 0.2868%, 0.2867%, 0.2867%, 0.2867% | 0.403%, 0.408%, 0.41%, 0.41%, 0.41%, 0.41% | 0, 0, 0, 0, 0, 0 |
+| 128/GAL/tight | 0.288%, 0.2869%, 0.2868%, 0.2867%, 0.2867%, 0.2867% | 0.403%, 0.408%, 0.41%, 0.41%, 0.41%, 0.41% | 0, 0, 0, 0, 0, 0 |
+| 128/LSPG/prod | 0.256%, 0.2664%, 0.2742%, 0.2797%, 0.283%, 0.2848% | 0.326%, 0.358%, 0.381%, 0.395%, 0.402%, 0.406% | 0, 0, 0, 0, 0, 0 |
+| 128/LSPG/tight | 0.256%, 0.2664%, 0.2742%, 0.2797%, 0.283%, 0.2848% | 0.326%, 0.358%, 0.381%, 0.395%, 0.402%, 0.406% | 0, 0, 0, 0, 0, 0 |
 
 ## Q5. When does grid size drive query cost?
 
-Job 8411779 used one NVIDIA H200 and 4 cases. Each candidate had 3 timed repetitions per case. A block used at least 0.2 seconds of GPU burn-in after compilation. Block order used seed 2026121804. We take medians over repetitions, then cases. The full spectral solver uses 640 steps. LSPG uses width 64 at 40 production steps. Host-to-host timing includes input transfer and physical output transfer. Stage medians need not add up to the total median.
+Job 8424662 used one NVIDIA A100-PCIE-40GB and 4 cases. Each candidate had 3 timed repetitions per case. A block used at least 0.2 seconds of GPU burn-in after compilation. Block order used seed 2026121904. We take medians over repetitions, then cases. The full spectral solver uses 800 steps. LSPG uses width 64 at 80 production steps. Host-to-host timing includes input transfer and transfer of six physical frames. Stage medians need not add up to the total median. Here the input is sampled at each grid size. At side 512 some input frequencies alias because the bank exceeds its Nyquist limit. The output-resolution study instead keeps the input and trajectory fixed.
 
 | Side | Spectral ms | Model ms | Project ms | Evolve ms | Decode ms | Spectral error | Model error | Outliers PS / model |
 |---|---|---|---|---|---|---|---|---|
-| 512 | 59.7 | 51.2 | 1.47 | 36.8 | 12.5 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 1024 | 211 | 71.5 | 2.64 | 36.7 | 32.4 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 1536 | 516 | 108 | 4.88 | 36.9 | 66 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 2048 | 828 | 157 | 8.82 | 36.9 | 111 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 2560 | 1.36e+03 | 218 | 15.6 | 37 | 166 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 3072 | 2.06e+03 | 295 | 21.1 | 36.7 | 237 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 3584 | 2.69e+03 | 410 | 67.9 | 36.7 | 309 | 7.23e-05% | 0.0117% | 0 / 0 |
-| 4096 | 3.23e+03 | 473 | 28.2 | 36.7 | 404 | 7.23e-05% | 0.0117% | 0 / 0 |
+| 512 | 150 | 57.4 | 2.14 | 43.3 | 12.2 | 0.286% | 0.188% | 0 / 0 |
+| 1024 | 653 | 90 | 3.66 | 43.3 | 43.4 | 0.00541% | 0.175% | 0 / 0 |
+| 1536 | 1.64e+03 | 148 | 7.54 | 43.1 | 97.2 | 0.000167% | 0.175% | 0 / 0 |
+| 2048 | 2.55e+03 | 227 | 12.8 | 43.2 | 171 | 0.000107% | 0.175% | 0 / 0 |
+| 2560 | 4.37e+03 | 328 | 19.4 | 43.2 | 266 | 0.000108% | 0.175% | 0 / 0 |
+| 3072 | 6.47e+03 | 452 | 27.7 | 42.9 | 381 | 0.000108% | 0.175% | 0 / 0 |
+| 3584 | 8.5e+03 | 523 | 38.3 | 43.1 | 442 | 0.000108% | 0.175% | 0 / 0 |
+| 4096 | 1.05e+04 | 668 | 47.9 | 43.3 | 577 | 0.000108% | 0.175% | 0 / 0 |
 
 Fit only the high-end contiguous range sustaining at least 70% of each path's peak observed grid throughput, with at least three levels. This is a throughput criterion for a complete path including transfers. It cannot measure occupancy of individual kernels. Evolution has fixed dimension and no mesh exponent.
 
 | Path | Throughput by side (million grid points/s) | Qualifying sides | Exponent in $n=N^2$ [95% CI] |
 |---|---|---|---|
-| Spectral | 4.389, 4.966, 4.572, 5.063, 4.824, 4.577, 4.774, 5.201 | 512, 1024, 1536, 2048, 2560, 3072, 3584, 4096 | 0.979 [0.976, 0.980] |
-| Model | 5.125, 14.660, 21.877, 26.697, 30.086, 32.012, 31.352, 35.458 | 2048, 2560, 3072, 3584, 4096 | 0.823 [0.794, 0.828] |
-| Project | 178.537, 397.165, 483.759, 475.564, 420.622, 447.330, 189.264, 594.670 | 4096 | insufficient saturated levels |
-| Decode | 20.902, 32.410, 35.730, 37.621, 39.363, 39.901, 41.584, 41.537 | 1024, 1536, 2048, 2560, 3072, 3584, 4096 | 0.909 [0.895, 0.915] |
+| Spectral | 1.752, 1.606, 1.441, 1.646, 1.500, 1.458, 1.511, 1.597 | 512, 1024, 1536, 2048, 2560, 3072, 3584, 4096 | 1.0283 [1.0277, 1.0284] |
+| Model | 4.570, 11.646, 15.947, 18.448, 19.972, 20.897, 24.578, 25.105 | 2048, 2560, 3072, 3584, 4096 | 0.764 [0.760, 0.768] |
+| Project | 122.278, 286.119, 313.064, 328.814, 338.108, 340.932, 335.209, 350.332 | 1024, 1536, 2048, 2560, 3072, 3584, 4096 | 0.934 [0.928, 0.942] |
+| Decode | 21.528, 24.180, 24.270, 24.472, 24.668, 24.784, 29.054, 29.072 | 512, 1024, 1536, 2048, 2560, 3072, 3584, 4096 | 0.939 [0.936, 0.940] |
 
-Across these sizes the evolution median ranges from 36.66 to 37.02 ms. Projection alone did not sustain the qualifying throughput for enough levels. At side 4096, decoding accounts for about 85.4% of the median query time. The main cost at that size is returning the velocity fields.
+Across these sizes the evolution median ranges from 42.94 to 43.27 ms. At side 4096, decoding accounts for about 86.4% of the median query time.
 
-The separate step ladder holds the grid side at 128. Each fit uses the full registered step ladder. The step counts differ across methods.
+The separate step ladder holds the grid side at 1024. Each fit uses the full registered step ladder. The step counts differ across methods.
 
 | Path | Steps | Median ms | Outliers | Exponent in steps [95% CI] |
 |---|---|---|---|---|
-| PS total | 160, 320, 640, 1280 | 7.1, 13.1, 25.4, 50 | 0, 0, 0, 0 | 0.941 [0.934, 0.943] |
-| model decode | 20, 40, 80, 160, 320 | 9.21, 9.12, 9.19, 9.13, 9.29 | 0, 0, 0, 0, 0 | 0.002 [0.001, 0.007] |
-| model evolve | 20, 40, 80, 160, 320 | 19.3, 36.6, 66, 125, 240 | 0, 0, 0, 0, 0 | 0.905 [0.894, 0.911] |
-| model project | 20, 40, 80, 160, 320 | 0.299, 0.342, 0.305, 0.359, 0.286 | 0, 0, 0, 0, 0 | -0.006 [-0.093, 0.076] |
-| model total | 20, 40, 80, 160, 320 | 29, 46.2, 75.4, 135, 250 | 0, 0, 0, 0, 0 | 0.777 [0.751, 0.786] |
+| PS total | 160, 320, 640, 1280 | 170, 291, 533, 1.02e+03 | 0, 0, 0, 0 | 0.863 [0.863, 0.865] |
+| model decode | 20, 40, 80, 160, 320, 640 | 43.7, 44, 43.4, 43.7, 43.5, 43.9 | 0, 0, 0, 0, 0, 0 | 0.000 [-0.001, 0.001] |
+| model evolve | 20, 40, 80, 160, 320, 640 | 12.3, 22, 43.3, 86.1, 169, 345 | 0, 0, 0, 0, 0, 0 | 0.968 [0.966, 0.980] |
+| model project | 20, 40, 80, 160, 320, 640 | 3.7, 4, 3.66, 3.76, 3.72, 3.71 | 0, 0, 0, 0, 0, 0 | -0.007 [-0.017, 0.005] |
+| model total | 20, 40, 80, 160, 320, 640 | 59.5, 70.1, 90, 134, 216, 393 | 0, 0, 0, 0, 0, 0 | 0.545 [0.539, 0.546] |
 
 ### Which classical query matches the model most cheaply?
 
-Job 8411785 used one NVIDIA H100 PCIe. All 16 cases return 21 frames at side 128. The classical ladder crosses spectral sides 16, 20, 24, 28, 32, 40, 48, 64, 96, 128 with 20, 40, 60, 80, 120, 160, 240, 320 steps and FD sides 32, 64, 128 with 20, 40, 80 steps. Each configuration gets two warm calls and each timed block starts with GPU burn-in. Times use 5 repetitions per case. Each score uses the timed trajectory.
+Original matching job 8424661 on NVIDIA A100-PCIE-40GB timed out after 3307 GPU seconds with 31 of 72 configurations logged as complete. It produced no accepted comparison. Its [log and accounting](v3/runs/wmatch) remain in the archive. S1 job 8424829 repeated the full menu with contiguous restriction and zero padding. The [copy checks](v3/checks/copy.log) gave identical coefficients for the tested square and strip shapes. Both attempts used the same bank, inputs, step counts, timing boundaries and selection rule.
 
-Largest error over evolved frames is computed first for each case. Eligible classical queries must match the median, the maximum, or both across cases. We discard solver failures, nonfinite results and any candidate with worst error greater than unity. Speedup equals the cheapest eligible classical median time divided by model median time. Case resampling repeats the selection with stability fixed and holds each case's repetition median fixed. Intervals condition on a match. Maxima describe this sample only.
+The matching estimates below use job 8424829 on one NVIDIA A100 80GB PCIe. Every query reads the same side-1024 velocity field and returns 21 full square frames. All 12 cases have 3 timed calls per candidate. We include velocity conversion, restriction, interpolation, replication and host transfers. Each timed output also provided its error. The dense and sparse windows differ only in the frames scored.
 
-#### Scoring at 20 evolved times
+Classical steps 80, 160, 320, 640 are crossed with square PS sides 256, 512, 768, 1024, strip PS sides 128, 256, 384, 512, 640, 768, 896, 1024 and strip FD sides 128, 256, 512, 768, 1024. Each LSPG model uses 80 production steps. Discard an entire candidate if any solve fails or a score is nonfinite or exceeds unity. Select the lowest median time meeting the model median, maximum, or both. Recompute those thresholds and reselect in each case resample with stability fixed. Intervals condition on a match. They capture case sampling with the measured timings fixed. They do not quantify clock variation across jobs, retiming, or different training seeds.
 
-Of 89 classical candidates, 89 passed stability. All model queries use 40 production LSPG steps. The time to return all frames is the same for both scoring windows.
+Across all model and classical repetitions in job 8424829, the largest within-case, within-configuration change of any frame score was 0.00e+00.
 
-| Width | Model median | Model maximum | Outliers | Model ms | Failed cases |
+#### S1 maximum over 20 evolved times
+
+Stable classical candidates numbered 67 of 68.
+
+| Excluded | Median | Maximum | Above unity | Outliers | Failed cases |
 |---|---|---|---|---|---|
-| 32 | 0.07795% | 0.1398% | 0 | 32.3 | 0 |
-| 64 | 0.01544% | 0.06468% | 2 | 55.3 | 0 |
-| 96 | 0.01127% | 0.06659% | 4 | 83.2 | 0 |
-| 128 | 0.01129% | 0.06798% | 5 | 127 | 0 |
+| PS/1024/80 | 85.475% | 2471.7% | 6 | 4 | 0 |
 
-| Width | Match | Cheapest | Median | Maximum | ms | Speedup [95% CI] | Unmatched draws | Best FD | FD speedup [95% CI] | Best PS |
+| Width | Median | Maximum | Outliers | Model ms | Project ms | Evolve ms | Decode ms | Failed cases |
+|---|---|---|---|---|---|---|---|---|
+| 32 | 0.1349% | 0.1498% | 0 | 129.90 | 3.29 | 35.68 | 90.89 | 0 |
+| 64 | 0.1727% | 0.2122% | 0 | 138.46 | 3.34 | 42.90 | 92.13 | 0 |
+| 96 | 0.2223% | 0.2657% | 0 | 156.46 | 3.31 | 62.10 | 91.07 | 0 |
+| 128 | 0.2742% | 0.3809% | 0 | 172.63 | 3.33 | 77.20 | 92.00 | 0 |
+
+At width 32, decoding and returning the physical frames alone took 90.89 ms, about 70% of total query time.
+
+| Width | Match | Winner | Median | Maximum | ms | Speedup [95% CI] | Unmatched draws | Best strip | Best square PS | Best FD |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 32 | median | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.1248× [0.1195, 0.1312] | 0 | none | no match | PS/128/40 |
-| 32 | worst | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.1248× [0.1196, 0.1312] | 0 | none | no match | PS/128/40 |
-| 32 | joint | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.1248× [0.1196, 0.1312] | 0 | none | no match | PS/128/40 |
-| 64 | median | PS/128/60 | 0.01214% | 0.01721% | 4.71 | 0.08524× [0.07267, 0.09265] | 0 | none | no match | PS/128/60 |
-| 64 | worst | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.07284× [0.06978, 0.07586] | 0 | none | no match | PS/128/40 |
-| 64 | joint | PS/128/60 | 0.01214% | 0.01721% | 4.71 | 0.08524× [0.07267, 0.09265] | 0 | none | no match | PS/128/60 |
-| 96 | median | PS/128/80 | 0.006776% | 0.009653% | 5.04 | 0.06053× [0.04807, 0.08973] | 0 | none | no match | PS/128/80 |
-| 96 | worst | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.04838× [0.04693, 0.04973] | 0 | none | no match | PS/128/40 |
-| 96 | joint | PS/128/80 | 0.006776% | 0.009653% | 5.04 | 0.06053× [0.04807, 0.08973] | 0 | none | no match | PS/128/80 |
-| 128 | median | PS/128/80 | 0.006776% | 0.009653% | 5.04 | 0.03973× [0.03098, 0.05999] | 0 | none | no match | PS/128/80 |
-| 128 | worst | PS/128/40 | 0.02784% | 0.03897% | 4.03 | 0.03176× [0.03077, 0.03331] | 0 | none | no match | PS/128/40 |
-| 128 | joint | PS/128/80 | 0.006776% | 0.009653% | 5.04 | 0.03973× [0.03098, 0.05999] | 0 | none | no match | PS/128/80 |
+| 32 | median | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 32 | worst | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 32 | joint | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | median | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | worst | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | joint | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | median | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | worst | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | joint | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 128 | median | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.582× [0.5773, 0.5849] | 0 | strip/768/80 | PS/768/80 | none |
+| 128 | worst | strip/512/80 | 0.2906% | 0.3679% | 100.01 | 0.5793× [0.5763, 0.584] | 0 | strip/512/80 | PS/512/80 | none |
+| 128 | joint | strip/768/80 | 0.04015% | 0.05582% | 100.47 | 0.582× [0.5773, 0.5849] | 0 | strip/768/80 | PS/768/80 | none |
 
-#### Scoring at 5 evolved times
+Restricting the comparison to full-square spectral solves gives joint speedups of 0.9964× [0.991, 0.9992], 0.9348× [0.9296, 0.9372], 0.8272× [0.8209, 0.8299], 0.7497× [0.6501, 0.7522]. The strip comparator exploits the same periodicity as the model. Both still return the whole square. The lowest FD median was 0.4927% at FD/1024/640.
 
-Of 89 classical candidates, 89 passed stability. All model queries use 40 production LSPG steps. The time to return all frames is the same for both scoring windows.
+#### S1 maximum over 5 evolved times
 
-| Width | Model median | Model maximum | Outliers | Model ms | Failed cases |
+Stable classical candidates numbered 67 of 68.
+
+| Excluded | Median | Maximum | Above unity | Outliers | Failed cases |
 |---|---|---|---|---|---|
-| 32 | 0.07795% | 0.1398% | 0 | 32.3 | 0 |
-| 64 | 0.01544% | 0.06468% | 2 | 55.3 | 0 |
-| 96 | 0.01127% | 0.06659% | 4 | 83.2 | 0 |
-| 128 | 0.01129% | 0.06798% | 5 | 127 | 0 |
+| PS/1024/80 | 85.475% | 2471.7% | 6 | 4 | 0 |
 
-| Width | Match | Cheapest | Median | Maximum | ms | Speedup [95% CI] | Unmatched draws | Best FD | FD speedup [95% CI] | Best PS |
+| Width | Median | Maximum | Outliers | Model ms | Project ms | Evolve ms | Decode ms | Failed cases |
+|---|---|---|---|---|---|---|---|---|
+| 32 | 0.1349% | 0.1498% | 0 | 129.90 | 3.29 | 35.68 | 90.89 | 0 |
+| 64 | 0.1727% | 0.2122% | 0 | 138.46 | 3.34 | 42.90 | 92.13 | 0 |
+| 96 | 0.2223% | 0.2657% | 0 | 156.46 | 3.31 | 62.10 | 91.07 | 0 |
+| 128 | 0.2742% | 0.3809% | 0 | 172.63 | 3.33 | 77.20 | 92.00 | 0 |
+
+| Width | Match | Winner | Median | Maximum | ms | Speedup [95% CI] | Unmatched draws | Best strip | Best square PS | Best FD |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 32 | median | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.1248× [0.06798, 0.1312] | 0 | none | no match | PS/128/40 |
-| 32 | worst | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.1248× [0.1196, 0.1312] | 0 | none | no match | PS/128/40 |
-| 32 | joint | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.1248× [0.1196, 0.1312] | 0 | none | no match | PS/128/40 |
-| 64 | median | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.08524× [0.07194, 0.09099] | 0 | none | no match | PS/128/60 |
-| 64 | worst | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.07284× [0.06978, 0.07586] | 0 | none | no match | PS/128/40 |
-| 64 | joint | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.08524× [0.07194, 0.09099] | 0 | none | no match | PS/128/60 |
-| 96 | median | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.05661× [0.04796, 0.08851] | 0 | none | no match | PS/128/60 |
-| 96 | worst | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.04838× [0.04693, 0.04973] | 0 | none | no match | PS/128/40 |
-| 96 | joint | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.05661× [0.04796, 0.08851] | 0 | none | no match | PS/128/60 |
-| 128 | median | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.03716× [0.03097, 0.0592] | 0 | none | no match | PS/128/60 |
-| 128 | worst | PS/128/40 | 0.0248% | 0.03872% | 4.03 | 0.03176× [0.03077, 0.03331] | 0 | none | no match | PS/128/40 |
-| 128 | joint | PS/128/60 | 0.01092% | 0.0171% | 4.71 | 0.03716× [0.03097, 0.0592] | 0 | none | no match | PS/128/60 |
+| 32 | median | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 32 | worst | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 32 | joint | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7734× [0.7717, 0.7751] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | median | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | worst | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 64 | joint | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.7256× [0.724, 0.7274] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | median | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | worst | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 96 | joint | strip/768/80 | 0.03317% | 0.05582% | 100.47 | 0.6421× [0.6395, 0.6439] | 0 | strip/768/80 | PS/768/80 | none |
+| 128 | median | strip/512/80 | 0.2649% | 0.3679% | 100.01 | 0.5793× [0.5764, 0.5839] | 0 | strip/512/80 | PS/512/80 | none |
+| 128 | worst | strip/512/80 | 0.2649% | 0.3679% | 100.01 | 0.5793× [0.5763, 0.584] | 0 | strip/512/80 | PS/512/80 | none |
+| 128 | joint | strip/512/80 | 0.2649% | 0.3679% | 100.01 | 0.5793× [0.5764, 0.5842] | 0 | strip/512/80 | PS/512/80 | none |
 
-At the dense times, the fastest solver meeting both thresholds was 8.0–25.2 times faster than LSPG across the widths. Every dense-time joint winner used the full output grid. A smaller spectral solve also has to restrict the input and interpolate the outputs. The ladder measures the combined cost and cannot separate the effect of those operations from differences in transform efficiency.
+Restricting the comparison to full-square spectral solves gives joint speedups of 0.9964× [0.991, 0.9992], 0.9348× [0.9296, 0.9372], 0.8272× [0.8209, 0.8299], 0.6509× [0.6498, 0.7518]. The strip comparator exploits the same periodicity as the model. Both still return the whole square. The lowest FD median was 0.4927% at FD/1024/640.
 
-The smallest dense-time FD median is 0.1046% (FD/128/80). Its smallest worst-case error is 0.1739% (FD/128/80). A missing FD match means none of the tested FD configurations met that threshold. The large-grid fixed-step timings answer a different question and do not imply an accuracy-matched speedup at those sizes.
+The [fitted archive](v3/checks/fits.json) includes per-family matches, winning frequencies and intervals. The [independent selection check](v3/check_matches.py) repeats the search from the saved calls and verifies the winners on the cohort, their bootstrap counts and speedup intervals. Speedups are conditional on the measured menu, one model training and one output resolution. Fixed-step scaling cannot establish speedups at matched accuracy.
 
-Every candidate, case-level timing repetition and resampled winner frequency is available in the [timed results](v2/runs/vmatch/archive/output/result.json) and [fit archive](v2/checks/fits.json).
+## Q6. Off-mesh quadrature
 
-## Q6. How many quadrature points are needed?
+Shifted product rules on one strip use $m=q^2/16$ samples. The largest rule integrates every retained triple product exactly. At 80 tight LSPG steps we compare counts 9216, 12544, 16384, 20736, 25600, 36864, 50176 against 65536. An asterisk marks a distance at or below the larger of 1.00e-13 and 10 times the solver change. Flagged distances numbered 0. The descriptive fits use every non-finest level. Their slopes need not generalize to other rules.
 
-Compare each product Gauss order 24, 28, 32, 36, 40, 48, 64, 96 against 128 per axis. Fit all non-finest levels in $m=q^2$ at 80 tight LSPG steps. An asterisk flags a distance at or below the larger of 1.00e-13 and 10 times the tight-to-audit change. The descriptive fits mix quadrature decay and numerical floors.
-
-| Width | Cases | Median distance to finest | Outliers | Descriptive slope [95% CI] |
+| Width | Cases | Median distances to finest | Outliers | Slope [95% CI] |
 |---|---|---|---|---|
-| 32 | 16 | 5.96e-05, 5.32e-06, 4.14e-07, 2.20e-08, 1.99e-09, 2.11e-11*, 2.09e-14*, 2.65e-14* | 0, 0, 1, 2, 0, 3, 0, 0 | -8.763 [-8.918, -8.557] |
-| 64 | 16 | 1.76e-04, 1.39e-05, 1.16e-06, 9.78e-08, 9.29e-09, 8.26e-11, 2.46e-14*, 2.97e-14* | 0, 1, 3, 3, 1, 7, 0, 0 | -9.168 [-9.349, -9.024] |
-| 96 | 16 | 4.10e-04, 2.95e-05, 2.72e-06, 1.88e-07, 1.37e-08, 2.08e-10, 2.73e-14*, 2.80e-14* | 0, 2, 3, 3, 3, 7, 0, 0 | -9.503 [-9.636, -9.317] |
-| 128 | 11 | 6.45e-04, 3.21e-05, 4.37e-06, 2.13e-07, 1.71e-08, 2.79e-10, 4.14e-14*, 2.79e-14* | 1, 4, 3, 3, 4, 4, 0, 0 | -9.580 [-9.780, -9.274] |
+| 32 | 12 | 1.09e-02, 3.80e-03, 7.88e-04, 2.57e-04, 6.95e-05, 5.04e-06, 3.03e-07 | 0, 0, 0, 0, 0, 0, 0 | -6.167 [-6.336, -6.091] |
+| 64 | 12 | 1.87e-02, 5.63e-03, 2.78e-03, 1.36e-03, 3.46e-04, 2.16e-05, 1.18e-06 | 0, 0, 0, 0, 0, 0, 0 | -5.553 [-5.711, -5.444] |
+| 96 | 12 | 3.33e-02, 8.16e-03, 2.92e-03, 2.54e-03, 6.82e-04, 3.48e-05, 2.38e-06 | 0, 0, 0, 0, 0, 0, 0 | -5.408 [-5.594, -5.256] |
+| 128 | 12 | 4.39e-02, 1.13e-02, 5.30e-03, 2.47e-03, 6.82e-04, 3.32e-05, 4.09e-06 | 0, 0, 0, 0, 0, 0, 0 | -5.457 [-5.574, -5.297] |
 
-## Integrity and limits
+## Verification and limitations
 
-Independent scoring reproduced 180,804 frame errors. The largest absolute difference was 7.35e-16. The smallest breaks under case swaps and time shifts were 1.03e+00 and 1.59e-02. Of 11,534 records, 6 failed validity. The v2 allocations consumed 0.9181 GPU-hours.
+The 9 v3 jobs used 1.6639 GPU-hours including incomplete work. Independent checks reproduced 121,038 frame scores with maximum discrepancy 1.78e-15. Every swapped-case and shifted-time control failed as intended. The smallest discrepancies were 2.72e-02 and 8.06e-04, both above 1.00e-06. The largest checked difference between coefficient and Fourier self-distances was 1.88e-17.
 
-**Rejected jobs, V2-A2.** The first extension batch produced trajectories but its independent audit tried to open an absent copy of the bank in the output directory. We discarded the entire batch, corrected the checkpoint path and reran the same configurations. Only the reruns enter the post-data analysis. GPU accounting includes the failed allocations.
+The [reservation ledger](v3/checks/allocated-v3) totals 36 GPU-hours under the 40 GPU-hour cap. Actual usage sums scheduler elapsed seconds for all single-GPU jobs. Each job directory was removed after checksum verification.
 
-| Rejected attempt | Job | GPU | Seconds | Source commit |
-|---|---|---|---|---|
-| vflora | 8411980 | NVIDIA H100 PCIe | 59 | 9b2eacecd20f |
-| vflorb | 8411981 | NVIDIA H100 PCIe | 98 | 9b2eacecd20f |
-| vflorc | 8411982 | NVIDIA H100 PCIe | 146 | 9b2eacecd20f |
-| vflord | 8411983 | NVIDIA H100 PCIe | 213 | 9b2eacecd20f |
+A second process reconstructed the velocity from spectral coefficients and the network from its stored weights. Timing checks compare returned physical fields to an independent energy sum over the streamwise mean across periods and deviations from it. Each model check includes the input shift and reference energy outside the model band. Every job logged `jax_backend=gpu`, double precision and highest matrix multiplication precision on Tufts. The [archives](v3/runs) include transfer and source hashes. A local smoke attempt ran out of free GPU memory during CUDA initialization. A fresh isolated run passed. No CPU fallback was accepted.
 
-The span job recorded 5 failed trajectories. These rows are excluded using the common-case rule. The table identifies every affected width, quadrature order and zero-based case.
-
-| Trajectory | Failed steps |
-|---|---|
-| quad/128/24/13 | 4 |
-| quad/128/24/14 | 5 |
-| quad/128/24/15 | 6 |
-| quad/128/24/4 | 3 |
-| quad/128/24/7 | 2 |
-
-Independent curl reconstruction differed by at most 9.16e-14. The maximum physical versus modal self-distance discrepancy was 5.65e-17. Reference time checks across the classical and span jobs differ by at most 0.00e+00. For large grids the physical score uses a padded spectral reference. The independent check uses retained coefficients plus discarded energy. Every job used one GPU, double precision and highest matrix multiplication precision. Job times include compilation and audit.
-
-| Task | Job | GPU | Seconds | Rows | Invalid | Affinity warnings | Source commit |
+| Task | Job | GPU | GPU seconds | Trajectories | Invalid | Affinity warnings | Commit |
 |---|---|---|---|---|---|---|---|
-| classical | 8411703 | NVIDIA A100-PCIE-40GB | 138 | 336 | 0 | 2 | e6ae905cbdc9 |
-| flora | 8412023 | NVIDIA H100 PCIe | 62 | 96 | 0 | 0 | b9a0d4c31501 |
-| florb | 8412024 | NVIDIA H100 PCIe | 97 | 96 | 0 | 0 | b9a0d4c31501 |
-| florc | 8412025 | NVIDIA H100 PCIe | 146 | 96 | 0 | 0 | b9a0d4c31501 |
-| flord | 8412026 | NVIDIA H100 PCIe | 215 | 96 | 1 | 0 | b9a0d4c31501 |
-| match | 8411785 | NVIDIA H100 PCIe | 711 | 7440 | 0 | 0 | a50f00363a80 |
-| scale | 8411779 | NVIDIA H200 | 707 | 300 | 0 | 0 | a50f00363a80 |
-| span | 8411772 | NVIDIA H100 PCIe | 638 | 3072 | 5 | 0 | 340396b3f96a |
-| train | 8411728 | NVIDIA H100 PCIe | 75 | 2 | 0 | 0 | 73e4c4ad42b5 |
+| classical | 8424601 | NVIDIA A100-PCIE-40GB | 262 | 276 | 0 | 2 | d34155878fcf |
+| floor | 8424830 | NVIDIA A100 80GB PCIe | 323 | 144 | 0 | 0 | 703058dd8f05 |
+| match2 | 8424829 | NVIDIA A100 80GB PCIe | 634 | 2592 | 0 | 0 | 703058dd8f05 |
+| pilot | 8421301 | NVIDIA A100-PCIE-40GB | 117 | 84 | 0 | 0 | 692ad7f65edb |
+| pilot2 | 8421623 | NVIDIA A100-PCIE-40GB | 105 | 84 | 0 | 0 | 6a74336615d3 |
+| scale | 8424662 | NVIDIA A100-PCIE-40GB | 698 | 300 | 0 | 2 | 7ebdbb96d4ff |
+| span | 8424638 | NVIDIA H100 PCIe | 431 | 2496 | 0 | 0 | 42374eab0365 |
+| train | 8424516 | NVIDIA H100 PCIe | 113 | 2 | 0 | 0 | e3a517c304fb |
 
-Processor affinity warnings concern CPU binding. Logs and checksums remain under [runs](v2/runs). The [registered design](DESIGN-v2.md) and [source configuration](v2/study.json) give the complete cohort and method choices. Intervals cover case variation for one bank, horizon and vortex family. Training-seed effects, longer horizons and configurations outside the ladder remain open.
+Affinity warnings indicate that the runtime could not pin a host thread to a requested processor. They may affect host timing variability. Each speed comparison is within one allocation. The first pilot passed the reconstruction audit but failed the scientific equivalence control.
+
+A longer horizon, disturbances that break the strip symmetry, retraining variation and accuracy matching on other output grids remain open. The result concerns the specified flow and menu. It does not establish the relative speed of all reduced or classical solvers.
 
 ## Glossary
 
-- **Case, side, cutoff, step.** A case fixes the vortex positions, strength and viscosity. A grid of side $N$ contains $N^2$ points. The cutoff is the largest retained integer frequency per coordinate. Steps divide the same time horizon into equal intervals.
-- **Spectral or PS, CN/AB, coarse, FD.** PS evolves Fourier coefficients and removes frequencies that would fold back into retained modes. CN/AB pairs Crank–Nicolson diffusion with Adams–Bashforth advection. Coarse means evolving a restricted input and enlarging its output. FD uses nearby grid values, an Arakawa advection stencil and implicit midpoint. Newton and BiCGStab solve its nonlinear and linear systems.
-- **Median, maximum, outliers, flags.** Errors are relative velocity distances. Median denotes the middle case and maximum the largest. Outliers count cases beyond the stated multiple of the median. Flags count cases in which the separate reference check was too large. A self-distance compares two computed solutions without assuming either is exact.
+- **Case, side, cutoff, step.** A case fixes the layer positions, perturbations and viscosity. Held-out cases are unseen in training. A square grid of side $N$ contains $N^2$ points. The cutoff is the largest retained integer frequency per coordinate. Steps divide the same time horizon into equal intervals.
+- **Spectral or PS, CN/AB, coarse, FD.** PS evolves Fourier coefficients and removes frequencies that would fold back into retained modes. CN/AB pairs Crank–Nicolson diffusion with Adams–Bashforth advection. Coarse means evolving a restricted input and enlarging its output. FD uses nearby grid values and an Arakawa advection stencil, with CN/AB or a separate implicit midpoint comparator. Newton and BiCGStab solve its nonlinear and linear systems.
+- **Pilot, P1, S1.** The pilot checks the problem using only classical solvers. P1 corrects the initial field in its square-versus-strip control. S1 checks smaller model time steps and changes how the classical solvers copy Fourier coefficients in the timing study. The unresolved norm measures velocity missing from the retained frequencies. Refinement columns show the largest change when increasing resolution or step count.
+- **Median, maximum, outliers, exclusions.** Errors are relative velocity distances. The median is the middle of the ordered sample and the maximum is its largest value. Outliers exceed the stated multiple of the median. Above unity counts relative errors greater than one. Failed cases have at least one unsuccessful solve. A self-distance compares two computed solutions without assuming either is exact.
 - **Bank, width, prefix, frame.** The bank is an ordered list of velocity fields. Its first $R'$ columns form a prefix of width $R'$. A frame is one output time or, in the moving-frame equations, the translating coordinate system.
 - **SiLU, Adam, L-BFGS, QR, POD.** SiLU is the smooth neural activation. Adam and L-BFGS are gradient-based training algorithms. QR gives orthonormal columns. Proper orthogonal decomposition (POD) selects the best linear span for the training data in squared error. Projection loss measures the part outside the span. High energy measures fine-scale content. Orthogonality error measures departure from mutually perpendicular unit columns.
-- **Tests, coverage, tensor, quadrature.** Tests are Fourier modes used to measure equation errors. Minimum coverage is the least fraction of a bank column's energy visible to the tests. A tensor stores interactions between columns. Its discrepancy compares two independent integration rules. Quadrature approximates an integral with weighted samples away from the output grid. Order $q$ is the number of Gauss points on each axis.
-- **Form, level, threshold, qualified, short draws.** LSPG minimizes the squared tested residual. GAL sets its projection on allowed variations to zero. Levels specify solver stopping tolerances. Qualified pairs pass the contamination threshold. Short draws have too few passing distances to fit an order.
+- **Tests, coverage, tensor, quadrature.** Tests are Fourier modes used to measure equation errors. Minimum coverage is the least fraction of a bank column's energy visible to the tests. A tensor stores interactions between columns. Its discrepancy compares two independent integration rules. Quadrature approximates an integral with weighted samples away from the output grid. The strip rule uses $q$ transverse and $q/16$ streamwise samples.
+- **Form, level, threshold, qualified, short draws.** Least-squares Petrov–Galerkin (LSPG) minimizes the squared tested residual. Galerkin (GAL) sets its projection on allowed variations to zero. Levels specify solver stopping tolerances. A Y marks a time pair that passes the contamination threshold. Short draws have too few passing distances to fit an order.
 - **Floor, change, distance, solver.** The floor estimates the error left at the finest tight time step. The three checks compare the change of median error, the median distance between trajectories and the effect of tightening the solver, each divided by the floor.
 - **Order, slope, exponent, rate, CI.** These log–log slopes measure the response to a change in grid spacing, step size, width, cost variable or point count. Adjacent values use successive levels. CI is a case-bootstrap confidence interval. A descriptive fit may include unresolved numerical error.
 - **Project, evolve, decode, throughput.** Projection extracts the starting coefficients. Evolution advances them. Decoding produces grid velocities and returns them to the host. Times are in milliseconds (ms). Throughput divides grid points by elapsed seconds.
-- **Match, joint, cheapest, speedup.** A match meets or improves an error threshold. Joint requires both median and maximum. Solver labels list scheme, side and steps. Cheapest means the lowest measured median time among eligible configurations. Unmatched draws count resamples in which no eligible solver was found. A speedup above unity favors the model.
-- **Job, rows, invalid, warnings, commit.** A job is one scheduler allocation on one graphics processor (GPU). Each row is one saved trajectory including a timed repetition where relevant. Invalid rows fail the numerical gate. Affinity warnings count processor-binding messages. The commit identifies the staged source version.
+- **Match, joint, cheapest, speedup.** A match meets or improves an error threshold. Joint requires both median and maximum. Solver labels list scheme, side and steps. Strip uses the smallest repeating domain. PS without the strip label uses the whole square. Cheapest means the lowest measured median time among eligible configurations. Unmatched draws count resamples in which no eligible solver was found. A speedup above unity favors the model.
+- **Job, rows, invalid, warnings, commit.** A job is one scheduler allocation on one graphics processor (GPU). Each trajectory includes a timed repetition where relevant. Invalid trajectories fail the numerical gate. Compressed rows count residual coordinates after projection. Warnings count host thread placement failures. The commit identifies the staged source version.

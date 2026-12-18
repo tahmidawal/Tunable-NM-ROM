@@ -1,0 +1,69 @@
+host=pax143 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/wmatch job=8424661 source_commit=7ebdbb96d4ffc280eec9d876a19090769b2fef6b
+NVIDIA A100-PCIE-40GB, GPU-97f883a7-39f5-ffe4-67a3-edc7a5e27019
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.25:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest match
+warm strip 1024 640
+timed strip 1024 640 36
+warm strip 896 320
+timed strip 896 320 72
+warm FD 128 160
+timed FD 128 160 108
+warm PS 768 160
+timed PS 768 160 144
+warm strip 512 160
+timed strip 512 160 180
+warm strip 768 160
+timed strip 768 160 216
+warm strip 896 640
+timed strip 896 640 252
+warm strip 512 80
+timed strip 512 80 288
+warm strip 1024 320
+timed strip 1024 320 324
+warm strip 640 80
+timed strip 640 80 360
+warm PS 768 320
+timed PS 768 320 396
+warm strip 128 320
+timed strip 128 320 432
+warm FD 256 80
+timed FD 256 80 468
+warm PS 1024 320
+timed PS 1024 320 504
+warm strip 128 640
+timed strip 128 640 540
+warm FD 768 320
+timed FD 768 320 576
+warm strip 384 80
+timed strip 384 80 612
+warm PS 1024 80
+timed PS 1024 80 648
+warm FD 512 640
+timed FD 512 640 684
+warm FD 256 640
+timed FD 256 640 720
+warm FD 256 320
+timed FD 256 320 756
+warm strip 384 640
+timed strip 384 640 792
+warm strip 896 80
+timed strip 896 80 828
+warm FD 512 80
+timed FD 512 80 864
+warm PS 768 640
+timed PS 768 640 900
+warm strip 512 320
+timed strip 512 320 936
+warm strip 256 640
+timed strip 256 640 972
+warm PS 768 80
+timed PS 768 80 1008
+warm model 32 80
+timed model 32 80 1044
+warm strip 512 640
+timed strip 512 640 1080
+warm PS 256 80
+timed PS 256 80 1116
+warm FD 768 160

@@ -66,6 +66,13 @@ def est(a,d=3):
 def interval(a,i):
     return f"{sci(a['median'][i])} [{sci(a['median_ci'][0][i])}, {sci(a['median_ci'][1][i])}]"
 
+def percent_interval(a,i):
+    return f"{pct(a['median'][i],4)} [{pct(a['median_ci'][0][i],4)}, {pct(a['median_ci'][1][i],4)}]"
+
+def math_number(x):
+    base,exponent=format(x,'.6e').split('e')
+    return f"{float(base):g}"+r"\times 10^{"+str(int(exponent))+"}"
+
 
 def setup(F):
     return (F[k] for k in ('config','q1','q2','q3','q4','q5','q6','inventory','match'))
@@ -115,8 +122,9 @@ def joint_summary(F,window):
     names=list(dict.fromkeys(a['winner'] for a in joint))
     models=[match_ms(cfg[item['model']]['time']['median'][0]) for item in choices]
     winners=seq(names,lambda k:k+' at '+match_ms(cfg[k]['time']['median'][0])+' ms')
-    return (f"The joint winners over {C['outputs'] if window=='dense' else C['outputs']//4} evolved times were {winners}. "
-            f"Model times in width order were {seq(models)} ms. "
+    return (f"Over {C['outputs'] if window=='dense' else C['outputs']//4} evolved times, the cheapest joint "
+            + ('match was ' if len(names)==1 else 'matches were ') + winners+'. '
+            + (f"Model times in width order were {seq(models)} ms. " if window=='dense' else '')+
             f"The ratios of classical to model time were {seq(joint,speed)}.")
 
 def headlines(F):
@@ -151,17 +159,18 @@ def quality(F):
     checks=[a['gate'] for a in I.values()]
     mx=max(a['worst'] for a in checks)
     swap,roll=map(min,zip(*(v for a in checks for v in a['controls'].values())))
-    return (f"The v3 study used {F['hours']:.4f} GPU-hours. Independent checks reproduced {sum(a['compared'] for a in checks):,} "
-            f"frame scores with maximum discrepancy {sci(mx)}. The smallest breaks from swapped cases and shifted times were "
-            f"{sci(swap)} and {sci(roll)}. The largest checked difference between coefficient and Fourier self-distances was {sci(F['physical'])}.")
+    return (f"The {len(I)+len(F['incomplete'])} v3 jobs used {F['hours']:.4f} GPU-hours including incomplete work. "
+            f"Independent checks reproduced {sum(a['compared'] for a in checks):,} frame scores with maximum discrepancy {sci(mx)}. "
+            f"Every swapped-case and shifted-time control failed as intended. The smallest discrepancies were {sci(swap)} and {sci(roll)}, "
+            f"both above {sci(F['config']['control'])}. The largest checked difference between coefficient and Fourier self-distances was {sci(F['physical'])}.")
 
 def report(F):
     C,A,H,T,W,P,Q,I,X=setup(F)
     lines=[]
     w=lines.append
     w('# Thin double shear layers in two-dimensional Navier–Stokes')
-    w('This v3 study measures convergence and query cost for a lower-viscosity periodic family. '
-      'The estimates are final for this bank and cohort. Descriptive fits and the failed pilot control are identified below.')
+    w('The classical spectral solver was faster at matched accuracy at every tested width on the harder shear family. '
+      'The v3 estimates are final for this bank and cohort, with the amended timing implementation and post-data checks identified below.')
     w('## Findings')
     w('\n'.join('- '+t for t in headlines(F)))
     w('![Convergence and cost on the shear family](v3/checks/study.png)')
@@ -172,7 +181,7 @@ def report(F):
       f"The initial velocity has components $u=\\tanh(\\sin(2\\pi Y)/(2\\pi\\delta))$ and "
       r"$v=a\sin(16\pi X)+b\sin(32\pi X)$ in translated coordinates. "
       f"The thickness parameter is {C['delta']}. The amplitudes are uniform on $[{seq(C['a'])}]$ and $[{seq(C['b'])}]$. "
-      f"Viscosity is log-uniform on $[{seq(C['nu'])}]$. The streamwise period is one eighth of the square. "
+      f"Viscosity is log-uniform on $[{seq(C['nu'],math_number)}]$. The streamwise period is one eighth of the square. "
       "Restricting Fourier evolution to that strip retains all nonzero harmonics of the exact flow.")
     w(r'$$e=\max_{j>0}\frac{\lVert u_j-u_j^{\rm ref}\rVert_2}{\lVert u_0^{\rm ref}\rVert_2}.$$')
     w(f"Use {C['outputs']} evolved frames and report errors relative to the initial velocity norm. "
@@ -230,17 +239,21 @@ def report(F):
       f"The coarsest side clips some bank frequencies. The finest side interpolates the resolved reference. Flat requires the full slope interval in $[-{C['flat']},{C['flat']}]$ against $h=1/N$.")
     w(tab(['Width / method','Cases','Median relative errors','Outliers','Slope [95% CI]','Flat'],
           [[k,a['cases'],seq(a['median'],lambda x:pct(x,5)),seq(a['outliers']),est(a,5),'yes' if a['flat'] else 'no'] for k,a in ordered(H)]))
+    w(f"All slopes are slightly negative, and all intervals exclude zero. They meet the registered definition of practical flatness. "
+      f"The increase in error is concentrated between sides {C['meshes'][0]} and {C['meshes'][1]}, where more frequencies enter the comparison.")
     w('## Q3. Time refinement')
     w(f"Step counts are {seq(C['steps'])}. Production, tight and audit thresholds are {sci(C['prod'])}, {sci(C['tight'])} and {sci(C['tighter'])}. "
       f"Each distance compares a rollout with twice as many steps. Each resample requires the median distance to reach {C['qual']} times the larger median change on tightening at its two endpoints. "
       "Short draws have fewer than two qualifying distances and do not enter the interval.")
     w(tab(['Width / method / level','Cases','Median distances','Thresholds','Pass','Order [95% CI]','Short draws'],
           [[k,a['cases'],seq(a['median'],sci),seq(a.get('threshold',[]),sci),''.join('Y' if v else '–' for v in a['used']),est(a),pct(a['short'])] for k,a in ordered(T)]))
+    w("GAL tracks second order throughout this ladder. The LSPG rate decreases with width even after tightening. "
+      "These rates describe convergence toward each method’s own trajectory. Time refinement need not reduce error against the reference.")
     w('## Q4. Width floor')
     w(f"Compare {C['steps'][-1]} tight steps against {C['steps'][-2]}. The change in median error, median rollout distance and median audit change must each stay below {pct(C['floor'])} of the fine median. "
       "All-width rates are descriptive if any check fails. The rates include changing test counts.")
     w(tab(['Method','Width','Cases','Median [95% CI]','Maximum','Outliers','Change / floor','Distance / floor','Solver / floor','Pass'],
-          [[m,b['r'],a['cases'],interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
+          [[m,b['r'],a['cases'],percent_interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
            for m,a in W.items() for i,b in enumerate(a['anchors'])]))
     w(' '.join(width_result(m,a) for m,a in W.items()))
     ext=F['extension']
@@ -252,7 +265,7 @@ def report(F):
       "For a separate diagnostic we project each reference frame onto the trained prefix at the recovered input translation. "
       "This gives the smallest possible error at that alignment and width if coefficients were known at every frame.")
     w(tab(['Width','Best projection [95% CI]','Tight LSPG [95% CI]','Maximum LSPG','Outliers','Change / floor','Distance / floor','Solver / floor','Pass'],
-          [[b['r'],interval(proj,i),interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
+          [[b['r'],percent_interval(proj,i),percent_interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
            for i,b in enumerate(a['anchors'])]))
     w(sensitivity(F))
     w(f"Even the best aligned projection at the largest width misses the {pct(C['target'])} target. "
@@ -309,6 +322,8 @@ def report(F):
     for panel in ['match']+(['alternate'] if 'alternate' in F else []):
       X=F[panel]
       configs=X['configurations']
+      w(f"Across all model and classical repetitions in job {I[F['primary'] if panel=='match' else 'match2']['job']}, "
+        f"the largest within-case, within-configuration change of any frame score was {sci(max(d['rep_gap'] for d in configs.values() if d['rep_gap'] is not None))}.")
       for win,stride in [('dense',1),('outputs',4)]:
         label='S1' if panel=='alternate' or F['primary']=='match2' else 'Original'
         w(f"#### {label} maximum over {C['outputs']//stride} evolved times")
@@ -338,10 +353,17 @@ def report(F):
                        pct(other[win]['worst'],4) if other else '—',match_ms(other['time']['median'][0]) if other else '—',
                        speed(res),res['unmatched'],*[res['by_family'][k]['winner'] or 'none' for k in ('strip','PS','FD')]])
         w(tab(['Width','Median','Maximum','Outliers','Model ms','Project ms','Evolve ms','Decode ms','Failed cases'],models))
+        if win=='dense':
+            first=configs[X[win][str(C['widths'][0])]['model']]
+            decode=first['stages']['decode']['median'][0]
+            w(f"At width {C['widths'][0]}, decoding and returning the physical frames alone took {match_ms(decode)} ms, "
+              f"about {pct(decode/first['time']['median'][0])} of total query time.")
         w(tab(['Width','Match','Winner','Median','Maximum','ms','Speedup [95% CI]','Unmatched draws','Best strip','Best square PS','Best FD'],answers))
         square=[X[win][str(r)]['choices']['joint']['by_family']['PS'] for r in C['widths']]
+        bestfd=min((k for k in eligible if k.startswith('FD/')),key=lambda k:configs[k][win]['median'])
         w(f"Restricting the comparison to full-square spectral solves gives joint speedups of {seq(square,speed)}. "
-          "The strip comparator exploits the same periodicity as the model. Both still return the whole square.")
+          "The strip comparator exploits the same periodicity as the model. Both still return the whole square. "
+          f"The lowest FD median was {pct(configs[bestfd][win]['median'],4)} at {bestfd}.")
     w('The [fitted archive](v3/checks/fits.json) includes per-family matches, winning frequencies and intervals. '
       'The [independent selection check](v3/check_matches.py) repeats the search from the saved calls and verifies the winners on the cohort, their bootstrap counts and speedup intervals. '
       'Speedups are conditional on the measured menu, one model training and one output resolution. Fixed-step scaling cannot establish speedups at matched accuracy.')
@@ -350,11 +372,14 @@ def report(F):
     w(f"Shifted product rules on one strip use $m=q^2/16$ samples. The largest rule integrates every retained triple product exactly. "
       f"At {C['quad_steps']} tight LSPG steps we compare counts {seq([x*x//16 for x in q[:-1]])} against {q[-1]**2//16}. "
       f"An asterisk marks a distance at or below the larger of {sci(F['noise_floor'])} and {C['qual']} times the solver change. "
-      "The descriptive fits include those distances, so the slope need not generalize to other rules.")
+      f"Flagged distances numbered {sum(sum(a['small']) for a in Q.values())}. "
+      "The descriptive fits use every non-finest level. Their slopes need not generalize to other rules.")
     w(tab(['Width','Cases','Median distances to finest','Outliers','Slope [95% CI]'],
           [[r,a['cases'],seq([sci(x)+('*' if flag else '') for x,flag in zip(a['median'],a.get('small',[]))]),seq(a['outliers']),est(a)] for r,a in ordered(Q)]))
     w('## Verification and limitations')
     w(quality(F))
+    w(f"The [reservation ledger](v3/checks/allocated-v3) totals {F['reserved']:g} GPU-hours under the {C['gpu_hours']} GPU-hour cap. "
+      "Actual usage sums scheduler elapsed seconds for all single-GPU jobs. Each job directory was removed after checksum verification.")
     w('A second process reconstructed the velocity from spectral coefficients and the network from its stored weights. '
       'Timing checks compare returned physical fields to an independent energy sum over the streamwise mean across periods and deviations from it. '
       'Each model check includes the input shift and reference energy outside the model band. '
@@ -377,11 +402,12 @@ def glossary():
 
 - **Case, side, cutoff, step.** A case fixes the layer positions, perturbations and viscosity. Held-out cases are unseen in training. A square grid of side $N$ contains $N^2$ points. The cutoff is the largest retained integer frequency per coordinate. Steps divide the same time horizon into equal intervals.
 - **Spectral or PS, CN/AB, coarse, FD.** PS evolves Fourier coefficients and removes frequencies that would fold back into retained modes. CN/AB pairs Crank–Nicolson diffusion with Adams–Bashforth advection. Coarse means evolving a restricted input and enlarging its output. FD uses nearby grid values and an Arakawa advection stencil, with CN/AB or a separate implicit midpoint comparator. Newton and BiCGStab solve its nonlinear and linear systems.
-- **Median, maximum, outliers, flags.** Errors are relative velocity distances. Median denotes the middle case and maximum the largest. Outliers count cases beyond the stated multiple of the median. Flags count cases in which the separate reference check was too large. A self-distance compares two computed solutions without assuming either is exact.
+- **Pilot, P1, S1.** The pilot checks the problem using only classical solvers. P1 corrects the initial field in its square-versus-strip control. S1 checks smaller model time steps and changes how the classical solvers copy Fourier coefficients in the timing study. The unresolved norm measures velocity missing from the retained frequencies. Refinement columns show the largest change when increasing resolution or step count.
+- **Median, maximum, outliers, exclusions.** Errors are relative velocity distances. The median is the middle of the ordered sample and the maximum is its largest value. Outliers exceed the stated multiple of the median. Above unity counts relative errors greater than one. Failed cases have at least one unsuccessful solve. A self-distance compares two computed solutions without assuming either is exact.
 - **Bank, width, prefix, frame.** The bank is an ordered list of velocity fields. Its first $R'$ columns form a prefix of width $R'$. A frame is one output time or, in the moving-frame equations, the translating coordinate system.
 - **SiLU, Adam, L-BFGS, QR, POD.** SiLU is the smooth neural activation. Adam and L-BFGS are gradient-based training algorithms. QR gives orthonormal columns. Proper orthogonal decomposition (POD) selects the best linear span for the training data in squared error. Projection loss measures the part outside the span. High energy measures fine-scale content. Orthogonality error measures departure from mutually perpendicular unit columns.
 - **Tests, coverage, tensor, quadrature.** Tests are Fourier modes used to measure equation errors. Minimum coverage is the least fraction of a bank column's energy visible to the tests. A tensor stores interactions between columns. Its discrepancy compares two independent integration rules. Quadrature approximates an integral with weighted samples away from the output grid. The strip rule uses $q$ transverse and $q/16$ streamwise samples.
-- **Form, level, threshold, qualified, short draws.** LSPG minimizes the squared tested residual. GAL sets its projection on allowed variations to zero. Levels specify solver stopping tolerances. Qualified pairs pass the contamination threshold. Short draws have too few passing distances to fit an order.
+- **Form, level, threshold, qualified, short draws.** Least-squares Petrov–Galerkin (LSPG) minimizes the squared tested residual. Galerkin (GAL) sets its projection on allowed variations to zero. Levels specify solver stopping tolerances. A Y marks a time pair that passes the contamination threshold. Short draws have too few passing distances to fit an order.
 - **Floor, change, distance, solver.** The floor estimates the error left at the finest tight time step. The three checks compare the change of median error, the median distance between trajectories and the effect of tightening the solver, each divided by the floor.
 - **Order, slope, exponent, rate, CI.** These log–log slopes measure the response to a change in grid spacing, step size, width, cost variable or point count. Adjacent values use successive levels. CI is a case-bootstrap confidence interval. A descriptive fit may include unresolved numerical error.
 - **Project, evolve, decode, throughput.** Projection extracts the starting coefficients. Evolution advances them. Decoding produces grid velocities and returns them to the host. Times are in milliseconds (ms). Throughput divides grid points by elapsed seconds.

@@ -323,13 +323,18 @@ def main():
     D,gap=selfconv.calculate(jobs['span'])
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=info['span']['manifest'],cases=D),sort_keys=True,allow_nan=False)+'\n')
     T,W=q34(R,D)
-    seconds=sum(v['seconds'] for v in [*info.values(),*failures.values()])
-    assert seconds<=C['gpu_hours']*3600
+    attempts=[*info.values(),*failures.values()]
+    seconds=sum(v['seconds'] for v in attempts)
+    ledger=Path('checks/allocated-v3').read_text().splitlines()
+    budgets={a:int(t) for a,t in (line.split() for line in ledger)}
+    assert len(ledger)==len(attempts)==len(budgets)
+    assert all(v['seconds']<=budgets[v['attempt']] for v in attempts)
+    assert seconds<=sum(budgets.values())<=C['gpu_hours']*3600
     primary='match' if 'match' in jobs else 'match2'
     assert C['match_reps']==C['reps']
     A=q1(jobs['classical']['rows'])
     assert max(A[k]['worst'][0] for k in ('spaceGap','timeGap'))<C['ref_limit']
-    F=dict(config=C,inventory=info,hours=seconds/3600,physical=gap,pilots=pilots,train=jobs['train']['meta'],
+    F=dict(config=C,inventory=info,hours=seconds/3600,reserved=sum(budgets.values())/3600,physical=gap,pilots=pilots,train=jobs['train']['meta'],
            meta=jobs['span']['meta']['bank'],q1=A,q2=q2(R),q3=T,q4=W,
            q5=scale(jobs['scale']['rows']),q6=q6(R,D),quadrature=QUAD,noise_floor=NOISE_FLOOR,
            primary=primary,match=matches(jobs[primary]['rows']),incomplete=failures,

@@ -67,6 +67,7 @@ def chart(F):
     ticks(ax,[v for v in c['scale'] if v&(v-1)==0])
     ax=axes[4]
     ax.set_title('E   Dense-time matches')
+    ax.set_yscale('linear')
     ax.axhline(1.,ls='--',color=navy,lw=1.)
     for offset,(stat,color) in enumerate([('median',teal),('worst',gold)]):
         first=True

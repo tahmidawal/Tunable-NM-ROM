@@ -42,7 +42,7 @@ def pilot(task,params,rows,z,W):
             rows[tag]=dict(mesh=N,steps=S,valid=True,scores=measure(u,b).tolist())
             if N==512:
                 v=np.tile(np.fft.ifft2(velocity(u),norm='forward').real,(1,1,8,1))
-                full=np.asarray(spectral(N,S)(initial(N,p),p[-1]))
+                full=np.asarray(spectral(N,S)(v[0],p[-1]))
                 addfield(z,f'full/{i}',np.fft.rfft2(full,norm='forward'))
                 e=np.linalg.norm((full-v).reshape(len(v),-1),axis=1)/np.linalg.norm(v[0])
                 rows[f'full/{i}']=dict(mesh=N,steps=S,valid=True,scores=e.tolist())

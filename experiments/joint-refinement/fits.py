@@ -47,17 +47,20 @@ def front(errors,cost,valid,uncertainty=None):
     return summary,(hi,lo,errors,cost,keep)
 
 
-def common(m,f):
+def common(m,f,tight=False):
     high = np.minimum(m[0],f[0])
     low = np.maximum(m[1],f[1])
+    eligible = high >= 2*low
+    start = 2*low if tight else high
     def empirical(panel):
         _,_,e,t,mask = panel
         def price(limit):
             return np.min(np.where(mask & (e<=limit[:,None]),t,np.inf),axis=1)
+        before, after = price(start), price(start/2)
         with np.errstate(invalid="ignore"):
-            ratio = np.where(high>=2*low,price(high/2)/price(high),np.nan)
-        return band(ratio)
-    return dict(start=float(high[0]) if high[0]>=2*low[0] else None,model=empirical(m),full=empirical(f))
+            ratio = np.where(eligible,after/before,np.nan)
+        return dict(**band(ratio),seconds=[float(before[0]),float(after[0])] if eligible[0] else [])
+    return dict(start=float(start[0]) if eligible[0] else None,model=empirical(m),full=empirical(f))
 
 
 def summarize(r, plan):
@@ -132,6 +135,7 @@ def summarize(r, plan):
                 if rows[a]["failed"] or rows[b]["failed"]:
                     continue
                 rows[b]["ratio"] = rows[b]["error"]/rows[a]["error"]
+                rows[b]["time_ratio"] = rows[b]["seconds"]/rows[a]["seconds"]
                 rows[b]["adjacent_p"] = -np.log(rows[b]["ratio"])/np.log(rows[b]["width"]/rows[a]["width"])
             last = order[-1]
             for key in ("double","finer"):
@@ -143,4 +147,5 @@ def summarize(r, plan):
                                 error=float(np.median([v["e"] for v in a])))
         out["groups"][group] = result
     out["common"] = common(*comparisons)
+    out["tight"] = common(*comparisons,tight=True)
     return out

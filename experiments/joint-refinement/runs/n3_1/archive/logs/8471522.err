@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/joint-refinement/n3_1/study.py", line 230, in <module>
+    Panel(sys.argv[1], "--smoke" in sys.argv).run()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/cluster/tufts/paralab/tawal01/joint-refinement/n3_1/study.py", line 197, in run
+    rec, y = self.inspect(key, spec, call, label, not dev and spec["kind"] != "sensitivity", previous)
+             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/joint-refinement/n3_1/study.py", line 147, in inspect
+    assert np.isfinite([drift, gap]).all() and max(drift, gap) <= GATE, (key, gap, drift)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (np.str_('cnab2_56_20'), 0.0, 2.9931553532536892e+51)

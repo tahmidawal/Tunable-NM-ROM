@@ -54,16 +54,19 @@ def summary(data):
     return table(["Family","Width order $p$","Model time for half error","Full time for half error"],rows)
 
 
-def overlap(data):
+def overlap(data,mode="common"):
     rows = []
     for key,cfg in data["plan"]["panels"].items():
         p = data["panels"][key]
-        obj = p["common"]
+        obj = p[mode]
         v = obj["start"]
         flags = note(key,any(g["time"]["provisional"] for g in p["groups"].values())) if v else ""
+        def price(group):
+            return " → ".join(fmt(x*1000) for x in obj[group]["seconds"]) or DASH
         rows.append([label(key,cfg),pct(v)+" → "+pct(v/2)+flags if v else "No shared halving",
-                     interval(obj["model"],"×"),interval(obj["full"],"×"),obj["model"]["missing"]])
-    return table(["Family","Shared targets","Model time ratio","Full time ratio","Missing draws"],rows)
+                     price("model"),interval(obj["model"],"×"),price("full"),
+                     interval(obj["full"],"×"),obj["model"]["missing"]])
+    return table(["Family","Shared targets","Model ms","Model ratio","Full ms","Full ratio","Missing draws"],rows)
 
 
 def models(key,g):
@@ -73,8 +76,9 @@ def models(key,g):
         how = "excluded" if r["failed"] else "front" if k in g["time"]["keys"] else "dominated"
         rows.append([r["level"],r["width"],r["M"],r["m"],r["steps"],pct(r["error"])+note(key,r["provisional"]),
                      pct(r["worst"]),fmt(1000*r["seconds"]),f'{r["iterations"]:g}',fmt(r.get("adjacent_p")),
+                     fmt(r.get("ratio"))+"/"+fmt(r.get("time_ratio")),
                      f'{r["outliers"]}/{r["timing_outliers"]}',r["failed"],r["ref_close"],how])
-    return table(["Level","$R'$","$M$","$m$","Steps","Peak","Worst","ms","Updates","Local $p$","Outliers",
+    return table(["Level","$R'$","$M$","$m$","Steps","Peak","Worst","ms","Updates","Local $p$","Error / time ratios","Outliers",
                   "Failed","Close","Time status"],rows)
 
 
@@ -190,6 +194,7 @@ def glossary():
 * A **level** jointly sets width, the number $m$ of quadrature points used to approximate integrals, and **steps**, the number of time intervals before startup subdivisions. $M$ counts smooth spatial tests before any projection or parity compression. **Time step** is the horizon divided by steps. A **frame** is a requested output field. A **trajectory** contains all frames for a case.
 * **NS** means incompressible Navier–Stokes flow. **Shear** is the thin double shear family. **Landau** and **two-stream** denote a damped and a growing kinetic perturbation. A **perturbation** is the difference from equilibrium. The dimension counts spatial and, for Vlasov, velocity coordinates.
 * A **full solver** advances the grid state directly. Its name gives the scheme, grid side or spatial × velocity sides, then steps. **CNR** uses Crank–Nicolson with two initial intervals replaced by four implicit half steps. **CNAB2** treats diffusion with Crank–Nicolson and advection with two-step Adams–Bashforth. **RK4** is fourth-order Runge–Kutta. **Strang** alternates transport directions in a symmetric split. Spectral methods use Fourier series.
+* **Error / time ratios** are the factors by which the previous level’s error and query time change. **Shared targets** are two error limits reachable on both time fronts. The two costs in each ms column meet the corresponding limits, and the time ratio divides the tighter cost by the looser one.
 * **Peak** is the median of the per-case largest evolved relative errors. **Worst** is their maximum. **ms** is median query time in milliseconds. **Updates** are median nonlinear iterations over a trajectory. **Outliers** gives case errors over triple the median, then individual times over twice their case median. **Failed** counts invalid cases. **Close** counts cases within ten times estimated reference uncertainty.
 * A **reference** is a finer numerical solution. **Space**, **time** and **velocity** diagnose changes under separate refinements. **Tail** measures energy near the spatial frequency cutoff. **Order** in the reference checks compares successive differences on nested grids. **Provisional** flags a failed reference check or at least one close case. A **plateau** is a small improvement or reversal along the measured ladder. A **floor** is a persistent accuracy limit.
 * **Time status** distinguishes the **front** of new best errors as cost rises, **dominated** points with a cheaper or equally cheap alternative at least as accurate, and **excluded** failures. **Points** counts configurations on a given cost front. $p$ is the fitted width order and **local** $p$ uses neighboring levels. $s$ is the cost exponent on a front. A **factor** multiplies cost when the target error halves.
@@ -244,6 +249,9 @@ def reports(data):
     main += ["## Sensitivity to near-ties in time fronts",
              "This descriptive analysis was added after examining the NS 2D panels. The strict front counted extremely small decreases among the vortex solver’s finest errors. A slower setting can then shift the estimated cost exponent despite little improvement. [Amendment A1](DESIGN.md) requires each new decrease to exceed both 1% of the last retained error and twice the median estimated reference uncertainty. The same screen runs on each case draw. Points show the change in front size. The registered tables above remain the primary analysis.",
              sensitivity(data),
+             "### Same targets near the most accurate shared result",
+             "This descriptive comparison was added after examining the NS 2D and Landau results. It uses the best median error both solvers can attain as the tighter target and twice that value as the looser target. It preserves the same eligibility and paired resampling rules. See amendment A2 in the registration.",
+             overlap(data,"tight"),
              "## Verification and execution", verified,
              r'The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed fields by host matrix multiplication for Burgers, independent Fourier evaluation for NS and a second neural evaluation for Vlasov. Full solver fields used a separate sum-of-squares reduction. Each negative control uses another case’s reference or shifts the evolved frames by one place.',
              evidence(data),jobs(data),

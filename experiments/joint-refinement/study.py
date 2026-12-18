@@ -144,6 +144,15 @@ class Panel:
             second = np.asarray(independent(rebuilt, self.ref, self.base))
             gap = float(j.max(score(rebuilt, field, self.den))) if is_model else 0.
             drift = float(np.max(abs(second-primary)))
+            if not is_model and self.name == "n3" and primary.max() > 1 and second.max() > 1:
+                # A3: these calls already fail the unit-error ceiling. Verify rejection
+                # independently and retain the raw diagnostics outside scored records.
+                assert np.isfinite(second).all() and drift <= GATE * primary.max()
+                rec.setdefault("rejected", []).append(dict(rep=rep,primary=primary,second=second))
+                rec["valid"] = False
+                rec["errors"].append(None)
+                rec["checks"].append(None)
+                continue
             assert np.isfinite([drift, gap]).all() and max(drift, gap) <= GATE, (key, gap, drift)
             self.audit["checks"] += 1
             self.audit["max"] = max(self.audit["max"], drift, gap)

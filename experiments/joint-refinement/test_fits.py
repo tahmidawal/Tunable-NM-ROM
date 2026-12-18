@@ -36,3 +36,7 @@ assert np.flatnonzero(take[1]).tolist()==[0,3,4]
 assert np.flatnonzero(take[2]).tolist()==[0]
 assert s["factor"]["missing"]==1
 print("A1 successive retained-point checks passed")
+t = common(mm,ff,True)
+assert t["start"]==.05 and t["model"]["point"]==4 and t["full"]["point"]==2
+np.testing.assert_allclose(t["model"]["seconds"],[400,1600])
+print("A2 discrete halving and price checks passed")

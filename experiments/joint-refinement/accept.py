@@ -57,6 +57,11 @@ def verify_row(row,kind,frames,reps,out):
         assert sha(out/name)==digest
     assert len(row["iterations"])==len(row["failures"])==len(row["errors"])==len(row["checks"])==reps
     ok = all(f==0 for f in row["failures"])
+    for bad in row.get("rejected",[]):
+        a,b = bad["primary"],bad["second"]
+        assert not model and len(a)==len(b)==frames
+        assert row["errors"][bad["rep"]] is None and min(max(a),max(b))>1
+        assert np.isfinite([a,b]).all() and np.max(abs(np.subtract(a,b)))<=GATE*max(a)
     for a,b in zip(row["errors"],row["checks"]):
         if a is None:
             assert b is None

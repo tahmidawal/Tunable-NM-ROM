@@ -72,7 +72,7 @@ def overview(data):
     f = BytesIO()
     fig.savefig(f,format="svg",metadata={"Date":None,"Title":"Time to halve the error"})
     plt.close(fig)
-    return f.getvalue()
+    return f.getvalue().replace(b" \n",b"\n")
 
 
 def draw(name,panel,cfg):
@@ -139,4 +139,4 @@ def draw(name,panel,cfg):
     f = BytesIO()
     fig.savefig(f,format="svg",metadata={"Date":None,"Title":cfg["family"]})
     plt.close(fig)
-    return f.getvalue()
+    return f.getvalue().replace(b" \n",b"\n")

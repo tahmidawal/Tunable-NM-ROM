@@ -102,6 +102,14 @@ def support(data):
             'are within ten times the estimated reference uncertainty. The fitted time factors are provisional.')
 
 
+def matched(data):
+    pairs = [p["common"] for p in data["panels"].values() if p["common"]["start"] is not None]
+    faster = sum(pair["full"]["seconds"][1]<pair["model"]["seconds"][1] for pair in pairs)
+    return (f'At the tighter of these two common targets the full solver took less time in {faster} of '
+            f'{len(pairs)} eligible panels, including the provisional Burgers 3D comparison. '
+            'This compares the observed medians at those targets. It is not a claim about every error tolerance.')
+
+
 def overlap(data,mode="common"):
     rows = []
     for key,cfg in data["plan"]["panels"].items():
@@ -271,6 +279,12 @@ def reference_sensitivity(data,brief=False):
     if host:
         text.append(f'The [log](runs/{j["attempt"]}/archive/logs/{j["job"]}.err) records {j["affinity_errors"]} failed attempts to bind host threads to CPUs. The GPU preflight passed. Because host scheduling may affect elapsed time, both repeat time fits are provisional. Only the difference between references within this repeat is informative here.')
     text.append(table(["Reference","Median uncertainty","Maximum uncertainty","Failed checks","Width order $p$","Model time","Full time"],rows))
+    m,n = (p["groups"]["model"] for p in (a,b))
+    level = m["order"][-1]
+    g,h = (1-z["rows"][level]["ratio"] for z in (m,n))
+    text.append(f'At the last width increase, median error fell by {pct(g)} against the finest grid '
+                f'(provisional) and {pct(h)} against the extrapolation. Only the latter change meets the plateau criterion. '
+                'The exact floor diagnosis depends on the reference. Both comparisons show diminishing gains at high cost.')
     if not brief:
         records = []
         for key in a["groups"]["model"]["order"]:
@@ -353,10 +367,11 @@ def reports(data):
         support(data),reading(data),
         "### Same targets, measured configurations",
         overlap(data),
+        matched(data),
         "For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range. Because the chosen configuration can jump between draws, a percentile interval can miss the original estimate, as in the Burgers 2D full ratio. A separate search over all valid settings reproduced the prices.",
         "### Where does more resolution stop helping?",
         floors(data),
-        "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation. Counts of individual cases that worsened are descriptive additions under amendment A4. Earlier studies provide context on separate cohorts.",
+        "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation. Counts of individual cases that worsened are descriptive additions under amendment A4. The provisional Burgers 3D plateau classification changes under the reference check in amendment A5. Earlier studies provide context on separate cohorts.",
         "## What the fits measure",
         f'Each panel has {plan["dev"]} development and {plan["cases"]} sealed test cases. [The registration](DESIGN.md) and [the menus](plan.json) fix the choices before production. A common step multiplier comes from development errors only. No bank was retrained. '
         'The output mesh is fixed. The exponent measures joint refinement along this particular path, with width as its horizontal axis.',
@@ -384,8 +399,9 @@ def reports(data):
     entry = ["## 2026-12-18","### Joint refinement at fixed output resolution",
              "Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. "+status,
              jobs(data),"Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.",
-             summary(data),support(data),reading(data),overlap(data),floors(data),reference_sensitivity(data,True),
-             "### Joint refinement checks and limitations",verified,exclusions(data),history,caveats,
+             summary(data),support(data),reading(data),overlap(data),matched(data),floors(data),
+             reference_sensitivity(data,True).replace("### Burgers","#### Burgers"),
+             "#### Joint refinement checks and limitations",verified,exclusions(data),history,caveats,
              "See `experiments/joint-refinement/DESIGN.md`, `REPORT.md` and `checks/fits.json` for the registration, interpretation and raw-result links."]
     # The coordinator pastes this entry into the project-root log.
     handoff = ("\n\n".join(entry)+"\n").replace("](runs/","](experiments/joint-refinement/runs/")

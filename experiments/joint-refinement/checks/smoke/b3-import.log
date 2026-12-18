@@ -1,0 +1,32 @@
+b3_0 staged from 177a22a02ceda723cac20fc84fbd339289f7ed1e
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "study.py", line 230, in <module>
+    Panel(sys.argv[1], "--smoke" in sys.argv).run()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "study.py", line 93, in __init__
+    self.solver = importlib.import_module(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-joint-refinement/experiments/joint-refinement/.tmp/smoke-b3/burgers.py", line 11, in <module>
+    import refcore as fd
+  File "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-joint-refinement/experiments/joint-refinement/.tmp/smoke-b3/experiments/jcp-references/refcore.py", line 35, in <module>
+    import cohorts as CH  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-joint-refinement/experiments/joint-refinement/.tmp/smoke-b3/experiments/jcp-references/cohorts.py", line 31, in <module>
+    import engines as E2          # noqa: E402  (2D family, IC, vendor FOM)
+    ^^^^^^^^^^^^^^^^^^^^
+  File "/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-joint-refinement/experiments/joint-refinement/.tmp/smoke-b3/experiments/mr-burgers2d/engines.py", line 17, in <module>
+    import sep_common as sc
+ModuleNotFoundError: No module named 'sep_common'

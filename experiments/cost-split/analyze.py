@@ -32,7 +32,9 @@ def verify(folder):
         h,p = line.split('  ',1)
         p = p.removeprefix('./')
         if p.startswith('experiments/'):
-            raw = subprocess.check_output(['git','show',rev+':'+p],cwd=HERE)
+            staged = HERE/'sources'/rev/p
+            raw = (staged.read_bytes() if (HERE/'sources').is_dir() else
+                   subprocess.check_output(['git','show',rev+':'+p],cwd=HERE))
             assert hashlib.sha256(raw).hexdigest()==h,p
         else:
             assert digest(ar/p)==h
@@ -188,7 +190,7 @@ def analyze(job,data,out):
 def main(check=False):
     jobs,panels = [],{}
     for folder in sorted((HERE/'runs').iterdir()):
-        if not (folder/'job.id').is_file():
+        if folder.name.startswith('report_') or not (folder/'job.id').is_file():
             continue
         job,data = verify(folder)
         jobs.append(job)

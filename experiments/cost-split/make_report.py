@@ -140,7 +140,7 @@ def generate(data):
                f"Combined encoding and decoding satisfy both the slope and endpoint criteria in {sum(p['claim']['io'] is True for p in panels)}. "
                'An unresolved test has insufficient qualified evidence.')
     summary = overview(panels)
-    inventory = (f"{len(jobs)} Tufts jobs used {hours:.4f} allocated GPU-hours in `cost-split`. "
+    inventory = (f"{len(jobs)} Tufts simulation jobs used {hours:.4f} allocated GPU-hours in `cost-split`. "
                  f"Failed attempts total {len(failed)}. Excluded method and mesh combinations total {rejected}.")
     report = ['# What changes when the output grid grows?',
               'This study separates input projection, latent evolution and full-field reconstruction on a GPU. '

@@ -40,3 +40,24 @@ t = common(mm,ff,True)
 assert t["start"]==.05 and t["model"]["point"]==4 and t["full"]["point"]==2
 np.testing.assert_allclose(t["model"]["seconds"],[400,1600])
 print("A2 discrete halving and price checks passed")
+
+# A3. Keep the case axis intact while removing a configuration with
+# one failed case, even when a draw resamples only its successful cases.
+bad = np.column_stack((x, np.where(np.arange(len(x))%2,np.nan,.001)))
+new,dd = front(bad,1/bad,np.array([True,True,True,False]))
+assert new["indices"]==[0,1,2] and not dd[-1][:,3].any()
+assert np.isclose(new["factor"]["point"],2)
+from accept import verify_row
+import copy
+row = dict(times=[.1],witnesses=[],iterations=[0],failures=[0],errors=[None],checks=[None],
+           e=None,valid=False,rejected=[dict(rep=0,primary=[2.,1e67],second=[2.,1e67*(1+1e-15)])])
+assert verify_row(row,"full",2,1,None)==[]
+for second in ([0.,.1],[2.,1e67*(1+1e-5)]):
+    corrupt = copy.deepcopy(row)
+    corrupt["rejected"][0]["second"] = second
+    try:
+        verify_row(corrupt,"full",2,1,None)
+    except AssertionError:
+        continue
+    raise AssertionError("Accepted an unverified rejection")
+print("A3 rejected diagnostic and fixed validity checks passed")

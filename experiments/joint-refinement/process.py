@@ -16,11 +16,15 @@ def derive():
         key = raw["panel"]
         assert key not in fits["panels"],key
         panel = summarize(raw, PLAN)
-        panel.update(job=receipt,checkpoint=raw["checkpoint"])
+        panel.update(job=receipt,checkpoint=raw["checkpoint"],
+                     runtime={k:raw[k] for k in ("backend","precision","x64","jax")})
         fits["panels"][key] = panel
     elapsed = sum(job["elapsed"] for job in fits["jobs"])
     assert elapsed <= 3600*PLAN["cap_hours"]
     assert set(fits["panels"])==set(PLAN["panels"])
+    assert len({j["job"] for j in fits["jobs"]})==len(fits["jobs"])
+    assert [j["attempt"] for j in fits["jobs"] if j["state"]!="COMPLETED"]==["n3_1"]
+    assert "retry" in fits["panels"]["n3"]["job"]
     fits["elapsed"] = elapsed
     return fits
 

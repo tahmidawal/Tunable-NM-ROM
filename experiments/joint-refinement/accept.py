@@ -51,30 +51,58 @@ def check_inputs(run,commit):
 def verify_row(row,kind,frames,reps,out):
     model = kind!="full"
     assert len(row["times"]) in (0,reps)
-    assert all(t>0 for t in row["times"])
+    assert all(np.isfinite(t) and t>0 for t in row["times"])
     assert len(row["witnesses"])==(reps if model else 0)
     for name,digest in row["witnesses"]:
         assert sha(out/name)==digest
     assert len(row["iterations"])==len(row["failures"])==len(row["errors"])==len(row["checks"])==reps
     ok = all(f==0 for f in row["failures"])
-    for bad in row.get("rejected",[]):
+    rejected = row.get("rejected",[])
+    assert len({b["rep"] for b in rejected})==len(rejected)
+    for bad in rejected:
         a,b = bad["primary"],bad["second"]
         assert not model and len(a)==len(b)==frames
+        assert 0<=bad["rep"]<reps
         assert row["errors"][bad["rep"]] is None and min(max(a),max(b))>1
         assert np.isfinite([a,b]).all() and np.max(abs(np.subtract(a,b)))<=GATE*max(a)
+    gaps = []
     for a,b in zip(row["errors"],row["checks"]):
         if a is None:
             assert b is None
             ok = False
             continue
         assert len(a)==len(b["errors"])==frames and min(a)>=0
-        assert np.max(np.abs(np.subtract(a,b["errors"])))<=GATE and b["field"]<=GATE
+        drift = np.max(np.abs(np.subtract(a,b["errors"])))
+        assert drift<=GATE and 0<=b["field"]<=GATE
+        gaps.append(max(drift,b["field"]))
         ok &= max(a)<=1
     if None not in row["errors"]:
         assert row["e"]==np.median(np.max(row["errors"],axis=1))
     else:
         assert row["e"] is None
     assert ok==row["valid"]
+    return gaps
+
+
+def retry_evidence(run,r):
+    """A3 required a full repeat with identical inputs and development rule."""
+    old = run.with_name("n3_1")/"archive"/"output"
+    previous = read_json(old/"result.json")
+    assert not previous["complete"] and not previous["held"]
+    for k in ("config","menu","checkpoint","hashes"):
+        assert r[k]==previous[k]
+    assert read_json(old/"decision.json")==dict(decision=previous["decision"],dev=previous["dev"])
+    assert [c["params"] for c in r["dev"]]==[c["params"] for c in previous["dev"]]
+    prior = choose(previous["dev"])
+    assert prior==previous["decision"]
+    for k in ("multiplier","failures","pairs"):
+        assert r["decision"][k]==prior[k]
+    delta = abs(prior["ratio"]-r["decision"]["ratio"])
+    assert delta<=GATE
+    expected = git("show",r["commit"]+":experiments/conv-ns3d/v2/MODELS.sha256").decode()
+    hashes = {path:digest for digest,path in (line.split() for line in expected.splitlines())}
+    assert r["hashes"] and all(hashes[path]==digest for path,digest in r["hashes"].items())
+    return dict(ratio_delta=delta,hashes=len(r["hashes"]))
 
 
 def verify(run):
@@ -94,13 +122,19 @@ def verify(run):
     archive = run/"archive"
     check_inputs(run,commit)
     check_files(archive,"TRANSFER.sha256",["logs","output"])
+    log = (archive/f"logs/{job}.out").read_text()
+    err = (archive/f"logs/{job}.err").read_text()
     receipt = dict(attempt=run.name,job=job,state=fields[2],commit=commit,elapsed=int(fields[3]))
     if fields[2]!="COMPLETED":
+        assert run.name=="n3_1" and fields[2]=="FAILED"
+        failure = re.search(r"AssertionError: \(np.str_\('([^']+)'\), 0.0, ([^)]*)\)",err)
+        assert failure and "held 0 reference" in log and "held 0 verified" not in log
+        old = read_json(archive/"output/result.json")
+        assert old["job"]==job and old["commit"]==commit and old["gpu"] in log
+        receipt.update(gpu=old["gpu"],key=failure[1],drift=float(failure[2]))
         return receipt,None
     assert fields[4]=="0:0"
     check_files(archive,"OUTPUTS.sha256",["output"])
-    log = (archive/f"logs/{job}.out").read_text()
-    err = (archive/f"logs/{job}.err").read_text()
     for text in ["source_commit="+commit+" job="+job,"jax_backend=gpu","x64=True precision=highest","ALL-DONE"]:
         assert text in log
     assert not re.search(r"out of memory|RESOURCE_EXHAUSTED|captured constants|captured.*bytes|no space left|OOM|Traceback",log+err,re.I)
@@ -112,12 +146,16 @@ def verify(run):
     assert r["decision_sha256"]==sha(out/"decision.json")
     assert read_json(out/"decision.json")==dict(decision=r["decision"],dev=r["dev"])
     assert choose(r["dev"])==r["decision"] and r["menu"]==specs(panel,cfg,r["decision"]["multiplier"])
+    assert log.index("development decision")<log.index("held 0 reference")
+    if panel=="n3":
+        receipt["retry"] = retry_evidence(run,r)
     controls = r["audit"]["controls"]
     for model in (True, False):
         subset = [v for k,v in controls.items() if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]
         assert subset and max(min(v) for v in subset)>GATE
     assert r["audit"]["max"]<=GATE
     cases = set()
+    gaps, replays, witnesses = [],0,set()
     for part in ["dev","held"]:
         for i,c in enumerate(r[part]):
             assert c["case"]==i and np.isfinite(c["truth"]["eps"])
@@ -132,6 +170,18 @@ def verify(run):
                     timed = part=="held" and s["kind"]!="sensitivity"
                     row = c[name][key]
                     assert len(row["times"])==(PLAN["reps"] if timed else 0)
-                    verify_row(row,s["kind"],cfg["frames"],PLAN["reps"] if timed else 1,out)
+                    if row.get("rejected"):
+                        assert panel=="n3" and s["kind"]=="full"
+                    calls = verify_row(row,s["kind"],cfg["frames"],PLAN["reps"] if timed else 1,out)
+                    gaps.extend(calls)
+                    if s["kind"]!="full":
+                        replays += len(calls)
+                        for rep,(filename,_) in enumerate(row["witnesses"]):
+                            assert filename==f"{part}{i}_{name}_{key}_{rep}.npz"
+                            witnesses.add(filename)
+    assert witnesses=={p.name for p in out.glob("*.npz")}
+    assert len(gaps)==r["audit"]["checks"] and replays==r["audit"]["replays"]
+    assert max(gaps)==r["audit"]["max"]
+    assert f'verified {len(gaps)} {max(gaps)}\nALL-DONE' in log
     receipt.update(gpu=r["gpu"],panel=panel,result=sha(out/"result.json"))
     return receipt,r

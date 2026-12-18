@@ -71,6 +71,7 @@ def summarize(r, plan):
     ref_failed = sum(not c["truth"]["ok"] for c in cases)
     out = dict(reference=dict(failed=ref_failed,max=float(errors_ref.max()),median=float(np.median(errors_ref))),
                groups={},decision=r["decision"],audit={k:v for k,v in r["audit"].items() if k!="controls"})
+    out["audit"].update(rejected=0,nonfinite=0,largest_relative=0.)
     out["audit"]["held_controls"] = {}
     for model in (True,False):
         controls = [v for k,v in r["audit"]["controls"].items()
@@ -92,6 +93,13 @@ def summarize(r, plan):
             it = np.array([a["iterations"] for a in arr])
             tmed = np.median(t,axis=1)
             fail = sum(not a["valid"] for a in arr)
+            divergent = [b for a in arr for b in a.get("rejected",[])]
+            nonfinite = sum(a["errors"].count(None) for a in arr)-len(divergent)
+            out["audit"]["rejected"] += len(divergent)
+            out["audit"]["nonfinite"] += nonfinite
+            for b in divergent:
+                rel = np.max(np.abs(np.subtract(b["primary"],b["second"])))/max(b["primary"])
+                out["audit"]["largest_relative"] = max(out["audit"]["largest_relative"],float(rel))
             ok = fail==0
             valid.append(ok)
             timed = np.median(tmed)
@@ -100,6 +108,9 @@ def summarize(r, plan):
             row = dict(**spec,key=key,error=float(middle) if np.isfinite(middle) else None,
                        worst=float(e.max()) if np.isfinite(e).all() else None, seconds=float(timed),
                        iterations=float(np.median(np.median(it,axis=1))),failed=fail,
+                       rejected=len(divergent),nonfinite=nonfinite,
+                       flagged=sum(x!=0 for a in arr for x in a["failures"]),
+                       over=sum(max(x)>1 for a in arr for x in a["errors"] if x is not None),
                        timing_outliers=int((t>2*tmed[:,None]).sum()),outliers=int((e>3*middle).sum()),
                        ref_close=eps,provisional=bool(eps or ref_failed))
             if group=="model":
@@ -144,7 +155,9 @@ def summarize(r, plan):
                 data = result[key] = dict(failed=fail,rule=menu[key]["rule"],steps=menu[key]["steps"])
                 if not fail and not rows[last]["failed"]:
                     data.update(gap=float(np.median(np.array([v["gap"] for v in a])/errors[last])),
-                                error=float(np.median([v["e"] for v in a])))
+                                error=float(np.median([v["e"] for v in a])),
+                                provisional=bool(rows[last]["provisional"] or
+                                                 np.any([v["e"] for v in a]<=10*errors_ref)))
         out["groups"][group] = result
     out["common"] = common(*comparisons)
     out["tight"] = common(*comparisons,tight=True)

@@ -322,9 +322,28 @@ def extended_floors(jobs):
         out[m]=f
     return dict(steps=[s for s,l in anchor_levels[:2]],results=out,distances={k:v.tolist() for k,v in table.items()})
 
+def rejected(a):
+    d = Path('runs')/a
+    root = d/'archive'
+    job,name,part,status,code,secs,tres,wd = (d/'accounting.psv').read_text().strip().split('|')
+    assert name=='n2_'+a and status=='FAILED' and part=='gpu' and 'gres/gpu=1' in tres
+    assert (d/'deleted').read_text().strip()==job+' '+wd
+    prov = accept.manifest(root/'MANIFEST.sha256')
+    for p,h in accept.manifest(d/'TRANSFER.sha256').items():
+        if (root/p).exists():
+            assert accept.sha(root/p)==h
+        else:
+            assert prov[p[2:]]==h
+    err = (root/'logs'/f'{job}.err').read_text()
+    log = (root/'logs'/f'{job}.out').read_text()
+    assert "FileNotFoundError: [Errno 2] No such file or directory: 'output/bank.npz'" in err
+    assert "jax_backend=gpu" in log and 'ALL-DONE' not in log
+    return dict(attempt=a,job=job,seconds=int(secs),gpu=log.splitlines()[1],
+                commit=(root/'COMMIT.txt').read_text().strip(),transfer=accept.sha(d/'TRANSFER.sha256'))
+
 def main():
     jobs,inventory = {},{}
-    for a in ['vclassical','vtrain','vspan','vscale','vmatch','vflora','vflorb','vflorc','vflord']:
+    for a in ['vclassical','vtrain','vspan','vscale','vmatch','vflora2','vflorb2','vflorc2','vflord2']:
         proof,res = accept.verify(a)
         assert proof==accept.load(Path(f'checks/accept-{a}.json'))
         inventory[res['task']],jobs[res['task']] = proof,res
@@ -344,7 +363,8 @@ def main():
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=inventory['span']['manifest'],cases=D),
                                                        sort_keys=True,allow_nan=False)+'\n')
     orders,floors = q34(R,D)
-    seconds = sum(rec['seconds'] for rec in inventory.values())
+    failures = [rejected("vflor"+x) for x in "abcd"]
+    seconds = sum(z["seconds"] for z in failures)+sum(rec['seconds'] for rec in inventory.values())
     assert seconds<=3600*C['gpu_hours']
     smoke = json.loads(Path('checks/smoke.log').read_text().splitlines()[-1])
     for proof in inventory.values():
@@ -352,7 +372,7 @@ def main():
     training = jobs['train']['meta'].copy()
     training.pop('training')
     pilot = accept.load(Path('../checks/fits.json'))
-    results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
+    results = dict(config=C,rejected=failures,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
                    meta=jobs['span']['meta']['bank'],train=training,
                    newton=jobs['classical']['meta']['max_newton_residual'],
                    quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_self=q1_self(A),

@@ -1,0 +1,194 @@
+host=pax063 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vmatch job=8411785 source_commit=a50f00363a806be5165d0cb7f1e92353377b2695
+NVIDIA H100 PCIe, GPU-67432612-9218-18d2-0eab-06c24b0c78f6
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest match 7440
+compiled PS 20 240
+completed PS 20 240 80
+compiled PS 128 320
+completed PS 128 320 160
+compiled model 32 40
+completed model 32 40 240
+compiled PS 64 120
+completed PS 64 120 320
+compiled PS 48 80
+completed PS 48 80 400
+compiled PS 16 60
+completed PS 16 60 480
+compiled PS 20 80
+completed PS 20 80 560
+compiled PS 40 120
+completed PS 40 120 640
+compiled PS 28 160
+completed PS 28 160 720
+compiled FD 64 80
+completed FD 64 80 800
+compiled PS 48 60
+completed PS 48 60 880
+compiled PS 48 160
+completed PS 48 160 960
+compiled PS 20 60
+completed PS 20 60 1040
+compiled PS 20 160
+completed PS 20 160 1120
+compiled FD 64 40
+completed FD 64 40 1200
+compiled PS 32 20
+completed PS 32 20 1280
+compiled PS 24 80
+completed PS 24 80 1360
+compiled PS 40 20
+completed PS 40 20 1440
+compiled PS 32 320
+completed PS 32 320 1520
+compiled PS 32 120
+completed PS 32 120 1600
+compiled PS 28 120
+completed PS 28 120 1680
+compiled FD 128 80
+completed FD 128 80 1760
+compiled FD 128 20
+completed FD 128 20 1840
+compiled PS 128 240
+completed PS 128 240 1920
+compiled PS 28 240
+completed PS 28 240 2000
+compiled model 128 40
+completed model 128 40 2080
+compiled PS 32 240
+completed PS 32 240 2160
+compiled PS 64 60
+completed PS 64 60 2240
+compiled PS 96 160
+completed PS 96 160 2320
+compiled PS 96 20
+completed PS 96 20 2400
+compiled PS 48 40
+completed PS 48 40 2480
+compiled PS 96 120
+completed PS 96 120 2560
+compiled PS 40 240
+completed PS 40 240 2640
+compiled PS 28 40
+completed PS 28 40 2720
+compiled PS 96 40
+completed PS 96 40 2800
+compiled PS 64 80
+completed PS 64 80 2880
+compiled PS 48 240
+completed PS 48 240 2960
+compiled PS 24 120
+completed PS 24 120 3040
+compiled PS 16 320
+completed PS 16 320 3120
+compiled PS 28 20
+completed PS 28 20 3200
+compiled PS 48 320
+completed PS 48 320 3280
+compiled PS 128 120
+completed PS 128 120 3360
+compiled PS 28 60
+completed PS 28 60 3440
+compiled FD 64 20
+completed FD 64 20 3520
+compiled model 64 40
+completed model 64 40 3600
+compiled PS 16 80
+completed PS 16 80 3680
+compiled PS 48 20
+completed PS 48 20 3760
+compiled PS 16 120
+completed PS 16 120 3840
+compiled FD 32 40
+completed FD 32 40 3920
+compiled PS 96 60
+completed PS 96 60 4000
+compiled PS 28 320
+completed PS 28 320 4080
+compiled PS 128 160
+completed PS 128 160 4160
+compiled PS 128 40
+completed PS 128 40 4240
+compiled PS 48 120
+completed PS 48 120 4320
+compiled PS 64 320
+completed PS 64 320 4400
+compiled PS 24 320
+completed PS 24 320 4480
+compiled PS 20 320
+completed PS 20 320 4560
+compiled PS 64 240
+completed PS 64 240 4640
+compiled PS 96 80
+completed PS 96 80 4720
+compiled PS 32 40
+completed PS 32 40 4800
+compiled PS 24 40
+completed PS 24 40 4880
+compiled PS 40 320
+completed PS 40 320 4960
+compiled FD 128 40
+completed FD 128 40 5040
+compiled PS 16 240
+completed PS 16 240 5120
+compiled PS 20 120
+completed PS 20 120 5200
+compiled PS 64 160
+completed PS 64 160 5280
+compiled model 96 40
+completed model 96 40 5360
+compiled PS 128 20
+completed PS 128 20 5440
+compiled PS 40 40
+completed PS 40 40 5520
+compiled PS 40 80
+completed PS 40 80 5600
+compiled FD 32 80
+completed FD 32 80 5680
+compiled PS 40 60
+completed PS 40 60 5760
+compiled PS 28 80
+completed PS 28 80 5840
+compiled PS 16 40
+completed PS 16 40 5920
+compiled PS 128 60
+completed PS 128 60 6000
+compiled PS 24 60
+completed PS 24 60 6080
+compiled PS 96 240
+completed PS 96 240 6160
+compiled PS 24 20
+completed PS 24 20 6240
+compiled PS 40 160
+completed PS 40 160 6320
+compiled PS 32 160
+completed PS 32 160 6400
+compiled PS 96 320
+completed PS 96 320 6480
+compiled PS 20 40
+completed PS 20 40 6560
+compiled PS 20 20
+completed PS 20 20 6640
+compiled PS 16 20
+completed PS 16 20 6720
+compiled PS 128 80
+completed PS 128 80 6800
+compiled FD 32 20
+completed FD 32 20 6880
+compiled PS 64 40
+completed PS 64 40 6960
+compiled PS 32 60
+completed PS 32 60 7040
+compiled PS 24 160
+completed PS 24 160 7120
+compiled PS 64 20
+completed PS 64 20 7200
+compiled PS 24 240
+completed PS 24 240 7280
+compiled PS 32 80
+completed PS 32 80 7360
+compiled PS 16 160
+completed PS 16 160 7440
+independent gate {"compared": 156240, "worst": 2.2565169720968293e-16, "controls": {"cost/PS/32/160/0": [1.2797073187337062, 0.020367731211769526], "cost/model/64/40/0": [1.2796838983650194, 0.02034430669691099], "cost/FD/64/40/0": [1.2763651599735768, 0.015896965156361458]}, "bank_gap": 9.156564395595979e-14, "status": "pass", "hashes": {"W.npz": "bc58bfe7631335a1daabbcd7494dcd8aab0095e2fc91af9403154e9d9d045c5b", "fields.npz": "4eebde913c0e36a795643a2f9c4f742702ab27987d7a4a7960188fa940450eb2", "result.json": "3d23108dc82db4ac47f4aa8ee215f033ffea76927d31064de91a0d74d1b6acd4"}}
+ALL-DONE

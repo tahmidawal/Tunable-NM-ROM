@@ -324,6 +324,11 @@ def report(F):
             seq(a['outliers']),est(a)] for r,a in ordered(Q)]))
     w('## Integrity and limits')
     w(quality(F))
+    w("**Rejected jobs, V2-A2.** The first extension batch produced trajectories but its independent audit tried to open an absent copy of the bank in the output directory. "
+      "We discarded the entire batch, corrected the checkpoint path and reran the same configurations. "
+      "Only the reruns enter the post-data analysis. GPU accounting includes the failed allocations.")
+    w(tab(['Rejected attempt','Job','GPU','Seconds','Source commit'],
+          [[a['attempt'],a['job'],a['gpu'].split(',')[0],a['seconds'],a['commit'][:12]] for a in F['rejected']]))
     bad=F['failed_span']
     if bad:
         w(f"The span job recorded {len(bad)} failed trajectories. These rows are excluded using the common-case rule. "
@@ -365,6 +370,8 @@ def lab(F):
          'The earlier report and log entry are archived as the pilot. The v2 fits supersede its small bank and latency-range estimates.',
          ', '.join(f"{k} {a['job']} ({a['gpu'].split(',')[0]})" for k,a in I.items())+'.',
          *headlines(F),quality(F),
+         f"The first floor jobs {seq([a['job'] for a in F['rejected']])} failed the independent checkpoint lookup. They were excluded and rerun after a path fix. " 
+         f"The registered width rates are descriptive because time refinement failed. The extended fits use the same threshold. The coarsest quadrature rule generated {len(F['failed_span'])} solver failures.",
          'Checksums, controls and raw repetitions are recorded in the lane. The accepted job directories were removed after transfer. '
          'The cost exponents cover the measured throughput range only. Open questions include sensitivity to retraining and longer horizons. '
          'See DESIGN-v2.md, REPORT.md and v2/checks/fits.json for the methods, intervals and comparison limits.']

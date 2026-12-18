@@ -1,0 +1,39 @@
+{
+  "attempt": "match",
+  "commit": "9aed8e95096253f6745b3e246699fbe3d895005a",
+  "gate": {
+    "compared": 54432,
+    "controls": {
+      "cost/FD/512/320/0": [
+        1.6446481404905473,
+        0.0072214330375863466
+      ],
+      "cost/PS/512/320/0": [
+        1.6470462242999822,
+        0.009204864109213149
+      ],
+      "cost/model/64/80/0": [
+        1.6498031881256578,
+        0.011204667454625327
+      ],
+      "cost/strip/512/320/0": [
+        1.6470462242999822,
+        0.009204864109213156
+      ]
+    },
+    "hashes": {
+      "W.npz": "fd3190ac73b6558be757c36631f0c6d1b3e968978aa989178f768c334fc34f5d",
+      "fields.npz": "691e187585ca90b28537c909a61fabf9fb08699dd7256abf0b0fd82e58777101",
+      "result.json": "62a0330dadf940d53265a47713b8409e79119b783b62f3afd58b0807f3af2e13"
+    },
+    "status": "pass",
+    "worst": 1.7763568394002505e-15
+  },
+  "gpu": "NVIDIA A100 80GB PCIe, GPU-f940153e-e912-2568-93ab-0a6a7eb4287a",
+  "invalid": 0,
+  "job": "8471806",
+  "manifest": "9b2ac582dee6f049bb8227849029fc71d98a13712f8da5935bd3c837ec28b569",
+  "rows": 2592,
+  "seconds": 647,
+  "transfer": "5691bf00a6aacb826ce0e2a11490c6af053bfa07c5b79f098fc3db4c0f28e89b"
+}

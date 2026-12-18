@@ -6,6 +6,7 @@ from accept import load,sha
 from plan import C
 from describe import describe
 from validate import verify_order,verify_frozen,check_width
+from compare_v3 import compare
 
 def combine(held):
     selected=load(Path('checks/decision.json'))
@@ -36,10 +37,12 @@ def combine(held):
             m=clean(matches(res['rows']))
             check(res,m)
             new_gap=verify_order(res)
+            newrun=res
         else:
             paths[a]=floor(res)
             for method,row in paths[a].items(): check_width(res,method,row)
     assert 'floor' in proofs and 'match' in proofs
+    baseline=compare(old,prior,proofs,newrun,oldrun)
     for method in C['methods']:
         levels=sorted([v[method] for v in paths.values() if method in v],key=lambda a:a['steps'])
         for x,y in zip(levels,levels[1:]):
@@ -55,8 +58,10 @@ def combine(held):
     assert set(jobs)==set(budget) and sum(budget.values())<=3600*C['gpu_hours']
     assert all(v['seconds']<=budget[k] for k,v in jobs.items())
     assert all(Path("runs",a,"deleted").is_file() for a in jobs)
-    return dict(config=C,criteria=dict(rise=.1,upper=.1,confidence=.95),choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
-                rep_gaps=[old_gap,new_gap],jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
+    development=load(Path("runs")/proofs["refit"]["attempt"]/"archive/output/result.json")["meta"]
+    original_meta=load(Path("runs")/proofs["original"]["attempt"]/"archive/output/result.json")["meta"]
+    return dict(config=C,training=development["training"],banks=dict(original=original_meta["bank"],refit=development["bank"]),criteria=dict(rise=.1,upper=.1,confidence=.95),choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
+                baseline=baseline,rep_gaps=[old_gap,new_gap],jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
 
 if __name__=='__main__':
     import sys

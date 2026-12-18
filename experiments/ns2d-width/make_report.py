@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import argparse
 from figure import chart
-from sections import correction,diagnosis,timing,component_costs,width_summary,criteria
+from sections import correction,diagnosis,timing,component_costs,width_summary,criteria,match_summary,artifacts,tests_summary
 
 
 def pct(x):
@@ -45,11 +45,11 @@ def render(f):
     headline=' '.join(findings)
     reason,numerics,test_effect,band_note,contrast=diagnosis(f,pct,interval,table)
     withdrawn=correction(f)
-    ratios=timing(f,vector)
+    ratios=match_summary(f,pct)+" "+timing(f,vector)
     write('# How the span width affects double shear rollouts')
     write(f"These [registered comparisons](DESIGN.md) use {c['cases']} previously published evaluation cases. "
           "Results are final for this training set, Fourier band, horizon and timing menu.")
-    write("**Held-out result.** "+headline)
+    write("**Held-out result.** The refitted bank reversed the width trend on the double shear layer. "+headline)
     changes=width_summary(f,pct)
     write(changes)
     write(reason)
@@ -59,7 +59,7 @@ def render(f):
           f"The absolute target was {pct(c['target'])}. "
           f"At the widest setting GAL reached {pct(f['floors']['GAL'][-1]['median'][-1])} "
           f"and LSPG reached {pct(f['floors']['LSPG'][-1]['median'][-1])}.")
-    write('## What changes with width on development cases')
+    write("## What changes with width on development cases")
     write(f"Training used seed {c['train_seed']} and network seed {c['net_seed']}. "
           f"Selection used {c['dev_count']} separate cases from seed {c['dev_seed']}. "
           f"Lists follow widths {w}. Each score is the largest velocity distance across {c['outputs']} "
@@ -68,9 +68,12 @@ def render(f):
           r"those coefficients, all at the recovered translation. The two components can peak at different times.")
     write(table(['Bank','Best projection','Leading column omitted'],
                 [[b,vector(d['projection']['median']),vector(d['omit']['median'])] for b,d in dev.items()]))
-    write(f"The original bank uses the v3 training objective. The refit learns the linear readout of a newly initialized, "
-          f"frozen SiLU network over the same training-derived features. It drops the high-frequency penalty. "
+    write(f"The original bank uses the v3 training objective. The refit trains only the output weights of a newly initialized, "
+          f"frozen SiLU network over the same training-derived features. A singular value decomposition orders the directions that best represent the {c['train_count']} training trajectories within this network’s span. The refit drops the high-frequency penalty. "
           f"Active tests cover at least {pct(c['energy'])} of each column. Full tests include the entire retained band.")
+    write(f"The new readout retained {f['training']['rank']} feature directions. The energy threshold was fixed, so the actual number of tests changed with the bank. The table gives nominal real test counts, compressed LSPG row counts, and the relative discrepancy between the refitted interaction tensor and its denser check.")
+    write(tests_summary(f,table))
+    write(f"Production uses {c['mesh_steps']} steps at tolerance {c['prod']:g}. Both tight development panels use {c['steps'][-1]} steps at {c['tight']:g}. The registered held-out floor checks use their own step ladders below.")
     write(table(['Bank','Tests','GAL production','LSPG production','GAL tight','LSPG tight','Preferred','Geometric mean'],
         [[v['bank'],v['test'],*[vector(dev[v['bank']][v['test']]['rollout'][k]['median']) for k in
             ('GAL80','LSPG80','GAL640','LSPG640')], 'ineligible' if not v['eligible'] else str(v['preferred']),pct(v['score'])]
@@ -161,6 +164,7 @@ def render(f):
             f"with {f['reserved']:g} hours reserved. Independent reconstruction checked "
             f"{sum(j['gate']['compared'] for j in jobs):,} scores. Swapped cases and shifted times each "
             f"exceeded {c['control']:g} discrepancy. Logs confirm `jax_backend=gpu`, double precision and highest matmul precision.")
+    write(artifacts(f))
     write(verify+' Transfer hashes, terminal accounting and removal records are in [runs](runs). '
           'The [fitted JSON](checks/fits.json) retains the original and new comparisons, bootstrap winner counts and full configuration.')
     limits=('The experiment cannot isolate a single training loss term. It does not establish stability on longer horizons, '
@@ -170,16 +174,18 @@ def render(f):
     write('- **Bank, width, projection and drift.** The bank is an ordered list of velocity fields. Width counts fields used. Projection gives the closest representable reference at fixed translation. Drift measures how far the computed coefficients move from that best fit. Tail share isolates drift in the added columns. Power measures the nonlinear contribution to the rate of change of kinetic energy.')
     write('- **SiLU, GAL, LSPG, tests.** SiLU is the neural activation. Galerkin projects the equation onto trial directions. Least-squares Petrov–Galerkin minimizes the norm of the tested residual. Tests are Fourier directions used to measure equation errors. Production and tight refer to stopping tolerances.')
     write('- **Gram, mass, Jacobian.** These matrices measure column overlaps, the tested time derivative and the derivative of the midpoint equations. A large condition number indicates sensitivity to small errors. Quadrature samples products to form the reduced equations.')
+    write("- **Features, coverage, compressed rows and tensor.** A feature is a function produced by the frozen network. Coverage is the fraction of a column’s squared norm represented by the tests. Test counts include both parities, although symmetry removes the even velocity equations. Compressed rows retain selected directions of the tested equations. The tensor tabulates pairwise interactions between columns.")
     write("- **Cases, production, audit, preferred.** A case fixes the shifts, disturbance and viscosity. Production uses the original timing tolerance. Tight and audit solves successively reduce that tolerance. Preferred marks banks meeting the development trend and improvement criteria. The geometric mean combines the median errors of their width and solver panels.")
     write("- **First and peak drift, restart and power.** First drift is measured at the first evolved frame. Peak drift is the largest over all evolved frames. Restart drift measures peak error in coefficients when each interval starts at the best projection. Power is the absolute contraction of the nonlinear term with the state, evaluated at projected snapshots.")
     write("- **Change, distance, solver and status.** These compare median errors, trajectories under time refinement, and trajectories under tighter solver tolerance. Status records whether each comparison was small enough. Time and solver controls deliberately stress these checks.")
     write("- **Project, evolve and decode.** These stages extract coefficients from the input, advance the reduced equations and return all grid velocities to host memory. An outlier is a case unusually large relative to its configuration’s median.")
     write('- **Floor, slope and interval.** The floor estimates remaining error after time refinement. Slope estimates the power of width in the error. Intervals span the central bootstrap estimates from resampling whole cases.')
     write('- **PS, FD, strip, match.** A pseudospectral solver uses Fourier modes. Finite differences use neighboring grid values. The strip is the repeating part of the square. A median or worst match must meet the corresponding error threshold. Joint requires both. The winner is the cheapest match. Ratios divide classical time by model time in milliseconds. Unmatched counts draws with no eligible winner.')
+    write("- **Dense and sparse windows, winner notation.** Dense uses every evolved frame and sparse uses every fourth frame from the same timed output. A winner label lists the method, grid side and step count. A strip label denotes the periodic spectral solver on the repeating subdomain. Unprefixed PS uses the full square.")
     write('- **Attempt, job, commit, gap, swap and shift.** An attempt runs as a scheduler job from a specific code revision. Gap is the largest disagreement in independent scoring. Swap and shift are the smallest discrepancies among deliberately mismatched cases and times.')
-    entry='\n\n'.join(['### Double shear width study on exp/2026-12-18-ns2d-width',
+    entry="\n\n".join(["## 2026-12-18",'### Double shear width study on exp/2026-12-18-ns2d-width',
         'Results under `experiments/ns2d-width/` from the Tufts `ns2d-width` namespace. '+verify,
-        f"Development selected {win['bank']} with {win['test']} tests. "+headline,changes,reason,ratios,withdrawn,limits])
+        f"Development selected the {win['bank']} bank and {win['test']} tests. "+headline,changes,reason,ratios,withdrawn,limits])
     return {'widths.svg':chart(f),'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
 
 

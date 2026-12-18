@@ -28,10 +28,10 @@ def chart(f):
     add('<rect width="980" height="451" fill="#fff"/><g font-family="DejaVu Sans, sans-serif" fill="#173144">')
     def text(x,h,label,size=14,anchor='middle',weight=400):
         add(f'<text x="{x}" y="{h:.2f}" text-anchor="{anchor}" font-size="{size}" font-weight="{weight}">{label}</text>')
-    text(24,30,'Peak velocity error on held-out cases',21,'start',650)
+    text(24,30,'Peak error on held-out cases',21,'start',650)
     text(24,55,'Median across cases · log scale',14,'start')
     for i,label in enumerate(('v3 rollout','Selected rollout','v3 projection','Selected projection')):
-        x=390+i%2*252
+        x=471+i%2*240
         h=23+25*(i//2)
         dash='' if i<2 else 'stroke-dasharray="6 4"'
         add(f'<path d="M{x},{h}h42" stroke="{colors[i]}" stroke-width="3" {dash}/>')

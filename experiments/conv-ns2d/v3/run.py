@@ -62,6 +62,10 @@ def main():
         if task in ('pilot','refine'):
             params=draw(C['pilot_seed'],C['pilot_cases'])
             meta=pilot(task,params,rows,z,W)
+        elif task=="train":
+            from train import train
+            params=draw(C["train_seed"],C["train_count"])
+            meta=train(rows,z,W,params)
         else:
             raise ValueError(task)
     assert set(rows)==expected(task)

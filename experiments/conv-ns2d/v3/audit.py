@@ -62,6 +62,38 @@ def pilot(res,z):
                    (uv(z[key+'/1']),np.roll(uv(z[key+'/0']),1,axis=0))]
     return worst,ctrl
 
+def network(net):
+    k=net['k']
+    nx,ny=net['grid']
+    h=net['pool'].shape[1]
+    K=2*np.pi*np.linalg.norm(k,axis=1)
+    F=np.zeros((h,nx,ny),complex)
+    F[:,k[:,0]//8,k[:,1]]=-net['pool'].T/(np.sqrt(2)*K)
+    F[:,-k[:,0]//8,-k[:,1]]=-net['pool'].T/(np.sqrt(2)*K)
+    a=np.fft.ifft2(F,norm='forward').real.reshape(h,-1).T*5
+    for i in range(C['layers']):
+        u=a@net[f'w{i}']+net[f'b{i}']
+        a=u/(1+np.exp(-u))
+    phi=(a@net['W']@net['T']).reshape(nx,ny,-1)
+    f=np.fft.fftn(phi,axes=(0,1),norm='forward')[k[:,0]//8,k[:,1]]
+    curl=2j*np.pi*f[:,None,:]*(k[:,::-1]*[1.,-1.])[:,:,None]
+    e=k[:,::-1]*[1.,-1.]/np.linalg.norm(k,axis=1)[:,None]
+    G=-np.sqrt(2)*np.einsum('kdr,kd->kr',curl.imag,e)
+    return float(np.max(abs(G-net['G'])))
+
+def train(res,z,W):
+    net=dict(np.load(out/'bank.npz'))
+    gap=network(net)
+    print('curl discrepancy',gap,flush=True)
+    assert gap<1e-9
+    def decode(i): return W[f'projection/{i}']@net['G'].T
+    worst=0.
+    for i in range(2):
+        key=f'projection/{i}'
+        worst=max(worst,compare(res['rows'][key],errors(decode(i),z[key])))
+    orig=res['rows']['projection/0']['scores']
+    ctrl=[float(max(abs(errors(a,z['projection/0'])-orig)[1:])) for a in (decode(1),np.roll(decode(0),1,axis=0))]
+    return worst,{'projection':ctrl}
 def main():
     res=json.loads((out/'result.json').read_text())
     task=res['task']
@@ -69,6 +101,7 @@ def main():
     with np.load(out/'fields.npz') as z,np.load(out/'W.npz') as W:
         if task in ('pilot','refine'):
             worst,ctrl=pilot(res,z)
+        elif task=="train": worst,ctrl=train(res,z,W)
         else: raise ValueError(task)
     assert min(min(v) for v in ctrl.values())>C['control']
     gate=dict(status='pass',compared=sum(len(r['scores']) for r in res['rows'].values()),worst=worst,controls=ctrl,

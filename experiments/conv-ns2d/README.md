@@ -1,6 +1,10 @@
 # Periodic Navier–Stokes convergence study
 
-The paper-scale study is in [v2](v2/README.md). See the [follow-up brief](BRIEF-v2.md), [v2 design](DESIGN-v2.md), [current report](REPORT.md) and [current log entry](LAB-LOG-ENTRY.md). To check the current generated outputs run `cd v2 && bash local.sh make_report.py --check`.
+The current [harder-flow report](REPORT.md) and [coordinating entry](LAB-LOG-ENTRY.md) use the [v3 protocol](DESIGN-v3.md). See [v3 reproduction](v3/README.md).
+
+## Archived smooth-family study
+
+The paper-scale study is in [v2](v2/README.md). See the [follow-up brief](BRIEF-v2.md), [v2 design](DESIGN-v2.md), [v2 report](REPORT-v2.md) and [v2 log entry](LAB-LOG-ENTRY-v2.md). To verify the archived v2 report and entry run `cd v3 && bash local.sh check_prior.py`.
 
 ## Archived pilot
 

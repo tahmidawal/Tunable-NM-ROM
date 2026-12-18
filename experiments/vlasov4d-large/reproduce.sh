@@ -8,6 +8,7 @@ grep -Fq "$(head -n3 checks/pilot.md | tail -1)" DESIGN.md
 bash local.sh verify_panels.py train
 bash local.sh audit.py ref ref{0..5}
 bash local.sh verify_panels.py scale
+bash local.sh offgrid.py
 bash local.sh verify_panels.py match
 bash local.sh fits.py
 bash local.sh crosscheck.py

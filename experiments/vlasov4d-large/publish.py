@@ -253,6 +253,22 @@ def build():
         [(arm,stage,ci(z['alpha']),', '.join(map(str,z.get('suffix',[]))) or '—',
           num(z['descriptive']) if 'descriptive' in z else '—')
          for arm, rec in sc.items() for stage,z in rec['stages'].items()])
+    extra = load('offgrid')
+    assert extra['job'] == scale['job']
+    lines += ['### A1 · Velocity evaluation between training nodes', '',
+              'This post-data diagnostic uses the saved coefficients from the scaling job. The coefficient '
+              'sequences agreed exactly across grids for each case. Direct evaluation samples the learned '
+              'velocity functions at the requested nodes. The untimed alternative reconstructs on the training '
+              'velocity nodes first and then evaluates the periodic Fourier interpolant. Both include the equilibrium. '
+              'Each column reports the median and worst peak relative to the same reference perturbation. '
+              'Distance compares the two fields directly. No timing, menu or matching threshold was changed.']
+    table(lines, ['Side', 'Direct median', 'Direct worst', 'Interpolated median', 'Interpolated worst',
+                  'Distance median','Distance worst'],
+          [(z['side'], *[pct(z[tag][j]) for j in range(3) for tag in ('median','worst')])
+           for z in extra['results']])
+    lines += ['The change isolates evaluation of the learned velocity functions at fixed dynamics. '
+              'It does not establish a runtime for the interpolated alternative. '
+              'The [independent Fourier checks](checks/offgrid.json) use a second implementation.']
     lines += ['## Verification and failure record', '', checks, '',
               "Independent NumPy code reconstructed the trained velocity functions, checked their ordered readout, "
               "rebuilt coefficient and linearized fields, and combined their projected differences with the orthogonal "

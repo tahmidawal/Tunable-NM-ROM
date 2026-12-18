@@ -74,7 +74,7 @@ def benchmark(rec,params,task):
         if kind=='model':
             r = size if match else C['cost_width']
             fn = reduced.evolve('LSPG',steps,frames)
-        elif kind=='PS':
+        elif kind=="PS":
             fn = spectral(size,steps,n,frames)
         else:
             fn = fd_call(size,steps)
@@ -91,7 +91,7 @@ def benchmark(rec,params,task):
                 return v,st,dict(total=t3-t,project=t1-t,evolve=t2-t1,decode=t3-t2),{}
             t = clock()
             result = fn(jax.device_put(u),nu)
-            if kind=='PS':
+            if kind=="PS":
                 v = np.asarray(result)
                 return v,None,dict(total=clock()-t),{}
             v,it,res = result

@@ -83,17 +83,25 @@ def verify(a,predelete=False):
     assert gate==json.loads(next(t for t in log.splitlines() if t.startswith('independent gate ')).removeprefix("independent gate "))
     assert gate['hashes']=={p:files['output/'+p] for p in names-{'COMPLETE','gate.json'}}
     rows = res['rows']
-    assert set(rows)==expected(task) and gate['status']=='pass' and gate['compared']==6*len(rows)
+    assert set(rows)==expected(task) and gate['status']=='pass' and gate["compared"]==sum(len(r["scores"]) for r in rows.values())
     for k,v in rows.items():
-        assert len(v['scores'])==6 and np.isfinite(v['scores']).all()
+        if v.get("nonfinite"):
+            assert not v["valid"] and not v["scores"] and task=="match" and v["seconds"]["total"]>0
+            continue
+        assert len(v["scores"])==(21 if task=="match" else 6) and np.isfinite(v['scores']).all()
         assert min(v['scores'])>=0
         if 'max_res' in v:
-            assert v['max_res']<=C['newton']
+            assert (v["max_res"]<=C["newton"])==v["valid"]
         if k.startswith('cost/'):
             assert min(v['seconds'].values())>0
             if 'model' in k:
                 t = v['seconds']
                 assert abs(t['total']-sum(t[f] for f in ('project','evolve','decode')))<1e-10
+    if task in ("scale","match","span"):
+        assert sha(Path("frozen.npz"))==prov["frozen.npz"] and gate["bank_gap"]<1e-9
+    if task in ("scale","match"):
+        order=res["meta"]["timing_order"]
+        assert len(order)==len(set(order)) and set(order)==set(rows)
     if task=='train':
         assert gate['bank_gap']<1e-9 and len(res['meta']['training'])==C['train_count']
     if task=='span':
@@ -102,7 +110,7 @@ def verify(a,predelete=False):
         for r in C['widths']:
             b = res['meta']['bank'][str(r)]
             assert b['M']>r+2 and b['min_seen']>=C['energy'] and b['tensor_gap']<1e-9
-    assert len(gate['controls'])==(4 if task=='span' else 1 if task=='train' else 2)
+    assert len(gate['controls'])==(4 if task=='span' else 1 if task=="train" else 3 if task=="match" else 2)
     assert min(min(z) for z in gate['controls'].values())>C['control']
     if not predelete:
         assert (D/'deleted').read_text().strip()==jid+' '+wd

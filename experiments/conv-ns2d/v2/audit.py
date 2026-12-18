@@ -54,6 +54,7 @@ def errors(a,b):
 def audit():
     result = json.loads((out/'result.json').read_text())
     task,rows = result['task'],result['rows']
+    frames = 21 if task=="match" else 6
     assert result['config']==C and set(rows)==expected(task)
     archive = np.load(out/'fields.npz')
     W = np.load(out/'W.npz')
@@ -61,8 +62,8 @@ def audit():
     assert set(W.files)==names|{'step/'+key for key in names}
     assert set(archive.files)=={r[t] for r in rows.values() for t in ('field','ref') if t in r}
     gap = None
-    if task in ('span','train'):
-        net = dict(np.load(out/'bank.npz'))
+    if task!="classical":
+        net = dict(np.load("frozen.npz" if task in ("scale","match") else out/"bank.npz"))
         gap = network(net)
         assert gap<1e-9,gap
         G,k = net['G'],net['k']
@@ -76,7 +77,7 @@ def audit():
         row = rows[key]
         if key in names:
             st,info = W[key],W['step/'+key]
-            assert st.shape==(6,row['width']+2) and info.shape[1]==3
+            assert st.shape==(frames,row['width']+2) and info.shape[1]==3
             parts = key.split('/')
             lev = parts[4] if parts[0]=='run' else 'tight' if parts[0]=='quad' else 'prod'
             steps = 1 if task=='train' else int(parts[3]) if parts[0] in ('run','cost') else C['quad_steps' if parts[0]=='quad' else 'mesh_steps']
@@ -88,14 +89,26 @@ def audit():
     worst,count = 0.,0
     # Group rows by reference to amortize large inverse transforms.
     for key,row in sorted(rows.items(),key=lambda item:item[1]['ref']):
+        if row.get("nonfinite"):
+            assert not row["valid"] and not row["scores"] and task=="match"
+            check = archive[row["field"]]
+            assert not np.isfinite(check).all() or np.max(abs(check))>1e130
+            continue
         u,b = field(key),read(row['ref'])
-        assert u.shape==b.shape==(6,2,row['mesh'],row['mesh'])
+        assert u.shape==b.shape==(frames,2,row['mesh'],row['mesh'])
         e = errors(u,b)
+        if "tail" in row:
+            # Physical score was evaluated at full resolution. The stored
+            # PS coefficients below Nyquist and discarded norm are sufficient.
+            if key in names: assert max(row["tail"])<1e-20
+            else: e = np.sqrt(e**2+np.array(row["tail"]))
         dif = abs(e-np.array(row['scores']))
         assert np.all(dif<=C['gate_atol']+C['gate_rtol']*abs(e)),(key,dif)
         count += len(e)
         worst = max(worst,float(dif.max()))
     tests = ['coarse','fdSpace/128'] if task=='classical' else ['projection'] if task=='train' else ['run/32/LSPG/40/prod','run/32/GAL/40/tight','mesh/128/LSPG/128','quad/64/32']
+    if task=="match": tests = ["cost/PS/32/160/0","cost/model/64/40/0","cost/FD/64/40/0"]
+    if task=="scale": tests = ["cost/PS/4096/640/0","cost/model/4096/40/0"]
     controls = {}
     for key in tests:
         first = key+'/0'
@@ -106,7 +119,7 @@ def audit():
         controls[key] = [float(abs(errors(v,b)[1:]-scores[1:]).max())
                          for v in [other,np.roll(u,1,axis=0)]]
         assert min(controls[key])>C['control'],controls
-    assert count==len(expected(task))*6
+    assert count==sum(len(r["scores"]) for r in rows.values())
     gate = dict(compared=count,worst=worst,controls=controls,bank_gap=gap,status='pass',
                 hashes={p.name:sha(p) for p in out.iterdir() if p.suffix in ('.json','.npz') and p.name!='gate.json'})
     (out/'gate.json').write_text(json.dumps(gate,sort_keys=True,allow_nan=False)+'\n')

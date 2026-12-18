@@ -151,7 +151,8 @@ def limitations(key,m):
     for k in m["order"]:
         r = m["rows"][k]
         if r.get("ratio",0)>.95:
-            stops.append(f'$R\'={r["width"]}$ ({fmt(r["ratio"])}× the preceding median)')
+            stops.append(f'$R\'={r["width"]}$ ({fmt(r["ratio"])}× the preceding median, '
+                         f'{r["worse"]} cases worsened)'+note("",r["provisional"]))
     if stops:
         text.append("The plateau rule flagged "+", ".join(stops)+".")
     elif len(valid)==len(m["order"]):
@@ -168,6 +169,14 @@ def limitations(key,m):
             text.append("The final solution remains sensitive to "+" and ".join(cause)+". This prevents isolating a representation floor.")
     else:
         text.append(f'The two checks had {t["failed"]} and {q["failed"]} invalid cases. A valid anchor and both probes are required to diagnose the floor.')
+    context = {
+        "b2": "The [earlier Burgers study](../conv-complexity/REPORT.md) found the same reversal with a finer time schedule. Adding columns changes the projected evolution and its tests. A nested span can still produce a worse trajectory.",
+        "n2": "The [earlier vortex study](../conv-ns2d/REPORT-v2.md) also found that projection errors on training snapshots flattened at high width. Limited improvement in the learned basis is a plausible contributor.",
+        "sh": "In the [earlier shear study](../conv-ns2d/REPORT.md), the best aligned projection error stayed nearly flat as the evolved error rose. That points to an evolution problem on top of a representation limit. Test compression and the dynamics remain confounded.",
+        "n3": "As in the [earlier hard study](../conv-ns3d/REPORT.md), changing width also changes the learned coefficient map and tests. The width fit compares whole packages."
+    }
+    if key in context:
+        text.append(context[key])
     return " ".join(text)
 
 
@@ -294,7 +303,7 @@ def reports(data):
         "For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range.",
         "### Where does more resolution stop helping?",
         floors(data),
-        "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation.",
+        "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation. Counts of individual cases that worsened are descriptive additions under amendment A4. Earlier studies provide context on separate cohorts.",
         "## What the fits measure",
         f'Each panel has {plan["dev"]} development and {plan["cases"]} sealed test cases. [The registration](DESIGN.md) and [the menus](plan.json) fix the choices before production. A common step multiplier comes from development errors only. No bank was retrained. '
         'The output mesh is fixed. The exponent measures joint refinement along this particular path, with width as its horizontal axis.',
@@ -316,14 +325,16 @@ def reports(data):
              "## Verification and execution", verified,
              r'The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed fields by host matrix multiplication for Burgers, independent Fourier evaluation for NS and a second neural evaluation for Vlasov. Full solver fields used a separate sum-of-squares reduction. Each negative control uses another case’s reference or shifts the evolved frames by one place.',
              evidence(data),jobs(data),
-             "Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/).",
+             "Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/). The [independent fit check](crosscheck.py) uses separate medians, sorting, least squares and quantiles to verify the width and time estimates from the per-invocation arrays.",
              exclusions(data),history,"## Limits and open questions",caveats,glossary()]
     entry = ["## 2026-12-18","### Joint refinement at fixed output resolution",
              "Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. "+status,
              jobs(data),"Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.",
              summary(data),reading(data),overlap(data),floors(data),verified,exclusions(data),history,caveats,
              "See `experiments/joint-refinement/DESIGN.md`, `REPORT.md` and `checks/fits.json` for the registration, interpretation and raw-result links."]
-    return {"REPORT.md":("\n\n".join(main)+"\n").encode(),"LAB-LOG-ENTRY.md":("\n\n".join(entry)+"\n").encode()}
+    # The coordinator pastes this entry into the project-root log.
+    handoff = ("\n\n".join(entry)+"\n").replace("](runs/","](experiments/joint-refinement/runs/")
+    return {"REPORT.md":("\n\n".join(main)+"\n").encode(),"LAB-LOG-ENTRY.md":handoff.encode()}
 
 
 def main():

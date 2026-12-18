@@ -148,6 +148,8 @@ def summarize(r, plan):
                 rows[b]["ratio"] = rows[b]["error"]/rows[a]["error"]
                 rows[b]["time_ratio"] = rows[b]["seconds"]/rows[a]["seconds"]
                 rows[b]["adjacent_p"] = -np.log(rows[b]["ratio"])/np.log(rows[b]["width"]/rows[a]["width"])
+                if rows[b]["ratio"]>.95:
+                    rows[b]["worse"] = int((errors[b]>errors[a]).sum())
             last = order[-1]
             for key in ("double","finer"):
                 a = [c["rows"][key] for c in cases]

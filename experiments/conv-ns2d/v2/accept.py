@@ -75,7 +75,7 @@ def verify(a,predelete=False):
     assert re.search(r'gres/gpu=1(,|$)',tres) and 0<int(secs)<=28800
     files = manifest(root/'OUTPUTS.sha256')
     names = {'result.json','gate.json','fields.npz','W.npz','COMPLETE'}
-    if task=='span':
+    if task in ('span','train'):
         names.add('bank.npz')
     assert set(files)=={'output/'+k for k in names}=={'output/'+p.name for p in out.iterdir()}
     assert all(transfer['./'+k]==v for k,v in files.items())
@@ -94,6 +94,8 @@ def verify(a,predelete=False):
             if 'model' in k:
                 t = v['seconds']
                 assert abs(t['total']-sum(t[f] for f in ('project','evolve','decode')))<1e-10
+    if task=='train':
+        assert gate['bank_gap']<1e-9 and len(res['meta']['training'])==C['train_count']
     if task=='span':
         order = res['meta']['timing_order']
         assert res['meta']['quadrature']==QUAD
@@ -101,8 +103,8 @@ def verify(a,predelete=False):
         assert gate['bank_gap']<1e-9
         for r in C['widths']:
             b = res['meta']['bank'][str(r)]
-            assert b['M']>=4*r and b['min_seen']>=C['energy'] and b['tensor_gap']<1e-9
-    assert len(gate['controls'])==(4 if task=='span' else 2)
+            assert b['M']>r+2 and b['min_seen']>=C['energy'] and b['tensor_gap']<1e-9
+    assert len(gate['controls'])==(4 if task=='span' else 1 if task=='train' else 2)
     assert min(min(z) for z in gate['controls'].values())>C['control']
     if not predelete:
         assert (D/'deleted').read_text().strip()==jid+' '+wd

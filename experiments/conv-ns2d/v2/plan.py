@@ -29,6 +29,7 @@ def models():
 
 
 def expected(task):
+    if task=="train": return {"projection/0","projection/1"}
     keys = []
     if task=='classical':
         keys += ['spaceGap','timeGap','coarse']

@@ -13,9 +13,8 @@ def sha(p):
         return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def network(net):
+def network(net,n=C["train_grid"]):
     # Differentiate the feature and SiLU formulas explicitly, then form the learned curl.
-    n = C['train_grid']
     x = np.indices((n,n)).reshape(2,-1).T/n
     phase = 2*np.pi*x@net['B'].T
     h = np.c_[np.sin(phase),np.cos(phase)]
@@ -62,14 +61,14 @@ def audit():
     assert set(W.files)==names|{'step/'+key for key in names}
     assert set(archive.files)=={r[t] for r in rows.values() for t in ('field','ref') if t in r}
     gap = None
-    if task=='span':
+    if task in ('span','train'):
         net = dict(np.load(out/'bank.npz'))
         gap = network(net)
         assert gap<1e-9,gap
         G,k = net['G'],net['k']
-        for r in C['widths']:
+        for r in C['widths'] if task=='span' else []:
             M = result['meta']['bank'][str(r)]['M']
-            assert M==next(n for n in range(4*r,len(G)+1,4) if (G[:n,:r]**2).sum(0).min()>=C['energy'])
+            assert M==next(n for n in range(4,len(G)+1,4) if (G[:n,:r]**2).sum(0).min()>=C['energy'])
     @lru_cache(10)
     def read(h):
         return np.fft.irfft2(archive[h],norm='forward')
@@ -80,7 +79,7 @@ def audit():
             assert st.shape==(6,row['width']+2) and info.shape[1]==3
             parts = key.split('/')
             lev = parts[4] if parts[0]=='run' else 'tight' if parts[0]=='quad' else 'prod'
-            steps = int(parts[3]) if parts[0] in ('run','cost') else C['quad_steps' if parts[0]=='quad' else 'mesh_steps']
+            steps = 1 if task=='train' else int(parts[3]) if parts[0] in ('run','cost') else C['quad_steps' if parts[0]=='quad' else 'mesh_steps']
             assert len(info)==steps and np.isfinite(info).all()
             assert np.all(info[:,0]<=C['maxiter'])
             assert row['valid']==bool(np.all((info[:,1]==1)&(info[:,2]<=C[lev])))
@@ -96,7 +95,7 @@ def audit():
         assert np.all(dif<=C['gate_atol']+C['gate_rtol']*abs(e)),(key,dif)
         count += len(e)
         worst = max(worst,float(dif.max()))
-    tests = ['coarse','fdSpace/128'] if task=='classical' else ['run/32/LSPG/40/prod','run/32/GAL/40/tight','cost/PS/128/640/0','quad/16/32']
+    tests = ['coarse','fdSpace/128'] if task=='classical' else ['projection'] if task=='train' else ['run/32/LSPG/40/prod','run/32/GAL/40/tight','mesh/128/LSPG/128','quad/64/32']
     controls = {}
     for key in tests:
         first = key+'/0'

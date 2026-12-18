@@ -210,7 +210,11 @@ def main():
     gpu = subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip()
     params = draw(C['seed'],C['cases'])
     rec = Recorder()
-    meta = {'classical':classical,'span':span}[task](rec,params)
+    if task=='train':
+        from train import train
+        meta = train(rec,params)
+    else:
+        meta = {'classical':classical,'span':span}[task](rec,params)
     rec.close()
     assert set(rec.rows)==labels
     save(out/'result.json',dict(task=task,job_id=os.environ['SLURM_JOB_ID'],gpu=gpu,

@@ -81,9 +81,9 @@ def newton(fun,x,tol,scale):
     return y,j.array([it,j.where(st<=tol,1,4),st],dtype=j.float64)
 
 @lru_cache(None)
-def evolve(method,steps,outputs=20):
+def evolve(method,steps,outputs=20,*,horizon_steps=None):
     assert steps%outputs==0
-    dt=cfg['T']/steps
+    dt=cfg["T"]/(steps if horizon_steps is None else horizon_steps)
     @jax.jit
     def run(a0,nu,ops,tol):
         def one(carry,_):

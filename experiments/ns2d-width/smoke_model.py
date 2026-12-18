@@ -54,3 +54,10 @@ assert d['bad']>1.e6 and d['power']<1.e-9 and max(d['same'])==0
 x,info=restart(aa*.01,.00002,ops['GAL'])
 assert x.shape==aa.shape and np.asarray(info[:,1]==1).all()
 print('readout, full tests, restart and conditioning passed',meta,'curl',gap,'backend',jax.default_backend())
+continuous,_=evolve('GAL',640)(aa[0]*.01,.00002,ops['GAL'],1.e-9)
+err=float(j.max(abs(x[1]-continuous[1])))
+assert err<1.e-12
+old,_=evolve('GAL',32,1)(aa[0]*.01,.00002,ops['GAL'],1.e-9)
+wrong=float(j.max(abs(old[1]-continuous[1])))
+assert wrong>1.e-9
+print('A1 restart check first endpoint',err,'deliberate full horizon',wrong)

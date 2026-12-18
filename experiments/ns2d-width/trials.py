@@ -92,7 +92,7 @@ def diagnostics(G,ops,alternates,states,nu):
     return ans
 
 def restart(projected,nu,ops):
-    one=reduced.evolve('GAL',32,1)
+    one=reduced.evolve('GAL',32,1,horizon_steps=640)
     pairs=[one(a,nu,ops,C['tight']) for a in projected[:-1]]
     return j.vstack([projected[0]]+[x[0][-1] for x in pairs]),j.concatenate([x[1] for x in pairs])
 
@@ -146,6 +146,11 @@ def study(task,rows,z,W,params):
             for test,m,s,lev in series(task):
                 if m=='restart':
                     x,info=restart(a,p[-1],ops[test,r]['GAL'])
+                    if i==0:
+                        baseline,_=reduced.evolve('GAL',640)(a[0],p[-1],ops[test,r]['GAL'],C[lev])
+                        gap=float(j.max(abs(x[1]-baseline[1])))
+                        assert gap < 1.e-12, gap
+                        meta.setdefault('first_block',{})[f'{test}/{r}']=gap
                 else:
                     x,info=reduced.evolve(m,s)(a0,p[-1],ops[test,r][m],C[lev])
                 record(f'{test}/{r}/{m}/{s}/{lev}',x,info,lev)

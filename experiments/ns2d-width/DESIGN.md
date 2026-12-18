@@ -41,3 +41,9 @@ Use Tufts gpu, one device per isolated nw_ job, with highest precision and f64. 
 ## Coordinator correction on 2026-12-18
 
 Before any run, the coordinator withdrew the command-line count because it counts the agents' own prompts. All local checks use the shared `2026-12-18-conv-consolidated/experiments/conv-consolidated/local-slot.sh` after sourcing the memory policy and setting highest precision. The wrapper serializes admission via `/tmp/jaxrun-local-slot.lock` and waits for fewer than three active memory-limited scopes. The separate lane lock limits local execution to one smoke at a time. This operational correction leaves the scientific design unchanged.
+
+## Amendment A1 after development output, before selection
+
+The uninterrupted runs use the intended step size. The initial restart control in jobs 8471524 and 8471525 instead integrated a full horizon in each of its 32-step blocks. This is visible in the code and explains an unexpectedly large distance in the original-bank restart check. Independent decoding confirmed the scores of those wrong-time states, which cannot answer the registered question. Retract all restart rows of both attempts. Preserve both archives and accounting.
+
+Repeat both development allocations, changing only the restart duration to $T/20$ per block and adding a check. From the same projected initial state, the first endpoint must agree to $10^{-12}$ with the first output of a continuous 640-step solve on the first case at every width and test rule. Verify the original and repeated candidate scores and deterministic choice against each other. Use the corrected runs for development diagnostics and the decision, with no changes to candidate definitions, thresholds or held-out analyses. Charge two extra two-hour reservations. No held-out cases have been opened.

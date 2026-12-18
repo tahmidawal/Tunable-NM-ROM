@@ -18,3 +18,26 @@ assert select(data)['winner']['bank']=='refit' and select(data)['winner']['test'
 f=fit(np.arange(1,9)[:,None]/np.asarray(R)[None,:])
 np.testing.assert_allclose([f['slope'],*f['ci']],-1,rtol=1.e-12)
 print('Synthetic candidate selection, failure exclusions and paired fit passed.')
+
+from plan import costs,C
+from check_matches import check
+from matches import clean,matches
+from figure import chart
+from xml.etree import ElementTree
+
+# Include failures, both time windows, and ties in eligibility, without opening any evaluation data.
+rng=np.random.default_rng(98)
+rows={}
+for kind,n,steps in costs('match'):
+    for i in range(C['cases']):
+        scores=(rng.random(C['outputs']+1)*.01).tolist()
+        for rep in range(C['match_reps']):
+            record=dict(scores=scores,valid=not(kind=='PS' and n==1024 and i==0),
+                        seconds=dict(total=float(rng.uniform(.01,1)),project=.001,evolve=.005,decode=.001))
+            rows[f'cost/{kind}/{n}/{steps}/{rep}/{i}']=record
+panel=clean(matches(rows))
+check(dict(config=C,rows=rows,meta=dict(timing_order=list(rows)),attempt='synthetic'),panel)
+trial_fit=dict(f,converged=True,projection=f)
+fig=dict(config=C,old=dict(GAL=f,LSPG=f,projection=f),floors=dict(GAL=[trial_fit],LSPG=[trial_fit]))
+ElementTree.fromstring(chart(fig))
+print('Synthetic SVG parsed')

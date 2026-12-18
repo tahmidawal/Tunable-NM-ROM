@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import argparse
+from figure import chart
 
 
 def pct(x):
@@ -45,6 +46,7 @@ def render(f):
     write(f"These [registered comparisons](DESIGN.md) use {c['cases']} previously published evaluation cases. "
           "Results are conditional on this training set, Fourier band, horizon and timing menu.")
     write('**Held-out result.** '+headline)
+    write("![Held-out rollout error and best projection by bank width](widths.svg)")
     write(f"Development chose the {win['bank']} bank and {win['test']} tests. "
           f"The absolute target was {pct(c['target'])}. "
           f"At the widest setting GAL reached {pct(f['floors']['GAL'][-1]['median'][-1])} "
@@ -157,7 +159,7 @@ def render(f):
     entry='\n\n'.join(['### Double shear width study on exp/2026-12-18-ns2d-width',
         'Results under `experiments/ns2d-width/` from the Tufts `ns2d-width` namespace. '+verify,
         f"Development selected {win['bank']} with {win['test']} tests. "+headline,limits])
-    return {'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
+    return {'widths.svg':chart(f),'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
 
 
 if __name__=='__main__':

@@ -112,3 +112,23 @@ The first matching allocation, 8475180 on A100 80 GB, logged repeated out-of-mem
 ## Verification amendment V2-A2 · Independent resampling implementation
 
 The first offline replay of 8475181 failed its spatial Gram check at the first smaller grid. Direct downsampling with SciPy resample truncates the spectrum. The registered decode evaluates the entire trigonometric interpolant. Use SciPy upsampling to the least common refinement followed by striding in the independent checker. Retain the original checker in the history of V2-A1. This changes neither the measured code nor the tolerance, cases, costs, errors or fit rules. Both audit outcomes are described in the report.
+
+## V2-A3 · POST-DATA fairness amendment, frozen before its validation and timing
+
+The coordinator identified an asymmetry after independently reproducing the registered analysis. The original full distribution solvers must interpolate their sampled background while the bank adds its analytic value at the requested nodes. Keep the registered result first and unchanged. The following extension is conditional on the known V2 cases and results. It is not a new confirmatory set. Use at most three additional GPU-hours including failures.
+
+### Perturbation evolution
+
+Add a nonlinear real FFT solver for $g=f-F$. Start with the exact initial perturbation. Spatial drift leaves $F$ invariant, and the mean-free Poisson solve needs only the velocity integral of $g$. In the velocity kick, at frozen field and step $h$, use
+
+$$g^+(z,w)=\mathcal{T}_{hE(z)}g^-(z,w)+F(w+hE(z))-F(w).$$
+
+Here the translation samples $g^-$ at $w+hE$ by periodic Fourier shifts, and the two background terms are analytic. Keep the same Nyquist convention, Strang ordering and combined half drifts. Share the last spatial forward transform between the next state and the current frame. Use its half-step phase for the latter. Enlarge real spectra by zero padding, splitting the even-grid Nyquist coefficient on each enlarged axis. Include inverse transforms, spatial and velocity interpolation and final analytic background addition at $(112,128)$ in the timed query. No dense interpolation matrices in the new online path. Old configurations keep their original implementation. Background and frequency tables may be resident as for the bank.
+
+### Pre-timing checks
+
+Require a tiny local GPU check of all Nyquist cases against independent cardinal interpolation. On a separate A100 job test both original pilot cases. Compare all eight evolved frames on $(128,144)$ against the full-distribution nonlinear solution at the same eight steps. Require maximum relative perturbation discrepancy below $0.02\%$, decaying first-mode slopes within 0.02 of full-distribution slopes, and peak mass, total energy and distribution norm drifts below $10^{-4}$ for both. Also check $(80,112)$ to $(112,128)$ FFT prolongation of the perturbation against dense cardinal evaluation for all frames, with relative discrepancy below $10^{-8}$. Independently replay diagnostics and block sums. Challenge case and time assignments with the density signal where the interpolation discrepancy itself is roundoff. Require this gate before submitting timings.
+
+### Expanded menu and inference
+
+Retain every V2 configuration and the unchanged bank weights. Add the perturbation counterpart of **every** real FFT configuration from registration B, including all step counts. Supplement them with eight-step velocity sweeps at spatial side 80 with velocity sides 80, 88, 96, 100, 104, 108, 112, 116, 124, spatial sides 72, 76, 78, 84, 96 with velocity sides 112 and 120, and spatial sides 76, 78 and 84 at velocity side 128. Deduplicate. This includes smaller velocity grids where interpolation of $F$ might previously have masked an otherwise acceptable method. Use the same six test cases. Retime everything on one A100, original shuffle seed over the expanded menu, same three warmed repetitions and A1 host reference. No times imported from other allocations. Enforce the original physics flags, re-decoding, independent block scores, negative controls, median, worst and joint selection for dense frames and the output subset, and paired bootstrap with 2000 draws at seed 20261211. Output scores reuse the timed dense request. Compare the expanded menu with its original subset also within this new allocation to distinguish menu effects from timing variation. Report the fastest eligible perturbation solver even if it does not win. No revision to the registered exponents.

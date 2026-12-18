@@ -58,3 +58,9 @@ Use only `jr_` jobs under `/cluster/tufts/paralab/tawal01/joint-refinement/`, on
 ## Coordinator correction to local admission, 2026-12-18
 
 The coordinator withdrew the raw process count because it matches the briefs themselves. Follow the [brief addendum](BRIEF.md#addendum) for every local invocation. After sourcing the memory profile, use highest precision and the consolidated worktree's `local-slot.sh` with its shared `/tmp/jaxrun-local-slot.lock` and three active scope limit. Retain this lane's exclusive lock for one process. This resolves [the launch question](QUESTION.md) without changing the study design.
+
+## Amendment A1 · post-data time-front sensitivity · 2026-12-18
+
+Both NS 2D archives have been inspected. Other jobs are still running. On the vortex panel, two slower configurations follow the first finest-time point with essentially identical median errors. Strict minima retain them because the computed errors differ beyond the digits supported by the reference. They can change the log–log fit even though neither could deliver a meaningful accuracy gain. Retain the registered front, slope, intervals and shared-target comparison unchanged. Add a **descriptive** fit for every time front to quantify this sensitivity.
+
+In increasing cost order, retain the first eligible configuration. Subsequently retain a point only when the drop in median error from the last retained point exceeds both 1% of that point's error and twice the draw's median estimated reference uncertainty. Reapply this screen after each paired case resample, reporting conditional intervals and missing draws. This is a practical separation test, not a confidence bound. No change to runs, timing, exclusion criteria, measured target matching or stopping rules. Do not substitute the sensitivity for the registered estimate.

@@ -63,7 +63,7 @@ def audit():
     assert set(archive.files)=={r[t] for r in rows.values() for t in ('field','ref') if t in r}
     gap = None
     if task!="classical":
-        net = dict(np.load("frozen.npz" if task in ("scale","match") else out/"bank.npz"))
+        net = dict(np.load("frozen.npz" if task.startswith("flor") or task in ("scale","match") else out/"bank.npz"))
         gap = network(net)
         assert gap<1e-9,gap
         G,k = net['G'],net['k']

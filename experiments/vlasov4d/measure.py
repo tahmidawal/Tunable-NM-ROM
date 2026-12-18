@@ -75,8 +75,13 @@ def learn(r,kind):
         for spec in plans():
             w,b,s,l = spec
             C,err,it = net.evolve(operators[w,b],a,k,s,p.TOLS[l])
-            row['stats'][key(spec)] = [float(err),int(it)]
             d[key(spec)] = np.asarray(C)
+            valid = np.isfinite(d[key(spec)]).all() and float(err)<=p.TOLS[l]
+            row["stats"][key(spec)] = [float(err) if np.isfinite(float(err)) else None,int(it)]
+            if not valid or np.max(abs(d[key(spec)]))>1e140:
+                row["scores"][key(spec)] = None
+                print("invalid",i,key(spec),flush=True)
+                continue
             row['scores'][key(spec)] = np.asarray(dense_score(tables[w,64],C,truth,p.eq(kind,64)))
         for n in (16,32,64):
             h = 64//n

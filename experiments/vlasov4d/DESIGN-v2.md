@@ -53,3 +53,7 @@ Use log–log least squares of case medians, paired bootstrap of complete cases 
 Use `gpu` via `tufts-login` only, `v4_` jobs in `/cluster/tufts/paralab/tawal01/vlasov4d/`. At most eight active, 40 additional GPU-hours total. Reserve up to 6 hours for reference panels, 8 for training and accuracy, 14 for timing, 4 for scaling and 8 for recovery. Archive pilot outputs and preserve its code and data. No writes to main.
 
 ## Amendments
+
+### A1 · 2026-12-17 · after the first training panels
+
+The Landau job `n2l` failed at strict JSON serialization. The smallest velocity rule produced diverging coefficients on every case. Preserve the failed attempt, weights and checksums. Accept no accuracy or cost value from it. Repeat all settings in `n2lb` with identical seeds, recording a null score and an explicit invalid flag for a nonfinite or nonconverged trajectory. Verify divergence independently from the archived coefficients. The all-rules registered slope is unavailable if a rule fails on the entire cohort. Also give a post-data descriptive slope over all remaining complete rules, with no imputation. Timing jobs may use the frozen checkpoint from the original training provided that its weights are verified against the independently regenerated accepted repeat before analysis. The accuracy and timing populations and all other settings stay unchanged.

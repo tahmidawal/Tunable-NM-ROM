@@ -21,6 +21,7 @@ if [[ "$info" == *"|COMPLETED|"* ]]; then
      done)
 else
     [[ "$info" =~ \|(FAILED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL|CANCELLED)\| ]]
+    if test -e "$D/FAILED.sha256"; then (cd "$D"; sha256sum -c FAILED.sha256 --quiet); fi
     echo "Failed attempt archived"
 fi
 find "$D" -type f -size +50000000c -print0 | xargs -0 -r sha256sum >> LARGE_FILES.sha256

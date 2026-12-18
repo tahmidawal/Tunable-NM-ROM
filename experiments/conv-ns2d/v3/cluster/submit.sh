@@ -16,8 +16,10 @@ case "$TASK" in
  train) files="$files train.py"; hours=4;;
  classical) files="$files trials.py"; hours=3;;
  span) files="$files trials.py bank.py reduced.py lm.py frozen.npz"; hours=7;;
+ floor) files="$files trials.py bank.py reduced.py lm.py frozen.npz"; hours=2;;
  scale|match) files="$files trials.py bank.py reduced.py lm.py frozen.npz bench.py"; hours=6;;
 esac
+ if [[ "$A" == wmatch2 ]]; then hours=4; fi
 secs=$((3600*hours))
 for f in $files; do
   git show "$commit:experiments/conv-ns2d/v3/$f" > "$D/${f##*/}"

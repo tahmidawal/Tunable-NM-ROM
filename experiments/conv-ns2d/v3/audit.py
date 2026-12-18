@@ -226,6 +226,7 @@ def main():
         elif task=="train": worst,ctrl=train(res,z,W)
         elif task=="classical": worst,ctrl=classical(res,z)
         elif task in ("match","scale"): worst,ctrl=bench(res,z,W)
+        elif task=="floor": worst,ctrl=model_audit(res,z,W,["run/32/LSPG/1280/tight","run/128/LSPG/2560/tight"])
         elif task=="span": worst,ctrl=model_audit(res,z,W,["run/32/GAL/80/prod","run/128/LSPG/80/tight","quad/64/512","mesh/96/GAL/4096"])
         else: raise ValueError(task)
     assert min(min(v) for v in ctrl.values())>C['control']

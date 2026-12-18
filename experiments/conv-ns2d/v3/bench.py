@@ -15,7 +15,7 @@ def burn():
     start=clock()
     while clock()-start<C['burn']: jax.block_until_ready(a@a)
 
-def change(u,n):
+def scatter_strip(u,n):
     old=u.shape[-1]
     if old==n: return u
     r=min(old,n)
@@ -131,3 +131,7 @@ def benchmark(rows,z,W,params,task):
             del batch,v
         print('timed',kind,size,steps,len(rows),flush=True)
     return dict(timing_order=order)
+
+def change(u,n):
+    from flow import contiguous
+    return u if u.shape[-1]==n else contiguous(u,n,n//8)

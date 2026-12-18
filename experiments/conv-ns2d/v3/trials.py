@@ -147,3 +147,25 @@ def span(rows,z,W,params):
             del truth_grid
         print('span case',i,len(rows),flush=True)
     return dict(bank=meta)
+
+def floor(rows,z,W,params):
+    import bank,reduced
+    from plan import fine
+    net=dict(np.load('frozen.npz'))
+    k=j.asarray(net['k'])
+    ops={r:reduced.operators(net,r,C['rule'])[0]['LSPG'] for r in C['widths']}
+    for i,p in enumerate(params):
+        ref=reference(p)
+        addfield(z,f'ref/{i}',pack(ref))
+        b=j.asarray(refgrid(ref,N))
+        u=j.asarray(f.initial(N,p))
+        for r in C['widths']:
+            G=j.asarray(net['G'][:,:r])
+            a0,c=bank.project(u,k,G)
+            for s,lev in fine:
+                a,info=reduced.evolve('LSPG',s)(a0,p[-1],ops[r],C[lev])
+                value=score(bank.decoder(N,False)(a,c,k,G),b)
+                name=f'run/{r}/LSPG/{s}/{lev}/{i}'
+                rows[name]=model_record(W,name,a,c,info,mesh=N,scores=value.tolist(),level=lev)
+        print('extended case',i,len(rows),flush=True)
+    return dict(levels=fine)

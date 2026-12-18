@@ -70,6 +70,10 @@ def main():
             from trials import classical,span
             params=draw(C["seed"],C["cases"])
             meta=(classical if task=="classical" else span)(rows,z,W,params)
+        elif task=="floor":
+            from trials import floor
+            params=draw(C["seed"],C["cases"])
+            meta=floor(rows,z,W,params)
         elif task in ("match","scale"):
             from bench import benchmark
             params=draw(C["seed"],C["cases"])

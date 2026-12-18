@@ -31,7 +31,7 @@ def load(p):
 
 
 def verify(a,predelete=False):
-    task = re.fullmatch('w(pilot|refine|train|span|scale|match|classical)[0-9]*',a).group(1)
+    task = re.fullmatch('w(pilot|refine|train|span|scale|match|classical|floor)[0-9]*',a).group(1)
     D = Path('runs')/a
     root = D/'archive'
     out = root/'output'
@@ -47,8 +47,8 @@ def verify(a,predelete=False):
     prov = manifest(root/'MANIFEST.sha256')
     required=set('run.py plan.py audit.py fd.py flow.py job.sh study.json COMMIT.txt'.split())
     if task=="train": required.add("train.py")
-    if task in ("classical","span","scale","match"): required.add("trials.py")
-    if task in ("span","scale","match"): required.update(["bank.py","lm.py","reduced.py","frozen.npz"])
+    if task in ("classical","span","scale","match","floor"): required.add("trials.py")
+    if task in ("span","scale","match","floor"): required.update(["bank.py","lm.py","reduced.py","frozen.npz"])
     if task in ("scale","match"): required.add("bench.py")
     assert set(prov)==required
     for p,h in prov.items():
@@ -94,7 +94,7 @@ def verify(a,predelete=False):
                 continue
         assert len(v["scores"])==(6 if task=="scale" else 21) and np.isfinite(v["scores"]).all() and min(v["scores"])>=0
     if task in ("match","scale"): assert sorted(res["meta"]["timing_order"])==sorted(rows)
-    if task in ("span","scale","match"): assert sha(Path("frozen.npz"))==prov["frozen.npz"]
+    if task in ("span","scale","match","floor"): assert sha(Path("frozen.npz"))==prov["frozen.npz"]
     if task=="span": assert all(v["gap"]<1e-9 and v["seen"]>=C["energy"] for v in res["meta"]["bank"].values())
     assert gate['worst']<1e-9
     assert min(min(z) for z in gate['controls'].values())>C['control']

@@ -25,7 +25,7 @@ def freq(n):
     return k[:,None], k[None,:]
 
 
-def resize(f, target):
+def scatter_copy(f, target):
     """Restrict or pad normalized coefficients. Inputs have no relevant Nyquist mode."""
     source = f.shape[-1]
     if source == target:
@@ -168,3 +168,18 @@ def velocity(w,nout=None):
     l=modes(min(nout,n))[None,:]
     out[...,k,l]=f[...,k,l]
     return out
+
+def contiguous(f,n,nx):
+    # Keep exactly [-m/2+1, m/2-1] on each even axis in FFT order.
+    def along(u,size,axis):
+        old=u.shape[axis]
+        half=min(old,size)//2
+        left=jax.lax.slice_in_dim(u,0,half,axis=axis)
+        right=jax.lax.slice_in_dim(u,old-half+1,old,axis=axis)
+        shape=list(u.shape)
+        shape[axis]=size-2*half+1
+        return j.concatenate((left,j.zeros(shape,u.dtype),right),axis=axis)
+    return along(along(f,nx,-2),n,-1)
+
+def resize(f,target):
+    return f if f.shape[-1]==target else contiguous(f,target,target)

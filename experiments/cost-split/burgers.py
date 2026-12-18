@@ -106,9 +106,9 @@ class Panel:
     def full(self,L,method):
         return dirichlet.build(self.d,L,method,self.cfg['full'])
 
-    def rom(self,L):
+    def build_rows(self,L):
+        """Offline, device-resident decoder table shared by subsequent queries."""
         d = self.d
-        s = self.cfg['steps']
         count = (L-1)**d
         # Form separate aligned blocks. No concatenation of the entire fine basis.
         rot = j.asarray(self.rot)
@@ -119,6 +119,12 @@ class Panel:
                      for k in range(first,stop,2**15)]
             rows.append(j.concatenate(tiles).block_until_ready())
             del tiles
+        return rows
+
+    def rom(self,L):
+        d = self.d
+        s = self.cfg['steps']
+        rows = self.build_rows(L)
 
         @jax.jit
         def encode(u, cold):

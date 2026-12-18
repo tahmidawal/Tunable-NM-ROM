@@ -22,6 +22,13 @@ if [ "$state" = COMPLETED ]; then
     grep -qE "$pat" "$D/logs/$JOB.out"
   done
   if [[ $TAG != report ]]; then grep -q 'output/Model_.*npz' "$D/OUTPUTS.sha256"; else grep -q "^REPORT CHECKED$" "$D/logs/$JOB.out"; fi
+  if grep -q 'basis_build.py' "$D/run.sbatch"; then
+    grep -q '^BASIS CHECKED$' "$D/logs/$JOB.out"
+    jq -e --arg id "$JOB" --arg commit "$(cat "$D/COMMIT.txt")" '
+      .job==$id and .commit==$commit and .jax_backend=="gpu" and
+      .dtype=="float64" and .precision=="highest" and (.panels|keys)==["b2","b3"]
+    ' "$D/output/checks/basis.json"
+  fi
   if grep -Ei "captured.*constant|out of memory|oom-kill|no space left|cuInit.*failed" "$D/logs/$JOB."*; then echo "Review log before removing"; exit 4; fi
   jq -e --arg id "$JOB" --arg commit "$(cat "$D/COMMIT.txt")" '.job==$id and .commit==$commit and .jax_backend=="gpu" and .dtype=="float64" and .precision=="highest"' "$D/output/result.json"
 fi

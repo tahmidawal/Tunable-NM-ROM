@@ -6,7 +6,7 @@ D="$L/archive"
 grep -q '^REPORT CHECKED$' "$D/logs/$(cat "$L/job.id").out"
 (cd "$D"; sha256sum -c ARCHIVE.sha256 --quiet; sha256sum -c OUTPUTS.sha256 --quiet)
 mkdir -p checks figures
-cp "$D/output/checks/summary.json" checks/
+cp "$D/output/checks/"*.json checks/
 cp "$D/output/figures/"{*.png,*.json} figures/
 cp "$D/output/"{REPORT,LAB-LOG-ENTRY}.md .
 jq -Rn '[inputs|split("|")|{id:.[0],name:.[1],state:.[2],seconds:(.[3]|tonumber)}] |

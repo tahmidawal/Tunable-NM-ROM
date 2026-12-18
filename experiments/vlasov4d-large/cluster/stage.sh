@@ -5,6 +5,7 @@ panel=$2 gpu=$3 hours=$4
 [[ $panel =~ ^(pilot|train|ref[0-5]|match|scale)$ && $hours =~ ^[1-9]$ ]]
 constraint=''
 case "$gpu" in
+  big) constraint='#SBATCH --constraint=a100-80G|h100|h200';;
   a100big) gpu=a100; constraint='#SBATCH --constraint=a100-80G';;
   a100|h100|h200) ;;
   *) exit 1;;
@@ -30,5 +31,6 @@ if [[ $panel == match || $panel == scale ]]; then
 fi
 (cd "$D"
  sed -e "s@JOBDIR@$NS/$A@g;s/ATTEMPT/$A/g;s/GPU_TYPE/$gpu/g;s/^CONSTRAINT$/$constraint/;s/HOURS/0$hours/;s/PANEL/$panel/" job.in > run.sbatch
+ if [[ "$gpu" == big ]]; then sed -i "s/gres=gpu:big:1/gres=gpu:1/" run.sbatch; fi
  bash -n run.sbatch
  find . -maxdepth 1 -type f ! -name MANIFEST.sha256 -printf '%f\n' | sort | xargs sha256sum > MANIFEST.sha256)

@@ -148,7 +148,8 @@ def reference_rows():
         assert row['case'] == i
         stats = np.array(row['stats'])
         rate = fit(stats[1:, 0], row['params'][0])
-        records.append(dict(rate=rate, init=stats[0, 1:4], row=row))
+        samples = np.load(out/f'case{i}.npz')['sample']
+        records.append(dict(sample=samples, rate=rate, init=stats[0, 1:4], row=row))
     return records
 
 
@@ -192,6 +193,13 @@ def panels(attempt):
             nxt = (i+1) % count
             truth = dict(np.load(out/f'c{i}x{n}.npz'))
             assert truth['params'].tolist() == row['params']
+            # The origin is common to all interpolation lattices. A larger common
+            # velocity sublattice ties the matching archive to each reference job.
+            refsample = refs[i]["sample"]
+            if scale:
+                gate.compare(truth["sample"][:, 0, 0, 0, 0], refsample[3::4, 0, 0, 0, 0])
+            else:
+                gate.compare(truth["sample"][:, 0, 0, ::2, ::2], refsample[:, 0, 0, ::3, ::3])
             gate.compare(np.hypot(n*norm(truth['proj']), truth['orth']), truth['amp'])
             if not scale:
                 fine = dict(np.load(out/f'fine{i}.npz'))

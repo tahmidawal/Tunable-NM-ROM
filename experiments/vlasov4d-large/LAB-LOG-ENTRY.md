@@ -1,26 +1,32 @@
 ### V2 · Nonlinear Vlasov–Poisson on Tufts
 
-V2 used 11 Tufts jobs and 3,171 GPU-seconds (0.88083 GPU-hours), including the excluded attempt. Across both studies the lane used 21 jobs and 2.1356 GPU-hours.
+V2 used 13 Tufts jobs and 7,269 GPU-seconds (2.0192 GPU-hours), including the excluded attempt. V2-A3 used 4,098 GPU-seconds (1.1383 GPU-hours) of that total. Across both studies the lane used 23 jobs and 3.2739 GPU-hours.
 
-Runs and checks are under `experiments/vlasov4d-large/v2/` on the lane branch. v2p 8475129, v2t 8475154, v2m 8475180, v2s 8475181, v2r0 8475182, v2r1 8475183, v2r2 8475184, v2r3 8475185, v2r4 8475186, v2r5 8475187, v2ma 8475227.
+Runs and checks are under `experiments/vlasov4d-large/v2/` on the lane branch. v2p 8475129, v2t 8475154, v2m 8475180, v2s 8475181, v2r0 8475182, v2r1 8475183, v2r2 8475184, v2r3 8475185, v2r4 8475186, v2r5 8475187, v2ma 8475227, a3val 8475870, a3time 8475893.
+
+**Registered V2. The bank was faster in the weakly nonlinear beam test.** At width 16, the bank returned 8 full distributions with 205,520,896 points each in 54.211 ms. Dense-time peak error was 0.22103% median and 0.23245% worst. The fastest classical method matching both, the nonlinear real FFT solver on 80×128 with 8 steps, took 401.37 ms. Classical time divided by bank time was **7.404× [7.355×, 7.451×]**.
+
+**POST-DATA V2-A3.** The expanded menu gave **7.382× [7.331×, 7.445×]** for the dense joint match. The bank remained faster. The full-distribution solver (real 80×128 / 8) retained first place at 401.37 ms. The cheapest qualifying perturbation solver (delta 80×128 / 8) took 401.50 ms. The two were effectively tied. The perturbation solver won 38.15% of paired bootstrap draws. The retimed bank took 54.368 ms. The output subset gave 7.382× [7.331×, 7.445×] using the same dense timing.
+
+Removing the background interpolation error made smaller velocity grids accurate enough. At spatial side 80 and velocity side 120, the median dense error fell from 0.38378% to 0.12083%. Including FFT interpolation, the perturbation method took 496.08 ms there. The expanded menu left the winner unchanged within the new allocation. The change in the headline ratio reflects retiming.
+
+On the registered output subset the joint match was real 80×128 / 8, giving **7.404× [7.355×, 7.451×]**. Output-time scoring reuses the dense trajectory timing and supplies no independent time measurement. The bank exceeded 1% on 0 of 6 dense trajectories. Physics flags affected 0 bank and 0 matching classical trajectories.
+
+The registered classical match reached 0.068807% median and 0.072063% worst. The tighter matching margin was 0.15223%. The largest combined refinement diagnostic was 0.1144%. The margin exceeds that diagnostic. The selection is relative to the discrete reference. Refinement gaps do not bound continuum error.
 
 The best linearized solver missed the 1% target by factors of 16.963 and 16.061 on the two development cases, above the required factor of 10. The smallest passing grid in the nonlinear pilot was 96×120, or 132,710,400 points. The wider, pre-registered test menu also included smaller grids. Its smallest passing nonlinear grid was real 64×128 / 8 (67,108,864 points), with 0.80492% worst dense error. That satisfies 1% but misses the bank’s error. The best linearized median on held-out dense frames was 15.967%.
 
-**The bank was faster in the nonlinear beam test.** At width 16, the bank returned 8 full distributions with 205,520,896 points each in 54.211 ms. Dense-time peak error was 0.22103% median and 0.23245% worst. The fastest classical method matching both, the nonlinear real FFT solver on 80×128 with 8 steps, took 401.37 ms. Classical time divided by bank time was **7.404× [7.355×, 7.451×]**.
-
-For output times the joint match was real 80×128 / 8, giving **7.404× [7.355×, 7.451×]**. Both comparisons charge the entire dense trajectory. The bank exceeded 1% on 0 of 6 dense trajectories. Physics flags affected 0 bank and 0 matching classical trajectories.
-
-The classical method reached 0.068807% median and 0.072063% worst. The tighter matching margin was 0.15223%. The largest combined refinement diagnostic was 0.1144%. The margin exceeds that diagnostic. The selection is relative to the discrete reference. Refinement gaps do not bound continuum error.
+**Width was effectively inert here.** Widths 8–24 gave 0.2210–0.2212% median dense error. The learned axis factors and joint spatial compression set the error floor. Projecting the held-out fields onto that full product space before truncating the bank gives 0.22092% median peak error. The largest training reconstruction error was 0.254%.
 
 Median early density slopes were -0.50947 for the reference, -0.50937 for the bank and -0.50953 for its classical match. Maximum bank drifts in mass, total energy and distribution norm were 3.1492e-08, 5.736e-08, 3.4515e-07, respectively.
 
-Both methods met 1% at 5 of 5 scaling sizes. The worst bank error over all sizes was 0.22947%. The total exponents were 0.62759 [0.61951, 0.63849] for the bank and 0.90425 [0.90425, 0.90668] for the nonlinear real FFT. The timed bank decode alone had exponent 1.0168 [1.0032, 1.0187].
+Both methods met 1% at 5 of 5 scaling sizes. The worst bank error over all sizes was 0.22947%. The total exponents were 0.62759 [0.61951, 0.63849] for the bank and 0.90425 [0.90425, 0.90668] for the nonlinear real FFT. The low total exponent comes from the fixed-cost coefficient solve. Timed decoding alone scales with exponent 1.0168 [1.0032, 1.0187].
 
-Independent V2 replay reproduced 1,305 comparisons, rejected all 392 case swaps and 392 time shifts, and reproduced 96,048 selections and 14,007 slope calculations including resamples. The largest scaled discrepancy was 1.3722e-13.
+Independent V2 replay reproduced 2,957 comparisons, rejected all 888 case swaps and 888 time shifts, and reproduced 288,144 selections and 14,007 slope calculations including resamples. The largest scaled discrepancy was 1.3722e-13.
 
-V2-A1 excluded job 8475180 in full after GPU memory allocation failures. Job 8475227 repeated the entire menu after moving the scoring reference off device during timing and changing the allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. The original Gram check failed and the corrected replay passed at the original tolerance. No solver, cohort, target or match rule changed.
+V2-A1 excluded job 8475180 in full after GPU memory allocation failures. Job 8475227 repeated the entire menu after moving the scoring reference off device during timing and changing the allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. The original Gram check failed and the corrected replay passed at the original tolerance. A1 and A2 left the solver menu, cohort, target and match rule intact. A3 expands the menu after data review.
 
-This experiment tests a short, finite-amplitude interaction through $T=0.3$ with 4 prescribed initial waves and a narrow parameter range. It does not establish saturation, arbitrary-spectrum generalization, a break-even training volume, or superiority to every possible nonlinear solver. The bank learned its spatial functions from snapshots. The initial waves enter only through the family, initial projection and diagnostics.
+This is a **short, weakly nonlinear cold-beam transient**. It runs to $T=0.3$, about 5% of a plasma period, with no trapping or saturation. The parameter box is narrow, $a\in[0.030,0.034)$ and $k\in[0.49,0.51)$. The bank learned spatial functions from snapshots. The 4 prescribed initial waves enter through the family, cold projection and diagnostics. Generalization to broadband excitations, long-time dynamics and recovery of training costs remain open.
 
 [Registration](DESIGN-v2.md) · [Combined report](REPORT.md)
 

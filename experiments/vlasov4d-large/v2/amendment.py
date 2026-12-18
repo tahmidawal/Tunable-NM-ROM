@@ -14,7 +14,7 @@ def background(m,dst,sigma,amps):
         v = np.linspace(-6,6,n,endpoint=False)
         return sum(np.exp(-.5*((v-c)/sigma)**2) for c in (-3,3))/(2*sigma*np.sqrt(2*np.pi))
     src = marginal(m)
-    h = resample(src,dst)
+    h = src if m==dst else resample(src,dst)
     ft = np.fft.rfft(src)/m
     if m<dst:
         ft[-1] *= .5

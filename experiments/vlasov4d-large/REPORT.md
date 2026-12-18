@@ -1,20 +1,26 @@
 # When does the ordered bank beat classical Vlasov–Poisson solvers?
 
-These are final results for two registered families. The nonlinear study comes first. The original weak-wave study follows with its off-lattice failure and interpretation corrected.
+These are final results for two registered families. Registered V2 comes first, followed by its post-data fairness check. The original weak-wave study follows with its off-lattice failure and interpretation corrected.
 
-## V2 · Nonlinear interactions of cold beams
+## V2 · A weakly nonlinear cold-beam transient
 
-**The bank was faster in the nonlinear beam test.** At width 16, the bank returned 8 full distributions with 205,520,896 points each in 54.211 ms. Dense-time peak error was 0.22103% median and 0.23245% worst. The fastest classical method matching both, the nonlinear real FFT solver on 80×128 with 8 steps, took 401.37 ms. Classical time divided by bank time was **7.404× [7.355×, 7.451×]**.
+**Registered V2. The bank was faster in the weakly nonlinear beam test.** At width 16, the bank returned 8 full distributions with 205,520,896 points each in 54.211 ms. Dense-time peak error was 0.22103% median and 0.23245% worst. The fastest classical method matching both, the nonlinear real FFT solver on 80×128 with 8 steps, took 401.37 ms. Classical time divided by bank time was **7.404× [7.355×, 7.451×]**.
 
-For output times the joint match was real 80×128 / 8, giving **7.404× [7.355×, 7.451×]**. Both comparisons charge the entire dense trajectory. The bank exceeded 1% on 0 of 6 dense trajectories. Physics flags affected 0 bank and 0 matching classical trajectories.
+**POST-DATA V2-A3.** The expanded menu gave **7.382× [7.331×, 7.445×]** for the dense joint match. The bank remained faster. The full-distribution solver (real 80×128 / 8) retained first place at 401.37 ms. The cheapest qualifying perturbation solver (delta 80×128 / 8) took 401.50 ms. The two were effectively tied. The perturbation solver won 38.15% of paired bootstrap draws. The retimed bank took 54.368 ms. The output subset gave 7.382× [7.331×, 7.445×] using the same dense timing.
 
-![Matched query costs and normalized scaling on accurate grids](v2/costs.svg)
+Removing the background interpolation error made smaller velocity grids accurate enough. At spatial side 80 and velocity side 120, the median dense error fell from 0.38378% to 0.12083%. Including FFT interpolation, the perturbation method took 496.08 ms there. The expanded menu left the winner unchanged within the new allocation. The change in the headline ratio reflects retiming.
 
-The classical method reached 0.068807% median and 0.072063% worst. The tighter matching margin was 0.15223%. The largest combined refinement diagnostic was 0.1144%. The margin exceeds that diagnostic. The selection is relative to the discrete reference. Refinement gaps do not bound continuum error.
+On the registered output subset the joint match was real 80×128 / 8, giving **7.404× [7.355×, 7.451×]**. Output-time scoring reuses the dense trajectory timing and supplies no independent time measurement. The bank exceeded 1% on 0 of 6 dense trajectories. Physics flags affected 0 bank and 0 matching classical trajectories.
+
+![Registered V2 query costs and normalized scaling on accurate grids](v2/costs.svg)
+
+The registered classical match reached 0.068807% median and 0.072063% worst. The tighter matching margin was 0.15223%. The largest combined refinement diagnostic was 0.1144%. The margin exceeds that diagnostic. The selection is relative to the discrete reference. Refinement gaps do not bound continuum error.
+
+This is a **short, weakly nonlinear cold-beam transient**. It runs to $T=0.3$, about 5% of a plasma period, with no trapping or saturation. The parameter box is narrow, $a\in[0.030,0.034)$ and $k\in[0.49,0.51)$. The bank learned spatial functions from snapshots. The 4 prescribed initial waves enter through the family, cold projection and diagnostics. Generalization to broadband excitations, long-time dynamics and recovery of training costs remain open.
+
+**Width was effectively inert here.** Widths 8–24 gave 0.2210–0.2212% median dense error. The learned axis factors and joint spatial compression set the error floor. Projecting the held-out fields onto that full product space before truncating the bank gives 0.22092% median peak error. The largest training reconstruction error was 0.254%.
 
 The best linearized solver missed the 1% target by factors of 16.963 and 16.061 on the two development cases, above the required factor of 10. The smallest passing grid in the nonlinear pilot was 96×120, or 132,710,400 points. The wider, pre-registered test menu also included smaller grids. Its smallest passing nonlinear grid was real 64×128 / 8 (67,108,864 points), with 0.80492% worst dense error. That satisfies 1% but misses the bank’s error. The best linearized median on held-out dense frames was 15.967%.
-
-This experiment tests a short, finite-amplitude interaction through $T=0.3$ with 4 prescribed initial waves and a narrow parameter range. It does not establish saturation, arbitrary-spectrum generalization, a break-even training volume, or superiority to every possible nonlinear solver. The bank learned its spatial functions from snapshots. The initial waves enter only through the family, initial projection and diagnostics.
 
 ### How the regime qualified
 
@@ -121,7 +127,7 @@ The slope fits the log absolute amplitude of the first prescribed density wave a
 
 ### Fixed-step scaling on accurate grids
 
-Both methods met 1% at 5 of 5 scaling sizes. The worst bank error over all sizes was 0.22947%. The total exponents were 0.62759 [0.61951, 0.63849] for the bank and 0.90425 [0.90425, 0.90668] for the nonlinear real FFT. The timed bank decode alone had exponent 1.0168 [1.0032, 1.0187].
+Both methods met 1% at 5 of 5 scaling sizes. The worst bank error over all sizes was 0.22947%. The total exponents were 0.62759 [0.61951, 0.63849] for the bank and 0.90425 [0.90425, 0.90668] for the nonlinear real FFT. The low total exponent comes from the fixed-cost coefficient solve. Timed decoding alone scales with exponent 1.0168 [1.0032, 1.0187].
 
 On a separate allocation the first 3 cases returned 2 frames per request. Real FFT used 16 steps and the bank used 48. The bank computed every coefficient frame. Fit $\log t=b+\alpha\log(N_x^2 N_v^2)$ across the common passing sizes, with the same sizes in every resample. The rate reflects the fixed solve and grid-dependent output together. These are finite-range fits. The linearized solver failed development accuracy, so no scaling fit was registered for it.
 
@@ -200,9 +206,140 @@ A native real FFT has no separate decode stage. The bank’s full-field output c
 
 </details>
 
+### V2-A3 · POST-DATA check of the classical background treatment
+
+The registered nonlinear methods carried the full distribution to the output lattice. The bank added the analytic equilibrium $F$ at the output points. The additional solver evolves $g=f-F$ and retains nonlinear feedback from the field generated by $g$. Each electric kick shifts $g$ spectrally and adds the analytic difference $F(w+hE)-F(w)$. The final spatial transform is shared with the drift. Both axes of each enlarged coordinate pair use FFT zero padding with split Nyquist modes. The timer includes inverse transforms, interpolation and adding $F$ on the output grid.
+
+The A100 validation job 8475870 preceded timing. On 128×144, the largest relative difference from full-distribution evolution was 0.0025784%. Both methods passed the physics checks. The independent interpolation comparison used 80×112 to 112×128.
+
+| Pilot | Fine discrepancy | Padding gap | Full slope | Delta slope | Slope gap | Delta mass drift | Delta energy drift | Delta norm drift |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0.0025664% | 1.2056e-14 | -0.50274 | -0.50274 | 8.9314e-08 | 2.1316e-14 | 1.2168e-07 | 7.1611e-11 |
+| 1 | 0.0025784% | 1.2055e-14 | -0.5009 | -0.5009 | 8.9982e-08 | 2.1316e-14 | 1.0832e-07 | 6.4855e-11 |
+
+We retimed all 46 original configurations and 35 new candidates on one NVIDIA A100 80GB PCIe in job 8475893. The same cases, weights, output grid, score windows, repetition protocol and 2,000 paired resamples apply. We had already seen these cases. The comparison is a sensitivity analysis. No timing from the registered allocation enters these ratios.
+
+Within this job, restricting the menu to the original methods gave real 80×128 / 8 at 401.37 ms and a dense joint ratio of 7.382× [7.331×, 7.445×]. The cheapest qualifying perturbation method was delta 80×128 / 8 at 401.5 ms, with a ratio of 7.385× [7.336×, 7.455×].
+
+The amended joint match clears both error thresholds by more than the largest observed refinement diagnostic (0.1144%).
+
+| Window | Menu | Rule | Fastest match | Time ms | Median | Worst | Ratio and CI | Misses |
+|---|---|---|---|---|---|---|---|---|
+| dense | inclusive | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | inclusive | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | inclusive | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | nonlinear | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | nonlinear | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | nonlinear | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | original | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | original | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | original | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| dense | delta | median | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+| dense | delta | worst | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+| dense | delta | joint | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+| output | inclusive | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | inclusive | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | inclusive | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | nonlinear | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | nonlinear | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | nonlinear | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | original | median | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | original | worst | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | original | joint | real 80×128 / 8 | 401.37 | 0.068807% | 0.072063% | 7.382× [7.331×, 7.445×] | 0 |
+| output | delta | median | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+| output | delta | worst | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+| output | delta | joint | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 7.385× [7.336×, 7.455×] | 0 |
+
+
+The fastest method can change across case resamples. The counts below use the expanded menu and include reselection in each draw. They measure sensitivity to the cases, with the recorded timings fixed. Small time differences alone give weak evidence of a general ordering.
+
+| Dense joint winner | Draws | Share of matched draws |
+|---|---|---|
+| real 80×128 / 8 | 1237 | 61.85% |
+| delta 80×128 / 8 | 763 | 38.15% |
+
+For Bank 16, inclusive admits the entire expanded menu. Nonlinear drops the linearized entries. Original restricts selection to the retimed registered configurations. Delta restricts it to the new perturbation method. Every ratio uses the same retimed bank. The uncertainty intervals condition on the tested methods and observed cases.
+
+| Method | Total ms | Encode ms | Solve ms | Decode ms | Median slope | Rate gap | Mass drift | Energy drift | Norm drift | Flags |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bank 16 | 54.368 | 0.081161 | 8.3879 | 45.957 | -0.50937 | 0.0001031 | 3.1492e-08 | 5.736e-08 | 3.4515e-07 | 0 |
+| real 80×128 / 8 | 401.37 | 12.982 | 296.66 | 91.588 | -0.50953 | 6.203e-05 | 6.6613e-15 | 1.3307e-07 | 3.2779e-10 | 0 |
+| delta 80×128 / 8 | 401.5 | 13.006 | 216.07 | 172.55 | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 7.2952e-09 | 0 |
+
+#### How much of the error came from the background?
+
+The background column measures $\|I F_{\rm coarse}-F_{\rm output}\|_2/\|g(0)\|_2$, taking the median across the same initial conditions. The other columns are measured trajectory errors or times from the new job. The background term alone is diagnostic. It cannot be subtracted from the full error norm. The two methods also differ in their velocity kick and interpolation cost.
+
+| Full method | Background only | Full ms | Full median | Full worst | Delta method | Delta ms | Delta median | Delta worst |
+|---|---|---|---|---|---|---|---|---|
+| fft 80×112 / 8 | 1.1582% | 458.36 | 1.0672% | 1.0944% | delta 80×112 / 8 | 454.54 | 0.2655% | 0.26581% |
+| real 80×120 / 8 | 0.41589% | 405.44 | 0.38378% | 0.39353% | delta 80×120 / 8 | 496.08 | 0.12083% | 0.1225% |
+| real 80×128 / 8 | 0% | 401.37 | 0.068807% | 0.072063% | delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% |
+
+The smallest velocity side in a qualifying delta configuration was 116. At that side delta 80×116 / 8 took 526.84 ms including 314.06 ms to reconstruct the output. This grid limit applies only to the tested delta configurations under the dense joint rule.
+
+The stage boundary moves with the implementation. The full solver finishes drift in the solve stage. Delta passes the spatial spectrum to its decoder, which finishes that drift while interpolating. The total includes all work in both cases.
+
+<details>
+<summary>Post-data matches across bank widths and every added solver</summary>
+
+| Window | Method | Median joint limit | Worst joint limit | Winner | Joint ratio and CI | Misses |
+|---|---|---|---|---|---|---|
+| dense | Bank 8 | 0.22122% | 0.23256% | real 80×128 / 8 | 7.408× [7.333×, 7.498×] | 0 |
+| dense | Bank 12 | 0.22102% | 0.23244% | real 80×128 / 8 | 7.431× [7.388×, 7.502×] | 0 |
+| dense | Bank 16 | 0.22103% | 0.23245% | real 80×128 / 8 | 7.382× [7.331×, 7.445×] | 0 |
+| dense | Bank 24 | 0.22106% | 0.23248% | real 80×128 / 8 | 7.531× [7.485×, 7.541×] | 0 |
+| output | Bank 8 | 0.22122% | 0.23256% | real 80×128 / 8 | 7.408× [7.333×, 7.498×] | 0 |
+| output | Bank 12 | 0.22102% | 0.23244% | real 80×128 / 8 | 7.431× [7.388×, 7.502×] | 0 |
+| output | Bank 16 | 0.22103% | 0.23245% | real 80×128 / 8 | 7.382× [7.331×, 7.445×] | 0 |
+| output | Bank 24 | 0.22106% | 0.23248% | real 80×128 / 8 | 7.531× [7.485×, 7.541×] | 0 |
+
+
+| Method | Time ms | Dense median | Dense worst | Output median | Output worst | Slope | Rate gap | Mass drift | Energy drift | Norm drift | Flags | Outliers |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| delta 64×128 / 8 | 312.79 | 0.76908% | 0.80544% | 0.76908% | 0.80544% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 6.9678e-09 | 0 | 0 |
+| delta 80×80 / 8 | 314.31 | 6.8628% | 6.8697% | 6.8628% | 6.8697% | -0.50952 | 5.0621e-05 | 9.3764e-08 | 3.1686e-07 | 0.00010805 | 5 | 0 |
+| delta 80×88 / 8 | 330.96 | 3.3566% | 3.3598% | 3.3566% | 3.3598% | -0.50953 | 5.8129e-05 | 5.5429e-09 | 2.8374e-07 | 3.0141e-05 | 0 | 0 |
+| delta 72×128 / 8 | 353.23 | 0.74348% | 0.77847% | 0.74348% | 0.77847% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 2.1061e-08 | 0 | 0 |
+| delta 80×96 / 8 | 380.77 | 1.5252% | 1.5266% | 1.5252% | 1.5266% | -0.50953 | 5.9717e-05 | 2.4175e-10 | 2.0944e-07 | 7.0736e-06 | 0 | 0 |
+| delta 80×100 / 8 | 384.56 | 1.0016% | 1.0024% | 1.0016% | 1.0024% | -0.50953 | 6.1578e-05 | 4.5057e-11 | 4.9127e-08 | 3.2182e-06 | 0 | 0 |
+| delta 76×128 / 8 | 399.65 | 0.31382% | 0.32898% | 0.31382% | 0.32898% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 8.9682e-08 | 0 | 0 |
+| delta 80×128 / 8 | 401.5 | 0.074797% | 0.077777% | 0.074797% | 0.077777% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 7.2952e-09 | 0 | 0 |
+| delta 78×128 / 8 | 416.07 | 0.11509% | 0.12047% | 0.11509% | 0.12047% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 1.5377e-08 | 0 | 0 |
+| delta 72×112 / 8 | 416.61 | 0.78574% | 0.81872% | 0.78574% | 0.81872% | -0.50953 | 6.0653e-05 | 1.3223e-13 | 1.3729e-07 | 2.5221e-07 | 0 | 0 |
+| delta 84×128 / 8 | 423.65 | 0.072269% | 0.074968% | 0.072269% | 0.074968% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 6.9684e-09 | 0 | 0 |
+| delta 80×108 / 8 | 425.95 | 0.41442% | 0.41486% | 0.41442% | 0.41486% | -0.50953 | 6.1149e-05 | 1.2554e-12 | 8.4075e-08 | 5.899e-07 | 0 | 0 |
+| delta 80×104 / 8 | 450.03 | 0.6477% | 0.64828% | 0.6477% | 0.64828% | -0.50953 | 6.0364e-05 | 7.7982e-12 | 1.6249e-07 | 1.4055e-06 | 0 | 0 |
+| delta 76×112 / 8 | 453 | 0.40417% | 0.41567% | 0.40417% | 0.41567% | -0.50953 | 6.0653e-05 | 1.3223e-13 | 1.3729e-07 | 3.2078e-07 | 0 | 0 |
+| delta 72×120 / 8 | 453.01 | 0.74948% | 0.78417% | 0.74948% | 0.78417% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 4.9983e-08 | 0 | 0 |
+| delta 80×112 / 8 | 454.54 | 0.2655% | 0.26581% | 0.2655% | 0.26581% | -0.50953 | 6.0653e-05 | 1.3234e-13 | 1.3729e-07 | 2.3846e-07 | 0 | 0 |
+| delta 78×112 / 8 | 465.67 | 0.27954% | 0.28125% | 0.27954% | 0.28125% | -0.50953 | 6.0653e-05 | 1.3234e-13 | 1.3729e-07 | 2.4653e-07 | 0 | 0 |
+| delta 84×112 / 8 | 471.76 | 0.2648% | 0.26506% | 0.2648% | 0.26506% | -0.50953 | 6.0653e-05 | 1.3223e-13 | 1.3729e-07 | 2.3813e-07 | 0 | 0 |
+| delta 76×120 / 8 | 494.45 | 0.32785% | 0.34231% | 0.32785% | 0.34231% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 1.186e-07 | 0 | 0 |
+| delta 80×120 / 8 | 496.08 | 0.12083% | 0.1225% | 0.12083% | 0.1225% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 3.6218e-08 | 0 | 0 |
+| delta 78×120 / 8 | 508.4 | 0.14917% | 0.1532% | 0.14917% | 0.1532% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 4.4299e-08 | 0 | 0 |
+| delta 84×120 / 8 | 514.41 | 0.11928% | 0.12074% | 0.11928% | 0.12074% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 3.5891e-08 | 0 | 0 |
+| delta 96×128 / 8 | 523.17 | 0.071582% | 0.074196% | 0.071582% | 0.074196% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 6.9888e-09 | 0 | 0 |
+| delta 80×116 / 8 | 526.84 | 0.17398% | 0.17494% | 0.17398% | 0.17494% | -0.50953 | 6.0961e-05 | 4.3743e-14 | 1.0186e-07 | 9.3432e-08 | 0 | 0 |
+| delta 96×112 / 8 | 548.94 | 0.26462% | 0.26487% | 0.26462% | 0.26487% | -0.50953 | 6.0653e-05 | 1.3223e-13 | 1.3729e-07 | 2.3815e-07 | 0 | 0 |
+| delta 80×128 / 16 | 580.96 | 0.061452% | 0.064784% | 0.061452% | 0.064784% | -0.50948 | 1.2971e-05 | 4.6629e-15 | 3.2988e-08 | 6.6947e-09 | 0 | 0 |
+| delta 80×124 / 8 | 589.19 | 0.091343% | 0.09371% | 0.091343% | 0.09371% | -0.50953 | 6.0885e-05 | 1.5321e-14 | 1.1015e-07 | 1.4779e-08 | 0 | 0 |
+| delta 96×120 / 8 | 603.51 | 0.11887% | 0.12026% | 0.11887% | 0.12026% | -0.50953 | 6.0773e-05 | 3.4195e-14 | 1.2502e-07 | 3.5912e-08 | 0 | 0 |
+| delta 112×128 / 8 | 614.11 | 0.052924% | 0.053366% | 0.052924% | 0.053366% | -0.50953 | 6.082e-05 | 2.4425e-15 | 1.1953e-07 | 6.9674e-09 | 0 | 0 |
+| delta 96×128 / 16 | 795.11 | 0.057494% | 0.060437% | 0.057494% | 0.060437% | -0.50948 | 1.2971e-05 | 4.6629e-15 | 3.2988e-08 | 6.389e-09 | 0 | 0 |
+| delta 80×128 / 32 | 940.03 | 0.060647% | 0.064005% | 0.060647% | 0.064005% | -0.50947 | 1.0171e-06 | 9.3259e-15 | 1.149e-08 | 6.3894e-09 | 0 | 0 |
+| delta 112×128 / 16 | 960.33 | 0.031011% | 0.031071% | 0.031011% | 0.031071% | -0.50948 | 1.2971e-05 | 4.6629e-15 | 3.2988e-08 | 6.3677e-09 | 0 | 0 |
+| delta 96×128 / 32 | 1341.1 | 0.056633% | 0.059601% | 0.056633% | 0.059601% | -0.50947 | 1.0171e-06 | 9.3259e-15 | 1.149e-08 | 6.0839e-09 | 0 | 0 |
+| delta 112×128 / 32 | 1651.5 | 0.029389% | 0.029423% | 0.029389% | 0.029423% | -0.50947 | 1.0171e-06 | 9.3259e-15 | 1.149e-08 | 6.0625e-09 | 0 | 0 |
+| delta 112×128 / 48 | 2344.3 | 0.029347% | 0.029382% | 0.029347% | 0.029382% | -0.50947 | 1.1986e-06 | 1.3989e-14 | 7.5442e-09 | 5.9601e-09 | 0 | 0 |
+
+</details>
+
+Independent replay reproduced 192,096 paired selections including resamples. [All post-data fits](v2/checks/a3fits.json) · [Validation](v2/checks/validate.json) · [Timing checks](v2/checks/a3.json) · [Coordinator verification files](coordination/verify-v2/).
+
 ### Verification, amendments and accounting
 
-Independent V2 replay reproduced 1,305 comparisons, rejected all 392 case swaps and 392 time shifts, and reproduced 96,048 selections and 14,007 slope calculations including resamples. The largest scaled discrepancy was 1.3722e-13.
+Independent V2 replay reproduced 2,957 comparisons, rejected all 888 case swaps and 888 time shifts, and reproduced 288,144 selections and 14,007 slope calculations including resamples. The largest scaled discrepancy was 1.3722e-13.
 
 Independent code rebuilt network values and linearized fields, interpolated them separately and checked direct physical samples. Orthogonal projection and the remaining reference norm allow full-field scoring without keeping each dense array. Spatial block reductions check every measured score. Full-order controls also check signed density to detect wrong pairings even for a reference copy with zero error.
 
@@ -213,8 +350,10 @@ Independent code rebuilt network values and linearized fields, interpolated them
 | [ref](v2/checks/ref.json) | 30 | 3.9384e-16 | 12 | 12 |
 | [scale](v2/checks/scale.json) | 165 | 1.1768e-14 | 30 | 30 |
 | [match](v2/checks/match.json) | 1014 | 1.1768e-14 | 282 | 282 |
+| [validate](v2/checks/validate.json) | 8 | 4.4409e-16 | 4 | 4 |
+| [a3](v2/checks/a3.json) | 1644 | 1.1768e-14 | 492 | 492 |
 
-V2-A1 excluded job 8475180 in full after GPU memory allocation failures. Job 8475227 repeated the entire menu after moving the scoring reference off device during timing and changing the allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. The original Gram check failed and the corrected replay passed at the original tolerance. No solver, cohort, target or match rule changed.
+V2-A1 excluded job 8475180 in full after GPU memory allocation failures. Job 8475227 repeated the entire menu after moving the scoring reference off device during timing and changing the allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. The original Gram check failed and the corrected replay passed at the original tolerance. A1 and A2 left the solver menu, cohort, target and match rule intact. A3 expands the menu after data review.
 
 The following [partial log values](v2/checks/rejected.json) are **invalid and excluded**. The stopped job never produced a complete result or a matched ratio. No timings were pooled with its replacement.
 
@@ -225,7 +364,7 @@ The following [partial log values](v2/checks/rejected.json) are **invalid and ex
 | 8475180 | 0 | real 112×128 / 16 | 937.97 | 0.0099489% |
 | 8475180 | 0 | real 112×128 / 48 | 2315.1 | 3.9204e-12% |
 
-V2 used 11 Tufts jobs and 3,171 GPU-seconds (0.88083 GPU-hours), including the excluded attempt. Across both studies the lane used 21 jobs and 2.1356 GPU-hours.
+V2 used 13 Tufts jobs and 7,269 GPU-seconds (2.0192 GPU-hours), including the excluded attempt. V2-A3 used 4,098 GPU-seconds (1.1383 GPU-hours) of that total. Across both studies the lane used 23 jobs and 3.2739 GPU-hours.
 
 All V2 jobs used the Tufts gpu partition, JAX backend gpu, float64 and highest matmul precision. The original configuration, source, seed records, repetition arrays, logs and checksums are in the linked folders. The rejected attempt has no final JSON. The velocity network uses the next seed after the spatial network. The following seeds apply throughout V2.
 
@@ -244,6 +383,8 @@ pilot 2026121850, train 2026121851, test 2026121852, net 2026121853, shuffle 202
 | [ref4](v2/runs/v2r4/output/result.json) | 8475186 | NVIDIA A100 80GB PCIe | 32 | 85316b56e46e |
 | [ref5](v2/runs/v2r5/output/result.json) | 8475187 | NVIDIA H200 | 42 | 85316b56e46e |
 | [match](v2/runs/v2ma/output/result.json) | 8475227 | NVIDIA A100 80GB PCIe | 2381 | 299d4c60962b |
+| [validate](v2/runs/a3val/output/result.json) | 8475870 | NVIDIA A100 80GB PCIe | 46 | 75cfb02e918a |
+| [a3](v2/runs/a3time/output/result.json) | 8475893 | NVIDIA A100 80GB PCIe | 4052 | 74ff27ea6175 |
 
 [Complete paired fits and selection frequencies](v2/checks/fits.json) · [Independent bootstrap replay](v2/checks/replay.json) · [Checkpoint](v2/runs/v2t/output/weights.npz)
 
@@ -576,6 +717,8 @@ Tufts accounting covers 10 jobs, 4,517 allocated GPU-seconds (1.2547 GPU-hours).
 - **Physics.** $\gamma$ is the exponential rate, negative for damping. $\omega$ is angular frequency. Gaps are absolute parameter differences. Mass measures particle count, energy combines particle motion and electric field, and norm measures distribution size. Flags count cases missing any physical diagnostic threshold.
 - **Scaling.** A path is a solver implementation. The exponent $\alpha$ estimates time growth with the number of points. A suffix is the high-throughput upper end of the grid sequence.
 - **Archive and audit.** Job identifies an allocation and seconds its billed duration. GPU identifies the processor. Commit fixes the code. Comparisons test numerical agreement, with gaps divided by at least unity. Swaps substitute another case and shifts rotate the time sequence to test whether a wrong pairing is detected.
+- **Perturbation solver (delta).** The background is the known equilibrium distribution. The delta method evolves deviations from it, adding the background back at the output points. Zero padding expands the frequency array to evaluate the same waves on a finer lattice.
+- **Factor-space floor.** The smallest possible error using the entire learned product space, even if the coefficients are chosen with knowledge of the answer.
 - **Cold beams and linearization.** Narrow velocity populations move in opposite directions. Linearization drops the product of the perturbation and its own electric field. The full solver retains it.
 - **Order, projection and Gram check.** Order per axis counts shifted integration nodes. Projection keeps the part represented in a chosen span. A Gram check compares pairwise inner products of the basis.
 - **Real FFT, path and grid.** Real uses Fourier transforms specialized to real input. Each grid label gives the spatial side and the velocity side. Points count all space and velocity combinations. Used identifies grids included in both scaling fits.

@@ -104,11 +104,11 @@ def merge(docs,old_jobs,formats):
                 f"took {num(result['ms'])} ms. Classical time divided by bank time was "
                 f"**{ci(result['ratio'],ratio)}**.")
     other = out['match']['output']['inclusive'][key]['joint']
-    secondary = (f"For output times the joint match was {name(other['winner'])}, giving "
+    secondary = (f"On the registered output subset the joint match was {name(other['winner'])}, giving "
                  f"**{ci(other['ratio'],ratio)}**. Output-time scoring reuses the dense trajectory timing and supplies no independent time measurement. "
                  f"The bank exceeded {target} on {cell['dense']['over']} of {len(test)} dense trajectories. "
                  f"Physics flags affected {primary_diag['flags']} bank and {win_diag['flags']} matching classical trajectories.")
-    bound = (f"The classical method reached {pct(result['median'])} median and {pct(result['worst'])} worst. "
+    bound = (f"The registered classical match reached {pct(result['median'])} median and {pct(result['worst'])} worst. "
              f"The tighter matching margin was {pct(min(cell['dense'][a][0]-result[a] for a in ['median','worst']))}. "
              f"The largest combined refinement diagnostic was {pct(out['refgap'])}. "
              + ('This match lies inside that diagnostic.' if result['close'] else 'The margin exceeds that diagnostic.')
@@ -303,7 +303,7 @@ def merge(docs,old_jobs,formats):
     lines += ['[Complete paired fits and selection frequencies](v2/checks/fits.json) · '
               '[Independent bootstrap replay](v2/checks/replay.json) · [Checkpoint](v2/runs/v2t/output/weights.npz)','']
     docs['v2/costs.svg'] = costs(configs,key,winner,scale,arms,name,num)
-    lines[6:6] = ['![Matched query costs and normalized scaling on accurate grids](v2/costs.svg)','']
+    lines[8:8] = ['![Registered V2 query costs and normalized scaling on accurate grids](v2/costs.svg)','']
     old = docs['REPORT.md'].splitlines()
     intro = ['# When does the ordered bank beat classical Vlasov–Poisson solvers?','',
              'These are final results for two registered families. Registered V2 comes first, followed by its post-data fairness check. '
@@ -418,13 +418,24 @@ def describe_a3(gates,raw,a3,key,models,formats):
     outcome = ('The bank remained faster.' if win['ratio'][1]>1 else
                'The bank was slower.' if win['ratio'][2]<1 else
                'The interval does not establish a speed advantage.')
-    brief = (f"**POST-DATA V2-A3.** With the perturbation solver included, the dense joint ratio was "
-             f"**{ci(win['ratio'],ratio)}**. {outcome} The winning classical configuration was "
-             f"{name(winner)} at {num(win['ms'])} ms, compared with {num(cells[key]['ms'][0])} ms for "
-             f"{name(key)} in the same job. Its median and worst errors were "
-             f"{pct(win['median'])} and {pct(win['worst'])}. The output-subset joint ratio was "
-             f"{ci(joint('inclusive','output')['ratio'],ratio)}. The output comparison reuses the dense timing.")
-    lines = ['### V2-A3 · POST-DATA check of the classical background treatment','',brief,'',
+    example = 'delta_80_120_8'
+    full120,delta120 = cells[example.replace('delta','real')],cells[example]
+    draws = sum(win['frequencies'].values())
+    share = sum(v for k,v in win['frequencies'].items() if k.startswith('delta_'))/draws
+    assert winner==old['winner'] and best_delta['winner']
+    brief = (f"**POST-DATA V2-A3.** The expanded menu gave **{ci(win['ratio'],ratio)}** for the dense joint match. "
+             f"{outcome} The full-distribution solver ({name(winner)}) retained first place at {win['ms']:.2f} ms. "
+             f"The cheapest qualifying perturbation solver ({name(best_delta['winner'])}) took "
+             f"{best_delta['ms']:.2f} ms. The two were effectively tied. The perturbation solver won "
+             f"{pct(share)} of paired bootstrap draws. The retimed bank took {num(cells[key]['ms'][0])} ms. "
+             f"The output subset gave {ci(joint('inclusive','output')['ratio'],ratio)} using the same dense timing."
+             "\n\nRemoving the background interpolation error made smaller velocity grids accurate enough. "
+             f"At spatial side {example.split('_')[1]} and velocity side {example.split('_')[2]}, "
+             f"the median dense error fell from {pct(full120['dense']['median'][0])} to "
+             f"{pct(delta120['dense']['median'][0])}. Including FFT interpolation, the perturbation method "
+             f"took {num(delta120['ms'][0])} ms there. The expanded menu left the winner unchanged within the "
+             "new allocation. The change in the headline ratio reflects retiming.")
+    lines = ['### V2-A3 · POST-DATA check of the classical background treatment','',
              'The registered nonlinear methods carried the full distribution to the output lattice. '
              r'The bank added the analytic equilibrium $F$ at the output points. The additional solver evolves '
              r'$g=f-F$ and retains nonlinear feedback from the field generated by $g$. Each electric kick shifts '

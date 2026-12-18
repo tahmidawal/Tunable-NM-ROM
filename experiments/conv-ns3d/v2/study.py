@@ -172,7 +172,10 @@ def main():
              gpu=gpu,backend=jax.default_backend(),x64=True,precision="highest",config=P,seed=seed,
              parameters=par,panels={},control=[])
     OUT.mkdir()
-    if kind=="dev":
+    if kind in ("fine","verify"):
+        from refine import run_refinement
+        run_refinement(par,rep)
+    elif kind=="dev":
         from development import study
         study(par,rep)
     else:

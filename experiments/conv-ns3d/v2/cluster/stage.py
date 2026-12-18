@@ -18,16 +18,17 @@ def git(*args):
 
 def main():
     a = sys.argv[1]
-    assert re.fullmatch("(pair64|pair96|pair128|dev|replay)_[0-9]+", a)
+    assert re.fullmatch("(pair64|pair96|pair128|dev|replay|fine|verify)_[0-9]+", a)
     kind = a.split("_")[0]
     commit = git("rev-parse","HEAD").decode().strip()
     lane = ROOT / LANE
-    cfg = dict(hours=json.loads((lane/"plan.json").read_text())["hours"][kind],mem="240G",gpu="h200")
+    cfg = dict(hours=json.loads((lane/"plan.json").read_text())["hours"].get(kind,6),mem="240G",gpu="h200")
     base="experiments/unified-head-span/hard"
     paths = [f"{LANE}/{p}" for p in ("plan.json","MODELS.sha256","engine.py","study.py","selfconv.py","cluster/stage.py")]
     paths += ["experiments/conv-ns3d/DESIGN-v2.md",f"{COST}/ns_query.py"]
     if kind=="replay": paths.append(f"{LANE}/archive.json")
-    if kind=="dev": paths.append(f"{LANE}/development.py")
+    if kind in ("dev","fine","verify"): paths.append(f"{LANE}/development.py")
+    if kind in ("fine","verify"): paths += [f"{LANE}/refine.py",f"{LANE}/repair.py"]
     paths += git("ls-files",f"{base}/*.py",f"{base}/ns3d-hard/frozen_rank/frozen_*.json").decode().splitlines()
     proof = []
     for p in paths:

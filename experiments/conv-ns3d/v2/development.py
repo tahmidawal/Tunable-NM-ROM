@@ -117,7 +117,7 @@ def time_cost(ci,n,u,nu,ref,x,gh):
             del st,y
     return rows
 
-def model_ladders(ci,data,tensors,nu,hi):
+def model_ladders(ci,data,tensors,nu,hi,measure=True):
     ref=transfer(hi,64); u=ref[0]
     norm=j.linalg.norm(u)
     rows={}; dist={}; quad={}; mesh={}; timings={}
@@ -158,12 +158,12 @@ def model_ladders(ci,data,tensors,nu,hi):
                 y=decode(x[0],st[0][::2],st[1][::2],64,n)
                 mesh[n],other=inspect_state(f"o{n}",ci,st,gh,y,target,negative=True)
                 del other,y
-                timings[n]=time_cost(ci,n,u,nu,target[::4],x,gh)
+                if measure:timings[n]=time_cost(ci,n,u,nu,target[::4],x,gh)
                 del target
         del gh
     return dict(rows=rows,dist=dist,quad=quad,mesh=mesh,cost=timings)
 
-def study(par,rep):
+def build(rep):
     data=load(64,rep)
     h=heads(64)["r128_head"]
     x=args(data,h)
@@ -177,6 +177,10 @@ def study(par,rep):
     mismatch=float(j.linalg.norm(tensors[P["quad"][-1]]-x[2])/j.linalg.norm(x[2]))
     assert mismatch<1e-9,mismatch
     rep.update(tensor=mismatch,kmax=kmax,dev=[],settings=heads(64))
+    return data,tensors
+
+def study(par,rep):
+    data,tensors=build(rep)
     for ci,p in enumerate(par):
         print("development",ci,flush=True)
         nu=float(p[-1])

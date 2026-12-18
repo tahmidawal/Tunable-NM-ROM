@@ -22,7 +22,7 @@ def write(path,obj):
     path.write_text(json.dumps(obj,allow_nan=False,default=lambda a:np.asarray(a).tolist())+"\n")
 
 def parameters(kind):
-    key,num=("published","oldcount") if kind=="replay" else ("development","devcount") if kind=="dev" else ("fresh","heldcount")
+    key,num=("published","oldcount") if kind=="replay" else ("development","devcount") if kind in ("dev","fine") else ("fresh","heldcount")
     seed=P[key]
     p=H.parameters(seed,P[num],fam)
     if key=="fresh":
@@ -69,7 +69,10 @@ def query(n,r,k,steps,b):
 def state_functions(n,r,k,steps,tight):
     prepare,coeff,eval_jac,fixed=HR.make_head_step(.2/steps,n,r,k,0,3,1e-6)
     fit=HR.make_code_fit(k,12)
-    solve=LM.make_lm(eval_jac,P["budget"],True)
+    if len(sys.argv)>1 and sys.argv[1].startswith("fine_"):
+        from repair import make_lm
+    else:make_lm=LM.make_lm
+    solve=make_lm(eval_jac,P["budget"],True)
     @jax.jit
     def start(u,x):
         G,A,T,lam,D,p,C,Hc,Hn,Z=x
@@ -118,7 +121,7 @@ def inspect_state(tag,case,st,gh,pred,truth,level="prod",negative=False):
     row,rebuilt=S.witness(f,st,pred,gh,truth,stride,folder/f"{tag}_0.npz" if negative and case==1 else None)
     inf=np.asarray(st[2])
     ok=np.isfinite(inf).all() and (level=="prod" or np.all((inf[:,0]==1)&(inf[:,1]<=P["tols"][level])))
-    row.update(valid=bool(ok),iters=int(inf[:,3].sum()),gradient=float(inf[:,1].max()))
+    row.update(repairs=int(inf[:,5].sum()),valid=bool(ok),iters=int(inf[:,3].sum()),gradient=float(inf[:,1].max()))
     return row,rebuilt
 
 @lru_cache(maxsize=64)

@@ -3,6 +3,10 @@
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 hours=$4
 [[ $panel =~ ^(pilot|train|ref[0-5]|match|scale|validate|a3)$ && $hours =~ ^[1-9]$ ]]
+if [[ $panel == a3 ]]; then
+    git show HEAD:experiments/vlasov4d-large/v2/checks/validate.json | grep -F '"qualified": true' >/dev/null
+    git diff --quiet 75cfb02e91 HEAD -- physics.py delta.py || exit 1
+fi
 constraint=''
 case "$gpu" in
   big) constraint='#SBATCH --constraint=a100-80G|h100|h200';;

@@ -12,7 +12,7 @@ if [[ "$TASK" != original && "$TASK" != refit ]]; then
 fi
 D="runs/$A"
 test ! -e "$D"
-test -z "$(git status --porcelain -- '*.py' study.json cluster)"
+test -z "$(git status --porcelain -- ':(glob)*.py' study.json cluster)"
 mkdir -p "$D/logs"
 commit=$(git rev-parse HEAD)
 echo "$commit" > "$D/COMMIT.txt"

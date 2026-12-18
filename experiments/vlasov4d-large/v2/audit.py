@@ -154,6 +154,7 @@ def qualification(names, pilot):
         passed &= all(min(z['output_linear'].values()) >= .10 for z in results)
         passed &= all(f'g{x}v{v}' not in passing for x,v in grids if x*v < 64**2)
     return dict(jobs=jobs, checks=gate.finish(), cases=results, passing=passing,
+                band_start=[24,43], required_side=64, required_linear_factor=10,
                 qualified=bool(passed and (passing or not pilot)))
 
 

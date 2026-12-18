@@ -65,9 +65,23 @@ def merge(docs,old_jobs,formats):
     linear_keys = [k for k in configs if k.startswith(('linear_','fourth_'))]
     linear_err = min(configs[k]['dense']['median'][0] for k in linear_keys)
     grid = next(g for g in raw['pilot']['ladder'] if f'g{g[0]}v{g[1]}' in gates['pilot']['passing'])
+    assert len(best)==2
+    passing = [k for k,z in configs.items() if k.startswith(('real_','fft_','fd_'))
+               and z['dense']['over']==0]
+    def size(k):
+        _,x,v,_ = k.split('_')
+        return (int(x)*int(v))**2
+    first = min(passing,key=lambda k:(size(k),configs[k]['ms'][0]))
+    cut = gates['pilot']['band_start']
+    require = gates['pilot']['required_side']
+    factor = gates['pilot']['required_linear_factor']
     screen = (f"The best linearized solver missed the {target} target by factors of "
-              f"{words(num(e/fit['target']) for e in best)} on the two development cases. "
-              f"The smallest passing sampled nonlinear grid was {mesh(grid)}, or {(grid[0]*grid[1])**2:,} points. "
+              f"{num(best[0]/fit['target'])} and {num(best[1]/fit['target'])} on the two development cases, "
+              f"above the required factor of {factor}. "
+              f"The smallest passing grid in the nonlinear pilot was {mesh(grid)}, or {(grid[0]*grid[1])**2:,} points. "
+              f"The wider, pre-registered test menu also included smaller grids. Its smallest passing nonlinear "
+              f"grid was {name(first)} ({size(first):,} points), with {pct(configs[first]['dense']['worst'][0])} "
+              f"worst dense error. That satisfies {target} but misses the bank’s error. "
               f"The best linearized median on held-out dense frames was {pct(linear_err)}.")
     cell = configs[key]
     result = out['match']['dense']['inclusive'][key]['joint']
@@ -79,10 +93,11 @@ def merge(docs,old_jobs,formats):
     status = ('The bank was faster' if result['ratio'][1]>1 else
               'The classical solver was faster' if result['ratio'][2]<1 else 'The interval was inconclusive')
     headline = (f"**{status} in the nonlinear beam test.** At width {primary}, the bank returned "
-                f"{r['frames']} full distributions on {mesh(r['reference'])} in {num(timing[0])} ms. "
+                f"{r['frames']} full distributions with {size(key):,} points each in {num(timing[0])} ms. "
                 f"Dense-time peak error was {pct(cell['dense']['median'][0])} median and "
                 f"{pct(cell['dense']['worst'][0])} worst. The fastest classical method matching both, "
-                f"{name(winner)}, took {num(result['ms'])} ms. Classical time divided by bank time was "
+                f"the nonlinear real FFT solver on {mesh(winner.split('_')[1:3])} with {winner.split('_')[3]} steps, "
+                f"took {num(result['ms'])} ms. Classical time divided by bank time was "
                 f"**{ci(result['ratio'],ratio)}**.")
     other = out['match']['output']['inclusive'][key]['joint']
     secondary = (f"For output times the joint match was {name(other['winner'])}, giving "
@@ -109,6 +124,9 @@ def merge(docs,old_jobs,formats):
              f"{num(r['box'][1][0])} per wave. The classical pilot fixed the regime before learning or timing.",
              '', r'Each error is the peak of $\|f-f_{\rm ref}\|_2/\|f_{\rm ref}-F\|_2$ over the specified times. '
              'The two bands below measure the signal outside smaller spatial or velocity Fourier spaces. '
+             rf'The thresholds $|j_x|\geq {cut[0]}$ and $|j_u|\geq {cut[1]}$ require spatial and velocity sides of at least '
+             rf'{2*cut[0]} and {2*cut[1]}, respectively. This implies at least {(4*cut[0]*cut[1])**2:,} points, '
+             rf'above the registered {require}-per-axis threshold of {require**4:,} points. '
              'Either missing band rules out the target on that case. The lower bound applies to uniform tensor grids. '
              'The independently refined solution includes both spatial and velocity refinement.']
     table(lines,['Cohort','Case','Spatial band','Velocity band','Fine gap','Time estimate','Best linear dense','Best linear output'],
@@ -144,10 +162,12 @@ def merge(docs,old_jobs,formats):
               f"The inclusive menu has {len(configs)-len(models)} classical configurations. The nonlinear subset removes "
               f"the {len(linear_keys)} linearized entries. Each request produced {r['frames']} frames, with every fourth frame "
               f"defining the output subset. Stage boundaries are synchronized. Each measurement follows warm-up and clock burn. "
-              f"Use medians over {r['reps']} repetitions and then over cases. Intervals cover "
+              f"We took medians over {r['reps']} repetitions and then over cases. Intervals cover "
               f"{pct(fit['confidence'])} of the paired case bootstrap distribution, with {fit['bootstrap']:,} draws "
               f"at seed {fit['seed']}. Each draw repeats selection. Ties use the label. Misses are excluded from intervals. "
-              "The joint dense inclusive match is primary. Other comparisons are registered secondary analyses."]
+              "The joint dense inclusive match is primary. Other comparisons are registered secondary analyses. "
+              "The same trained bank is used in every draw. The intervals capture case variability for this cohort "
+              "and conditional menu selection. They exclude training variation, new hardware and changes of family."]
     table(lines,['Width','Time in ms and CI','Dense median and CI','Dense worst and CI','Output median and CI','Output worst and CI'],
           [(width,ci(configs[k]['cost_ci']),*[ci(configs[k][window][a],pct)
              for window in ['dense','output'] for a in ['median','worst']]) for k,width in zip(models,widths)])
@@ -241,7 +261,7 @@ def merge(docs,old_jobs,formats):
     table(lines,['Panel','Comparisons','Largest gap','Swaps rejected','Shifts rejected'],
           [(f"[{k}](v2/checks/{k}.json)",z['checks']['real']['count'],num(z['checks']['real']['max_gap']),
             z['checks']['swap']['failed'],z['checks']['shift']['failed']) for k,z in gates.items()])
-    failure = (f"V2-A1 excluded job {failed[0]['job']} in full after GPU allocation failures. Job {r['job_id']} "
+    failure = (f"V2-A1 excluded job {failed[0]['job']} in full after GPU memory allocation failures. Job {r['job_id']} "
                "repeated the entire menu after moving the scoring reference off device during timing and changing the "
                "allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high "
                "frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. "
@@ -269,6 +289,8 @@ def merge(docs,old_jobs,formats):
     table(lines,['Panel','Job','GPU','Seconds','Commit'],[jobrow(j) for j in jobs])
     lines += ['[Complete paired fits and selection frequencies](v2/checks/fits.json) · '
               '[Independent bootstrap replay](v2/checks/replay.json) · [Checkpoint](v2/runs/v2t/output/weights.npz)','']
+    docs['v2/costs.svg'] = costs(configs,key,winner,scale,arms,name,num)
+    lines[6:6] = ['![Matched query costs and normalized scaling on accurate grids](v2/costs.svg)','']
     old = docs['REPORT.md'].splitlines()
     intro = ['# When does the ordered bank beat classical Vlasov–Poisson solvers?','',
              'These are final results for two registered families. The nonlinear study comes first. '
@@ -286,9 +308,75 @@ def merge(docs,old_jobs,formats):
                 '- **Slope.** In the nonlinear study, the slope tracks early logarithmic change in density amplitude. '
                 'The weak-wave study fits a damped sinusoid over a longer interval.','']
     docs['REPORT.md'] = '\n'.join(intro+lines+['## V1 · Effectively linear Landau waves','']+old+glossary).replace('~~~',chr(96)*3)
-    note = ['### Nonlinear Vlasov–Poisson on Tufts','',account,'',
-            words(j['attempt']+' '+j['job'] for j in jobs)+'.','',screen,'',headline,'',secondary,'',bound,'',
+    note = ['### V2 · Nonlinear Vlasov–Poisson on Tufts','',account,'',
+            'Runs and checks are under §experiments/vlasov4d-large/v2/§ on the lane branch. '
+            +words(j['attempt']+' '+j['job'] for j in jobs)+'.','',screen,'',headline,'',secondary,'',bound,'',
             physics,'',powers,'',audit,'',failure,'',scope,'',
             '[Registration](DESIGN-v2.md) · [Combined report](REPORT.md)','','']
-    docs['LAB-LOG-ENTRY.md'] = '\n'.join(note)+docs['LAB-LOG-ENTRY.md']
+    docs['LAB-LOG-ENTRY.md'] = '\n'.join(note).replace('§',chr(96))+docs['LAB-LOG-ENTRY.md'].replace('### Large-grid','### V1 · Large-grid')
     return docs
+
+
+def costs(cells,model,matched,scale,arms,name,num):
+    """Two within-allocation plots, one absolute and one normalized."""
+    ink,dull,rule = '#122f44','#4d6577','#dce5eb'
+    colors = ['#7751ac','#2469ad','#148272']
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 344" role="img">',
+           '<title>Nonlinear query times by stage and relative growth across accurate grids</title>',
+           '<rect width="1060" height="344" fill="white"/>',
+           '<g font-family="Arial, sans-serif" fill="'+ink+'">']
+    def text(x,y,s,size=14,color=ink,anchor='start',bold=False):
+        weight = 700 if bold else 400
+        svg.append(f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="{anchor}" font-weight="{weight}" '
+                   f'font-size="{size}" fill="{color}">{s}</text>')
+    def line(x,y,u,v,color=rule,width=1):
+        svg.append(f'<line x1="{x:.2f}" x2="{u:.2f}" y1="{y:.2f}" y2="{v:.2f}" '
+                   f'stroke="{color}" stroke-width="{width}"/>')
+    def box(x,y,w,h,color):
+        svg.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{color}"/>')
+    text(22,34,'Dense trajectory at matched accuracy',21,bold=True)
+    text(22,60,'Median time in milliseconds, including full-field output',15,dull)
+    left,right = 28,472
+    top = max(cells[k]['ms'][0] for k in [model,matched])
+    end = 50*np.ceil(top/50)
+    for step in np.arange(0,end+1,100):
+        x = left+(right-left)*step/end
+        line(x,102,x,259)
+        text(x,281,str(int(step)),14,dull,'middle')
+    for k,y in [(model,115),(matched,212)]:
+        t = cells[k]['ms']
+        x = left
+        text(x,y-10,name(k),16,bold=True)
+        for c,v in zip(colors,t[1:]):
+            w = v*(right-left)/end
+            box(x,y,w,33,c)
+            x += w
+        text(x+9,y+23,num(t[0])+' ms',16,bold=True)
+    for x,c,stage in zip([22,159,275],colors,['Encode','Solve','Decode or interpolate']):
+        box(x,309,13,13,c)
+        text(x+21,321,stage,15)
+    line(558,18,558,326)
+    text(585,34,'Cost growth on accurate grids',21,bold=True)
+    text(585,60,'Each solver starts at its own smallest-grid time',15,dull)
+    mask = np.array(scale['accurate'])
+    pts = np.array(scale['points'])[mask]/1e6
+    lo,hi = pts.min(),pts.max()
+    left,right = 645,1014
+    x = left+(pts-lo)*(right-left)/(hi-lo)
+    for ratio in [1.,1.5,2.,2.5]:
+        y = 260-(ratio-1)*108
+        line(left,y,right,y)
+        text(left-10,y+5,f'{ratio:g}×',14,dull,'end')
+    for arm,c,tag,pos in zip(arms,[colors[1],colors[2]],['Real FFT','Bank'],[615,765]):
+        t = np.array(scale[arm]['ms'])[mask,0]
+        y = 260-(t/t[0]-1)*108
+        for i in range(1,len(x)):
+            line(x[i-1],y[i-1],x[i],y[i],c,2.7)
+        for u,v in zip(x,y):
+            svg.append(f'<circle cx="{u:.2f}" cy="{v:.2f}" r="4.4" fill="{c}"/>')
+        line(pos,316,pos+22,316,c,3)
+        text(pos+29,321,tag,15)
+    text(left,283,num(lo),14,dull,'middle')
+    text(right,283,num(hi),14,dull,'middle')
+    text((left+right)/2,283,'Grid points in millions',14,dull,'middle')
+    return '\n'.join(svg+['</g>','</svg>',''])

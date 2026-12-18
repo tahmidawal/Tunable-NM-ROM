@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/conv-ns2d/vflora/audit.py", line 133, in <module>
+    audit()
+    ~~~~~^^
+  File "/cluster/tufts/paralab/tawal01/conv-ns2d/vflora/audit.py", line 66, in audit
+    net = dict(np.load("frozen.npz" if task in ("scale","match") else out/"bank.npz"))
+               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/bank.npz'

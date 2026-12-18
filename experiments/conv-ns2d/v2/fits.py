@@ -372,7 +372,7 @@ def main():
     training = jobs['train']['meta'].copy()
     training.pop('training')
     pilot = accept.load(Path('../checks/fits.json'))
-    results = dict(config=C,rejected=failures,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
+    results = dict(config=C,target=.001,rejected=failures,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
                    meta=jobs['span']['meta']['bank'],train=training,
                    newton=jobs['classical']['meta']['max_newton_residual'],
                    quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_self=q1_self(A),

@@ -245,6 +245,16 @@ def report(F):
     w(tab(['Form','All-width rate [95% CI]','Adjacent rates','Interpretation'],
           [[m,est(a),seq(a['pair'],lambda x:f(x,4)),'converged' if a['anchors'] and all(v['converged'] for v in a['anchors']) else 'descriptive']
            for m,a in W.items()]))
+    if all(W[m]['median'] for m in W):
+        best,m,r = min((v,m,r) for m,a in W.items() for r,v in zip(C['widths'],a['median']))
+        w(f"The smallest median in this extension is {pct(best,5)} at width {r} with {m}, "
+          f"{'below' if best<F['target'] else 'above'} the requested {pct(F['target'])} target. "
+          f"The first-to-last reduction factors are "
+          f"{seq([f(W[k]['median'][0]/W[k]['median'][-1])+'×' for k in ('GAL','LSPG')])} for GAL and LSPG. "
+          f"From width {C['widths'][-2]} to {C['widths'][-1]}, the changes are "
+          f"{seq([pct(W[k]['median'][-1]/W[k]['median'][-2]-1,3) for k in ('GAL','LSPG')])}. "
+          "The training projection errors also flatten at high width while the POD tail keeps shrinking. "
+          "The measured rate summarizes the whole width range and is a poor extrapolator beyond it.")
     w('### Total error as the step count increases')
     w(tab(['Width / form / level','Median error','Maximum','Outliers'],
           [[k,seq(a['total']['median'],lambda x:pct(x,4)),seq(a['total']['worst'],pct),seq(a['total']['outliers'])] for k,a in ordered(T)]))
@@ -311,6 +321,19 @@ def report(F):
         w(tab(['Width','Model median','Model maximum','Outliers','Model ms','Failed cases'],rows))
         w(tab(['Width','Match','Cheapest','Median','Maximum','ms','Speedup [95% CI]','Unmatched draws',
                'Best FD','FD speedup [95% CI]','Best PS'],solutions))
+    matches = X['dense']
+    fd_best = {s:min((a['dense'][s],name) for name,a in configs.items() if name.startswith('FD/') and a['dense']['stable'])
+               for s in ['median','worst']}
+    ratios = [matches[str(r)]['choices']['joint']['speedup'] for r in C['widths'] if matches[str(r)]['choices']]
+    if ratios and all(v and v<1 for v in ratios):
+        w(f"At the dense times, the fastest solver meeting both thresholds was "
+          f"{f(1/max(ratios),1)}–{f(1/min(ratios),1)} times faster than LSPG across the widths. "
+          "Every winning configuration used the full output grid. A smaller spectral solve also has to restrict the input and interpolate the outputs. "
+          "The ladder measures the combined cost and cannot separate the effect of those operations from differences in transform efficiency.")
+    w(f"The smallest dense-time FD median is {pct(fd_best['median'][0],4)} ({fd_best['median'][1]}). "
+      f"Its smallest worst-case error is {pct(fd_best['worst'][0],4)} ({fd_best['worst'][1]}). "
+      "A missing FD match means none of the tested FD configurations met that threshold. "
+      "The large-grid fixed-step timings answer a different question and do not imply an accuracy-matched speedup at those sizes.")
     w('Every candidate, case-level timing repetition and resampled winner frequency is available in the '
       '[timed results](v2/runs/vmatch/archive/output/result.json) and [fit archive](v2/checks/fits.json).')
     w('## Q6. How many quadrature points are needed?')
@@ -370,7 +393,7 @@ def lab(F):
          'The earlier report and log entry are archived as the pilot. The v2 fits supersede its small bank and latency-range estimates.',
          ', '.join(f"{k} {a['job']} ({a['gpu'].split(',')[0]})" for k,a in I.items())+'.',
          *headlines(F),quality(F),
-         f"The first floor jobs {seq([a['job'] for a in F['rejected']])} failed the independent checkpoint lookup. They were excluded and rerun after a path fix. " 
+         f"The first floor jobs {seq([a['job'] for a in F['rejected']])} failed the independent checkpoint lookup. They were excluded and rerun after a path fix. "
          f"The registered width rates are descriptive because time refinement failed. The extended fits use the same threshold. The coarsest quadrature rule generated {len(F['failed_span'])} solver failures.",
          'Checksums, controls and raw repetitions are recorded in the lane. The accepted job directories were removed after transfer. '
          'The cost exponents cover the measured throughput range only. Open questions include sensitivity to retraining and longer horizons. '

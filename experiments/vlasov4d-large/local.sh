@@ -7,7 +7,7 @@ mkdir -p "$TMPDIR" "$CUDA_CACHE_PATH"
 source /etc/profile.d/jax-mem.sh
 exec 9>.tmp/local.lock
 flock -n 9 || exit 2
-count=$(pgrep -c -f 'jaxrun' || true)
+count=$(pgrep -c -f 'jaxrun' || test "$?" = 1)
 echo "pgrep count $count"
-(( count < 3 )) || exit 3
+[[ "$count" =~ ^[012]$ ]] || exit 3
 JAX_DEFAULT_MATMUL_PRECISION=highest jaxrun /home/tahmid/Dev/.venv/bin/python "$@"

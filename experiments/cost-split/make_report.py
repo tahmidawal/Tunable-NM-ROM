@@ -161,7 +161,9 @@ def generate(data):
              f"{fmt(max(r['audit']['worst'] for r in accepted))}. "
              "The smallest changes from swapping cases and shifting times are "+
              ' and '.join(fmt(min(q[i] for r in accepted for q in r['audit']['controls'])) for i in range(2))+
-             f". The largest accepted stage-sum discrepancy is {pct(max(r['gap'] for r in accepted if 'gap' in r))}.")
+             f". A second check on the pulled samples and references reproduced scores within "
+             f"{fmt(max(r['archive_check']['worst'] for r in accepted))} and repeated both controls. "
+             f"The largest accepted stage-sum discrepancy is {pct(max(r['gap'] for r in accepted if 'gap' in r))}.")
     inventory = (f"{len(jobs)} Tufts simulation jobs used {hours:.4f} allocated GPU-hours in `cost-split`. "
                  f"Failed attempts total {len(failed)}. Excluded method and mesh combinations total {rejected}.")
     report = ['# What changes when the output grid grows?',
@@ -202,7 +204,8 @@ def generate(data):
     report.append('The V-cycle uses symmetric weighted Jacobi smoothing, full weighting, multilinear prolongation and an exact coarse FFT. '
                   'The centered pressure stencil couples sites two steps apart. Each parity subgrid has its own constant null mode. '
                   'Pressure and diffusion counts for MG-PCG equal V-cycles applied per time step. The initial projection is charged to time and recorded separately.')
-    report.append(f"Save timed fields on common score nodes and independently reconstruct them from the saved coefficients. "
+    report.append(f"Save each timed field on common score nodes. Reconstruct model fields independently on the host from saved coefficients "
+                  f"and re-score classical fields from disk. "
                   f"Require normalized field and score gaps below {fmt(plan['audit'])}. Swapping cases and shifting the positive output times must change scores by more than {fmt(plan['negative'])}.")
     for group,tags in GROUPS.items():
         report += ['## '+ ' / '.join(data['panels'][t]['config']['name'] for t in tags),

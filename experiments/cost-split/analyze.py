@@ -85,7 +85,54 @@ def window(sides, speed):
     return (sides[start:],True) if len(sides)-start>=3 else (sides[-3:],False)
 
 
-def summarize(row,cfg,out):
+def rescore(row,cfg,out,refs,background):
+    """Recheck the pulled bytes without JAX or any simulation module.
+
+    Check every repetition against its archived sample. Validate the two
+    negative controls in the original randomized case order using that same
+    sample. The job's independent decoder used reconstructed coefficients.
+    """
+    frames = cfg['outputs']
+    def norm(v):
+        return np.sqrt(np.einsum('ij,ij->i',v.reshape(len(v),-1),v.reshape(len(v),-1)))
+    def metric(v,i):
+        ref = refs[i]
+        den = norm(ref-background) if cfg['d']==4 else norm(ref)[0]
+        return norm(v-ref)/den
+    cached = {}
+    controls = []
+    worst = 0.
+    for call in row['runs']:
+        f,i = call['archive'],call['case']
+        assert f.startswith(f"{row['method']}_{row['side']}_{i}") and Path(f).name==f
+        if call['errors'] is None:
+            assert not call['ok']
+            continue
+        if f not in cached:
+            with np.load(out/f) as z:
+                if row['method']=='Model':
+                    assert np.isfinite(z['w']).all()
+                a = z['sample']
+            assert a.dtype==np.float64 and a.shape==refs[i].shape
+            e = metric(a,i)
+            bad_case = metric(a,(i+1)%len(refs))
+            shifted = a.copy()
+            shifted[-frames:] = np.roll(a[-frames:],1,axis=0)
+            cached[f] = e,bad_case,metric(shifted,i)
+        e,swap,shift = cached[f]
+        reported = np.array(call['errors'])
+        gap = np.max(np.abs(e-reported))
+        assert np.isfinite(gap) and gap < PLAN['audit']
+        worst = max(worst,float(gap))
+        if call['part']=='total' and call['rep']==0:
+            controls.append([float(np.max(np.abs((v-reported)[-frames:]))) for v in (swap,shift)])
+    if row['accepted']:
+        assert len(controls)==len(refs) and np.min(controls)>PLAN['negative']
+        np.testing.assert_allclose(controls,row['audit']['controls'],atol=PLAN['audit'],rtol=0)
+    return dict(worst=worst,controls=controls)
+
+
+def summarize(row,cfg,out,refs,background):
     name,L = row['method'],row['side']
     cases,reps = PLAN['cases'], PLAN['reps']
     model = name=='Model'
@@ -101,7 +148,8 @@ def summarize(row,cfg,out):
     if name == 'CNAB2':
         steps = cfg.get('spectral_steps',steps)
     item = dict(side=L,n=L**cfg['d'],method=name,accepted=bool(ok),audit=audit,steps=steps,
-                rejected=sum(not x['ok'] for x in row['runs']))
+                rejected=sum(not x['ok'] for x in row['runs']),
+                archive_check=rescore(row,cfg,out,refs,background))
     item['nonfinite'] = sorted({x['case'] for x in row['runs'] if x['errors'] is None})
     if item['nonfinite']:
         item['finite_worst'] = max((max(x['errors'][-cfg['outputs']:]) for x in row['runs']
@@ -145,7 +193,10 @@ def analyze(job,data,out):
     cfg = FINE if tag == 'fine' else PLAN['panels'][tag]
     if tag == 'fine':
         assert data['config'] == FINE
-    items = [summarize(row,cfg,out) for row in data['rows']]
+    with np.load(out/'references.npz') as z:
+        refs = [z[str(i)] for i in range(PLAN['cases'])]
+    background = np.load(out/'equilibrium.npy') if cfg['d']==4 else None
+    items = [summarize(row,cfg,out,refs,background) for row in data['rows']]
     lookup = {(x['method'],x['side']):x for x in items}
     base = 'CC' if tag in ('b2','b3') else 'Strang' if cfg['d']==4 else 'CNAB2'
     methods = (['CC','UB'] if base=='CC' else ['Strang','Centered'] if base=='Strang'

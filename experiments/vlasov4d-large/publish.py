@@ -98,6 +98,7 @@ def build():
     r = jobdata(match['job'])
     tr = jobdata(train['job'])
     pr = jobdata(pilot['jobs'][0])
+    replay = load('replay')
     models = [k for k in cells if k.startswith('w')]
     primary = models[-1]
     width = int(primary.split('_')[0][1:])
@@ -111,7 +112,6 @@ def build():
     first_errors = ' and '.join(pct(a['peaks'][first]) for a in pilot['cases'])
     seconds = sum(j['seconds'] for j in jobs)
     accounting = f'{len(jobs)} jobs, {seconds:,} allocated GPU-seconds ({seconds/3600:.4f} GPU-hours)'
-    stages = r['stages']
     controls = {k: sum(x['checks'][k]['count'] for x in items.values())
                 for k in ('real', 'swap', 'shift')}
     discrepancy = max(x['checks']['real']['max_gap'] for x in items.values())
@@ -120,17 +120,25 @@ def build():
               "shifted-time trajectories broke agreement.")
     answer = (f"At width {width}, the bank took **{num(c['ms'][0])} ms** for the full trajectory. "
               f"Dense-time peak error was **{pct(dense['median'][0])} median and {pct(dense['worst'][0])} worst**. "
-              f"{dense['over']} of {cohort} cases exceeded the perturbation target. "
+              f"{dense['over']} of {cohort} cases exceeded the {pct(data['target'])} perturbation target. "
               f"{diagnostics[primary]['flags']} triggered physics flags.")
     broad = winner_text(joint[0], 'inclusive')
     restricted = winner_text(joint[1], 'nonlinear grid')
+    extra = load('offgrid')
+    assert extra['job'] == scale['job']
+    largest = extra['results'][-1]
+    note = (f"At the largest scaling grid, ${largest['side']}^4$, the direct bank missed the target "
+            f"with {pct(largest['median'][0])} median error. In the untimed A1 diagnostic, evaluating "
+            f"the same coefficients by Fourier interpolation from the training velocities gave "
+            f"{pct(largest['median'][1])}. The matched comparison uses the training velocity nodes.")
+    assert largest['median'][0] > data['target']
     p_summary = (f"The first passing pilot grid was {first_label}, or {np.prod(first_size)**2:,} points. "
                  f"Peak perturbation errors were {first_errors}.")
     lines = ['# Does a larger Vlasov–Poisson grid make the ordered bank faster?', '',
              f"These results are final for the [registered Landau wave packet](DESIGN.md), "
              f"one frozen bank and {cohort} held-out cases. The primary comparison uses all "
              f"{r['requested']} evolved frames and requires the classical solver to match both median and worst error.",
-             '', answer, '', broad, '', restricted, '',
+             '', answer, '', broad, '', restricted, '', note, '',
              "A large uniform Fourier grid and a small number of excited waves can occur together. "
              "The linearized solvers use that sparsity and neglect nonlinear coupling. "
              "Their eligibility is measured against the same nonlinear reference. "
@@ -175,7 +183,9 @@ def build():
               f"The velocity objective went from {num(train['objectives']['loss'][0])} to {num(train['objectives']['loss'][1])}. "
               f"The joint objective went from {num(train['objectives']['refine'][0])} to {num(train['objectives']['refine'][1])}. "
               "They use different normalizations. The integration rule is a shifted, factorized tensor lattice. "
-              "Its contractions are computed offline, including the projection of the unit-amplitude input."]
+              "Its contractions are computed offline, including the projection of the unit-amplitude input. "
+              "The product rule has more nominal points than the output mesh. Its tensor factors are integrated separately. "
+              "These timings therefore test preassembled weak operators and do not establish an advantage for a learned sparse quadrature rule."]
     table(lines, ['Width','Velocity order $b$','Tests $M$','Coverage','Nodes $m$','Condition'],
           [(*label.split('_'),z['M'],pct(z['seen']),f"{z['m']:,}",num(z['condition']))
            for label,z in r['settings'].items()])
@@ -187,7 +197,7 @@ def build():
               f"{num(r['T']/r['requested'])} through {num(r['T'])}. The output subset takes every fourth frame. "
               "Both windows use the same timing. A match has no greater error under the indicated criterion. "
               "Joint matches satisfy both thresholds. The least median time wins, breaking ties by identifier. "
-              f"Brackets give percentile intervals from {data['bootstrap']:,} paired case resamples, seed {data['seed']}. "
+              f"Brackets give {pct(data['confidence'])} percentile intervals from {data['bootstrap']:,} paired case resamples, seed {data['seed']}. "
               "Each draw selects its own winner. Intervals condition on a match, these weights and these repetitions. "
               "The observed worst case is a sample maximum.", '',
               f"Warm timings use {r['reps']} synchronized repetitions per case after compilation and GPU burn-in. "
@@ -219,6 +229,13 @@ def build():
               "Its decode column counts only extra interpolation. All repetition arrays appear in the matched job archive."]
     table(lines,['Query','Total','Encode','Solve','Decode','Outliers'],
           [(name(k), *map(num,cells[k]['ms']), cells[k]['outliers']) for k in chosen])
+    if joint[0]['winner']:
+        z = cells[joint[0]['winner']]['ms']
+        lines += [f"The width-{width} bank spent {num(c['ms'][2])} ms advancing the coefficients "
+                  f"and {num(c['ms'][3])} ms decoding. The primary classical match spent "
+                  f"{num(z[2])} ms advancing its state and {num(z[3])} ms producing the requested fields.",
+                  "A small cost exponent describes growth with mesh size. The measured query time also depends "
+                  "on the cost of each step and the number of steps.", '']
     lines += ['## Damping and conservation', '',
               r"Fit $e^{\gamma t}(A\cos(\omega t)+B\sin(\omega t))$ to the signed density amplitude of the first input wave, "
               "divided by its initial amplitude, over the registered late-time window. The table gives case medians for "
@@ -246,15 +263,13 @@ def build():
                          pct(rec['worst'][i]),rec['over'][i],rec['outliers'][i]))
     table(lines,['Path','Side','Points','Total','Encode','Solve','Decode','Median','Worst','Above','Outliers'], rows)
     lines += [r"Ordinary least squares fits $\log t=\beta+\alpha\log n$ on all measured sides, $n=N^4$. "
-              "The secondary suffix uses contiguous largest sizes within a factor of 1.5 of best time per point "
+              f"The secondary suffix uses contiguous largest sizes within a factor of {data['suffix']} of best time per point "
               "on the path, at least three sizes. Tiny stage measurements include dispatch and synchronization. "
               "A missing suffix indicates insufficient qualifying points. A zero-cost stage has no log fit."]
     table(lines,['Path','Stage',r'All sizes $\alpha$ [CI]','Suffix sides',r'Suffix $\alpha$'],
         [(arm,stage,ci(z['alpha']),', '.join(map(str,z.get('suffix',[]))) or '—',
           num(z['descriptive']) if 'descriptive' in z else '—')
          for arm, rec in sc.items() for stage,z in rec['stages'].items()])
-    extra = load('offgrid')
-    assert extra['job'] == scale['job']
     lines += ['### A1 · Velocity evaluation between training nodes', '',
               'This post-data diagnostic uses the saved coefficients from the scaling job. The coefficient '
               'sequences agreed exactly across grids for each case. Direct evaluation samples the learned '
@@ -270,6 +285,9 @@ def build():
               'It does not establish a runtime for the interpolated alternative. '
               'The [independent Fourier checks](checks/offgrid.json) use a second implementation.']
     lines += ['## Verification and failure record', '', checks, '',
+              f"A [second implementation](checks/replay.json) reproduced {replay['match']:,} selections and "
+              f"{replay['scale']:,} scaling fits including the original samples and resamples, with the "
+              "same point estimates, confidence limits and unmatched counts.", '',
               "Independent NumPy code reconstructed the trained velocity functions, checked their ordered readout, "
               "rebuilt coefficient and linearized fields, and combined their projected differences with the orthogonal "
               "reference remainder. Spatial block sums supplied a separate score for the actual timed outputs. "
@@ -304,7 +322,7 @@ def build():
               '- **Query and stages.** Total is the elapsed warm query time. Encode prepares the initial state and reusable per-call factors. Solve advances the state. Decode returns physical values or interpolates a coarse result. An outlier is a repetition above three times its case median. None were dropped.',
               '- **Classical methods.** fft denotes nonlinear Fourier transport and fd denotes a centred transport symbol. Both use Strang splitting, which alternates drift and electric kicks. Linear and fourth advance the first-order perturbation on the excited waves with second- and fourth-order compositions. Numbers after a slash count steps. The w prefix denotes a bank width.',
               '- **Case, cohort, held out and CI.** Each case has a distinct amplitude and wave number. A cohort groups cases. Held-out cases were unused in training. A confidence interval (CI) resamples whole cases with replacement. It does not cover training randomness.',
-              '- **Median, worst, above and match.** Median is the middle case value and worst is the observed maximum. Above counts errors exceeding the 1% target. A match meets the bank’s stated error thresholds. Misses count draws without a match. Each ratio divides the fastest eligible classical median time by the bank median time.',
+              f"- **Median, worst, above and match.** Median is the middle case value and worst is the observed maximum. Above counts errors exceeding the {pct(data['target'])} target. A match meets the bank’s stated error thresholds. Misses count draws without a match. Each ratio divides the fastest eligible classical median time by the bank median time.",
               r'- **Physics.** $\gamma$ is the exponential rate, negative for damping. $\omega$ is angular frequency. Gaps are absolute parameter differences. Mass measures particle count, energy combines particle motion and electric field, and norm measures distribution size. Flags count cases missing any physical diagnostic threshold.',
               r'- **Scaling.** A path is a solver implementation. The exponent $\alpha$ estimates time growth with the number of points. A suffix is the high-throughput upper end of the grid sequence.',
               '- **Archive and audit.** Job identifies an allocation and seconds its billed duration. GPU identifies the processor. Commit fixes the code. Comparisons test numerical agreement, with gaps divided by at least unity. Swaps substitute another case and shifts rotate the time sequence to test whether a wrong pairing is detected.', '']
@@ -313,7 +331,7 @@ def build():
            '§/cluster/tufts/paralab/tawal01/vlasov4d-large/§. '+accounting+'.',
            ', '.join(j['attempt']+' '+j['job'] for j in jobs)+'.', '', p_summary,'', answer, '', broad, '', restricted, '',
            'Fixed-step total cost exponents were '+', '.join(k+' '+ci(z['stages']['total']['alpha']) for k,z in sc.items())+'.',
-           '', checks, '',
+           '', note, '', checks, '',
            'The coordinator corrected local admission. Synthetic checks caught and resolved a derivative endpoint error '
            'and an axis error in the independent score before acceptance. No scientific result was retracted. '
            'The comparison remains conditional on a weak, sparse wave packet, one bank and the registered menus. '

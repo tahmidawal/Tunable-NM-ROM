@@ -6,6 +6,7 @@ from audit import CHECK, verify
 from verify_panels import write
 
 B, SEED = 2000, 20261211
+TARGET, SUFFIX, CONFIDENCE = .01, 1.5, .95
 
 
 def bootstrap(n):
@@ -68,7 +69,7 @@ def heldout(r, gate, ref):
         e = dict(median=np.median(boot, 1), worst=np.max(boot, 1))
         for j, key in enumerate(keys):
             out['cells'][key][window] = dict(median=interval(e['median'][:, j]),
-                worst=interval(e['worst'][:, j]), over=int((peak[:, j] > .01).sum()))
+                worst=interval(e['worst'][:, j]), over=int((peak[:, j] > TARGET).sum()))
         out['match'][window] = {}
         for menu, methods in [('inclusive', ('fft', 'fd', 'linear', 'fourth')),
                               ('nonlinear', ('fft', 'fd'))]:
@@ -113,14 +114,14 @@ def scaling(r):
                 continue
             assert np.all(z > 0)
             per = z[0]/n**4
-            start = max(np.flatnonzero(per > 1.5*min(per)), default=-1)+1
+            start = max(np.flatnonzero(per > SUFFIX*min(per)), default=-1)+1
             fit = dict(alpha=interval(exponent(z, n**4)))
             if len(n)-start >= 3:
                 fit.update(suffix=n[start:], descriptive=exponent(z[:1, start:], n[start:]**4)[0])
             stages[name] = fit
         peaks = err[:, js].max(-1)
         out[arm] = dict(n=n, stages=stages, ms=med[0, js], median=np.median(peaks, 0),
-                        worst=np.max(peaks, 0), over=(peaks > .01).sum(0),
+                        worst=np.max(peaks, 0), over=(peaks > TARGET).sum(0),
                         outliers=(times[:, js, :, 0] > 3*t[:, js, None, 0]).sum((0, 2)))
     return out
 
@@ -141,7 +142,8 @@ def main():
     scale, _ = panel('scale')
     ref = load('ref')
     assert load('pilot')['qualified'] and ref['qualified']
-    out = dict(bootstrap=B, seed=SEED, match=heldout(r, match, ref), scaling=scaling(scale))
+    out = dict(bootstrap=B, seed=SEED, target=TARGET, confidence=CONFIDENCE, suffix=SUFFIX,
+               match=heldout(r, match, ref), scaling=scaling(scale))
     write('fits', out)
 
 

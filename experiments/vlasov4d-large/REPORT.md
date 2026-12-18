@@ -8,7 +8,7 @@ These are final results for two registered families. Registered V2 comes first, 
 
 **POST-DATA V2-A3.** The expanded menu gave **7.382× [7.331×, 7.445×]** for the dense joint match. The bank remained faster. The full-distribution solver (real 80×128 / 8) retained first place at 401.37 ms. The cheapest qualifying perturbation solver (delta 80×128 / 8) took 401.50 ms. The two were effectively tied. The perturbation solver won 38.15% of paired bootstrap draws. The retimed bank took 54.368 ms. The output subset gave 7.382× [7.331×, 7.445×] using the same dense timing.
 
-Removing the background interpolation error made smaller velocity grids accurate enough. At spatial side 80 and velocity side 120, the median dense error fell from 0.38378% to 0.12083%. Including FFT interpolation, the perturbation method took 496.08 ms there. The expanded menu left the winner unchanged within the new allocation. The change in the headline ratio reflects retiming.
+The initial perturbation $g(0)=a\,\mathrm{wave}(z)\,F$ retains the narrow velocity profile of the beams. The beam width $\sigma=0.128$ is close to the velocity spacing of about 0.1. At $N_x=80$ and $N_v=112$, the median dense error was $2.66\times 10^{-3}$, above the bank’s matching threshold of $2.21\times 10^{-3}$. The smallest grids meeting both error thresholds used 116 and 120 points per velocity axis. Moving from 128 to 120 cuts the solve’s grid-point count by only 12%. In this implementation, interpolation cost more time than the solve saved. The expanded menu left the winner unchanged within the new allocation. The change in the headline ratio reflects retiming.
 
 On the registered output subset the joint match was real 80×128 / 8, giving **7.404× [7.355×, 7.451×]**. Output-time scoring reuses the dense trajectory timing and supplies no independent time measurement. The bank exceeded 1% on 0 of 6 dense trajectories. Physics flags affected 0 bank and 0 matching classical trajectories.
 
@@ -278,6 +278,12 @@ The background column measures $\|I F_{\rm coarse}-F_{\rm output}\|_2/\|g(0)\|_2
 
 The smallest velocity side in a qualifying delta configuration was 116. At that side delta 80×116 / 8 took 526.84 ms including 314.06 ms to reconstruct the output. This grid limit applies only to the tested delta configurations under the dense joint rule.
 
+#### Why the smaller velocity grid was slower
+
+**Measured.** At $N_x=80$, reducing $N_v$ from 128 to 120 cut the perturbation solve from 216.07 to 191.72 ms. Decode time rose from 172.55 to 292.77 ms. The complete trajectory took 496.08 ms on the smaller grid. The [decoder](v2/delta.py) pads velocity after spatial interpolation, so it processes the full $112^2$ spatial grid and performs two transposes and one concatenation per frame.
+
+**Coordinator estimates · unmeasured.** The coordinator attributes roughly 140–180 ms of extra time per trajectory to velocity interpolation, about 4× the cost they consider necessary. Reducing that stage to 20–40 ms would make 80×120 the projected best perturbation grid at about 375–395 ms, giving a bank speedup of roughly 6.9–7.3×. The coordinator projects about 300 ms (5.5×) only if all leading-axis FFTs reach the memory-bandwidth limit. That optimization would benefit the full-distribution solver equally. These scenarios are excluded from the measured ratios and bootstrap intervals.
+
 The stage boundary moves with the implementation. The full solver finishes drift in the solve stage. Delta passes the spatial spectrum to its decoder, which finishes that drift while interpolating. The total includes all work in both cases.
 
 <details>
@@ -335,7 +341,7 @@ The stage boundary moves with the implementation. The full solver finishes drift
 
 </details>
 
-Independent replay reproduced 192,096 paired selections including resamples. [All post-data fits](v2/checks/a3fits.json) · [Validation](v2/checks/validate.json) · [Timing checks](v2/checks/a3.json) · [Coordinator verification files](coordination/verify-v2/).
+Independent replay reproduced 192,096 paired selections including resamples. [All post-data fits](v2/checks/a3fits.json) · [Validation](v2/checks/validate.json) · [Timing checks](v2/checks/a3.json) · [Coordinator V2 check](coordination/verify-v2/) · [Coordinator A3 check](coordination/verify-a3/) · [Coordinator estimates](coordination/a3-estimates.json).
 
 ### Verification, amendments and accounting
 

@@ -127,7 +127,7 @@ def merge(docs,old_jobs,formats):
                   "spatial compression set the error floor. Projecting the held-out fields onto that full product "
                   f"space before truncating the bank gives {pct(a3['projection_median'])} median peak error. "
                   f"The largest training reconstruction error was {100*training['max_error']:.3f}%.")
-    brief,extension = describe_a3(gates,raw,a3,key,models,formats)
+    brief,extension,explanation = describe_a3(gates,raw,a3,key,models,formats)
     lines = ['## V2 · A weakly nonlinear cold-beam transient','',headline,'',brief,'',secondary,'',bound,'',scope,'',width_note,'',screen,'',
              '### How the regime qualified','',
              f"[Registration and amendments](DESIGN-v2.md) · [coordinator follow-up](BRIEF-v2.md) · "
@@ -328,7 +328,7 @@ def merge(docs,old_jobs,formats):
     docs['REPORT.md'] = '\n'.join(intro+lines+['## V1 · Effectively linear Landau waves','']+old+glossary).replace('~~~',chr(96)*3)
     note = ['### V2 · Nonlinear Vlasov–Poisson on Tufts','',account,'',
             'Runs and checks are under §experiments/vlasov4d-large/v2/§ on the lane branch. '
-            +words(j['attempt']+' '+j['job'] for j in jobs)+'.','',headline,'',brief,'',secondary,'',bound,'',screen,'',width_note,'',
+            +words(j['attempt']+' '+j['job'] for j in jobs)+'.','',headline,'',brief,'',explanation,'',secondary,'',bound,'',screen,'',width_note,'',
             physics,'',powers,'',audit,'',failure,'',scope,'',
             '[Registration](DESIGN-v2.md) · [Combined report](REPORT.md)','','']
     docs['LAB-LOG-ENTRY.md'] = '\n'.join(note).replace('§',chr(96))+docs['LAB-LOG-ENTRY.md'].replace('### Large-grid','### V1 · Large-grid')
@@ -418,8 +418,39 @@ def describe_a3(gates,raw,a3,key,models,formats):
     outcome = ('The bank remained faster.' if win['ratio'][1]>1 else
                'The bank was slower.' if win['ratio'][2]<1 else
                'The interval does not establish a speed advantage.')
-    example = 'delta_80_120_8'
-    full120,delta120 = cells[example.replace('delta','real')],cells[example]
+    # These scenarios are supplied by the coordinator, separate from the timing archive.
+    estimate = json.loads(Path('coordination/a3-estimates.json').read_text())
+    example = estimate['candidate']
+    _,nx,nv,steps = example.split('_')
+    output_x,output_v = run['reference']
+    smaller = sorted(int(k.split('_')[2]) for k in new
+                     if k.startswith(f'delta_{nx}_') and k.endswith('_'+steps)
+                     and int(k.split('_')[2])<output_v)
+    qualifying = [v for v in smaller if all(
+        cells[f'delta_{nx}_{v}_{steps}']['dense'][metric][0]<=cells[key]['dense'][metric][0]
+        for metric in ('median','worst'))]
+    missed = max(v for v in smaller if v<min(qualifying))
+    error = cells[f'delta_{nx}_{missed}_{steps}']['dense']['median'][0]
+    target = cells[key]['dense']['median'][0]
+    assert error>target and int(nv) in qualifying
+    def scientific(x):
+        mantissa,exponent = f'{x:.2e}'.split('e')
+        return rf'${mantissa}\times 10^{{{int(exponent)}}}$'
+    def span(pair):
+        return '–'.join(map(str,pair))
+    bank_ms = cells[key]['ms'][0]
+    fast = estimate['efficient_total_ms']
+    limit = estimate['memory_bandwidth_limit_total_ms']
+    estimates = (
+        "**Coordinator estimates · unmeasured.** "
+        f"The coordinator attributes roughly {span(estimate['extra_velocity_interpolation_ms'])} ms of extra time per trajectory "
+        f"to velocity interpolation, about {estimate['approx_interpolation_cost_factor']}× the cost they consider necessary. "
+        f"Reducing that stage to {span(estimate['efficient_velocity_interpolation_ms'])} ms would make "
+        f"{nx}×{nv} the projected best perturbation grid at about {span(fast)} ms, giving a bank speedup of "
+        f"roughly {fast[0]/bank_ms:.1f}–{fast[1]/bank_ms:.1f}×. The coordinator projects about {limit} ms "
+        f"({limit/bank_ms:.1f}×) only if all leading-axis FFTs reach the memory-bandwidth limit. "
+        "That optimization would benefit the full-distribution solver equally. "
+        "These scenarios are excluded from the measured ratios and bootstrap intervals.")
     draws = sum(win['frequencies'].values())
     share = sum(v for k,v in win['frequencies'].items() if k.startswith('delta_'))/draws
     assert winner==old['winner'] and best_delta['winner']
@@ -429,12 +460,15 @@ def describe_a3(gates,raw,a3,key,models,formats):
              f"{best_delta['ms']:.2f} ms. The two were effectively tied. The perturbation solver won "
              f"{pct(share)} of paired bootstrap draws. The retimed bank took {num(cells[key]['ms'][0])} ms. "
              f"The output subset gave {ci(joint('inclusive','output')['ratio'],ratio)} using the same dense timing."
-             "\n\nRemoving the background interpolation error made smaller velocity grids accurate enough. "
-             f"At spatial side {example.split('_')[1]} and velocity side {example.split('_')[2]}, "
-             f"the median dense error fell from {pct(full120['dense']['median'][0])} to "
-             f"{pct(delta120['dense']['median'][0])}. Including FFT interpolation, the perturbation method "
-             f"took {num(delta120['ms'][0])} ms there. The expanded menu left the winner unchanged within the "
-             "new allocation. The change in the headline ratio reflects retiming.")
+             "\n\nThe initial perturbation "
+             r"$g(0)=a\,\mathrm{wave}(z)\,F$ retains the narrow velocity profile of the beams. "
+             rf"The beam width $\sigma={run['sigma']}$ is close to the velocity spacing of about "
+             f"{estimate['approx_velocity_spacing']}. At $N_x={nx}$ and $N_v={missed}$, the median dense error "
+             f"was {scientific(error)}, above the bank’s matching threshold of {scientific(target)}. "
+             f"The smallest grids meeting both error thresholds used {qualifying[0]} and {qualifying[1]} points per velocity axis. "
+             f"Moving from {output_v} to {nv} cuts the solve’s grid-point count by only "
+             f"{1-(int(nv)/output_v)**2:.0%}. In this implementation, interpolation cost more time than the solve saved. "
+             "The expanded menu left the winner unchanged within the new allocation. The change in the headline ratio reflects retiming.")
     lines = ['### V2-A3 · POST-DATA check of the classical background treatment','',
              'The registered nonlinear methods carried the full distribution to the output lattice. '
              r'The bank added the analytic equilibrium $F$ at the output points. The additional solver evolves '
@@ -512,7 +546,16 @@ def describe_a3(gates,raw,a3,key,models,formats):
                   f"At that side {name(low)} took {num(cells[low]['ms'][0])} ms including "
                   f"{num(cells[low]['ms'][3])} ms to reconstruct the output. This grid limit applies only to the "
                   "tested delta configurations under the dense joint rule."]
-    lines += ['', "The stage boundary moves with the implementation. The full solver finishes drift in "
+    native = cells[f'delta_{nx}_{output_v}_{steps}']['ms']
+    coarse = cells[example]['ms']
+    measured = (f"**Measured.** At $N_x={nx}$, reducing $N_v$ from {output_v} to {nv} cut the perturbation "
+                f"solve from {native[2]:.2f} to {coarse[2]:.2f} ms. Decode time rose from {native[3]:.2f} to "
+                f"{coarse[3]:.2f} ms. The complete trajectory took {coarse[0]:.2f} ms on the smaller grid. "
+                f"The [decoder](v2/delta.py) pads velocity after spatial interpolation, so it processes the full "
+                f"${output_x}^2$ spatial grid and performs two transposes and one concatenation per frame.")
+    explanation = measured+'\n\n'+estimates
+    lines += ['', '#### Why the smaller velocity grid was slower','',explanation,'',
+              "The stage boundary moves with the implementation. The full solver finishes drift in "
               "the solve stage. Delta passes the spatial spectrum to its decoder, which finishes that drift "
               "while interpolating. The total includes all work in both cases.", '',
               '<details>','<summary>Post-data matches across bank widths and every added solver</summary>']
@@ -526,5 +569,6 @@ def describe_a3(gates,raw,a3,key,models,formats):
              for u in ['median','worst']],*phys(k),cells[k]['outliers']) for k in sorted(new,key=lambda k:cells[k]['ms'][0])])
     lines += ['</details>','',f"Independent replay reproduced {a3['replay']:,} paired selections including "
               "resamples. [All post-data fits](v2/checks/a3fits.json) · [Validation](v2/checks/validate.json) · "
-              "[Timing checks](v2/checks/a3.json) · [Coordinator verification files](coordination/verify-v2/).",'']
-    return brief,lines
+              "[Timing checks](v2/checks/a3.json) · [Coordinator V2 check](coordination/verify-v2/) · "
+              "[Coordinator A3 check](coordination/verify-a3/) · [Coordinator estimates](coordination/a3-estimates.json).",'']
+    return brief,lines,explanation

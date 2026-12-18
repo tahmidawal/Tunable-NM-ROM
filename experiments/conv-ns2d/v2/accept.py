@@ -97,9 +97,7 @@ def verify(a,predelete=False):
     if task=='train':
         assert gate['bank_gap']<1e-9 and len(res['meta']['training'])==C['train_count']
     if task=='span':
-        order = res['meta']['timing_order']
         assert res['meta']['quadrature']==QUAD
-        assert len(order)==len(set(order)) and set(order)=={k for k in rows if k.startswith('cost/')}
         assert gate['bank_gap']<1e-9
         for r in C['widths']:
             b = res['meta']['bank'][str(r)]

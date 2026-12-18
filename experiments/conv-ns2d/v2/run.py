@@ -35,7 +35,7 @@ class Recorder:
 
     def field(self,u):
         u = np.ascontiguousarray(u)
-        assert u.dtype==np.float64 and u.shape==(6,2,u.shape[-1],u.shape[-1])
+        assert u.dtype==np.float64 and u.shape[0] in (6,21) and u.shape==(len(u),2,u.shape[-1],u.shape[-1])
         key = hashlib.sha256(u).hexdigest()
         if key not in self.ids:
             # Real FFT coefficients, including all high modes.
@@ -112,54 +112,15 @@ def burn():
         jax.block_until_ready(x@x)
 
 
-def timing(rec,params,refs,G,k,ops,decode):
-    clock = time.perf_counter
-    inputs = {(n,i):initial(n,p)[0] for n in C['meshes'] for i,p in enumerate(params)}
-    rng = np.random.default_rng(C['timing_seed'])
-    def call(spec,i):
-        kind,n,steps = spec
-        u,nu = inputs[n,i],params[i,-1]
-        # Neither reading the reference nor scoring is inside a query.
-        if kind=='model':
-            fn = reduced.evolve('LSPG',steps)
-            t = clock()
-            a,c = jax.block_until_ready(bank.project(jax.device_put(u),k,G))
-            t1 = clock()
-            st = jax.block_until_ready(fn(a,c,nu,ops,C['prod']))
-            t2 = clock()
-            v = np.asarray(decode[n](st[0],st[1],k,G))
-            t3 = clock()
-            return v,st,dict(total=t3-t,project=t1-t,evolve=t2-t1,decode=t3-t2)
-        fn = spectral(C['coarse'] if kind=='coarse' else n,steps,n)
-        t = clock()
-        v = np.asarray(fn(jax.device_put(u),nu))
-        return v,None,dict(total=clock()-t)
-
-    for spec in costs():
-        call(spec,0)
-    order = []
-    for rep in range(C['reps']):
-        blocks = [(spec,i) for spec in costs() for i in range(len(params))]
-        rng.shuffle(blocks)
-        for spec,i in blocks:
-            kind,n,s = spec
-            key = f'cost/{kind}/{n}/{s}/{rep}'
-            burn()
-            v,st,times = call(spec,i)
-            order.append(f'{key}/{i}')
-            rec.add(key,i,v,refs[n,i],st,seconds=times)
-        print('timing round',rep,len(order),flush=True)
-    return order
-
-
 def span(rec,params):
-    net = bank.build_bank(params)
+    net = dict(np.load("frozen.npz"))
     np.savez(out/'bank.npz',**net)
     G,k = net['G'],net['k']
     decode = {n:bank.decode_fn(n) for n in C['meshes']}
     meta,ops = {},{}
     for r in C['widths']:
         M,seen = reduced.rules(G[:,:r])
+        assert M>r+2
         for q in QUAD:
             ops[r,q] = reduced.operators(G[:,:r],k,q)
         exact = reduced.operators(G[:,:r],k,4*C['band'],True)[-1]
@@ -170,7 +131,6 @@ def span(rec,params):
         print('operators',r,meta[r],flush=True)
     k = j.asarray(k)
     g = {r:j.asarray(G[:,:r]) for r in C['widths']}
-    refs = {}
     for i,p in enumerate(params):
         nu = p[-1]
         case = {}
@@ -178,8 +138,6 @@ def span(rec,params):
             u = initial(n,p)[0]
             case[n] = np.asarray(spectral(n,S)(u,nu))
             rec.add(f'gap/{n}',i,spectral(n,2*S)(u,nu),case[n])
-            if i<C['cost_cases']:
-                refs[n,i] = case[n]
         inputs = {(r,n):bank.project(initial(n,p)[0],k,g[r]) for n in C['meshes'] for r in C['widths']}
         def solve(key,r,m,s,l,q,n):
             a,c = inputs[r,n]
@@ -195,9 +153,7 @@ def span(rec,params):
             for q in QUAD:
                 solve(f'quad/{r}/{q}',r,'LSPG',C['quad_steps'],'tight',q,N)
         print('span',i,len(rec.rows),flush=True)
-    r = C['cost_width']
-    order = timing(rec,params[:C['cost_cases']],refs,g[r],k,ops[r,C['rule']],decode)
-    return dict(quadrature=QUAD,bank=meta,timing_order=order,loss=[float(net['loss'][idx]) for idx in [0,-1]])
+    return dict(quadrature=QUAD,bank=meta)
 
 
 def main():
@@ -210,7 +166,10 @@ def main():
     gpu = subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip()
     params = draw(C['seed'],C['cases'])
     rec = Recorder()
-    if task=='train':
+    if task in ("scale","match"):
+        from bench import benchmark
+        meta = benchmark(rec,params,task)
+    elif task=="train":
         from train import train
         meta = train(rec,params)
     else:

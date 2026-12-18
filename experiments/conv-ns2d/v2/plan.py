@@ -6,19 +6,10 @@ levels = ('prod','tight','tighter')
 QUAD = C["quadrature"]
 
 
-def costs():
-    rows = []
-    for n in C['meshes']:
-        for kind in ['PS','coarse','model']:
-            steps = C['mesh_steps'] if kind=='model' else C['cost_fixed']
-            rows.append((kind,n,steps))
-    for kind,steps in [('PS',C['cost_steps']),('model',C['steps'])]:
-        for s in steps:
-            row = (kind,C['cost_grid'],s)
-            if row not in rows:
-                rows.append(row)
-    return rows
-
+def costs(task):
+    if task=="scale":
+        return [(kind,n,C["mesh_steps"] if kind=="model" else C["cost_fixed"]) for n in C["scale"] for kind in ("PS","model")]+[(kind,C["cost_grid"],s) for kind,steps in [("PS","cost_steps"),("model","steps")] for s in C[steps]]
+    return [(kind,n,s) for kind,gr,steps in [("PS","match_grids","match_steps"),("FD","match_fd","match_fd_steps")] for n in C[gr] for s in C[steps]]+[("model",r,C["mesh_steps"]) for r in C["widths"]]
 
 def models():
     for r in C['widths']:
@@ -29,6 +20,8 @@ def models():
 
 
 def expected(task):
+    if task in ("match","scale"):
+        return {f"cost/{kind}/{n}/{s}/{rep}/{i}" for kind,n,s in costs(task) for rep in range(C["match_reps" if task=="match" else "reps"]) for i in range(C["cases" if task=="match" else "cost_cases"])}
     if task=="train": return {"projection/0","projection/1"}
     keys = []
     if task=='classical':
@@ -44,7 +37,4 @@ def expected(task):
         keys += [f'quad/{r}/{q}' for r in C['widths'] for q in QUAD]
     out = {f'{key}/{i}' for key in keys for i in range(C['cases'])}
     assert len(out)==len(keys)*C['cases']
-    if task=='span':
-        out |= {f'cost/{kind}/{n}/{s}/{rep}/{i}' for kind,n,s in costs()
-                for rep in range(C['reps']) for i in range(C['cost_cases'])}
     return out

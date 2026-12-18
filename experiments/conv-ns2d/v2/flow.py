@@ -103,8 +103,8 @@ def spectral(n, steps, out=None, outputs=cfg["outputs"]):
 
 
 @lru_cache(None)
-def finite_difference(n, steps):
-    run,_ = fd.make_fom(n,cfg['T']/steps,steps,steps//cfg['outputs'])
+def finite_difference(n, steps, outputs=cfg["outputs"]):
+    run,_ = fd.make_fom(n,cfg['T']/steps,steps,steps//outputs)
     @jax.jit
     def solve(w0, nu):
         w,it,r = run(w0,nu,cfg['newton'],cfg['krylov'])

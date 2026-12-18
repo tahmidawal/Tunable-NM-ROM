@@ -1,0 +1,28 @@
+host=pax063 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vspan job=8411772 source_commit=340396b3f96ae59618a26c6f813610dd4a393333
+NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest span 3072
+operators 32 {'M': 392, 'min_seen': 0.9800904347988089, 'tensor_gap': 1.292353130183243e-13}
+operators 64 {'M': 516, 'min_seen': 0.982391318051094, 'tensor_gap': 1.3026055163577385e-13}
+operators 96 {'M': 628, 'min_seen': 0.9999999996598757, 'tensor_gap': 1.2444636395516686e-13}
+operators 128 {'M': 628, 'min_seen': 0.9999999996598757, 'tensor_gap': 1.1642151996491874e-13}
+span 0 192
+span 1 384
+span 2 576
+span 3 768
+span 4 960
+span 5 1152
+span 6 1344
+span 7 1536
+span 8 1728
+span 9 1920
+span 10 2112
+span 11 2304
+span 12 2496
+span 13 2688
+span 14 2880
+span 15 3072
+independent gate {"compared": 18432, "worst": 1.2305694657710475e-16, "controls": {"run/32/LSPG/40/prod": [1.246234251175645, 0.0755591487120761], "run/32/GAL/40/tight": [1.2462225411476746, 0.07554751403517243], "mesh/128/LSPG/128": [1.2468509640637129, 0.07620436745941188], "quad/64/32": [1.246834525204713, 0.0761879304723212]}, "bank_gap": 9.156564395595979e-14, "status": "pass", "hashes": {"W.npz": "683d687d8266f00ed7ea7508a4a2bc87f7664fcad5769322304b6f321033fe62", "bank.npz": "2c0adcb0ec4926f66f69877006088bf7dbb155ec9a5b6e8148404b4ea961728a", "fields.npz": "a857a39ae6bb4b40b6890511ca28df2443d30b06d473b6d20f991caeb89ee9ff", "result.json": "7820ea4e612730b1085d9dab37f840aacbd23785d224e1d842d4aed2317a756e"}}
+ALL-DONE

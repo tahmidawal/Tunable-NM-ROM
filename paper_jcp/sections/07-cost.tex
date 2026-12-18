@@ -33,6 +33,21 @@ candidates use a basis of 64 modes computed from centred snapshots of 128 trajec
 training distribution, with the same tests and solver as the learned bank, as the span of its
 first $r$ modes for several $r$.
 
+\paragraph{Known cost of the classical solvers}
+On the periodic domains used here, a dealiased Fourier pseudo-spectral solver advances the $n$ grid
+values of one step with a fixed number of fast Fourier transforms, at $O(n\log n)$ operations per
+step \citep{CooleyTukey1965,Canuto2006}. For solutions that are analytic in space its error decays
+faster than any power of the mesh spacing $h$, so the mesh it needs is set by the smallest scale of
+the solution rather than by an algebraic order \citep{Canuto2006,Boyd2001}. Finite-difference and
+finite-element discretisations converge algebraically, as $O(h^p)$ for a scheme of order $p$. Their
+implicit steps cost $O(n)$ operations when the linear systems are solved by multigrid or by a
+multigrid-preconditioned Krylov method \citep{Briggs2000}, whereas unpreconditioned conjugate
+gradients on a second-order elliptic operator need $O(h^{-1})$ iterations, hence $O(n^{1+1/d})$
+operations in $d$ dimensions \citep{Saad2003}. A run to a fixed final time multiplies the cost of
+one step by the number of steps, which grows like $h^{-1}$ under an advective step restriction. We
+quote these costs rather than re-measure every solver; \S\ref{sec:mesh} measures how the reduced
+model's cost depends on the mesh.
+
 \paragraph{Matching}
 The error of a method is \eqref{eq:ns-error} evaluated at the five returned times after $t=0$.
 A comparator \emph{matches} a reduced configuration if both its median and its largest error

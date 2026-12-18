@@ -15,12 +15,12 @@ case "$panel" in
     paths=(jcp-combined/{t2core,fs3,timing,c2common,c3common}.py
       jcp-combined/vendor/quad3d/{offmesh,qpanel}.py
       jcp-combined/vendor/quad3d/vendor/{burgers3d-retry/tables,burgers3d-span/common,paper-b3d/vendor/b3d_common}.py
-      jcp-references/{refcore,cohorts}.py mr-burgers2d/{engines,iterative_paths}.py)
+      jcp-references/{refcore,cohorts}.py separable-decoder/sep_common.py mr-burgers2d/{engines,iterative_paths}.py)
     if [[ $panel = b2 ]]; then
       paths+=(jcp-combined/vendor/quad2d/{qcore,qstudy}.py
          jcp-combined/vendor/quad2d/vendor/{arms,hops,hfast,bkfast,hari_quadrature}.py
          jcp-combined/vendor/quad2d/inputs/{rotation_R512,rule_q0_m1024_qrg304_reachable}.npz
-         separable-decoder/sep_common.py separable-decoder/runs/dn256b/out/sep_hfit_dense_mid_N256_dense.pkl)
+         separable-decoder/runs/dn256b/out/sep_hfit_dense_mid_N256_dense.pkl)
     else
       paths+=(jcp-combined/inputs/model_W1024/bank.pkl jcp-combined/rules3d/rules_{extra,gl96,gl112}.npz
           jcp-combined/vendor/quad3d/rules/rules.npz)

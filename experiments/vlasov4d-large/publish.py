@@ -134,12 +134,21 @@ def build():
             "at matched dense-time accuracy. A linearized solver exploited the small set of excited waves and won the full comparison.")
     extra = load('offgrid')
     assert extra['job'] == scale['job']
-    largest = extra['results'][-1]
-    note = (f"At the largest scaling grid, ${largest['side']}^4$, the direct bank missed the target "
-            f"with {pct(largest['median'][0])} median error. In the untimed A1 diagnostic, evaluating "
-            f"the same coefficients by Fourier interpolation from the training velocities gave "
-            f"{pct(largest['median'][1])}. The matched comparison uses the training velocity nodes.")
-    assert largest['median'][0] > data['target']
+    failed = [z for z in extra['results'] if z['median'][0] > data['target']]
+    note = (f"**Direct off-lattice decoding failed at {len(failed)} of {len(extra['results'])} scaling sizes.** "
+            f"At sides {', '.join(str(z['side']) for z in failed)}, median errors were "
+            f"{', '.join(pct(z['median'][0]) for z in failed)}, respectively. The untimed A1 interpolation "
+            f"kept median errors at or below {pct(max(z['median'][1] for z in extra['results']))}. "
+            "The matched comparison uses the training velocity nodes.")
+    lin = min(z['dense']['median'][0] for key,z in cells.items() if key.startswith(('linear','fourth')))
+    regime = (f"**This regime is effectively linear.** A linearized solution matched the nonlinear reference "
+              f"to {pct(lin)} median dense-time error. V1 exercises the larger-grid part of the brief and "
+              f"leaves the harder nonlinear test open. The {ratio(joint[1]['ratio'][0])} gain over uniform "
+              f"grids relies on prior knowledge of the sparse spectrum. The bank hard-codes the same "
+              f"{len(r['modes'])} input wave vectors exploited by the linearized solver.")
+    caveat = (f"The bank's total exponent {num(sc['w64']['stages']['total']['alpha'][0])} includes inaccurate sizes. "
+              f"The fixed {primary.split('_')[-1]}-step coefficient solve dominates. Decode alone scales with exponent "
+              f"{num(sc['w64']['stages']['decode']['alpha'][0])}. The accurate interpolated decode was untimed.")
     p_summary = (f"The first passing sampled pilot grid was {first_label}, or {np.prod(first_size)**2:,} points. "
                  f"Peak perturbation errors were {first_errors}.")
     square = next(x for x, v in pr['ladder'] if x == v)
@@ -152,7 +161,7 @@ def build():
              f"These results are final for the [registered Landau wave packet](DESIGN.md), "
              f"one frozen bank and {cohort} held-out cases. The primary comparison uses all "
              f"{r['requested']} evolved frames and requires the classical solver to match both median and worst error.",
-             '', lead, '', answer, '', broad, '', restricted, '', note, '',
+             '', lead, '', note, '', regime, '', answer, '', broad, '', restricted, '',
              "A large uniform Fourier grid and a small number of excited waves can occur together. "
              "The linearized solvers use that sparsity and neglect nonlinear coupling. "
              "Their eligibility is measured against the same nonlinear reference. "
@@ -284,7 +293,7 @@ def build():
         [(arm,stage,ci(z['alpha']),', '.join(map(str,z.get('suffix',[]))) or '—',
           num(z['descriptive']) if 'descriptive' in z else '—')
          for arm, rec in sc.items() for stage,z in rec['stages'].items()])
-    lines += ['### A1 · Velocity evaluation between training nodes', '',
+    lines += [caveat, '', '### A1 · Velocity evaluation between training nodes', '',
               'This post-data diagnostic uses the saved coefficients from the scaling job. The coefficient '
               'sequences agreed exactly across grids for each case. Direct evaluation samples the learned '
               'velocity functions at the requested nodes. The untimed alternative reconstructs on the training '
@@ -349,7 +358,7 @@ def build():
            '§/cluster/tufts/paralab/tawal01/vlasov4d-large/§. '+accounting+'.',
            ', '.join(j['attempt']+' '+j['job'] for j in jobs)+'.', '', p_summary,'', lead, '', answer, '', broad, '', restricted, '',
            'Fixed-step total cost exponents were '+', '.join(k+' '+ci(z['stages']['total']['alpha']) for k,z in sc.items())+'.',
-           '', note, '', checks, '',
+           caveat, '', note, '', regime, '', checks, '',
            'The coordinator corrected local admission. Synthetic checks caught and resolved a derivative endpoint error '
            'and an axis error in the independent score before acceptance. The first report build caught an outlier '
            'grouping error. Counts were recomputed by grid. No scientific result was retracted. '

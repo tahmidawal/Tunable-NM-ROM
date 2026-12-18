@@ -14,8 +14,11 @@ The fastest classical match was the **fourth-order linearized solver** with 144 
 The fastest uniform-grid match was the **nonlinear spectral solver on 64×88** with 288 steps. It took 3180.8 ms and reached 0.18856% median and 0.191% worst error. Classical time divided by bank time was **25.11× [24.53×, 25.39×]**. The bank was faster.
 
 Fixed-step total cost exponents were fft 0.98948 [0.98681, 0.98996], linear 0.50171 [0.4977, 0.51731], w64 0.071117 [0.070453, 0.071543].
+The bank's total exponent 0.071117 includes inaccurate sizes. The fixed 1152-step coefficient solve dominates. Decode alone scales with exponent 0.92298. The accurate interpolated decode was untimed.
 
-At the largest scaling grid, $112^4$, the direct bank missed the target with 2.2199% median error. In the untimed A1 diagnostic, evaluating the same coefficients by Fourier interpolation from the training velocities gave 0.23786%. The matched comparison uses the training velocity nodes.
+**Direct off-lattice decoding failed at 3 of 5 scaling sizes.** At sides 72, 80, 112, median errors were 2.1806%, 2.2015%, 2.2199%, respectively. The untimed A1 interpolation kept median errors at or below 0.23817%. The matched comparison uses the training velocity nodes.
+
+**This regime is effectively linear.** A linearized solution matched the nonlinear reference to 0.0078306% median dense-time error. V1 exercises the larger-grid part of the brief and leaves the harder nonlinear test open. The 25.11× gain over uniform grids relies on prior knowledge of the sparse spectrum. The bank hard-codes the same 4 input wave vectors exploited by the linearized solver.
 
 All 1,312 registered independent comparisons passed with maximum scaled discrepancy 1.74e-13. All 353 swapped-case and 353 shifted-time trajectories broke agreement.
 

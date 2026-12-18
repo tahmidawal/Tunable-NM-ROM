@@ -1,5 +1,6 @@
 # How should the four lanes count local jobs?
 
+Resolved by the coordinator on 2026-12-18. The [brief addendum](BRIEF.md#addendum) supersedes the launch check described below.
 May we use a shared check of active local jobs that excludes the Codex commands carrying the brief, or should the four lanes be relaunched with the briefs on stdin so the literal guard can pass?
 
 The brief requires a local GPU smoke before submission, and permits a smoke only when `pgrep -c -f 'jaxrun'` returns fewer than three matches. The full text of each brief is a command-line argument of its Codex process. All four long-lived launchers therefore match continuously. The lane wrappers all check the same raw count. Even with no GPU smoke running, at least two launchers must exit before any remaining lane can pass. Waiting for an actual smoke to finish cannot fix this. See [the process check](checks/local-guard.txt), collected with [a read-only diagnostic](cluster/local_check.sh).

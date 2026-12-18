@@ -33,3 +33,7 @@ Keep independent block reductions of squared errors and denominators, spectra, a
 ## Planned production, to be finalized before training
 
 Use one extended v2 trained velocity network with spatial Fourier products, ordered by SVD, prefix-energy Fourier tests and weak Galerkin dynamics. Compare widths 32, 48 and 64 on a shifted lattice with a finer integration check. Include interpolation, solve and decode for all dense fields. Give separate median, worst and joint matches for both time windows, with reselection on each of 2000 paired case resamples (seed 20261211). Time a nonlinear spectral and centred menu and a classical linearized mode method. Fit log cost against log points for the whole query and stages. Final meshes, schedules, gates and exclusions follow the classical evidence. No model results will enter that decision.
+
+## Coordinator correction · 2026-12-18 · local scheduling only
+
+The coordinator withdrew the raw process count because it included all four prompts. After sourcing `/etc/profile.d/jax-mem.sh` and setting highest matmul precision, use only the [shared launcher named in the addendum](BRIEF.md#addendum). It serializes admission and waits for capacity below three memory-limited scopes. The lane holds its own lock for the entire call. No direct local invocation of `jaxrun` is allowed. This resolves [the earlier question](QUESTION.md) without changing the scientific design.

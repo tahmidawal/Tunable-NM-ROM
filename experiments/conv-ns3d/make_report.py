@@ -1,4 +1,4 @@
-"""Generate both lane documents exclusively from checks/fits.json."""
+"""Regenerate the accepted v1 documents and the harder-family report from verified JSON."""
 import argparse
 import json
 import math
@@ -280,7 +280,14 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check",action="store_true")
     args = parser.parse_args()
-    for name,text in build(json.loads((HERE/"checks/fits.json").read_text())).items():
+    from v2.render import render
+    original=build(json.loads((HERE/"checks/fits.json").read_text()))
+    reports=render(json.loads((HERE/"v2/checks/combined.json").read_text()))
+    reports["REPORT-v1.md"]=original["REPORT.md"]
+    reports["LAB-LOG-ENTRY-v1.md"]=original["LAB-LOG-ENTRY.md"]
+    reports["LAB-LOG-ENTRY.md"]=original["LAB-LOG-ENTRY.md"]+"\n"+reports["LAB-LOG-ENTRY.md"]
+    reports["curves.svg"]=original["curves.svg"]
+    for name,text in reports.items():
         path = HERE/name
         if args.check:
             if path.read_bytes()!=text.encode():

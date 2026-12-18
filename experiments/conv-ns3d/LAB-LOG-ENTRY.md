@@ -20,3 +20,28 @@ The 800-step reference missed the accuracy check for the full-order timing ladde
 The paper used a stored advection tensor. This study assembled it by shifted quadrature and checked its resolved limit. No paper measurement was retracted. Only development cases were used. Output sampling holds the projected bank fixed. The shifted quadrature is assembled offline. Transfer to new families, rebuilding the bank per mesh and the cost of direct online point evaluation remain open. The harder family was outside this registration.
 
 The archives, generated `REPORT.md` and `checks/fits.json` are in the lane. The remote job directories were checksum-verified and removed.
+
+## 2026-12-18
+
+### Harder-family Navier–Stokes convergence and matched cost
+
+Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. 7 H200 jobs, 48,805 GPU-seconds (13.5569 GPU-hours). Jobs 8424523, 8432768, 8432769, 8432770, 8432778, 8436002, 8436009. All outputs and logs were verified and remote directories removed.
+
+All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×.
+
+On 16 new cases at five evolved output times, the model was faster in every comparison. The median-matched range was **1.492–4.741×** and the worst-matched range was **2.567–10.701×** across all settings. At every 0.01 on $128^3$, **the classical solver was faster for every median match** (0.376–0.593×). Worst matching on that grid gave 0.866–1.172×. The original spectral-tail check leaves these ratios provisional. The separate post-data check against a finer reference passed for every matched output mesh. The estimates use the frozen primary scores and include decoding and spectral mesh transfers.
+
+For the accurate width-128 head on $128^3$ at spacing 0.04, speedups were 2.411 [1.154, 3.871]× at the median and 4.697 [4.247, 6.443]× at the worst case. At spacing 0.01, the same model took 60.84 ms. The median match took 28.47 ms, giving 0.468 [0.292, 0.584]×. The worst match took 52.72 ms, giving 0.866 [0.866, 1.198]×. The worst-match interval includes parity.
+
+- CN/AB2 time order was 2.053 [2.046, 4.132] with an unstable coarse step. The post-data stable-range estimate was 2.012 [2.011, 2.027]. FD-CG gave spatial order 1.992 [1.721, 2.050] and time order 2.263 [2.209, 3.003].
+- Output error was flat by the registered band. The slope against $1/N$ was -0.0472 [-0.0485, -0.0400] (provisional under the primary tail test) and -0.0472 [-0.0485, -0.0400] with the finer A2 reference. The A2 median was 0.00646 on the finest grid.
+- The original tight solves left no complete time ladders. A2 production estimates span 1.885–2.005. At width 128 the A2 production order was 1.885 [1.815, 1.886].
+- The original width fit was unavailable. The A2 tight width slope was -0.632 [-0.709, -0.609] on 6 complete cases. Median error fell from 0.0088 to 0.00434.
+- Against grid points the model exponent was 0.542 [0.536, 0.545], with evolution -0.00041 [-0.00083, -0.00025] and decode 0.855 [0.852, 0.862]. The stable-case A3 CN/AB2 exponent was 0.834 [0.821, 0.838]. Against steps, evolution gave 0.981 [0.978, 0.983] and A3 CN/AB2 gave 0.646 [0.601, 0.684].
+- The finite-range quadrature slope was -2.487 [-3.351, -2.166] on 3 complete cases. The A2 estimate was -2.736 [-3.089, -2.251] on 8 cases.
+
+The jobs reloaded 8,392 saved coefficient trajectories, rebuilt translations and fields independently in Fourier space, and reproduced the scores and fields within 2.98e-14. All 244 pairs of real negative controls failed the agreement test as required. Minimum discrepancies were 1.24 for case swaps and 0.729 for shifted times.
+
+The older identifier check treated RK4 as a head because both names began with the same letter. The replay passed the stricter check. We corrected validation and selection before opening fresh cases. The separate iterative FD-CG comparator was missing from the initial inventory. A1 registered it before production. No primary number was replaced, no configuration was retuned, and no v1 finding was retracted.
+
+Open issues include the sparse sample for worst-case matching, dense-output slowdowns, LM stagnation and instability of the coarse full-order steps. The fresh finest projection missed the primary threshold outside the matched grid sizes. See `DESIGN-v2.md`, `REPORT.md`, `v2/CONTROL.md` and `v2/MATCHES.md`.

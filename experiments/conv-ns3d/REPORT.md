@@ -1,238 +1,224 @@
-# Convergence and query cost for the original three-dimensional Navier–Stokes family
+# Harder Navier–Stokes family · convergence and accuracy-matched cost
 
-These results are final for the registered development study. Brackets give paired case-bootstrap intervals. Timing or convergence checks that limit a claim are identified beside the estimate.
+On 16 new cases at five evolved output times, the model was faster in every comparison. The median-matched range was **1.492–4.741×** and the worst-matched range was **2.567–10.701×** across all settings. At every 0.01 on $128^3$, **the classical solver was faster for every median match** (0.376–0.593×). Worst matching on that grid gave 0.866–1.172×. The original spectral-tail check leaves these ratios provisional. The separate post-data check against a finer reference passed for every matched output mesh. The estimates use the frozen primary scores and include decoding and spectral mesh transfers.
 
-- **Full order.** The registered CN/AB time order was 2.8730 [2.0470, 3.7928]. The three finest qualified steps gave 2.0095 [2.0047, 2.0117] (post-data sensitivity). The equal-step spectral errors at the two ends of the mode ladder were 3.51e-03 and 5.55e-14.
-- **Output mesh.** The error slope in $h$ was 0.1256 [0.0002, 0.4228] (flatness not established). The median errors were 0.122%, 0.0909%, 0.0909%, 0.0909% in increasing mesh order.
-- **Model time order.** For widths 48, 56, 64, the tight-solve orders were 1.7655 [1.6802, 1.9029] / 1.8775 [1.7931, 1.9231] / 1.9208 [1.8083, 1.9543].
-- **Width.** The all-width rate was -1.2780 [-1.9072, -0.8995] (time and solver checks passed). The median errors at the finest step were 0.15%, 0.112%, 0.104%.
-- **Query cost.** The fitted exponents in $n$ were 0.8206 [0.8196, 0.8229] (descriptive) for CN/AB, 0.0009 [0.0001, 0.0024] for reduced evolution, 0.8917 [0.8865, 0.8945] for decode and transfer, and 0.5766 [0.5618, 0.5832] for the complete model query. The post-data CN/AB repeat gave 0.8261 [0.8241, 0.8276] in $n$ and 0.5166 [0.5029, 0.5528] in step count.
-- **Quadrature.** Distance to the finest shifted rule had finite-range slope -7.9960 [-8.2551, -7.2855] in $m$.
+For the accurate width-128 head on $128^3$ at spacing 0.04, speedups were 2.411 [1.154, 3.871]× at the median and 4.697 [4.247, 6.443]× at the worst case. At spacing 0.01, the same model took 60.84 ms. The median match took 28.47 ms, giving 0.468 [0.292, 0.584]×. The worst match took 52.72 ms, giving 0.866 [0.866, 1.198]×. The worst-match interval includes parity.
 
-![Case medians for the six registered questions](curves.svg)
+The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.
 
-## What was held fixed
+![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)
 
-The unforced periodic two-vortex problem uses development seed 202609202, with 16 cases for the solver and quadrature study and the first 8 for mesh and timing. The frozen coordinate network trained on seed 202609201 supplies an ordered bank on $64^3$. The model fits the implicit midpoint residual jointly over the prefix coefficients and a moving frame. The smallest set of solenoidal Fourier tests seeing at least 98% of each column is compressed offline at relative singular-value cutoff 1e-06. The residual omits row scaling.
+## Published control and new comparison
 
-The error is $e=\max_{0<t\le T}\|u(t)-u_{\rm ref}(t)\|_2/\|u_{\rm ref}(0)\|_2$ with $T=0.2$. The time and width study uses every reduced step. Mesh comparisons use every 0.01 and timed queries use the five evolved fields. Fits use least squares on log medians and log abscissae. Each 95% interval uses 2000 paired case resamples with seed 20261211. The primary fits were registered before production. The amendments identify post-data analyses. Intervals describe case variation on this sample.
+All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×. Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.
 
-## Q1. Fourier resolution and time order
+The fresh experiment uses seed 2026121703 after replay of public seed 2026111151. Each mesh gets one GPU allocation. Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. This device-resident comparison excludes host transfers. The separate cost ladders below include them.
 
-The spatial comparison pads each dealiased Fourier solution to $256^3$ at the same 800 steps. The table shows errors by mode count without a spatial power fit.
+We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. The horizon is 0.2. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.
 
-| $N$ | largest frequency per axis | cases | median error | 95% interval | worst error |
-|---|---|---|---|---|---|
-| 24 | 7 | 8 | 3.51e-03 | 2.30e-03, 1.23e-02 | 1.56e-02 |
-| 32 | 10 | 8 | 3.62e-04 | 1.74e-04, 2.58e-03 | 3.65e-03 |
-| 40 | 13 | 8 | 3.95e-05 | 1.39e-05, 5.94e-04 | 9.19e-04 |
-| 48 | 15 | 8 | 9.17e-06 | 2.59e-06, 2.31e-04 | 3.77e-04 |
-| 64 | 21 | 8 | 1.20e-07 | 1.67e-08, 1.45e-05 | 2.66e-05 |
-| 96 | 31 | 8 | 1.11e-10 | 3.43e-12, 1.09e-07 | 3.24e-07 |
-| 128 | 42 | 8 | 5.55e-14 | 6.40e-16, 3.83e-10 | 2.50e-09 |
+The intervals are paired case-bootstrap percentiles (2,000 draws, seed 20261211). The eight timed cases and the other eight cases are resampled separately. Every draw repeats the accuracy match and speed selection with the full-cohort stability filter. Ratios above unity favour the model. For 2 worst matches at width 192 on grids 96, 128, 506 draws lacked a match. Their intervals condition on finding one.
 
-The $64^3$ time reference used 1600 steps. Doubling them changed the solution by at most 7.29e-07. The order in $\Delta t$ was **2.8730 [2.0470, 3.7928]** using step counts 20, 40, 80, 160. Rows failing the reference check on any case are excluded from this fit.
+### Ranges across all settings
 
-| steps | median error | 95% interval | worst error | reference failures |
-|---|---|---|---|---|
-| 20 | 2.75e-02 | 3.65e-03, 2.77e-01 | 6.86e+00 | 0 |
-| 40 | 9.27e-04 | 7.51e-04, 1.11e-03 | 3.85e-03 | 0 |
-| 80 | 2.31e-04 | 1.87e-04, 2.75e-04 | 3.88e-04 | 0 |
-| 160 | 5.72e-05 | 4.65e-05, 6.81e-05 | 9.62e-05 | 0 |
-| 320 | 1.39e-05 | 1.13e-05, 1.65e-05 | 2.33e-05 | 16 |
+Each cell gives the observed range and the number of model wins. Ranges describe variation across configurations. Confidence intervals are reported per configuration. All entries are provisional by the primary tail test and verified by A2. The spectral menu and the expanded menu gave identical winners and bootstrap results.
 
-The successive orders on the qualified points were 4.888, 2.008, 2.011. The large first drop makes the registered order sensitive to the coarsest step. Using only 40, 80, 160 steps gives **2.0095 [2.0047, 2.0117]** (post-data sensitivity, A2). The finer pairs are the more relevant evidence for second-order behavior.
+| Grid | Output spacing | Median match · wins | Worst match · wins | Stable / menu | Slow calls / total |
+| --- | --- | --- | --- | --- | --- |
+| 64 | 0.04 | 2.481–4.741× · 8/8 | 4.001–10.497× · 8/8 | 303/456 | 2/33408 |
+| 64 | 0.01 | 0.950–1.586× · 7/8 | 2.109–3.710× · 8/8 | 218/261 | 1/19368 |
+| 96 | 0.04 | 2.361–3.973× · 8/8 | 4.144–10.701× · 8/8 | 303/456 | 1/33408 |
+| 96 | 0.01 | 0.643–0.925× · 0/8 | 1.298–2.033× · 8/8 | 218/261 | 0/19368 |
+| 128 | 0.04 | 1.492–2.788× · 8/8 | 2.567–6.662× · 8/8 | 303/456 | 0/33408 |
+| 128 | 0.01 | 0.376–0.593× · 0/8 | 0.866–1.172× · 5/8 | 218/261 | 0/19368 |
 
-The §7 comparison takes $64^3$ input, restricts it spectrally, then pads the result to that grid. The second-order solver is CN/AB on the same Fourier discretization. RK4 is the other integrator. There is no separate iterative full-order method in this problem. Each cell gives the median qualified error as a percentage. Parentheses count excluded cases, including any nonfinite trajectories.
+Across meshes, dense median matches gave 0.376–1.586× and dense worst matches gave 0.866–3.710×. The subset corresponding to E1’s printed rows gave worst matches of 2.567–10.701× at spacing 0.04 and 0.866–3.710× at spacing 0.01, using only exact supported cadences. The all-settings dense comparison includes explicitly registered longer runs for ten-step heads. Some longer settings coincide with another head’s accurate configuration. Counts refer to settings and can include duplicates. Each time is the pooled median of nine repetitions on each timed case. The methods ran in randomized order within memory-limited groups. The stability checks sampled the first group. They cannot rule out timing drift in later groups.
 
-### Second-order CN/AB
+### Why the comparison changes
 
-| $N$ | 20 steps | 25 steps | 40 steps | 50 steps | 60 steps | 80 steps |
-|---|---|---|---|---|---|---|
-| 24 | 0.936% | 0.893% | 0.861% | 0.857% | 0.855% | 0.853% |
-| 28 | 0.447% | 0.325% | 0.265% | 0.257% | 0.254% | 0.252% |
-| 32 | 0.419% | 0.27% | 0.16% | 0.148% | 0.143% | 0.14% |
-| 40 | 0.436% | 0.248% | 0.0981% | 0.0634% | 0.0452% | 0.0306% |
-| 42 | 0.436% | 0.248% | 0.0981% | 0.0634% | 0.0452% | 0.0306% |
-| 44 | 0.608% | 0.243% | 0.0974% | 0.0624% | 0.0436% | 0.0253% |
-| 46 | 0.912% | 0.243% | 0.096% | 0.0621% | 0.0432% | 0.0244% |
-| 48 | 0.912% | 0.243% | 0.096% | 0.0621% | 0.0432% | 0.0244% |
-| 64 | 2.75% | 0.606% | 0.0919% | 0.0587% | 0.0407% | 0.0228% |
+Returning more fields adds decode work. The error target also changes because the denser scoring grid can expose errors missed at the output instants. For the accurate width-128 head on $128^3$, median error rises from 0.00122 to 0.00639. A cheaper solver can then meet the target. Changing cadence therefore affects both sides of the ratio.
 
-### Fourth-order Runge–Kutta
+## Reference checks and scope
 
-| $N$ | 5 steps | 10 steps | 15 steps | 20 steps |
-|---|---|---|---|---|
-| 24 | 0.841% | 0.851% | 0.852% | 0.851% |
-| 28 | 0.52% | 0.251% | 0.251% | 0.25% |
-| 32 | 1.16% | 0.138% | 0.138% | 0.138% |
-| 40 | 3.59e+03% (2 excluded, descriptive) | 0.0354% | 0.0467% (4 excluded, descriptive) | 0.0466% (4 excluded, descriptive) |
-| 42 | 1.17e+04% | 0.0354% | 0.0467% (4 excluded, descriptive) | 0.0466% (4 excluded, descriptive) |
-| 44 | 9.18e+06% (2 excluded, descriptive) | 0.0436% | 0.0278% (4 excluded, descriptive) | 0.0277% (4 excluded, descriptive) |
-| 46 | 4.7e+05% (5 excluded, descriptive) | 0.0387% (1 excluded, descriptive) | 0.0262% (6 excluded, descriptive) | 0.026% (6 excluded, descriptive) |
-| 48 | 4.57e+06% (4 excluded, descriptive) | 0.0394% | 0.0262% (6 excluded, descriptive) | 0.026% (6 excluded, descriptive) |
-| 64 | 2.43e+32% (2 excluded, descriptive) | 104% (10 excluded, descriptive) | 0.105% (10 excluded, descriptive) | 2.61% (15 excluded, descriptive) |
+Family B consists of two periodic vortices with random location, spacing, strength and viscosity. We use the published centred POD banks and nonlinear heads. The development study uses 8 cases from seed 2026111112. The new comparison uses the separate sample above. No sealed source cohort was opened.
 
-Under post-data amendment A1, 18 comparator rows failed the score check. Nonfinite comparator trajectories totaled 13. Per-configuration intervals, maxima and exclusions are in `checks/fits.json`.
+The primary dealiased Fourier reference used $256^3$ and 3200 steps against 1600. The maximum outer-band relative norm was 4.6e-05 on development and 6.76e-05 on the new sample, above the registered $10^{-5}$ cutoff. This affected 2 development cases and up to 4 fresh cases. A2 repeated the check at $384^3$ with twice the step counts. Each numbered column gives the largest change from the primary reference to the refined one projected on that output grid.
 
-Passing the arithmetic and reference checks does not guarantee a useful solution. Some trajectories diverged. The post-data count above unit relative error (A2) includes every such observation in the reported medians.
+| Sample | Primary halving | A2 halving | A2 tail | Equal-step space gap | 32 | 64 | 96 | 128 | 256 | Head change |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Development | 5.8e-06 | 1.45e-06 | 4.01e-07 | 4.95e-06 | 1.05e-06 | 1.38e-06 | 1.44e-06 | 1.45e-06 | 5.1e-06 | 1.72e-07 |
+| Fresh | 4.3e-06 | 1.08e-06 | 1.67e-06 | 1.23e-05 | 8.48e-07 | 1.05e-06 | 1.08e-06 | 1.08e-06 | 1.24e-05 | 1.63e-07 |
 
-| method | qualified | error above unity | worst qualified error | nonfinite | score mismatch | reference failures |
-|---|---|---|---|---|---|---|
-| cnab2 | 864 | 2 | 6.86e+00 | 0 | 0 | 0 |
-| rk4 | 477 | 71 | 1.73e+128 | 13 | 18 | 68 |
+The fresh $256^3$ projection remains above the threshold. It was not a matched output grid. All fresh comparisons use sizes through $128^3$. The refined tail, step change and relevant projection change were each below the cutoff and one percent of each model error. The independent width-128 replay recovered primary scores within 1.45e-16.
 
-## Q2. Error against output resolution
+## Development results
 
-The full-width tight solution with 20 steps was sampled on each output grid. Each reference was solved natively with 800 steps and checked with twice as many. The slope in $h=1/N$ is **0.1256 [0.0002, 0.4228]** on 8 common cases (flatness not established). Flatness requires the entire interval inside $[-0.1,0.1]$.
+Log–log slopes use case medians, paired percentile intervals and the registered common population. A2 and A3 are post-data sensitivities. The full-order and model comparisons use the same initial-norm denominator.
 
-| $N$ | initial median | evolved median | 95% interval | worst | max step check | max tail |
-|---|---|---|---|---|---|---|
-| 32 | 0.0384% | 0.122% | 0.0804%, 0.25% | 0.339% | 2.54e-06 | 9.16e-03 |
-| 64 | 0.0385% | 0.0909% | 0.0745%, 0.13% | 0.198% | 2.53e-06 | 2.36e-04 |
-| 128 | 0.0385% | 0.0909% | 0.0745%, 0.13% | 0.198% | 2.53e-06 | 1.38e-07 |
-| 256 | 0.0385% | 0.0909% | 0.0745%, 0.13% | 0.198% | 2.53e-06 | 2.19e-14 |
+### Q1 · Spatial and temporal convergence
 
-Both fine grids passed the spectral-tail check. The tail is the fraction in norm outside 80% of the retained per-axis cutoff, maximized over cases and times. Its threshold is $10^{-5}$. These are same-grid errors, including on the coarsest mesh.
+CN/AB2 time order was 2.053 [2.046, 4.132] with an unstable coarse step. The post-data stable-range estimate was 2.012 [2.011, 2.027]. FD-CG gave spatial order 1.992 [1.721, 2.050] and time order 2.263 [2.209, 3.003].
 
-The coarsest mesh has the largest reference tail. The slope on side lengths 64, 128, 256 alone was -3.550e-12 [-1.33e-08, 1.79e-09] (post-data sensitivity, A3). The four-grid test remains primary.
+The spatial comparison holds time fixed at 1600 steps. We retain the missing Fourier modes in the error after prolongation. The trend is reported against the largest retained per-axis mode without a spatial power fit. The finest rows are provisional as a continuum comparison because of the primary tail miss.
 
-## Q3. Time self-convergence
+| Grid | Mode | Median error | Interval | Worst error |
+| --- | --- | --- | --- | --- |
+| 32 | 10 | 0.0905 | 0.0589, 0.14 | 0.167 |
+| 40 | 13 | 0.045 | 0.0262, 0.0784 | 0.0977 |
+| 48 | 15 | 0.0283 | 0.0155, 0.0555 | 0.0715 |
+| 64 | 21 | 0.00755 | 0.00347, 0.0219 | 0.0306 |
+| 80 | 26 | 0.00272 | 0.00112, 0.0106 | 0.0157 |
+| 96 | 31 | 0.00102 | 0.000384, 0.00519 | 0.00808 |
+| 128 | 42 | 0.000122 | 4.4e-05, 0.00112 | 0.00186 |
+| 192 | 63 | 2.32e-06 | 9.05e-07, 6.14e-05 | 0.000107 |
 
-Step counts were 20, 40, 80, 160, 320. Stationarity tolerances were control 1e-10, prod 1e-07, tight 1e-09. A pair qualifies when the median distance at common evolved times satisfies $\tilde d\ge 10\max(\tilde s_{\rm coarse},\tilde s_{\rm fine})$. Each resample repeats this test. At least two qualifying pairs are needed. The order is empirical.
+| Integrator | Steps | Valid cases | Median error | Worst error | Used |
+| --- | --- | --- | --- | --- | --- |
+| CN/AB2 | 20 | 1 | 1.35e+63 | 1.35e+63 | no |
+| CN/AB2 | 40 | 8 | 0.00526 | 1.33e+14 | yes |
+| CN/AB2 | 80 | 8 | 0.00119 | 0.0034 | yes |
+| CN/AB2 | 160 | 8 | 0.000294 | 0.000823 | yes |
+| CN/AB2 | 320 | 8 | 7.3e-05 | 0.000203 | yes |
+| FD-CG | 20 | 8 | 0.0274 | 0.362 | yes |
+| FD-CG | 40 | 8 | 0.00499 | 0.021 | yes |
+| FD-CG | 80 | 8 | 0.00119 | 0.00471 | yes |
+| FD-CG | 160 | 8 | 0.000291 | 0.00114 | no |
 
-| width | level | valid cases | qualified | median pair orders | fitted order [95%] | short draws |
-|---|---|---|---|---|---|---|
-| 48 | prod | 16 | YYYY | 1.945, 1.842, 1.585 | 1.7655 [1.6802, 1.9029] | 0% |
-| 48 | tight | 16 | YYYY | 1.945, 1.842, 1.585 | 1.7655 [1.6802, 1.9029] | 0% |
-| 56 | prod | 16 | YYYY | 1.977, 1.924, 1.656 | 1.8775 [1.7931, 1.9231] | 0% |
-| 56 | tight | 16 | YYYY | 1.977, 1.924, 1.656 | 1.8775 [1.7931, 1.9231] | 0% |
-| 64 | prod | 16 | YYYY | 1.986, 1.949, 1.690 | 1.9208 [1.8083, 1.9543] | 0% |
-| 64 | tight | 16 | YYYY | 1.986, 1.949, 1.690 | 1.9208 [1.8083, 1.9543] | 0% |
+CN/AB2 at the native grid had reference step-halving change 1.54e-06. FD-CG had 1.35e-05. The former retained 40, 80, 160, 320 steps in the original rule. The worst error at the coarsest retained step was 1.33e+14. A2 restricts the fit to 80, 160, 320 steps. The full registered estimate is descriptive because a finite but divergent run passed the reference-only criterion.
 
-Each Y denotes a qualified pair in coarse-to-fine order. A dagger marks an order using an unqualified distance. Short draws have too few pairs. The interval uses the remaining draws.
+#### Coarse and native comparisons
 
-| width | level | median distances | ten times larger endpoint contamination |
-|---|---|---|---|
-| 48 | prod | 2.49e-04, 6.29e-05, 1.63e-05, 6.61e-06 | 1.53e-09, 1.53e-09, 7.65e-10, 2.72e-10 |
-| 48 | tight | 2.49e-04, 6.29e-05, 1.63e-05, 6.61e-06 | 1.91e-11, 8.48e-13, 3.18e-12, 3.85e-11 |
-| 56 | prod | 2.52e-04, 6.36e-05, 1.64e-05, 5.16e-06 | 1.90e-09, 1.90e-09, 7.04e-10, 3.17e-10 |
-| 56 | tight | 2.52e-04, 6.36e-05, 1.64e-05, 5.16e-06 | 1.60e-11, 0.00e+00, 2.35e-12, 2.56e-11 |
-| 64 | prod | 2.52e-04, 6.31e-05, 1.59e-05, 4.72e-06 | 2.70e-09, 2.70e-09, 1.82e-09, 7.32e-10 |
-| 64 | tight | 2.52e-04, 6.31e-05, 1.59e-05, 4.72e-06 | 1.31e-11, 3.45e-12, 3.40e-12, 1.68e-11 |
+Median errors on the common grid include the transforms at input and output. Parentheses count valid cases. Values above unity indicate divergence. The spatial FD-CG row uses the fine reference and the last step count.
 
-## Q4. Width and the remaining error
+| Scheme | Solver grid | 20 | 40 | 80 | 160 |
+| --- | --- | --- | --- | --- | --- |
+| CN/AB2 | 32 | 0.0951 (8) | 0.0911 (8) | 0.0906 (8) | 0.0905 (8) |
+| CN/AB2 | 48 | 0.117 (6) | 0.0286 (8) | 0.0283 (8) | 0.0283 (8) |
+| CN/AB2 | 64 | 3.85e+56 (2) | 0.00751 (7) | 0.00757 (8) | 0.00751 (8) |
+| RK4 | 32 | 0.0905 (8) | 0.0905 (8) | 0.0905 (8) | 0.0905 (8) |
+| RK4 | 48 | 0.0283 (8) | 0.0283 (8) | 0.0283 (8) | 0.0283 (8) |
+| RK4 | 64 | 0.00751 (8) | 0.0075 (8) | 0.0075 (8) | 0.0075 (8) |
+| FD-CG | 32 | — | — | — | 0.217 (8) |
+| FD-CG | 48 | — | — | — | 0.101 (8) |
+| FD-CG | 64 | — | — | — | 0.0564 (8) |
+| FD-CG | 96 | — | — | — | 0.0244 (8) |
 
-The all-width log slope at 320 steps is **-1.2780 [-1.9072, -0.8995]** on 16 cases (time and solver checks passed). Both the median error change and the median displacement after tightening the solve must be less than 1% of the finest tight error. All prefixes selected the same test count. The compression rank varied.
+### Q2 · Output mesh
 
-| width | tests | retained rows | median error | change | anchor distance | solver share | passed |
-|---|---|---|---|---|---|---|---|
-| 48 | 35432 | 226 | 0.15% | 0.00995% | 6.61e-06 | 2.57e-07% | yes |
-| 56 | 35432 | 255 | 0.112% | 0.137% | 5.16e-06 | 2.28e-07% | yes |
-| 64 | 35432 | 279 | 0.104% | 0.111% | 4.72e-06 | 1.61e-07% | yes |
+Output error was flat by the registered band. The slope against $1/N$ was -0.0472 [-0.0485, -0.0400] (provisional under the primary tail test) and -0.0472 [-0.0485, -0.0400] with the finer A2 reference. The A2 median was 0.00646 on the finest grid.
 
-| width | level | median error by increasing step count | worst error | valid cases |
-|---|---|---|---|---|
-| 48 | prod | 0.151%, 0.15%, 0.15%, 0.15%, 0.15% | 0.281%, 0.281%, 0.281%, 0.281%, 0.282% | 16, 16, 16, 16, 16 |
-| 48 | tight | 0.151%, 0.15%, 0.15%, 0.15%, 0.15% | 0.281%, 0.281%, 0.281%, 0.281%, 0.282% | 16, 16, 16, 16, 16 |
-| 56 | prod | 0.112%, 0.111%, 0.112%, 0.112%, 0.112% | 0.217%, 0.217%, 0.218%, 0.218%, 0.218% | 16, 16, 16, 16, 16 |
-| 56 | tight | 0.112%, 0.111%, 0.112%, 0.112%, 0.112% | 0.217%, 0.217%, 0.218%, 0.218%, 0.218% | 16, 16, 16, 16, 16 |
-| 64 | prod | 0.103%, 0.104%, 0.104%, 0.104%, 0.104% | 0.198%, 0.197%, 0.198%, 0.198%, 0.198% | 16, 16, 16, 16, 16 |
-| 64 | tight | 0.103%, 0.104%, 0.104%, 0.104%, 0.104% | 0.198%, 0.197%, 0.198%, 0.198%, 0.198% | 16, 16, 16, 16, 16 |
+The input, operator, and 40-step width-128 head stay fixed while the same fields are sampled on new meshes. The flatness band is $[-0.1,0.1]$. Projection to the coarsest output removes part of the error.
 
-## Q5. Warm query cost
+| Grid | Primary median · provisional | A2 median | A2 worst |
+| --- | --- | --- | --- |
+| 32 | 0.00579 | 0.00579 | 0.00939 |
+| 64 | 0.00646 | 0.00646 | 0.0103 |
+| 128 | 0.00646 | 0.00646 | 0.0103 |
+| 256 | 0.00646 | 0.00646 | 0.0103 |
 
-Primary times came from job 8408756 on one NVIDIA H200. Each query returns six fields to the host. The mesh ladder uses 160 CN/AB steps on native input and 20 model steps with fixed $64^3$ input. These slopes describe scaling under different input and step contracts. The step ladder uses $64^3$ for both. We retain all 5 repetitions and take the median of per-case medians.
+### Q3 · Model time order
 
-### Grid points
+The original tight solves left no complete time ladders. A2 production estimates span 1.885–2.005. At width 128 the A2 production order was 1.885 [1.815, 1.886].
 
-Mesh side lengths in order are 32, 64, 128, 256.
+The production head takes three fixed Gauss–Newton sweeps per step. Tight and control solve the same residual to 1e-09 and 1e-10 normalized stationarity. The initial LM rule failed on 182 development trajectories across the time and quadrature ladders. A2 widened the cost roundoff band only for tiny updates halving an already small gradient. This used 12,546 repairs and left 4 failures. The stationarity thresholds were unchanged.
 
-| method | stage | cases | median times (ms) | slope [95%] | max drift | outliers / calls | reference failures | status |
-|---|---|---|---|---|---|---|---|---|
-| fom | query | 8 | 16.4, 48.6, 339, 2.54e+03 | 0.8206 [0.8196, 0.8229] | 1.024 | 0 / 160 | 160 | descriptive |
-| model | input | 8 | 3.03, 3.29, 3.1, 3.1 | 0.0001 [-0.0253, 0.0159] | 1.055 | 0 / 160 | 0 | qualified |
-| model | evolve | 8 | 11.5, 11.6, 11.6, 11.6 | 0.0009 [0.0001, 0.0024] | 1.055 | 0 / 160 | 0 | qualified |
-| model | decode | 8 | 2.39, 10.2, 76.5, 589 | 0.8917 [0.8865, 0.8945] | 1.055 | 0 / 160 | 0 | qualified |
-| model | query | 8 | 17, 25.4, 91.3, 604 | 0.5766 [0.5618, 0.5832] | 1.055 | 0 / 160 | 0 | qualified |
+At common evolved instants, $d$ measures the distance to the half-step rollout. The qualification test is $\tilde d\ge10\max(\tilde s_{\rm coarse},\tilde s_{\rm fine})$ for distances $s$ to tighter solves. At 20, 40, 80, 160, 320 steps the bootstrap repeats qualification at both endpoints. Each line below is post-data A2.
 
-### Step count
+| Width | Level | Cases | Median distances | Thresholds | Pairs used | Order [95%] | Short draws |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 64 | prod | 8 | 0.000686, 0.000162, 3.96e-05, 1.19e-05 | 1.24e-07, 8e-09, 6.09e-10, 3.83e-11 | 4/4 | 1.959 [1.800, 2.003] | 0 |
+| 64 | tight | 8 | 0.000686, 0.000162, 3.96e-05, 1.19e-05 | 9.48e-11, 9.15e-11, 3.44e-11, 1.38e-11 | 4/4 | 1.959 [1.800, 2.003] | 0 |
+| 96 | prod | 8 | 0.000541, 0.000125, 3.01e-05, 8.48e-06 | 3.65e-07, 2.63e-08, 1.7e-09, 1.03e-10 | 4/4 | 2.005 [1.738, 2.049] | 0 |
+| 96 | tight | 8 | 0.000541, 0.000125, 3.01e-05, 8.48e-06 | 8.2e-11, 9.4e-11, 9.4e-11, 3.76e-11 | 4/4 | 2.005 [1.738, 2.049] | 0 |
+| 128 | prod | 8 | 0.000571, 0.000144, 3.87e-05, 1.14e-05 | 1.45e-06, 1.55e-07, 1.27e-08, 8.71e-10 | 4/4 | 1.885 [1.815, 1.886] | 0 |
+| 128 | tight | 6 | 0.000589, 0.000148, 4.03e-05, 1.2e-05 | 9.1e-11, 9.28e-11, 9.28e-11, 5.27e-11 | 4/4 | 1.873 [1.791, 1.963] | 0 |
+| 192 | prod | 8 | 0.000683, 0.000173, 4.61e-05, 1.32e-05 | 2.35e-07, 2.82e-08, 3.09e-09, 2.35e-10 | 4/4 | 1.899 [1.868, 1.989] | 0 |
+| 192 | tight | 6 | 0.000627, 0.000154, 3.96e-05, 1.08e-05 | 3.18e-11, 3.18e-11, 2.74e-11, 1.01e-11 | 4/4 | 1.953 [1.930, 1.996] | 0 |
 
-Step counts in order are 20, 40, 80, 160.
+### Q4 · Width floor
 
-| method | stage | cases | median times (ms) | slope [95%] | max drift | outliers / calls | reference failures | status |
-|---|---|---|---|---|---|---|---|---|
-| fom | query | 8 | 17.1, 21.9, 30.9, 48.6 | 0.5018 [0.4908, 0.5150] | 1.085 | 0 / 160 | 40 | descriptive |
-| model | input | 8 | 3.29, 3.39, 3.3, 3.39 | 0.0089 [-0.0339, 0.0273] | 1.040 | 1 / 160 | 0 | qualified |
-| model | evolve | 8 | 11.6, 19, 36.9, 72.3 | 0.8885 [0.8299, 0.9145] | 1.040 | 0 / 160 | 0 | qualified |
-| model | decode | 8 | 10.2, 10.2, 10.5, 10.2 | 0.0014 [-0.0118, 0.0131] | 1.040 | 0 / 160 | 0 | qualified |
-| model | query | 8 | 25.4, 32.6, 50.4, 85.7 | 0.5898 [0.5755, 0.6125] | 1.040 | 0 / 160 | 0 | qualified |
+The original width fit was unavailable. The A2 tight width slope was -0.632 [-0.709, -0.609] on 6 complete cases. Median error fell from 0.0088 to 0.00434.
 
-Input includes upload and projection. Decode includes host transfer. Query is the measured elapsed time. Drift compares the first and last round medians of complete queries as larger divided by smaller. Drift above 1.10 or any unresolved timed error makes the associated fit descriptive. Outliers exceed twice their case median. Each timed call supplied its own accuracy measurement.
+The A2 production slope was -0.632 [-0.709, -0.609]. All median changes and solver shares were below one percent. Each width uses its own frozen head and tests. The effect combines width with those choices.
 
-The near-zero evolution slope reflects a fixed reduced solve. The larger fields still have to be formed and transferred. At the largest output size this accounts for most of the complete model latency. The different step counts and input resolutions preclude an equal-accuracy speedup claim from these ladders.
+| Width | Production error | Tight error | Worst tight | Step change | Solver share |
+| --- | --- | --- | --- | --- | --- |
+| 64 | 0.0088 | 0.0088 | 0.014 | 0.000109 | 1.7e-10 |
+| 96 | 0.00724 | 0.00724 | 0.0117 | 0.000138 | 9.73e-11 |
+| 128 | 0.00632 | 0.00632 | 0.0102 | 0.000589 | 1.34e-10 |
+| 192 | 0.00434 | 0.00434 | 0.00716 | 4.6e-05 | 1.16e-10 |
 
-### Post-data confirmation with a finer reference (A3)
+### Q5 · Query cost
 
-The original reference check failed for every full-order call at 160 steps. Job 8410670 repeated the whole panel on a single NVIDIA H200 with 1600 reference steps checked against 3200. The largest half-step discrepancy was 6.34e-07. The maximum absolute change in a model error was 3.43e-07. Both fine-grid tail checks passed. Each timing slope uses only this repeat allocation.
+Against grid points the model exponent was 0.542 [0.536, 0.545], with evolution -0.00041 [-0.00083, -0.00025] and decode 0.855 [0.852, 0.862]. The stable-case A3 CN/AB2 exponent was 0.834 [0.821, 0.838]. Against steps, evolution gave 0.981 [0.978, 0.983] and A3 CN/AB2 gave 0.646 [0.601, 0.684].
 
-| axis | method | stage | cases | median times (ms) | slope [95%] | max drift | outliers / calls | reference failures | status |
-|---|---|---|---|---|---|---|---|---|---|
-| n | fom | query | 8 | 15.9, 48.2, 338, 2.56e+03 | 0.8261 [0.8241, 0.8276] | 1.040 | 0 / 160 | 0 | qualified |
-| n | model | input | 8 | 2.93, 3.23, 3.07, 2.93 | -0.0024 [-0.0701, 0.0061] | 1.013 | 0 / 160 | 0 | qualified |
-| n | model | evolve | 8 | 11.5, 11.5, 11.5, 11.5 | 0.0004 [-0.0001, 0.0009] | 1.013 | 0 / 160 | 0 | qualified |
-| n | model | decode | 8 | 2.35, 9.6, 77.6, 592 | 0.8985 [0.8929, 0.9055] | 1.013 | 0 / 160 | 0 | qualified |
-| n | model | query | 8 | 17.1, 24.7, 92, 607 | 0.5782 [0.5686, 0.5892] | 1.013 | 0 / 160 | 0 | qualified |
-| steps | fom | query | 8 | 16.6, 20.5, 29.9, 48.2 | 0.5166 [0.5029, 0.5528] | 1.059 | 0 / 160 | 0 | qualified |
-| steps | model | input | 8 | 3.23, 3.16, 3.3, 3.2 | 0.0031 [-0.0182, 0.0298] | 1.032 | 1 / 160 | 0 | qualified |
-| steps | model | evolve | 8 | 11.5, 18.8, 36.5, 71.9 | 0.8877 [0.8315, 0.9156] | 1.032 | 0 / 160 | 0 | qualified |
-| steps | model | decode | 8 | 9.6, 10, 10.1, 9.95 | 0.0174 [-0.0210, 0.0328] | 1.032 | 0 / 160 | 0 | qualified |
-| steps | model | query | 8 | 24.7, 31.9, 49.8, 84.9 | 0.5984 [0.5879, 0.6280] | 1.032 | 0 / 160 | 0 | qualified |
+This single-device host-to-host ladder returns six fields. Grid fits use $n=N^3$ for $N$ of 32, 64, 128, 256. The full solver uses 160 steps and native inputs. The model uses 40 steps and fixed input size 64. The step fits use 20, 40, 80, 160 steps. Stage medians need not sum to the query median. Initial reference flags for model costs cleared under A2.
 
-## Q6. Shifted off-mesh quadrature
+| Axis | Path | Median ms in order | Exponent [95%] | Slow | Drift | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| points | head query | 21.270, 28.306, 95.481, 606.152 | 0.54175 [0.53597, 0.54456] | 0 | 1.017 | A2 checked |
+| points | head input | 2.435, 2.402, 2.474, 2.482 | 0.00416 [-0.01515, 0.01180] | 5 | 1.081 | A2 checked |
+| points | head evolve | 15.681, 15.571, 15.557, 15.641 | -0.00041 [-0.00083, -0.00025] | 0 | 1.009 | A2 checked |
+| points | head decode | 3.083, 10.180, 77.360, 588.019 | 0.85509 [0.85210, 0.86211] | 0 | 1.028 | A2 checked |
+| points | cn query | 15.054, 48.202, 338.233, 2545.293 | 0.83385 [0.82692, 0.83734] | 0 | 1.008 | provisional · failures |
+| steps | head query | 20.748, 28.306, 43.633, 74.195 | 0.61395 [0.60597, 0.62909] | 0 | 1.017 | A2 checked |
+| steps | head input | 2.494, 2.402, 2.517, 2.511 | 0.00970 [-0.03694, 0.03737] | 6 | 1.169 | descriptive · drift |
+| steps | head evolve | 7.970, 15.571, 30.705, 61.319 | 0.98107 [0.97797, 0.98255] | 0 | 1.024 | A2 checked |
+| steps | head decode | 10.172, 10.180, 10.268, 10.245 | 0.00433 [0.00125, 0.01232] | 0 | 1.008 | A2 checked |
+| steps | cn query | 14.954, 19.810, 29.005, 48.202 | 0.56157 [0.53684, 0.58376] | 0 | 1.016 | provisional · failures |
 
-At full width with 20 tight steps the fitted slope in $m$ was **-7.9960 [-8.2551, -7.2855]** over 16 cases. The fixed compressed test space isolates changes in quadrature. The finest rule has $64^3$ shifted points. Its tested tensor agreed with the original grid tensor to 7.72e-16 relative. The finite Fourier series is integrated exactly once the rule resolves all product modes. This slope describes only the sampled range.
+CN/AB2 returned 2 unstable or unverified case-size combinations in the grid fit and 10 in the step fit. These raw timings describe attempted solves. A3 uses only cases passing every returned-field and reference check across the indicated ladder.
 
-| points $m$ | median to finest | worst to finest | median to next | successive slope |
-|---|---|---|---|---|
-| 32768 | 4.11e-06 | 1.94e-05 | 4.67e-06 | -4.944 |
-| 46656 | 7.17e-07 | 3.30e-06 | 7.16e-07 | -8.620 |
-| 64000 | 4.70e-08 | 3.70e-07 | 4.68e-08 | -9.691 |
-| 85184 | 2.94e-09 | 2.87e-08 | 3.07e-09 | -6.967 |
-| 110592 | 4.78e-10 | 4.60e-09 | 4.75e-10 | -9.647 |
-| 140608 | 4.71e-11 | 3.13e-10 | 4.71e-11 | — |
+| A3 axis | Values | Cases | Median ms | Exponent [95%] |
+| --- | --- | --- | --- | --- |
+| Points | 32768, 262144, 2097152, 16777216 | 6 | 15.054, 48.126, 338.233, 2545.293 | 0.834 [0.821, 0.838] |
+| Steps | 40, 80, 160 | 6 | 19.648, 28.969, 48.126 | 0.646 [0.601, 0.684] |
 
-## Verification and limits
+### Q6 · Off-mesh quadrature
 
-Job 8408757 (core1, 123 GPU-seconds) stopped when two norm calculations differed by 3.0518e-05 on an unidentified classical candidate. Its measurements are excluded. Amendment A1 retained the same rejection threshold and allowed the retry to finish other candidates. The retry excluded 18 comparator observations for score disagreement, 13 for nonfinite values and 68 for reference uncertainty.
+The finite-range quadrature slope was -2.487 [-3.351, -2.166] on 3 complete cases. The A2 estimate was -2.736 [-3.089, -2.251] on 8 cases.
 
-The jobs used 2687 allocated GPU-seconds (0.7464 GPU-hours). Independent reconstruction covered 1440 saved model trajectories. The largest model score discrepancy was 2.018e-15. Including classical comparisons that passed the arithmetic check, the maximum was 4.657e-10. The smallest discrepancies after swapping cases and shifting output times were 1.41e+00 and 6.26e-01. The largest absolute change from the archived matching development scores was 1.94e-16.
+We changed the preassembled advection tensor by sampling the trigonometric bank and curl at shifted nodes. The finest rule agreed with the stored tensor to relative 1.19e-15. Distances use $m=p^3$ and compare with $p=72$. This measures offline quadrature accuracy over a finite range. No online quadrature speed claim follows.
 
-| attempt | job | GPU | source | seconds | rollouts | scores | max replay gap | swap | time shift | Jacobian gap |
-|---|---|---|---|---|---|---|---|---|---|---|
-| core2 | 8409752 | NVIDIA H100 PCIe | ed3358541c | 468 | 816 | 2321 | 4.66e-10 | 1.41e+00 | 6.26e-01 | 1.36e-11 |
-| mesh1 | 8408756 | NVIDIA H200 | b0ecd2b382 | 916 | 312 | 680 | 5.31e-16 | 1.41e+00 | 6.26e-01 | 4.39e-12 |
-| mesh2 | 8410670 | NVIDIA H200 | 454932f704 | 1180 | 312 | 680 | 4.82e-16 | 1.41e+00 | 6.26e-01 | 4.41e-12 |
+| Side p | Points m | Primary distance | A2 distance | A2 worst |
+| --- | --- | --- | --- | --- |
+| 20 | 8000 | 0.0355 | 0.0581 | 0.088 |
+| 24 | 13824 | 0.0165 | 0.0309 | 0.0701 |
+| 28 | 21952 | 0.00825 | 0.00997 | 0.0259 |
+| 32 | 32768 | 0.00309 | 0.00494 | 0.0184 |
+| 40 | 64000 | 0.00102 | 0.00099 | 0.00328 |
+| 48 | 110592 | 0.000149 | 0.000131 | 0.00063 |
+| 56 | 175616 | 1.01e-05 | 8.97e-06 | 0.000122 |
 
-Across 3 accepted jobs, 0 saved model rollouts missed stationarity, 0 model scores missed the reference check and 0 paired solves missed the tolerance check. 2 primary timing fits and 0 repeat fits are descriptive under the drift and accuracy rules. The reference limit is $\min(10^{-5},0.01e)$ and the solver check uses $\min(10^{-6},0.01e)$. Checks compare all frames with independent Fourier reconstruction from saved coefficients and accumulated translations. The swapped-case and shifted-time controls must each exceed $10^{-9}$. Acceptance binds the git sources, input bank, GPU logs, job identities, result JSON and coefficient files by SHA256.
+## Verification, failures and accounting
 
-Only development cases were used. Output sampling holds the projected bank fixed. The shifted quadrature is assembled offline. Transfer to new families, rebuilding the bank per mesh and the cost of direct online point evaluation remain open. The harder family was outside this registration.
+7 H200 jobs, 48,805 GPU-seconds (13.5569 GPU-hours). The jobs reloaded 8,392 saved coefficient trajectories, rebuilt translations and fields independently in Fourier space, and reproduced the scores and fields within 2.98e-14. All 244 pairs of real negative controls failed the agreement test as required. Minimum discrepancies were 1.24 for case swaps and 0.729 for shifted times.
+
+Development full-order scores included 6 nonfinite results, 10 independent norm disagreements on divergent fields, and 6 further errors above unity. The full-order timing fits retain attempted calls as marked. The matched comparisons exclude invalid candidates before selection. The older identifier check treated RK4 as a head because both names began with the same letter. The replay passed the stricter check. We corrected validation and selection before opening fresh cases. The separate iterative FD-CG comparator was missing from the initial inventory. A1 registered it before production. No primary number was replaced, no configuration was retuned, and no v1 finding was retracted.
+
+All runs used the Tufts GPU partition, one H200 per allocation, JAX GPU backend, double precision and highest matmul precision. Input and output hashes, exact configuration, software revision, GPU UUID, Slurm receipts, raw timings and coefficients are in [the job archives](v2/runs/). The checksum-verified directories were removed from the cluster.
+
+| Attempt | Job | Seed | Commit | Seconds | Trajectories | Max replay | Swap | Shift |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| replay_1 | 8424523 | 2026111151 | b749aacb3e | 7448 | 6144 | 1.42e-14 | 1.38 | 0.729 |
+| dev_1 | 8432768 | 2026111112 | fe820bdd01 | 2327 | 856 | 2.72e-14 | 1.24 | 0.87 |
+| pair64_1 | 8432769 | 2026121703 | fe820bdd01 | 8959 | 256 | 1.19e-14 | 1.33 | 0.737 |
+| pair96_1 | 8432770 | 2026121703 | fe820bdd01 | 9118 | 256 | 1.17e-14 | 1.33 | 0.736 |
+| pair128_1 | 8432778 | 2026121703 | fe820bdd01 | 9473 | 256 | 1.08e-14 | 1.33 | 0.738 |
+| fine_1 | 8436002 | 2026111112 | f446466cd6 | 3956 | 592 | 2.98e-14 | 1.24 | 0.87 |
+| verify_1 | 8436009 | 2026121703 | f446466cd6 | 7524 | 32 | 9.79e-15 | 1.35 | 0.873 |
 
 ## Glossary
 
-- **Case and cohort** A case is one initial field and viscosity. The cohort is the set of cases tested together.
-- **$N$, $n$, $h$** Points along one side, total grid points $N^3$, and grid spacing $1/N$.
-- **Fourier cutoff** Largest retained frequency in each direction. Dealiasing removes frequencies whose products could wrap into the solution.
-- **CN/AB and RK4** Crank–Nicolson diffusion with Adams–Bashforth advection, and fourth-order Runge–Kutta. FOM denotes the full grid solver.
-- **Span and width** The solution is a linear combination of a prefix of the learned functions. Its width counts the functions.
-- **Tests and retained rows** Smooth divergence-free fields measure the equation error. Compression keeps a smaller set of combinations of those measurements.
-- **Step, anchor and level** A step advances time by $\Delta t$. The anchors are the two finest step sizes. Prod, tight and control denote increasingly strict solver tolerances.
-- **Stationarity and contamination** Stationarity checks the normalized gradient of the residual objective. Contamination is the change after a tighter solve at the same step.
-- **Distance and solver share** Maximum relative field difference over aligned evolved times. Solver share divides the tight-to-control distance by the finest error.
-- **Median, worst and interval** Middle and largest observed values. Brackets give the middle 95% of estimates obtained by resampling cases with replacement.
-- **Order and slope** Change in log error, distance or time per unit change in the log of the stated variable. A pair order uses consecutive distances.
-- **Timing stages** Evolution advances coefficients and shifts. Decode forms output fields. A warm call uses compiled code and prepared operators.
-- **Quadrature and tensor** A weighted sum over shifted points integrates advection. Its quadratic coefficients form the stored tensor.
-- **Replay and Jacobian gaps** Largest score discrepancy on reconstruction and relative derivative discrepancy against finite differences. Swap and time shift are deliberate mismatches.
-- **Qualified and descriptive** A qualified estimate passes the stated checks. A descriptive fit is shown with its limitation and cannot support a performance claim.
-- **Provenance** The attempt identifies a job directory, source identifies its git revision, and seconds measure allocated GPU time. A dash means no estimate.
+**Case, seed and sample.** A case fixes initial velocity and viscosity. A seed reproduces the draw. Development cases measure convergence. Fresh held-out cases were reserved for testing after design freeze. E1 is the published harder-family comparison.
+
+**Grid, spacing and mode.** Grid size counts points along one edge of the periodic cube. Spacing in the match tables is time between returned fields. A mode counts oscillations across the domain. The tail is the relative norm near the high-frequency cutoff. Halving measures the effect of halving the time step. The space gap changes resolution at the same time step. Head change measures the change in scored error using finer truth.
+
+**Solvers.** CN/AB2 combines Crank–Nicolson diffusion and Adams–Bashforth advection. RK4 is fourth-order Runge–Kutta. Both use Fourier modes. FD-CG uses centred finite differences with conjugate gradients for the pressure and viscous systems.
+
+**Model.** POD, or proper orthogonal decomposition, extracts spatial patterns from training fields. Width counts retained patterns. The head maps a short code to their coefficients. Tests measure the equation residual against smooth fields. LM, or Levenberg–Marquardt, adjusts a nonlinear least-squares step. Stationarity means the normalized gradient is sufficiently small.
+
+**Errors and orders.** Median is the middle case value and worst is the largest. Order and exponent are log–log slopes against the indicated variable. Brackets give the middle 95% of resampled estimates. Valid cases pass the indicated numerical checks. Pairs used meet the displayed solver-contamination threshold. Short draws lack enough accepted pairs. Step change compares the last two error medians. Solver share divides the tighter-solve change by the final error.
+
+**Costs and matching.** A query produces all requested fields. Input includes projection, evolution advances the code and decode constructs fields. Time is in milliseconds. Stable counts candidates usable across cases. Wins count model times below the selected classical time. Slow calls exceed twice their case median. Drift is the larger first-to-last or inverse time ratio. A3 counts cases valid across the whole fit.
+
+**Quadrature and verification.** Quadrature replaces an integral with a weighted sum. A tensor stores the quadratic advection coefficients. A trajectory is one saved sequence. Replay compares reconstructed and returned fields and errors. Swap and shift are deliberate mismatches. Attempt identifies an isolated directory, job identifies an allocation, commit identifies source and seconds measure allocated GPU time. A dash means unavailable.

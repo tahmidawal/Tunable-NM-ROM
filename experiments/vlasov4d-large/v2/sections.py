@@ -460,11 +460,17 @@ def describe_a3(gates,raw,a3,key,models,formats):
             ci(z['ratio'],ratio),z['misses'])
            for window,panels in menus.items() for menu,bank in panels.items()
            for rule,z in bank[key].items()])
-    focus = list(dict.fromkeys([key,winner,old['winner'],best_delta['winner']]))
+    leader = win['frequencies']
+    lines += ['', 'The fastest method can change across case resamples. The counts below use the expanded '
+              'menu and include reselection in each draw. They measure sensitivity to the cases, with the '
+              'recorded timings fixed. Small time differences alone give weak evidence of a general ordering.']
+    table(lines,['Dense joint winner','Draws','Share of matched draws'],
+          [(name(k),value,pct(value/sum(leader.values()))) for k,value in leader.items()])
+    focus = list(dict.fromkeys([key,winner,old['winner'],best_delta['winner'],*leader.keys()]))
     def phys(k):
         d = diagnostics[k]
         return num(d['rate']),num(d['rate_gap']),*map(num,d['drift']),d['flags']
-    lines += [f"At {name(key)}, inclusive admits the entire expanded menu. Nonlinear drops the linearized entries. "
+    lines += [f"For {name(key)}, inclusive admits the entire expanded menu. Nonlinear drops the linearized entries. "
               "Original restricts selection to the retimed registered configurations. Delta restricts it to "
               "the new perturbation method. Every ratio uses the same retimed bank. The uncertainty intervals "
               "condition on the tested methods and observed cases."]
@@ -476,6 +482,7 @@ def describe_a3(gates,raw,a3,key,models,formats):
               'taking the median across the same initial conditions. The other columns are measured trajectory '
               'errors or times from the new job. The background term alone is diagnostic. It cannot be subtracted '
               'from the full error norm. The two methods also differ in their velocity kick and interpolation cost.']
+    # Hold the space grid, step count and velocity size fixed in each comparison.
     def comparison(m):
         oldkey = next(k for k in (f'real_80_{m}_8',f'fft_80_{m}_8') if k in cells)
         newkey = f'delta_80_{m}_8'
@@ -485,7 +492,19 @@ def describe_a3(gates,raw,a3,key,models,formats):
         return name(oldkey),pct(np.median(a3['background'][str(m)])),*metrics(oldkey),name(newkey),*metrics(newkey)
     table(lines,['Full method','Background only','Full ms','Full median','Full worst','Delta method',
                  'Delta ms','Delta median','Delta worst'],[comparison(m) for m in [112,120,128]])
-    lines += ['<details>','<summary>Post-data matches across bank widths and every added solver</summary>']
+    candidates = [k for k in new if all(cells[k]['dense'][metric][0]<=cells[key]['dense'][metric][0]
+                   for metric in ['median','worst'])]
+    if candidates:
+        minv = min(int(k.split('_')[2]) for k in candidates)
+        low = min((k for k in candidates if int(k.split('_')[2])==minv), key=lambda k:cells[k]['ms'][0])
+        lines += [f"The smallest velocity side in a qualifying delta configuration was {minv}. "
+                  f"At that side {name(low)} took {num(cells[low]['ms'][0])} ms including "
+                  f"{num(cells[low]['ms'][3])} ms to reconstruct the output. This grid limit applies only to the "
+                  "tested delta configurations under the dense joint rule."]
+    lines += ['', "The stage boundary moves with the implementation. The full solver finishes drift in "
+              "the solve stage. Delta passes the spatial spectrum to its decoder, which finishes that drift "
+              "while interpolating. The total includes all work in both cases.", '',
+              '<details>','<summary>Post-data matches across bank widths and every added solver</summary>']
     table(lines,['Window','Method','Median joint limit','Worst joint limit','Winner','Joint ratio and CI','Misses'],
           [(window,name(k),pct(cells[k][window]['median'][0]),pct(cells[k][window]['worst'][0]),
             name(panels['inclusive'][k]['joint']['winner']),ci(panels['inclusive'][k]['joint']['ratio'],ratio),

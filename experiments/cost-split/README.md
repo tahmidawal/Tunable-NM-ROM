@@ -9,7 +9,7 @@ The plotting and analysis programs require NumPy and Matplotlib. The reference r
 |Program|Input|Output|
 |---|---|---|
 |`analyze.py`|Job IDs, accounting, source and result manifests, logs, individual calls and diagnostic arrays|Summary JSON and one JSON per figure|
-|`make_report.py`|Summary JSON|Report and coordinator entry|
+|`make_report.py`|Summary and offline basis JSON|Report, coordinator entry and comparison JSON|
 |`figures.py`|Per-figure JSON files|PNG files|
 |`test_stats.py`|Synthetic case effects and deliberately corrupted samples|Bootstrap, window and archive assertions|
 
@@ -29,3 +29,9 @@ Use the production source revision listed in each archive. Stage a fresh numeric
 Each successful `archive/output/result.json` lists the complete plan, source commit, job and device, measured parameters, solver validation and method-by-side rows. Each row points to the exact returned samples and diagnosis arrays of every repetition. Identical files are reused only after exact array comparison. `Model_*.npz` also holds the reduced state and moving centers when applicable. `references.npz` contains the score-grid reference for each case. Phase-space `equilibrium.npy` supplies the background distribution. The independent reconstruction runs on the node after reopening the files. Timing arrays are in seconds. The report converts to milliseconds.
 
 The code-only mirror carries the lane and raw evidence below the size cap. The original source history and referenced models are required for a full source audit or a fresh simulation.
+
+## Coordinator follow-up
+
+The raw query archives, resampling draws and registered windows are unchanged. The generated [comparison data](checks/comparisons.json) distinguish the ratio of endpoint median errors from the post-data comparison of different native grid sizes. The latter excludes upsampling. The [basis benchmark](checks/basis.json) records the separate preparation of each Burgers grid. See [the coordinator's original scripts](coordination/verify/README.md) for the independent checks.
+
+Use `bash cluster/report.sh report_N` with a fresh numeric suffix to replay the stored setup measurements, followed by the submit, collect and install steps above. The A6 measurement used `--basis` on the staging command to request one H200 for at most one hour and run `basis_build.py` before regenerating the report. The shared constructor has a tiny local check in `smoke_basis.py`. `make_report.py --check` checks both Markdown documents and the derived comparisons JSON. `figures.py --check` checks all rendered images, and `analyze.py --check` checks the original results summary and figure data.

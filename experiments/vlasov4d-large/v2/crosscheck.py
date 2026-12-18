@@ -11,7 +11,7 @@ def read(tag):
 
 def replay(r, scale):
     from verify_panels import verify_menu
-    expected = set(verify_menu(scale))
+    expected = set(verify_menu(scale, r['panel']=='a3'))
     assert set(map(tuple, r['menu'])) == expected and len(expected) == len(r['menu'])
     rng = np.random.default_rng(2026121854)
     for row in r['rows']:
@@ -36,8 +36,11 @@ def check_match(raw, result):
         median = np.median(err[idx], axis=1)
         worst = err[idx].max(axis=1)
         for panel, models in panels.items():
-            allowed = {j for j, key in enumerate(keys)
-                       if key.startswith(('fd_', 'fft_', 'real_')) or (panel == 'inclusive' and not key.startswith('w'))}
+            classical = {j for j,key in enumerate(keys) if not key.startswith('w')}
+            extra = {j for j,key in enumerate(keys) if key.startswith('delta_')}
+            linear = {j for j,key in enumerate(keys) if key.startswith(('linear_','fourth_'))}
+            allowed = dict(inclusive=classical,nonlinear=classical-linear,
+                           original=classical-extra,delta=extra)[panel]
             for name, comp in models.items():
                 target = keys.index(name)
                 for rule, reported in comp.items():

@@ -71,8 +71,14 @@ def heldout(r, gate, ref):
             out['cells'][key][window] = dict(median=interval(e['median'][:, j]),
                 worst=interval(e['worst'][:, j]), over=int((peak[:, j] > TARGET).sum()))
         out['match'][window] = {}
-        for menu, methods in [('inclusive', ('fft', 'real', 'fd', 'linear', 'fourth')),
-                              ('nonlinear', ('fft', 'real', 'fd'))]:
+        nonlinear = ('fft','real','fd')
+        linear = ('linear','fourth')
+        if r.get('panel')=='a3':
+            panels = [('inclusive',nonlinear+linear+('delta',)),('nonlinear',nonlinear+('delta',)),
+                      ('original',nonlinear+linear),('delta',('delta',))]
+        else:
+            panels = [('inclusive',nonlinear+linear),('nonlinear',nonlinear)]
+        for menu,methods in panels:
             eligible = np.array([k.split('_')[0] in methods for k in keys])
             rows = {}
             for target, key in enumerate(keys):

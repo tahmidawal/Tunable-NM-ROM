@@ -98,7 +98,7 @@ def test_rule(out,r,w):
             assert len(idx)%4==0 and len(idx)>=4*rank
             seen = power[:,idx].sum(1).min()
             assert seen>=.98 and (len(idx)==4*rank or power[:,idx[:-4]].sum(1).min()<.98)
-            for b in ([192,240] if rank==16 and r['panel']=='match' else [192]):
+            for b in ([192,240] if rank==16 and r['panel'] in ('match','a3') else [192]):
                 state = r['settings'][f'{rank}_{b}']
                 assert state['M']==len(idx) and state['m']==b**4 and abs(state['seen']-seen)<1e-9
 
@@ -128,7 +128,7 @@ def reference_rows():
     return records
 
 
-def verify_menu(scale):
+def verify_menu(scale,extension=False):
     if scale:
         return [(method,x,v,s) for x,v in [(96,120),(100,120),(108,128),(120,128),(128,144)]
                 for method,s in [('real',16),('w16',48)]]
@@ -147,6 +147,12 @@ def verify_menu(scale):
         add(arm,ref,[8,16,32,48])
     for w in [8,12,16,24]:
         add('w'+str(w),ref,[48])
+    if extension:
+        add('delta',[(64,128),(72,128),(76,128),(78,128),(80,128),(84,128),(96,128)]+ref,[8])
+        add('delta',[(x,v) for x in [72,76,78,80,84,96] for v in [112,120]],[8])
+        add('delta',[(80,v) for v in [80,88,96,100,104,108,116,124]],[8])
+        add('delta',[(80,128),(96,128)]+ref,[16,32])
+        add('delta',ref,[48])
     return rows
 
 
@@ -189,7 +195,7 @@ def replay(gate,truth,axes,w,C,other,samples,expected,width):
 def panels(attempt):
     out,r,job = verify(attempt)
     scale = r['panel']=='scale'
-    assert r['panel'] in ('scale','match')
+    assert r['panel'] in ('scale','match','a3')
     count = 3 if scale else 6
     assert len(r['rows'])==count and r['reps']==3 and r['rule']==192 and r['finer']==240
     assert r['requested']==(2 if scale else 8)
@@ -200,7 +206,7 @@ def panels(attempt):
     refs = reference_rows()
     params = population(2026121852,6)
     assert len(np.unique(np.vstack([params,population(2026121850,2),population(2026121851,8)]).round(12),axis=0))==16
-    expected_menu = verify_menu(scale)
+    expected_menu = verify_menu(scale,r['panel']=='a3')
     assert sorted(map(tuple,r['menu']))==sorted(expected_menu)
     labels = ['_'.join(map(str,spec)) for spec in expected_menu]
     assert len(set(labels))==len(labels)
@@ -237,7 +243,7 @@ def panels(attempt):
                 times = np.array(result['times'])
                 assert times.shape==(3,4) and np.isfinite(times).all() and (times>=0).all()
                 assert (times[:,:3]>0).all()
-                if arm.startswith('w') or (x,v)!=(n,m):
+                if arm.startswith('w') or arm=='delta' or (x,v)!=(n,m):
                     assert (times[:,3]>0).all()
                 gate.compare(times[:,0],times[:,1:].sum(1))
                 expected = np.array(result['scores'])
@@ -253,7 +259,7 @@ def panels(attempt):
                     physics[i][key] = dict(rate=rate,drift=drift,discrepancy=err,
                         flag=bool(rate>=0 or err>.02 or max(drift)>1e-4))
                 with np.load(out/f'c{nxt}_{key}.npz') as d2:
-                    if arm in ('fft','fd','real'):
+                    if arm in ('fft','fd','real','delta'):
                         compare = np.stack([expected[0],stats[:,0]])
                         gate.compare(np.stack([rescore(d2[key+'_blocks']),d2[key+'_stats'][:,0]]),compare,'swap')
                         gate.compare(np.roll(np.stack([scores,stats[:,0]]),1,1),compare,'shift')

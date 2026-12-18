@@ -94,6 +94,34 @@ def train(res,z,W):
     orig=res['rows']['projection/0']['scores']
     ctrl=[float(max(abs(errors(a,z['projection/0'])-orig)[1:])) for a in (decode(1),np.roll(decode(0),1,axis=0))]
     return worst,{'projection':ctrl}
+def classical(res,z):
+    rows=res['rows']
+    worst=0.
+    def fdcoeff(key):
+        # Remove the empty Nyquist row and center the signed x modes.
+        a=z[key]
+        return np.fft.fftshift(a,axes=2)[:,:,1:]
+    for i in range(C['cases']):
+        ref=uv(z[f'ref/{i}'])
+        for tag,row in rows.items():
+            if not tag.endswith('/'+str(i)): continue
+            key=tag.split('/')[0]
+            s=row['steps']
+            if key=='time':
+                e=distance(uv(z[f'ps/{s}/{i}']),uv(z[f'ps/{s*2}/{i}']))
+            elif key=='fdTime':
+                other=f'fdTime/{2*s}/{i}' if 2*s<C['fd_time'][-1] else f'fdFine/{i}'
+                e=distance(fdcoeff(tag),fdcoeff(other))
+            elif key in ('fdSpace','newton'): e=distance(fdcoeff(tag),ref)
+            else: e=distance(uv(z[tag]),ref)
+            worst=max(worst,compare(row,e))
+    ctrl={}
+    ref=uv(z['ref/0'])
+    for key,load in [('space/512',lambda k:uv(z[k])),('fdSpace/512',fdcoeff),('newton',fdcoeff)]:
+        orig=rows[key+'/0']['scores']
+        ctrl[key]=[float(np.max(abs(distance(a,ref)-orig)[1:])) for a in
+                   (load(key+'/1'),np.roll(load(key+'/0'),1,axis=0))]
+    return worst,ctrl
 def main():
     res=json.loads((out/'result.json').read_text())
     task=res['task']
@@ -102,6 +130,7 @@ def main():
         if task in ('pilot','refine'):
             worst,ctrl=pilot(res,z)
         elif task=="train": worst,ctrl=train(res,z,W)
+        elif task=="classical": worst,ctrl=classical(res,z)
         else: raise ValueError(task)
     assert min(min(v) for v in ctrl.values())>C['control']
     gate=dict(status='pass',compared=sum(len(r['scores']) for r in res['rows'].values()),worst=worst,controls=ctrl,

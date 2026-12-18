@@ -61,6 +61,15 @@ def summarize(r, plan):
     ref_failed = sum(not c["truth"]["ok"] for c in cases)
     out = dict(reference=dict(failed=ref_failed,max=float(errors_ref.max()),median=float(np.median(errors_ref))),
                groups={},decision=r["decision"],audit={k:v for k,v in r["audit"].items() if k!="controls"})
+    out["audit"]["held_controls"] = {}
+    for model in (True,False):
+        controls = [v for k,v in r["audit"]["controls"].items()
+                    if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]
+        out["audit"]["held_controls"]["model" if model else "full"] = dict(
+            count=len(controls), rejected=sum(min(v)>1e-8 for v in controls),
+            swap=min(v[0] for v in controls),shift=min(v[1] for v in controls))
+    out["reference"]["diagnostics"] = {k:[float(min(c["truth"][k] for c in cases)),float(max(c["truth"][k] for c in cases))]
+          for k in ("space","time","tail","velocity","order") if k in cases[0]["truth"]}
     comparisons = []
     for group in ["model","full"]:
         names = sorted(k for k,s in menu.items() if s["kind"]==group)

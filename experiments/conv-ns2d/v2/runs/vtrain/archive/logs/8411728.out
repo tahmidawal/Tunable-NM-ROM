@@ -1,0 +1,24 @@
+host=pax063 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vtrain job=8411728 source_commit=73e4c4ad42b5d2a2908eaf0a34110f39903bfc5a
+NVIDIA H100 PCIe, GPU-10ec25f0-2cb4-3d34-3750-0df3fc71a903
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest train 2
+trajectory 0
+trajectory 100
+trajectory 200
+trajectory 300
+trajectory 400
+trajectory 500
+initial [3.54154976e-08 9.05847884e-10 2.45341436e-25]
+Adam 0 3.632134544070073e-08
+Adam 200 3.582974519179286e-08
+Adam 400 3.573373523959002e-08
+Adam 600 3.565525684914294e-08
+Adam 800 3.558990397372224e-08
+Adam [3.51122541e-08 4.23272372e-10 1.09361886e-05]
+LBFGS-0 [3.51122245e-08 4.23269312e-10 1.09362383e-05]
+QR [3.51122245e-08 4.23263604e-10 1.01644193e-24]
+LBFGS-1 [3.51122243e-08 4.23263095e-10 4.55252389e-15]
+independent gate {"compared": 12, "worst": 8.023096076392733e-18, "controls": {"projection": [1.0276939100339169, 0.08230632406182611]}, "bank_gap": 9.156564395595979e-14, "status": "pass", "hashes": {"W.npz": "5c133802d44e286c3fa94c2dd09e36350f39c4a3a92f9ac0518d691b22d73757", "bank.npz": "2c0adcb0ec4926f66f69877006088bf7dbb155ec9a5b6e8148404b4ea961728a", "fields.npz": "17708aed48ba4a96f047742f1117afe8c28669a38a4ab98b8735c55719bac6c2", "result.json": "2b82a8337cebd2216aa5a88049eb149d5db87bfb9bb0b5455fec9e739a0d4fef"}}
+ALL-DONE

@@ -1,0 +1,25 @@
+host=pax063 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vflorb2 job=8412024 source_commit=b9a0d4c31501343fa1c65bc42af8d256e2262347
+NVIDIA H100 PCIe, GPU-67432612-9218-18d2-0eab-06c24b0c78f6
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest florb 96
+floor 64 516 0.982391318051094
+floor case 0 6
+floor case 1 12
+floor case 2 18
+floor case 3 24
+floor case 4 30
+floor case 5 36
+floor case 6 42
+floor case 7 48
+floor case 8 54
+floor case 9 60
+floor case 10 66
+floor case 11 72
+floor case 12 78
+floor case 13 84
+floor case 14 90
+floor case 15 96
+independent gate {"compared": 576, "worst": 8.786103355279407e-17, "controls": {"run/64/LSPG/1280/tight": [1.2468348997140184, 0.07618834553510548], "run/64/GAL/1280/tight": [1.246834888684115, 0.07618833479031085]}, "bank_gap": 9.156564395595979e-14, "status": "pass", "hashes": {"W.npz": "81f0d36499951d1e452f45fd68640e642a9260b9c698072129fb5d99348ae344", "fields.npz": "694341d1dac3e3c8887605754a3c79259d4dbec2486bc1bbe707b6a80530f855", "result.json": "27425326fbd914441d120a34232b1cee642bd42e6892bc7a3a369b29a772cc2c"}}
+ALL-DONE

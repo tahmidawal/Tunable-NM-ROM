@@ -164,6 +164,18 @@ def evidence(data):
     return table(["Panel and path","Checks","Replays","Max gap","Rejected / tried","Swap min","Shift min"], rows)
 
 
+def sensitivity(data):
+    rows = []
+    for key,cfg in data["plan"]["panels"].items():
+        for group in ("model","full"):
+            g = data["panels"][key]["groups"][group]
+            base,alt = g["time"],g["sensitivity"]
+            rows.append([label(key,cfg),group,f'{len(base["keys"])} → {len(alt["keys"])}',
+                         interval(alt["slope"])+note("",alt["provisional"]),interval(alt["factor"],"×"),
+                         alt["factor"]["missing"]])
+    return table(["Family","Solver","Points","Screened $s$","Screened time factor","Missing factors"],rows)
+
+
 def jobs(data):
     return table(["Attempt","Job","GPU","Commit","State","GPU-hours"],
                  [[f'[{x["attempt"]}](runs/{x["attempt"]}/accounting.txt)',x["job"],x.get("gpu",DASH),
@@ -229,7 +241,10 @@ def reports(data):
         "All plots use logarithmic axes. Connected points on the right form the measured time fronts. The model tables include all levels, the full tables the time fronts. [Fitted JSON](checks/fits.json) retains all configurations, including excluded ones."
     ]
     main = intro + [panel(k,panels[k],cfg) for k,cfg in plan["panels"].items()]
-    main += ["## Verification and execution", verified,
+    main += ["## Sensitivity to near-ties in time fronts",
+             "This descriptive analysis was added after examining the NS 2D panels. The strict front counted extremely small decreases among the vortex solver’s finest errors. A slower setting can then shift the estimated cost exponent despite little improvement. [Amendment A1](DESIGN.md) requires each new decrease to exceed both 1% of the last retained error and twice the median estimated reference uncertainty. The same screen runs on each case draw. Points show the change in front size. The registered tables above remain the primary analysis.",
+             sensitivity(data),
+             "## Verification and execution", verified,
              r'The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed fields by host matrix multiplication for Burgers, independent Fourier evaluation for NS and a second neural evaluation for Vlasov. Full solver fields used a separate sum-of-squares reduction. Each negative control uses another case’s reference or shifts the evolved frames by one place.',
              evidence(data),jobs(data),
              "Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/).",

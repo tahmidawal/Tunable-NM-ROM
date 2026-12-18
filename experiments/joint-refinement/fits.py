@@ -21,7 +21,7 @@ def rate(x,y,keep):
     return np.divide(-(dx*dy).sum(axis=1),denom,out=np.full(len(dx),np.nan),where=denom>1e-25)
 
 
-def front(errors,cost,valid):
+def front(errors,cost,valid,uncertainty=None):
     """Input columns sorted by identifier. Sort first by cost, break ties by error."""
     active = valid[None,:] & np.isfinite(cost) & (cost>0) & np.isfinite(errors) & (errors>0)
     e = np.where(active,errors,np.inf)
@@ -29,6 +29,13 @@ def front(errors,cost,valid):
     ordered = np.take_along_axis(e,index,axis=1)
     best_before = np.minimum.accumulate(np.pad(ordered,((0,0),(1,0)),constant_values=np.inf),axis=1)[:,:-1]
     take = ordered < best_before
+    if uncertainty is not None:
+        # A1 sensitivity. Only an accepted point resets the comparison.
+        best = ordered[:,0].copy()
+        for i in range(1,ordered.shape[1]):
+            now = ordered[:,i]
+            take[:,i] = np.isfinite(now) & (now < .99*best) & (now < best-2*uncertainty)
+            best = np.where(take[:,i],now,best)
     keep = np.zeros_like(take)
     np.put_along_axis(keep,index,take,axis=1)
     slope = rate(errors,cost,keep)
@@ -111,6 +118,10 @@ def summarize(r, plan):
             result[label] = summary
             if label=="time":
                 comparisons.append(detail)
+                alt,_ = front(E,resample(values),valid, np.median(errors_ref[samples],axis=1))
+                alt["keys"] = [names[i] for i in alt.pop("indices")]
+                alt["provisional"] = any(rows[key]["provisional"] for key in alt["keys"])
+                result["sensitivity"] = alt
         if group=="model":
             widths = np.asarray([menu[key]["width"] for key in names])
             keep = valid[None,:] & np.isfinite(E) & (E>0)

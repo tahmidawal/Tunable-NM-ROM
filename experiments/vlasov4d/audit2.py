@@ -8,7 +8,7 @@ from scipy.special import expit
 from accept import verify,sha
 from score import features
 
-JOBS={'refL':'r2l','refT':'r2t','learnL':'n2lb','learnT':'n2t','matchL':'m2l','matchT':'m2t','scaleL':'s2l','extraL':'x2l','extraT':'x2t'}
+JOBS={'refL':'r2l','refT':'r2t','learnL':'n2lb','learnT':'n2t','matchL':'m2l','matchT':'m2t','scaleL':'s2l','extraL':'x2l','extraT':'x2t','challengeL':'c2l','challengeT':'c2t'}
 W = [8,16,24,32,40]
 B = [24,32,40,48,64,80,96]
 S = [64,128,256,512,1024,2048]
@@ -161,7 +161,8 @@ def timed(r,i,d,after,gate,mats,scale):
     row=r['rows'][i]
     kind=r['kind']
     keys=['_'.join(map(str,x)) for x in r['menu']]
-    assert len(set(keys))==len(keys)==(21 if scale else 80)
+    challenge=r['panel'].startswith('challenge')
+    assert len(set(keys))==len(keys)==(21 if scale else (116 if challenge else 80))
     if scale:
         menu={(a,n,n,64) for n in (32,48,64,80,96,112,128) for a in ("fft","fd","w40")}
     else:
@@ -169,6 +170,12 @@ def timed(r,i,d,after,gate,mats,scale):
         menu={(a,n,m,s) for n,m in grids for a in ("fft","fd") for s in (32,64,128,256)}
         menu.update((f"w{w}",64,64,256) for w in W+[0])
         menu.update(("w40",64,64,s) for s in (64,128))
+        if challenge:
+            menu={(a,n,m,s) for a,n,m,s in menu if a.startswith('w') and s==256}
+            menu.update(('fft',n,m,s) for n in [4,6,8] for m in [40,48] for s in
+                        [32,48,64,68,72,80,128,144,152,160,168,176,192,224,232,240,256])
+            menu.update(('fft',*x) for x in [(12,48,32),(12,48,64),(16,64,64),(8,32,64),(12,48,256)])
+            menu.update(('fd',*x) for x in [(12,48,32),(16,16,32),(8,32,32)])
     assert set(map(tuple,r["menu"]))==menu and r["reps"]==3
     assert set(keys)==set(row['scores'])==set(row['times'])
     for key in keys:

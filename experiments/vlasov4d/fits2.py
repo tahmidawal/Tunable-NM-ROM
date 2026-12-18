@@ -116,7 +116,8 @@ def choose(ids,t,e,w,t0,e0,w0):
 def match(r):
     rows=r['rows']
     ids=sorted(x for x in rows[0]['times'] if x.startswith(('fft','fd')))
-    assert len(ids)==72 and len(rows)==6
+    challenge=r['panel'].startswith('challenge')
+    assert len(ids)==(110 if challenge else 72) and len(rows)==6
     idx=np.vstack([np.arange(len(rows)),np.random.default_rng(SEED).integers(0,len(rows),(B,len(rows)))])
     def values(keys):
         times=np.array([[med(row['times'][k])[0] for k in keys] for row in rows])
@@ -137,7 +138,7 @@ def match(r):
         result.append(dict(width=width,seconds=t0[0],stages=med([med(x['times'][label]) for x in rows]),
                            above=int((ee>.01).sum()),median=e0[0],worst=w0[0],matches=z))
     step={}
-    for name in ['fft','fd','w40']:
+    for name in ([] if challenge else ['fft','fd','w40']):
         ss=[64,128,256]
         keys=[f'{name}_64_64_{s}' for s in ss]
         times,err=values(keys)
@@ -212,6 +213,7 @@ def main():
         meta={k:r[k] for k in ['lo','hi','seeds','family']}
         meta.update(train=len(r['train']),test=len(r['test']))
         results[kind]=dict(meta=meta,q1=full(r),match=match(raw['match'+kind]),
+                           challenge=match(raw['challenge'+kind]),
                            sensitivity=reduced(raw["extra"+kind],details["extra"+kind]),
                            **reduced(raw['learn'+kind],details['learn'+kind]))
     (CHECK/'fits-v2.json').write_text(json.dumps(clean(results),indent=1,allow_nan=False)+'\n')

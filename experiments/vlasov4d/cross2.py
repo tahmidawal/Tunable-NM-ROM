@@ -22,15 +22,15 @@ def evidence(raw):
                     assert np.array_equal(params,failed["params"])
                     invalid+=int(not np.isfinite(q).all() or np.max(abs(q))>1e140)
             with np.load(paths["learn"+kind]/file) as base:
-                for panel in ("extra","match"):
+                for panel in ("extra","match","challenge"):
                     with np.load(paths[panel+kind]/file) as other:
                         for name in ("proj64","rem64","amp64","norm64"):
-                            section=slice(-1,None) if panel=="match" else slice(None)
+                            section=slice(-1,None) if panel in ("match","challenge") else slice(None)
                             ref_gap=max(ref_gap,float(np.max(abs(base[name][section]-other[name]))))
                         if panel=="extra":
                             np.testing.assert_allclose(base["40_96_512_1"],other["40_96_512_1"],
                                                        rtol=1e-10,atol=1e-12)
-        for panel in ("ref","extra","match"):
+        for panel in ("ref","extra","match","challenge"):
             assert train["test"]==raw[panel+kind]["test"]
     with np.load(paths["refL"]/"case0.npz") as data, np.load(paths["scaleL"]/"case0.npz") as sample:
         ref_gap=max(ref_gap,float(np.max(abs(data["ref"][-1:]-sample["ref"]))))

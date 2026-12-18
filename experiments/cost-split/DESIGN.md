@@ -43,3 +43,7 @@ Before timing use deterministic manufactured periodic solutions for both linear 
 ## Operations
 
 Use separate Tufts GPU jobs with prefix `cs_`, directory per attempt under `cost-split`, H200 preferred for the largest arrays. The first-pass limits in plan.json sum to 33 GPU-hours. Reserve up to 7 more for retries, enforcing a total bound of 40 using actual terminal hours plus outstanding time limits. At most eight outstanding jobs. Local runs are small smoke tests only under the shared guard. No production before a passing smoke, registration commit and successful mirror.
+
+### Operational amendment A1, 2026-12-18 after the first NS cells
+
+The H100 and H200 queues initially estimated a wait of several hours. While still pending, the 2D Burgers and both Vlasov jobs were made eligible for any of the 80 GB A100, 80 GB H100 and 141 GB H200 nodes. The allocation remains one GPU per job and every comparison stays inside its job. See `cluster/eligibility.sh` and the three `eligibility.log` files. No new attempt, input, method, timing threshold or analysis rule changed. The 3D Burgers allocation remains H200-only.

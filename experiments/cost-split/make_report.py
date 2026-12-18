@@ -1,0 +1,231 @@
+"""Render the report and coordinator's entry from checks/summary.json only."""
+import argparse
+import json
+from pathlib import Path
+from statistics import median
+
+from analyze import GROUPS
+
+ROOT = Path(__file__).resolve().parent
+LABEL = {'encode':'Encode','solve':'March','decode':'Decode','total':'ROM total','I/O':'Encode + decode',
+         'Model':'ROM','CNAB2':'Spectral','Strip':'Spectral strip','Strang':'Spectral Strang',
+         'Centered':'Centered Strang','MGPCG':'FD MG-PCG','CG':'FD CG'}
+
+
+def fmt(x):
+    return '—' if x is None else f'{x:.4g}'
+
+
+def pct(x):
+    return '—' if x is None else fmt(100*x)+'%'
+
+
+def ms(x):
+    return '—' if x is None else fmt(x*1000)
+
+
+def yes(value):
+    return 'unresolved' if value is None else ('yes' if value else 'no')
+
+
+def table(head,rows):
+    return '\n'.join(['| '+' | '.join(map(str,head))+' |','|'+'---|'*len(head)]+[
+        '| '+' | '.join(map(str,r))+' |' for r in rows])
+
+
+def estimate(curve):
+    if curve['estimate'] is None:
+        return 'insufficient'
+    a,lo,hi = curve['estimate']
+    return f'{a:.3f} [{lo:.3f}, {hi:.3f}]'+('' if curve['registered'] else ' descriptive')
+
+
+def value(curve,side):
+    return curve['seconds'][curve['sides'].index(side)] if side in curve['sides'] else None
+
+
+def overview(panels):
+    rows = []
+    for p in panels:
+        c,f = p['curves'],p['claim']
+        end = p['config']['sizes'][-1]
+        iters = '–'.join(fmt(x) for x in f.get('range',[])) or '—'
+        if p['tag']=='hard':
+            iters += ' fixed'
+        rows.append([p['config']['name'],end,estimate(c['solve']),yes(f['solve']),iters,
+                     ms(value(c['total'],end)),LABEL.get(f['fastest'],f['fastest'] or '—'),
+                     fmt(f.get('ratio')),yes(f['io'])])
+    return table(['Family','Max $L$','March $\\alpha$ [CI]','Flat?','Iterations/step',
+                  'Total ms','Fastest full ladder','I/O ratio','Similar and cheaper?'],rows)
+
+
+def evidence(p,plan):
+    cfg,curves,claim = p['config'],p['curves'],p['claim']
+    rows = p['observations']
+    model = [x for x in rows if x['method']=='Model' and x['accepted']]
+    hits = [x for x in model if x['gap']>plan['additivity']]
+    valid = [x for x in rows if x['accepted']]
+    missed = [x for x in rows if not x['accepted']]
+    msg = [f"### {cfg['name']}",
+           f"Seed {cfg['seed']}, width {cfg['width']}, rule `{cfg['rule']}`. "
+           f"March {cfg['steps']} steps to $T={cfg['T']}$ with {cfg['outputs']} positive output times. "
+           f"Reference side {cfg['ref'][0]} with {cfg['ref'][1]} steps. Score side {cfg['score']}."]
+    if p['tag']=='hard':
+        msg.append(f"The seed-zero head uses {p['setup']['iters']} prescribed sweeps. Its iteration count cannot demonstrate adaptive convergence.")
+    elif p['tag']=='shear':
+        msg.append('The small input grids can alias the shear profile and the decoder clips unresolved modes. The strip solver exploits the shorter streamwise period and returns the full square.')
+    elif p['tag'] in ('stream','landau'):
+        msg.append('The input is a pair of scalar parameters. Its analytic projection does not read a dense distribution. The implicit march uses fixed-point iterations. Neither classical transport routine uses Krylov iteration.')
+    elif p['tag'] in ('b2','b3'):
+        msg.append(f"The weak residual uses {p['setup']['tests']} tests and {p['setup']['points']} off-grid samples. The nonlinear full-order systems use Newton with DST-preconditioned BiCGStab.")
+    if model:
+        msg.append(f"Median iteration count stays within {pct(plan['flat'])} across the accepted ladder — {yes(claim['iterations'])}. "
+                   f"The largest split discrepancy is {pct(max(x['gap'] for x in model))}. "
+                   f"{len(hits)} of {len(model)} sizes exceed {pct(plan['additivity'])}."+
+                   (' Split interpretations are provisional at sides '+', '.join(str(x['side']) for x in hits)+'.' if hits else ''))
+    if claim['fastest']:
+        k = claim['fastest']
+        top = cfg['sizes'][-1]
+        msg.append(f"At $L={top}$, {LABEL.get(k,k)} takes {ms(value(curves[k],top))} ms. "
+                   f"Encoding and decoding together take {ms(value(curves['I/O'],top))} ms. "
+                   f"March flat — {yes(claim['solve'])}. I/O slope similar with smaller endpoint cost — {yes(claim['io'])}.")
+    fitrows = []
+    for name,c in curves.items():
+        side = c['common']
+        fitrows.append([LABEL.get(name,name),', '.join(map(str,c['sizes'])) or '—',estimate(c),
+                        side or '—',side**cfg['d'] if side else '—',ms(value(c,side)),
+                        ms(value(curves['total'],side))])
+    msg.append(table(['Curve','Fit sides','$\\alpha$ [CI]','Common $L$','Common $n$','ms','ROM ms'],fitrows))
+    if valid:
+        msg.append(f"Of {len(rows)} cells, {len(valid)} pass. The largest accepted replay discrepancy is "
+                   f"{fmt(max(x['audit']['worst'] for x in valid))}. The smallest wrong-case and shifted-time score changes are "
+                   + ' and '.join(fmt(min(pair[i] for x in valid for pair in x['audit']['controls'])) for i in range(2))+'.')
+    if missed:
+        msg.append('Excluded cells follow. A failed solve, invalid score or failed audit removes that whole cell from comparisons.')
+        msg.append(table(['Method','Side','Rejected calls','Replay gap','Minimum control change'],
+                         [[x['method'],x['side'],x['rejected'],fmt(x['audit']['worst']),
+                           fmt(min((min(t) for t in x['audit']['controls']),default=None))] for x in missed]))
+    stages,details = [],[]
+    for row in sorted(rows,key=lambda x:(x['side'],x['method'])):
+        name = row['method']
+        key = 'total' if name=='Model' else name
+        if 'medians' not in row:
+            continue
+        v = {k:median(val) for k,val in row['medians'].items()}
+        flag = '' if row['accepted'] else ' (excluded)'
+        if key=='total':
+            stages.append([str(row['side'])+flag]+[ms(v[t]) for t in ('encode','solve','decode','I/O','total')]+
+                          [ms(v['solve']/row['steps']),pct(row['gap'])])
+        it = ', '.join(k+' '+fmt(median(a)) for k,a in row['iterations'].items()) or 'direct'
+        details.append([row['side'],LABEL.get(name,name)+flag,row['steps'],ms(v[key]),
+                        ms(v[key]/row['steps']),it,pct(row['median']),pct(row['worst']),row['outliers']])
+    msg.append('**Reduced stages** in milliseconds per query, with the march also divided by its step count.')
+    msg.append(table(['$L$','Encode','March','Decode','I/O','Total','March/step','Split gap'],stages))
+    msg.append('<details>\n<summary>All costs, counts and sampled errors by configuration</summary>\n\n'
+               +'Errors are provisional estimates of continuum accuracy because the references are finite and scoring uses a sublattice.\n\n'
+               +table(['$L$','Method','Steps','ms/run','ms/step','Iterations per step','Median error','Worst error','Outliers'],details)
+               +'\n\n</details>')
+    return '\n\n'.join(msg)
+
+
+def generate(data):
+    jobs,plan = data['jobs'],data['plan']
+    panels = [data['panels'][k] for k in plan['panels']]
+    n = len(panels)
+    hours = sum(j['seconds'] for j in jobs)/3600
+    failed = [j for j in jobs if j['state']!='COMPLETED']
+    rejected = sum(not x['accepted'] for p in panels for x in p['observations'])
+    heading = ('## Cost versus mesh size\n\n'+
+               f"The registered interval supports a flat reduced march in {sum(p['claim']['solve'] is True for p in panels)} of {n} panels. "
+               f"Combined encoding and decoding satisfy both the slope and endpoint criteria in {sum(p['claim']['io'] is True for p in panels)}. "
+               'An unresolved test has insufficient qualified evidence.')
+    summary = overview(panels)
+    inventory = (f"{len(jobs)} Tufts jobs used {hours:.4f} allocated GPU-hours in `cost-split`. "
+                 f"Failed attempts total {len(failed)}. Excluded method and mesh combinations total {rejected}.")
+    report = ['# What changes when the output grid grows?',
+              'This study separates input projection, latent evolution and full-field reconstruction on a GPU. '
+              'Timings are final for accepted cells in the registered ladders. Errors remain provisional as measures of continuum accuracy.',
+              heading,summary,
+              'The comparison holds time steps fixed within each method. A smaller time at a given mesh provides no matched-accuracy speedup. '
+              'Within each row, the fastest full-ladder method is selected at the largest mesh. The I/O ratio divides combined encoder and decoder time by its time.',
+              '## Measurement and interpretation',
+              f"Each family has {plan['cases']} paired cases with {plan['reps']} timed repetitions, one job and one GPU. "
+              f"Compile and warm each function, burn the GPU for at least {plan['burn']} seconds before measurement and synchronize after each stage. "
+              'Time a separate chained call with a single final barrier for total latency. Start with device-resident inputs. '
+              'Charge the reduced residual and Jacobian to the march. Exclude offline table construction, compilation, host transfer and error checks.',
+              r'Fit $t=Cn^\alpha$ on the medians of case-specific repetition medians. The horizontal coordinate is $n=L^d$. '
+              +f"Use the longest suffix where the direct comparator processes at least {pct(plan['saturation'])} of peak grid points per second. "
+              f"With fewer than three points use the descriptive fallback. Paired percentile intervals use {plan['B']} whole-case draws at seed {plan['seed']}. "
+              'They condition on the chosen window and measured times. They do not estimate training or machine variability.',
+              f"Flat requires the entire march interval within $\\pm {plan['flat']}$. Similar requires an absolute I/O slope difference of at most {plan['similar']}. "
+              f"Cheaper requires an I/O ratio below unity. The stage-sum tolerance is {pct(plan['additivity'])}. "
+              'Each comparator table gives its largest common side with an accepted ROM and reports both constants there. '
+              'The shaded range marks the registered march window. Direct solutions have no iteration series.',
+              '## Validation before timing']
+    verification = []
+    for p in panels:
+        v = p['validation']
+        if 'pressure' in v:
+            for k in ('pressure','viscous'):
+                z = v[k]
+                verification.append([p['config']['name'],k,z['side'],fmt(z['contraction']),
+                                     ', '.join(fmt(a) for a in z['factors']),
+                                     fmt(max(a['error'] for a in z['methods'].values())),
+                                     fmt(max(v['trajectories'].values()))])
+        else:
+            report.append(p['config']['name']+' agreement with the existing implementation was '+
+                          ', '.join(k+' '+fmt(a) for k,a in v.items())+' in relative norm.')
+    report.append(table(['Family','System','Test side','Geometric factor','Factors by cycle','Largest solution gap','Largest trajectory gap'],verification))
+    report.append('The V-cycle uses symmetric weighted Jacobi smoothing, full weighting, multilinear prolongation and an exact coarse FFT. '
+                  'The centered pressure stencil couples sites two steps apart. Each parity subgrid has its own constant null mode. '
+                  'Pressure and diffusion counts for MG-PCG equal V-cycles applied per time step. The initial projection is charged to time and recorded separately.')
+    report.append(f"Save timed fields on common score nodes and independently reconstruct them from the saved coefficients. "
+                  f"Require normalized field and score gaps below {fmt(plan['audit'])}. Swapping cases and shifting the positive output times must change scores by more than {fmt(plan['negative'])}.")
+    for group,tags in GROUPS.items():
+        report += ['## '+ ' / '.join(data['panels'][t]['config']['name'] for t in tags),
+                   f'![Time and iterations against mesh size](figures/{group}.png)\n\n[Figure data](figures/{group}.json)']
+        report.extend(evidence(data['panels'][tag],plan) for tag in tags)
+    provenance = table(['Attempt','Job','State','GPU','Seconds','Commit'],[
+        [j['attempt'],j['id'],j['state'],j.get('gpu','—').split(',')[0],j['seconds'],j['commit'][:12]] for j in jobs])
+    report.extend(['## Attempts and provenance',inventory,provenance,
+                   'The accepted logs show `jax_backend=gpu`, float64 and highest matrix precision. '
+                   'Each job has an isolated directory. The archive includes input hashes, timed repetitions, execution logs, outputs, scheduler accounting and verified cleanup evidence. '
+                   'See [the plan](DESIGN.md) and [the generated data](checks/summary.json).',
+                   '## Glossary',GLOSSARY])
+    entry = ['## 2026-12-18','### Cost split at fixed reduced resolution',inventory,provenance,heading,summary,
+             'All accepted timing calls passed the independent score check. Wrong-case and shifted-time controls failed as required. '
+             'Excluded cells and failed attempts are listed in the report. No historical result is superseded by an equal-accuracy claim. '
+             'The fixed head count and finite reference grids limit interpretation. Accuracy matching and asymptotic guarantees remain open.',
+             'Branch `exp/2026-12-18-cost-split`, directory `experiments/cost-split/`. See `DESIGN.md`, `REPORT.md` and `checks/summary.json`.']
+    return {'REPORT.md':'\n\n'.join(report)+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(entry)+'\n'}
+
+
+GLOSSARY = r"""- **Family and seed** identify a distribution of starting fields and the random draw. A case is one starting field and its parameters. A panel holds a family fixed across a ladder of grid sizes.
+- **$L$, $d$, $n$ and common size** mean grid side, dimension, number of grid cells and the largest accepted size shared by a method and the reduced model. Side counts intervals when there are walls.
+- **ROM, bank, width and rule** mean reduced-order model, its learned basis functions, the number kept and the off-grid sample rule used to assemble the equations. A head maps a smaller set of variables into basis coefficients. A test is a smooth function used to measure residuals.
+- **NS** means Navier–Stokes. **CC** uses centered differences and Crank–Nicolson after a damped start. **UB** uses upwind differences and backward Euler. **CN/AB2** combines implicit Crank–Nicolson diffusion with explicit Adams–Bashforth advection. A strip is one repeating part of the domain. Strang splitting alternates transport in position and velocity.
+- **FD, FFT, DST** mean finite differences, fast Fourier transform and discrete sine transform. Spectral solvers evolve Fourier modes. The FFT or DST also inverts a constant-coefficient linear system directly.
+- **Newton, LM and fixed point** are iterations to solve nonlinear equations. LM is damped Gauss–Newton for least squares. Fixed sweeps always perform the same number of updates. A fixed-point method repeats an update until its residual is small.
+- **CG, BiCGStab, MG-PCG** denote conjugate gradients, a Krylov method for nonsymmetric systems and conjugate gradients preconditioned by multigrid. A V-cycle corrects errors using progressively coarser and finer grids. A contraction factor is the residual norm after a cycle divided by its previous value. The geometric factor summarizes all cycles. Solution and trajectory gaps are relative norm differences from the manufactured field and the comparison run.
+- **Encode, march, decode, I/O, total** mean fitting the initial state, advancing coefficients, reconstructing physical fields, combined encode and decode, and independently timed complete latency. A split gap compares median summed stage time with complete latency. Times are milliseconds per query or divided by the number of steps. Counts average over steps within case and then take the case median.
+- **$\alpha$, fit sides and CI** mean the log–log slope of cost versus size, the grid sides used and the case-bootstrap confidence interval. The bootstrap redraws cases with replacement. A descriptive estimate does not meet the registered fitting conditions.
+- **Error, worst and outliers** use the largest positive-time sampled discrepancy per case, divided by the initial reference norm or the perturbation norm at that time for Vlasov. Worst takes the largest case. Outliers count cases above three times the median.
+- **Job, attempt, state and commit** identify the scheduler allocation, isolated submission, terminal outcome and source revision. Seconds are allocated wall time on one GPU. A rejected call is a failed solve or invalid score. Replay gap measures disagreement on reloading a saved prediction. A negative control deliberately changes the case or time assignment."""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check',action='store_true')
+    args = parser.parse_args()
+    data = json.loads((ROOT/'checks/summary.json').read_text())
+    for path,content in generate(data).items():
+        dest = ROOT/path
+        raw = content.encode()
+        if args.check:
+            assert raw==dest.read_bytes(),path
+        else:
+            dest.write_bytes(raw)
+
+
+if __name__=='__main__':
+    main()

@@ -53,5 +53,3 @@ def make_lm(evaluate, budget, roundoff_repair):
         reason = jnp.where(reason == 0, 4, reason)
         return x, jnp.array([reason, gradient, cost, count, accepted, repaired])
     return solve
-
-

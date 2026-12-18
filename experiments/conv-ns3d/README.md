@@ -1,4 +1,8 @@
-# Original-family Navier–Stokes convergence lane
+# Three-dimensional Navier–Stokes convergence studies
+
+The [harder-family report](REPORT.md) includes the fresh matched comparison. See the [v2 reproduction guide](v2/README.md) for the full audit with `bash v2/finalize.sh --check`. The [original-family report](REPORT-v1.md) is preserved byte for byte. The instructions below describe the original experiment.
+
+## Original-family Navier–Stokes convergence lane
 
 Read `BRIEF.md` and `DESIGN.md` for the scope and registered comparisons. The original network is read from the parent cost study, with the hash in `plan.json`. The two production drivers use the same bank and solver. The mesh job owns every timed ladder. It compares different input sizes for the full and reduced solvers, so its cost exponents are not matched speedups.
 

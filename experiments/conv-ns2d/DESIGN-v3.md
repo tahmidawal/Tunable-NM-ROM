@@ -1,0 +1,17 @@
+# Harder NS2D study, registered in stages
+
+## Stage P — classical qualification, before pilot or training
+
+The [previous study](REPORT-v2.md) used a smooth co-rotating pair. Here two thin opposing shear layers interact with transverse perturbations. We will keep this family fixed. No training or evaluation cohort may enter the pilot. No training starts until the qualification evidence is committed here. Stage S will fix the model, entire classical timing menu and analysis before any training or model timing. The v3 ceiling is 40 GPU-hours including failures and this pilot. All runs use the same namespace, gpu partition and n2_ prefix as v2 with separate w-prefixed attempts and an independent budget ledger.
+
+On the unforced unit torus, with $X=x-c_x$, $Y=y-c_y$, use
+
+$$u_0=\tanh\left[\sin(2\pi Y)/(2\pi\delta)\right],\qquad v_0=a\sin(16\pi X)+b\sin(32\pi X).$$
+
+Fix $\delta=0.00225$, $T=0.04$. The short horizon spans about eighteen initial layer thicknesses at unit speed. The shear gradients, unstable transverse disturbances and viscosity two orders below the smooth family create small physical scales. Draw uniform translations on one streamwise period and the full transverse period, $a$ uniform on $[0.06,0.10]$, $b$ uniform on $[-0.035,0.035]$ and $\nu$ log-uniform on $[1.6,3.2]\,10^{-5}$ in this order with NumPy default_rng. Use six classical qualification cases, seed 2026121900. The field has exact streamwise period $1/8$. Solving on a fundamental strip with unchanged physical wave numbers and grid spacing is equivalent to a full Fourier solve, because convolution preserves multiples of eight. Verify against a full-grid rollout. The full unit square is the requested output. Include symmetry-aware classical competitors when timing.
+
+Use the v2 Fourier vorticity CN/AB2 solver with strict two-thirds dealiasing. Restrict a common high-resolution input spectrally. Score the maximum relative velocity distance at the twenty equally spaced evolved frames, normalized by initial reference norm. Reference side 2048, 1600 steps. Check independently at 3072 with equal steps and at 2048 with twice as many steps. Both refinement changes must be below $10^{-5}$ on every case. If refinement fails, retain the original checks and repeat on the same cases and equation with side 3072 checked against 4096 and 3200 steps checked against 6400. If that fails, stop for review.
+
+Measure sides 128, 256, 384, 448, 504, 512, 640, 768, 896 and 1024 at 1600 steps. Compare against full reference spectra including unrepresented frequencies. Require median error at most $10^{-3}$ for some tested side at most half the reference side. Independently compute the median maximum relative velocity norm outside the entire square of modes $|k_i|\le170$. Require this lower bound to exceed $10^{-3}$ plus the maximum space and time check changes combined. This rules out every grid below 512 for the specified solver regardless of time error. Report the first passing tested grid without assuming all intervening sizes were sampled.
+
+Use physical versus spectral checks from persisted Fourier coefficients, a second score implementation, absolute tolerance $10^{-12}+10^{-10}|e|$ and real swapped-case and shifted-time discrepancies above $10^{-6}$. Verify identical strip and full-square solutions at 512 to $10^{-10}$. Include every score, logs, SHA256 digests and negative controls. Reserve up to two hours for each pilot attempt.

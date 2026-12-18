@@ -1,0 +1,79 @@
+"""Separate post-run NumPy reconstruction solely from saved coefficients."""
+import hashlib,json
+from pathlib import Path
+import numpy as np
+from plan import C,expected
+out=Path('output')
+
+def sha(p):
+    with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
+
+def compare(row,scores):
+    diff=abs(np.array(row['scores'])-scores)
+    assert np.all(diff<=C['gate_atol']+C['gate_rtol']*abs(scores)),diff
+    return float(diff.max())
+
+def uv(w):
+    h=w.shape[-2]//2
+    x=8*np.arange(-h,h+1)[:,None]
+    y=np.arange(w.shape[-1])[None,:]
+    psi=w/np.maximum(x*x+y*y,1)/(2*np.pi)
+    return 1j*np.stack([psi*y,-psi*x],axis=1)
+
+def norm(u):
+    return np.sqrt(np.sum(abs(u)**2,axis=(1,2,3))+np.sum(abs(u[...,1:])**2,axis=(1,2,3)))
+
+def distance(a,b):
+    def pad(u):
+        gap=abs(a.shape[2]-b.shape[2])//2 if u.shape[2]<max(a.shape[2],b.shape[2]) else 0
+        return np.pad(u,((0,0),(0,0),(gap,gap),(0,max(a.shape[3],b.shape[3])-u.shape[3])))
+    return norm(pad(a)-pad(b))/norm(b)[0]
+
+def errors(v,b):
+    return np.linalg.norm((v-b).reshape(len(v),-1),axis=1)/np.linalg.norm(b[0])
+
+def pilot(res,z):
+    rows=res['rows']
+    worst=0.
+    for i in range(C['pilot_cases']):
+        ref=uv(z[f'ref/{i}'])
+        for tag,row in rows.items():
+            if not tag.endswith('/'+str(i)): continue
+            if tag.startswith('full'):
+                V=uv(z[f'space/512/{i}'])
+                h=V.shape[2]//2
+                a=np.zeros((len(V),2,512,257),complex)
+                a[:,:,8*np.arange(-h,h+1),:V.shape[3]]=V
+                e=errors(np.fft.irfft2(z[tag],norm='forward'),np.fft.irfft2(a,norm='forward'))
+            elif tag.startswith('tail'):
+                cut=ref.copy()
+                h=cut.shape[2]//2
+                cut[:,:,h-21:h+22,:171]=0
+                e=norm(cut)/norm(ref)[0]
+            else:
+                e=distance(uv(z[tag]),ref)
+            worst=max(worst,compare(row,e))
+    ctrl={}
+    ref=uv(z['ref/0'])
+    for side in (128,512):
+        key=f'space/{side}'
+        orig=np.array(rows[key+'/0']['scores'])
+        ctrl[key]=[float(np.max(abs(distance(a,ref)-orig)[1:])) for a in
+                   (uv(z[key+'/1']),np.roll(uv(z[key+'/0']),1,axis=0))]
+    return worst,ctrl
+
+def main():
+    res=json.loads((out/'result.json').read_text())
+    task=res['task']
+    assert set(res['rows'])==expected(task) and res['config']==C
+    with np.load(out/'fields.npz') as z,np.load(out/'W.npz') as W:
+        if task in ('pilot','refine'):
+            worst,ctrl=pilot(res,z)
+        else: raise ValueError(task)
+    assert min(min(v) for v in ctrl.values())>C['control']
+    gate=dict(status='pass',compared=sum(len(r['scores']) for r in res['rows'].values()),worst=worst,controls=ctrl,
+              hashes={p.name:sha(p) for p in out.iterdir() if p.suffix in ('.json','.npz') and p.name!='gate.json'})
+    (out/'gate.json').write_text(json.dumps(gate,sort_keys=True,allow_nan=False)+'\n')
+    (out/'COMPLETE').write_text(res['job_id']+'\n')
+    print('independent gate',json.dumps(gate),flush=True)
+if __name__=='__main__': main()

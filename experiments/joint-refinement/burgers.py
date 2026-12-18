@@ -64,7 +64,7 @@ class Adapter:
             self.bank = C.Bank(dict(settings=settings),N)
             self.GT = np.concatenate([np.concatenate([np.asarray(a) for a in row],axis=1)
                                       for row in self.bank.Grot]).T
-            info["checkpoint"] = dict(run="dn256b", ordering="rotation_R512", network_code=16)
+            info["checkpoint"] = dict(run="dn256b", ordering="rotation_R512", network_code=16,train_seed=0,extra_seed=1000)
         else:
             import c3common as C
             bk = C.load_bank("W1024")
@@ -73,7 +73,7 @@ class Adapter:
                 bk["T"] = bk["T"][:,:16]
             self.bank = C.Tables(N+1,bk,cfg["widths"])
             self.GT = np.concatenate([np.asarray(g) for g in self.bank.tb["GTb"]])
-            info["checkpoint"] = dict(run=bk["name"],sha256=bk["sha256"])
+            info["checkpoint"] = dict(run=bk["name"],sha256=bk["sha256"],train_seed=923701,network_seed=923715,subset_seed=923002)
         self.C = C
 
     def draw(self,seed,count):

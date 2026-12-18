@@ -62,11 +62,13 @@ def field(g, k):
 
 
 def drift(f, phase):
+    if phase.shape[1] < len(f):
+        return j.fft.irfft2(j.fft.rfft2(f, axes=(0, 1))*phase, axes=(0, 1))
     return j.fft.ifft2(j.fft.fft2(f, axes=(0, 1))*phase, axes=(0, 1)).real
 
 
-@partial(jax.jit, static_argnames=('n', 'm', 'fd'))
-def encode(n, m, a, k, steps, fd=False):
+@partial(jax.jit, static_argnames=('n', 'm', 'fd', 'real'))
+def encode(n, m, a, k, steps, fd=False, real=False):
     dt = T/steps
 
     def symbol(size):
@@ -74,6 +76,8 @@ def encode(n, m, a, k, steps, fd=False):
         return j.sin(2*j.pi*h/size)*size/(2*j.pi) if fd else h
     w = j.exp(-.5j*dt*(k/K0)*symbol(n)[:, None]*axes(m)[1])
     half = w[:, None, :, None]*w[None, :, None, :]
+    if real:
+        half = half[:, :n//2+1]
     kick = 1j*dt*(2*j.pi/12)*symbol(m)
     return drift(initial(n, m, a), half), (half, kick, k)
 
@@ -85,7 +89,10 @@ def advance(g, op, count):
     def step(_, g):
         ex, ey = field(g, k)
         px, py = j.exp(ex[..., None]*kick), j.exp(ey[..., None]*kick)
-        f = j.fft.ifft2(j.fft.fft2(g)*px[..., :, None]*py[..., None, :]).real
+        if half.shape[1] < len(g):
+            f = j.fft.irfft2(j.fft.rfft2(g)*px[..., :, None]*py[..., None, :g.shape[-1]//2+1])
+        else:
+            f = j.fft.ifft2(j.fft.fft2(g)*px[..., :, None]*py[..., None, :]).real
         return drift(f, phase)
     return jax.lax.fori_loop(0, count, step, g)
 
@@ -230,6 +237,8 @@ def smoke():
     g0, op = encode(n, m, a, k, 576)
     combined = evolve(g0, op, 2, 2)[1]
     np.testing.assert_allclose(combined, np.stack(u[1::2]), atol=1e-13)
+    gr, o = encode(n, m, a, k, 576, real=True)
+    np.testing.assert_allclose(evolve(gr,o,2,2)[1],combined,atol=2e-13)
     np.testing.assert_allclose(u[-1].mean(), f.mean(), atol=1e-14)
     assert float(score(u[0], f)[0]) > 0
     assert diagnostics(u[0], k)[0].shape == (5,)

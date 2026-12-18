@@ -46,12 +46,44 @@ def summary(data):
     for key, cfg in data["plan"]["panels"].items():
         p = data["panels"][key]
         m,f = (p["groups"][k] for k in ("model","full"))
-        def time(g):
-            t = g["time"]
-            return interval(t["factor"],"×")+note(key,t["provisional"],len(t["keys"]))
-        rows.append([label(key,cfg),interval(m["width"])+note(key,m["provisional"],sum(not r["failed"] for r in m["rows"].values())),
-                     time(m),time(f)])
-    return table(["Family","Width order $p$","Model time for half error","Full time for half error"],rows)
+        def cost(g,metric):
+            t = g[metric]
+            return interval(t["factor"],"×")+note("",t["provisional"],len(t["keys"]))
+        rows.append([label(key,cfg),interval(m["width"])+note("",m["provisional"],sum(not r["failed"] for r in m["rows"].values())),
+                     cost(m,"time"),cost(f,"time"),cost(m,"iterations"),cost(f,"iterations")])
+    return table(["Family","Width order $p$","Model time","Full time","Model updates","Full updates"],rows)
+
+
+def floors(data):
+    rows = []
+    for key,cfg in data["plan"]["panels"].items():
+        m = data["panels"][key]["groups"]["model"]
+        levels = [m["rows"][k] for k in m["order"]]
+        valid = [r for r in levels if not r["failed"]]
+        if not valid:
+            rows.append([label(key,cfg),"No valid levels"]+[DASH]*5)
+            continue
+        best = min(valid,key=lambda r:r["error"])
+        flags = note("",m["provisional"] or any(m[k].get("provisional") for k in ("double","finer")))
+        stops = ", ".join(str(r["width"]) for r in valid if r.get("ratio",0)>.95) or "none"
+        rows.append([label(key,cfg)+flags,pct(valid[0]["error"]),pct(best["error"])+f' at {best["width"]}',
+                     pct(levels[-1]["error"]) if not levels[-1]["failed"] else DASH,stops,
+                     pct(m["double"].get("gap")),pct(m["finer"].get("gap"))])
+    return table(["Family","First valid peak","Best peak at width","Last peak","Plateau widths","Step change","Rule change"],rows)
+
+
+def reading(data):
+    landau = data["panels"]["vl"]
+    g = landau["groups"]["model"]
+    one,two = (g["rows"][k] for k in g["order"][:2])
+    lower = landau["tight"]["model"]
+    return (f'For Landau, the first increase in width drops median error from {pct(one["error"])} '
+            f'to {pct(two["error"])}. This large jump helps explain the fitted '
+            f'{fmt(g["time"]["factor"]["point"])}× time factor. At the accurate end of the shared range, '
+            f'the measured model cost instead rises from {fmt(lower["seconds"][0]*1000)} to '
+            f'{fmt(lower["seconds"][1]*1000)} ms, a {fmt(lower["point"])}× change '
+            '(descriptive comparison below). Use the measured times for a specific target. '
+            'A smaller growth factor alone does not imply a faster solver.')
 
 
 def overlap(data,mode="common"):
@@ -100,9 +132,13 @@ def laws(key,panel):
             n = len(f["keys"])
             if cost=="iterations" and not n and all(r["iterations"]==0 for r in g["rows"].values()):
                 continue
-            records.append([who+" "+cost,n,interval(f["slope"])+note(key,f["provisional"],n),
+            unit = {"time":"seconds","steps":"steps","iterations":"iterations"}[cost]
+            endpoints = [g["rows"][k] for k in f["keys"][::max(1,n-1)]]
+            errors = " → ".join(pct(r["error"]) for r in endpoints) or DASH
+            costs = " → ".join(fmt(r[unit]*(1000 if cost=="time" else 1)) for r in endpoints) or DASH
+            records.append([who+" "+cost,n,errors,costs,interval(f["slope"])+note(key,f["provisional"],n),
                             interval(f["factor"],"×"),str(f["slope"]["missing"])+"/"+str(f["factor"]["missing"])])
-    return table(["Cost","Points","$s$","Cost for half error","Missing slope / factor"],records)
+    return table(["Cost","Points","Peak range","Cost range","$s$","Cost for half error","Missing slope / factor"],records)
 
 
 def limitations(key,m):
@@ -124,7 +160,7 @@ def limitations(key,m):
         text.append("A missing or invalid level interrupts the ladder.")
     t,q = m["double"],m["finer"]
     if "gap" in t and "gap" in q:
-        text.append(f'At the widest bank, doubling to {t["steps"]} steps changed the trajectory by {pct(t["gap"])} of its error (new median {pct(t["error"])}). The finer rule `{q["rule"]}` changed it by {pct(q["gap"])} (new median {pct(q["error"])})'+note(key,m["provisional"])+".")
+        text.append(f'At the widest bank, doubling to {t["steps"]} steps changed the trajectory by {pct(t["gap"])} of its error (new median {pct(t["error"])})'+note(key,t["provisional"])+f'. The finer rule `{q["rule"]}` changed it by {pct(q["gap"])} (new median {pct(q["error"])})'+note(key,q["provisional"])+".")
         if max(t["gap"],q["gap"])<.1:
             text.append("Neither change moved the trajectory much. The span or head, projection and nonlinear stopping rule remain possible limits.")
         else:
@@ -154,6 +190,25 @@ def panel(key,p,cfg):
         f'Job [{job["job"]}](runs/{job["attempt"]}/archive/output/result.json) used {job["gpu"]}, commit `{job["commit"][:12]}`. [Frozen decision](runs/{job["attempt"]}/archive/output/decision.json) · [Source hashes](runs/{job["attempt"]}/MANIFEST.sha256) · [Output hashes](runs/{job["attempt"]}/archive/OUTPUTS.sha256).'
     ]
     return "\n\n".join(text)
+
+
+def exclusions(data):
+    prior = next(j for j in data["jobs"] if j["attempt"]=="n3_1")
+    p = data["panels"]["n3"]
+    audit, job = p["audit"], p["job"]
+    retry = job["retry"]
+    row = p["groups"]["full"]["rows"][prior["key"]]
+    return (f'The first hard NS run [job {prior["job"]}](runs/{prior["attempt"]}/archive/logs/{prior["job"]}.err) '
+            f'stopped on the first held-out case. The absolute score gap for `{prior["key"]}` was '
+            f'{fmt(prior["drift"])}. We discarded that entire attempt. Both raw scores for that call were lost at the abort. '
+            f'Job {job["job"]} repeated the panel from the same seeds. We matched the development parameters, '
+            f'schedule choice and {retry["hashes"]} checkpoint hashes. The development ratio changed by '
+            f'{fmt(retry["ratio_delta"])}. The same configuration failed on {row["failed"]} cases in the retry. '
+            f'Across its timed menu the retry logged {audit["nonfinite"]} nonfinite calls and '
+            f'{audit["rejected"]} finite calls above unit error in both reductions. '
+            f'The latter had a maximum gap relative to the peak of {fmt(audit["largest_relative"])}. '
+            'These diagnostics are unscored. The original absolute agreement gate applies to every score. '
+            'See amendment A3 in the registration. No fitted result from the failed job was retained.')
 
 
 def evidence(data):
@@ -196,8 +251,10 @@ def glossary():
 * A **full solver** advances the grid state directly. Its name gives the scheme, grid side or spatial × velocity sides, then steps. **CNR** uses Crank–Nicolson with two initial intervals replaced by four implicit half steps. **CNAB2** treats diffusion with Crank–Nicolson and advection with two-step Adams–Bashforth. **RK4** is fourth-order Runge–Kutta. **Strang** alternates transport directions in a symmetric split. Spectral methods use Fourier series.
 * **Error / time ratios** are the factors by which the previous level’s error and query time change. **Shared targets** are two error limits reachable on both time fronts. The two costs in each ms column meet the corresponding limits, and the time ratio divides the tighter cost by the looser one.
 * **Peak** is the median of the per-case largest evolved relative errors. **Worst** is their maximum. **ms** is median query time in milliseconds. **Updates** are median nonlinear iterations over a trajectory. **Outliers** gives case errors over triple the median, then individual times over twice their case median. **Failed** counts invalid cases. **Close** counts cases within ten times estimated reference uncertainty.
+* **First valid peak**, **best peak** and **last peak** refer to the first eligible width, the most accurate eligible width and the widest tested bank. **Plateau widths** list levels improving by less than the registered threshold. **Step change** and **rule change** measure how much the widest prediction moves, relative to its error, under additional time or quadrature refinement.
 * A **reference** is a finer numerical solution. **Space**, **time** and **velocity** diagnose changes under separate refinements. **Tail** measures energy near the spatial frequency cutoff. **Order** in the reference checks compares successive differences on nested grids. **Provisional** flags a failed reference check or at least one close case. A **plateau** is a small improvement or reversal along the measured ladder. A **floor** is a persistent accuracy limit.
 * **Time status** distinguishes the **front** of new best errors as cost rises, **dominated** points with a cheaper or equally cheap alternative at least as accurate, and **excluded** failures. **Points** counts configurations on a given cost front. $p$ is the fitted width order and **local** $p$ uses neighboring levels. $s$ is the cost exponent on a front. A **factor** multiplies cost when the target error halves.
+* **Peak range** and **cost range** give endpoints in order of increasing cost. Cost is time in milliseconds, nonlinear iterations or time steps. A **screened** front drops small gains in accuracy and its points column shows the counts before and after that test. A **solver** is a numerical method for approximating the evolving state.
 * A **bootstrap draw** samples whole cases with replacement. **Missing** counts draws without a fit, supported halving or common target. **Descriptive** flags shear or a slope supported by only two points. A dash means unavailable.
 * **Checks** counts independently rescored calls across both paths, including development and sensitivity. **Replays** counts independent model decodes. **Max gap** is the largest normalized field or absolute score discrepancy. **Rejected / tried** counts held-out corruption pairs where both tests failed the agreement gate. **Swap min** and **shift min** are the smallest absolute score discrepancies from substituting a different reference case and rotating output times.
 * **Attempt** identifies an isolated job directory. **Job** is its scheduler ID, **GPU** the graphics processor, **commit** the source revision and **state** the scheduler outcome. **GPU-hours** are elapsed allocated hours on one device per job, including setup and checks."""
@@ -214,7 +271,7 @@ def reports(data):
     checks = sum(p["audit"]["checks"] for p in panels.values())
     reps = sum(p["audit"]["replays"] for p in panels.values())
     largest = max(p["audit"]["max"] for p in panels.values())
-    verified = (f'Independent checks covered {checks} finite queries and {reps} saved model trajectories. '
+    verified = (f'Independent checks covered {checks} scored calls and {reps} saved model trajectories. '
                 f'The largest discrepancy was {fmt(largest)}. Both case swaps and cyclic shifts broke agreement '
                 'on real held-out data for each model and full solver.')
     history = ("The original local launch guard counted agent prompts. The coordinator replaced it with the shared scope lock. "
@@ -230,10 +287,14 @@ def reports(data):
         status,
         "## How much longer does halving the error take?",
         summary(data),
-        "Each factor is a fit over that solver’s own observed range. Brackets give conditional 95% intervals. A dash means the data do not support a halving prediction. The measured target comparison below is more specific when both solvers cover the same interval.",
+        "The time and update columns give multipliers for halving the error over each solver’s own observed range. Brackets give conditional 95% intervals. A dash means the data do not support a halving prediction or the solver has no nonlinear iterations. The measured target comparison below uses a common interval.",
+        reading(data),
         "### Same targets, measured configurations",
         overlap(data),
         "For each target take the cheapest complete configuration meeting it. Start at the looser endpoint of the shared range and halve that target. A discrete jump can overshoot the requested accuracy. An unchanged cost means the same configuration already met the tighter target. Each bootstrap draw recalculates this shared range.",
+        "### Where does more resolution stop helping?",
+        floors(data),
+        "A plateau width gave less than 5% improvement over the preceding level, including reversals. The last columns show the change in the widest trajectory relative to its error after doubling the steps or increasing quadrature alone. The vortex pair flattens at the top. Shear gets worse with every width increase, so a model halving has no support there. Neither individual change explains those reversals. The shear comparison remains descriptive pending the separate width investigation.",
         "## What the fits measure",
         f'Each panel has {plan["dev"]} development and {plan["cases"]} sealed test cases. [The registration](DESIGN.md) and [the menus](plan.json) fix the choices before production. A common step multiplier comes from development errors only. No bank was retrained. '
         'The output mesh is fixed. The exponent measures joint refinement along this particular path, with width as its horizontal axis.',
@@ -256,10 +317,11 @@ def reports(data):
              r'The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed fields by host matrix multiplication for Burgers, independent Fourier evaluation for NS and a second neural evaluation for Vlasov. Full solver fields used a separate sum-of-squares reduction. Each negative control uses another case’s reference or shifts the evolved frames by one place.',
              evidence(data),jobs(data),
              "Every accepted job printed `jax_backend=gpu` and used 64-bit arithmetic with highest matmul precision. Input, log and result hashes, scheduler accounting and removal receipts are archived under [runs](runs/).",
-             history,"## Limits and open questions",caveats,glossary()]
+             exclusions(data),history,"## Limits and open questions",caveats,glossary()]
     entry = ["## 2026-12-18","### Joint refinement at fixed output resolution",
              "Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. "+status,
-             jobs(data),summary(data),overlap(data),verified,history,caveats,
+             jobs(data),"Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.",
+             summary(data),reading(data),overlap(data),floors(data),verified,exclusions(data),history,caveats,
              "See `experiments/joint-refinement/DESIGN.md`, `REPORT.md` and `checks/fits.json` for the registration, interpretation and raw-result links."]
     return {"REPORT.md":("\n\n".join(main)+"\n").encode(),"LAB-LOG-ENTRY.md":("\n\n".join(entry)+"\n").encode()}
 

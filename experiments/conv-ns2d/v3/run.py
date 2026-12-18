@@ -66,10 +66,10 @@ def main():
             from train import train
             params=draw(C["train_seed"],C["train_count"])
             meta=train(rows,z,W,params)
-        elif task=="classical":
-            from trials import classical
+        elif task in ("classical","span"):
+            from trials import classical,span
             params=draw(C["seed"],C["cases"])
-            meta=classical(rows,z,W,params)
+            meta=(classical if task=="classical" else span)(rows,z,W,params)
         else:
             raise ValueError(task)
     assert set(rows)==expected(task)

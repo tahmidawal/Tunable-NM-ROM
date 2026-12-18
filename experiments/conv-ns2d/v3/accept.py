@@ -86,6 +86,8 @@ def verify(a,predelete=False):
     assert set(rows)==expected(task) and gate['status']=='pass' and gate["compared"]==sum(len(r["scores"]) for r in rows.values())
     for k,v in rows.items():
         assert len(v['scores'])==21 and np.isfinite(v['scores']).all() and min(v['scores'])>=0
+    if task in ("span","scale","match"): assert sha(Path("frozen.npz"))==prov["frozen.npz"]
+    if task=="span": assert all(v["gap"]<1e-9 and v["seen"]>=C["energy"] for v in res["meta"]["bank"].values())
     assert gate['worst']<1e-9
     assert min(min(z) for z in gate['controls'].values())>C['control']
     if not predelete:

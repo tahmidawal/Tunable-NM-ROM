@@ -122,6 +122,69 @@ def classical(res,z):
         ctrl[key]=[float(np.max(abs(distance(a,ref)-orig)[1:])) for a in
                    (load(key+'/1'),np.roll(load(key+'/0'),1,axis=0))]
     return worst,ctrl
+def reference_parts(packed,k,n):
+    # Remove represented waves before measuring the omitted norm, avoiding cancellation.
+    h=packed.shape[1]//2
+    x=np.arange(-h,h+1)[:,None]*8
+    y=np.arange(packed.shape[2])[None,:]
+    K=2*np.pi*np.sqrt(np.maximum(x*x+y*y,1))
+    b=packed/K*(np.maximum(abs(x),abs(y))<n//2)
+    den=norm(b[:,None])[0]
+    idx=np.where(k[:,1]<0,-1,1)
+    a=(k[:,0]//8)*idx+h
+    d=k[:,1]*idx
+    v=b[:,a,d]
+    v=-np.sqrt(2)*np.where(idx<0,v.conj(),v)
+    b[:,a,d]=0
+    on=k[:,1]==0
+    b[:,2*h-a[on],0]=0
+    rem=norm(b[:,None])
+    return v,rem,den
+
+def model_audit(res,z,W,tests):
+    net=dict(np.load('frozen.npz'))
+    k=net['k']
+    G=net['G']
+    assert network(net)<1e-9
+    rows=res['rows']
+    names={key for key in rows if 'width' in rows[key]}
+    assert set(W.files)==names|{'step/'+key for key in names}
+    def decode(key):
+        st=W[key]
+        r=rows[key]['width']
+        v=st[:,:r]@G[:,:r].T
+        return v*np.exp(-2j*np.pi*(st[:,r:]@k.T))*(np.max(abs(k),axis=1)<rows[key]['mesh']//2)
+    def metric(v,parts):
+        b,rem,den=parts
+        return np.hypot(np.linalg.norm(v-b,axis=1),rem)/den
+    worst=0.
+    cached={}
+    last=None
+    for key in sorted(names,key=lambda s:int(s.split('/')[-1])):
+        row=rows[key]
+        i=int(key.split('/')[-1])
+        if i!=last:
+            ref=z[f'ref/{i}']
+            cached={}
+            last=i
+        n=row['mesh']
+        if n not in cached: cached[n]=reference_parts(ref,k,n)
+        info=W['step/'+key]
+        assert info.shape==(row['steps'],3) and np.max(info[:,0])<=C['maxiter']
+        assert row['valid']==bool(np.all((info[:,1]==1)&(info[:,2]<=C[row['level']])))
+        worst=max(worst,compare(row,metric(decode(key),cached[n])))
+    ctrl={}
+    for key in tests:
+        first=key+'/0'
+        parts=reference_parts(z['ref/0'],k,rows[first]['mesh'])
+        ctrl[key]=[float(np.max(abs(metric(a,parts)-rows[first]['scores'])[1:]))
+                   for a in [decode(key+'/1'),np.roll(decode(first),1,axis=0)]]
+    if res['task']=='span':
+        for r in C['widths']:
+            M=res['meta']['bank'][str(r)]['M']
+            cap=np.cumsum(G[:,:r]**2,axis=0).min(1)
+            assert M==2*next(m for m in range(2,len(G)+1,2) if cap[m-1]>=C['energy'])
+    return worst,ctrl
 def main():
     res=json.loads((out/'result.json').read_text())
     task=res['task']
@@ -131,6 +194,7 @@ def main():
             worst,ctrl=pilot(res,z)
         elif task=="train": worst,ctrl=train(res,z,W)
         elif task=="classical": worst,ctrl=classical(res,z)
+        elif task=="span": worst,ctrl=model_audit(res,z,W,["run/32/GAL/80/prod","run/128/LSPG/80/tight","quad/64/512","mesh/96/GAL/4096"])
         else: raise ValueError(task)
     assert min(min(v) for v in ctrl.values())>C['control']
     gate=dict(status='pass',compared=sum(len(r['scores']) for r in res['rows'].values()),worst=worst,controls=ctrl,

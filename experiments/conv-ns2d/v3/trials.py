@@ -87,3 +87,63 @@ def classical(rows,z,W,params):
                max_res=float(res.max()),iters=int(its.sum()))
         print('classical case',i,len(rows),flush=True)
     return dict(ref=C['ref_grid'],steps=S)
+
+def refgrid(ref,n):
+    # Open Nyquist box and no sampling alias when truncating a verified field.
+    return np.fft.ifft2(band(velocity(ref,n)),norm='forward').real
+
+@jax.jit
+def score(u,b):
+    return j.sqrt(j.sum((u-b)**2,axis=(1,2,3))/j.sum(b[0]**2))
+
+def model_record(W,key,a,c,info,**extra):
+    a,c,info=map(np.asarray,(a,c,info))
+    assert np.isfinite(a).all() and np.isfinite(info).all()
+    W[key]=np.column_stack([a,np.tile(c,(len(a),1))])
+    W['step/'+key]=info
+    return dict(width=a.shape[1],steps=len(info),valid=bool((info[:,1]==1).all()),
+        max_stat=float(info[:,2].max()),failed=int((info[:,1]!=1).sum()),iters=int(info[:,0].sum()),**extra)
+
+def span(rows,z,W,params):
+    import bank,reduced
+    from plan import levels
+    net=dict(np.load('frozen.npz'))
+    ops,meta={},{}
+    k=j.asarray(net['k'])
+    G={r:j.asarray(net['G'][:,:r]) for r in C['widths']}
+    for r in C['widths']:
+        for q in C['quadrature']:
+            main=q==C['rule']
+            both,record=reduced.operators(net,r,q,main)
+            ops[r,q]=both if main else {'LSPG':both['LSPG']}
+            if main: meta[r]=record
+        print('operators',r,meta[r],flush=True)
+    for i,p in enumerate(params):
+        ref=reference(p)
+        addfield(z,f'ref/{i}',pack(ref))
+        b=j.asarray(refgrid(ref,N))
+        u=j.asarray(f.initial(N,p))
+        states={}
+        for r in C['widths']:
+            a0,c=bank.project(u,k,G[r])
+            def solve(key,m,s,lev,q):
+                a,info=reduced.evolve(m,s)(a0,p[-1],ops[r,q][m],C[lev])
+                value=score(bank.decoder(N,False)(a,c,k,G[r]),b)
+                name=f'{key}/{i}'
+                rows[name]=model_record(W,name,a,c,info,mesh=N,scores=value.tolist(),level=lev)
+                return a,c,info
+            for m in C['methods']:
+                for s in C['steps']:
+                    for lev in levels:
+                        st=solve(f'run/{r}/{m}/{s}/{lev}',m,s,lev,C['rule'])
+                        if s==C['mesh_steps'] and lev=='prod': states[r,m]=st
+            for q in C['quadrature']: solve(f'quad/{r}/{q}',"LSPG",C['quad_steps'],'tight',q)
+        for n in C['meshes']:
+            truth_grid=j.asarray(refgrid(ref,n)) if n!=N else b
+            for (r,m),(a,c,info) in states.items():
+                value=score(bank.decoder(n,False)(a,c,k,G[r]),truth_grid)
+                name=f'mesh/{r}/{m}/{n}/{i}'
+                rows[name]=model_record(W,name,a,c,info,mesh=n,scores=value.tolist(),level='prod')
+            del truth_grid
+        print('span case',i,len(rows),flush=True)
+    return dict(bank=meta)

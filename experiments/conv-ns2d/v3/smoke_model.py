@@ -24,3 +24,18 @@ for method in ('GAL','LSPG'):
     u,st=evolve(method,20)(j.asarray(a)*1e-3,.00002,ops[method],1e-7)
     assert (st[:,1]==1).all()
 print('quadrature direct check',float(err),'Jacobian and both midpoint solves passed')
+from audit import reference_parts,uv
+from run import pack
+import flow as f
+from trials import refgrid
+p=f.draw(57,1)[0]
+w=f.truth(p,128,40)
+v,rem,den=reference_parts(pack(w),k,128)
+a0,c=project(f.initial(128,p),k,G)
+aa=j.tile(a0,(len(w),1))
+u=decoder(128,False)(aa,c,k,G)
+b=refgrid(w,128)
+physical=np.linalg.norm((u-b).reshape(len(w),-1),axis=1)/np.linalg.norm(b[0])
+analytic=np.hypot(np.linalg.norm((aa@G.T)*np.exp(-2j*np.pi*(c@k.T))-v,axis=1),rem)/den
+assert max(abs(physical-analytic))<1e-12
+print('shifted spectral audit',float(max(abs(physical-analytic))))

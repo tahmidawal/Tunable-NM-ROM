@@ -1,0 +1,152 @@
+host=pax049 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/wmatch2 job=8424829 source_commit=703058dd8f05a91d18e2ae4dc3b9465bc240a163
+NVIDIA A100 80GB PCIe, GPU-ddaed0e6-973b-70bc-7131-3e8516bfa534
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.35:/projects/paralab  4.6T  2.9T  1.8T  63% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest match
+warm strip 1024 640
+timed strip 1024 640 36
+warm strip 896 320
+timed strip 896 320 72
+warm FD 128 160
+timed FD 128 160 108
+warm PS 768 160
+timed PS 768 160 144
+warm strip 512 160
+timed strip 512 160 180
+warm strip 768 160
+timed strip 768 160 216
+warm strip 896 640
+timed strip 896 640 252
+warm strip 512 80
+timed strip 512 80 288
+warm strip 1024 320
+timed strip 1024 320 324
+warm strip 640 80
+timed strip 640 80 360
+warm PS 768 320
+timed PS 768 320 396
+warm strip 128 320
+timed strip 128 320 432
+warm FD 256 80
+timed FD 256 80 468
+warm PS 1024 320
+timed PS 1024 320 504
+warm strip 128 640
+timed strip 128 640 540
+warm FD 768 320
+timed FD 768 320 576
+warm strip 384 80
+timed strip 384 80 612
+warm PS 1024 80
+timed PS 1024 80 648
+warm FD 512 640
+timed FD 512 640 684
+warm FD 256 640
+timed FD 256 640 720
+warm FD 256 320
+timed FD 256 320 756
+warm strip 384 640
+timed strip 384 640 792
+warm strip 896 80
+timed strip 896 80 828
+warm FD 512 80
+timed FD 512 80 864
+warm PS 768 640
+timed PS 768 640 900
+warm strip 512 320
+timed strip 512 320 936
+warm strip 256 640
+timed strip 256 640 972
+warm PS 768 80
+timed PS 768 80 1008
+warm model 32 80
+timed model 32 80 1044
+warm strip 512 640
+timed strip 512 640 1080
+warm PS 256 80
+timed PS 256 80 1116
+warm FD 768 160
+timed FD 768 160 1152
+warm strip 640 640
+timed strip 640 640 1188
+warm PS 1024 160
+timed PS 1024 160 1224
+warm PS 512 320
+timed PS 512 320 1260
+warm FD 256 160
+timed FD 256 160 1296
+warm PS 256 320
+timed PS 256 320 1332
+warm strip 768 640
+timed strip 768 640 1368
+warm strip 896 160
+timed strip 896 160 1404
+warm FD 512 320
+timed FD 512 320 1440
+warm strip 384 160
+timed strip 384 160 1476
+warm FD 1024 320
+timed FD 1024 320 1512
+warm FD 1024 80
+timed FD 1024 80 1548
+warm FD 1024 160
+timed FD 1024 160 1584
+warm strip 256 80
+timed strip 256 80 1620
+warm PS 256 160
+timed PS 256 160 1656
+warm FD 768 640
+timed FD 768 640 1692
+warm PS 256 640
+timed PS 256 640 1728
+warm PS 512 80
+timed PS 512 80 1764
+warm strip 1024 160
+timed strip 1024 160 1800
+warm strip 768 80
+timed strip 768 80 1836
+warm strip 640 320
+timed strip 640 320 1872
+warm strip 128 80
+timed strip 128 80 1908
+warm FD 128 320
+timed FD 128 320 1944
+warm model 64 80
+timed model 64 80 1980
+warm strip 128 160
+timed strip 128 160 2016
+warm strip 256 160
+timed strip 256 160 2052
+warm FD 128 640
+timed FD 128 640 2088
+warm FD 768 80
+timed FD 768 80 2124
+warm strip 640 160
+timed strip 640 160 2160
+warm FD 1024 640
+timed FD 1024 640 2196
+warm strip 1024 80
+timed strip 1024 80 2232
+warm model 96 80
+timed model 96 80 2268
+warm strip 384 320
+timed strip 384 320 2304
+warm strip 256 320
+timed strip 256 320 2340
+warm FD 512 160
+timed FD 512 160 2376
+warm PS 512 160
+timed PS 512 160 2412
+warm model 128 80
+timed model 128 80 2448
+warm strip 768 320
+timed strip 768 320 2484
+warm PS 1024 640
+timed PS 1024 640 2520
+warm PS 512 640
+timed PS 512 640 2556
+warm FD 128 80
+timed FD 128 80 2592
+independent gate {"status": "pass", "compared": 54432, "worst": 1.7763568394002505e-15, "controls": {"cost/model/64/80/0": [1.6486880508695363, 0.009825718213319646], "cost/PS/512/320/0": [1.6470462242999822, 0.009204864109213149], "cost/strip/512/320/0": [1.6470462242999822, 0.009204864109213156], "cost/FD/512/320/0": [1.6446481404905473, 0.0072214330375863466]}, "hashes": {"W.npz": "5645328bbcd5c19afc00e5d16ff6c759b0780d29c893854781e5adef8e6f1752", "fields.npz": "691e187585ca90b28537c909a61fabf9fb08699dd7256abf0b0fd82e58777101", "result.json": "1d7aadad66d97e9a4b96cef511fda9df6541509accb99c8d04d5c7471eb63121"}}
+ALL-DONE

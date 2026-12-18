@@ -31,6 +31,9 @@ def ci(c, d=3):
 def ms(x):
     return f'{1e3 * x:.3g}' if ok(x) else '—'
 
+def match_ms(x):
+    return f'{1e3 * x:.2f}' if ok(x) else '—'
+
 
 def ordered(panel):
     return sorted(panel.items(), key=lambda kv:(int(kv[0].split('/')[0]),kv[0]))
@@ -101,6 +104,21 @@ def matching_status(F):
                 +method)
     return method+" The original implementation remains primary."
 
+def joint_summary(F,window):
+    X=F['match']
+    C=F['config']
+    cfg=X['configurations']
+    choices=[X[window][str(r)] for r in C['widths']]
+    joint=[item['choices'].get('joint') for item in choices]
+    if not all(a and a['winner'] for a in joint):
+        return 'At least one width lacked a joint comparison.'
+    names=list(dict.fromkeys(a['winner'] for a in joint))
+    models=[match_ms(cfg[item['model']]['time']['median'][0]) for item in choices]
+    winners=seq(names,lambda k:k+' at '+match_ms(cfg[k]['time']['median'][0])+' ms')
+    return (f"The joint winners over {C['outputs'] if window=='dense' else C['outputs']//4} evolved times were {winners}. "
+            f"Model times in width order were {seq(models)} ms. "
+            f"The ratios of classical to model time were {seq(joint,speed)}.")
+
 def headlines(F):
     C,A,H,T,W,P,Q,I,X=setup(F)
     p=F['pilots'][-1]
@@ -115,8 +133,8 @@ def headlines(F):
         f"The classical pilot first met {pct(C['target'])} median error at sampled side {p['first']}. "
         f"Below side {C['meshes'][0]}, the missing Fourier modes force at least {pct(p['bound'],4)} median error against that reference.",
         f"LSPG was faster at {win} of {len(good)} matched widths when requiring both dense-time error thresholds. "
-        f"At widths {seq(C['widths'])}, classical time divided by model time was {seq(joint,speed)}. "
-        "Values below unity favor the classical solver.",
+        f"The widths are {seq(C['widths'])}. Values below unity favor the classical solver.",
+        joint_summary(F,'dense'),joint_summary(F,'outputs'),
         f"Q1 spectral error falls from {sci(A['space']['median'][0])} to {sci(A['space']['median'][-1])}. "
         f"CN/AB time order is {est(A['time']['fit'])}. FD orders are {est(A['fdSpace']['fit'])} in space and {est(A['fdTime']['fit'])} in time.",
         f"Q2 gives {flat} flat fits out of {len(H)}. Q3 admits {passed} of {total} halving pairs. At width {r} the tight orders are "
@@ -277,7 +295,7 @@ def report(F):
     w('### Which classical query matches the model most cheaply?')
     w(matching_status(F))
     cost = I[F['primary']]
-    w(f"The separate matching job {cost['job']} used one {cost['gpu'].split(',')[0]}. "
+    w(f"The matching estimates below use job {cost['job']} on one {cost['gpu'].split(',')[0]}. "
       f"Every query reads the same side-{C['output']} velocity field and returns {C['outputs']+1} full square frames. "
       f"All {C['cases']} cases have {C['match_reps']} timed calls per candidate. We include velocity conversion, restriction, interpolation, replication and host transfers. "
       "Each timed output also provided its error. The dense and sparse windows differ only in the frames scored.")
@@ -286,7 +304,8 @@ def report(F):
       f"Each LSPG model uses {C['mesh_steps']} production steps. "
       "Discard an entire candidate if any solve fails or a score is nonfinite or exceeds unity. "
       "Select the lowest median time meeting the model median, maximum, or both. Recompute those thresholds and reselect in each case resample with stability fixed. "
-      "Intervals condition on a match. Sample maxima are sensitive to which cases are drawn.")
+      "Intervals condition on a match. They capture case sampling with the measured timings fixed. "
+      "They do not quantify clock variation across jobs, retiming, or different training seeds.")
     for panel in ['match']+(['alternate'] if 'alternate' in F else []):
       X=F[panel]
       configs=X['configurations']
@@ -296,12 +315,18 @@ def report(F):
         eligible=[k for k,a in configs.items() if not k.startswith('model') and a[win]['stable']]
         classical=[k for k in configs if not k.startswith('model')]
         w(f"Stable classical candidates numbered {len(eligible)} of {len(classical)}.")
+        excluded=[k for k in classical if k not in eligible]
+        if excluded:
+            w(tab(['Excluded','Median','Maximum','Above unity','Outliers','Failed cases'],
+                  [[k,pct(b['median'],5),pct(b['worst'],5),b['above_one'],b['outliers'],a['failures']]
+                   for k in excluded for a in [configs[k]] for b in [a[win]]]))
         models,answers=[],[]
         for r in C['widths']:
             pair=X[win][str(r)]
             model=configs[pair['model']]
             a=model[win]
-            models.append([r,pct(a['median'],4),pct(a['worst'],4),a['outliers'],ms(model['time']['median'][0]),model['failures']])
+            models.append([r,pct(a['median'],4),pct(a['worst'],4),a['outliers'],match_ms(model['time']['median'][0]),
+                           *[match_ms(model['stages'][s]['median'][0]) for s in ('project','evolve','decode')],model['failures']])
             for metric in ['median','worst','joint']:
                 res=pair['choices'].get(metric)
                 if not res:
@@ -310,11 +335,15 @@ def report(F):
                 name=res['winner']
                 other=configs.get(name)
                 answers.append([r,metric,name or 'none',pct(other[win]['median'],4) if other else '—',
-                       pct(other[win]['worst'],4) if other else '—',ms(other['time']['median'][0]) if other else '—',
+                       pct(other[win]['worst'],4) if other else '—',match_ms(other['time']['median'][0]) if other else '—',
                        speed(res),res['unmatched'],*[res['by_family'][k]['winner'] or 'none' for k in ('strip','PS','FD')]])
-        w(tab(['Width','Median','Maximum','Outliers','Model ms','Failed cases'],models))
+        w(tab(['Width','Median','Maximum','Outliers','Model ms','Project ms','Evolve ms','Decode ms','Failed cases'],models))
         w(tab(['Width','Match','Winner','Median','Maximum','ms','Speedup [95% CI]','Unmatched draws','Best strip','Best square PS','Best FD'],answers))
-    w('The [fitted archive](v3/checks/fits.json) includes per-family matches and intervals. '
+        square=[X[win][str(r)]['choices']['joint']['by_family']['PS'] for r in C['widths']]
+        w(f"Restricting the comparison to full-square spectral solves gives joint speedups of {seq(square,speed)}. "
+          "The strip comparator exploits the same periodicity as the model. Both still return the whole square.")
+    w('The [fitted archive](v3/checks/fits.json) includes per-family matches, winning frequencies and intervals. '
+      'The [independent selection check](v3/check_matches.py) repeats the search from the saved calls and verifies the winners on the cohort, their bootstrap counts and speedup intervals. '
       'Speedups are conditional on the measured menu, one model training and one output resolution. Fixed-step scaling cannot establish speedups at matched accuracy.')
     w('## Q6. Off-mesh quadrature')
     q=F['quadrature']

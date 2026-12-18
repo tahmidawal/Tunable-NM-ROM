@@ -265,6 +265,11 @@ def matches(rows):
         E.append(np.median(e,axis=1))
         records[name] = dict(time=summary(t[:,None]),failures=failures,missing=missing,
                              rep_gap=diff.max() if diff.size else None)
+        if name.startswith('model/'):
+            records[name]['stages']={}
+            for stage in ('project','evolve','decode'):
+                y=np.array([[a['seconds'][stage] for a in calls] for calls in bycase])
+                records[name]['stages'][stage]=summary(np.median(y,axis=1)[:,None])
     times = np.median(np.stack(T,axis=1)[ids],axis=1)
     out = dict(configurations=records)
     for win,stride in [('dense',1),('outputs',4)]:
@@ -274,6 +279,7 @@ def matches(rows):
         for j,name in enumerate(names):
             d = records[name]
             d[win]=dict(median=md[0,j],worst=mx[0,j],outliers=int((err[:,j]>C['outlier']*md[0,j]).sum()),
+                         above_one=int((err[:,j]>1).sum()),
                          stable=bool(mx[0,j]<=1 and d['failures']==0))
         for j,(kind,r,_) in enumerate(specs):
             if kind!='model': continue

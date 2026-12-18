@@ -122,6 +122,9 @@ def decision(attempts):
         results[res['task']]=diagnostic(res)
     assert set(proofs)=={'original','refit'}
     obj=select(results)
+    from amendment import repeat
+    obj["a1"]=repeat(proofs,accept_attempt,diagnostic,select)
+    assert all(obj["winner"][k]==obj["a1"]["prior_choice"][k] for k in ("bank","test"))
     bank=obj['winner']['bank']
     obj.update(development=results,proofs=proofs)
     obj['sha256']=proofs['refit']['gate']['hashes']['bank.npz'] if bank=='refit' else sha(Path('runs')/proofs['original']['attempt']/'archive/frozen.npz')

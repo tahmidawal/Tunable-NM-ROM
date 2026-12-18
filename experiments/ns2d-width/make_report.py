@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 import argparse
 from figure import chart
+from sections import correction,diagnosis,timing
 
 
 def pct(x):
@@ -42,10 +43,15 @@ def render(f):
         findings.append(f"{method} {status} the registered repair criterion. At widths {w} its medians were "
                         f"{vector(a['median'])} and the width slope was {interval(a['slope'],a['ci'])}{tag}.")
     headline=' '.join(findings)
+    reason,numerics,test_effect,band_note,contrast=diagnosis(f,pct,interval,table)
+    withdrawn=correction(f)
+    ratios=timing(f,vector)
     write('# How the span width affects double shear rollouts')
     write(f"These [registered comparisons](DESIGN.md) use {c['cases']} previously published evaluation cases. "
           "Results are conditional on this training set, Fourier band, horizon and timing menu.")
     write('**Held-out result.** '+headline)
+    write(reason)
+    write(ratios)
     write("![Held-out rollout error and best projection by bank width](widths.svg)")
     write(f"Development chose the {win['bank']} bank and {win['test']} tests. "
           f"The absolute target was {pct(c['target'])}. "
@@ -71,6 +77,7 @@ def render(f):
           'The geometric mean breaks ties within the best available group. The [frozen decision](checks/decision.json) '
           'includes the complete development record.')
     write('### Accumulation and testing')
+    write(withdrawn)
     write(table(['Bank','Tests','Width','First drift','Peak drift','Tail share','Restart drift','Power'],
           [[bank,test,r,pct(d['early'][i]),pct(d['peak'][i]),pct(d['tail'][i]),pct(d['reset'][i]),f"{d['power'][i]:.3g}"]
            for bank in dev for test in ('active','full') for d in [dev[bank][test]] for i,r in enumerate(widths)]))
@@ -93,6 +100,10 @@ def render(f):
           f"against {c['steps'][-1]} tight steps. Coarse time starts at {c['steps'][0]}. Solver tightens the final solve "
           f"from {c['tight']:g} to {c['tighter']:g}. Loose solver compares {c['loose']:g} against {c['tight']:g} "
           f"at {c['mesh_steps']} steps. Test change switches to full tests at the fine step.")
+    write(numerics)
+    write(test_effect)
+    write(band_note)
+    write(contrast)
     write('## Width floors on the sealed cohort')
     write(f"Evaluation used seed {c['seed']}, output side {c['output']}, reference side {c['ref_grid']} "
           f"and {c['reference']} reference steps. Intervals use paired case resampling with {c['bootstrap']} "
@@ -113,6 +124,7 @@ def render(f):
           f"and median audit distance each below {pct(c['floor'])} of the fine median. "
           f"Outliers above {c['outlier']} times the median stay in the comparison.")
     write('## Accuracy-matched queries')
+    write(f"Published ratios use job {f['history']['match2']['job']}. The selected model and all its comparators ran together in job {next(j['job'] for j in jobs if j['attempt'].startswith('match'))}.")
     write(f"Each GPU job measures the complete host query with {c['match_reps']} repetitions per case. "
           f"The model takes {c['mesh_steps']} steps. Classical steps {vector(c['match_steps'],str)} cross "
           f"strip PS sides {vector(c['match_grids'],str)}, square PS sides {vector(c['match_square'],str)} "
@@ -158,7 +170,7 @@ def render(f):
     write('- **Attempt, job, commit, gap, swap and shift.** An attempt runs as a scheduler job from a specific code revision. Gap is the largest disagreement in independent scoring. Swap and shift are the smallest discrepancies among deliberately mismatched cases and times.')
     entry='\n\n'.join(['### Double shear width study on exp/2026-12-18-ns2d-width',
         'Results under `experiments/ns2d-width/` from the Tufts `ns2d-width` namespace. '+verify,
-        f"Development selected {win['bank']} with {win['test']} tests. "+headline,limits])
+        f"Development selected {win['bank']} with {win['test']} tests. "+headline,reason,ratios,withdrawn,limits])
     return {'widths.svg':chart(f),'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
 
 

@@ -4,6 +4,7 @@ from pathlib import Path
 from analyze import decision,accept_attempt,check,matches,floor,dump,clean
 from accept import load,sha
 from plan import C
+from describe import describe
 
 def combine(held):
     selected=load(Path('checks/decision.json'))
@@ -45,9 +46,10 @@ def combine(held):
         records[method]=levels
     budget={k:int(s) for k,s in (line.split() for line in Path('checks/allocated-width').read_text().splitlines())}
     jobs={p['attempt']:p for p in proofs.values()}
+    jobs.update(selected["a1"]["first_attempts"])
     assert set(jobs)==set(budget) and sum(budget.values())<=3600*C['gpu_hours']
     assert all(v['seconds']<=budget[k] for k,v in jobs.items())
-    return dict(config=C,choice=selected,old=original,history=prior['inventory'],floors=records,match=m,
+    return dict(config=C,choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
                 jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
 
 if __name__=='__main__':

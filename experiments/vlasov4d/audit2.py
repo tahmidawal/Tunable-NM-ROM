@@ -8,7 +8,7 @@ from scipy.special import expit
 from accept import verify,sha
 from score import features
 
-JOBS={'refL':'r2l','refT':'r2t','learnL':'n2lb','learnT':'n2t','matchL':'m2l','matchT':'m2t','scaleL':'s2l'}
+JOBS={'refL':'r2l','refT':'r2t','learnL':'n2lb','learnT':'n2t','matchL':'m2l','matchT':'m2t','scaleL':'s2l','extraL':'x2l','extraT':'x2t'}
 W = [8,16,24,32,40]
 B = [24,32,40,48,64,80,96]
 S = [64,128,256,512,1024,2048]
@@ -109,6 +109,13 @@ def learned(r,i,d,after,gate,mats):
     row=r['rows'][i]
     keys=[f'{w}_96_{s}_{l}' for w in W for s in S for l in [0,1]]
     keys+=[f'40_{q}_512_1' for q in B[:-1]]+['0_36_2048_1']
+    extra=r["panel"].startswith("extra")
+    rules=B
+    if extra:
+        rules=[96,128,160,192,224]
+        assert r["extra_steps"]==[8192,16384] and r["extra_rules"]==rules
+        keys=[f"{w}_96_{s}_{l}" for w in W for s,l in [(8192,1),(16384,1),(16384,0)]]
+        keys+=[f"40_{b}_512_1" for b in rules]
     assert set(row['scores'])==set(keys)==set(row['stats'])
     kind=r['kind']
     units={}
@@ -128,7 +135,7 @@ def learned(r,i,d,after,gate,mats):
         if row['stats'][key][0]>r['tolerances'][int(key[-1])]:
             invalid.append(key)
         units[key]=u
-    for n in (16,32,64):
+    for n in (() if extra else (16,32,64)):
         u=project(d,d['40_96_2048_1'],mats[n],n,kind)
         gate.compare(score(d,u,n),row['mesh'][str(n)])
     def gap(x,y):
@@ -137,11 +144,15 @@ def learned(r,i,d,after,gate,mats):
         return float(np.max(64*norm(units[x]-units[y])/d['amp64']))
     info={'invalid':invalid}
     for w in W:
+        if extra:
+            info[str(w)]=dict(anchor=gap(f"{w}_96_8192_1",f"{w}_96_16384_1"),
+                              noise=gap(f"{w}_96_16384_1",f"{w}_96_16384_0"))
+            continue
         base=[f'{w}_96_{s}_0' for s in S]
         tight=[f'{w}_96_{s}_1' for s in S]
         info[str(w)]=dict(dist=[gap(x,y) for x,y in zip(base,base[1:])],
                           noise=[gap(x,y) for x,y in zip(base,tight)],anchor=gap(*tight[-2:]))
-    q=[f'40_{b}_512_1' for b in B]
+    q=[f'40_{b}_512_1' for b in rules]
     info['quad']=dict(next=[gap(x,y) for x,y in zip(q,q[1:])],finest=[gap(x,q[-1]) for x in q[:-1]])
     return info
 
@@ -151,6 +162,14 @@ def timed(r,i,d,after,gate,mats,scale):
     kind=r['kind']
     keys=['_'.join(map(str,x)) for x in r['menu']]
     assert len(set(keys))==len(keys)==(21 if scale else 80)
+    if scale:
+        menu={(a,n,n,64) for n in (32,48,64,80,96,112,128) for a in ("fft","fd","w40")}
+    else:
+        grids=[(n,n) for n in (16,24,32,40,48,64)]+[(8,32),(12,48),(16,64)]
+        menu={(a,n,m,s) for n,m in grids for a in ("fft","fd") for s in (32,64,128,256)}
+        menu.update((f"w{w}",64,64,256) for w in W+[0])
+        menu.update(("w40",64,64,s) for s in (64,128))
+    assert set(map(tuple,r["menu"]))==menu and r["reps"]==3
     assert set(keys)==set(row['scores'])==set(row['times'])
     for key in keys:
         arm,n,m,s=key.split('_')
@@ -251,7 +270,7 @@ def check(a):
         assert np.array_equal(d['params'],r['test'][i])
         if panel=='ref':
             reference(r,i,d,after,gate)
-        elif panel=='learn':
+        elif panel in ('learn','extra'):
             details.append(learned(r,i,d,after,gate,mats))
         else:
             timed(r,i,d,after,gate,mats,panel=='scale')

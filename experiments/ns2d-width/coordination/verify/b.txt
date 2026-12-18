@@ -1,0 +1,17 @@
+64:def choose(names,times,stats,model,allow):
+65-    """Row zero is the actual cohort. Each other row may select a different optimum."""
+66-    ok = np.logical_and.reduce([v<=v[:,[model]] for v in stats]) & allow
+67-    t = np.where(ok,times,np.inf)
+68-    choice = t.argmin(axis=1)
+69-    ratio = t.min(axis=1)/times[:,model]
+70-    good = np.isfinite(ratio)
+71-    winners,counts = np.unique(choice[1:][good[1:]],return_counts=True)
+72-    answer = dict(unmatched=int((~good[1:]).sum()),
+73-                  frequencies={names[i]:int(n) for i,n in zip(winners,counts)})
+74-    answer.update(winner=names[choice[0]] if good[0] else None,
+75-                  speedup=ratio[0] if good[0] else None,
+76-                  ci=ci(ratio[1:][good[1:]]) if good[0] else [None,None])
+77-    return answer
+78-
+79-
+80-def matches(rows):

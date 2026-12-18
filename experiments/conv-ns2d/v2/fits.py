@@ -175,30 +175,6 @@ def q34(rows,d):
     return orders,floors
 
 
-def q5(rows):
-    out = {}
-    for kind in ['PS','coarse','model']:
-        for axis in ('mesh','steps'):
-            if axis=='steps' and kind=='coarse':
-                continue
-            fixed = C['mesh_steps'] if kind=='model' else C['cost_fixed']
-            grid = [(n,fixed) for n in C['meshes']] if axis=='mesh' else [
-                (C['cost_grid'],s) for s in C['steps' if kind=='model' else 'cost_steps']]
-            x = [n*n if axis=='mesh' else s for n,s in grid]
-            keys = [[f'cost/{kind}/{n}/{s}/{rep}' for rep in range(C['reps'])] for n,s in grid]
-            ids = valid(rows,sum(keys,[]),C['cost_cases'])
-            a = dict(grid=grid,ids=ids,stages={})
-            for stage in (['total','project','evolve','decode'] if kind=='model' else ['total']):
-                times = np.array([[[rows[f'{k}/{i}']['seconds'][stage] for k in block] for block in keys] for i in ids])
-                a['stages'][stage] = fit(x,np.median(times,axis=2) if ids else [])
-            if ids:
-                Y = np.stack([errors(rows,block,ids) for block in keys],axis=1)
-                a['scores'] = summary(np.median(Y,axis=2))
-                a['max_repetition_gap'] = float(np.ptp(Y,axis=2).max())
-            out[kind+'/'+axis] = a
-    return out
-
-
 def q6(rows,d):
     ret = {}
     for r in C['widths']:
@@ -207,7 +183,6 @@ def q6(rows,d):
         x = np.array(Q[:-1])**2
         rec = d[f'quad/{r}']
         a = fit(x,np.array(rec['finest']).T[ids])
-        a['original'] = fit(x[:-1],np.array(rec['original']).T[ids])
         a.update(ids=ids,consecutive=summary(np.array(rec['consecutive']).T[ids]))
         if ids:
             s = med(np.array(d[f'{r}/LSPG/tight']['contaminant'][C['steps'].index(C['quad_steps'])])[ids])
@@ -217,12 +192,12 @@ def q6(rows,d):
 
 
 def q1_self(rows):
-    """A1 post-data comparison. Parseval with the Hermitian half-plane weights."""
+    """Registered comparison. Parseval with the Hermitian half-plane weights."""
     def norm(f):
         power = abs(f)**2
         return np.sqrt(power.sum((-3,-2,-1))+power[...,1:-1].sum((-3,-2,-1)))
     out = {}
-    with np.load('runs/classical/archive/output/fields.npz') as data:
+    with np.load('runs/vclassical/archive/output/fields.npz') as data:
         for name,grid in [('time',C['fom_time']),('fdTime',C['fd_time'])]:
             values = []
             for i in range(C['cases']):
@@ -234,50 +209,135 @@ def q1_self(rows):
     return out
 
 
-def failure(a):
-    import re
-    d = Path('runs')/a
-    root = d/'archive'
-    job,name,part,status,code,secs,tres,wd = (d/'accounting.psv').read_text().strip().split('|')
-    assert name=='n2_'+a and status=='FAILED' and part=='gpu' and 'gres/gpu=1' in tres
-    assert (d/'deleted').read_text().strip()==job+' '+wd
-    for p,h in accept.manifest(d/'TRANSFER.sha256').items():
-        if (root/p).exists():
-            assert accept.sha(root/p)==h
-    err = (root/'logs'/f'{job}.err').read_text()
-    log = (root/'logs'/f'{job}.out').read_text()
-    r,gap = re.search(r'AssertionError: \((\d+), ([.e+\d-]+)\)',err).groups()
-    return dict(attempt=a,job=job,seconds=int(secs),width=int(r),gap=float(gap),gpu=log.splitlines()[1],
-                affinity=err.count('hwloc_set_cpubind'),commit=(root/'COMMIT.txt').read_text().strip())
+def saturation(grid,Y):
+    points = np.square(grid)
+    rate = points/med(Y)
+    use = np.logical_and.accumulate((rate>=C['plateau']*rate.max())[::-1])[::-1]
+    return dict(throughput=rate,region=np.array(grid)[use].tolist(),**summary(Y),
+                fit=fit(points[use],Y[:,use]) if use.sum()>=3 else None)
+
+
+def scale(rows):
+    out = {}
+    for kind in ['PS','model']:
+        for axis in ('mesh','steps'):
+            fixed = C['mesh_steps'] if kind=='model' else C['cost_fixed']
+            coords = C['scale'] if axis=='mesh' else C['steps' if kind=='model' else 'cost_steps']
+            grid = [(n,fixed) if axis=='mesh' else (C['cost_grid'],n) for n in coords]
+            keys = [[f'cost/{kind}/{n}/{s}/{rep}' for rep in range(C['reps'])] for n,s in grid]
+            ids = valid(rows,sum(keys,[]),C['cost_cases'])
+            assert len(ids)==C['cost_cases']
+            a = dict(grid=coords,ids=ids,stages={})
+            for stage in (['total','project','evolve','decode'] if kind=='model' else ['total']):
+                times = np.array([[[rows[f'{k}/{i}']['seconds'][stage] for k in block] for block in keys] for i in ids])
+                Y = np.median(times,axis=2)
+                p = fit(coords,Y) if axis=='steps' else summary(Y) if stage=='evolve' else saturation(coords,Y)
+                a['stages'][stage]=p
+            Y = np.stack([errors(rows,block,ids) for block in keys],axis=1)
+            a['scores'] = summary(np.median(Y,axis=2))
+            a['max_repetition_gap'] = float(np.ptp(Y,axis=2).max())
+            out[kind+'/'+axis] = a
+    return out
+
+
+def choose(names,times,stats,model,allow):
+    """Row zero is the actual cohort. Each other row may select a different optimum."""
+    ok = np.logical_and.reduce([v<=v[:,[model]] for v in stats]) & allow
+    t = np.where(ok,times,np.inf)
+    choice = t.argmin(axis=1)
+    ratio = t.min(axis=1)/times[:,model]
+    good = np.isfinite(ratio)
+    winners,counts = np.unique(choice[1:][good[1:]],return_counts=True)
+    answer = dict(unmatched=int((~good[1:]).sum()),
+                  frequencies={names[i]:int(n) for i,n in zip(winners,counts)})
+    answer.update(winner=names[choice[0]] if good[0] else None,
+                  speedup=ratio[0] if good[0] else None,
+                  ci=ci(ratio[1:][good[1:]]) if good[0] else [None,None])
+    return answer
+
+
+def matches(rows):
+    from plan import costs
+    specs = costs('match')
+    names = ['/'.join(map(str,s)) for s in specs]
+    n = C['cases']
+    ids = np.vstack([np.arange(n),draws(n)])
+    T,E = [],[]
+    records = {}
+    for name in names:
+        bycase = [[rows[f'cost/{name}/{rep}/{i}'] for rep in range(C['match_reps'])] for i in range(n)]
+        t = np.array([[r['seconds']['total'] for r in reps] for reps in bycase])
+        t = np.median(t,axis=1)
+        T.append(t)
+        failures = sum(any(not r['valid'] for r in reps) for reps in bycase)
+        missing = sum(any(not r['scores'] for r in reps) for reps in bycase)
+        e = np.array([[r['scores'][1:] if r['scores'] else [np.inf]*C['train_outputs'] for r in reps] for reps in bycase])
+        diff = np.ptp(e[np.isfinite(e).all((1,2))],axis=1)
+        E.append(np.median(e,axis=1))
+        records[name] = dict(time=summary(t[:,None]),failures=failures,missing=missing,
+                             rep_gap=diff.max() if diff.size else None)
+    times = np.median(np.stack(T,axis=1)[ids],axis=1)
+    out = dict(configurations=records)
+    for win,stride in [('dense',1),('outputs',4)]:
+        err = np.stack(E,axis=1)[:,:,stride-1::stride].max(axis=2)
+        md,mx = np.median(err[ids],axis=1),err[ids].max(axis=1)
+        choices = {}
+        for j,name in enumerate(names):
+            d = records[name]
+            d[win]=dict(median=md[0,j],worst=mx[0,j],outliers=int((err[:,j]>C['outlier']*md[0,j]).sum()),
+                         stable=bool(mx[0,j]<=1 and d['failures']==0))
+        for j,(kind,r,_) in enumerate(specs):
+            if kind!='model': continue
+            key = names[j]
+            eligible = np.array([not k.startswith('model') and records[k][win]['stable'] for k in names])
+            matches_ = {}
+            if records[key][win]['stable']:
+                for metric,stats in [('median',[md]),('worst',[mx]),('joint',[md,mx])]:
+                    res = choose(names,times,stats,j,eligible)
+                    res['by_family'] = {arm:choose(names,times,stats,j,eligible & np.array([k.startswith(arm) for k in names]))
+                                        for arm in ('FD','PS')}
+                    matches_[metric]=res
+            choices[r] = dict(model=key,choices=matches_)
+        out[win]=choices
+    return out
 
 
 def main():
     jobs,inventory = {},{}
-    for a in ['classical','span2']:
+    for a in ['vclassical','vtrain','vspan','vscale','vmatch']:
         proof,res = accept.verify(a)
         assert proof==accept.load(Path(f'checks/accept-{a}.json'))
         inventory[res['task']],jobs[res['task']] = proof,res
-    assert jobs['classical']['parameters']==jobs['span']['parameters']
-    A,B_ = jobs['classical']['rows'],jobs['span']['rows']
-    repeat = max(abs(np.array(A[f'timeGap/{i}']['scores'])-B_[f"gap/{C['ref_grid']}/{i}"]['scores']).max()
+    assert all(jobs['classical']['parameters']==j['parameters'] for j in jobs.values())
+    assert inventory['train']['gate']['hashes']['bank.npz']==accept.sha(Path('frozen.npz'))
+    for a in ['train','span']:
+        with np.load('frozen.npz') as f,np.load(f'runs/v{a}/archive/output/bank.npz') as b:
+            assert set(f.files)==set(b.files)
+            for k in f.files:
+                assert np.array_equal(f[k],b[k])
+    A,R = jobs['classical']['rows'],jobs['span']['rows']
+    repeat = max(abs(np.array(A[f'timeGap/{i}']['scores'])-R[f"gap/{C['ref_grid']}/{i}"]['scores']).max()
                  for i in range(C['cases']))
     assert repeat<C['gate_atol']
     D = selfconv.calculate(jobs['span'])
     physical = selfconv.cross_check(jobs['span'],D)
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=inventory['span']['manifest'],cases=D),
                                                        sort_keys=True,allow_nan=False)+'\n')
-    orders,floors = q34(B_,D)
-    rejected = failure('span')
-    seconds = sum(rec['seconds'] for rec in inventory.values())+rejected['seconds']
+    orders,floors = q34(R,D)
+    seconds = sum(rec['seconds'] for rec in inventory.values())
     assert seconds<=3600*C['gpu_hours']
     smoke = json.loads(Path('checks/smoke.log').read_text().splitlines()[-1])
     for proof in inventory.values():
         proof['affinity']=(Path('runs')/proof['attempt']/'archive/logs'/f"{proof['job']}.err").read_text().count('hwloc_set_cpubind')
+    training = jobs['train']['meta'].copy()
+    training.pop('training')
+    pilot = accept.load(Path('../checks/fits.json'))
     results = dict(config=C,inventory=inventory,smoke=smoke,hours=seconds/3600,repeat=repeat,physical=physical,
-                   meta=jobs['span']['meta']['bank'],train=jobs['span']['meta']['loss'],
-                   newton=jobs['classical']['meta']['max_newton_residual'],rejected=rejected,
-                   quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_sensitivity=q1_self(A),
-                   q1=q1(A),q2=q2(B_),q3=orders,q4=floors,q5=q5(B_),q6=q6(B_,D))
+                   meta=jobs['span']['meta']['bank'],train=training,
+                   newton=jobs['classical']['meta']['max_newton_residual'],
+                   quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_self=q1_self(A),
+                   q1=q1(A),q2=q2(R),q3=orders,q4=floors,q5=scale(jobs['scale']['rows']),q6=q6(R,D),
+                   match=matches(jobs['match']['rows']),pilot=dict(config=pilot['config'],floor=pilot['q4']['GAL'],spectral=pilot['q5']['PS/mesh']['stages']['total']))
     Path('checks/fits.json').write_text(json.dumps(clean(results),indent=1,sort_keys=True,allow_nan=False)+'\n')
     print('Fitted',seconds,'GPU-seconds, source and gate hashes rechecked')
 

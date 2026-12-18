@@ -12,7 +12,7 @@ def load(key):
 
 
 def archive():
-    panels = {k:load(k) for k in ['pilot','train','ref','scale','match']}
+    panels = {k:load(k) for k in ['pilot','train','ref','scale','match','validate','a3']}
     assert panels['pilot']['qualified'] and panels['ref']['qualified']
     jobs,raw = [],{}
     for panel in panels.values():
@@ -55,9 +55,13 @@ def merge(docs,old_jobs,formats):
     key = f"w{primary}_{r['reference'][0]}_{r['reference'][1]}_{r['steps']}"
     models = [key.replace('w'+str(primary),'w'+str(w)) for w in widths]
     assert set(models)=={k for k in configs if k.startswith('w')}
+    a3 = load('a3fits')
+    assert gates['validate']['qualified']
     total_v2 = sum(j['seconds'] for j in jobs)
+    extra_seconds = sum(j['seconds'] for j in jobs if j.get('panel') in ('a3','validate'))
     account = (f"V2 used {len(jobs)} Tufts jobs and {total_v2:,} GPU-seconds ({num(total_v2/3600)} GPU-hours), "
-               f"including the excluded attempt. Across both studies the lane used {len(jobs)+len(old_jobs)} jobs "
+               f"including the excluded attempt. V2-A3 used {extra_seconds:,} GPU-seconds "
+               f"({num(extra_seconds/3600)} GPU-hours) of that total. Across both studies the lane used {len(jobs)+len(old_jobs)} jobs "
                f"and {num((total_v2+sum(j['seconds'] for j in old_jobs))/3600)} GPU-hours.")
     target = pct(fit['target'])
     best = [min(z['peaks'][k] for k in z['output_linear']) for z in pilot]
@@ -92,7 +96,7 @@ def merge(docs,old_jobs,formats):
     win_diag = diag[winner]
     status = ('The bank was faster' if result['ratio'][1]>1 else
               'The classical solver was faster' if result['ratio'][2]<1 else 'The interval was inconclusive')
-    headline = (f"**{status} in the nonlinear beam test.** At width {primary}, the bank returned "
+    headline = (f"**Registered V2. {status} in the weakly nonlinear beam test.** At width {primary}, the bank returned "
                 f"{r['frames']} full distributions with {size(key):,} points each in {num(timing[0])} ms. "
                 f"Dense-time peak error was {pct(cell['dense']['median'][0])} median and "
                 f"{pct(cell['dense']['worst'][0])} worst. The fastest classical method matching both, "
@@ -101,7 +105,7 @@ def merge(docs,old_jobs,formats):
                 f"**{ci(result['ratio'],ratio)}**.")
     other = out['match']['output']['inclusive'][key]['joint']
     secondary = (f"For output times the joint match was {name(other['winner'])}, giving "
-                 f"**{ci(other['ratio'],ratio)}**. Both comparisons charge the entire dense trajectory. "
+                 f"**{ci(other['ratio'],ratio)}**. Output-time scoring reuses the dense trajectory timing and supplies no independent time measurement. "
                  f"The bank exceeded {target} on {cell['dense']['over']} of {len(test)} dense trajectories. "
                  f"Physics flags affected {primary_diag['flags']} bank and {win_diag['flags']} matching classical trajectories.")
     bound = (f"The classical method reached {pct(result['median'])} median and {pct(result['worst'])} worst. "
@@ -111,12 +115,20 @@ def merge(docs,old_jobs,formats):
              + ' The selection is relative to the discrete reference. Refinement gaps do not bound continuum error.')
     if winner.split('_')[1:]==key.split('_')[1:]:
         bound += ' The selected configuration shares the reference grid and step count.'
-    scope = (f"This experiment tests a short, finite-amplitude interaction through $T={num(r['T'])}$ "
-             f"with {len(r['modes'])} prescribed initial waves and a narrow parameter range. "
-             "It does not establish saturation, arbitrary-spectrum generalization, a break-even training volume, "
-             "or superiority to every possible nonlinear solver. The bank learned its spatial functions from snapshots. "
-             "The initial waves enter only through the family, initial projection and diagnostics.")
-    lines = ['## V2 · Nonlinear interactions of cold beams','',headline,'',secondary,'',bound,'',screen,'',scope,'',
+    scope = (f"This is a **short, weakly nonlinear cold-beam transient**. It runs to $T={r['T']}$, "
+             f"about {100*r['T']/(2*np.pi):.0f}% of a plasma period, with no trapping or saturation. The parameter "
+             rf"box is narrow, $a\in[{r['box'][0][0]:.3f},{r['box'][1][0]:.3f})$ and "
+             rf"$k\in[{r['box'][0][1]:.2f},{r['box'][1][1]:.2f})$. The bank learned spatial functions from snapshots. "
+             f"The {len(r['modes'])} prescribed initial waves enter through the family, cold projection and diagnostics. "
+             "Generalization to broadband excitations, long-time dynamics and recovery of training costs remain open.")
+    medians = [configs[k]['dense']['median'][0] for k in models]
+    width_note = (f"**Width was effectively inert here.** Widths {min(widths)}–{max(widths)} gave "
+                  f"{100*min(medians):.4f}–{100*max(medians):.4f}% median dense error. The learned axis factors and joint "
+                  "spatial compression set the error floor. Projecting the held-out fields onto that full product "
+                  f"space before truncating the bank gives {pct(a3['projection_median'])} median peak error. "
+                  f"The largest training reconstruction error was {100*training['max_error']:.3f}%.")
+    brief,extension = describe_a3(gates,raw,a3,key,models,formats)
+    lines = ['## V2 · A weakly nonlinear cold-beam transient','',headline,'',brief,'',secondary,'',bound,'',scope,'',width_note,'',screen,'',
              '### How the regime qualified','',
              f"[Registration and amendments](DESIGN-v2.md) · [coordinator follow-up](BRIEF-v2.md) · "
              f"[replay instructions](README.md). The family uses equal cold populations with velocity spread "
@@ -223,7 +235,8 @@ def merge(docs,old_jobs,formats):
               f"The worst bank error over all sizes was {pct(max(scale[arms[1]]['worst']))}. "
               f"The total exponents were {exponent(arms[1],'total')} for the bank and "
               f"{exponent(arms[0],'total')} for the nonlinear real FFT. "
-              f"The timed bank decode alone had exponent {exponent(arms[1],'decode')}.")
+              f"The low total exponent comes from the fixed-cost coefficient solve. "
+              f"Timed decoding alone scales with exponent {exponent(arms[1],'decode')}.")
     lines += ['### Fixed-step scaling on accurate grids','',powers,'',
               f"On a separate allocation the first {len(raw['scale']['rows'])} cases returned "
               f"{raw['scale']['requested']} frames per request. Real FFT used {raw['scale']['menu'][0][-1]} steps and "
@@ -246,12 +259,12 @@ def merge(docs,old_jobs,formats):
           [(name(k),num(z['ms'][0]),*[value for win in ['dense','output']
              for value in [pct(z[win]['median'][0]),pct(z[win]['worst'][0]),z[win]['over']]],
              *phy(k)[1:],z['outliers']) for k,z in sorted(configs.items(),key=lambda item:item[1]['ms'][0])])
-    lines += ['</details>','','### Verification, amendments and accounting','']
+    lines += ['</details>','',*extension,'### Verification, amendments and accounting','']
     def count(kind):
         return sum(panel['checks'][kind]['count'] for panel in gates.values())
     audit = (f"Independent V2 replay reproduced {count('real'):,} comparisons, rejected all "
              f"{count('swap'):,} case swaps and {count('shift'):,} time shifts, and reproduced "
-             f"{stats['match']:,} selections and {stats['scale']:,} slope calculations including resamples. "
+             f"{stats['match']+a3['replay']:,} selections and {stats['scale']:,} slope calculations including resamples. "
              f"The largest scaled discrepancy was {num(max(z['checks']['real']['max_gap'] for z in gates.values()))}.")
     lines += [audit,'',
               "Independent code rebuilt network values and linearized fields, interpolated them separately and checked "
@@ -266,7 +279,7 @@ def merge(docs,old_jobs,formats):
                "allocator settings. V2-A2 corrected the offline checker. Direct downsampling had discarded high "
                "frequencies, so the checker now upsamples to a common lattice and takes the requested nodes. "
                "The original Gram check failed and the corrected replay passed at the original tolerance. "
-               "No solver, cohort, target or match rule changed.")
+               "A1 and A2 left the solver menu, cohort, target and match rule intact. A3 expands the menu after data review.")
     lines += [failure,'',
               'The following [partial log values](v2/checks/rejected.json) are **invalid and excluded**. '
               'The stopped job never produced a complete result or a matched ratio. No timings were pooled with its replacement.']
@@ -293,10 +306,15 @@ def merge(docs,old_jobs,formats):
     lines[6:6] = ['![Matched query costs and normalized scaling on accurate grids](v2/costs.svg)','']
     old = docs['REPORT.md'].splitlines()
     intro = ['# When does the ordered bank beat classical Vlasov–Poisson solvers?','',
-             'These are final results for two registered families. The nonlinear study comes first. '
+             'These are final results for two registered families. Registered V2 comes first, followed by its post-data fairness check. '
              'The original weak-wave study follows with its off-lattice failure and interpretation corrected.','']
     old = ['#'+z if z.startswith('##') and z!='## Glossary' else z for z in old[2:]]
-    glossary = ['- **Cold beams and linearization.** Narrow velocity populations move in opposite directions. '
+    glossary = ['- **Perturbation solver (delta).** The background is the known equilibrium distribution. '
+                'The delta method evolves deviations from it, adding the background back at the output points. '
+                'Zero padding expands the frequency array to evaluate the same waves on a finer lattice.',
+                '- **Factor-space floor.** The smallest possible error using the entire learned product space, '
+                'even if the coefficients are chosen with knowledge of the answer.',
+                '- **Cold beams and linearization.** Narrow velocity populations move in opposite directions. '
                 'Linearization drops the product of the perturbation and its own electric field. The full solver retains it.',
                 '- **Order, projection and Gram check.** Order per axis counts shifted integration nodes. Projection '
                 'keeps the part represented in a chosen span. A Gram check compares pairwise inner products of the basis.',
@@ -310,7 +328,7 @@ def merge(docs,old_jobs,formats):
     docs['REPORT.md'] = '\n'.join(intro+lines+['## V1 · Effectively linear Landau waves','']+old+glossary).replace('~~~',chr(96)*3)
     note = ['### V2 · Nonlinear Vlasov–Poisson on Tufts','',account,'',
             'Runs and checks are under §experiments/vlasov4d-large/v2/§ on the lane branch. '
-            +words(j['attempt']+' '+j['job'] for j in jobs)+'.','',screen,'',headline,'',secondary,'',bound,'',
+            +words(j['attempt']+' '+j['job'] for j in jobs)+'.','',headline,'',brief,'',secondary,'',bound,'',screen,'',width_note,'',
             physics,'',powers,'',audit,'',failure,'',scope,'',
             '[Registration](DESIGN-v2.md) · [Combined report](REPORT.md)','','']
     docs['LAB-LOG-ENTRY.md'] = '\n'.join(note).replace('§',chr(96))+docs['LAB-LOG-ENTRY.md'].replace('### Large-grid','### V1 · Large-grid')
@@ -380,3 +398,103 @@ def costs(cells,model,matched,scale,arms,name,num):
     text(right,283,num(hi),14,dull,'middle')
     text((left+right)/2,283,'Grid points in millions',14,dull,'middle')
     return '\n'.join(svg+['</g>','</svg>',''])
+
+
+def describe_a3(gates,raw,a3,key,models,formats):
+    num,pct,ratio,ci,name,table = formats
+    run = raw['a3']
+    q = gates['validate']
+    fit = a3['match']
+    cells,diagnostics = fit['cells'],fit['diagnostics']
+    menus = fit['match']
+    new = [k for k in cells if k.startswith('delta_')]
+    def joint(menu,window='dense'):
+        return menus[window][menu][key]['joint']
+    win = joint('inclusive')
+    old = joint('original')
+    best_delta = joint('delta')
+    winner = win['winner']
+    assert winner and win['ratio'][1] is not None
+    outcome = ('The bank remained faster.' if win['ratio'][1]>1 else
+               'The bank was slower.' if win['ratio'][2]<1 else
+               'The interval does not establish a speed advantage.')
+    brief = (f"**POST-DATA V2-A3.** With the perturbation solver included, the dense joint ratio was "
+             f"**{ci(win['ratio'],ratio)}**. {outcome} The winning classical configuration was "
+             f"{name(winner)} at {num(win['ms'])} ms, compared with {num(cells[key]['ms'][0])} ms for "
+             f"{name(key)} in the same job. Its median and worst errors were "
+             f"{pct(win['median'])} and {pct(win['worst'])}. The output-subset joint ratio was "
+             f"{ci(joint('inclusive','output')['ratio'],ratio)}. The output comparison reuses the dense timing.")
+    lines = ['### V2-A3 · POST-DATA check of the classical background treatment','',brief,'',
+             'The registered nonlinear methods carried the full distribution to the output lattice. '
+             r'The bank added the analytic equilibrium $F$ at the output points. The additional solver evolves '
+             r'$g=f-F$ and retains nonlinear feedback from the field generated by $g$. Each electric kick shifts '
+             r'$g$ spectrally and adds the analytic difference $F(w+hE)-F(w)$. The final spatial transform is shared '
+             r'with the drift. Both axes of each enlarged coordinate pair use FFT zero padding with split Nyquist '
+             r'modes. The timer includes inverse transforms, interpolation and adding $F$ on the output grid.','',
+             f"The A100 validation job {q['job']['job']} preceded timing. On {mesh(raw['validate']['validation_grid'])}, "
+             f"the largest relative difference from full-distribution evolution was {pct(max(z['fine'] for z in q['cases']))}. "
+             f"Both methods passed the physics checks. The independent interpolation comparison used "
+             f"{mesh(raw['validate']['interpolation_grid'])} to {mesh(run['reference'])}."]
+    table(lines,['Pilot','Fine discrepancy','Padding gap','Full slope','Delta slope','Slope gap',
+                 'Delta mass drift','Delta energy drift','Delta norm drift'],
+          [(i,pct(z['fine']),num(z['pad']),*map(num,z['rates']),num(z['rate_gap']),*map(num,z['drift'][1]))
+           for i,z in enumerate(q['cases'])])
+    lines += [f"We retimed all {len(cells)-len(new)} original configurations and {len(new)} new candidates "
+              f"on one {run['gpu']} in job {run['job_id']}. The same cases, weights, output grid, score windows, "
+              f"repetition protocol and {a3['bootstrap']:,} paired resamples apply. We had already seen these cases. "
+              "The comparison is a sensitivity analysis. No timing from the registered allocation enters these ratios.",
+              '', f"Within this job, restricting the menu to the original methods gave {name(old['winner'])} "
+              f"at {num(old['ms'])} ms and a dense joint ratio of {ci(old['ratio'],ratio)}. "
+              + (f"The cheapest qualifying perturbation method was {name(best_delta['winner'])} at "
+                 f"{num(best_delta['ms'])} ms, with a ratio of {ci(best_delta['ratio'],ratio)}."
+                 if best_delta['winner'] else 'No perturbation method met both dense thresholds.')]
+    if win['close']:
+        lines += ['', f"The amended joint match is within the observed {pct(fit['refgap'])} refinement "
+                  "diagnostic on at least one threshold. The ranking is conditional on the discrete reference."]
+    else:
+        lines += ['', f"The amended joint match clears both error thresholds by more than the largest "
+                  f"observed refinement diagnostic ({pct(fit['refgap'])})."]
+    table(lines,['Window','Menu','Rule','Fastest match','Time ms','Median','Worst','Ratio and CI','Misses'],
+          [(window,menu,rule,name(z['winner']),num(z['ms']) if z['winner'] else '—',
+            pct(z['median']) if z['winner'] else '—',pct(z['worst']) if z['winner'] else '—',
+            ci(z['ratio'],ratio),z['misses'])
+           for window,panels in menus.items() for menu,bank in panels.items()
+           for rule,z in bank[key].items()])
+    focus = list(dict.fromkeys([key,winner,old['winner'],best_delta['winner']]))
+    def phys(k):
+        d = diagnostics[k]
+        return num(d['rate']),num(d['rate_gap']),*map(num,d['drift']),d['flags']
+    lines += [f"At {name(key)}, inclusive admits the entire expanded menu. Nonlinear drops the linearized entries. "
+              "Original restricts selection to the retimed registered configurations. Delta restricts it to "
+              "the new perturbation method. Every ratio uses the same retimed bank. The uncertainty intervals "
+              "condition on the tested methods and observed cases."]
+    table(lines,['Method','Total ms','Encode ms','Solve ms','Decode ms','Median slope','Rate gap',
+                 'Mass drift','Energy drift','Norm drift','Flags'],
+          [(name(k),*map(num,cells[k]['ms']),*phys(k)) for k in focus if k])
+    lines += ['#### How much of the error came from the background?','',
+              r'The background column measures $\|I F_{\rm coarse}-F_{\rm output}\|_2/\|g(0)\|_2$, '
+              'taking the median across the same initial conditions. The other columns are measured trajectory '
+              'errors or times from the new job. The background term alone is diagnostic. It cannot be subtracted '
+              'from the full error norm. The two methods also differ in their velocity kick and interpolation cost.']
+    def comparison(m):
+        oldkey = next(k for k in (f'real_80_{m}_8',f'fft_80_{m}_8') if k in cells)
+        newkey = f'delta_80_{m}_8'
+        def metrics(k):
+            c = cells[k]
+            return num(c['ms'][0]),pct(c['dense']['median'][0]),pct(c['dense']['worst'][0])
+        return name(oldkey),pct(np.median(a3['background'][str(m)])),*metrics(oldkey),name(newkey),*metrics(newkey)
+    table(lines,['Full method','Background only','Full ms','Full median','Full worst','Delta method',
+                 'Delta ms','Delta median','Delta worst'],[comparison(m) for m in [112,120,128]])
+    lines += ['<details>','<summary>Post-data matches across bank widths and every added solver</summary>']
+    table(lines,['Window','Method','Median joint limit','Worst joint limit','Winner','Joint ratio and CI','Misses'],
+          [(window,name(k),pct(cells[k][window]['median'][0]),pct(cells[k][window]['worst'][0]),
+            name(panels['inclusive'][k]['joint']['winner']),ci(panels['inclusive'][k]['joint']['ratio'],ratio),
+            panels['inclusive'][k]['joint']['misses']) for window,panels in menus.items() for k in models])
+    table(lines,['Method','Time ms','Dense median','Dense worst','Output median','Output worst','Slope','Rate gap',
+                 'Mass drift','Energy drift','Norm drift','Flags','Outliers'],
+          [(name(k),num(cells[k]['ms'][0]),*[pct(cells[k][window][u][0]) for window in ['dense','output']
+             for u in ['median','worst']],*phys(k),cells[k]['outliers']) for k in sorted(new,key=lambda k:cells[k]['ms'][0])])
+    lines += ['</details>','',f"Independent replay reproduced {a3['replay']:,} paired selections including "
+              "resamples. [All post-data fits](v2/checks/a3fits.json) · [Validation](v2/checks/validate.json) · "
+              "[Timing checks](v2/checks/a3.json) · [Coordinator verification files](coordination/verify-v2/).",'']
+    return brief,lines

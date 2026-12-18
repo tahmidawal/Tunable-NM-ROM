@@ -11,3 +11,6 @@ bash local.sh verify_panels.py v2s
 bash local.sh verify_panels.py v2ma
 bash local.sh fits.py
 bash local.sh crosscheck.py
+bash local.sh validate_delta.py a3val
+bash local.sh verify_panels.py a3time
+bash local.sh amendment.py

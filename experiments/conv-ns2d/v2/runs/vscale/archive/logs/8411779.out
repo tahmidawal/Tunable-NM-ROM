@@ -1,0 +1,58 @@
+host=pax008 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vscale job=8411779 source_commit=a50f00363a806be5165d0cb7f1e92353377b2695
+NVIDIA H200, GPU-3011fd20-5985-c4ea-f6bf-649a67b8d28b
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest scale 300
+compiled PS 128 1280
+completed PS 128 1280 12
+compiled model 128 160
+completed model 128 160 24
+compiled model 512 40
+completed model 512 40 36
+compiled PS 4096 640
+completed PS 4096 640 48
+compiled PS 3072 640
+completed PS 3072 640 60
+compiled model 128 20
+completed model 128 20 72
+compiled model 3584 40
+completed model 3584 40 84
+compiled PS 2048 640
+completed PS 2048 640 96
+compiled PS 128 640
+completed PS 128 640 108
+compiled PS 1536 640
+completed PS 1536 640 120
+compiled model 128 320
+completed model 128 320 132
+compiled PS 128 320
+completed PS 128 320 144
+compiled PS 3584 640
+completed PS 3584 640 156
+compiled model 2048 40
+completed model 2048 40 168
+compiled model 4096 40
+completed model 4096 40 180
+compiled model 2560 40
+completed model 2560 40 192
+compiled PS 2560 640
+completed PS 2560 640 204
+compiled PS 512 640
+completed PS 512 640 216
+compiled model 3072 40
+completed model 3072 40 228
+compiled PS 128 160
+completed PS 128 160 240
+compiled PS 1024 640
+completed PS 1024 640 252
+compiled model 128 40
+completed model 128 40 264
+compiled model 128 80
+completed model 128 80 276
+compiled model 1024 40
+completed model 1024 40 288
+compiled model 1536 40
+completed model 1536 40 300
+independent gate {"compared": 1800, "worst": 7.352993655289113e-16, "controls": {"cost/PS/4096/640/0": [1.246881862381822, 0.07623523748916393], "cost/model/4096/40/0": [1.2468266644919288, 0.07617997507977169]}, "bank_gap": 9.156564395595979e-14, "status": "pass", "hashes": {"W.npz": "100f2444cdbde56b59a187987b14fc9d1b25f877ca666d79e54654fbba2a9659", "fields.npz": "997728f1303025f15290935dc9ca3cad0853fdaeaf9c84fa3e8b23c6b5a74015", "result.json": "7b97e610d87d40047a23804e879ba5d8d74cbe12621914f3354597403cfdb449"}}
+ALL-DONE

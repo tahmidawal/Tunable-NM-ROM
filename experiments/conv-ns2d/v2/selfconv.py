@@ -77,3 +77,36 @@ def cross_check(res,table):
                 verify(a+'/tight',a+'/tighter',data['contaminant'][0][0])
             verify(f'quad/{r}/{QUAD[0]}',f'quad/{r}/{QUAD[-1]}',table[f'quad/{r}']['finest'][0][0])
     return dict(count=len(differences),worst=max(differences))
+
+def extension(jobs):
+    """A1 paired distances in the actual decoded fields, one vector per case."""
+    from plan import anchor_levels
+    from audit import decode
+    table,rows = {},{}
+    G = np.load('frozen.npz')
+    n = C['ref_grid']
+    for task in ['flora','florb','florc','flord']:
+        job = jobs[task]
+        r = job['meta']['width']
+        assert job['meta']['M']==jobs['span']['meta']['bank'][str(r)]['M']
+        root = Path('runs')/job['attempt']/'archive'/'output'
+        rows.update(job['rows'])
+        with np.load(root/'W.npz') as W,np.load(root/'fields.npz') as refs:
+            for m in C['methods']:
+                def one(i):
+                    keys = [f'run/{r}/{m}/{s}/{lev}/{i}' for s,lev in anchor_levels]
+                    norm = np.linalg.norm(np.fft.irfft2(refs[rows[keys[0]]['ref']][0],norm='forward'))
+                    states = [W[key][1:] for key in keys]
+                    assert len({rows[z]['ref'] for z in keys})==1
+                    def modal(st):
+                        a = st[:,:r]@G['G'][:,:r].T
+                        return (a[:,::2]-1j*a[:,1::2])*np.exp(-2j*np.pi*(st[:,r:]@G['k'].T))
+                    x,y,z = map(modal,states)
+                    d = np.array([np.linalg.norm(x-y,axis=1).max(),np.linalg.norm(z-y,axis=1).max()])*n/norm
+                    if i==0:
+                        a,b,c = [decode(st,G['G'],G['k'],n) for st in states]
+                        verify = np.array([np.linalg.norm(t.reshape(len(t),-1),axis=1).max() for t in [a-b,c-b]])/norm
+                        assert np.max(abs(d-verify))<C['gate_atol']
+                    return d
+                table[f'{r}/{m}'] = np.array([one(i) for i in range(C['cases'])])
+    return rows,table

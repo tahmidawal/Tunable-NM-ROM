@@ -34,7 +34,7 @@ flowchart LR
     class G,H verify
 ```
 
-- The submission script stages tracked source bytes into new directories. Its allowed task names are vclassical, vtrain, vspan, vscale and vmatch with optional numeric retry suffixes. Every attempt has its own commit and input hashes. The latter three also stage the checked vtrain checkpoint as frozen.npz.
+- The submission script stages tracked source bytes into new directories. Its allowed task names are vclassical, vtrain, vspan, vscale and vmatch, plus vflora through vflord for amendment V2-A1, with optional numeric retry suffixes. Every attempt has its own commit and input hashes. The span, scale, matching and finer-step jobs also stage the checked vtrain checkpoint as frozen.npz.
 - The cluster job runs the GPU preflight, production driver and independent audit. The match job returns every dense frame. The scale job stores the low modes and out-of-band energy of full spectral outputs. This lets the audit use Parseval's identity to reproduce large-grid norms. The model histories contain physical frame shifts as well as coefficients.
 - The collector checks terminal state, source and output manifests, transfer integrity and negative controls. It deletes only the checked job directory. The finish script serializes local verification.
 - The analysis recomputes source, transfer and gate checks. The case bootstrap repeats both endpoint qualification for time order and candidate selection for accuracy matching. The scale fits use the registered high-throughput range. Figures, tables and the lab entry come from checks/fits.json.

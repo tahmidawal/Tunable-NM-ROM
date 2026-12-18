@@ -92,7 +92,7 @@ def headlines(F):
     total = sum(len(v['used']) for v in T.values())
     speeds = X['dense'][str(r)]['choices']
     return [
-        f"At widths {seq(C['widths'])}, "+width_result('GAL',a)+' '+width_result('LSPG',b),
+        f"In the post-data floor check at widths {seq(C['widths'])}, "+width_result('GAL',a)+' '+width_result('LSPG',b),
         f"At width {r}, dense-time speedups are {speed(speeds.get('median'))} for median matching, "
         f"{speed(speeds.get('worst'))} for worst-case matching and {speed(speeds.get('joint'))} for both. "
         "A ratio below unity means the classical query is cheaper.",
@@ -224,8 +224,15 @@ def report(F):
     w('Adjacent orders are medians of case orders. An asterisk identifies an unqualified endpoint. '
       'The [fit archive](v2/checks/fits.json) includes all contamination medians and eligible cases.')
     w('## Q4. What error remains at each width?')
-    w(f"At {C['steps'][-1]} tight steps, compare with {C['steps'][-2]} steps. The change in median error, trajectory distance and "
-      f"tight-to-audit contamination must each be below {pct(C['floor'])} of the fine median. The width rate includes changing test counts. "
+    orig=F['q4registered']
+    w(f"**Registered comparison, descriptive.** At {C['steps'][-1]} tight steps the median errors changed little, "
+      f"but some trajectory distances from {C['steps'][-2]} steps exceeded {pct(C['floor'])} of the fine error. "
+      "The original fits cannot establish the converged width rate.")
+    w(tab(['Form','Median errors by width','Distance / floor by width','Descriptive rate [95% CI]'],
+          [[m,seq(a['median'],lambda x:pct(x,4)),seq([pct(z['dist']) for z in a['anchors']]),est(a)] for m,a in orig.items()]))
+    coarse,fine = F['extension']['steps']
+    w(f"**Post-data extension V2-A1.** Compare {fine} against {coarse} steps at the original tolerances. "
+      f"The change in median error, trajectory distance and tight-to-audit contamination must each be below {pct(C['floor'])} of the fine median. The width rate includes changing test counts. "
       "A failed check makes the corresponding rate descriptive.")
     rows = []
     for m in ['GAL','LSPG']:
@@ -317,6 +324,11 @@ def report(F):
             seq(a['outliers']),est(a)] for r,a in ordered(Q)]))
     w('## Integrity and limits')
     w(quality(F))
+    bad=F['failed_span']
+    if bad:
+        w(f"The span job recorded {len(bad)} failed trajectories. These rows are excluded using the common-case rule. "
+          "The table identifies every affected width, quadrature order and zero-based case.")
+        w(tab(['Trajectory','Failed steps'],[[k,v] for k,v in bad.items()]))
     w(f"Independent curl reconstruction differed by at most {sci(max(g['gate']['bank_gap'] or 0 for g in I.values()))}. "
       f"The maximum physical versus modal self-distance discrepancy was {sci(F['physical']['worst'])}. "
       f"Reference time checks across the classical and span jobs differ by at most {sci(F['repeat'])}. "

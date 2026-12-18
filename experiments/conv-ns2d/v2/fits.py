@@ -302,9 +302,29 @@ def matches(rows):
     return out
 
 
+def extended_floors(jobs):
+    from plan import anchor_levels
+    rows,table = selfconv.extension(jobs)
+    out = {}
+    for m in C['methods']:
+        ids = valid(rows,[f'run/{r}/{m}/{s}/{l}' for r in C['widths'] for s,l in anchor_levels])
+        anchors = []
+        for r in C['widths']:
+            y = errors(rows,[f'run/{r}/{m}/{s}/{l}' for s,l in anchor_levels[:2]],ids)
+            if ids:
+                delta = abs(np.diff(med(y))[0])
+                dist,solver = med(table[f'{r}/{m}'][ids])
+                floor = med(y)[1]
+                anchors.append(dict(r=r,delta=delta/floor,dist=dist/floor,solver=solver/floor,
+                                    converged=max(delta,dist,solver)<C['floor']*floor))
+        f = fit(C['widths'],errors(rows,[f'run/{r}/{m}/{anchor_levels[1][0]}/tight' for r in C['widths']],ids))
+        f.update(anchors=anchors,ids=ids)
+        out[m]=f
+    return dict(steps=[s for s,l in anchor_levels[:2]],results=out,distances={k:v.tolist() for k,v in table.items()})
+
 def main():
     jobs,inventory = {},{}
-    for a in ['vclassical','vtrain','vspan','vscale','vmatch']:
+    for a in ['vclassical','vtrain','vspan','vscale','vmatch','vflora','vflorb','vflorc','vflord']:
         proof,res = accept.verify(a)
         assert proof==accept.load(Path(f'checks/accept-{a}.json'))
         inventory[res['task']],jobs[res['task']] = proof,res
@@ -336,8 +356,10 @@ def main():
                    meta=jobs['span']['meta']['bank'],train=training,
                    newton=jobs['classical']['meta']['max_newton_residual'],
                    quadrature=QUAD,noise_floor=NOISE_FLOOR,q1_self=q1_self(A),
-                   q1=q1(A),q2=q2(R),q3=orders,q4=floors,q5=scale(jobs['scale']['rows']),q6=q6(R,D),
+                   q1=q1(A),q2=q2(R),q3=orders,q4registered=floors,extension=extended_floors(jobs),q4=floors,q5=scale(jobs['scale']['rows']),q6=q6(R,D),
                    match=matches(jobs['match']['rows']),pilot=dict(config=pilot['config'],floor=pilot['q4']['GAL'],spectral=pilot['q5']['PS/mesh']['stages']['total']))
+    results["q4"]=results["extension"]["results"]
+    results["failed_span"]={k:v["failed"] for k,v in R.items() if not v["valid"]}
     Path('checks/fits.json').write_text(json.dumps(clean(results),indent=1,sort_keys=True,allow_nan=False)+'\n')
     print('Fitted',seconds,'GPU-seconds, source and gate hashes rechecked')
 

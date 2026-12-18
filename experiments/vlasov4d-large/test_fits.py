@@ -8,6 +8,7 @@ a = dict(times=[[.1, .01, .08, .01]]*3, scores=[[.03]*6]*3)
 r = dict(rows=[dict(results={f'{k}_{x}_{x}_192': a
                             for k in ['fft', 'linear', 'w64'] for x in (64, 72, 80, 96, 112)})]*3,
          stages=['total', 'encode', 'solve', 'decode'])
+assert scaling(r)["fft"]["outliers"].tolist() == [0]*5
 assert abs(scaling(r)['w64']['stages']['decode']['alpha'][0]) < 1e-10
 ids = bootstrap(6)
 rng = np.random.default_rng(924)

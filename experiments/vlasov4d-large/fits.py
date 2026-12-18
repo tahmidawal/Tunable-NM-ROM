@@ -122,7 +122,7 @@ def scaling(r):
         peaks = err[:, js].max(-1)
         out[arm] = dict(n=n, stages=stages, ms=med[0, js], median=np.median(peaks, 0),
                         worst=np.max(peaks, 0), over=(peaks > TARGET).sum(0),
-                        outliers=(times[:, js, :, 0] > 3*t[:, js, None, 0]).sum((0, 2)))
+                        outliers=(times[..., 0][:, js, :] > 3*t[..., 0][:, js, None]).sum((0, 2)))
     return out
 
 

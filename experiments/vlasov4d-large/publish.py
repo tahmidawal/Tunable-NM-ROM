@@ -75,11 +75,14 @@ def winner_text(z, side):
     elif z['ratio'][1] > 1:
         verdict = 'The bank was faster.'
     elif z['ratio'][2] < 1:
-        verdict = 'The classical comparator was faster.'
+        verdict = f"The classical solver was {1/z['ratio'][0]:.2f} times as fast as the bank."
     else:
         verdict = 'The interval does not establish a speed advantage.'
-    text = (f"The fastest {side} match was **{name(z['winner'])}** at {num(z['ms'])} ms "
-            f"with {pct(z['median'])} median and {pct(z['worst'])} worst error. "
+    arm, x, v, steps = z['winner'].split('_')
+    solver = {'fourth':'fourth-order linearized solver', 'linear':'linearized Strang solver',
+              'fft':f'nonlinear spectral solver on {x}×{v}', 'fd':f'centred solver on {x}×{v}'}[arm]
+    text = (f"The fastest {side} match was the **{solver}** with {steps} steps. It took {num(z['ms'])} ms "
+            f"and reached {pct(z['median'])} median and {pct(z['worst'])} worst error. "
             f"Classical time divided by bank time was **{ci(z['ratio'], ratio)}**. {verdict}")
     if z['close']:
         text += ' At least one error margin is within the reference refinement diagnostic.'
@@ -115,15 +118,20 @@ def build():
     controls = {k: sum(x['checks'][k]['count'] for x in items.values())
                 for k in ('real', 'swap', 'shift')}
     discrepancy = max(x['checks']['real']['max_gap'] for x in items.values())
-    checks = (f"All {controls['real']:,} independent comparisons passed with maximum scaled discrepancy "
+    checks = (f"All {controls['real']:,} registered independent comparisons passed with maximum scaled discrepancy "
               f"{discrepancy:.3g}. All {controls['swap']:,} swapped-case and {controls['shift']:,} "
               "shifted-time trajectories broke agreement.")
     answer = (f"At width {width}, the bank took **{num(c['ms'][0])} ms** for the full trajectory. "
               f"Dense-time peak error was **{pct(dense['median'][0])} median and {pct(dense['worst'][0])} worst**. "
-              f"{dense['over']} of {cohort} cases exceeded the {pct(data['target'])} perturbation target. "
-              f"{diagnostics[primary]['flags']} triggered physics flags.")
-    broad = winner_text(joint[0], 'inclusive')
-    restricted = winner_text(joint[1], 'nonlinear grid')
+              f"The bank met the {pct(data['target'])} target in {cohort-dense['over']} of {cohort} cases "
+              f"and passed the physics checks in {cohort-diagnostics[primary]['flags']} of {cohort}.")
+    broad = winner_text(joint[0], 'classical')
+    restricted = winner_text(joint[1], 'uniform-grid')
+    prices = [z['joint']['ratio'][0] for z in matches['dense']['nonlinear'].values()]
+    assert all(z['joint']['ratio'][2] < 1 for comp in matches.values() for z in comp['inclusive'].values())
+    lead = (f"**No bank width beat the strongest eligible classical method** at either sampling frequency. "
+            f"Against nonlinear uniform grids alone, the bank was {min(prices):.2f}–{max(prices):.2f} times as fast "
+            "at matched dense-time accuracy. A linearized solver exploited the small set of excited waves and won the full comparison.")
     extra = load('offgrid')
     assert extra['job'] == scale['job']
     largest = extra['results'][-1]
@@ -132,13 +140,19 @@ def build():
             f"the same coefficients by Fourier interpolation from the training velocities gave "
             f"{pct(largest['median'][1])}. The matched comparison uses the training velocity nodes.")
     assert largest['median'][0] > data['target']
-    p_summary = (f"The first passing pilot grid was {first_label}, or {np.prod(first_size)**2:,} points. "
+    p_summary = (f"The first passing sampled pilot grid was {first_label}, or {np.prod(first_size)**2:,} points. "
                  f"Peak perturbation errors were {first_errors}.")
+    square = next(x for x, v in pr['ladder'] if x == v)
+    same = [k for k in cells if k.startswith('fft_'+'_'.join(map(str, first_size))+'_')]
+    fine = max(same, key=lambda k: int(k.split('_')[-1]))
+    comparison = (f"The pilot qualification applied to the pilot cohort. At the largest step count timed on "
+                  f"that grid ({name(fine)}), the held-out worst error was {pct(cells[fine]['dense']['worst'][0])}. "
+                  "This is a different step count from the qualification solve.")
     lines = ['# Does a larger Vlasov–Poisson grid make the ordered bank faster?', '',
              f"These results are final for the [registered Landau wave packet](DESIGN.md), "
              f"one frozen bank and {cohort} held-out cases. The primary comparison uses all "
              f"{r['requested']} evolved frames and requires the classical solver to match both median and worst error.",
-             '', answer, '', broad, '', restricted, '', note, '',
+             '', lead, '', answer, '', broad, '', restricted, '', note, '',
              "A large uniform Fourier grid and a small number of excited waves can occur together. "
              "The linearized solvers use that sparsity and neglect nonlinear coupling. "
              "Their eligibility is measured against the same nonlinear reference. "
@@ -151,13 +165,13 @@ def build():
              r"The score at each time is $\|\widehat f-f_{\rm ref}\|_2/\|f_{\rm ref}-F\|_2$ over the entire requested grid. "
              "Each case contributes its largest sampled error. A grid label $X$×$V$ means $X^2 V^2$ values, "
              "with the first side for each spatial axis and the second for each velocity axis.", '',
-             p_summary+' Every smaller uniform tensor grid below the registered size threshold misses a measured spatial or velocity band. '
+             p_summary+f' Every uniform tensor Fourier grid below ${square}^4$ points misses a measured spatial or velocity band. '
              'This Fourier bound is relative to the finite reference. Sparse wave representations are outside the bound.']
     table(lines, ['Pilot grid', 'Points', 'Case A peak', 'Case B peak'],
           [('×'.join(map(str, (x,v))), f'{(x*v)**2:,}',
             *[pct(z['peaks'][f'g{x}v{v}']) for z in pilot['cases']]) for x,v in pr['ladder']])
     refsize = '×'.join(map(str,r['reference']))
-    lines += [f"The {refsize} reference used {r['steps']} spectral Strang steps through $T={r['T']:g}$. "
+    lines += [comparison, '', f"The {refsize} reference used {r['steps']} spectral Strang steps through $T={r['T']:g}$. "
               f"The fine check evaluated its Fourier interpolant on {'×'.join(map(str,r['fine']))}. "
               "The time estimate divides the step-halving gap by three under second-order convergence. "
               "The table reports the smallest final band norms and largest refinement discrepancies. "
@@ -211,7 +225,7 @@ def build():
               "Each ratio is classical time divided by bank time. A lower interval endpoint above unity establishes a speedup "
               "for that menu. The inclusive menu is primary. Secondary comparisons are unadjusted for multiplicity. "
               f"A dagger marks a qualifying error margin no larger than {pct(f['refgap'])}, the largest combined "
-              "mesh and time diagnostic on an evaluation case. Such selections may be sensitive to the reference."]
+              "mesh and time diagnostic on an evaluation case. Such selections may be sensitive to the reference.", '']
     for menu in ('inclusive','nonlinear'):
         lines += ['### '+('All classical methods' if menu=='inclusive' else 'Nonlinear uniform grids only'), '']
         rows = []
@@ -283,7 +297,9 @@ def build():
            for z in extra['results']])
     lines += ['The change isolates evaluation of the learned velocity functions at fixed dynamics. '
               'It does not establish a runtime for the interpolated alternative. '
-              'The [independent Fourier checks](checks/offgrid.json) use a second implementation.']
+              f"The [independent Fourier checks](checks/offgrid.json) passed all {extra['checks']['real']['count']} "
+              f"comparisons and rejected all {extra['checks']['swap']['failed']} case swaps and "
+              f"{extra['checks']['shift']['failed']} time shifts.", '']
     lines += ['## Verification and failure record', '', checks, '',
               f"A [second implementation](checks/replay.json) reproduced {replay['match']:,} selections and "
               f"{replay['scale']:,} scaling fits including the original samples and resamples, with the "
@@ -297,6 +313,8 @@ def build():
               "a shared scope-based launcher. The initial synthetic reversal test caught a nonzero mean in the sampled "
               "analytic derivative. Periodic spectral differentiation fixed the kick. A synthetic scoring test caught "
               "an axis reversal in the independent reduction. Both fixes preceded use of those checks for scientific results. "
+              "The first report build stopped because the outlier reduction grouped scaling timings by case. "
+              "The corrected reduction groups by grid size. It left timings, speed ratios and exponents unchanged. "
               "No pilot or production estimate was retracted.", '',
               f"Tufts accounting covers {accounting}. Every accepted job used the GPU backend, float64 and highest "
               "matmul precision. Each job link gives the full commit, seeds, configuration, device and scores. "
@@ -329,11 +347,12 @@ def build():
     log = ['### Large-grid Vlasov–Poisson on Tufts', '',
            'Branch §exp/2026-12-18-vlasov4d-large§, lane §experiments/vlasov4d-large/§, namespace '
            '§/cluster/tufts/paralab/tawal01/vlasov4d-large/§. '+accounting+'.',
-           ', '.join(j['attempt']+' '+j['job'] for j in jobs)+'.', '', p_summary,'', answer, '', broad, '', restricted, '',
+           ', '.join(j['attempt']+' '+j['job'] for j in jobs)+'.', '', p_summary,'', lead, '', answer, '', broad, '', restricted, '',
            'Fixed-step total cost exponents were '+', '.join(k+' '+ci(z['stages']['total']['alpha']) for k,z in sc.items())+'.',
            '', note, '', checks, '',
            'The coordinator corrected local admission. Synthetic checks caught and resolved a derivative endpoint error '
-           'and an axis error in the independent score before acceptance. No scientific result was retracted. '
+           'and an axis error in the independent score before acceptance. The first report build caught an outlier '
+           'grouping error. Counts were recomputed by grid. No scientific result was retracted. '
            'The comparison remains conditional on a weak, sparse wave packet, one bank and the registered menus. '
            'Strong nonlinear coupling and generalization beyond this cohort remain open. [Generated report](REPORT.md).', '']
     return {'REPORT.md':'\n'.join(lines).replace('~~~',chr(96)*3),

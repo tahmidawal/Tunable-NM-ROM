@@ -108,3 +108,9 @@ Job 8471467 at `36f86261b485c4b092b9ec2bab4685f70e20a5c7` on NVIDIA A100 80GB PC
 
 Grids passing on both cases include g64v80, g64v88, g64v96, g72v96.
 Grid labels give spatial side after g and velocity side after v. Fine and half are the full spatial and time refinement gaps. See [the independent checks](checks/pilot.json).
+
+## Amendment A1 · 2026-12-18 · post-data diagnostic only
+
+The first scaling log shows larger bank errors away from the training velocity nodes than on them. The scaling job already stores its coefficients and sufficient reference statistics. With no new solves, test whether the learned velocity functions between those nodes account for the discrepancy. Keep every registered result intact. This diagnostic creates no timing or matching candidates and cannot change any selection, cohort, grid or threshold.
+
+For all registered scaling cases, sides and output times, retain the original direct decode and evaluate an alternative diagnostic field. Use the identical saved width-64 coefficients and spatial modes. Evaluate the bank at the 96 training velocities in each axis, include the equilibrium, then evaluate that field's periodic trigonometric interpolant, with split Nyquist, at the requested velocities. Compare each decode against the same sampled reference, and report their relative distance with the same denominator. Require the two paths to agree at the training resolution. Verify the interpolation independently with complex and real Fourier formulas and rerun case and time corruption controls. Check equality of the saved coefficient sequences across grids before attributing a difference to the decoder. Report medians and maxima as descriptions, without extrapolating a speed for this alternative.

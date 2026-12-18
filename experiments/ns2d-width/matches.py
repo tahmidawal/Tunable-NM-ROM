@@ -127,5 +127,3 @@ def matches(rows):
             choices[r] = dict(model=key,choices=matches_)
         out[win]=choices
     return out
-
-

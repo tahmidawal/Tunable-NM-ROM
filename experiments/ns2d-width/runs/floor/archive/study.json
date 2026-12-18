@@ -1,0 +1,195 @@
+{
+  "T": 0.04,
+  "a": [
+    0.06,
+    0.1
+  ],
+  "adam": 1000,
+  "b": [
+    -0.035,
+    0.035
+  ],
+  "band": [
+    12,
+    320
+  ],
+  "boot_seed": 20261211,
+  "bootstrap": 2000,
+  "burn": 0.2,
+  "cases": 12,
+  "check_grid": 3072,
+  "components": 512,
+  "control": 1e-06,
+  "cost_cases": 4,
+  "cost_fixed": 800,
+  "cost_grid": 1024,
+  "cost_steps": [
+    160,
+    320,
+    640,
+    1280
+  ],
+  "cost_width": 64,
+  "delta": 0.00225,
+  "dev_count": 8,
+  "dev_seed": 2026121905,
+  "energy": 0.98,
+  "family": "periodic thin double shear, harmonics 8 and 16",
+  "fd": [
+    128,
+    256,
+    512,
+    1024
+  ],
+  "fd_reference": 1280,
+  "fd_time": [
+    80,
+    160,
+    320,
+    640
+  ],
+  "flat": 0.1,
+  "floor": 0.01,
+  "fom_time": [
+    160,
+    320,
+    640,
+    1280
+  ],
+  "full": false,
+  "gate_atol": 1e-12,
+  "gate_rtol": 1e-10,
+  "gpu_hours": 40,
+  "hidden": 512,
+  "input_grid": 4096,
+  "krylov": 1e-10,
+  "layers": 4,
+  "lbfgs": 100,
+  "loose": 0.01,
+  "lr": 1e-06,
+  "match_fd": [
+    128,
+    256,
+    512,
+    768,
+    1024
+  ],
+  "match_grids": [
+    128,
+    256,
+    384,
+    512,
+    640,
+    768,
+    896,
+    1024
+  ],
+  "match_reps": 3,
+  "match_square": [
+    256,
+    512,
+    768,
+    1024
+  ],
+  "match_steps": [
+    80,
+    160,
+    320,
+    640
+  ],
+  "maxiter": 250,
+  "mesh_steps": 80,
+  "meshes": [
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "methods": [
+    "GAL",
+    "LSPG"
+  ],
+  "net_seed": 2026121902,
+  "network_grid": [
+    40,
+    960
+  ],
+  "newton": 1e-11,
+  "newton_grid": 128,
+  "nu": [
+    1.6e-05,
+    3.2e-05
+  ],
+  "orth": 0.01,
+  "outlier": 3,
+  "output": 1024,
+  "outputs": 20,
+  "pilot_cases": 6,
+  "pilot_seed": 2026121900,
+  "plateau": 0.7,
+  "prod": 1e-07,
+  "quad_steps": 80,
+  "quadrature": [
+    384,
+    448,
+    512,
+    576,
+    640,
+    768,
+    896,
+    1024
+  ],
+  "qual": 10,
+  "ref_grid": 2048,
+  "ref_limit": 1e-05,
+  "reference": 1600,
+  "reps": 3,
+  "rule": 1024,
+  "scale": [
+    512,
+    1024,
+    1536,
+    2048,
+    2560,
+    3072,
+    3584,
+    4096
+  ],
+  "seed": 2026121903,
+  "spectral": [
+    128,
+    256,
+    384,
+    448,
+    504,
+    512,
+    640,
+    768,
+    896,
+    1024
+  ],
+  "steps": [
+    20,
+    40,
+    80,
+    160,
+    320,
+    640
+  ],
+  "tail": 304,
+  "target": 0.001,
+  "tight": 1e-09,
+  "tighter": 1e-11,
+  "timing_seed": 2026121904,
+  "train_count": 512,
+  "train_grid": 1024,
+  "train_seed": 2026121901,
+  "train_steps": 320,
+  "which": "refit",
+  "widths": [
+    32,
+    64,
+    96,
+    128
+  ]
+}

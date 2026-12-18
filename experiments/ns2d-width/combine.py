@@ -55,7 +55,7 @@ def combine(held):
     assert set(jobs)==set(budget) and sum(budget.values())<=3600*C['gpu_hours']
     assert all(v['seconds']<=budget[k] for k,v in jobs.items())
     assert all(Path("runs",a,"deleted").is_file() for a in jobs)
-    return dict(config=C,choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
+    return dict(config=C,criteria=dict(rise=.1,upper=.1,confidence=.95),choice=selected,post=describe(selected["proofs"]),old=original,history=prior['inventory'],floors=records,match=m,
                 rep_gaps=[old_gap,new_gap],jobs=jobs,hours=sum(v['seconds'] for v in jobs.values())/3600,reserved=sum(budget.values())/3600)
 
 if __name__=='__main__':

@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import argparse
 from figure import chart
-from sections import correction,diagnosis,timing
+from sections import correction,diagnosis,timing,component_costs,width_summary,criteria
 
 
 def pct(x):
@@ -48,8 +48,10 @@ def render(f):
     ratios=timing(f,vector)
     write('# How the span width affects double shear rollouts')
     write(f"These [registered comparisons](DESIGN.md) use {c['cases']} previously published evaluation cases. "
-          "Results are conditional on this training set, Fourier band, horizon and timing menu.")
-    write('**Held-out result.** '+headline)
+          "Results are final for this training set, Fourier band, horizon and timing menu.")
+    write("**Held-out result.** "+headline)
+    changes=width_summary(f,pct)
+    write(changes)
     write(reason)
     write(ratios)
     write("![Held-out rollout error and best projection by bank width](widths.svg)")
@@ -105,8 +107,9 @@ def render(f):
     write(band_note)
     write(contrast)
     write('## Width floors on the sealed cohort')
+    write(criteria(f,pct))
     write(f"Evaluation used seed {c['seed']}, output side {c['output']}, reference side {c['ref_grid']} "
-          f"and {c['reference']} reference steps. Intervals use paired case resampling with {c['bootstrap']} "
+          f"and {c['reference']} reference steps. Intervals at {pct(f['criteria']['confidence'])} confidence use paired case resampling with {c['bootstrap']} "
           f"draws and seed {c['boot_seed']}. Width slopes regress log medians on log width.")
     write(table(['Method','Published v3 medians','Published v3 slope','Selected medians','Selected slope'],
                 [[m,vector(old[m]['median']),interval(old[m]['rate'],old[m]['ci']),vector(a['median']),
@@ -129,7 +132,9 @@ def render(f):
           f"The model takes {c['mesh_steps']} steps. Classical steps {vector(c['match_steps'],str)} cross "
           f"strip PS sides {vector(c['match_grids'],str)}, square PS sides {vector(c['match_square'],str)} "
           f"and strip FD sides {vector(c['match_fd'],str)}. Each timed output supplies its own score. "
-          "Only within-job ratios are meaningful. Each resample holds stability fixed and selects the fastest eligible median time again.")
+          "Only within-job ratios are meaningful. Intervals are conditional on finding a match and exclude retiming or retraining uncertainty. Each resample holds stability fixed and selects the fastest eligible median time again.")
+    write(f"The largest change in a frame score across repetitions was {f['rep_gaps'][0]:.3g} in v3 and {f['rep_gaps'][1]:.3g} in the repeat. Both menus used the same random order from seed {c['timing_seed']}. The selected model’s stage times are medians over repetitions and then cases. Separate medians need not sum to the total.")
+    write(component_costs(f,table))
     for window,count in [('dense',c['outputs']),('outputs',c['outputs']//4)]:
         write(f'### Maximum over {count} evolved times')
         data=[]
@@ -165,12 +170,16 @@ def render(f):
     write('- **Bank, width, projection and drift.** The bank is an ordered list of velocity fields. Width counts fields used. Projection gives the closest representable reference at fixed translation. Drift measures how far the computed coefficients move from that best fit. Tail share isolates drift in the added columns. Power measures the nonlinear contribution to the rate of change of kinetic energy.')
     write('- **SiLU, GAL, LSPG, tests.** SiLU is the neural activation. Galerkin projects the equation onto trial directions. Least-squares Petrov–Galerkin minimizes the norm of the tested residual. Tests are Fourier directions used to measure equation errors. Production and tight refer to stopping tolerances.')
     write('- **Gram, mass, Jacobian.** These matrices measure column overlaps, the tested time derivative and the derivative of the midpoint equations. A large condition number indicates sensitivity to small errors. Quadrature samples products to form the reduced equations.')
+    write("- **Cases, production, audit, preferred.** A case fixes the shifts, disturbance and viscosity. Production uses the original timing tolerance. Tight and audit solves successively reduce that tolerance. Preferred marks banks meeting the development trend and improvement criteria. The geometric mean combines the median errors of their width and solver panels.")
+    write("- **First and peak drift, restart and power.** First drift is measured at the first evolved frame. Peak drift is the largest over all evolved frames. Restart drift measures peak error in coefficients when each interval starts at the best projection. Power is the absolute contraction of the nonlinear term with the state, evaluated at projected snapshots.")
+    write("- **Change, distance, solver and status.** These compare median errors, trajectories under time refinement, and trajectories under tighter solver tolerance. Status records whether each comparison was small enough. Time and solver controls deliberately stress these checks.")
+    write("- **Project, evolve and decode.** These stages extract coefficients from the input, advance the reduced equations and return all grid velocities to host memory. An outlier is a case unusually large relative to its configuration’s median.")
     write('- **Floor, slope and interval.** The floor estimates remaining error after time refinement. Slope estimates the power of width in the error. Intervals span the central bootstrap estimates from resampling whole cases.')
     write('- **PS, FD, strip, match.** A pseudospectral solver uses Fourier modes. Finite differences use neighboring grid values. The strip is the repeating part of the square. A median or worst match must meet the corresponding error threshold. Joint requires both. The winner is the cheapest match. Ratios divide classical time by model time in milliseconds. Unmatched counts draws with no eligible winner.')
     write('- **Attempt, job, commit, gap, swap and shift.** An attempt runs as a scheduler job from a specific code revision. Gap is the largest disagreement in independent scoring. Swap and shift are the smallest discrepancies among deliberately mismatched cases and times.')
     entry='\n\n'.join(['### Double shear width study on exp/2026-12-18-ns2d-width',
         'Results under `experiments/ns2d-width/` from the Tufts `ns2d-width` namespace. '+verify,
-        f"Development selected {win['bank']} with {win['test']} tests. "+headline,reason,ratios,withdrawn,limits])
+        f"Development selected {win['bank']} with {win['test']} tests. "+headline,changes,reason,ratios,withdrawn,limits])
     return {'widths.svg':chart(f),'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
 
 

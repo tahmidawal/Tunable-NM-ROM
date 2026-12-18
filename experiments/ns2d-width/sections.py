@@ -63,3 +63,41 @@ def timing(f,vector):
             f"{ratios(f['old'],'dense')} in v3 and {ratios(f,'dense')} with the selected method. "
             f"On the sparse window they were {ratios(f['old'],'outputs')} and {ratios(f,'outputs')}, respectively. "
             "A ratio above unity favors the model.")
+
+def component_costs(f,table):
+    panel=f['match']
+    def ms(stage):
+        return f"{stage['median'][0]*1000:.2f}"
+    values=[]
+    for r in f['config']['widths']:
+        name=panel['dense'][str(r)]['model']
+        rec=panel['configurations'][name]
+        values.append([r,ms(rec['time']),*[ms(rec['stages'][k]) for k in ('project','evolve','decode')],rec['time']['outliers'][0]])
+    return table(['Width','Total ms','Project ms','Evolve ms','Decode ms','Time outliers'],values)
+
+def width_summary(f,pct):
+    c=f['config']
+    widths=c['widths']
+    parts=[]
+    for method in ('GAL','LSPG'):
+        row=f['floors'][method][-1]
+        y=row['median']
+        minimum=y.index(min(y))
+        factor=f['old'][method]['median'][-1]/y[-1]
+        increases=[f"{widths[i-1]} to {widths[i]} by {pct(y[i]/y[i-1]-1)}"
+                   for i in range(1,len(y)) if y[i]>y[i-1]]
+        trend=('Median error rose from '+', then from '.join(increases)+'.') if increases else 'No adjacent median rose.'
+        parts.append(f"{method} had its lowest median at width {widths[minimum]} ({pct(y[minimum])}). {trend} "
+                     f"At width {widths[-1]} the v3 median was {factor:.2f} times the new median.")
+    return ' '.join(parts)
+
+def criteria(f,pct):
+    c=f['config']
+    d=f['floors']
+    worst=max(max(y['checks'][1]) for panel in d.values() for y in panel[-1:])
+    a=f['criteria']
+    return (f"The registered repair criterion allows at most a {pct(a['rise'])} rise between adjacent medians. "
+            f"It requires a time-converged slope with upper interval endpoint below {a['upper']:g} "
+            "and a lower error than v3 at the widest setting. "
+            f"The largest final time-refinement distance was {pct(worst)} of the median error "
+            f"against the {pct(c['floor'])} cutoff. A negative overall slope can coexist with local increases.")

@@ -207,6 +207,9 @@ def run(r):
     r.update(menu=menu(scale), reps=REPS, requested=frames, stages=['total', 'encode', 'solve', 'decode'],
              weight_sha=hashlib.sha256(Path('weights.npz').read_bytes()).hexdigest(),
              tolerance=TOL, rule=B, finer=CHECK_B, rows=[], width=[16] if scale else net.WIDTHS)
+    if r['panel']=='a3':
+        import delta
+        r['menu'] += delta.menu(r['menu'])
     rng = np.random.default_rng(p.SEEDS['shuffle'])
     for i, (a, k) in enumerate(p.cases('test')[:count]):
         print('case', i, flush=True)
@@ -232,7 +235,10 @@ def run(r):
             for idx in rng.permutation(len(candidates)):
                 spec = candidates[idx]
                 key = label(spec)
-                fn = query(spec, dest, frames, weights, ops, a, k)
+                if spec[0]=='delta':
+                    fn = delta.query(spec,dest,frames,a,k)
+                else:
+                    fn = query(spec, dest, frames, weights, ops, a, k)
                 d = {}
                 block(fn, truth, k, row['results'], d, key)
                 np.savez(p.OUT/f'c{i}_{key}.npz', **d)

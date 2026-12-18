@@ -22,6 +22,9 @@ def main():
              reference=p.REF, fine=p.FINE, steps=p.STEPS, frames=p.FRAMES, modes=p.Q, sigma=p.SIGMA, box=p.BOX)
     if panel == 'pilot' or panel.startswith('ref'):
         p.classical(r)
+    elif panel == 'validate':
+        import delta
+        delta.validate(r)
     elif panel == 'train':
         import neural
         neural.train(r)

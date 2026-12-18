@@ -1,0 +1,213 @@
+"""Validate a single-job ladder and fit paired case-bootstrap exponents."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+PLAN = json.loads((HERE/'plan.json').read_text())
+STAGES = ('encode','solve','decode','I/O','total')
+GROUPS = {'burgers2d':['b2'],'burgers3d':['b3'],'ns2d':['easy','shear'],
+          'ns3d':['hard'],'vlasov4d':['landau','stream']}
+
+
+def digest(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def verify(folder):
+    ar = folder/'archive'
+    ident,name,state,seconds,code,tres,wd = (folder/'accounting.txt').read_text().strip().split('|')
+    assert name == 'cs_'+folder.name and ident == (folder/'job.id').read_text().strip()
+    assert wd == '/cluster/tufts/paralab/tawal01/cost-split/'+folder.name
+    assert (folder/'removed.txt').read_text().split() == [wd,ident,digest(ar/'ARCHIVE.sha256')]
+    assert 'gres/gpu=1' in tres.split(',')
+    subprocess.run(['sha256sum','--quiet','-c','ARCHIVE.sha256'],cwd=ar,check=True)
+    rev = (ar/'COMMIT.txt').read_text().strip()
+    for line in (ar/'MANIFEST.sha256').read_text().splitlines():
+        h,p = line.split('  ',1)
+        p = p.removeprefix('./')
+        if p.startswith('experiments/'):
+            raw = subprocess.check_output(['git','show',rev+':'+p],cwd=HERE)
+            assert hashlib.sha256(raw).hexdigest()==h,p
+        else:
+            assert digest(ar/p)==h
+    job = dict(id=ident,attempt=folder.name,commit=rev,seconds=int(seconds),state=state,code=code)
+    if state != 'COMPLETED':
+        return job,None
+    assert code == '0:0'
+    logs = (ar/f'logs/{ident}.out').read_text()
+    for phrase in ('jax_backend=gpu','x64=True precision=highest','ALL-DONE',rev):
+        assert phrase in logs
+    combined = (logs+(ar/f'logs/{ident}.err').read_text()).lower()
+    for bad in ('captured constant','out of memory','oom-kill','no space left'):
+        assert bad not in combined
+    files = {p.relative_to(ar).as_posix() for p in (ar/'output').rglob('*') if p.is_file()}
+    assert files == {line.split('  ',1)[1] for line in (ar/'OUTPUTS.sha256').read_text().splitlines()}
+    subprocess.run(['sha256sum','--quiet','-c','OUTPUTS.sha256'],cwd=ar,check=True)
+    path = ar/'output/result.json'
+    assert digest(path) == (ar/'output/COMPLETE').read_text().strip()
+    data = json.loads(path.read_text())
+    assert data['job']==ident and data['commit']==rev and data['plan']==PLAN
+    assert data['panel']==folder.name.split('_')[0]
+    assert (data['jax_backend'],data['dtype'],data['precision']) == ('gpu','float64','highest')
+    job.update(gpu=data['gpu'],jax=data['version'])
+    return job,data
+
+
+def slope(x,y):
+    x = np.log(np.asarray(x,float))
+    x -= x.mean()
+    return np.log(y)@x/(x@x)
+
+
+def fit(n, timings, draws):
+    """timings is a side x case matrix. Repeat median aggregation for each draw."""
+    y = np.asarray(timings)
+    alphas = slope(n,np.median(y[:,draws],axis=-1).T)
+    return [float(slope(n,np.median(y,axis=1))),*np.percentile(alphas,[2.5,97.5]).tolist()]
+
+
+def window(sides, speed):
+    peak = max(speed[x] for x in sides)
+    start = len(sides)
+    for x in reversed(sides):
+        if speed[x] < PLAN['saturation']*peak:
+            break
+        start -= 1
+    return (sides[start:],True) if len(sides)-start>=3 else (sides[-3:],False)
+
+
+def summarize(row,cfg,out):
+    name,L = row['method'],row['side']
+    cases,reps = PLAN['cases'], PLAN['reps']
+    model = name=='Model'
+    parts = ['split','total'] if model else ['total']
+    expected = {(i,r,k) for i in range(cases) for r in range(reps) for k in parts}
+    observed = {(x['case'],x['rep'],x['part']):x for x in row['runs']}
+    assert expected == set(observed) and len(row['runs'])==len(expected)
+    audit = row['audit']
+    ok = (all(x['ok'] for x in row['runs']) and audit['worst'] < PLAN['audit']
+          and len(audit['controls'])==cases and np.min(audit['controls'])>PLAN['negative'])
+    assert bool(ok)==row['accepted']
+    steps = cfg['steps'] if model else cfg['full']+2*int(name=='CC')
+    item = dict(side=L,n=L**cfg['d'],method=name,accepted=bool(ok),audit=audit,steps=steps,
+                rejected=sum(not x['ok'] for x in row['runs']))
+    errors,seconds,counts = [],{},{}
+    for i in range(cases):
+        calls = [observed[i,r,'total'] for r in range(reps)]
+        if any(x['errors'] is None for x in calls):
+            assert not ok
+            return item
+        errors.append(float(np.median([max(x['errors'][-cfg['outputs']:]) for x in calls])))
+        split = [observed[i,r,'split']['seconds'] for r in range(reps)] if model else []
+        for k in (STAGES+('staged',) if model else (name,)):
+            if k=='I/O':
+                v = [t['encode']+t['decode'] for t in split]
+            elif k=='total' or not model:
+                v = [x['seconds']['total'] for x in calls]
+            else:
+                v = [t[k] for t in split]
+            assert min(v)>0
+            seconds.setdefault(k,[]).append(float(np.median(v)))
+        keys = (['model'] if model else ['newton','bicgstab'] if name in ('CC','UB')
+                else ['pressure','viscous'] if name in ('CG','MGPCG') else [])
+        if keys:
+            data = []
+            for x in calls:
+                with np.load(out/x['archive']) as z:
+                    assert all(len(z[k])==steps for k in keys)
+                    data.append([np.mean(z[k]) for k in keys])
+            for k,t in zip(keys,np.median(data,axis=0)):
+                counts.setdefault(k,[]).append(float(t))
+    item.update(medians=seconds,iterations=counts,errors=errors,median=float(np.median(errors)),
+                worst=max(errors),outliers=int(np.sum(errors>3*np.median(errors))))
+    if model:
+        item['gap'] = abs(np.median(seconds['staged'])/np.median(seconds['total'])-1).item()
+    return item
+
+
+def analyze(job,data,out):
+    tag = data['panel']
+    cfg = PLAN['panels'][tag]
+    items = [summarize(row,cfg,out) for row in data['rows']]
+    lookup = {(x['method'],x['side']):x for x in items}
+    base = 'CC' if tag in ('b2','b3') else 'Strang' if cfg['d']==4 else 'CNAB2'
+    methods = (['CC','UB'] if base=='CC' else ['Strang','Centered'] if base=='Strang'
+               else ['CNAB2','FD-FFT']+(['Strip'] if tag=='shear' else []))
+    grids = {k:cfg['sizes'] for k in methods+['Model']}
+    if 'iter' in cfg:
+        grids.update(MGPCG=cfg['iter'], CG=[s for s in cfg['iter'] if s<=cfg['plain']])
+    assert len(lookup)==len(items) and set(lookup)=={(k,L) for k,g in grids.items() for L in g}
+    speed = {L:L**cfg['d']/np.median(lookup[base,L]['medians'][base])
+             for L in cfg['sizes'] if lookup[base,L]['accepted']}
+    draws = np.random.default_rng(PLAN['seed']).integers(0,PLAN['cases'],(PLAN['B'],PLAN['cases']))
+    curves = {}
+    for method,grid in grids.items():
+        sides = [s for s in grid if lookup[method,s]['accepted']]
+        sizes = [s for s in sides if s in speed]
+        selected,registered = window(sizes,speed) if sizes else ([],False)
+        # Missing observations can never improve the registered range.
+        registered &= sizes == grid
+        for key in STAGES if method=='Model' else [method]:
+            def values(s):
+                return lookup[method,s]['medians'][key]
+            estimate = fit([s**cfg['d'] for s in selected],[values(s) for s in selected],draws) if len(selected)>=3 else None
+            common = [s for s in sides if lookup['Model',s]['accepted']]
+            curves[key] = dict(estimate=estimate,registered=registered,sizes=selected,
+                sides=sides,seconds=[float(np.median(values(s))) for s in sides],
+                common=max(common) if common else None)
+    top = cfg['sizes'][-1]
+    eligible = [m for m in methods if curves[m]['sides']==cfg['sizes']]
+    fastest = min(eligible,key=lambda m:curves[m]['seconds'][-1]) if eligible else None
+    claim = dict(fastest=fastest,solve=None,io=None,iterations=None)
+    st = curves['solve']
+    if st['registered']:
+        a,lo,hi = st['estimate']
+        claim['solve'] = bool(lo>=-PLAN['flat'] and hi<=PLAN['flat'])
+    if st['sides']:
+        its = [np.median(lookup['Model',s]['iterations']['model']) for s in st['sides']]
+        claim['range'] = [float(min(its)),float(max(its))]
+        claim['iterations'] = bool(max(its)<=1.1*min(its))
+    if fastest and top in st['sides']:
+        io = curves['I/O']
+        classical = curves[fastest]
+        claim['ratio'] = io['seconds'][-1]/classical['seconds'][-1]
+        if (io['registered'] and classical['registered']
+            and all(lookup['Model',s]['gap']<=PLAN['additivity'] for s in io['sizes'])):
+            claim['io'] = bool(abs(io['estimate'][0]-classical['estimate'][0])<=PLAN['similar']
+                               and claim['ratio']<1)
+    return dict(tag=tag,config=cfg,job=job,setup=data['setup'],validation=data['validation'],
+                curves=curves,observations=items,claim=claim,proxy=base)
+
+
+def main(check=False):
+    jobs,panels = [],{}
+    for folder in sorted((HERE/'runs').iterdir()):
+        if not (folder/'job.id').is_file():
+            continue
+        job,data = verify(folder)
+        jobs.append(job)
+        if data:
+            assert data['panel'] not in panels
+            panels[data['panel']] = analyze(job,data,folder/'archive/output')
+    assert sum(j['seconds'] for j in jobs)<=PLAN['gpu_seconds']
+    assert set(panels)==set(PLAN['panels'])
+    results = {'checks/summary.json':dict(jobs=jobs,plan=PLAN,panels=panels)}
+    results.update({f'figures/{k}.json':[panels[t] for t in v] for k,v in GROUPS.items()})
+    for name,obj in results.items():
+        path = HERE/name
+        raw = (json.dumps(obj,indent=1,allow_nan=False)+'\n').encode()
+        if check:
+            assert raw == path.read_bytes(),name
+        else:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(raw)
+
+
+if __name__=='__main__':
+    main('--check' in sys.argv)

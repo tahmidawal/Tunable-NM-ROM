@@ -85,7 +85,15 @@ def verify(a,predelete=False):
     rows = res['rows']
     assert set(rows)==expected(task) and gate['status']=='pass' and gate["compared"]==sum(len(r["scores"]) for r in rows.values())
     for k,v in rows.items():
-        assert len(v['scores'])==21 and np.isfinite(v['scores']).all() and min(v['scores'])>=0
+        if "seconds" in v:
+            t=v["seconds"]
+            assert min(t.values())>0
+            if "evolve" in t: assert abs(t["total"]-sum(t[x] for x in ("project","evolve","decode")))<1e-10
+            if not v["scores"]:
+                assert task=="match" and not v["valid"]
+                continue
+        assert len(v["scores"])==(6 if task=="scale" else 21) and np.isfinite(v["scores"]).all() and min(v["scores"])>=0
+    if task in ("match","scale"): assert sorted(res["meta"]["timing_order"])==sorted(rows)
     if task in ("span","scale","match"): assert sha(Path("frozen.npz"))==prov["frozen.npz"]
     if task=="span": assert all(v["gap"]<1e-9 and v["seen"]>=C["energy"] for v in res["meta"]["bank"].values())
     assert gate['worst']<1e-9

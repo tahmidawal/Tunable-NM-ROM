@@ -185,6 +185,37 @@ def model_audit(res,z,W,tests):
             cap=np.cumsum(G[:,:r]**2,axis=0).min(1)
             assert M==2*next(m for m in range(2,len(G)+1,2) if cap[m-1]>=C['energy'])
     return worst,ctrl
+def bench(res,z,W):
+    match=res['task']=='match'
+    ctrlmodel='cost/model/64/80/0' if match else 'cost/model/512/80/0'
+    worst,ctrl=model_audit(res,z,W,[ctrlmodel])
+    den={}
+    for tag,row in res['rows'].items():
+        if 'width' in row: continue
+        i=int(tag.split('/')[-1])
+        n=row['mesh']
+        if (i,n) not in den:
+            ref=uv(z[f'ref/{i}'][:1])
+            h=ref.shape[2]//2
+            num=min((n-1)//16,h)
+            den[i,n]=norm(ref[:,:,h-num:h+num+1,:n//2])[0]
+        power=z[tag]
+        if not row['valid']:
+            assert not np.isfinite(power).all()
+            continue
+        e=np.sqrt(power.sum((1,2)))/den[i,n]
+        worst=max(worst,compare(row,e))
+    ref=uv(z['ref/0'])
+    h=ref.shape[2]//2
+    for kind in ['PS','strip','FD'] if match else ['PS']:
+        key=f'cost/{kind}/512/{320 if match else C["cost_fixed"]}/0'
+        n=res['rows'][key+'/0']['mesh']
+        cap=min((n-1)//16,h)
+        b=ref[:,:,h-cap:h+cap+1,:n//2]
+        def read(i):return np.fft.fftshift(z[f'ctrl/{key}/{i}'][...,:-1],axes=2)[:,:,1:]
+        orig=res['rows'][key+'/0']['scores']
+        ctrl[key]=[float(np.max(abs(distance(a,b)-orig)[1:])) for a in (read(1),np.roll(read(0),1,axis=0))]
+    return worst,ctrl
 def main():
     res=json.loads((out/'result.json').read_text())
     task=res['task']
@@ -194,6 +225,7 @@ def main():
             worst,ctrl=pilot(res,z)
         elif task=="train": worst,ctrl=train(res,z,W)
         elif task=="classical": worst,ctrl=classical(res,z)
+        elif task in ("match","scale"): worst,ctrl=bench(res,z,W)
         elif task=="span": worst,ctrl=model_audit(res,z,W,["run/32/GAL/80/prod","run/128/LSPG/80/tight","quad/64/512","mesh/96/GAL/4096"])
         else: raise ValueError(task)
     assert min(min(v) for v in ctrl.values())>C['control']

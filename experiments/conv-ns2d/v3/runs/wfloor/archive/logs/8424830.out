@@ -1,0 +1,20 @@
+host=pax105 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/wfloor job=8424830 source_commit=703058dd8f05a91d18e2ae4dc3b9465bc240a163
+NVIDIA A100 80GB PCIe, GPU-e1155fbe-2d60-1685-178c-9d7f9cbab295
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.21:/projects/paralab  4.6T  2.9T  1.8T  63% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest floor
+extended case 0 12
+extended case 1 24
+extended case 2 36
+extended case 3 48
+extended case 4 60
+extended case 5 72
+extended case 6 84
+extended case 7 96
+extended case 8 108
+extended case 9 120
+extended case 10 132
+extended case 11 144
+independent gate {"status": "pass", "compared": 3024, "worst": 1.5829351718288365e-17, "controls": {"run/32/LSPG/1280/tight": [1.6486896640855775, 0.01002332293912898], "run/128/LSPG/2560/tight": [1.648681374930683, 0.008979661976538598]}, "hashes": {"W.npz": "f9d8f72a5e00356ec9263dc863fe782bd909eff1c0e720d7d0f8579f2a3588f5", "fields.npz": "f140e7e4985b549ec307f6efab3ca753006d429c9fd195a88095e213428d7b04", "result.json": "d8827157a42d9d22ca0a81ca0f54599f9c8dd68f731e36744b6b17c8c0ed8884"}}
+ALL-DONE

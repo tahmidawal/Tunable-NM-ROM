@@ -81,6 +81,26 @@ def width_result(m,a):
     label = 'converged' if all(v['converged'] for v in a['anchors']) else 'descriptive'
     return f"{m} medians are {seq(a['median'],lambda x:pct(x,4))}. The {label} width slope is {est(a)}."
 
+def sensitivity(F):
+    a=F['extension']
+    p=a['projection']['median']
+    return (f"Post-data S1 used {a['levels'][1][0]} steps. "+width_result("LSPG",a['refined'])+
+            f" Independent projections of each held-out frame had median maximum errors of {seq(p,lambda x:pct(x,5))}.")
+
+def matching_status(F):
+    count=len(F['match']['configurations'])
+    v=F['inventory']['match2']
+    method=(f"S1 job {v['job']} repeated the full menu with contiguous restriction and zero padding. "
+            "The [copy checks](v3/checks/copy.log) gave identical coefficients for the tested square and strip shapes. "
+            "Both attempts used the same bank, inputs, step counts, timing boundaries and selection rule.")
+    if F['incomplete']:
+        d=F['incomplete']['match']
+        return (f"Original matching job {d['job']} on {d['gpu'].split(',')[0]} timed out after {d['seconds']} GPU seconds "
+                f"with {d['completed']} of {count} configurations logged as complete. "
+                "It produced no accepted comparison. Its [log and accounting](v3/runs/wmatch) remain in the archive. "
+                +method)
+    return method+" The original implementation remains primary."
+
 def headlines(F):
     C,A,H,T,W,P,Q,I,X=setup(F)
     p=F['pilots'][-1]
@@ -93,7 +113,7 @@ def headlines(F):
     total=len(T)*(len(C['steps'])-1)
     return [
         f"The classical pilot first met {pct(C['target'])} median error at sampled side {p['first']}. "
-        f"Below side {C['meshes'][0]}, the reference energy outside all retained modes forces at least {pct(p['bound'],4)} median error.",
+        f"Below side {C['meshes'][0]}, the missing Fourier modes force at least {pct(p['bound'],4)} median error against that reference.",
         f"LSPG was faster at {win} of {len(good)} matched widths when requiring both dense-time error thresholds. "
         f"At widths {seq(C['widths'])}, classical time divided by model time was {seq(joint,speed)}. "
         "Values below unity favor the classical solver.",
@@ -101,7 +121,8 @@ def headlines(F):
         f"CN/AB time order is {est(A['time']['fit'])}. FD orders are {est(A['fdSpace']['fit'])} in space and {est(A['fdTime']['fit'])} in time.",
         f"Q2 gives {flat} flat fits out of {len(H)}. Q3 admits {passed} of {total} halving pairs. At width {r} the tight orders are "
         f"{est(T[f'{r}/GAL/tight'])} for GAL and {est(T[f'{r}/LSPG/tight'])} for LSPG.",
-        "Q4 in increasing width order. "+width_result("GAL",W['GAL'])+' '+width_result("LSPG",W['LSPG']),
+        "Q4 errors increased with width. "+width_result("GAL",W['GAL'])+' '+width_result("LSPG",W['LSPG']),
+        sensitivity(F),
         f"Q5 grid-point exponents are {region(P['PS/mesh']['stages']['total'])} for full-square spectral, "
         f"{region(P['model/mesh']['stages']['total'])} for the complete model and {region(P['model/mesh']['stages']['decode'])} for decoding.",
         f"Q6 descriptive slopes against quadrature count are {seq([est(Q[str(i)]) for i in C['widths']])}."
@@ -127,7 +148,7 @@ def report(F):
     w('\n'.join('- '+t for t in headlines(F)))
     w('![Convergence and cost on the shear family](v3/checks/study.png)')
     w('The [v1 pilot](REPORT-v1.md) and [v2 smooth-pair study](REPORT-v2.md) use different flows. '
-      'Their results remain separate. See the [registration and amendment](DESIGN-v3.md), [configuration](v3/study.json) and [fitted data](v3/checks/fits.json).')
+      'Their results remain separate. See the [registration and amendments](DESIGN-v3.md), [configuration](v3/study.json) and [fitted data](v3/checks/fits.json).')
     w('## Why the problem qualifies')
     w(f"Two thin counter-flowing layers on the unit square evolve without forcing to $T={C['T']}$. "
       f"The initial velocity has components $u=\\tanh(\\sin(2\\pi Y)/(2\\pi\\delta))$ and "
@@ -162,7 +183,7 @@ def report(F):
           [[name,seq(a['levels']),seq(a['median'],sci),seq(a['outliers']),est(a['fit'])] for name,a in
            [('Spectral time',A['time']),('FD space',A['fdSpace']),('FD time',A['fdTime'])]]))
     w(f"Time order uses successive step halvings. The spectral side is {C['output']} and the Arakawa FD side is {C['meshes'][0]}. "
-      f"FD space uses {C['fd_reference']} steps and fits the finest three sides. "
+      f"FD space uses {C['fd_reference']} steps and fits the finest three sides. The observed spatial rate falls short of the stencil’s formal second order on these thin layers. "
       f"The separate iterative midpoint FD solve on side {C['newton_grid']} gave {interval(A['newton'],0)} with largest Newton residual {sci(A['residual'])}.")
     w('## Bank and tested equations')
     d=F['train']
@@ -180,11 +201,12 @@ def report(F):
     w(tab(['Width','Training POD error','Training neural error','Tests','Minimum coverage','Compressed rows','Discarded fraction','Tensor check'],
           [[r,pct(d['pod'][i],4),pct(d['learned'][i],4),m['M'],pct(m['seen'],5),m['rows'],sci(m['discard']),sci(m['gap'])]
            for i,r in enumerate(C['widths']) for m in [F['meta'][str(r)]]]))
-    w(f"Training errors are relative root-sum-squares within the retained Fourier band. POD is a training-only reference. "
+    w(f"Training errors are relative root-sum-squares within the retained Fourier band. POD is a randomized training-only reference. "
       "A singular value decomposition orders the normalized projected snapshots. "
       f"The smallest multiple of four tests covering {pct(C['energy'])} of every bank column fixes the nominal count. "
       "The even rows vanish by symmetry. LSPG retains the linear and viscous columns and the strongest quadratic interactions in an orthogonal row basis. "
-      "The discarded fraction is the relative norm of the omitted tensor weighted by training spreads. GAL tests the span directly.")
+      "The discarded fraction is the relative norm of the omitted tensor weighted by training spreads. It does not bound rollout error. GAL tests the span directly. "
+      "Each method advances the span coefficients by implicit midpoint. GAL uses Newton iteration. LSPG uses Levenberg–Marquardt on the compressed weak residual.")
     w('## Q2. Output resolution')
     w(f"On sides {seq(C['meshes'])}, we evaluate the same {C['mesh_steps']}-step production trajectory and the checked reference in each open Nyquist box. "
       f"The coarsest side clips some bank frequencies. The finest side interpolates the resolved reference. Flat requires the full slope interval in $[-{C['flat']},{C['flat']}]$ against $h=1/N$.")
@@ -203,6 +225,21 @@ def report(F):
           [[m,b['r'],a['cases'],interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
            for m,a in W.items() for i,b in enumerate(a['anchors'])]))
     w(' '.join(width_result(m,a) for m,a in W.items()))
+    ext=F['extension']
+    a=ext['refined']
+    proj=ext['projection']
+    w('### Post-data sensitivity S1')
+    w(f"The original LSPG distance check failed at widths {seq([b['r'] for b in W['LSPG']['anchors'] if not b['converged']])}. "
+      f"We kept those estimates above and repeated the check at {ext['levels'][0][0]} and {ext['levels'][1][0]} steps. "
+      "For a separate diagnostic we project each reference frame onto the trained prefix at the recovered input translation. "
+      "This gives the smallest possible error at that alignment and width if coefficients were known at every frame.")
+    w(tab(['Width','Best projection [95% CI]','Tight LSPG [95% CI]','Maximum LSPG','Outliers','Change / floor','Distance / floor','Solver / floor','Pass'],
+          [[b['r'],interval(proj,i),interval(a,i),pct(a['worst'][i]),a['outliers'][i],pct(b['delta']),pct(b['dist']),pct(b['solver']),'yes' if b['converged'] else 'no']
+           for i,b in enumerate(a['anchors'])]))
+    w(sensitivity(F))
+    w(f"Even the best aligned projection at the largest width misses the {pct(C['target'])} target. "
+      "The nested spans cannot lose approximation capacity as columns are added. The larger rollout errors arise during evolution in these tested spaces. "
+      "This comparison does not isolate the effects of the test set, compression and dynamics. The training run and bank stayed fixed.")
     w('### Total error as the step count increases')
     w(tab(['Width / form / level','Median error','Maximum','Outliers'],
           [[k,seq(a['total']['median'],lambda x:pct(x,4)),seq(a['total']['worst'],pct),seq(a['total']['outliers'])] for k,a in ordered(T)]))
@@ -212,7 +249,9 @@ def report(F):
       f"Each candidate had {C['reps']} timed repetitions per case. A block used at least {C['burn']} seconds of GPU burn-in after compilation. "
       f"Block order used seed {C['timing_seed']}. We take medians over repetitions, then cases. "
       f"The full spectral solver uses {C['cost_fixed']} steps. LSPG uses width {C['cost_width']} at {C['mesh_steps']} production steps. "
-      "Host-to-host timing includes input transfer and transfer of six physical frames. Stage medians need not add up to the total median.")
+      "Host-to-host timing includes input transfer and transfer of six physical frames. Stage medians need not add up to the total median. "
+      f"Here the input is sampled at each grid size. At side {C['scale'][0]} some input frequencies alias because the bank exceeds its Nyquist limit. "
+      "The output-resolution study instead keeps the input and trajectory fixed.")
     p = P['PS/mesh']
     g = P['model/mesh']
     st = g['stages']
@@ -236,11 +275,11 @@ def report(F):
           [[kind+' '+k,seq(a['grid']),seq(t['median'],ms),seq(t['outliers']),est(t)] for kind in ['PS','model']
            for a in [P[kind+'/steps']] for k,t in a['stages'].items()]))
     w('### Which classical query matches the model most cheaply?')
-    cost = I['match']
-    configs = X['configurations']
+    w(matching_status(F))
+    cost = I[F['primary']]
     w(f"The separate matching job {cost['job']} used one {cost['gpu'].split(',')[0]}. "
       f"Every query reads the same side-{C['output']} velocity field and returns {C['outputs']+1} full square frames. "
-      f"All {C['cases']} cases have {C['reps']} timed calls per candidate. We include velocity conversion, restriction, interpolation, replication and host transfers. "
+      f"All {C['cases']} cases have {C['match_reps']} timed calls per candidate. We include velocity conversion, restriction, interpolation, replication and host transfers. "
       "Each timed output also provided its error. The dense and sparse windows differ only in the frames scored.")
     w(f"Classical steps {seq(C['match_steps'])} are crossed with square PS sides {seq(C['match_square'])}, "
       f"strip PS sides {seq(C['match_grids'])} and strip FD sides {seq(C['match_fd'])}. "
@@ -248,8 +287,12 @@ def report(F):
       "Discard an entire candidate if any solve fails or a score is nonfinite or exceeds unity. "
       "Select the lowest median time meeting the model median, maximum, or both. Recompute those thresholds and reselect in each case resample with stability fixed. "
       "Intervals condition on a match. Sample maxima are sensitive to which cases are drawn.")
-    for win,stride in [('dense',1),('outputs',4)]:
-        w(f"#### Maximum over {C['outputs']//stride} evolved times")
+    for panel in ['match']+(['alternate'] if 'alternate' in F else []):
+      X=F[panel]
+      configs=X['configurations']
+      for win,stride in [('dense',1),('outputs',4)]:
+        label='S1' if panel=='alternate' or F['primary']=='match2' else 'Original'
+        w(f"#### {label} maximum over {C['outputs']//stride} evolved times")
         eligible=[k for k,a in configs.items() if not k.startswith('model') and a[win]['stable']]
         classical=[k for k in configs if not k.startswith('model')]
         w(f"Stable classical candidates numbered {len(eligible)} of {len(classical)}.")
@@ -286,9 +329,13 @@ def report(F):
     w('A second process reconstructed the velocity from spectral coefficients and the network from its stored weights. '
       'Timing checks compare returned physical fields to an independent energy sum over the streamwise mean across periods and deviations from it. '
       'Each model check includes the input shift and reference energy outside the model band. '
-      'Every job used double precision and highest matrix multiplication precision on Tufts. The [archives](v3/runs) include transfer and source hashes.')
-    w(tab(['Task','Job','GPU','GPU seconds','Trajectories','Invalid','Commit'],
-          [[k,v['job'],v['gpu'].split(',')[0],v['seconds'],v['rows'],v['invalid'],v['commit'][:12]] for k,v in I.items()]))
+      'Every job logged `jax_backend=gpu`, double precision and highest matrix multiplication precision on Tufts. The [archives](v3/runs) include transfer and source hashes. '
+      'A local smoke attempt ran out of free GPU memory during CUDA initialization. A fresh isolated run passed. No CPU fallback was accepted.')
+    w(tab(['Task','Job','GPU','GPU seconds','Trajectories','Invalid','Affinity warnings','Commit'],
+          [[k,v['job'],v['gpu'].split(',')[0],v['seconds'],v['rows'],v['invalid'],v['affinity'],v['commit'][:12]] for k,v in I.items()]))
+    w("Affinity warnings indicate that the runtime could not pin a host thread to a requested processor. "
+      "They may affect host timing variability. Each speed comparison is within one allocation. "
+      "The first pilot passed the reconstruction audit but failed the scientific equivalence control.")
     if F['failed']:
         w('The following reduced trajectories failed the tolerance gate. Each comparison excludes the affected cases across all its levels.')
         w(tab(['Trajectory','Failed steps'],list(F['failed'].items())))
@@ -299,18 +346,18 @@ def report(F):
 def glossary():
     return r"""## Glossary
 
-- **Case, side, cutoff, step.** A case fixes the vortex positions, strength and viscosity. A grid of side $N$ contains $N^2$ points. The cutoff is the largest retained integer frequency per coordinate. Steps divide the same time horizon into equal intervals.
+- **Case, side, cutoff, step.** A case fixes the layer positions, perturbations and viscosity. Held-out cases are unseen in training. A square grid of side $N$ contains $N^2$ points. The cutoff is the largest retained integer frequency per coordinate. Steps divide the same time horizon into equal intervals.
 - **Spectral or PS, CN/AB, coarse, FD.** PS evolves Fourier coefficients and removes frequencies that would fold back into retained modes. CN/AB pairs Crank–Nicolson diffusion with Adams–Bashforth advection. Coarse means evolving a restricted input and enlarging its output. FD uses nearby grid values and an Arakawa advection stencil, with CN/AB or a separate implicit midpoint comparator. Newton and BiCGStab solve its nonlinear and linear systems.
 - **Median, maximum, outliers, flags.** Errors are relative velocity distances. Median denotes the middle case and maximum the largest. Outliers count cases beyond the stated multiple of the median. Flags count cases in which the separate reference check was too large. A self-distance compares two computed solutions without assuming either is exact.
 - **Bank, width, prefix, frame.** The bank is an ordered list of velocity fields. Its first $R'$ columns form a prefix of width $R'$. A frame is one output time or, in the moving-frame equations, the translating coordinate system.
 - **SiLU, Adam, L-BFGS, QR, POD.** SiLU is the smooth neural activation. Adam and L-BFGS are gradient-based training algorithms. QR gives orthonormal columns. Proper orthogonal decomposition (POD) selects the best linear span for the training data in squared error. Projection loss measures the part outside the span. High energy measures fine-scale content. Orthogonality error measures departure from mutually perpendicular unit columns.
-- **Tests, coverage, tensor, quadrature.** Tests are Fourier modes used to measure equation errors. Minimum coverage is the least fraction of a bank column's energy visible to the tests. A tensor stores interactions between columns. Its discrepancy compares two independent integration rules. Quadrature approximates an integral with weighted samples away from the output grid. Order $q$ is the number of shifted uniform nodes on each axis.
+- **Tests, coverage, tensor, quadrature.** Tests are Fourier modes used to measure equation errors. Minimum coverage is the least fraction of a bank column's energy visible to the tests. A tensor stores interactions between columns. Its discrepancy compares two independent integration rules. Quadrature approximates an integral with weighted samples away from the output grid. The strip rule uses $q$ transverse and $q/16$ streamwise samples.
 - **Form, level, threshold, qualified, short draws.** LSPG minimizes the squared tested residual. GAL sets its projection on allowed variations to zero. Levels specify solver stopping tolerances. Qualified pairs pass the contamination threshold. Short draws have too few passing distances to fit an order.
 - **Floor, change, distance, solver.** The floor estimates the error left at the finest tight time step. The three checks compare the change of median error, the median distance between trajectories and the effect of tightening the solver, each divided by the floor.
 - **Order, slope, exponent, rate, CI.** These log–log slopes measure the response to a change in grid spacing, step size, width, cost variable or point count. Adjacent values use successive levels. CI is a case-bootstrap confidence interval. A descriptive fit may include unresolved numerical error.
 - **Project, evolve, decode, throughput.** Projection extracts the starting coefficients. Evolution advances them. Decoding produces grid velocities and returns them to the host. Times are in milliseconds (ms). Throughput divides grid points by elapsed seconds.
 - **Match, joint, cheapest, speedup.** A match meets or improves an error threshold. Joint requires both median and maximum. Solver labels list scheme, side and steps. Strip uses the smallest repeating domain. PS without the strip label uses the whole square. Cheapest means the lowest measured median time among eligible configurations. Unmatched draws count resamples in which no eligible solver was found. A speedup above unity favors the model.
-- **Job, rows, invalid, warnings, commit.** A job is one scheduler allocation on one graphics processor (GPU). Each row is one saved trajectory including a timed repetition where relevant. Invalid rows fail the numerical gate. The commit identifies the staged source version."""
+- **Job, rows, invalid, warnings, commit.** A job is one scheduler allocation on one graphics processor (GPU). Each trajectory includes a timed repetition where relevant. Invalid trajectories fail the numerical gate. Compressed rows count residual coordinates after projection. Warnings count host thread placement failures. The commit identifies the staged source version."""
 
 def lab(F):
     C,A,H,T,W,P,Q,I,X=setup(F)
@@ -318,7 +365,7 @@ def lab(F):
            'Lane experiments/conv-ns2d on exp/2026-12-17-conv-ns2d, cluster namespace /cluster/tufts/paralab/tawal01/conv-ns2d. '
            'The earlier smooth flows remain archived. The harder family and complete menu were frozen before opening the held-out cases.',
            ', '.join(f"{k} {a['job']} ({a['gpu'].split(',')[0]})" for k,a in I.items())+'.',
-           *headlines(F),quality(F),
+           *headlines(F),matching_status(F),quality(F),
            f"The original strip control compared different inputs and failed at {sci(F['pilots'][0]['cross'])}. P1 used identical projected inputs and passed at {sci(F['pilots'][1]['cross'])}. "
            f"Invalid reduced study trajectories numbered {len(F['failed'])}. The report keeps both pilot versions.",
            'Open questions include symmetry-breaking perturbations, longer integrations, retraining and other output sizes. See DESIGN-v3.md, REPORT.md and v3/checks/fits.json.']

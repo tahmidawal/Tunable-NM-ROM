@@ -300,9 +300,13 @@ def main():
             continue
         proof,res=accept.verify('w'+name)
         assert proof==accept.load(Path(f'checks/accept-w{name}.json'))
+        err=Path('runs')/proof['attempt']/'archive/logs'/(proof['job']+'.err')
+        proof['affinity']=err.read_text().count('hwloc_set_cpubind() failed')
         jobs[name]=res
         info[name]=proof
     assert accept.sha(Path('frozen.npz'))==info['train']['gate']['hashes']['bank.npz']
+    assert accept.manifest(Path('checks/FROZEN.sha256'))=={'frozen.npz':accept.sha(Path('frozen.npz'))}
+    assert info['floor']['gate']['hashes']['fields.npz']==info['span']['gate']['hashes']['fields.npz']
     assert all(jobs['span']['parameters']==res['parameters'] for k,res in jobs.items() if k not in ('pilot','pilot2','train'))
     assert jobs['pilot']['parameters']==jobs['pilot2']['parameters']
     assert len({tuple(np.round(a,12)) for t in ('pilot2','span','train') for a in jobs[t]['parameters']})==C['cases']+C['train_count']+C['pilot_cases']
@@ -316,6 +320,7 @@ def main():
     seconds=sum(v['seconds'] for v in [*info.values(),*failures.values()])
     assert seconds<=C['gpu_hours']*3600
     primary='match' if 'match' in jobs else 'match2'
+    assert C['match_reps']==C['reps']
     A=q1(jobs['classical']['rows'])
     assert max(A[k]['worst'][0] for k in ('spaceGap','timeGap'))<C['ref_limit']
     F=dict(config=C,inventory=info,hours=seconds/3600,physical=gap,pilots=pilots,train=jobs['train']['meta'],

@@ -43,13 +43,15 @@ def chart(F):
         ax.set_yscale('log')
     d = F['q1']['space']
     series(axes[0],d['cutoff'],d,'PS',navy)
-    ticks(axes[0],d["cutoff"][::2]+d["cutoff"][-1:])
+    ticks(axes[0],[d["cutoff"][i] for i in (0,1,2,5,6,7,8,9)])
     for m,color in [('GAL',teal),('LSPG',gold)]:
         series(axes[1],c['steps'][:-1],F['q3'][f"{c['cost_width']}/{m}/tight"],m,color)
         series(axes[2],w,F['q4'][m],m,color,100)
     axes[1].set_title(f"B   Time refinement, width {c['cost_width']}")
     axes[1].set_xscale('log')
     ticks(axes[1],c['steps'][:-1])
+    series(axes[2],w,F['extension']['projection'],'Best projection',lilac,100)
+    axes[2].set_yscale('linear')
     ticks(axes[2],w)
     ax=axes[3]
     ax.set_xscale('log')
@@ -64,6 +66,7 @@ def chart(F):
         ax.fill_between(x,*(np.asarray(a['median_ci'])*1000),color=color,alpha=.12,lw=0)
     ticks(ax,[v for v in c['scale'] if v&(v-1)==0])
     ax=axes[4]
+    ax.set_title('E   Dense-time matches')
     ax.axhline(1.,ls='--',color=navy,lw=1.)
     for offset,(stat,color) in enumerate([('median',teal),('worst',gold)]):
         first=True

@@ -86,3 +86,25 @@ Use exact drift, periodic spectral differentiation of $F$, trapezoidal moments, 
 On the common output mesh, compute the signed density cosine amplitude of the first wave, mean mass, total kinetic plus electric energy, distribution norm and electric energy. Fit a damped sinusoid $e^{\gamma t}(A\cos(\omega t)+B\sin(\omega t))$ to the signed amplitude divided by its analytic initial amplitude at all dense times from $t=4.5$ onward. Initialize $(-0.15,1.415,0.8,0.15)$ in order $\gamma,\omega,A,B$. Report empirical rates against each nonlinear reference. Flag absolute rate or frequency discrepancy above 0.02, non-damping, or peak relative mass, energy or norm drift above $10^{-6}$ against the sampled initial state. These flags assess physical usefulness independently of matching.
 
 Independently rebuild network outputs, readout, selected tests, linearized fields and coefficients with NumPy. Use reference projections and orthogonal remainder norms for exact whole-grid re-scoring, plus direct witness samples. Retain separate spatial block sums for every timed method and independently check the physical diagnostics against moments and Fourier energy. Require the registration P tolerance and rejection of cyclic case swaps and frame shifts for each scored trajectory, grouping cases within the relevant cohort. Bind the numerical checks to the original code, log, accounting and checksums. No training or speed claims from incomplete attempts.
+
+## Classical pilot evidence
+
+Job 8471467 at `36f86261b485c4b092b9ec2bab4685f70e20a5c7` on NVIDIA A100 80GB PCIe. Qualification **passed**. Values below are percentages of the perturbation norm.
+
+| Diagnostic | Pilot A | Pilot B |
+|---|---:|---:|
+| spatial band | 50.06865% | 50.07103% |
+| velocity band | 64.89587% | 63.1612% |
+| time estimate | 0.012744% | 0.01281924% |
+| fine | 0.007151026% | 0.008426084% |
+| half | 0.03823201% | 0.03845772% |
+| g48v64 | 187.0132% | 188.4883% |
+| g64v64 | 138.7254% | 138.203% |
+| g64v72 | 43.55938% | 37.8645% |
+| g64v80 | 0.3702871% | 0.2618079% |
+| g64v88 | 0.007607374% | 0.009115183% |
+| g64v96 | 0.007135165% | 0.00885014% |
+| g72v96 | 0.007796516% | 0.009707431% |
+
+Grids passing on both cases include g64v80, g64v88, g64v96, g72v96.
+Grid labels give spatial side after g and velocity side after v. Fine and half are the full spatial and time refinement gaps. See [the independent checks](checks/pilot.json).

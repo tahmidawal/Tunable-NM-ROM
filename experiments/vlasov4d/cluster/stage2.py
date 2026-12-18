@@ -15,7 +15,7 @@ def git(*args):
 
 def main():
     attempt, panel, gpu, hours = sys.argv[1:]
-    assert attempt.isalnum() and panel in [p+f for p in ['ref','learn','match','scale','extra'] for f in 'LT']
+    assert attempt.isalnum() and panel in [p+f for p in ['ref','learn','match','scale','extra','challenge'] for f in 'LT']
     assert gpu in ('a100', 'h100', 'h200','a100big') and 1 <= int(hours) <= 12
     out = ROOT / LANE / 'stage' / attempt
     remote = f'{NS}/{attempt}'
@@ -29,8 +29,8 @@ def main():
         blob = git('show', f'{commit}:{LANE}/{name}')
         assert blob == (ROOT / LANE / name).read_bytes()
         (out / name).write_bytes(blob)
-    if panel.startswith(('match','scale','extra')):
-        job = 'n2lb' if panel=='extraL' else 'n2'+panel[-1].lower()
+    if panel.startswith(('match','scale','extra','challenge')):
+        job = 'n2lb' if panel in ('extraL','challengeL') else 'n2'+panel[-1].lower()
         source = f'{LANE}/runs/{job}/output/weights.npz'
         checkpoint = git('show', f'{commit}:{source}')
         assert checkpoint == (ROOT/source).read_bytes()

@@ -98,7 +98,7 @@ def run(r,panel,kind):
         return learn(r,kind)
     if panel=="extra":
         return extra(r,kind)
-    if panel in ('scale','match'):
+    if panel in ('scale','match','challenge'):
         return benchmark(r,kind,panel=='scale')
     raise ValueError(panel)
 
@@ -134,7 +134,14 @@ def timed(fn):
     return [fn() for _ in range(3)]
 
 
-def menu(scale):
+def menu(scale,challenge=False):
+    if challenge:
+        solvers={(arm,*spec) for arm,specs in [
+            ('fft',[(12,48,32),(12,48,64),(16,64,64),(8,32,64),(12,48,256)]),
+            ('fd',[(12,48,32),(16,16,32),(8,32,32)])] for spec in specs}
+        solvers.update(('fft',n,m,s) for n in (4,6,8) for m in (40,48)
+                       for s in (32,48,64,68,72,80,128,144,152,160,168,176,192,224,232,240,256))
+        return sorted(solvers)+[('w'+str(w),64,64,256) for w in (0,)+p.WIDTHS]
     if scale:
         return [(name,n,n,64) for n in (32,48,64,80,96,112,128) for name in ('fft','fd','w40')]
     grids = [(n,n) for n in (16,24,32,40,48,64)]+[(8,32),(12,48),(16,64)]
@@ -148,7 +155,7 @@ def benchmark(r,kind,scale):
     settings = {(40,96)} if scale else {(0,36)}|{(w,96) for w in p.WIDTHS}
     ops = setup(r,weights,kind,settings)
     r.update(reps=3,weight_sha=hashlib.sha256(Path('weights.npz').read_bytes()).hexdigest(),
-             menu=menu(scale),output='native' if scale else 64)
+             menu=menu(scale,r['panel'].startswith('challenge')),output='native' if scale else 64)
     for i,(a,k) in enumerate(r['test'][:1 if scale else 6]):
         row,d = dict(case=i,times={},scores={},stats={}),dict(params=[a,k])
         truth = p.solve(kind,64,64,a,k,1024,frames=1)
@@ -160,7 +167,7 @@ def benchmark(r,kind,scale):
             store_ref(d,truth,kind,64)
             cpu = np.asarray(ref[0])
         a,k = jax.device_put((a,k))
-        for name,n,m,s in menu(scale):
+        for name,n,m,s in r['menu']:
             label = key((name,n,m,s))
             isnet = name.startswith('w')
             if isnet:
@@ -221,7 +228,11 @@ if __name__=='__main__':
     a = j.eye(4)
     u = j.ones((4,)*4)
     assert bool(j.all(prolong(u,a,a)==u))
-    print('timing inventories',len(menu(True)),len(menu(False)))
+    assert len(menu(False,True))==116
+    for side in [4,6,8,40,48]:
+        v=np.arange(side,dtype=float)
+        np.testing.assert_allclose(interpolation(side)@v,resample(v,64),atol=1e-11)
+    print('timing inventories',len(menu(True)),len(menu(False)),len(menu(False,True)))
 
 
 def extra(r,kind):

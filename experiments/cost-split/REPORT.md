@@ -1,51 +1,103 @@
 # What changes when the output grid grows?
 
-This study separates input projection, latent evolution and full-field reconstruction on a GPU. Timings are final for accepted cells in the registered ladders. Errors remain provisional as measures of continuum accuracy.
+This study separates input projection, latent evolution and full-field reconstruction on a GPU. Query timings are final for accepted cells, with a post-data accuracy comparison and setup benchmark.
+
+**Same mesh, different accuracy.** At the largest side the classical method has lower median error in 6 of 7 families. ROM error is 1.361× to 1619× the classical error there. In three-dimensional NS the ROM has lower error (0.7091× the FD-FFT error). Several classical solutions are over-resolved for the ROM's accuracy. **The timings establish no accuracy-matched speedup.** Panels ran on different GPUs. Compare time constants only within the same allocation.
 
 ## Cost versus mesh size
 
-The registered interval supports a flat reduced march in 5 of 7 panels. Combined encoding and decoding satisfy both the slope and endpoint criteria in 2. An unresolved test has insufficient qualified evidence. At the largest grids the I/O cost ranges from 0.2024% to 1.689% of the fastest eligible classical cost. In planar Burgers and both phase-space families, I/O grows more slowly than the similarity criterion allows. The vortex-pair window is too short and the original three-dimensional NS spectral curve is incomplete.
+**The march is empirically flat in every family. The full ROM query grows with mesh size.** Total-time exponents range from 0.033 to 0.416. The registered test supports a flat march in 5 of 7 primary panels. The vortex-pair window is too short and the original three-dimensional NS spectral curve is incomplete. Those two estimates are descriptive. The flatness threshold applies to the march alone.
 
-| Family | Max $L$ | March $\alpha$ [CI] | Flat? | Iterations/step | Total ms | Fastest full ladder | I/O ratio | Similar and cheaper? |
+The classical method is the fastest one at the last mesh among those accepted on every size in that job. All error columns are provisional medians on the scoring lattice against finite references. An error ratio above unity favors the classical method. The ratio uses unrounded errors.
+
+| Family | Max $L$ | March $\alpha$ [CI] | Total $\alpha$ [CI] | ROM iterations/step | Classical method | ROM error | Classical error | Error ratio ROM/classical |
 |---|---|---|---|---|---|---|---|---|
-| Burgers 2D | 5120 | 0.003 [0.001, 0.004] | yes | 1.02–1.02 | 50.65 | CC | 0.004267 | no |
-| Burgers 3D | 384 | 0.001 [-0.00021, 0.001] | yes | 2.06–2.06 | 71.53 | CC | 0.004149 | yes |
-| NS 2D · vortex pair | 5120 | 0.001 [-0.003, 0.028] descriptive | unresolved | 4.238–4.238 | 113.3 | Spectral | 0.003171 | unresolved |
-| NS 2D · double shear | 5120 | 0.001 [0.001, 0.002] | yes | 2–3.006 | 53.97 | Spectral strip | 0.00501 | yes |
-| NS 3D · family B | 320 | 0.001 [-0.001, 0.018] descriptive | unresolved | 3–3 fixed | 53.01 | FD-FFT | 0.01689 | unresolved |
-| Vlasov–Poisson · Landau | 144 | 0.006 [0.002, 0.011] | yes | 3–3 | 25.74 | Centered Strang | 0.002051 | no |
-| Vlasov–Poisson · two-stream | 144 | 0.006 [0.001, 0.009] | yes | 3.297–3.297 | 25.26 | Spectral Strang | 0.002024 | no |
+| Burgers 2D | 5120 | 0.003 [0.001, 0.004] | 0.136 [0.134, 0.136] | 1.02 | CC | 0.4274% | 0.312% | 1.37× |
+| Burgers 3D | 384 | 0.001 [-0.00021, 0.001] | 0.150 [0.144, 0.151] | 2.06 | CC | 0.3666% | 0.2694% | 1.361× |
+| NS 2D · vortex pair | 5120 | 0.001 [-0.003, 0.028] descriptive | 0.301 [0.296, 0.344] descriptive | 4.238 | Spectral | 0.01167% | 7.234e-05% | 161.3× |
+| NS 2D · double shear | 5120 | 0.001 [0.001, 0.002] | 0.033 [0.032, 0.033] | 2–3.006 | Spectral strip | 0.1765% | 0.000109% | 1619× |
+| NS 3D · family B | 320 | 0.001 [-0.001, 0.018] descriptive | 0.416 [0.415, 0.416] descriptive | 3 fixed | FD-FFT | 0.1812% | 0.2556% | 0.7091× |
+| Vlasov–Poisson · Landau | 144 | 0.006 [0.002, 0.011] | 0.188 [0.184, 0.190] | 3 | Centered Strang | 4.892% | 0.5401% | 9.058× |
+| Vlasov–Poisson · two-stream | 144 | 0.006 [0.001, 0.009] | 0.176 [0.173, 0.181] | 3.297 | Spectral Strang | 3.328% | 1.345% | 2.474× |
 
 **Post-data sensitivity** (excluded from the primary totals)
 
-| Family | Max $L$ | March $\alpha$ [CI] | Flat? | Iterations/step | Total ms | Fastest full ladder | I/O ratio | Similar and cheaper? |
+| Family | Max $L$ | March $\alpha$ [CI] | Total $\alpha$ [CI] | ROM iterations/step | Classical method | ROM error | Classical error | Error ratio ROM/classical |
 |---|---|---|---|---|---|---|---|---|
-| NS 3D · family B (post-data sensitivity) | 320 | -0.001 [-0.001, -0.00025] post-data | yes | 3–3 fixed | 52.9 | FD-FFT | 0.01684 | no |
+| NS 3D · family B (post-data sensitivity) | 320 | -0.001 [-0.001, -0.00025] post-data | 0.175 [0.175, 0.176] post-data | 3 fixed | FD-FFT | 0.1812% | 0.2556% | 0.7091× |
+
+Decoding dominates encoding at every largest mesh. It also exceeds the march in NS 3D · family B, Vlasov–Poisson · Landau, Vlasov–Poisson · two-stream. The march remains the largest stage in the other families. Only NS uses an encoder that scans a grid growing with mesh size. The vortex pair and the cube read the full field, while double shear reads one periodic strip. Burgers samples the input at fixed resolution. Vlasov encodes two scalar parameters. The hypothesis that a full-field encoder scales like a classical solve is untested in Burgers and Vlasov.
+
+The 1.02 Burgers 2D iterations per step reflect the 1e-03 stationarity tolerance. NS 3D uses 3 fixed sweeps per step by design.
+
+## Cheapest classical run on the existing ladder meeting the ROM median error
+
+**Descriptive, post-data.** Among accepted methods and sizes in each original job, select the lowest median time whose median sampled error is at or below the ROM median error at its largest grid. The same cases set the target and select the winner. **Every selected classical output is on a coarser grid. Upsampling was not timed.** The time multiple divides the selected classical time by the largest-grid ROM total, including encoding and decoding. A value below unity means the coarser query finished sooner. This search cannot establish a registered matched-accuracy comparison.
+
+| Family | ROM $L$ | ROM median error | ROM total ms | Selected classical method | Coarser $L$ | Classical median error | Classical ms | Time multiple, coarse classical over ROM |
+|---|---|---|---|---|---|---|---|---|
+| Burgers 2D | 5120 | 0.4274% | 50.65 | CC | 256 | 0.3167% | 41.72 | 0.8236× |
+| Burgers 3D | 384 | 0.3666% | 71.53 | CC | 64 | 0.3122% | 52.28 | 0.7309× |
+| NS 2D · vortex pair | 5120 | 0.01167% | 113.3 | Spectral | 256 | 7.234e-05% | 50.09 | 0.442× |
+| NS 2D · double shear | 5120 | 0.1765% | 53.97 | Spectral strip | 1024 | 0.005396% | 83.6 | 1.549× |
+| NS 3D · family B | 320 | 0.1812% | 53.01 | Spectral | 128 | 0.05797% | 256.7 | 4.842× |
+| Vlasov–Poisson · Landau | 144 | 4.892% | 25.74 | Spectral Strang | 32 | 0.6416% | 23.21 | 0.9016× |
+| Vlasov–Poisson · two-stream | 144 | 3.328% | 25.26 | Spectral Strang | 32 | 1.346% | 22.91 | 0.9069× |
+
+**Separate post-data time-step sensitivity**
+
+| Family | ROM $L$ | ROM median error | ROM total ms | Selected classical method | Coarser $L$ | Classical median error | Classical ms | Time multiple, coarse classical over ROM |
+|---|---|---|---|---|---|---|---|---|
+| NS 3D · family B (post-data sensitivity) | 320 | 0.1812% | 52.9 | Spectral | 128 | 0.03586% | 1012 | 19.13× |
+
+## Encoding and decoding at the largest grid
+
+Combined encoding and decoding satisfy both the slope and endpoint criteria in 2 primary panels. In planar Burgers and both phase-space families, I/O grows more slowly than the similarity criterion allows. The error ratio again divides the ROM median by the same-grid classical median.
+
+| Family | $n$ | Classical method | Classical $\alpha$ [CI] | I/O $\alpha$ [CI] | Similar and cheaper? | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Burgers 2D | 26214400 | CC | 1.075 [1.071, 1.078] | 0.896 [0.888, 0.903] | no | 0.4274% | 0.312% | 1.37× |
+| Burgers 3D | 56623104 | CC | 1.042 [1.041, 1.049] | 0.925 [0.924, 0.925] | yes | 0.3666% | 0.2694% | 1.361× |
+| NS 2D · vortex pair | 26214400 | Spectral | 1.045 [1.032, 1.047] descriptive | 0.740 [0.737, 0.743] descriptive | unresolved | 0.01167% | 7.234e-05% | 161.3× |
+| NS 2D · double shear | 26214400 | Spectral strip | 0.793 [0.793, 0.794] | 0.744 [0.740, 0.747] | yes | 0.1765% | 0.000109% | 1619× |
+| NS 3D · family B | 32768000 | FD-FFT | 1.018 [1.018, 1.019] descriptive | 0.509 [0.509, 0.510] descriptive | unresolved | 0.1812% | 0.2556% | 0.7091× |
+| Vlasov–Poisson · Landau | 429981696 | Centered Strang | 0.980 [0.980, 0.981] | 0.750 [0.747, 0.752] | no | 4.892% | 0.5401% | 9.058× |
+| Vlasov–Poisson · two-stream | 429981696 | Spectral Strang | 0.979 [0.979, 0.979] | 0.729 [0.724, 0.735] | no | 3.328% | 1.345% | 2.474× |
+| NS 3D · family B (post-data sensitivity) | 32768000 | FD-FFT | 0.915 [0.915, 0.916] post-data | 0.226 [0.224, 0.227] post-data | no | 0.1812% | 0.2556% | 0.7091× |
+
+## Offline cost of the Burgers decoder
+
+The cached basis has $(L-1)^d$ interior rows and $R$ columns. It occupies $8(L-1)^d R$ bytes in double precision. The $n\times R$ estimate includes the boundary rows that the implementation supplies by zero padding. The table gives actual array storage in decimal GB. Weights and temporary buffers require additional memory. The model reuses this table across queries at a given mesh and width. **All online times exclude its construction.**
+
+Post-data setup benchmark, job 8475142 on NVIDIA H200, commit `d0e02e584d9b`. After one warm build, each size has 3 timed builds with a fresh GPU burn before each. Times include coordinate generation, transfers, feature evaluation, rotation, assembly and synchronization. They exclude model loading, fixed-operator setup, compilation and validation. Every build passed the host basis check, coefficient replay and both negative controls. Worst discrepancy 2.538e-14. These measurements come from a separate allocation and cannot be added to the online timings.
+
+| Family | $L$ | Interior rows | $R$ | GB | Median build ms | Min ms | Max ms |
+|---|---|---|---|---|---|---|---|
+| Burgers 2D | 256 | 65025 | 128 | 0.066586 | 7.164 | 6.973 | 7.458 |
+| Burgers 2D | 512 | 261121 | 128 | 0.26739 | 22.73 | 22.66 | 22.74 |
+| Burgers 2D | 1024 | 1046529 | 128 | 1.0716 | 85.97 | 85.91 | 87.1 |
+| Burgers 2D | 2048 | 4190209 | 128 | 4.2908 | 354.7 | 354.3 | 355.2 |
+| Burgers 2D | 3072 | 9431041 | 128 | 9.6574 | 807.1 | 805.8 | 808.3 |
+| Burgers 2D | 4096 | 16769025 | 128 | 17.171 | 1480 | 1479 | 1484 |
+| Burgers 2D | 5120 | 26204161 | 128 | 26.833 | 2335 | 2335 | 2340 |
+| Burgers 3D | 64 | 250047 | 256 | 0.5121 | 106.6 | 106.1 | 106.9 |
+| Burgers 3D | 128 | 2048383 | 256 | 4.1951 | 917.2 | 905.4 | 919.1 |
+| Burgers 3D | 192 | 6967871 | 256 | 14.27 | 3192 | 3192 | 3201 |
+| Burgers 3D | 256 | 16581375 | 256 | 33.959 | 7610 | 7601 | 7611 |
+| Burgers 3D | 320 | 32461759 | 256 | 66.482 | 1.494e+04 | 1.492e+04 | 1.495e+04 |
+| Burgers 3D | 384 | 56181887 | 256 | 115.06 | 2.59e+04 | 2.586e+04 | 2.59e+04 |
+
+## Iterations and solver choice
 
 For vortex-pair pressure solves from $L=256$ to $L=1024$, median CG iterations per step rise from 210.1 to 856.3. Multigrid-preconditioned CG uses 5.005 to 5.855 cycles over the same endpoints. The reduced model uses 4.238 nonlinear iterations per step. These counts describe different units of work. Timings measure their costs.
+
+Multigrid demonstrates preconditioning and iteration counts. FD-FFT was faster at all 12 shared NS sizes across the panels. The iterative methods covered shorter ladders and served as diagnostics. The main classical comparisons use the direct solvers.
+
+Classical step counts stay fixed as $n$ increases. For an advective CFL limit $\Delta t\propto L^{-1}$, holding the final time fixed would multiply the step count by a factor proportional to $n^{1/d}$. With linear cost per step, the resulting classical exponent would be $1+1/d>1$. This is a scaling argument, not a measured fit.
 
 Excluded from cost claims — NS 3D · family B Spectral at $L=256$ (nonfinite cases 0, 1), NS 3D · family B Spectral at $L=320$ (nonfinite cases 0, 1). Amendment A2 tests 640 spectral steps after the 160-step failures. The new spectral curve passes at 7 of 7 sizes. The original exclusions stand. No prior result was retracted.
 
 Across 204 accepted cells, the largest replay discrepancy is 1.102e-14. The smallest changes from swapping cases and shifting times are 0.01819 and 0.07352. A second check on the pulled samples and references reproduced scores within 2.645e-14 and repeated both controls. The largest accepted stage-sum discrepancy is 3.768%.
-
-The comparison holds time steps fixed within each method. A smaller time at a given mesh provides no matched-accuracy speedup. Within each row, the fastest full-ladder method is selected at the largest mesh. The I/O ratio divides combined encoder and decoder time by its time.
-
-## Cost and accuracy at the largest grid
-
-The times and median errors refer to the endpoint. The two slopes use the fit sides in each panel. Errors are provisional estimates of continuum accuracy because each comparison uses a finite reference on sampled nodes.
-
-| Family | $n$ | Fastest eligible | Full ms | I/O ms | Full $\alpha$ [CI] | I/O $\alpha$ [CI] | Full error | ROM error |
-|---|---|---|---|---|---|---|---|---|
-| Burgers 2D | 26214400 | CC | 4560 | 19.46 | 1.075 [1.071, 1.078] | 0.896 [0.888, 0.903] | 0.312% | 0.4274% |
-| Burgers 3D | 56623104 | CC | 7327 | 30.4 | 1.042 [1.041, 1.049] | 0.925 [0.924, 0.925] | 0.2694% | 0.3666% |
-| NS 2D · vortex pair | 26214400 | Spectral | 1.828e+04 | 57.97 | 1.045 [1.032, 1.047] descriptive | 0.740 [0.737, 0.743] descriptive | 7.234e-05% | 0.01167% |
-| NS 2D · double shear | 26214400 | Spectral strip | 1833 | 9.18 | 0.793 [0.793, 0.794] | 0.744 [0.740, 0.747] | 0.000109% | 0.1765% |
-| NS 3D · family B | 32768000 | FD-FFT | 2734 | 46.18 | 1.018 [1.018, 1.019] descriptive | 0.509 [0.509, 0.510] descriptive | 0.2556% | 0.1812% |
-| Vlasov–Poisson · Landau | 429981696 | Centered Strang | 8705 | 17.85 | 0.980 [0.980, 0.981] | 0.750 [0.747, 0.752] | 0.5401% | 4.892% |
-| Vlasov–Poisson · two-stream | 429981696 | Spectral Strang | 8398 | 17 | 0.979 [0.979, 0.979] | 0.729 [0.724, 0.735] | 1.345% | 3.328% |
-| NS 3D · family B (post-data sensitivity) | 32768000 | FD-FFT | 2741 | 46.16 | 0.915 [0.915, 0.916] post-data | 0.226 [0.224, 0.227] post-data | 0.2556% | 0.1812% |
-
-All timing ratios use a single GPU within one job. The reduced solve works at fixed width, quadrature and time resolution. Its operation count can stay flat even if input projection or reconstruction becomes the dominant cost. The iteration panel distinguishes that behavior from the growing work of an iterative full-order method. Flat iteration counts alone do not imply flat elapsed time.
 
 ## Measurement and interpretation
 
@@ -53,7 +105,7 @@ Each panel has 4 paired cases with 3 timed repetitions, one job and one GPU. Com
 
 Fit $t=Cn^\alpha$ on the medians of case-specific repetition medians. The horizontal coordinate is $n=L^d$. Use the longest suffix where the direct comparator processes at least 70% of peak grid points per second. Use CC for Burgers, spectral CN/AB2 for NS and spectral Strang for Vlasov. A failed proxy cell or fewer than three qualifying sizes triggers a descriptive fit on the last three accepted sizes of that curve. Paired 95% percentile intervals use 2000 whole-case draws at seed 20261211. They condition on the chosen window and measured times. They do not estimate training or machine variability.
 
-Flat requires the entire march interval within $\pm 0.1$. Similar requires an absolute I/O slope difference of at most 0.15. Cheaper requires an I/O ratio below unity. The stage-sum tolerance is 20%. Each comparator table gives its largest common side with an accepted ROM and reports both constants there. The shaded range marks the registered march window. Direct solutions have no iteration series.
+Flat requires the entire march interval within $\pm 0.1$. Similar requires an absolute I/O slope difference of at most 0.15. Cheaper requires lower combined I/O cost at the last grid. The stage-sum tolerance is 20%. The shading on the time and iteration plots marks the march fit window. Separate labels identify registered, descriptive and post-data fits. Shorter comparator windows are listed in each fit table. The $n^1$ and $n^0$ guides show linear and constant cost with arbitrary vertical offsets. Direct solutions have no iteration series.
 
 ## Validation before timing
 
@@ -90,23 +142,29 @@ Save each timed field on common score nodes. Reconstruct model fields independen
 
 Seed 20260927, width 128, rule `fib4181`. March 50 steps to $T=0.25$ with 5 positive output times. Reference side 2048 with 200 steps. Score side 128.
 
+**Largest grid, $L=5120$.** Provisional median errors are 0.4274% for the ROM and 0.312% for CC. ROM error divided by classical error is **1.37×**. The time curves compare output grids at different accuracy levels.
+
 The weak residual uses 512 tests and 4181 off-grid samples. The nonlinear full-order systems use Newton with DST-preconditioned BiCGStab.
+
+The median of 1.02 LM iterations per step reflects the production stationarity tolerance of 1e-03. Changing the stopping rule could change that count.
 
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 1.347%. 0 of 7 sizes exceed 20%.
 
 At $L=5120$, CC takes 4560 ms. Encoding and decoding together take 19.46 ms. March flat — yes. I/O slope similar with smaller endpoint cost — no.
 
-The absolute I/O slope gap is 0.1791 compared with the limit 0.15. The I/O endpoint cost is 0.4267% of the classical cost.
+The absolute I/O slope gap is 0.1791 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| CC | 1024, 2048, 3072, 4096, 5120 | 1.075 [1.071, 1.078] | 5120 | 26214400 | 4560 | 50.65 |
-| UB | 1024, 2048, 3072, 4096, 5120 | 1.075 [1.066, 1.079] | 5120 | 26214400 | 5336 | 50.65 |
-| Encode | 1024, 2048, 3072, 4096, 5120 | -0.006 [-0.020, 0.015] | 5120 | 26214400 | 0.1636 | 50.65 |
-| March | 1024, 2048, 3072, 4096, 5120 | 0.003 [0.001, 0.004] | 5120 | 26214400 | 31.35 | 50.65 |
-| Decode | 1024, 2048, 3072, 4096, 5120 | 0.940 [0.937, 0.947] | 5120 | 26214400 | 19.29 | 50.65 |
-| Encode + decode | 1024, 2048, 3072, 4096, 5120 | 0.896 [0.888, 0.903] | 5120 | 26214400 | 19.46 | 50.65 |
-| ROM total | 1024, 2048, 3072, 4096, 5120 | 0.136 [0.134, 0.136] | 5120 | 26214400 | 50.65 | 50.65 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| CC | 1024, 2048, 3072, 4096, 5120 | 1.075 [1.071, 1.078] | 5120 | 26214400 | 4560 | 0.4274% | 0.312% | 1.37× |
+| UB | 1024, 2048, 3072, 4096, 5120 | 1.075 [1.066, 1.079] | 5120 | 26214400 | 5336 | 0.4274% | 1.786% | 0.2394× |
+| Encode | 1024, 2048, 3072, 4096, 5120 | -0.006 [-0.020, 0.015] | 5120 | 26214400 | 0.1636 | 0.4274% | — | — |
+| March | 1024, 2048, 3072, 4096, 5120 | 0.003 [0.001, 0.004] | 5120 | 26214400 | 31.35 | 0.4274% | — | — |
+| Decode | 1024, 2048, 3072, 4096, 5120 | 0.940 [0.937, 0.947] | 5120 | 26214400 | 19.29 | 0.4274% | — | — |
+| Encode + decode | 1024, 2048, 3072, 4096, 5120 | 0.896 [0.888, 0.903] | 5120 | 26214400 | 19.46 | 0.4274% | — | — |
+| ROM total | 1024, 2048, 3072, 4096, 5120 | 0.136 [0.134, 0.136] | 5120 | 26214400 | 50.65 | 0.4274% | — | — |
 
 Of 21 cells, 21 pass. The largest accepted replay discrepancy is 3.782e-15. The smallest wrong-case and shifted-time score changes are 0.8166 and 0.3809.
 
@@ -163,23 +221,27 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 923801, width 256, rule `gl24`. March 25 steps to $T=0.25$ with 5 positive output times. Reference side 256 with 100 steps. Score side 32.
 
+**Largest grid, $L=384$.** Provisional median errors are 0.3666% for the ROM and 0.2694% for CC. ROM error divided by classical error is **1.361×**. The time curves compare output grids at different accuracy levels.
+
 The weak residual uses 1027 tests and 13824 off-grid samples. The nonlinear full-order systems use Newton with DST-preconditioned BiCGStab.
 
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 0.7479%. 0 of 6 sizes exceed 20%.
 
 At $L=384$, CC takes 7327 ms. Encoding and decoding together take 30.4 ms. March flat — yes. I/O slope similar with smaller endpoint cost — yes.
 
-The absolute I/O slope gap is 0.1175 compared with the limit 0.15. The I/O endpoint cost is 0.4149% of the classical cost.
+The absolute I/O slope gap is 0.1175 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| CC | 128, 192, 256, 320, 384 | 1.042 [1.041, 1.049] | 384 | 56623104 | 7327 | 71.53 |
-| UB | 128, 192, 256, 320, 384 | 1.057 [1.053, 1.134] | 384 | 56623104 | 8742 | 71.53 |
-| Encode | 128, 192, 256, 320, 384 | 0.00014 [-0.003, 0.002] | 384 | 56623104 | 0.2801 | 71.53 |
-| March | 128, 192, 256, 320, 384 | 0.001 [-0.00021, 0.001] | 384 | 56623104 | 41.35 | 71.53 |
-| Decode | 128, 192, 256, 320, 384 | 0.987 [0.986, 0.987] | 384 | 56623104 | 30.12 | 71.53 |
-| Encode + decode | 128, 192, 256, 320, 384 | 0.925 [0.924, 0.925] | 384 | 56623104 | 30.4 | 71.53 |
-| ROM total | 128, 192, 256, 320, 384 | 0.150 [0.144, 0.151] | 384 | 56623104 | 71.53 | 71.53 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| CC | 128, 192, 256, 320, 384 | 1.042 [1.041, 1.049] | 384 | 56623104 | 7327 | 0.3666% | 0.2694% | 1.361× |
+| UB | 128, 192, 256, 320, 384 | 1.057 [1.053, 1.134] | 384 | 56623104 | 8742 | 0.3666% | 2.09% | 0.1754× |
+| Encode | 128, 192, 256, 320, 384 | 0.00014 [-0.003, 0.002] | 384 | 56623104 | 0.2801 | 0.3666% | — | — |
+| March | 128, 192, 256, 320, 384 | 0.001 [-0.00021, 0.001] | 384 | 56623104 | 41.35 | 0.3666% | — | — |
+| Decode | 128, 192, 256, 320, 384 | 0.987 [0.986, 0.987] | 384 | 56623104 | 30.12 | 0.3666% | — | — |
+| Encode + decode | 128, 192, 256, 320, 384 | 0.925 [0.924, 0.925] | 384 | 56623104 | 30.4 | 0.3666% | — | — |
+| ROM total | 128, 192, 256, 320, 384 | 0.150 [0.144, 0.151] | 384 | 56623104 | 71.53 | 0.3666% | — | — |
 
 Of 18 cells, 18 pass. The largest accepted replay discrepancy is 1.504e-15. The smallest wrong-case and shifted-time score changes are 0.6263 and 0.356.
 
@@ -232,23 +294,27 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121803, width 64, rule `96`. March 40 steps to $T=0.2$ with 5 positive output times. Reference side 128 with 1600 steps. Score side 128.
 
+**Largest grid, $L=5120$.** Provisional median errors are 0.01167% for the ROM and 7.234e-05% for Spectral. ROM error divided by classical error is **161.3×**. The time curves compare output grids at different accuracy levels.
+
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 0.5594%. 0 of 8 sizes exceed 20%.
 
 At $L=5120$, Spectral takes 1.828e+04 ms. Encoding and decoding together take 57.97 ms. March flat — unresolved. I/O slope similar with smaller endpoint cost — unresolved.
 
 The Spectral throughput window is incomplete or too short. The descriptive slope cannot settle the flatness test.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral | 3072, 4096, 5120 | 1.045 [1.032, 1.047] descriptive | 5120 | 26214400 | 1.828e+04 | 113.3 |
-| FD-FFT | 3072, 4096, 5120 | 0.992 [0.983, 1.000] descriptive | 5120 | 26214400 | 2.609e+04 | 113.3 |
-| Encode | 3072, 4096, 5120 | 0.924 [0.915, 0.935] descriptive | 5120 | 26214400 | 5.767 | 113.3 |
-| March | 3072, 4096, 5120 | 0.001 [-0.003, 0.028] descriptive | 5120 | 26214400 | 55.83 | 113.3 |
-| Decode | 3072, 4096, 5120 | 0.722 [0.718, 0.725] descriptive | 5120 | 26214400 | 52.21 | 113.3 |
-| Encode + decode | 3072, 4096, 5120 | 0.740 [0.737, 0.743] descriptive | 5120 | 26214400 | 57.97 | 113.3 |
-| ROM total | 3072, 4096, 5120 | 0.301 [0.296, 0.344] descriptive | 5120 | 26214400 | 113.3 | 113.3 |
-| FD MG-PCG | 512, 1024, 2048 | 0.816 [0.808, 0.857] | 2048 | 4194304 | 1.072e+04 | 73.97 |
-| FD CG | 256, 512, 1024 | 0.874 [0.873, 0.875] descriptive | 1024 | 1048576 | 6.072e+04 | 70.21 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral | 3072, 4096, 5120 | 1.045 [1.032, 1.047] descriptive | 5120 | 26214400 | 1.828e+04 | 0.01167% | 7.234e-05% | 161.3× |
+| FD-FFT | 3072, 4096, 5120 | 0.992 [0.983, 1.000] descriptive | 5120 | 26214400 | 2.609e+04 | 0.01167% | 6.678e-05% | 174.8× |
+| Encode | 3072, 4096, 5120 | 0.924 [0.915, 0.935] descriptive | 5120 | 26214400 | 5.767 | 0.01167% | — | — |
+| March | 3072, 4096, 5120 | 0.001 [-0.003, 0.028] descriptive | 5120 | 26214400 | 55.83 | 0.01167% | — | — |
+| Decode | 3072, 4096, 5120 | 0.722 [0.718, 0.725] descriptive | 5120 | 26214400 | 52.21 | 0.01167% | — | — |
+| Encode + decode | 3072, 4096, 5120 | 0.740 [0.737, 0.743] descriptive | 5120 | 26214400 | 57.97 | 0.01167% | — | — |
+| ROM total | 3072, 4096, 5120 | 0.301 [0.296, 0.344] descriptive | 5120 | 26214400 | 113.3 | 0.01167% | — | — |
+| FD MG-PCG | 512, 1024, 2048 | 0.816 [0.808, 0.857] | 2048 | 4194304 | 1.072e+04 | 0.01167% | 0.0003366% | 34.67× |
+| FD CG | 256, 512, 1024 | 0.874 [0.873, 0.875] descriptive | 1024 | 1048576 | 6.072e+04 | 0.01167% | 0.0014% | 8.336× |
 
 Of 31 cells, 31 pass. The largest accepted replay discrepancy is 4.751e-16. The smallest wrong-case and shifted-time score changes are 1.3 and 0.2061.
 
@@ -310,6 +376,8 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121903, width 64, rule `1024`. March 80 steps to $T=0.04$ with 5 positive output times. Reference side 2048 with 1600 steps. Score side 256.
 
+**Largest grid, $L=5120$.** Provisional median errors are 0.1765% for the ROM and 0.000109% for Spectral strip. ROM error divided by classical error is **1619×**. The time curves compare output grids at different accuracy levels.
+
 The strip solver exploits the shorter streamwise period and returns the full square. The bank has 8012 frequencies with largest absolute indices 96 and 320. The following coarse grids can alias the input. The inherited projection gathers all frequencies, including indices outside the signed FFT array range on the smallest grid. The decoder masks frequencies at or above Nyquist. These rows time the inherited implementation. Their accuracy is provisional and cannot represent a fully resolved projection.
 
 | Sub-Nyquist $L$ | Masked modes | Out-of-range input indices | Worst provisional ROM error |
@@ -323,20 +391,22 @@ Median iteration count stays within 10% across the accepted ladder — no. The l
 
 At $L=5120$, Spectral strip takes 1833 ms. Encoding and decoding together take 9.18 ms. March flat — yes. I/O slope similar with smaller endpoint cost — yes.
 
-The absolute I/O slope gap is 0.04973 compared with the limit 0.15. The I/O endpoint cost is 0.501% of the classical cost.
+The absolute I/O slope gap is 0.04973 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 1.008 [1.008, 1.009] | 5120 | 26214400 | 1.466e+04 | 53.97 |
-| FD-FFT | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.998 [0.998, 0.998] | 5120 | 26214400 | 1.934e+04 | 53.97 |
-| Spectral strip | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.793 [0.793, 0.794] | 5120 | 26214400 | 1833 | 53.97 |
-| Encode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.359 [0.349, 0.369] | 5120 | 26214400 | 0.691 | 53.97 |
-| March | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.001 [0.001, 0.002] | 5120 | 26214400 | 45.35 | 53.97 |
-| Decode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.837 [0.836, 0.838] | 5120 | 26214400 | 8.489 | 53.97 |
-| Encode + decode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.744 [0.740, 0.747] | 5120 | 26214400 | 9.18 | 53.97 |
-| ROM total | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.033 [0.032, 0.033] | 5120 | 26214400 | 53.97 | 53.97 |
-| FD MG-PCG | 512, 1024, 2048 | 0.648 [0.643, 0.654] | 2048 | 4194304 | 9104 | 46.58 |
-| FD CG | 256, 512, 1024 | 0.760 [0.733, 0.817] descriptive | 1024 | 1048576 | 2.384e+04 | 45.56 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 1.008 [1.008, 1.009] | 5120 | 26214400 | 1.466e+04 | 0.1765% | 0.000109% | 1619× |
+| FD-FFT | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.998 [0.998, 0.998] | 5120 | 26214400 | 1.934e+04 | 0.1765% | 0.03179% | 5.554× |
+| Spectral strip | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.793 [0.793, 0.794] | 5120 | 26214400 | 1833 | 0.1765% | 0.000109% | 1619× |
+| Encode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.359 [0.349, 0.369] | 5120 | 26214400 | 0.691 | 0.1765% | — | — |
+| March | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.001 [0.001, 0.002] | 5120 | 26214400 | 45.35 | 0.1765% | — | — |
+| Decode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.837 [0.836, 0.838] | 5120 | 26214400 | 8.489 | 0.1765% | — | — |
+| Encode + decode | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.744 [0.740, 0.747] | 5120 | 26214400 | 9.18 | 0.1765% | — | — |
+| ROM total | 512, 1024, 1536, 2048, 3072, 4096, 5120 | 0.033 [0.032, 0.033] | 5120 | 26214400 | 53.97 | 0.1765% | — | — |
+| FD MG-PCG | 512, 1024, 2048 | 0.648 [0.643, 0.654] | 2048 | 4194304 | 9104 | 0.1765% | 0.1943% | 0.9088× |
+| FD CG | 256, 512, 1024 | 0.760 [0.733, 0.817] descriptive | 1024 | 1048576 | 2.384e+04 | 0.1765% | 0.7313% | 0.2414× |
 
 Of 39 cells, 39 pass. The largest accepted replay discrepancy is 6.07e-16. The smallest wrong-case and shifted-time score changes are 1.468 and 0.07352.
 
@@ -412,6 +482,8 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121703, width 96, rule `584`. March 20 steps to $T=0.2$ with 5 positive output times. Reference side 256 with 800 steps. Score side 32.
 
+**Largest grid, $L=320$.** Provisional median errors are 0.1812% for the ROM and 0.2556% for FD-FFT. ROM error divided by classical error is **0.7091×**. The time curves compare output grids at different accuracy levels.
+
 The seed-zero head uses 3 prescribed sweeps. Its iteration count cannot demonstrate adaptive convergence.
 
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 2.752%. 0 of 7 sizes exceed 20%.
@@ -420,17 +492,19 @@ At $L=320$, FD-FFT takes 2734 ms. Encoding and decoding together take 46.18 ms. 
 
 The Spectral throughput window is incomplete or too short. The descriptive slope cannot settle the flatness test.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral | 96, 128, 192 | 0.911 [0.911, 0.912] descriptive | 192 | 7077888 | 818.7 | 27.82 |
-| FD-FFT | 192, 256, 320 | 1.018 [1.018, 1.019] descriptive | 320 | 32768000 | 2734 | 53.01 |
-| Encode | 192, 256, 320 | 0.395 [0.394, 0.397] descriptive | 320 | 32768000 | 6.518 | 53.01 |
-| March | 192, 256, 320 | 0.001 [-0.001, 0.018] descriptive | 320 | 32768000 | 7.216 | 53.01 |
-| Decode | 192, 256, 320 | 0.530 [0.530, 0.530] descriptive | 320 | 32768000 | 39.66 | 53.01 |
-| Encode + decode | 192, 256, 320 | 0.509 [0.509, 0.510] descriptive | 320 | 32768000 | 46.18 | 53.01 |
-| ROM total | 192, 256, 320 | 0.416 [0.415, 0.416] descriptive | 320 | 32768000 | 53.01 | 53.01 |
-| FD MG-PCG | 64, 128, 256 | 0.782 [0.780, 0.782] descriptive | 256 | 16777216 | 5055 | 36.64 |
-| FD CG | 32, 64, 128 | 0.570 [0.569, 0.573] descriptive | 128 | 2097152 | 2312 | 20.37 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral | 96, 128, 192 | 0.911 [0.911, 0.912] descriptive | 192 | 7077888 | 818.7 | 0.1812% | 0.03752% | 4.829× |
+| FD-FFT | 192, 256, 320 | 1.018 [1.018, 1.019] descriptive | 320 | 32768000 | 2734 | 0.1812% | 0.2556% | 0.7091× |
+| Encode | 192, 256, 320 | 0.395 [0.394, 0.397] descriptive | 320 | 32768000 | 6.518 | 0.1812% | — | — |
+| March | 192, 256, 320 | 0.001 [-0.001, 0.018] descriptive | 320 | 32768000 | 7.216 | 0.1812% | — | — |
+| Decode | 192, 256, 320 | 0.530 [0.530, 0.530] descriptive | 320 | 32768000 | 39.66 | 0.1812% | — | — |
+| Encode + decode | 192, 256, 320 | 0.509 [0.509, 0.510] descriptive | 320 | 32768000 | 46.18 | 0.1812% | — | — |
+| ROM total | 192, 256, 320 | 0.416 [0.415, 0.416] descriptive | 320 | 32768000 | 53.01 | 0.1812% | — | — |
+| FD MG-PCG | 64, 128, 256 | 0.782 [0.780, 0.782] descriptive | 256 | 16777216 | 5055 | 0.1812% | 0.406% | 0.4463× |
+| FD CG | 32, 64, 128 | 0.570 [0.569, 0.573] descriptive | 128 | 2097152 | 2312 | 0.1812% | 1.677% | 0.108× |
 
 Of 28 cells, 26 pass. The largest accepted replay discrepancy is 7.352e-15. The smallest wrong-case and shifted-time score changes are 1.231 and 0.505.
 
@@ -493,6 +567,8 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121703, width 96, rule `584`. March 20 steps to $T=0.2$ with 5 positive output times. Reference side 256 with 800 steps. Score side 32.
 
+**Largest grid, $L=320$.** Provisional median errors are 0.1812% for the ROM and 0.2556% for FD-FFT. ROM error divided by classical error is **0.7091×**. The time curves compare output grids at different accuracy levels.
+
 The seed-zero head uses 3 prescribed sweeps. Its iteration count cannot demonstrate adaptive convergence.
 
 Post-data sensitivity A2 uses 640 spectral steps. The 160-step FD-FFT and model were timed again in this allocation. All judgments in this panel are descriptive.
@@ -501,17 +577,19 @@ Median iteration count stays within 10% across the accepted ladder — yes. The 
 
 At $L=320$, FD-FFT takes 2741 ms. Encoding and decoding together take 46.16 ms. March flat — yes. I/O slope similar with smaller endpoint cost — no.
 
-The absolute I/O slope gap is 0.6895 compared with the limit 0.15. The I/O endpoint cost is 1.684% of the classical cost.
+The absolute I/O slope gap is 0.6895 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral | 64, 96, 128, 192, 256, 320 | 0.953 [0.953, 0.953] post-data | 320 | 32768000 | 1.546e+04 | 52.9 |
-| FD-FFT | 64, 96, 128, 192, 256, 320 | 0.915 [0.915, 0.916] post-data | 320 | 32768000 | 2741 | 52.9 |
-| Encode | 64, 96, 128, 192, 256, 320 | 0.123 [0.119, 0.129] post-data | 320 | 32768000 | 6.501 | 52.9 |
-| March | 64, 96, 128, 192, 256, 320 | -0.001 [-0.001, -0.00025] post-data | 320 | 32768000 | 7.113 | 52.9 |
-| Decode | 64, 96, 128, 192, 256, 320 | 0.248 [0.248, 0.248] post-data | 320 | 32768000 | 39.66 | 52.9 |
-| Encode + decode | 64, 96, 128, 192, 256, 320 | 0.226 [0.224, 0.227] post-data | 320 | 32768000 | 46.16 | 52.9 |
-| ROM total | 64, 96, 128, 192, 256, 320 | 0.175 [0.175, 0.176] post-data | 320 | 32768000 | 52.9 | 52.9 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral | 64, 96, 128, 192, 256, 320 | 0.953 [0.953, 0.953] post-data | 320 | 32768000 | 1.546e+04 | 0.1812% | 0.0009096% | 199.2× |
+| FD-FFT | 64, 96, 128, 192, 256, 320 | 0.915 [0.915, 0.916] post-data | 320 | 32768000 | 2741 | 0.1812% | 0.2556% | 0.7091× |
+| Encode | 64, 96, 128, 192, 256, 320 | 0.123 [0.119, 0.129] post-data | 320 | 32768000 | 6.501 | 0.1812% | — | — |
+| March | 64, 96, 128, 192, 256, 320 | -0.001 [-0.001, -0.00025] post-data | 320 | 32768000 | 7.113 | 0.1812% | — | — |
+| Decode | 64, 96, 128, 192, 256, 320 | 0.248 [0.248, 0.248] post-data | 320 | 32768000 | 39.66 | 0.1812% | — | — |
+| Encode + decode | 64, 96, 128, 192, 256, 320 | 0.226 [0.224, 0.227] post-data | 320 | 32768000 | 46.16 | 0.1812% | — | — |
+| ROM total | 64, 96, 128, 192, 256, 320 | 0.175 [0.175, 0.176] post-data | 320 | 32768000 | 52.9 | 0.1812% | — | — |
 
 Of 21 cells, 21 pass. The largest accepted replay discrepancy is 9.913e-15. The smallest wrong-case and shifted-time score changes are 1.231 and 0.505.
 
@@ -568,23 +646,27 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121802, width 40, rule `96`. March 64 steps to $T=16$ with 2 positive output times. Reference side 64 with 1024 steps. Score side 16.
 
+**Largest grid, $L=144$.** Provisional median errors are 4.892% for the ROM and 0.5401% for Centered Strang. ROM error divided by classical error is **9.058×**. The time curves compare output grids at different accuracy levels.
+
 The input is a pair of scalar parameters. Its analytic projection does not read a dense distribution. The implicit march uses fixed-point iterations. Neither classical transport routine uses Krylov iteration.
 
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 3.195%. 0 of 8 sizes exceed 20%.
 
 At $L=144$, Centered Strang takes 8705 ms. Encoding and decoding together take 17.85 ms. March flat — yes. I/O slope similar with smaller endpoint cost — no.
 
-The absolute I/O slope gap is 0.2304 compared with the limit 0.15. The I/O endpoint cost is 0.2051% of the classical cost.
+The absolute I/O slope gap is 0.2304 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.981 [0.980, 0.981] | 144 | 429981696 | 8706 | 25.74 |
-| Centered Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.980 [0.980, 0.981] | 144 | 429981696 | 8705 | 25.74 |
-| Encode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.008 [0.004, 0.016] | 144 | 429981696 | 0.06471 | 25.74 |
-| March | 32, 48, 64, 80, 96, 112, 128, 144 | 0.006 [0.002, 0.011] | 144 | 429981696 | 7.877 | 25.74 |
-| Decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.799 [0.795, 0.801] | 144 | 429981696 | 17.74 | 25.74 |
-| Encode + decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.750 [0.747, 0.752] | 144 | 429981696 | 17.85 | 25.74 |
-| ROM total | 32, 48, 64, 80, 96, 112, 128, 144 | 0.188 [0.184, 0.190] | 144 | 429981696 | 25.74 | 25.74 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.981 [0.980, 0.981] | 144 | 429981696 | 8706 | 4.892% | 0.6416% | 7.625× |
+| Centered Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.980 [0.980, 0.981] | 144 | 429981696 | 8705 | 4.892% | 0.5401% | 9.058× |
+| Encode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.008 [0.004, 0.016] | 144 | 429981696 | 0.06471 | 4.892% | — | — |
+| March | 32, 48, 64, 80, 96, 112, 128, 144 | 0.006 [0.002, 0.011] | 144 | 429981696 | 7.877 | 4.892% | — | — |
+| Decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.799 [0.795, 0.801] | 144 | 429981696 | 17.74 | 4.892% | — | — |
+| Encode + decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.750 [0.747, 0.752] | 144 | 429981696 | 17.85 | 4.892% | — | — |
+| ROM total | 32, 48, 64, 80, 96, 112, 128, 144 | 0.188 [0.184, 0.190] | 144 | 429981696 | 25.74 | 4.892% | — | — |
 
 Of 24 cells, 24 pass. The largest accepted replay discrepancy is 1.102e-14. The smallest wrong-case and shifted-time score changes are 0.01819 and 1.442.
 
@@ -639,23 +721,27 @@ Errors are provisional estimates of continuum accuracy because the references ar
 
 Seed 2026121812, width 40, rule `96`. March 64 steps to $T=16$ with 2 positive output times. Reference side 64 with 1024 steps. Score side 16.
 
+**Largest grid, $L=144$.** Provisional median errors are 3.328% for the ROM and 1.345% for Spectral Strang. ROM error divided by classical error is **2.474×**. The time curves compare output grids at different accuracy levels.
+
 The input is a pair of scalar parameters. Its analytic projection does not read a dense distribution. The implicit march uses fixed-point iterations. Neither classical transport routine uses Krylov iteration.
 
 Median iteration count stays within 10% across the accepted ladder — yes. The largest split discrepancy is 3.768%. 0 of 8 sizes exceed 20%.
 
 At $L=144$, Spectral Strang takes 8398 ms. Encoding and decoding together take 17 ms. March flat — yes. I/O slope similar with smaller endpoint cost — no.
 
-The absolute I/O slope gap is 0.2505 compared with the limit 0.15. The I/O endpoint cost is 0.2024% of the classical cost.
+The absolute I/O slope gap is 0.2505 compared with the limit 0.15.
 
-| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | ms | ROM ms |
-|---|---|---|---|---|---|---|
-| Spectral Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.979 [0.979, 0.979] | 144 | 429981696 | 8398 | 25.26 |
-| Centered Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.977 [0.976, 0.977] | 144 | 429981696 | 8398 | 25.26 |
-| Encode | 32, 48, 64, 80, 96, 112, 128, 144 | -0.017 [-0.025, 0.100] | 144 | 429981696 | 0.06855 | 25.26 |
-| March | 32, 48, 64, 80, 96, 112, 128, 144 | 0.006 [0.001, 0.009] | 144 | 429981696 | 8.309 | 25.26 |
-| Decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.788 [0.784, 0.789] | 144 | 429981696 | 16.92 | 25.26 |
-| Encode + decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.729 [0.724, 0.735] | 144 | 429981696 | 17 | 25.26 |
-| ROM total | 32, 48, 64, 80, 96, 112, 128, 144 | 0.176 [0.173, 0.181] | 144 | 429981696 | 25.26 | 25.26 |
+Times and provisional median errors use the largest side common to that curve and the ROM. All stages share the error of the returned ROM field.
+
+| Curve | Fit sides | $\alpha$ [CI] | Common $L$ | Common $n$ | Curve ms | ROM error | Classical error | Error ratio ROM/classical |
+|---|---|---|---|---|---|---|---|---|
+| Spectral Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.979 [0.979, 0.979] | 144 | 429981696 | 8398 | 3.328% | 1.345% | 2.474× |
+| Centered Strang | 32, 48, 64, 80, 96, 112, 128, 144 | 0.977 [0.976, 0.977] | 144 | 429981696 | 8398 | 3.328% | 0.4775% | 6.969× |
+| Encode | 32, 48, 64, 80, 96, 112, 128, 144 | -0.017 [-0.025, 0.100] | 144 | 429981696 | 0.06855 | 3.328% | — | — |
+| March | 32, 48, 64, 80, 96, 112, 128, 144 | 0.006 [0.001, 0.009] | 144 | 429981696 | 8.309 | 3.328% | — | — |
+| Decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.788 [0.784, 0.789] | 144 | 429981696 | 16.92 | 3.328% | — | — |
+| Encode + decode | 32, 48, 64, 80, 96, 112, 128, 144 | 0.729 [0.724, 0.735] | 144 | 429981696 | 17 | 3.328% | — | — |
+| ROM total | 32, 48, 64, 80, 96, 112, 128, 144 | 0.176 [0.173, 0.181] | 144 | 429981696 | 25.26 | 3.328% | — | — |
 
 Of 24 cells, 24 pass. The largest accepted replay discrepancy is 8.734e-15. The smallest wrong-case and shifted-time score changes are 0.06553 and 7.602.
 
@@ -721,13 +807,16 @@ Errors are provisional estimates of continuum accuracy because the references ar
 | shear_1 | 8471516 | COMPLETED | NVIDIA A100 80GB PCIe | 1912 | db156e2f0e34 |
 | stream_1 | 8471519 | COMPLETED | NVIDIA A100 80GB PCIe | 686 | db156e2f0e34 |
 
-The accepted logs show `jax_backend=gpu`, float64 and highest matrix precision. Each job has an isolated directory. The archive includes input hashes, timed repetitions, execution logs, outputs, scheduler accounting and verified cleanup evidence. See [the plan](DESIGN.md) and [the generated data](checks/summary.json).
+The accepted logs show `jax_backend=gpu`, float64 and highest matrix precision. Each job has an isolated directory. The archive includes input hashes, timed repetitions, execution logs, outputs, scheduler accounting and verified cleanup evidence. See [the plan](DESIGN.md), [original results](checks/summary.json), [post-data comparisons](checks/comparisons.json) and [all allocation times](checks/accounting.json). [Offline repetitions and audits](checks/basis.json) are archived separately.
 
 ## Glossary
 
 - **Family and seed** identify a distribution of starting fields and the random draw. A case is one starting field and its parameters. A panel holds a family fixed across a ladder of grid sizes.
 - **$L$, $d$, $n$ and common size** mean grid side, dimension, number of grid cells and the largest accepted size shared by a method and the reduced model. Side counts intervals when there are walls.
 - **ROM, bank, width and rule** mean reduced-order model, its learned basis functions, the number kept and the off-grid sample rule used to assemble the equations. A head maps a smaller set of variables into basis coefficients. A test is a smooth function used to measure residuals.
+- **Interior rows, $R$, GB and build time** are the stored grid points away from walls, the number of basis columns, decimal gigabytes and the time to construct that reusable array. Min and max give the fastest and slowest timed builds.
+- **CFL** is the Courant–Friedrichs–Lewy condition. For explicit transport it can limit how far a wave travels in a time step compared with a grid cell.
+- **Over-resolution** means obtaining lower error than the specified target. The error ratio uses ROM error divided by classical error. Only the post-data ladder search gives a time multiple. That multiple compares a coarse classical output with the large-grid ROM output and excludes interpolation.
 - **NS** means Navier–Stokes. **CC** uses centered differences and Crank–Nicolson after a damped start. **UB** uses upwind differences and backward Euler. **CN/AB2** combines implicit Crank–Nicolson diffusion with explicit Adams–Bashforth advection. A strip is one repeating part of the domain. Strang splitting alternates transport in position and velocity.
 - **FD, FFT, DST** mean finite differences, fast Fourier transform and discrete sine transform. Spectral solvers evolve Fourier modes. The FFT or DST also inverts a constant-coefficient linear system directly.
 - **Nyquist limit** is half the sampling rate. A sub-Nyquist grid here cannot separate all the bank's frequencies. Aliasing makes distinct waves look alike at sampled locations. Masked modes are removed from the output. Out-of-range indices have no corresponding input array entry.

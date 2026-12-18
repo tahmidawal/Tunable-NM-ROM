@@ -85,7 +85,8 @@ def diagnostics(rho, mean, sq, k):
 
 
 def rescore(block):
-    num, den = block.sum(axis=-1)
+    assert block.ndim == 3 and block.shape[1] == 2
+    num, den = block.sum(axis=-1).T
     assert (num >= 0).all() and (den > 0).all()
     return np.sqrt(num/den)
 

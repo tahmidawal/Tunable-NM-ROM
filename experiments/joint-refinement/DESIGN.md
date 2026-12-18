@@ -80,3 +80,13 @@ Repeat the entire panel in one isolated job, with the same cohort, reference, so
 ## Amendment A4 · post-data paired counts at plateaus · 2026-12-18
 
 After inspecting the completed NS 2D, kinetic and Burgers 2D panels, including the individual final Burgers 2D changes, add a **descriptive** count for every registered plateau flag. Count how many held-out cases had strictly larger peak error at that step than at the preceding valid adjacent width. This distinguishes a widespread reversal from one affecting the median alone. Use the existing per-case medians, with no refit or selection. Contextual comparisons with the earlier convergence lanes remain qualitative and separate from this cohort.
+
+## Amendment A5 · post-data Burgers 3D reference sensitivity · 2026-12-18
+
+All registered panels except hard NS have finished. The Burgers 3D reference passed its order tests, but the widest levels have multiple cases within ten times the estimated reference uncertainty. The original Burgers 3D result remains provisional. Use one additional job `b3_2`, with a six GPU-hour reservation, for a **descriptive** check of sensitivity to the leading error in the reference. Do not compare times across jobs.
+
+Repeat the original paired menu, seeds, development decision procedure, measured calls, saved coefficients, output lattice and gates. Assert that the development decision and case parameters match the registered run. At every held-out invocation, compare the very same returned trajectory with both the original finest solution $u_f$ and a Richardson extrapolation $v_f=(4u_f-u_m)/3$ on the common lattice. Here $u_c,u_m,u_f$ are the existing three nested Crank–Nicolson references with spacing and step halved together. Normalize by the common initial field. Verify both sets of scores by the same independent replay and norm checks, including swapped cases and shifted times, sharing the same coefficient witnesses. Preserve all timings and scores together.
+
+Compute $v_m=(4u_m-u_c)/3$ and use the **unscaled** maximum normalized difference between $v_f$ and $v_m$ as the extrapolated uncertainty diagnostic. This tests stability of the correction. It is not a bound on the continuum error. Require the registered order and residual tests, and flag proximity under the same tenfold rule. The extrapolation assumes a common leading second-order term. No higher asymptotic order is assumed.
+
+Recalculate both sets of width and front fits with the registered rules, bootstrap and fixed measured costs inside this single repeat. Report peak errors and changes in halving predictions under the two references. Treat both fits as post-data, without replacing any primary estimate or extrapolating past a measured floor. No additional tuning or cohort selection.

@@ -93,6 +93,9 @@ class Panel:
         self.solver = importlib.import_module(
             dict(b2="burgers", b3="burgers", n2="ns2", sh="ns2", n3="ns3", vl="kinetic", vt="kinetic")[name])
         self.audit = dict(max=0., swapped=0., shifted=0., checks=0, replays=0, controls={})
+        self.dual = os.getenv("JR_DUAL")=="1"
+        if self.dual:
+            assert name=="b3" and (smoke or os.getenv("SLURM_JOB_NAME")=="jr_b3_2")
         info = dict(panel=name, config=self.cfg, backend=jax.default_backend(), x64=jax.config.jax_enable_x64,
                     precision=jax.config.jax_default_matmul_precision, commit=Path("COMMIT").read_text().strip(),
                     job=os.getenv("SLURM_JOB_ID"), gpu=jax.devices()[0].device_kind, jax=jax.__version__,
@@ -102,16 +105,17 @@ class Panel:
         if not smoke:
             assert info["job"] and os.environ["SLURM_JOB_NAME"].startswith("jr_"+name+"_")
         self.info = info
+        if self.dual:
+            info["corrected_audit"] = dict(self.audit, controls={})
         self.adapter = self.solver.Adapter(name, self.cfg, info, smoke)
 
     def inspect(self, key, spec, call, label, timed, previous):
-        is_model = spec["kind"] != "full"
         reps = PLAN["reps"] if timed else 1
         if timed:
             warm = jax.block_until_ready(call())
             del warm
             burn()
-        rec = dict(times=[], errors=[], checks=[], iterations=[], failures=[], valid=True, witnesses=[])
+        times = []
         # Time an uninterrupted block, then score those very outputs. No score-only rerun.
         raw = []
         for _ in range(reps):
@@ -119,17 +123,31 @@ class Panel:
             res = jax.block_until_ready(call())
             elapsed = time.perf_counter() - start
             if timed:
-                rec["times"].append(elapsed)
+                times.append(elapsed)
             raw.append(res)
+        rec,y0 = self.assess(key,spec,label,previous,raw,times,False)
+        if self.dual and label.startswith("held"):
+            old = (self.previous_corrected,previous[1]) if previous is not None else None
+            alt,_ = self.assess(key,spec,label,old,raw,times,True)
+            assert all(rec[k]==alt[k] for k in ("witnesses","iterations","failures","times"))
+            rec["corrected"] = alt
+        return rec,y0
+
+    def assess(self,key,spec,label,previous,raw,times,corrected):
+        is_model = spec["kind"] != "full"
+        rec = dict(times=times, errors=[], checks=[], iterations=[], failures=[], valid=True, witnesses=[])
+        ref = self.adapter.corrected if corrected else self.ref
+        audit = self.info["corrected_audit"] if corrected else self.audit
         y0 = None
         for rep, (field, state, it, failed) in enumerate(raw):
-            assert field.dtype == j.float64 and field.shape == self.ref.shape, (field.shape, self.ref.shape)
+            assert field.dtype == j.float64 and field.shape == ref.shape, (field.shape, ref.shape)
             rec["iterations"].append(int(it))
             rec["failures"].append(int(failed))
-            primary = np.asarray(score(field, self.ref, self.den))
+            primary = np.asarray(score(field, ref, self.den))
             if is_model:
                 path = OUT / f"{label}_{key}_{rep}.npz"
-                np.savez_compressed(path, **{k:np.asarray(v) for k,v in state.items()})
+                if not corrected:
+                    np.savez_compressed(path, **{k:np.asarray(v) for k,v in state.items()})
                 rec["witnesses"].append([path.name, sha(path)])
             if not np.isfinite(primary).all():
                 rec["valid"] = False
@@ -140,8 +158,8 @@ class Panel:
             if is_model:
                 with np.load(path) as saved:
                     rebuilt = self.adapter.replay(spec, dict(saved))
-                self.audit["replays"] += 1
-            second = np.asarray(independent(rebuilt, self.ref, self.base))
+                audit["replays"] += 1
+            second = np.asarray(independent(rebuilt, ref, self.base))
             gap = float(j.max(score(rebuilt, field, self.den))) if is_model else 0.
             drift = float(np.max(abs(second-primary)))
             if not is_model and self.name == "n3" and primary.max() > 1 and second.max() > 1:
@@ -154,8 +172,8 @@ class Panel:
                 rec["checks"].append(None)
                 continue
             assert np.isfinite([drift, gap]).all() and max(drift, gap) <= GATE, (key, gap, drift)
-            self.audit["checks"] += 1
-            self.audit["max"] = max(self.audit["max"], drift, gap)
+            audit["checks"] += 1
+            audit["max"] = max(audit["max"], drift, gap)
             rec["errors"].append(primary)
             rec["checks"].append(dict(errors=second, field=gap))
             rec["valid"] &= bool(int(failed) == 0 and primary.max() <= 1.)
@@ -165,10 +183,10 @@ class Panel:
                     # A real field under a different case's reference and a time permutation.
                     old, base = previous
                     swap = float(np.max(abs(np.asarray(independent(rebuilt, old, base))-primary)))
-                    shift = float(np.max(abs(np.asarray(independent(j.roll(rebuilt, 1, 0), self.ref, self.base))-primary)))
-                    self.audit["controls"][label+"_"+key] = [swap, shift]
-                    self.audit["swapped"] = max(self.audit["swapped"], swap)
-                    self.audit["shifted"] = max(self.audit["shifted"], shift)
+                    shift = float(np.max(abs(np.asarray(independent(j.roll(rebuilt, 1, 0), ref, self.base))-primary)))
+                    audit["controls"][label+"_"+key] = [swap, shift]
+                    audit["swapped"] = max(audit["swapped"], swap)
+                    audit["shifted"] = max(audit["shifted"], shift)
             elif rec["errors"][0] is not None:
                 assert np.max(abs(primary-rec["errors"][0])) <= GATE
         rec["e"] = float(np.median(np.max(rec["errors"], axis=1))) if all(x is not None for x in rec["errors"]) else None
@@ -216,6 +234,8 @@ class Panel:
                     del compare
                 self.info[part].append(row)
                 previous = (self.ref, self.base) if i == 0 else None
+                if self.dual and not dev and i==0:
+                    self.previous_corrected = self.adapter.corrected
                 print(part, i, "verified", self.audit["checks"], time.strftime("%T"), flush=True)
                 write("result.json",self.info)
             if dev:
@@ -229,6 +249,13 @@ class Panel:
             controls = [v for k,v in self.audit["controls"].items()
                         if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]
             assert controls and max(min(v) for v in controls)>GATE, controls
+            if self.dual:
+                checks = self.info["corrected_audit"]
+                controls = [v for k,v in checks["controls"].items()
+                            if k.startswith("held1_rows_") and k.startswith("held1_rows_R")==model]
+                assert controls and max(min(v) for v in controls)>GATE and checks["max"]<=GATE
+        if self.dual:
+            print("corrected verified",checks["checks"],checks["max"])
         self.info["complete"] = True
         write("result.json", self.info)
         print("verified",self.audit["checks"],self.audit["max"])

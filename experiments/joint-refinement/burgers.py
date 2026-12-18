@@ -2,6 +2,7 @@
 import sys
 from functools import lru_cache
 from pathlib import Path
+import os
 import numpy as np
 import jax
 import jax.numpy as j
@@ -108,7 +109,13 @@ class Adapter:
             return float(j.max(j.linalg.norm((x-y)[1:].reshape(5,-1),axis=1))/j.linalg.norm(ref[0]))
         coarse, fine = gap(a,b),gap(b,ref)
         order = float(np.log2(coarse/fine))
-        return ref[1:],ref[:1],dict(checks=stats,order=order,eps=fine/3,ok=1.7<=order<=2.3),p
+        truth = dict(checks=stats,order=order,eps=fine/3,ok=1.7<=order<=2.3)
+        if os.getenv("JR_DUAL")=="1":
+            assert self.d==3 and max(float(j.max(j.abs(v[0]-ref[0]))) for v in (a,b))<1e-12
+            vm,vf = (4*b-a)/3,(4*ref-b)/3
+            self.corrected = vf[1:]
+            truth.update(corrected_eps=gap(vm,vf),correction=gap(ref,vf))
+        return ref[1:],ref[:1],truth,p
 
     @lru_cache(None)
     def ops(self,w,q):

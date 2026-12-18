@@ -251,13 +251,21 @@ def main():
     F = json.loads(Path('checks/fits.json').read_text())
     report, entry = build(F)
     for name, text in [('REPORT.md',report), ('LAB-LOG-ENTRY.md',entry), ('scaling.svg',chart(F))]:
-        path = Path(name)
+        text = text.replace('](DESIGN.md)','](../DESIGN.md)').replace('](checks/','](../checks/').replace('](runs/','](../runs/')
+        path = Path('pilot')/name
+        if name=='scaling.svg':
+            if '--check' in sys.argv:
+                assert Path(name).read_bytes()==text.encode()
+            else:
+                Path(name).write_text(text)
         if '--check' in sys.argv:
             if not path.exists() or path.read_bytes()!=text.encode():
                 sys.exit('Stale '+name)
-            print('Byte-identical', name)
+            print('Byte-identical', path)
         else:
             path.write_text(text)
+    import publish2
+    publish2.main()
 
 
 if __name__ == '__main__':

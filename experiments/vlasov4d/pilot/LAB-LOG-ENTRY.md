@@ -2,7 +2,7 @@
 
 ### Four-dimensional Vlasov–Poisson study
 
-Final for [this design](DESIGN.md) on `exp/2026-12-17-vlasov4d` under `experiments/vlasov4d/`. The cluster namespace was `/cluster/tufts/paralab/tawal01/vlasov4d/`. [Generated report](REPORT.md) and [setup note for Hari](SETUP-FOR-HARI.md).
+Final for [this design](../DESIGN.md) on `exp/2026-12-17-vlasov4d` under `experiments/vlasov4d/`. The cluster namespace was `/cluster/tufts/paralab/tawal01/vlasov4d/`. [Generated report](REPORT.md) and [setup note for Hari](SETUP-FOR-HARI.md).
 
 validate 8408646, ladder 8408774, model 8408775, cost 8408777, native 8408854. 5 completed jobs used 322 allocated GPU-seconds (0.089444 GPU-hours of 40). All job directories were removed after checksum verification.
 

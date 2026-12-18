@@ -97,7 +97,13 @@ At $N={c['test_grid']}$, the successive halving orders were {orders} over {', '.
 
 
 if __name__ == '__main__':
-    for name, text in zip(['SETUP-FOR-HARI.md', 'landau.svg'], build()):
+    assembled=build()
+    if '--check' in sys.argv:
+        assert Path('landau.svg').read_bytes()==assembled[1].encode()
+    else:
+        Path('landau.svg').write_text(assembled[1])
+    for name, text in zip(['SETUP-FOR-HARI.md', 'landau.svg'], assembled):
+        name = 'pilot/'+name
         if '--check' in sys.argv:
             assert Path(name).read_bytes() == text.encode()
         else:

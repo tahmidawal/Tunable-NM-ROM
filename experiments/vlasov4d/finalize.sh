@@ -12,6 +12,10 @@ run_analysis() {
 }
 run_analysis test_stats.py
 run_analysis fits.py
+run_analysis audit2.py r2l r2t n2lb n2t m2l m2t s2l x2l x2t c2l c2t
+run_analysis test_matching.py
+run_analysis fits2.py
+run_analysis reselect.py
 if [[ "${1:-}" != --check ]]; then
     run_analysis make_setup.py
     run_analysis make_report.py

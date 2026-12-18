@@ -1,6 +1,6 @@
 # Grid cost and accuracy for 4D Vlasov–Poisson
 
-These results are final for the registered weak Landau family and 8 held-out cases. The extra whole-grid check is labelled post-data. [Design](DESIGN.md) · [Validation note](SETUP-FOR-HARI.md) · [Fit data](checks/fits.json)
+These results are final for the registered weak Landau family and 8 held-out cases. The extra whole-grid check is labelled post-data. [Design](../DESIGN.md) · [Validation note](SETUP-FOR-HARI.md) · [Fit data](../checks/fits.json)
 
 At $64^4$ and 32 steps, the same-grid spectral solve took **305 ms** and the complete model took **9.84 ms**. The ratio of median times was 31.0×. The spectral solve was more accurate on the common lattice. Across the tested grids the cost exponents were 0.7358 for the spectral solver, -0.0097 for model evolution, 0.0694 for decoding and -0.0017 for the complete model.
 
@@ -184,11 +184,11 @@ The maximum absolute difference between common reference samples regenerated acr
 
 | Panel | Attempt | Job | GPU | Commit | GPU seconds | Checked | Max difference | Control mismatches / total |
 |---|---|---|---|---|---|---|---|---|
-| validate | [val01](runs/val01/output/result.json) | 8408646 | NVIDIA A100-PCIE-40GB | 20c54207a2 | 27 | 2984 | 1.42e-15 | shift 641/641 |
-| ladder | [lad01](runs/lad01/output/result.json) | 8408774 | NVIDIA A100 80GB PCIe | 7acce0fa00 | 50 | 864 | 2.08e-17 | swap 736/736, shift 736/736 |
-| model | [mod01](runs/mod01/output/result.json) | 8408775 | NVIDIA A100-PCIE-40GB | 7acce0fa00 | 72 | 1792 | 2.50e-16 | swap 1696/1696, shift 1696/1696 |
-| cost | [cost01](runs/cost01/output/result.json) | 8408777 | NVIDIA A100-PCIE-40GB | 7acce0fa00 | 125 | 528 | 2.67e-17 | coefficient_swap 168/168, coefficient_shift 168/168, swap 528/528, shift 528/528 |
-| native | [nat01](runs/nat01/output/result.json) | 8408854 | NVIDIA A100 80GB PCIe | b0041b5f7f | 48 | 48 | 6.24e-13 | coarse_swap 24/24, model_swap 24/24, model_shift 24/24 |
+| validate | [val01](../runs/val01/output/result.json) | 8408646 | NVIDIA A100-PCIE-40GB | 20c54207a2 | 27 | 2984 | 1.42e-15 | shift 641/641 |
+| ladder | [lad01](../runs/lad01/output/result.json) | 8408774 | NVIDIA A100 80GB PCIe | 7acce0fa00 | 50 | 864 | 2.08e-17 | swap 736/736, shift 736/736 |
+| model | [mod01](../runs/mod01/output/result.json) | 8408775 | NVIDIA A100-PCIE-40GB | 7acce0fa00 | 72 | 1792 | 2.50e-16 | swap 1696/1696, shift 1696/1696 |
+| cost | [cost01](../runs/cost01/output/result.json) | 8408777 | NVIDIA A100-PCIE-40GB | 7acce0fa00 | 125 | 528 | 2.67e-17 | coefficient_swap 168/168, coefficient_shift 168/168, swap 528/528, shift 528/528 |
+| native | [nat01](../runs/nat01/output/result.json) | 8408854 | NVIDIA A100 80GB PCIe | b0041b5f7f | 48 | 48 | 6.24e-13 | coarse_swap 24/24, model_swap 24/24, model_shift 24/24 |
 
 5 completed jobs used 322 allocated GPU-seconds (0.089444 GPU-hours of 40). All job directories were removed after checksum verification. No measurement was retracted. The coarse-lattice score is retained only for its sampled points. The study leaves longer horizons, other wave families, offline amortisation and specialised low-rank comparisons open.
 

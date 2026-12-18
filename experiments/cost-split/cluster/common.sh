@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 export TMPDIR="$PWD/.tmp"
 mkdir -p .tmp
 A=${1:?attempt required}
-[[ "$A" =~ ^(b2|b3|easy|shear|hard|landau|stream|report)_[0-9]+$ ]]
+[[ "$A" =~ ^(b2|b3|easy|shear|hard|fine|landau|stream|report)_[0-9]+$ ]]
 TAG=${A%_*}
 NS=/cluster/tufts/paralab/tawal01/cost-split
 SSH="ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=.tmp/cs.sock -o ControlPersist=600 -o ConnectTimeout=30"

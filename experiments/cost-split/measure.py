@@ -204,7 +204,10 @@ def measure(panel,cfg,L,name,refs,inputs,rng,out,plan):
 
 
 def main(tag):
-    cfg = PLAN['panels'][tag]
+    core = 'hard' if tag == 'fine' else tag
+    cfg = PLAN['panels'][core]
+    if tag == 'fine':
+        cfg = dict(cfg, **json.loads((HERE/'sensitivity.json').read_text()))
     assert jax.default_backend() == 'gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision == 'highest'
     print('x64=True precision=highest',flush=True)
@@ -212,11 +215,11 @@ def main(tag):
     assert os.environ['SLURM_JOB_NAME'].startswith('cs_')
     gpu = subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip()
     OUT.mkdir()
-    result = dict(panel=tag,plan=PLAN,commit=os.environ['SOURCE_COMMIT'],job=job,
+    result = dict(panel=tag,plan=PLAN,config=cfg,commit=os.environ['SOURCE_COMMIT'],job=job,
                   gpu=gpu,jax_backend=jax.default_backend(),version=jax.__version__,
                   precision='highest',dtype='float64',rows=[])
     module = 'burgers' if tag in ('b2','b3') else ('plasma' if cfg['d']==4 else 'fluids')
-    panel = importlib.import_module(module).Panel(tag,cfg)
+    panel = importlib.import_module(module).Panel(core,cfg)
     result.update(validation=panel.validation,parameters=panel.params,setup=panel.meta)
     print('pre-timing validation',panel.validation,flush=True)
     refs = []

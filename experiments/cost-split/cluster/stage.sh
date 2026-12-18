@@ -39,7 +39,8 @@ echo "$rev" > "$stage/COMMIT.txt"
     p=experiments/conv-ns2d/v2
     [[ "$TAG" == shear ]] && p=experiments/conv-ns2d/v3
     files+=("$lane"/{fluids,periodic}.py "$p"/{study.json,frozen.npz,flow.py,bank.py,reduced.py,lm.py,fd.py}) ;;
-  hard)
+  hard|fine)
+    if [[ $TAG == fine ]]; then files+=("$lane"/sensitivity.json); fi
     p=experiments/unified-head-span
     files+=("$lane"/{fluids,periodic}.py experiments/conv-ns3d/v2/{plan.json,engine.py,MODELS.sha256,selfconv.py}
             "$p"/cost/ns_query.py "$p"/hard/ns3d-hard/frozen_rank/frozen_128.json)

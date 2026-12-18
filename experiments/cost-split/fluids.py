@@ -89,7 +89,7 @@ class Panel:
         cfg = self.cfg
         steps = cfg['full']
         if method == 'CNAB2':
-            f = self.spectral(L,steps)
+            f = self.spectral(L,cfg.get('spectral_steps',steps))
             return lambda u,nu:(f(u,nu),{})
         if method == 'Strip':
             # Identical physical input and output contracts including tiling.

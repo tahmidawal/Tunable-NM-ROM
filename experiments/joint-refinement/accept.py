@@ -178,6 +178,8 @@ def verify(run):
     for text in ["source_commit="+commit+" job="+job,"jax_backend=gpu","x64=True precision=highest","ALL-DONE"]:
         assert text in log
     assert not re.search(r"out of memory|RESOURCE_EXHAUSTED|captured constants|captured.*bytes|no space left|OOM|Traceback",log+err,re.I)
+    assert all("hwloc_set_cpubind() failed" in line for line in err.splitlines() if line.strip()),err[:512]
+    receipt["affinity_errors"] = err.count("hwloc_set_cpubind() failed")
     out = archive/"output"
     r = read_json(out/"result.json")
     assert r["panel"]==panel and r["job"]==job and r["commit"]==commit and r["complete"] and not r["smoke"]

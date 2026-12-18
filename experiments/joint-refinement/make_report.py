@@ -222,7 +222,8 @@ def exclusions(data):
 
 def evidence(data):
     rows = []
-    for key,p in data["panels"].items():
+    records = list(data["panels"].items()) + [("A5 "+k,v) for k,v in data["dual"].items()]
+    for key,p in records:
         a = p["audit"]
         for who in ("model","full"):
             c = a["held_controls"][who]
@@ -230,6 +231,39 @@ def evidence(data):
                          fmt(a["max"]) if who=="model" else "",f'{c["rejected"]}/{c["count"]}',
                          fmt(c["swap"]),fmt(c["shift"])])
     return table(["Panel and path","Checks","Replays","Max gap","Rejected / tried","Swap min","Shift min"], rows)
+
+
+def reference_sensitivity(data,brief=False):
+    dual = data["dual"]
+    a,b = dual["original"],dual["corrected"]
+    j = a["job"]
+    host = j["affinity_errors"]>0
+    rows = []
+    for name,p in (("Finest grid",a),("Extrapolated",b)):
+        m,f = (p["groups"][k] for k in ("model","full"))
+        ref = p["reference"]
+        def time(g):
+            t = g["time"]
+            return interval(t["factor"],"×")+note("",t["provisional"] or host)
+        rows.append([name,pct(ref["median"]),pct(ref["max"]),ref["failed"],
+                     interval(m["width"])+note("",m["provisional"]),time(m),time(f)])
+    text = [
+        "### Burgers 3D reference sensitivity · descriptive",
+        f'This separate repeat [job {j["job"]}](runs/{j["attempt"]}/archive/output/result.json) followed amendment A5 after the original reference-proximity flags. Each row uses the very same timed calls, with a different reference. All case parameters and the development schedule matched. The registered estimates above remain provisional.',
+        r'With coarse, middle and fine nested solution fields $u_c,u_m,u_f$, we compare $u_f$ with $v_f=(4u_f-u_m)/3$. The second diagnostic is the unscaled peak difference between $v_f$ and $v_m=(4u_m-u_c)/3$, normalized by the initial field. This assumes a common leading second-order term. Agreement of the corrections cannot certify the error against the continuum.',
+    ]
+    if host:
+        text.append(f'The [log](runs/{j["attempt"]}/archive/logs/{j["job"]}.err) records {j["affinity_errors"]} failed attempts to bind host threads to CPUs. The GPU preflight passed. Because host scheduling may affect elapsed time, both repeat time fits are provisional. Only the difference between references within this repeat is informative here.')
+    text.append(table(["Reference","Median uncertainty","Maximum uncertainty","Failed checks","Width order $p$","Model time","Full time"],rows))
+    if not brief:
+        records = []
+        for key in a["groups"]["model"]["order"]:
+            u,v = (p["groups"]["model"]["rows"][key] for p in (a,b))
+            records.append([u["width"],pct(u["error"])+note("",u["provisional"]),u["ref_close"],
+                            pct(v["error"])+note("",v["provisional"]),v["ref_close"]])
+        text += [table(["Width","Finest peak","Close","Extrapolated peak","Close"],records),
+                 "The two reductions were also checked against the triangle inequality for every frame. Both sets of calls and diagnostic controls are included below."]
+    return "\n\n".join(text)
 
 
 def sensitivity(data):
@@ -277,10 +311,12 @@ def reports(data):
     status = (f'{len(data["jobs"])} Tufts jobs used {hours} GPU-hours in `joint-refinement`. '
               f'{clean} of {len(panels)} panels passed every reference check. '
               'Individual rows also flag proximity to reference uncertainty.')
-    checks = sum(p["audit"]["checks"] for p in panels.values())
-    reps = sum(p["audit"]["replays"] for p in panels.values())
-    largest = max(p["audit"]["max"] for p in panels.values())
-    verified = (f'Independent checks covered {checks} scored calls and {reps} saved model trajectories. '
+    audits = [p["audit"] for p in (*panels.values(),*data["dual"].values())]
+    checks = sum(a["checks"] for a in audits)
+    reps = sum(a["replays"] for a in audits)
+    largest = max(a["max"] for a in audits)
+    verified = (f'Independent verification covered {checks} score checks and {reps} replays from saved model coefficients. '
+                'The dual-reference repeat counts each held-out comparison and replay separately. '
                 f'The largest discrepancy was {fmt(largest)}. Both case swaps and cyclic shifts broke agreement '
                 'on real held-out data for each model and full solver.')
     history = ("The original local launch guard counted agent prompts. The coordinator replaced it with the shared scope lock. "
@@ -323,6 +359,7 @@ def reports(data):
              "### Same targets near the most accurate shared result",
              "This descriptive comparison was added after examining the NS 2D and Landau results. It uses the best median error both solvers can attain as the tighter target and twice that value as the looser target. It preserves the same eligibility and paired resampling rules. See amendment A2 in the registration.",
              overlap(data,"tight"),
+             reference_sensitivity(data),
              "## Verification and execution", verified,
              r'The agreement threshold is $10^{-8}$. We reopened coefficients and reconstructed fields by host matrix multiplication for Burgers, independent Fourier evaluation for NS and a second neural evaluation for Vlasov. Full solver fields used a separate sum-of-squares reduction. Each negative control uses another case’s reference or shifts the evolved frames by one place.',
              evidence(data),jobs(data),
@@ -331,7 +368,8 @@ def reports(data):
     entry = ["## 2026-12-18","### Joint refinement at fixed output resolution",
              "Branch `exp/2026-12-18-joint-refinement`, lane `experiments/joint-refinement/`. "+status,
              jobs(data),"Time and nonlinear update multipliers for halving median error along each fitted front follow. Brackets give paired case bootstrap intervals.",
-             summary(data),reading(data),overlap(data),floors(data),verified,exclusions(data),history,caveats,
+             summary(data),reading(data),overlap(data),floors(data),reference_sensitivity(data,True),
+             "### Joint refinement checks and limitations",verified,exclusions(data),history,caveats,
              "See `experiments/joint-refinement/DESIGN.md`, `REPORT.md` and `checks/fits.json` for the registration, interpretation and raw-result links."]
     # The coordinator pastes this entry into the project-root log.
     handoff = ("\n\n".join(entry)+"\n").replace("](runs/","](experiments/joint-refinement/runs/")

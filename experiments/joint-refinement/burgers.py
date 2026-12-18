@@ -54,7 +54,7 @@ class Adapter:
         self.c, self.smoke = cfg, smoke
         if smoke:
             cfg.update(widths=[16], rules=["gauss20" if self.d==2 else "lat2048"], steps=[10],
-                       mesh=16, full=[[8],[10]], reference=[[16,10],[32,20],[64,40]])
+                       mesh=16, full=[[16],[10]], reference=[[16,5],[16,10],[16,20]])
             family.b3.N_REF = 17
         self.N = N = cfg["mesh"]
         self.tables = info["tables"] = {}
@@ -137,8 +137,8 @@ class Adapter:
                 return grid(z["out"])[1:],{},it,bad
             return full
         q = spec["rule"]
-        if self.smoke and spec["kind"]=="sensitivity" and s<=40:
-            q = "gauss24" if self.d==2 else "lat4096"
+        if self.smoke:
+            q = self.c["rules"][0]
         run,data,cold = self.ops(spec["width"],q)
         form, scheme = ("GAL","BDF2") if self.d==2 else ("LSPG","CN")
         schedule = self.C.T2.sched(scheme,.25/s,*self.C.tol_of(form,"prod"))

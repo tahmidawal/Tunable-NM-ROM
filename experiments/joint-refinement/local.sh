@@ -7,10 +7,5 @@ export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 JAX_EN
 source /etc/profile.d/jax-mem.sh
 exec 8>.tmp/local.lock
 flock -x 8
-while true; do
-    count=$(pgrep -c -f 'jaxrun' || test "$?" = 1)
-    if [[ "$count" =~ ^[012]$ ]]; then break; fi
-    echo "Waiting for local capacity ($count matches)" >&2
-    sleep 20
-done
-JAX_DEFAULT_MATMUL_PRECISION=highest jaxrun /home/tahmid/Dev/.venv/bin/python "$@"
+export JAX_DEFAULT_MATMUL_PRECISION=highest
+bash /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-conv-consolidated/experiments/conv-consolidated/local-slot.sh /home/tahmid/Dev/.venv/bin/python "$@"

@@ -1,3 +1,5 @@
+Resolved by the coordinator on 2026-12-18.
+
 # Local smoke admission for joint refinement
 
 May this lane replace the raw process count in the brief with the coordinator's shared [local-slot.sh](../../../2026-12-18-conv-consolidated/experiments/conv-consolidated/local-slot.sh) for every local invocation?

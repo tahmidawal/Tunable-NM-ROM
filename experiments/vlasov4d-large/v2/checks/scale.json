@@ -1,0 +1,51 @@
+{
+ "job": {
+  "attempt": "v2s",
+  "job": "8475181",
+  "seconds": 221,
+  "panel": "scale",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "commit": "85316b56e46e01d4d151cb482bf7e544c07cd1c2",
+  "result_sha256": "bfba04eb07cd71e9bfbc73d81202beca1c8fb167ebd407424ecfbda35ef34993",
+  "files": {
+   "LOGS.sha256": "a511d9fa36bb060400293f2845761cc0b16d7011f06cf272c2d2284d67bc3b21",
+   "OUTPUTS.sha256": "f8c55d1134a5ffb6b1f53743384cbf6428dbb2095cd7546ab2942a1e9ccb895c",
+   "MANIFEST.sha256": "9e9c37d79380fea38ce8c9f8d296758a7c71de0145a8cce86073d01060b97378",
+   "PULL.sha256": "f8c55d1134a5ffb6b1f53743384cbf6428dbb2095cd7546ab2942a1e9ccb895c"
+  }
+ },
+ "checks": {
+  "real": {
+   "count": 165,
+   "failed": 0,
+   "max_gap": 1.176836406102666e-14,
+   "min_gap": 0.0
+  },
+  "swap": {
+   "count": 30,
+   "failed": 30,
+   "max_gap": 0.04303880204807328,
+   "min_gap": 0.0003030678516382536
+  },
+  "shift": {
+   "count": 30,
+   "failed": 30,
+   "max_gap": 0.8176437223869585,
+   "min_gap": 0.002905216192330362
+  }
+ },
+ "rates": [
+  -0.5005519115893945,
+  -0.4985001493340052,
+  -0.5154350061826832,
+  -0.5080352923746414,
+  -0.5186541539600678,
+  -0.5109047268076587
+ ],
+ "physics": [
+  {},
+  {},
+  {}
+ ],
+ "gaps": []
+}

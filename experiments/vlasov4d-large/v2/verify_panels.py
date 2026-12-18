@@ -31,8 +31,13 @@ def network(w,t,n):
 
 
 def factors(w,n,m):
-    U = resample(network(w,'x',112),n,axis=0)
-    V = resample(network(w,'v',128),m,axis=0)
+    # Resampling down directly applies a low-pass filter. Evaluate the entire
+    # trigonometric interpolant on a common refinement and sample the requested nodes.
+    def cardinal(z,size):
+        length = np.lcm(len(z),size)
+        return resample(z,length,axis=0)[::length//size]
+    U = cardinal(network(w,'x',112),n)
+    V = cardinal(network(w,'v',128),m)
     X = np.einsum('ia,jb,abd->ijd',U,U,w['spatial'],optimize=True)
     return X.reshape(n*n,-1),V
 

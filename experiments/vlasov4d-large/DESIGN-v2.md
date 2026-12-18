@@ -108,3 +108,7 @@ Compare signed effective decay or growth of density mode $(12,1)$ by a least-squ
 ## Amendment V2-A1 · Device storage after first match attempt
 
 The first matching allocation, 8475180 on A100 80 GB, logged repeated out-of-memory requests for a full trajectory during early execution. Some timings printed, so the partial version is preserved and excluded in entirety under the log gate. Stop only this invalid allocation by checked numeric ID. For the replacement move the reference to host memory after preparing the verification projections and copy it back only during scoring, outside timing. Request the CUDA asynchronous allocator and 92% memory fraction instead of 80%. Repeat all cases and configurations on one GPU from the beginning with exactly the same checkpoint, equations, order, menu, timing boundaries, matching and diagnostics. The independent scaling job is unchanged.
+
+## Verification amendment V2-A2 · Independent resampling implementation
+
+The first offline replay of 8475181 failed its spatial Gram check at the first smaller grid. Direct downsampling with SciPy resample truncates the spectrum. The registered decode evaluates the entire trigonometric interpolant. Use SciPy upsampling to the least common refinement followed by striding in the independent checker. Retain the original checker in the history of V2-A1. This changes neither the measured code nor the tolerance, cases, costs, errors or fit rules. Both audit outcomes are described in the report.

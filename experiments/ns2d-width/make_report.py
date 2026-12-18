@@ -1,9 +1,10 @@
-"""Derive both closeout documents from the verified JSON. Never regenerate from notes."""
+"""Derive both closeout documents from verified fits and saved training and trial bases."""
 from pathlib import Path
 import json
 import argparse
 from figure import chart
 from sections import correction,diagnosis,timing,component_costs,width_summary,criteria,match_summary,artifacts,tests_summary
+from sections import BANK,trial_spaces,untested
 
 
 def pct(x):
@@ -40,25 +41,33 @@ def render(f):
         a=levels[-1]
         status='passed' if a['repaired'] else 'failed'
         tag='' if a['converged'] else ' (descriptive, time check failed)'
-        findings.append(f"{method} {status} the registered repair criterion. At widths {w} its medians were "
+        findings.append(f"{method} with the training POD bank {status} the registered width criterion. At widths {w} its medians were "
                         f"{vector(a['median'])} and the width slope was {interval(a['slope'],a['ci'])}{tag}.")
     headline=' '.join(findings)
+    result,method_note,cosine_note,caption,cosine_table=trial_spaces(f,table)
+    skipped=untested(f)
     reason,numerics,test_effect,band_note,contrast=diagnosis(f,pct,interval,table)
     withdrawn=correction(f)
     ratios=match_summary(f,pct)+" "+timing(f,vector)
     write('# How the span width affects double shear rollouts')
     write(f"These [registered comparisons](DESIGN.md) use {c['cases']} previously published evaluation cases. "
           "Results are final for this training set, Fourier band, horizon and timing menu.")
-    write("**Held-out result.** The refitted bank reversed the width trend on the double shear layer. "+headline)
+    write(result)
+    write(headline)
     changes=width_summary(f,pct)
     write(changes)
     write(reason)
     write(ratios)
-    write("![Held-out rollout error and best projection by bank width](widths.svg)")
-    write(f"Development chose the {win['bank']} bank and {win['test']} tests. "
+    write("![Held-out rollout error and best projection for the v3 learned and training POD banks](widths.svg)")
+    write(f"Development chose the training POD bank and {win['test']} tests. "
           f"The absolute target was {pct(c['target'])}. "
           f"At the widest setting GAL reached {pct(f['floors']['GAL'][-1]['median'][-1])} "
           f"and LSPG reached {pct(f['floors']['LSPG'][-1]['median'][-1])}.")
+    write("## How the training POD bank changes the trial space")
+    write(method_note)
+    write(caption)
+    write(cosine_table)
+    write(cosine_note)
     write("## What changes with width on development cases")
     write(f"Training used seed {c['train_seed']} and network seed {c['net_seed']}. "
           f"Selection used {c['dev_count']} separate cases from seed {c['dev_seed']}. "
@@ -67,15 +76,16 @@ def render(f):
     write(r"At each frame the squared error splits into the squared best projection error and the squared drift from "
           r"those coefficients, all at the recovered translation. The two components can peak at different times.")
     write(table(['Bank','Best projection','Leading column omitted'],
-                [[b,vector(d['projection']['median']),vector(d['omit']['median'])] for b,d in dev.items()]))
-    write(f"The original bank uses the v3 training objective. The refit trains only the output weights of a newly initialized, "
-          f"frozen SiLU network over the same training-derived features. A singular value decomposition orders the directions that best represent the {c['train_count']} training trajectories within this network’s span. The refit drops the high-frequency penalty. "
+                [[BANK[b],vector(d['projection']['median']),vector(d['omit']['median'])] for b,d in dev.items()]))
+    write(f"The original learned bank uses the v3 training objective. The training POD bank uses the same "
+          f"{c['train_count']} training trajectories and a newly initialized, frozen SiLU network. "
+          "Only the output weights are fitted, with the high-frequency penalty removed. "
           f"Active tests cover at least {pct(c['energy'])} of each column. Full tests include the entire retained band.")
-    write(f"The new readout retained {f['training']['rank']} feature directions. The energy threshold was fixed, so the actual number of tests changed with the bank. The table gives nominal real test counts, compressed LSPG row counts, and the relative discrepancy between the refitted interaction tensor and its denser check.")
+    write(f"The training POD calculation retained {f['training']['rank']} feature directions. The energy threshold was fixed, so the actual number of tests changed with the bank. The table gives nominal real test counts, compressed LSPG row counts, and the relative discrepancy between the training POD interaction tensor and its denser check.")
     write(tests_summary(f,table))
     write(f"Production uses {c['mesh_steps']} steps at tolerance {c['prod']:g}. Both tight development panels use {c['steps'][-1]} steps at {c['tight']:g}. The registered held-out floor checks use their own step ladders below.")
     write(table(['Bank','Tests','GAL production','LSPG production','GAL tight','LSPG tight','Preferred','Geometric mean'],
-        [[v['bank'],v['test'],*[vector(dev[v['bank']][v['test']]['rollout'][k]['median']) for k in
+        [[BANK[v['bank']],v['test'],*[vector(dev[v['bank']][v['test']]['rollout'][k]['median']) for k in
             ('GAL80','LSPG80','GAL640','LSPG640')], 'ineligible' if not v['eligible'] else str(v['preferred']),pct(v['score'])]
          for v in f['choice']['candidates']]))
     write('Preference required stable adjacent medians and improvement at the widest setting in all panels. '
@@ -84,7 +94,7 @@ def render(f):
     write('### Accumulation and testing')
     write(withdrawn)
     write(table(['Bank','Tests','Width','First drift','Peak drift','Tail share','Restart drift','Power'],
-          [[bank,test,r,pct(d['early'][i]),pct(d['peak'][i]),pct(d['tail'][i]),pct(d['reset'][i]),f"{d['power'][i]:.3g}"]
+          [[BANK[bank],test,r,pct(d['early'][i]),pct(d['peak'][i]),pct(d['tail'][i]),pct(d['reset'][i]),f"{d['power'][i]:.3g}"]
            for bank in dev for test in ('active','full') for d in [dev[bank][test]] for i,r in enumerate(widths)]))
     a=dev['original']['active']
     write(f"At width {widths[-1]}, restarting the original GAL from each projected frame changed median peak "
@@ -107,6 +117,7 @@ def render(f):
           f"at {c['mesh_steps']} steps. Test change switches to full tests at the fine step.")
     write(numerics)
     write(test_effect)
+    write(skipped)
     write(band_note)
     write(contrast)
     write('## Width floors on the sealed cohort')
@@ -114,7 +125,7 @@ def render(f):
     write(f"Evaluation used seed {c['seed']}, output side {c['output']}, reference side {c['ref_grid']} "
           f"and {c['reference']} reference steps. Intervals at {pct(f['criteria']['confidence'])} confidence use paired case resampling with {c['bootstrap']} "
           f"draws and seed {c['boot_seed']}. Width slopes regress log medians on log width.")
-    write(table(['Method','Published v3 medians','Published v3 slope','Selected medians','Selected slope'],
+    write(table(['Method','Published v3 medians','Published v3 slope','Training POD medians','Training POD slope'],
                 [[m,vector(old[m]['median']),interval(old[m]['rate'],old[m]['ci']),vector(a['median']),
                   interval(a['slope'],a['ci'])+('' if a['converged'] else ' descriptive')]
                  for m,levels in f['floors'].items() for a in [levels[-1]]]))
@@ -130,18 +141,18 @@ def render(f):
           f"and median audit distance each below {pct(c['floor'])} of the fine median. "
           f"Outliers above {c['outlier']} times the median stay in the comparison.")
     write('## Accuracy-matched queries')
-    write(f"Published ratios use job {f['history']['match2']['job']}. The selected model and all its comparators ran together in job {next(j['job'] for j in jobs if j['attempt'].startswith('match'))}.")
+    write(f"Published ratios use job {f['history']['match2']['job']}. The training POD model and all its comparators ran together in job {next(j['job'] for j in jobs if j['attempt'].startswith('match'))}.")
     write(f"Each GPU job measures the complete host query with {c['match_reps']} repetitions per case. "
           f"The model takes {c['mesh_steps']} steps. Classical steps {vector(c['match_steps'],str)} cross "
           f"strip PS sides {vector(c['match_grids'],str)}, square PS sides {vector(c['match_square'],str)} "
           f"and strip FD sides {vector(c['match_fd'],str)}. Each timed output supplies its own score. "
           "Only within-job ratios are meaningful. Intervals are conditional on finding a match and exclude retiming or retraining uncertainty. Each resample holds stability fixed and selects the fastest eligible median time again.")
-    write(f"The largest change in a frame score across repetitions was {f['rep_gaps'][0]:.3g} in v3 and {f['rep_gaps'][1]:.3g} in the repeat. Both menus used the same random order from seed {c['timing_seed']}. The selected model’s stage times are medians over repetitions and then cases. Separate medians need not sum to the total.")
+    write(f"The largest change in a frame score across repetitions was {f['rep_gaps'][0]:.3g} in v3 and {f['rep_gaps'][1]:.3g} in the repeat. Both menus used the same random order from seed {c['timing_seed']}. The training POD model’s stage times are medians over repetitions and then cases. Separate medians need not sum to the total.")
     write(component_costs(f,table))
     for window,count in [('dense',c['outputs']),('outputs',c['outputs']//4)]:
         write(f'### Maximum over {count} evolved times')
         data=[]
-        for label,panel in [('v3',old['match']),('Selected',f['match'])]:
+        for label,panel in [(BANK['original'],old['match']),(BANK['refit'],f['match'])]:
             excluded=[n for n,v in panel['configurations'].items() if not v[window]['stable']]
             write(f"{label} excluded "+(', '.join(excluded) if excluded else 'no configurations')+'.')
             for r in widths:
@@ -171,6 +182,7 @@ def render(f):
             'other training seeds or flows without strip symmetry.')
     write(limits)
     write('## Glossary')
+    write('- **Trial space, training POD and principal cosines.** The trial space contains every velocity field the bank can represent at a fixed alignment. Proper orthogonal decomposition orders directions by how much training data variation they capture. Principal cosines measure alignment between spaces. A smallest cosine close to unity means even their least aligned directions are close.')
     write('- **Bank, width, projection and drift.** The bank is an ordered list of velocity fields. Width counts fields used. Projection gives the closest representable reference at fixed translation. Drift measures how far the computed coefficients move from that best fit. Tail share isolates drift in the added columns. Power measures the nonlinear contribution to the rate of change of kinetic energy.')
     write('- **SiLU, GAL, LSPG, tests.** SiLU is the neural activation. Galerkin projects the equation onto trial directions. Least-squares Petrov–Galerkin minimizes the norm of the tested residual. Tests are Fourier directions used to measure equation errors. Production and tight refer to stopping tolerances.')
     write('- **Gram, mass, Jacobian.** These matrices measure column overlaps, the tested time derivative and the derivative of the midpoint equations. A large condition number indicates sensitivity to small errors. Quadrature samples products to form the reduced equations.')
@@ -185,7 +197,8 @@ def render(f):
     write('- **Attempt, job, commit, gap, swap and shift.** An attempt runs as a scheduler job from a specific code revision. Gap is the largest disagreement in independent scoring. Swap and shift are the smallest discrepancies among deliberately mismatched cases and times.')
     entry="\n\n".join(["## 2026-12-18",'### Double shear width study on exp/2026-12-18-ns2d-width',
         'Results under `experiments/ns2d-width/` from the Tufts `ns2d-width` namespace. '+verify,
-        f"Development selected the {win['bank']} bank and {win['test']} tests. "+headline,changes,reason,ratios,withdrawn,limits])
+        result,method_note,cosine_note,
+        f"Development selected the training POD bank and {win['test']} tests. "+headline,changes,reason,skipped,ratios,withdrawn,limits])
     return {'widths.svg':chart(f),'REPORT.md':'\n\n'.join(articles)+'\n','LAB-LOG-ENTRY.md':entry+'\n'}
 
 

@@ -1,4 +1,73 @@
 """Numerically grounded report sections shared by both closeout files."""
+import hashlib
+from pathlib import Path
+
+import numpy as np
+
+
+BANK = {'original': 'v3 learned', 'refit': 'Training POD'}
+
+
+def trial_spaces(f,table):
+    """Compare the two saved orthonormal prefixes in the same velocity coordinates."""
+    root=Path(__file__).resolve().parent
+    choice=f['choice']
+    assert choice['winner']['bank']=='refit'
+    prior=root/'runs'/choice['proofs']['original']['attempt']/'archive/frozen.npz'
+    current=root/'frozen.npz'
+    for path,digest in [(prior,f['history']['train']['gate']['hashes']['bank.npz']),
+                        (current,choice['sha256'])]:
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==digest
+    with np.load(prior) as old,np.load(current) as new:
+        np.testing.assert_array_equal(old['k'],new['k'])
+        np.testing.assert_array_equal(old['pool'],new['pool'])
+        pod,trial=old['pool'],new['G']
+    widths=f['config']['widths']
+    r=widths[-1]
+    for basis in (pod[:,:r],trial[:,:r]):
+        np.testing.assert_allclose(basis.T@basis,np.eye(r),atol=1e-10,rtol=0)
+    cosines=[np.linalg.svd(pod[:,:n].T@trial[:,:n],compute_uv=False) for n in widths]
+    old_floor=f['old']['projection']['median'][-1]
+    new_floor=f['floors']['GAL'][-1]['projection']['median'][-1]
+    assert new_floor==f['floors']['LSPG'][-1]['projection']['median'][-1]
+    full=f['choice']['development']['original']['full']['rollout']['GAL640']['median']
+    result=("**The gain comes from changing the trial space.** The replacement is a training-data POD bank "
+            "(via the refit network). At width "
+            f"{r} the held-out median peak projection floor fell from {100*old_floor:.4f}% to "
+            f"{100*new_floor:.4f}%, a factor of {old_floor/new_floor:.2f}×. "
+            "We found no fix for the original learned bank. Even with full tests its development GAL error "
+            f"rose from {100*full[0]:.3f}% at width {widths[0]} to {100*full[-1]:.3f}% at width {r}.")
+    method=("The refit network takes the v3 training POD modes as input features. "
+            "The frozen layers use slightly perturbed pairs of opposite weights. The identity "
+            r"$\mathrm{SiLU}(x)-\mathrm{SiLU}(-x)=x$ lets ideal pairs pass these features through. "
+            "Fitting the output by singular value decomposition (SVD) gives the leading proper orthogonal "
+            "decomposition (POD) modes of the training snapshots projected into the frozen feature span.")
+    check=(f"At widths {widths[0]} and {widths[1]} the mean principal cosines differ from unity by "
+           f"{1-cosines[0].mean():.3g} and {1-cosines[1].mean():.3g}. At width {r} the smallest cosine is "
+           f"{cosines[-1].min():.6f}. The v3 pool itself comes from a randomized SVD. "
+           "These comparisons measure agreement with that approximation, without assuming exact equality "
+           "to the full training POD space.")
+    caption=(r"**Post-data check of the saved banks.** At each width $r$ the principal cosines are the singular "
+             r"values of $P_r^\top G_r$. The columns of $P_r$ are the first $r$ saved v3 training POD modes "
+             r"and $G_r$ contains the corresponding replacement bank in the same velocity coordinates.")
+    rows=table(['Width','Smallest principal cosine','Gap of mean cosine from unity'],
+               [[n,f'{s.min():.12f}',f'{1-s.mean():.3g}'] for n,s in zip(widths,cosines)])
+    return result,method,check,caption,rows
+
+
+def untested(f):
+    d=f['choice']['development']['original']['active']
+    tensor=max(b['gap'] for key,b in f['banks']['original'].items() if key.startswith('active/'))
+    return (f"The learned bank’s Gram condition number was {max(d['gram']):.5g}, "
+            "so we did not try QR reorthogonalization or pivoted truncation. "
+            f"The largest reduced Jacobian condition number was {max(d['jac']):.3g}, "
+            "so we did not try solver regularization. We used denser quadrature as a check only. "
+            f"The existing rule integrates the retained products exactly and the largest relative tensor "
+            f"discrepancy was {tensor:.3g}, so we did not try a replacement quadrature rule. "
+            "We kept the v3 test coverage rule for comparability and checked full testing. "
+            "We did not test the separate span energy rule. Its effect remains open.")
+
+
 def diagnosis(f,pct,interval,table):
     c=f['config']
     small,large=c['widths'][0],c['widths'][-1]
@@ -11,9 +80,9 @@ def diagnosis(f,pct,interval,table):
     b=refit['rollout']['GAL640']['median']
     answer=(f"On development, increasing width from {small} to {large} reduced the original bank’s best aligned error "
             f"from {pct(p[0])} to {pct(p[-1])}. Yet GAL rollout error rose from {pct(a[0])} to {pct(a[-1])}. "
-            f"Median peak drift from the projected coefficients grew from {pct(orig['peak'][0])} to {pct(orig['peak'][-1])}. "
+            f"Accumulating coefficient drift explains the v3 rise. Median peak drift from the projected coefficients grew from {pct(orig['peak'][0])} to {pct(orig['peak'][-1])}. "
             f"At the largest width the extra columns carried a median {pct(orig['tail'][-1])} of squared drift at its peak. "
-            f"The refit used the same rule for choosing tests and brought the widest GAL error to {pct(b[-1])}.")
+            f"The training POD bank used the same rule for choosing tests and brought the widest GAL error to {pct(b[-1])}.")
     s=d['sensitivity']
     full=d['full']
     num=(
@@ -33,12 +102,12 @@ def diagnosis(f,pct,interval,table):
     band=post['omitted']
     note=(f"**Post-data diagnostic A2.** The median peak reference norm outside the bank’s allowed Fourier band "
           f"was {pct(band['median'][0])} [{pct(band['median_ci'][0][0])}, {pct(band['median_ci'][1][0])}]. "
-          f"Even exact coefficients cannot recover these modes. The refitted width-{large} projection reached "
+          f"Even exact coefficients cannot recover these modes. The training POD projection at width {large} reached "
           f"{pct(dev['refit']['projection']['median'][-1])}, close to that bound. "
           f"Independent sums over velocity and vorticity agreed to {band['gap']:.3g}. "
           f"The following paired ratios compare width {large} to {small} on development only.")
     tab=table(['Bank','Tests','GAL median error ratio [interval]','GAL median drift ratio [interval]'],
-              [[bank,t,*[interval(d['value'],d['ci']) for d in (post[bank][t]['error'],post[bank][t]['drift'])]]
+              [[BANK[bank],t,*[interval(d['value'],d['ci']) for d in (post[bank][t]['error'],post[bank][t]['drift'])]]
                for bank in ('original','refit') for t in ('active','full')])
     return answer,num,test,note,tab
 
@@ -60,7 +129,7 @@ def timing(f,vector):
         return vector([panel[str(r)]['choices'].get('joint',{}).get('speedup') for r in f['config']['widths']],
                       lambda v:f'{v:.4f}×' if v is not None else 'unmatched')
     return (f"With both median and worst error matched, the dense-window classical-to-model time ratios were "
-            f"{ratios(f['old'],'dense')} in v3 and {ratios(f,'dense')} with the selected method. "
+            f"{ratios(f['old'],'dense')} in v3 and {ratios(f,'dense')} with the training POD bank. "
             f"On the sparse window they were {ratios(f['old'],'outputs')} and {ratios(f,'outputs')}, respectively. "
             "A ratio above unity favors the model.")
 
@@ -88,7 +157,7 @@ def width_summary(f,pct):
                    for i in range(1,len(y)) if y[i]>y[i-1]]
         trend=('Median error rose from '+', then from '.join(increases)+'.') if increases else 'No adjacent median rose.'
         parts.append(f"{method} had its lowest median at width {widths[minimum]} ({pct(y[minimum])}). {trend} "
-                     f"At width {widths[-1]} the v3 median was {factor:.2f} times the new median.")
+                     f"At width {widths[-1]} the v3 median was {factor:.2f} times the training POD median.")
     return ' '.join(parts)
 
 def criteria(f,pct):
@@ -96,7 +165,7 @@ def criteria(f,pct):
     d=f['floors']
     worst=max(max(y['checks'][1]) for panel in d.values() for y in panel[-1:])
     a=f['criteria']
-    return (f"The registered repair criterion allows at most a {pct(a['rise'])} rise between adjacent medians. "
+    return (f"The registered width criterion allows at most a {pct(a['rise'])} rise between adjacent medians. "
             f"It requires a time-converged slope with upper interval endpoint below {a['upper']:g} "
             "and a lower error than v3 at the widest setting. "
             f"The largest final time-refinement distance was {pct(worst)} of the median error "
@@ -138,5 +207,5 @@ def tests_summary(f,table):
     for r in c['widths']:
         a,b=[f['banks'][k][f'active/{r}'] for k in ['original','refit']]
         rows.append([r,a['M'],b['M'],b['rows'],f"{b['gap']:.3g}"])
-    heading=['Width','Original tests','Refitted tests','Compressed rows','Tensor discrepancy']
+    heading=['Width','v3 learned tests','Training POD tests','Compressed rows','Tensor discrepancy']
     return table(heading,rows)

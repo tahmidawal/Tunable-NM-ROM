@@ -24,13 +24,13 @@ def chart(f):
     y=lambda v:367-260*(math.log(v)-lo)/(hi-lo)
     line=[]
     add=line.append
-    add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 451" width="980" height="451" role="img" aria-label="Median peak errors by bank width with case bootstrap intervals">')
+    add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 451" width="980" height="451" role="img" aria-label="Median peak errors by width for the v3 learned bank and the training POD bank via the refit network">')
     add('<rect width="980" height="451" fill="#fff"/><g font-family="DejaVu Sans, sans-serif" fill="#173144">')
     def text(x,h,label,size=14,anchor='middle',weight=400):
         add(f'<text x="{x}" y="{h:.2f}" text-anchor="{anchor}" font-size="{size}" font-weight="{weight}">{label}</text>')
     text(24,30,'Peak error on held-out cases',21,'start',650)
     text(24,55,'Median across cases · log scale',14,'start')
-    for i,label in enumerate(('v3 rollout','Selected rollout','v3 projection','Selected projection')):
+    for i,label in enumerate(('v3 learned rollout','Training POD rollout','v3 learned projection','Training POD projection')):
         x=471+i%2*240
         h=23+25*(i//2)
         dash='' if i<2 else 'stroke-dasharray="6 4"'

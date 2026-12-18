@@ -86,14 +86,15 @@ def build(F):
     failures += (f' The retry excluded {sum(v["rejected"] for v in q1["comparators"])} comparator observations for score disagreement, '
                  f'{sum(v["nonfinite"] for v in q1["comparators"])} for nonfinite values and '
                  f'{sum(v["fail"]-v["rejected"]-v["nonfinite"] for v in q1["comparators"])} for reference uncertainty.')
-    gate = (f'The largest model score discrepancy was {sci(max(v["model_gap"] for v in inv.values()),3)}. '
+    gate = (f'Independent reconstruction covered {sum(v["rollouts"] for v in inv.values())} saved model trajectories. '
+            f'The largest model score discrepancy was {sci(max(v["model_gap"] for v in inv.values()),3)}. '
             f'Including classical comparisons that passed the arithmetic check, the maximum was {sci(max(v["worst"] for v in inv.values()),3)}. '
             f'The smallest discrepancies after swapping cases and shifting output times were '
             f'{sci(min(v["negative_min"][0] for v in inv.values()))} and '
             f'{sci(min(v["negative_min"][1] for v in inv.values()))}. '
             f'The largest absolute change from the archived matching development scores was {sci(max(core["reproduction"]))}.')
-    caveats = (f'Across {len(inv)} accepted jobs, {sum(len(v["invalid"]) for v in inv.values())} saved rollouts missed stationarity, '
-               f'{sum(len(v["reference_failed"]) for v in inv.values())} missed the reference check and '
+    caveats = (f'Across {len(inv)} accepted jobs, {sum(len(v["invalid"]) for v in inv.values())} saved model rollouts missed stationarity, '
+               f'{sum(len(v["reference_failed"]) for v in inv.values())} model scores missed the reference check and '
                f'{sum(len(v["tolerance_failed"]) for v in inv.values())} paired solves missed the tolerance check. '
                f'{sum(x.get("descriptive",False) for x in q5)} primary timing fits and '
                f'{sum(x.get("descriptive",False) for x in confirm["cost"])} repeat fits are descriptive under the drift and accuracy rules.')
@@ -208,6 +209,9 @@ def build(F):
       'Drift compares the first and last round medians of complete queries as larger divided by smaller. '
       'Drift above 1.10 or any unresolved timed error makes the associated fit descriptive. '
       'Outliers exceed twice their case median. Each timed call supplied its own accuracy measurement.')
+    w("The near-zero evolution slope reflects a fixed reduced solve. The larger fields still have to be formed and transferred. "
+      "At the largest output size this accounts for most of the complete model latency. The different step counts and input "
+      "resolutions preclude an equal-accuracy speedup claim from these ladders.")
     w("### Post-data confirmation with a finer reference (A3)")
     k = repeat["reference_steps"]
     w(f'The original reference check failed for every full-order call at {P["cost_steps"][-1]} steps. '
@@ -259,10 +263,13 @@ def build(F):
         ("Qualified and descriptive","A qualified estimate passes the stated checks. A descriptive fit is shown with its limitation and cannot support a performance claim."),
         ("Provenance","The attempt identifies a job directory, source identifies its git revision, and seconds measure allocated GPU time. A dash means no estimate.")
     ]))
-    log = ["## Original-family Navier–Stokes convergence and cost",
+    log = ["## 2026-12-17","### Original-family Navier–Stokes convergence and cost",
            f'Lane `exp/2026-12-17-conv-ns3d` under `experiments/conv-ns3d/`. Accepted Tufts `conv-ns3d` jobs were {jobs}. '
            f'The lane used {charge} including failed attempts.',
            "\n".join("- "+s for s in summary),failures,gate+" "+caveats,
+           f'The {mesh["reference_steps"]}-step reference missed the accuracy check for the full-order timing ladder. '
+           f'The post-data repeat used {k} reference steps checked against {2*k}. Its largest reference change was '
+           f'{sci(max(x["gap"] for x in confirm["mesh"]["mesh"]))}. Primary and repeat times were fitted separately.',
            "The paper used a stored advection tensor. This study assembled it by shifted quadrature and checked its resolved limit. "
            "No paper measurement was retracted. "+limits,
            "The archives, generated `REPORT.md` and `checks/fits.json` are in the lane. The remote job directories were checksum-verified and removed."]

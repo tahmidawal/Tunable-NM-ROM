@@ -2,3 +2,9 @@
 .cache/
 .nw-cm-*
 runs/*/archive/output/fields.npz
+# Staging copies are identical to the commit-bound sources in the archive manifest.
+runs/*/*.py
+runs/*/job.sh
+runs/*/study.json
+runs/*/frozen.npz
+runs/*/archive/*.py

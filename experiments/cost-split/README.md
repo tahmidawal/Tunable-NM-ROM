@@ -11,7 +11,7 @@ The plotting and analysis programs require NumPy and Matplotlib. The reference r
 |`analyze.py`|Job IDs, accounting, source and result manifests, logs, individual calls and diagnostic arrays|Summary JSON and one JSON per figure|
 |`make_report.py`|Summary JSON|Report and coordinator entry|
 |`figures.py`|Per-figure JSON files|PNG files|
-|`test_stats.py`|Synthetic case effects|Bootstrap and window assertions|
+|`test_stats.py`|Synthetic case effects and deliberately corrupted samples|Bootstrap, window and archive assertions|
 
 The first three scripts support `--check`. PNG byte identity depends on the renderer version and fonts. Markdown byte identity requires only the retained JSON and the renderer source.
 

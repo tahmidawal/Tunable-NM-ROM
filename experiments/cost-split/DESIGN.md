@@ -55,3 +55,7 @@ On the two largest 3D NS grids at 160 steps the spectral method returned nonfini
 ### Verification amendment A3, 2026-12-18 after the first archives
 
 In addition to the job's coefficient replay, re-score the pulled sample arrays using a separate NumPy implementation when preparing the report. Repeat the case and time controls. Require agreement to the same registered tolerances. For an incomplete proxy ladder label the last three accepted points of each affected curve descriptive, without filling gaps or substituting a different throughput proxy. The analysis allocation runs the report twice for byte checks. It contributes to the budget, with its scheduler time recorded in `checks/accounting.json`.
+
+### Diagnostic amendment A4, 2026-12-18 after the shear archive
+
+For the registered sub-Nyquist labels, count modes removed by the inherited output mask. Also count signed indices outside the input FFT array, which can occur even before considering Nyquist aliasing. Derive both from the exact staged v3 bank. Show worst-case error beside these diagnostics, retain the original solver and gates, and make no accuracy claim for the coarse projection. This post-data diagnostic changes no timing or selection.

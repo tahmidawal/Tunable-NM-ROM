@@ -1,5 +1,6 @@
 """Validate a single-job ladder and fit paired case-bootstrap exponents."""
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -20,6 +21,13 @@ def digest(path):
         return hashlib.file_digest(f,'sha256').hexdigest()
 
 
+def source_bytes(rev,path):
+    staged = HERE/'sources'/rev/path
+    if (HERE/'sources').is_dir():
+        return staged.read_bytes()
+    return subprocess.check_output(['git','show',rev+':'+path],cwd=HERE)
+
+
 def verify(folder):
     ar = folder/'archive'
     ident,name,state,seconds,code,tres,wd = (folder/'accounting.txt').read_text().strip().split('|')
@@ -33,9 +41,7 @@ def verify(folder):
         h,p = line.split('  ',1)
         p = p.removeprefix('./')
         if p.startswith('experiments/'):
-            staged = HERE/'sources'/rev/p
-            raw = (staged.read_bytes() if (HERE/'sources').is_dir() else
-                   subprocess.check_output(['git','show',rev+':'+p],cwd=HERE))
+            raw = source_bytes(rev,p)
             assert hashlib.sha256(raw).hexdigest()==h,p
         else:
             assert digest(ar/p)==h
@@ -245,7 +251,24 @@ def analyze(job,data,out):
             and all(lookup['Model',s]['gap']<=PLAN['additivity'] for s in io['sizes'])):
             claim['io'] = bool(abs(io['estimate'][0]-classical['estimate'][0])<=PLAN['similar']
                                and claim['ratio']<1)
-    return dict(tag=tag,config=cfg,job=job,setup=data['setup'],validation=data['validation'],
+    setup = dict(data['setup'])
+    if tag=='shear':
+        # Compare the frozen wavenumbers with both the decoder's Nyquist
+        # mask and the signed indexing bounds of the inherited FFT gather.
+        raw = source_bytes(job['commit'],'experiments/conv-ns2d/v3/frozen.npz')
+        with np.load(BytesIO(raw)) as z:
+            k = z['k']
+        setup['band'] = np.max(np.abs(k),axis=0).tolist()
+        setup['modes'] = len(k)
+        setup['coarse'] = []
+        for L in cfg['sizes']:
+            masked = int(np.sum(np.max(np.abs(k),axis=1)>=L//2))
+            if masked:
+                ind = k//[8,1]
+                shape = np.array([L//8,L])
+                bad = int(np.sum(np.any((ind>=shape)|(ind< -shape),axis=1)))
+                setup['coarse'].append(dict(side=L,masked=masked,bounds=bad))
+    return dict(tag=tag,config=cfg,job=job,setup=setup,validation=data['validation'],
                 curves=curves,observations=items,claim=claim,proxy=base)
 
 

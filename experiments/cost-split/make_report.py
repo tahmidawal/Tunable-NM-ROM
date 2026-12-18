@@ -94,7 +94,15 @@ def evidence(p,plan):
             msg.append(f"Post-data sensitivity A2 uses {cfg['spectral_steps']} spectral steps. "
                        f"The {cfg['full']}-step FD-FFT and model were timed again in this allocation. All judgments in this panel are descriptive.")
     elif p['tag']=='shear':
-        msg.append('The small input grids can alias the shear profile and the decoder clips unresolved modes. The strip solver exploits the shorter streamwise period and returns the full square.')
+        setup = p['setup']
+        msg.append(f"The strip solver exploits the shorter streamwise period and returns the full square. "
+                   f"The bank has {setup['modes']} frequencies with largest absolute indices {setup['band'][0]} and {setup['band'][1]}. "
+                   "The following coarse grids can alias the input. The inherited projection gathers all frequencies, including indices outside "
+                   "the signed FFT array range on the smallest grid. The decoder masks frequencies at or above Nyquist. "
+                   "These rows time the inherited implementation. Their accuracy is provisional and cannot represent a fully resolved projection.")
+        msg.append(table(['Sub-Nyquist $L$','Masked modes','Out-of-range input indices','Worst provisional ROM error'],
+                         [[a['side'],a['masked'],a['bounds'],pct(next((r['worst'] for r in model if r['side']==a['side']),None))]
+                          for a in setup['coarse']]))
     elif p['tag'] in ('stream','landau'):
         msg.append('The input is a pair of scalar parameters. Its analytic projection does not read a dense distribution. The implicit march uses fixed-point iterations. Neither classical transport routine uses Krylov iteration.')
     elif p['tag'] in ('b2','b3'):
@@ -142,6 +150,8 @@ def evidence(p,plan):
             continue
         v = {k:median(val) for k,val in row['medians'].items()}
         flag = '' if row['accepted'] else ' (excluded)'
+        if key=='total' and any(row['side']==a['side'] for a in p['setup'].get('coarse',[])):
+            flag += ' (sub-Nyquist)'
         if key=='total':
             stages.append([str(row['side'])+flag]+[ms(v[t]) for t in ('encode','solve','decode','I/O','total')]+
                           [ms(v['solve']/row['steps']),pct(row['gap'])])
@@ -263,6 +273,7 @@ GLOSSARY = r"""- **Family and seed** identify a distribution of starting fields 
 - **ROM, bank, width and rule** mean reduced-order model, its learned basis functions, the number kept and the off-grid sample rule used to assemble the equations. A head maps a smaller set of variables into basis coefficients. A test is a smooth function used to measure residuals.
 - **NS** means Navier–Stokes. **CC** uses centered differences and Crank–Nicolson after a damped start. **UB** uses upwind differences and backward Euler. **CN/AB2** combines implicit Crank–Nicolson diffusion with explicit Adams–Bashforth advection. A strip is one repeating part of the domain. Strang splitting alternates transport in position and velocity.
 - **FD, FFT, DST** mean finite differences, fast Fourier transform and discrete sine transform. Spectral solvers evolve Fourier modes. The FFT or DST also inverts a constant-coefficient linear system directly.
+- **Nyquist limit** is half the sampling rate. A sub-Nyquist grid here cannot separate all the bank's frequencies. Aliasing makes distinct waves look alike at sampled locations. Masked modes are removed from the output. Out-of-range indices have no corresponding input array entry.
 - **Newton, LM and fixed point** are iterations to solve nonlinear equations. LM is damped Gauss–Newton for least squares. Fixed sweeps always perform the same number of updates. A fixed-point method repeats an update until its residual is small.
 - **CG, BiCGStab, MG-PCG** denote conjugate gradients, a Krylov method for nonsymmetric systems and conjugate gradients preconditioned by multigrid. A V-cycle corrects errors using progressively coarser and finer grids. A contraction factor is the residual norm after a cycle divided by its previous value. The geometric factor summarizes all cycles. Solution and trajectory gaps are relative norm differences from the manufactured field and the comparison run.
 - **Encode, march, decode, I/O, total** mean fitting the initial state, advancing coefficients, reconstructing physical fields, combined encode and decode, and independently timed complete latency. A split gap compares median summed stage time with complete latency. Times are milliseconds per query or divided by the number of steps. Counts average over steps within case and then take the case median.

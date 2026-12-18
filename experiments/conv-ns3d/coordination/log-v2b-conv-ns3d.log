@@ -1,0 +1,690 @@
+Reading additional input from stdin. Close stdin to start the turn.
+OpenAI Codex v0.179.0
+--------
+workdir: /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+model: gpt-6.3-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: xhigh
+reasoning summaries: none
+session id: 01a2863f-b32a-75e2-b95e-6490266d8c16
+--------
+user
+Coordinator follow-up after independent verification (all 96 ratios and 5 bootstrap intervals reproduced exactly — thank you). Three documentation-only fixes, no new GPU jobs, no change to any number or analysis: (1) In DESIGN-v2.md, give the 'Implementation note after the published replay and before fresh generation' a number and date (e.g. 'Amendment A1b, 2026-12-18 — implementation note, no rule changed'; keep its text), and add the date to A1's heading. Since the v1 study also has A1–A3, prefix v2 amendment references in REPORT.md as 'v2-A1' etc. or state clearly that they are v2 amendments. (2) Add to REPORT.md a sentence on timing environment: all seven v2 jobs ran on node pax010, each on its own H200; the three held-out jobs overlapped each other and dev_1/fine_1/verify_1; each ratio is timed within one job; drift checks stayed within 0.942–1.003 and slow calls ≤ 2 per panel; state that co-tenancy cannot be ruled out as a source of timing noise. Generate the drift numbers from the JSONs, do not type them. (3) In REPORT.md where the published E1 control range is quoted, also quote the median-matched published range and repeat (from v2/CONTROL.md data, generated). Regenerate via the lane's generator, run finalize.sh --check, commit, sync_github.sh, and update LAB-LOG-ENTRY.md if affected. Final message: short list of what changed and the commit/mirror hashes.
+codex
+I’ll check the amendment dates, job logs, and control rows, then update the generator and rerun the lane’s verification. I’ll keep the changes documentation-only and submit no jobs.
+exec
+/bin/bash -lc "set -eo pipefail; cd experiments/conv-ns3d; pwd; git status --short --branch; git log -6 --format='%h %ai %s' -- DESIGN-v2.md; grep -n -E '"'^#|implementation note|''^The first local'"' DESIGN-v2.md; cat v2/finalize.sh; cat finalize.sh; cat v2/combine.py" in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 0ms:
+/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d/experiments/conv-ns3d
+## exp/2026-12-17-conv-ns3d
+a36f942b03 2026-12-18 05:57:21 -0500 Verify projected references on the full holdout and separate failed timing outputs in A3
+c53a6c8c3c 2026-12-18 02:34:06 -0500 Retain first development results and register post-data resolution and LM checks
+fe820bdd01 2026-12-18 01:41:06 -0500 Accept full E1 replay and distinguish RK4 keys from reduced heads before unblinding
+e3711ab182 2026-12-17 21:50:32 -0500 Add pre-production FD-CG comparison and exact archival E1 replay
+b647c206d2 2026-12-17 21:48:37 -0500 Register harder family, full comparator menu, fresh holdout and E1 control
+1:# Harder Navier–Stokes study and accuracy-matched query cost
+5:## Inventory and frozen population
+17:## References and development questions
+28:## Matched comparison frozen before timing
+36:## Inference, acceptance and budget
+42:## Amendment A1, inventory correction before any production or fresh data
+48:## Implementation note after the published replay and before fresh generation
+50:The first local check mistook `rk4` for a reduced head by matching its initial letter. The published control job applied the stricter head check to those RK4 calls and passed it. It did not use that prefix for selecting winners. Correct the identifier test in validation, the fresh driver and bootstrap before unblinding so every RK4 candidate participates under the registered solver rules. A shadowed attempt name also prevented audit serialization and is corrected. These were implementation errors. No selection, menu, cohort, eligibility threshold or numerical method has changed. No fresh result existed under the defective implementation.
+52:## Amendment A2, post-data reference and solver sensitivity, 2026-12-18
+60:## Amendment A3, post-data cost sensitivity, 2026-12-18
+#!/bin/bash
+# Run from anywhere. One memory-limited process at a time.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ $# -gt 1 || ( $# == 1 && "$1" != --check ) ]]; then exit 2; fi
+bash local.sh v2/archive.py
+for a in replay_1 dev_1 fine_1 pair64_1 pair96_1 pair128_1 verify_1; do
+    bash local.sh -W error::RuntimeWarning v2/analyze.py "$a" "$@"
+done
+bash local.sh v2/combine.py "$@"
+bash local.sh make_report.py "$@"
+bash local.sh make_report.py --check
+for f in REPORT LAB-LOG-ENTRY; do
+    git show "4fd369650e:experiments/conv-ns3d/$f.md" | cmp - "$f-v1.md"
+done
+bash local.sh - <<'PY'
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import re
+for name in ["curves.svg","v2/matched.svg"]:
+    ET.parse(name)
+for name in ["REPORT.md","v2/MATCHES.md","v2/CONTROL.md"]:
+    p=Path(name)
+    lines=p.read_text().splitlines()
+    assert lines[0].startswith("# ") and [s for s in lines if s.startswith("## ")][-1]=="## Glossary"
+    for link in re.findall(r"\]\(([^)]*)\)",p.read_text()):
+        assert (p.parent/link).exists(),link
+    prev=0
+    for line in lines:
+        if line.startswith("| "):
+            k=line.count("|")
+            assert not prev or prev==k,(name,line)
+            prev=k
+        else:prev=0
+print("both studies regenerated, linked files present, tables and SVG documents valid")
+PY
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+bash local.sh -W error::RuntimeWarning fits.py
+bash local.sh make_report.py
+bash local.sh make_report.py --check
+"""Cross-job consistency, reference checks and presentation data."""
+import json, sys
+from collections import Counter
+from pathlib import Path
+import numpy as np
+from accept import HERE,load,P,sha
+
+def build():
+    folder=HERE/"checks"
+    kinds=["replay","dev","pair64","pair96","pair128","fine","verify"]
+    reports={k:load(folder/(k+".json")) for k in kinds}
+    audit={k:v["audit"] for k,v in reports.items()}
+    raw={k:load(HERE/"runs"/v["attempt"]/"archive/output/result.json") for k,v in audit.items()}
+    data={k:v["result"] for k,v in reports.items()}
+    assert len(set(a["job"] for a in audit.values()))==len(kinds)
+    seconds=sum(v["seconds"] for v in audit.values())
+    assert seconds<=40*3600
+    assert {p.name for p in (HERE/"runs").iterdir() if p.is_dir()}=={v["attempt"] for v in audit.values()}
+    checks={}
+    for key,base in [("fine","dev"),("verify","pair64")]:
+        assert raw[key]["parameters"]==raw[base]["parameters"]
+        items=data[key]["verification"]
+        old=([x["mesh"]["64"]["e"] for x in raw[base]["dev"]] if key=="fine" else
+             [x["e"] for x in raw[base]["panels"]["64_20"]["rows"]["r128_head"]["scores"]])
+        gap=max(abs(a-v["old"]) for a,v in zip(old,items))
+        assert gap<1e-7
+        checks[key]=dict(gap=gap,head=max(abs(v["new"]-v["old"]) for v in items),
+                         project={m:max(x["project"][m] for x in items) for m in items[0]["project"]},
+                         **{k:max(v[k] for v in items) for k in ["half","tail","space"]})
+        for v in items:
+            assert max(v["half"],v["tail"])<1e-5
+    def passed(k,case,n,error):
+        q=data[k]["verification"][case]
+        return max(q["tail"],q["half"],q["project"][str(n)])<min(.01*error,1e-5)
+    d=raw["dev"]["dev"]
+    q2fails=sum(any(not passed("fine",i,n,x["e"]) for n,x in v["mesh"].items()) for i,v in enumerate(d))
+    for key,line in data["dev"]["q5"].items():
+        axis,method,part=key.split("_")
+        pairs=list(zip(P["outputs"],[40 if method=="head" else 160]*4)) if axis=="n" else [(64,k) for k in P["steps"][:-1]]
+        cases=[[v["cost"][str(n)][f"{method}_{t}"][0] for n,t in pairs] for v in d]
+        line["postfail"]=sum(any(x.get("failed") or x["e"]>1 or not passed("fine",i,n,x["e"])
+                                 for (n,t),x in zip(pairs,case)) for i,case in enumerate(cases))
+        line["errors"]=[float(np.median(z)) if (z:=[v[j]["e"] for v in cases if not v[j].get("failed")]) else None for j in range(len(pairs))]
+        line["invalid"]=sum(bool(x.get("failed") or x["e"]>1) for row in cases for x in row)
+        if method=="cn":
+            subset=pairs if axis=="n" else pairs[1:]
+            times=[]
+            for i,v in enumerate(d):
+                trials=[v["cost"][str(n)][f"cn_{t}"] for n,t in subset]
+                if all(not trial.get("failed") and trial["e"]<=1 and passed("fine",i,n,trial["e"]) for (n,t),group in zip(subset,trials) for trial in group):
+                    times.append([float(np.median([z["query"]*1e3 for z in group])) for group in trials])
+            from analyze import fit,clean
+            line["sensitivity"]=clean(fit([n**3 if axis=="n" else t for n,t in subset],times))
+    devfail=Counter(x.get("failed") or "above one" for row in d for x in row["full"].values()
+                    if x.get("failed") or x.get("e",0)>1)
+    panels={}
+    for n in P["N"]:
+        kind=f"pair{n}"
+        assert raw[kind]["parameters"]==raw["verify"]["parameters"]
+        for label,panel in data[kind].items():
+            op=raw[kind]["panels"][label]
+            panel["settings"]=op["settings"]
+            fault=Counter()
+            for k,x in op["rows"].items():
+                if k in op["settings"]:continue
+                for z in x["scores"]:
+                    if z.get("failed"):fault[z["failed"]]+=1
+                    elif z["e"]>1:fault["above one"]+=1
+            panel["faults"]=dict(fault)
+            for row in panel["rows"]:
+                s=op["rows"][row["arm"]]["scores"]
+                row["postfail"]=sum(not passed("verify",i,n,x["e"]) for i,x in enumerate(s))
+                assert row["e1"]==row["aug"],"Present both separate rows if results differ"
+                assert row["aug"]["error"]<=row["target"]
+                assert row["aug"]["ms"]/row["ms"]==row["aug"]["ratio"]
+                assert not row["postfail"] and all(g["ok"] for g in panel["stability"].values())
+            panels[label]=panel
+    for name in ["pair64","pair96","pair128"]:del data[name]
+    return dict(config=P,seconds=seconds,jobs=audit,checks=checks,devfail=dict(devfail),
+                q2fails=q2fails,panels=panels,data=data,design_sha256=sha(HERE.parent/"DESIGN-v2.md"))
+if __name__=="__main__":
+    b=build()
+    dest=HERE/"checks/combined.json"
+    body=json.dumps(b,indent=1,allow_nan=False)+"\n"
+    if "--check" in sys.argv:assert dest.read_text()==body
+    else:dest.write_text(body)
+    print(b["seconds"],b["checks"],b["devfail"])
+
+exec
+/bin/bash -lc "set -eo pipefail; cd experiments/conv-ns3d; sed -n '60,127p;206,266p' v2/render.py; cat v2/runs/*/accounting.txt; for f in v2/runs/*/archive/logs/*.out; do head -4 \""'$f" |grep -E '"'"'^host=|''^NVIDIA'"'; done; jq -rc '[.panels[].stability[]|.block,.end]|[min,max]' v2/checks/combined.json; jq -rc '[.panels[].slow]|max' v2/checks/combined.json; jq -rc '[.data.replay.rows[]|select(.b==5 and .stat==\"median\" and .table)]|[length,(map(.ratio)|min),(map(.ratio)|max),(map(.repeat)|min),(map(.repeat)|max)]' v2/checks/combined.json; cat local.sh" in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 0ms:
+    return "".join(o)+"</g></svg>\n"
+
+def render(C):
+    P=C["config"];data=C["data"];d=data["dev"]; f=data["fine"];old=data["replay"]
+    jobs=C["jobs"];panels=C["panels"]
+    control=old["rows"]
+    groups={}
+    for key,panel in panels.items():
+        n,b=map(int,key.split("_"))
+        for row in panel["rows"]:
+            h=panel["settings"][row["arm"]]
+            row.update(width=h["rank"],steps=h["steps"],tests=h["M"],mesh=n,b=b)
+        groups[n,b]=panel["rows"]
+    def subset(b,stat,n=None,scope=False):
+        return [x for (m,t),rows in groups.items() if t==b and (n is None or m==n)
+                for x in rows if x["stat"]==stat and (not scope or
+                any(w["arm"]==x["arm"] and w["table"] for w in control))]
+    def speed(b,s,n=None,scope=False):return bounds([r["aug"]["ratio"] for r in subset(b,s,n,scope)])
+    n=P["N"][-1]
+    best=[x for x in groups[n,20] if x["arm"]=="r128_head"]
+    med,worst=[x["aug"] for x in best]
+    missed=[x for group in groups.values() for x in group if x["aug"]["lost"]]
+    def agreement(b,field):
+        return bounds([x[field] for x in control if x["b"]==b and x["stat"]=="worst" and x["table"]])
+    q=d["q1"];t=d["q5"];w=f["q4"]
+    charge=f'{len(jobs)} H200 jobs, {C["seconds"]:,} GPU-seconds ({num(C["seconds"]/3600,4)} GPU-hours)'
+    archive=f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. For the printed settings, the published output-time worst-match range was {agreement(5,"ratio")} and our native-grid repeat gave {agreement(5,"repeat")}.'
+    headline=(f'On {P["heldcount"]} new cases at five evolved output times, the model was faster in every comparison. '
+              f'The median-matched range was **{speed(5,"median")}** and the worst-matched range was **{speed(5,"worst")}** across all settings. '
+              f'At every {cadence(20)} on ${n}^3$, **the classical solver was faster for every median match** ({speed(20,"median",n)}). '
+              f'Worst matching on that grid gave {speed(20,"worst",n)}.')
+    sparse=[x["aug"] for x in groups[n,5] if x["arm"]==best[0]["arm"]]
+    example=(f'For the accurate width-{best[0]["width"]} head on ${n}^3$ at spacing {cadence(5)}, speedups were {estimate(sparse[0],"ratio")}× at the median and {estimate(sparse[1],"ratio")}× at the worst case. '
+             f'At spacing {cadence(20)}, the same model took {num(best[0]["ms"],2)} ms. '
+             f'The median match took {num(med["ms"],2)} ms, giving {estimate(med,"ratio")}×. '
+             f'The worst match took {num(worst["ms"],2)} ms, giving {estimate(worst,"ratio")}×. '
+             'The worst-match interval includes parity.')
+    status=("The original spectral-tail check leaves these ratios provisional. The separate post-data check against a finer reference passed for every matched output mesh. "
+            "The estimates use the frozen primary scores and include decoding and spectral mesh transfers.")
+    lines=["# Harder Navier–Stokes family · convergence and accuracy-matched cost",
+           headline+" "+status,example,
+           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. "
+           "The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.",
+           "![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)",
+           "## Published control and new comparison",
+           archive+" Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.",
+           f'The fresh experiment uses seed {P["fresh"]} after replay of public seed {P["published"]}. Each mesh gets one GPU allocation. '
+           'Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. '
+           'Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. '
+           'This device-resident comparison excludes host transfers. The separate cost ladders below include them.',
+           r'We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. '
+           f'The horizon is {P["T"]}. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. '
+           'Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.',
+           f'The intervals are paired case-bootstrap percentiles ({P["bootstrap"]:,} draws, seed {P["random"]}). The eight timed cases and the other eight cases are resampled separately. '
+           'Every draw repeats the accuracy match and speed selection with the full-cohort stability filter. Ratios above unity favour the model. '
+           f'For {len(missed)} worst matches at width {missed[0]["width"]} on grids {seq([x["mesh"] for x in missed],str)}, '
+           f'{missed[0]["aug"]["lost"]} draws lacked a match. Their intervals condition on finding one.',
+           "### Ranges across all settings",
+           "Each cell gives the observed range and the number of model wins. Ranges describe variation across configurations. Confidence intervals are reported per configuration. "
+           "All entries are provisional by the primary tail test and verified by A2. The spectral menu and the expanded menu gave identical winners and bootstrap results.",
+           table(["Grid","Output spacing","Median match · wins","Worst match · wins","Stable / menu","Slow calls / total"],[
+               [m,cadence(b),*[f'{speed(b,s,m)} · {sum(x["aug"]["ratio"]>1 for x in subset(b,s,m))}/{len(subset(b,s,m))}' for s in ["median","worst"]],
+                f'{p["stable"]}/{p["stable"]+len(p["rejected"])}',f'{p["slow"]}/{p["calls"]}']
+               for m in P["N"] for b in [5,20] for p in [panels[f"{m}_{b}"]]]),
+           f'Across meshes, dense median matches gave {speed(20,"median")} and dense worst matches gave {speed(20,"worst")}. '
+           f'The subset corresponding to E1’s printed rows gave worst matches of {speed(5,"worst",scope=True)} at spacing {cadence(5)} and {speed(20,"worst",scope=True)} at spacing {cadence(20)}, using only exact supported cadences. '
+           'The all-settings dense comparison includes explicitly registered longer runs for ten-step heads. Some longer settings coincide with another head’s accurate configuration. Counts refer to settings and can include duplicates. '
+           'Each time is the pooled median of nine repetitions on each timed case. The methods ran in randomized order within memory-limited groups. The stability checks sampled the first group. They cannot rule out timing drift in later groups.',
+        table(["A3 axis","Values","Cases","Median ms","Exponent [95%]"],[
+            [label,seq(v["x"],lambda x:str(int(x))),v["n"],seq(v["median"],num),estimate(v)] for label,k in [("Points","n"),("Steps","steps")] for v in [t[k+"_cn_query"]["sensitivity"]]]),
+        "### Q6 · Off-mesh quadrature",q6,
+        f'We changed the preassembled advection tensor by sampling the trigonometric bank and curl at shifted nodes. The finest rule agreed with the stored tensor to relative {sci(d["tensor"])}. '
+        f'Distances use $m=p^3$ and compare with $p={P["quad"][-1]}$. This measures offline quadrature accuracy over a finite range. No online quadrature speed claim follows.',
+        table(["Side p","Points m","Primary distance","A2 distance","A2 worst"],[
+            [p,p**3,*map(sci,vals)] for p,*vals in zip(P["quad"][:-1],d["q6"]["median"],f["q6"]["median"],f["q6"]["worst"])])]
+
+    verification=(f'The jobs reloaded {sum(j["states"] for j in jobs.values()):,} saved coefficient trajectories, rebuilt translations and fields independently in Fourier space, and reproduced the scores and fields within {sci(max(j["replay"] for j in jobs.values()))}. '
+        f'All {sum(j["controls"] for j in jobs.values())} pairs of real negative controls failed the agreement test as required. Minimum discrepancies were {sci(min(j["swap"] for j in jobs.values()))} for case swaps and {sci(min(j["shift"] for j in jobs.values()))} for shifted times.')
+    limits=("The older identifier check treated RK4 as a head because both names began with the same letter. The replay passed the stricter check. We corrected validation and selection before opening fresh cases. "
+            "The separate iterative FD-CG comparator was missing from the initial inventory. A1 registered it before production. No primary number was replaced, no configuration was retuned, and no v1 finding was retracted.")
+    lines+=["## Verification, failures and accounting",charge+". "+verification,
+        f'Development full-order scores included {C["devfail"]["nonfinite"]} nonfinite results, {C["devfail"]["score"]} independent norm disagreements on divergent fields, and {C["devfail"]["above one"]} further errors above unity. '
+        'The full-order timing fits retain attempted calls as marked. The matched comparisons exclude invalid candidates before selection. '+limits,
+        "All runs used the Tufts GPU partition, one H200 per allocation, JAX GPU backend, double precision and highest matmul precision. Input and output hashes, exact configuration, software revision, GPU UUID, Slurm receipts, raw timings and coefficients are in [the job archives](v2/runs/). The checksum-verified directories were removed from the cluster.",
+        table(["Attempt","Job","Seed","Commit","Seconds","Trajectories","Max replay","Swap","Shift"],[
+            [v["attempt"],v["job"],v["seed"],v["commit"][:10],v["seconds"],v["states"],sci(v["replay"]),sci(v["swap"]),sci(v["shift"])] for v in jobs.values()]),
+        "## Glossary",
+        "**Case, seed and sample.** A case fixes initial velocity and viscosity. A seed reproduces the draw. Development cases measure convergence. Fresh held-out cases were reserved for testing after design freeze. E1 is the published harder-family comparison.",
+        "**Grid, spacing and mode.** Grid size counts points along one edge of the periodic cube. Spacing in the match tables is time between returned fields. A mode counts oscillations across the domain. The tail is the relative norm near the high-frequency cutoff. Halving measures the effect of halving the time step. The space gap changes resolution at the same time step. Head change measures the change in scored error using finer truth.",
+        "**Solvers.** CN/AB2 combines Crank–Nicolson diffusion and Adams–Bashforth advection. RK4 is fourth-order Runge–Kutta. Both use Fourier modes. FD-CG uses centred finite differences with conjugate gradients for the pressure and viscous systems.",
+        "**Model.** POD, or proper orthogonal decomposition, extracts spatial patterns from training fields. Width counts retained patterns. The head maps a short code to their coefficients. Tests measure the equation residual against smooth fields. LM, or Levenberg–Marquardt, adjusts a nonlinear least-squares step. Stationarity means the normalized gradient is sufficiently small.",
+        "**Errors and orders.** Median is the middle case value and worst is the largest. Order and exponent are log–log slopes against the indicated variable. Brackets give the middle 95% of resampled estimates. Valid cases pass the indicated numerical checks. Pairs used meet the displayed solver-contamination threshold. Short draws lack enough accepted pairs. Step change compares the last two error medians. Solver share divides the tighter-solve change by the final error.",
+        "**Costs and matching.** A query produces all requested fields. Input includes projection, evolution advances the code and decode constructs fields. Time is in milliseconds. Stable counts candidates usable across cases. Wins count model times below the selected classical time. Slow calls exceed twice their case median. Drift is the larger first-to-last or inverse time ratio. A3 counts cases valid across the whole fit.",
+        "**Quadrature and verification.** Quadrature replaces an integral with a weighted sum. A tensor stores the quadratic advection coefficients. A trajectory is one saved sequence. Replay compares reconstructed and returned fields and errors. Swap and shift are deliberate mismatches. Attempt identifies an isolated directory, job identifies an allocation, commit identifies source and seconds measure allocated GPU time. A dash means unavailable."]
+    match=["# Fresh accuracy-matched comparisons",
+           status+" Ratios and their paired 95% intervals are listed separately for the E1 spectral menu and for A1 with FD-CG. The reported solver and its cost coincide for both in every row. No extrapolation to unavailable output times.",
+           f'The spectral menu has {len(P["solverN"])*(len(P["cnab2"])+len(P["rk4"]))} candidates before time restrictions. The expanded menu adds FD-CG. '
+           'Relative errors use the maximum over the indicated times per case. Matching applies the indicated statistic across cases, with disqualification for instability across the full sample.',
+           "## Candidate exclusions",
+           "Counts of faults refer to case-candidate observations. A single bad case excludes the whole candidate. Stable counts refer to whole candidates. Both model and classical sentinels passed on every panel.",
+           table(["Grid","Spacing","Stable spectral","Stable FD-CG","Nonfinite","Score disagreement","CG failure","Above one","Block / before","End / before"],[
+              [m,cadence(b),p["stable"]-p["stablefd"],p["stablefd"],*[p["faults"].get(k,0) for k in ["nonfinite","score","CG","above one"]],*[seq([v[k] for v in p["stability"].values()],num) for k in ["block","end"]]]
+              for (m,b) in sorted(groups) for p in [panels[f"{m}_{b}"]]])]
+    for (m,b),group in sorted(groups.items()):
+        match+=[f"## ${m}^3$ · every {cadence(b)} · provisional by primary test, A2 verified",
+                table(["Width","Setting","Steps","Tests","Match","Head error","Solver error","Head ms","Solver ms","Solver / grid / steps","E1 menu × [95%]","A1 menu × [95%]","No match"],[
+                [x["width"],role(x["arm"]),x["steps"],x["tests"],x["stat"],sci(x["target"]),sci(z["error"]),num(x["ms"]),num(z["ms"]),solver(z["solver"]),estimate(x["e1"],"ratio"),estimate(z,"ratio"),z["lost"]]
+                for x in group for z in [x["aug"]]])]
+    match+=["## Glossary",
+        "Grid is the number of points per edge and spacing is time between returned fields. Width counts spatial patterns. Accurate and fast identify frozen head settings. A dagger marks a twenty-step extension of a ten-step model. Steps count updates. Tests count smooth residual projections. Head means the reduced model. Match specifies the median or largest error across cases. Error is relative to the initial field norm. Times are in milliseconds.",
+        "CN and RK4 are Fourier solvers with Crank–Nicolson and Adams–Bashforth or Runge–Kutta time integration. FD-CG uses finite differences and conjugate gradients. A stable candidate passes every case. Nonfinite, score disagreement, CG failure and above one count invalid values, inconsistent norms, missed residual targets and large errors respectively. Block and end show timing relative to a warm baseline for a head and a solver, in that order.",
+        "E1 uses the published spectral menu. A1 adds the iterative solver. A2 is a finer reference check. Ratios divide classical cost by model cost. Brackets span the central 95% of case resamples with eligible comparators. No match counts draws with no qualifying solver."]
+    ctl=["# Published harder-family control · seed zero",archive,
+         f'These are complete control results for the published sample of {P["oldcount"]} cases. The original and repeated timing blocks include only native-grid work for the classical solver. The repeat uses the same winners. '
+         'All repeated stability checks passed. Timing changes include hardware and block composition. See the [fresh comparison](MATCHES.md) for output-grid interpolation and case intervals.',
+         table(["Grid","Spacing","Width","Setting","Match","Target","Winner / grid / steps","Published ×","Repeat ×","Error gap"],[
+             [x["n"],cadence(x["b"]),x["arm"].split("_")[0][1:],role(x["arm"]),x["stat"],sci(x["target"]),solver(x["solver"]),num(x["ratio"]),num(x["repeat"]),sci(x["gap"])]
+             for x in sorted(control,key=lambda x:(x["n"],x["b"],int(x["arm"].split("_")[0][1:]),x["arm"],x["stat"]))]),
+         "## Glossary",
+         "Grid counts points per edge. Spacing is time between outputs. Width counts retained spatial patterns. Accurate and fast are the published settings. Match names the statistic across cases. Target is the model’s maximum-in-time relative error summarized by that statistic. Winner names the historical classical solver, its mesh and time steps. CN combines Crank–Nicolson and Adams–Bashforth. RK4 uses fourth-order Runge–Kutta. Published and repeat divide solver time by model time. Error gap is the maximum absolute difference in reproduced scores."]
+    log=["## 2026-12-18","### Harder-family Navier–Stokes convergence and matched cost",
+         f'Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. {charge}. Jobs {seq([v["job"] for v in jobs.values()],str)}. All outputs and logs were verified and remote directories removed.',
+         archive,headline+" "+status,example,
+         "\n".join("- "+text for text in [q1,q2,q3,q4,q5,q6]),verification,limits,
+         "Open issues include the sparse sample for worst-case matching, dense-output slowdowns, LM stagnation and instability of the coarse full-order steps. The fresh finest projection missed the primary threshold outside the matched grid sizes. See `DESIGN-v2.md`, `REPORT.md`, `v2/CONTROL.md` and `v2/MATCHES.md`."]
+    return {"REPORT.md":"\n\n".join(lines)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n",
+            "v2/CONTROL.md":"\n\n".join(ctl)+"\n","v2/MATCHES.md":"\n\n".join(match)+"\n",
+            "v2/matched.svg":figure(groups,P)}
+8432768|n3_dev_1|COMPLETED|2327|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/dev_1
+8436002|n3_fine_1|COMPLETED|3956|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/fine_1
+8432778|n3_pair128_1|COMPLETED|9473|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/pair128_1
+8432769|n3_pair64_1|COMPLETED|8959|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/pair64_1
+8432770|n3_pair96_1|COMPLETED|9118|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/pair96_1
+8424523|n3_replay_1|COMPLETED|7448|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/replay_1
+8436009|n3_verify_1|COMPLETED|7524|0:0|billing=8,cpu=8,gres/gpu=1,mem=240G,node=1|/cluster/tufts/paralab/tawal01/conv-ns3d/verify_1
+host=pax010 source_commit=fe820bdd015a98854407adf3a38aff28d3780242 job=8432768
+NVIDIA H200, GPU-4a83be81-02ff-dbdc-5bd9-cc82c722caa3, 143771 MiB
+host=pax010 source_commit=f446466cd6ecb9cb4f69b8b9f0a34c1c1c80b0b9 job=8436002
+NVIDIA H200, GPU-ed0de067-982f-cc10-30d0-87166d249ed8, 143771 MiB
+host=pax010 source_commit=fe820bdd015a98854407adf3a38aff28d3780242 job=8432778
+NVIDIA H200, GPU-64b76fb8-65c0-ee22-c559-6d9549c2d207, 143771 MiB
+host=pax010 source_commit=fe820bdd015a98854407adf3a38aff28d3780242 job=8432769
+NVIDIA H200, GPU-00f941a0-47e4-a46a-3ac2-257f0a4c43cc, 143771 MiB
+host=pax010 source_commit=fe820bdd015a98854407adf3a38aff28d3780242 job=8432770
+NVIDIA H200, GPU-60396734-91c3-c42c-e348-c8852c7fab18, 143771 MiB
+host=pax010 source_commit=b749aacb3e1102b50c40798ed007d0ab1b868f95 job=8424523
+NVIDIA H200, GPU-00f941a0-47e4-a46a-3ac2-257f0a4c43cc, 143771 MiB
+host=pax010 source_commit=f446466cd6ecb9cb4f69b8b9f0a34c1c1c80b0b9 job=8436009
+NVIDIA H200, GPU-967d02be-9454-8cc1-4ee1-429c270b0eca, 143771 MiB
+[0.942249466022595,1.0028864107402224]
+2
+[18,2.2564879540404514,8.840293138808347,2.2242205601863496,6.642603395078709]
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")"
+source /etc/profile.d/jax-mem.sh
+export PYTHONDONTWRITEBYTECODE=1 JAX_ENABLE_X64=true XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD/.tmp" OPENBLAS_NUM_THREADS=2
+mkdir -p "$TMPDIR" "$XDG_CACHE_HOME"
+JAX_DEFAULT_MATMUL_PRECISION=highest jaxrun /home/tahmid/Dev/.venv/bin/python "$@"
+
+exec
+/bin/bash -lc "set -eo pipefail; cd experiments/conv-ns3d; rg -n 'agreement\\(' v2/render.py; cat sync_github.sh|head -55; git log --format='%h %ai' -1; head -8 v2/render.py; git status --porcelain" in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 0ms:
+82:    def agreement(b,field):
+86:    archive=f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. For the printed settings, the published output-time worst-match range was {agreement(5,"ratio")} and our native-grid repeat gave {agreement(5,"repeat")}.'
+#!/usr/bin/env bash
+# Mirror this lane's committed work to GitHub without pushing the lane branch itself.
+#
+# The lane branch descends from history carrying multi-GB archive blobs that cannot
+# reach GitHub, so the lane is mirrored onto origin/codeonly/<branch>, whose history is
+# the filtered code-only mirror. The mirror tree is the parent mirror's base tree plus
+# every path changed on the lane since LOCAL_BASE (taken from HEAD), minus files over
+# MAX_BYTES, which are listed on stdout and must be tracked by SHA256 in a manifest.
+# Idempotent: commits and pushes only when the mirrored tree changes.
+#
+# Usage (after every `git commit` on the lane): bash experiments/conv-ns3d/sync_github.sh
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+LOCAL_BASE=4dd136b976dcd589d43bfafd52f4838678575fae    # exp/2026-12-11-convergence-complexity (fork point of this lane)
+REMOTE_BASE=0ca3cf64068aad02938ade69a3932472c66dcf69   # origin/codeonly/exp/2026-12-11-convergence-complexity (its mirror)
+MIRROR=codeonly/$(git rev-parse --abbrev-ref HEAD)
+MAX_BYTES=$((50 * 1024 * 1024))
+
+git fetch -q origin "+refs/heads/$MIRROR:refs/remotes/origin/$MIRROR" 2>/dev/null || true
+PARENT=$(git rev-parse -q --verify "refs/remotes/origin/$MIRROR" || echo "$REMOTE_BASE")
+
+export GIT_INDEX_FILE
+GIT_INDEX_FILE=$(mktemp)
+trap 'rm -f "$GIT_INDEX_FILE"' EXIT
+git read-tree "$REMOTE_BASE^{tree}"
+
+git diff --no-renames --name-status -z "$LOCAL_BASE" HEAD |
+while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+  if [ "$status" = D ]; then
+    git update-index --force-remove -- "$path"
+    continue
+  fi
+  read -r mode type sha size _ < <(git ls-tree -l HEAD -- "$path")
+  if [ "$type" = blob ] && [ "$size" -gt "$MAX_BYTES" ]; then
+    echo "skipped (>${MAX_BYTES} bytes, track by SHA256): $path"
+    git update-index --force-remove -- "$path"
+    continue
+  fi
+  git update-index --add --cacheinfo "$mode,$sha,$path"
+done
+
+TREE=$(git write-tree)
+if [ "$TREE" = "$(git rev-parse "$PARENT^{tree}")" ]; then
+  echo "mirror up to date: origin/$MIRROR"
+  exit 0
+fi
+MSG="mirror of $(git rev-parse --short HEAD): $(git log -1 --format=%s HEAD)"
+NEW=$(git commit-tree "$TREE" -p "$PARENT" -m "$MSG")
+git push -q origin "$NEW:refs/heads/$MIRROR"
+echo "pushed origin/$MIRROR -> ${NEW:0:9} ($MSG)"
+4b316bde6c 2026-12-18 06:03:43 -0500
+"""Generate the harder-family report and evidence tables from accepted JSON."""
+import math
+
+def num(x,d=3):
+    return "—" if x is None else f"{x:.{d}f}"
+def sci(x):
+    return "—" if x is None else f"{x:.3g}"
+def seq(xs,fmt=sci):
+
+apply patch
+patch: completed
+/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d/experiments/conv-ns3d/DESIGN-v2.md
+/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d/experiments/conv-ns3d/v2/render.py
+diff --git a/experiments/conv-ns3d/DESIGN-v2.md b/experiments/conv-ns3d/DESIGN-v2.md
+index 220457615d24ee5c5316d4c2f2152c38d7df499c..18009352c84c198885884c97458f13997e20bb16
+--- a/experiments/conv-ns3d/DESIGN-v2.md
++++ b/experiments/conv-ns3d/DESIGN-v2.md
+@@ -39,13 +39,13 @@
+ 
+ Reopen saved coefficients and centre increments on disk, independently translate in Fourier space and rescore every model trajectory to absolute $10^{-9}$. Test swapped cases and shifted times on real fields per job and require rejection. Independently reduce full-order errors. Record input hashes, precision, seeds, configurations, job, commit, GPU, backend, failure and removal receipts. Check logs, hashes and complete inventories before acceptance. Only local tiny tests under `local.sh`. Use isolated `n3_` jobs on Tufts `gpu` through `tufts-login` under `conv-ns3d`. Reserve six H200 hours for replay and eight each for development and the three paired panels. Charge actual elapsed allocation including failures against 40 additional GPU-hours. Stop with a question before exceeding the cap.
+ 
+-## Amendment A1, inventory correction before any production or fresh data
++## Amendment A1, inventory correction before any production or fresh data, 2026-12-17
+ 
+ During staging, after reproduction of published E1 archival arithmetic only, I found `hard/ns3d-shift-head/fd_fom.py` in the older head ladder. The statement about absence of an iterative method above applies only to the Fourier solver. The lane also has second-order central finite differences with conjugate gradients for both the implicit viscous and pressure steps (FD-CG). To cover the requested iterative and second-order spatial comparison, register the following addition before the first GPU run. No change to the E1 model, cohort, matching, timing or existing menu. Report the original and augmented menus separately. Use exactly the six additional configurations $N=32,48,64$ by 20 and 40 steps, relative residual $10^{-8}$, cap 4000 per linear solve, disqualifying nonconvergence for either solve. Apply the same input and output transfer, cadence and matching rules. The augmented comparison with all three types of solver answers the requested wider question.
+ 
+ For development Q1, add FD-CG at $N=32,48,64,96$, 160 steps against the fine spectral reference, prolonging to 256. Fit error against $1/N$ as a finite-range rate. At 32 fit time order on 20, 40, 80, 160 steps against 1280 checked at 2560 with the same 1% check, using $10^{-10}$ CG tolerance for that temporal experiment. Preserve counts, residuals and failures. This addition follows from code inventory and was independent of any speedup or error threshold.
+ 
+-## Implementation note after the published replay and before fresh generation
++## Amendment A1b, 2026-12-18 — implementation note after the published replay and before fresh generation (no rule changed)
+ 
+ The first local check mistook `rk4` for a reduced head by matching its initial letter. The published control job applied the stricter head check to those RK4 calls and passed it. It did not use that prefix for selecting winners. Correct the identifier test in validation, the fresh driver and bootstrap before unblinding so every RK4 candidate participates under the registered solver rules. A shadowed attempt name also prevented audit serialization and is corrected. These were implementation errors. No selection, menu, cohort, eligibility threshold or numerical method has changed. No fresh result existed under the defective implementation.
+ 
+diff --git a/experiments/conv-ns3d/v2/render.py b/experiments/conv-ns3d/v2/render.py
+index 9e6dff3dbb642420b653cd35ac00e11484790a72..341e19fcb61c554923be9c6637880531a211b322
+--- a/experiments/conv-ns3d/v2/render.py
++++ b/experiments/conv-ns3d/v2/render.py
+@@ -79,11 +79,22 @@
+     best=[x for x in groups[n,20] if x["arm"]=="r128_head"]
+     med,worst=[x["aug"] for x in best]
+     missed=[x for group in groups.values() for x in group if x["aug"]["lost"]]
+-    def agreement(b,field):
+-        return bounds([x[field] for x in control if x["b"]==b and x["stat"]=="worst" and x["table"]])
++    def agreement(stat,field):
++        return bounds([x[field] for x in control if x["b"]==5 and x["stat"]==stat and x["table"]])
+     q=d["q1"];t=d["q5"];w=f["q4"]
+     charge=f'{len(jobs)} H200 jobs, {C["seconds"]:,} GPU-seconds ({num(C["seconds"]/3600,4)} GPU-hours)'
+-    archive=f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. For the printed settings, the published output-time worst-match range was {agreement(5,"ratio")} and our native-grid repeat gave {agreement(5,"repeat")}.'
++    archive=(f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. '
++             f'The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. '
++             f'For the printed settings at the output times, median-matched speedups were {agreement("median","ratio")} in published E1 and {agreement("median","repeat")} in our native-grid repeat. '
++             f'Worst-case-matched speedups were {agreement("worst","ratio")} in E1 and {agreement("worst","repeat")} in the repeat.')
++    drift=[check[phase] for panel in panels.values() for check in panel["stability"].values()
++           for phase in ("block","end")]
++    slow=max(panel["slow"] for panel in panels.values())
++    timing=(f'All {len(jobs)} v2 jobs ran on node `pax010`, each with its own H200 during its allocation. '
++            'The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. '
++            'Each speedup compares timings from the same job. '
++            f'Across the held-out panels, drift checks (during and after each timing block relative to before it) ranged from {num(min(drift))} to {num(max(drift))}, with at most {slow} slow calls per panel. '
++            'We cannot rule out co-tenancy on the node as a source of timing noise.')
+     headline=(f'On {P["heldcount"]} new cases at five evolved output times, the model was faster in every comparison. '
+               f'The median-matched range was **{speed(5,"median")}** and the worst-matched range was **{speed(5,"worst")}** across all settings. '
+               f'At every {cadence(20)} on ${n}^3$, **the classical solver was faster for every median match** ({speed(20,"median",n)}). '
+@@ -98,7 +109,7 @@
+             "The estimates use the frozen primary scores and include decoding and spectral mesh transfers.")
+     lines=["# Harder Navier–Stokes family · convergence and accuracy-matched cost",
+            headline+" "+status,example,
+-           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. "
++           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. All amendment labels in this report refer to the [v2 design](DESIGN-v2.md). A1 corrected the inventory, A1b documented an implementation fix without changing the rules, and A2 and A3 added post-data checks. "
+            "The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.",
+            "![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)",
+            "## Published control and new comparison",
+@@ -107,6 +118,7 @@
+            'Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. '
+            'Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. '
+            'This device-resident comparison excludes host transfers. The separate cost ladders below include them.',
++           timing,
+            r'We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. '
+            f'The horizon is {P["T"]}. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. '
+            'Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.',
+@@ -257,7 +269,7 @@
+          "Grid counts points per edge. Spacing is time between outputs. Width counts retained spatial patterns. Accurate and fast are the published settings. Match names the statistic across cases. Target is the model’s maximum-in-time relative error summarized by that statistic. Winner names the historical classical solver, its mesh and time steps. CN combines Crank–Nicolson and Adams–Bashforth. RK4 uses fourth-order Runge–Kutta. Published and repeat divide solver time by model time. Error gap is the maximum absolute difference in reproduced scores."]
+     log=["## 2026-12-18","### Harder-family Navier–Stokes convergence and matched cost",
+          f'Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. {charge}. Jobs {seq([v["job"] for v in jobs.values()],str)}. All outputs and logs were verified and remote directories removed.',
+-         archive,headline+" "+status,example,
++         archive,headline+" "+status,example,timing,
+          "\n".join("- "+text for text in [q1,q2,q3,q4,q5,q6]),verification,limits,
+          "Open issues include the sparse sample for worst-case matching, dense-output slowdowns, LM stagnation and instability of the coarse full-order steps. The fresh finest projection missed the primary threshold outside the matched grid sizes. See `DESIGN-v2.md`, `REPORT.md`, `v2/CONTROL.md` and `v2/MATCHES.md`."]
+     return {"REPORT.md":"\n\n".join(lines)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n",
+
+exec
+/bin/bash -lc 'set -eo pipefail; cd experiments/conv-ns3d; bash local.sh v2/combine.py >/dev/null
+git diff -- v2/checks/combined.json
+bash local.sh make_report.py
+git diff --stat; git diff -- REPORT.md
+git diff --check' in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 495ms:
+diff --git a/experiments/conv-ns3d/v2/checks/combined.json b/experiments/conv-ns3d/v2/checks/combined.json
+index 311237e242..0f8b781e27 100644
+--- a/experiments/conv-ns3d/v2/checks/combined.json
++++ b/experiments/conv-ns3d/v2/checks/combined.json
+@@ -8704,5 +8704,5 @@
+    "repairs": 0
+   }
+  },
+- "design_sha256": "5874d1692e2a4c9455c4f7b2c668dcc96cca5078888e4e7fc3aac5070fe31662"
++ "design_sha256": "38aafc948eff78abfaef85bbcfffa62bfabf9387875a6eed3735555bc59ecc25"
+ }
+wrote REPORT.md
+wrote LAB-LOG-ENTRY.md
+wrote v2/CONTROL.md
+wrote v2/MATCHES.md
+wrote v2/matched.svg
+wrote REPORT-v1.md
+wrote LAB-LOG-ENTRY-v1.md
+wrote curves.svg
+ experiments/conv-ns3d/DESIGN-v2.md            |  4 ++--
+ experiments/conv-ns3d/LAB-LOG-ENTRY.md        |  4 +++-
+ experiments/conv-ns3d/REPORT.md               |  6 ++++--
+ experiments/conv-ns3d/v2/CONTROL.md           |  2 +-
+ experiments/conv-ns3d/v2/checks/combined.json |  2 +-
+ experiments/conv-ns3d/v2/render.py            | 22 +++++++++++++++++-----
+ 6 files changed, 28 insertions(+), 12 deletions(-)
+diff --git a/experiments/conv-ns3d/REPORT.md b/experiments/conv-ns3d/REPORT.md
+index 60908379d1..448debbca8 100644
+--- a/experiments/conv-ns3d/REPORT.md
++++ b/experiments/conv-ns3d/REPORT.md
+@@ -4,16 +4,18 @@ On 16 new cases at five evolved output times, the model was faster in every comp
+ 
+ For the accurate width-128 head on $128^3$ at spacing 0.04, speedups were 2.411 [1.154, 3.871]× at the median and 4.697 [4.247, 6.443]× at the worst case. At spacing 0.01, the same model took 60.84 ms. The median match took 28.47 ms, giving 0.468 [0.292, 0.584]×. The worst match took 52.72 ms, giving 0.866 [0.866, 1.198]×. The worst-match interval includes parity.
+ 
+-The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.
++The [accepted smoother-family report](REPORT-v1.md) is unchanged. All amendment labels in this report refer to the [v2 design](DESIGN-v2.md). A1 corrected the inventory, A1b documented an implementation fix without changing the rules, and A2 and A3 added post-data checks. The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.
+ 
+ ![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)
+ 
+ ## Published control and new comparison
+ 
+-All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×. Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.
++All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings at the output times, median-matched speedups were 2.256–8.840× in published E1 and 2.224–6.643× in our native-grid repeat. Worst-case-matched speedups were 3.452–12.313× in E1 and 3.049–9.692× in the repeat. Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.
+ 
+ The fresh experiment uses seed 2026121703 after replay of public seed 2026111151. Each mesh gets one GPU allocation. Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. This device-resident comparison excludes host transfers. The separate cost ladders below include them.
+ 
++All 7 v2 jobs ran on node `pax010`, each with its own H200 during its allocation. The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. Each speedup compares timings from the same job. Across the held-out panels, drift checks (during and after each timing block relative to before it) ranged from 0.942 to 1.003, with at most 2 slow calls per panel. We cannot rule out co-tenancy on the node as a source of timing noise.
++
+ We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. The horizon is 0.2. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.
+ 
+ The intervals are paired case-bootstrap percentiles (2,000 draws, seed 20261211). The eight timed cases and the other eight cases are resampled separately. Every draw repeats the accuracy match and speed selection with the full-cohort stability filter. Ratios above unity favour the model. For 2 worst matches at width 192 on grids 96, 128, 506 draws lacked a match. Their intervals condition on finding one.
+
+codex
+The archived JSON gives median-matched speedups of 2.256–8.840× for published E1 and 2.224–6.643× for the repeat. The drift checks range from 0.942 to 1.003, with at most two slow calls per panel. The only change in the combined JSON is the updated design checksum.
+apply patch
+patch: completed
+/home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d/experiments/conv-ns3d/v2/render.py
+diff --git a/experiments/conv-ns3d/DESIGN-v2.md b/experiments/conv-ns3d/DESIGN-v2.md
+index 220457615d24ee5c5316d4c2f2152c38d7df499c..18009352c84c198885884c97458f13997e20bb16
+--- a/experiments/conv-ns3d/DESIGN-v2.md
++++ b/experiments/conv-ns3d/DESIGN-v2.md
+@@ -39,13 +39,13 @@
+ 
+ Reopen saved coefficients and centre increments on disk, independently translate in Fourier space and rescore every model trajectory to absolute $10^{-9}$. Test swapped cases and shifted times on real fields per job and require rejection. Independently reduce full-order errors. Record input hashes, precision, seeds, configurations, job, commit, GPU, backend, failure and removal receipts. Check logs, hashes and complete inventories before acceptance. Only local tiny tests under `local.sh`. Use isolated `n3_` jobs on Tufts `gpu` through `tufts-login` under `conv-ns3d`. Reserve six H200 hours for replay and eight each for development and the three paired panels. Charge actual elapsed allocation including failures against 40 additional GPU-hours. Stop with a question before exceeding the cap.
+ 
+-## Amendment A1, inventory correction before any production or fresh data
++## Amendment A1, inventory correction before any production or fresh data, 2026-12-17
+ 
+ During staging, after reproduction of published E1 archival arithmetic only, I found `hard/ns3d-shift-head/fd_fom.py` in the older head ladder. The statement about absence of an iterative method above applies only to the Fourier solver. The lane also has second-order central finite differences with conjugate gradients for both the implicit viscous and pressure steps (FD-CG). To cover the requested iterative and second-order spatial comparison, register the following addition before the first GPU run. No change to the E1 model, cohort, matching, timing or existing menu. Report the original and augmented menus separately. Use exactly the six additional configurations $N=32,48,64$ by 20 and 40 steps, relative residual $10^{-8}$, cap 4000 per linear solve, disqualifying nonconvergence for either solve. Apply the same input and output transfer, cadence and matching rules. The augmented comparison with all three types of solver answers the requested wider question.
+ 
+ For development Q1, add FD-CG at $N=32,48,64,96$, 160 steps against the fine spectral reference, prolonging to 256. Fit error against $1/N$ as a finite-range rate. At 32 fit time order on 20, 40, 80, 160 steps against 1280 checked at 2560 with the same 1% check, using $10^{-10}$ CG tolerance for that temporal experiment. Preserve counts, residuals and failures. This addition follows from code inventory and was independent of any speedup or error threshold.
+ 
+-## Implementation note after the published replay and before fresh generation
++## Amendment A1b, 2026-12-18 — implementation note after the published replay and before fresh generation (no rule changed)
+ 
+ The first local check mistook `rk4` for a reduced head by matching its initial letter. The published control job applied the stricter head check to those RK4 calls and passed it. It did not use that prefix for selecting winners. Correct the identifier test in validation, the fresh driver and bootstrap before unblinding so every RK4 candidate participates under the registered solver rules. A shadowed attempt name also prevented audit serialization and is corrected. These were implementation errors. No selection, menu, cohort, eligibility threshold or numerical method has changed. No fresh result existed under the defective implementation.
+ 
+diff --git a/experiments/conv-ns3d/v2/render.py b/experiments/conv-ns3d/v2/render.py
+index 9e6dff3dbb642420b653cd35ac00e11484790a72..72bd660d7b2c7815da5b4861e52670ce6e285ba5
+--- a/experiments/conv-ns3d/v2/render.py
++++ b/experiments/conv-ns3d/v2/render.py
+@@ -79,11 +79,23 @@
+     best=[x for x in groups[n,20] if x["arm"]=="r128_head"]
+     med,worst=[x["aug"] for x in best]
+     missed=[x for group in groups.values() for x in group if x["aug"]["lost"]]
+-    def agreement(b,field):
+-        return bounds([x[field] for x in control if x["b"]==b and x["stat"]=="worst" and x["table"]])
++    def agreement(stat,field):
++        return bounds([x[field] for x in control if x["b"]==5 and x["stat"]==stat and x["table"]])
+     q=d["q1"];t=d["q5"];w=f["q4"]
+     charge=f'{len(jobs)} H200 jobs, {C["seconds"]:,} GPU-seconds ({num(C["seconds"]/3600,4)} GPU-hours)'
+-    archive=f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. For the printed settings, the published output-time worst-match range was {agreement(5,"ratio")} and our native-grid repeat gave {agreement(5,"repeat")}.'
++    archive=(f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. '
++             f'The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. '
++             f'For the printed settings at the output times, median-matched speedups were {agreement("median","ratio")} in published E1 and {agreement("median","repeat")} in our native-grid repeat. '
++             f'Worst-case-matched speedups were {agreement("worst","ratio")} in E1 and {agreement("worst","repeat")} in the repeat.')
++    drift=[check[phase] for panel in panels.values() for check in panel["stability"].values()
++           for phase in ("block","end")]
++    slow=max(panel["slow"] for panel in panels.values())
++    timing=(f'All {len(jobs)} v2 jobs ran on node `pax010`, each with its own H200 during its allocation. '
++            'The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. '
++            'Each speedup compares timings from the same job. '
++            'In each held-out panel, drift checks compared timings during and after the first group with its warm baseline. '
++            f'The ratios spanned {num(min(drift))}–{num(max(drift))}, with at most {slow} slow calls per panel. '
++            'We cannot rule out co-tenancy on the node as a source of timing noise.')
+     headline=(f'On {P["heldcount"]} new cases at five evolved output times, the model was faster in every comparison. '
+               f'The median-matched range was **{speed(5,"median")}** and the worst-matched range was **{speed(5,"worst")}** across all settings. '
+               f'At every {cadence(20)} on ${n}^3$, **the classical solver was faster for every median match** ({speed(20,"median",n)}). '
+@@ -98,7 +110,7 @@
+             "The estimates use the frozen primary scores and include decoding and spectral mesh transfers.")
+     lines=["# Harder Navier–Stokes family · convergence and accuracy-matched cost",
+            headline+" "+status,example,
+-           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. "
++           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. All amendment labels in this report refer to the [v2 design](DESIGN-v2.md). A1 corrected the inventory, A1b documented an implementation fix without changing the rules, and A2 and A3 added post-data checks. "
+            "The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.",
+            "![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)",
+            "## Published control and new comparison",
+@@ -107,6 +119,7 @@
+            'Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. '
+            'Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. '
+            'This device-resident comparison excludes host transfers. The separate cost ladders below include them.',
++           timing,
+            r'We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. '
+            f'The horizon is {P["T"]}. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. '
+            'Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.',
+@@ -257,7 +270,7 @@
+          "Grid counts points per edge. Spacing is time between outputs. Width counts retained spatial patterns. Accurate and fast are the published settings. Match names the statistic across cases. Target is the model’s maximum-in-time relative error summarized by that statistic. Winner names the historical classical solver, its mesh and time steps. CN combines Crank–Nicolson and Adams–Bashforth. RK4 uses fourth-order Runge–Kutta. Published and repeat divide solver time by model time. Error gap is the maximum absolute difference in reproduced scores."]
+     log=["## 2026-12-18","### Harder-family Navier–Stokes convergence and matched cost",
+          f'Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. {charge}. Jobs {seq([v["job"] for v in jobs.values()],str)}. All outputs and logs were verified and remote directories removed.',
+-         archive,headline+" "+status,example,
++         archive,headline+" "+status,example,timing,
+          "\n".join("- "+text for text in [q1,q2,q3,q4,q5,q6]),verification,limits,
+          "Open issues include the sparse sample for worst-case matching, dense-output slowdowns, LM stagnation and instability of the coarse full-order steps. The fresh finest projection missed the primary threshold outside the matched grid sizes. See `DESIGN-v2.md`, `REPORT.md`, `v2/CONTROL.md` and `v2/MATCHES.md`."]
+     return {"REPORT.md":"\n\n".join(lines)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n",
+
+exec
+/bin/bash -lc "set -eo pipefail; cd experiments/conv-ns3d; bash local.sh make_report.py
+bash v2/finalize.sh --check | tail -9
+git diff --check
+git status --short
+cmp <(git show HEAD:experiments/conv-ns3d/v2/checks/combined.json | jq -S 'del(.design_sha256)') <(jq -S 'del(.design_sha256)' v2/checks/combined.json)
+for f in REPORT.md LAB-LOG-ENTRY.md v2/CONTROL.md;do cmp <(git show HEAD:experiments/conv-ns3d/\""'$f" | grep '"'"'^|'"') <(grep '"'^|'"' \""'$f");done
+echo '"'Analysis values and all table rows unchanged.'" in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 12252ms:
+wrote REPORT.md
+wrote LAB-LOG-ENTRY.md
+wrote v2/CONTROL.md
+wrote v2/MATCHES.md
+wrote v2/matched.svg
+wrote REPORT-v1.md
+wrote LAB-LOG-ENTRY-v1.md
+wrote curves.svg
+verified REPORT.md
+verified LAB-LOG-ENTRY.md
+verified v2/CONTROL.md
+verified v2/MATCHES.md
+verified v2/matched.svg
+verified REPORT-v1.md
+verified LAB-LOG-ENTRY-v1.md
+verified curves.svg
+both studies regenerated, linked files present, tables and SVG documents valid
+ M DESIGN-v2.md
+ M LAB-LOG-ENTRY.md
+ M REPORT.md
+ M v2/CONTROL.md
+ M v2/checks/combined.json
+ M v2/render.py
+Analysis values and all table rows unchanged.
+
+exec
+/bin/bash -lc "set -eo pipefail; cd experiments/conv-ns3d; git add -- DESIGN-v2.md LAB-LOG-ENTRY.md REPORT.md v2/CONTROL.md v2/checks/combined.json v2/render.py
+git diff --cached --check
+git commit -m 'Clarify v2 amendments, shared-node timing and E1 median-matched controls' -- DESIGN-v2.md LAB-LOG-ENTRY.md REPORT.md v2/CONTROL.md v2/checks/combined.json v2/render.py
+cd ../..
+TMPDIR=\""'$PWD/experiments/conv-ns3d/.tmp" bash experiments/conv-ns3d/sync_github.sh
+mirror=$(git ls-remote origin refs/heads/codeonly/exp/2026-12-17-conv-ns3d | cut -f1)
+git diff --exit-code --quiet HEAD "$mirror" -- experiments/conv-ns3d/
+printf '"'Verified commit %s and mirror %s\\n' \""'$(git rev-parse HEAD)" "$mirror"
+git status --short --branch' in /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-17-conv-ns3d
+ succeeded in 42020ms:
+[exp/2026-12-17-conv-ns3d 7fc3558913] Clarify v2 amendments, shared-node timing and E1 median-matched controls
+ 6 files changed, 29 insertions(+), 12 deletions(-)
+pushed origin/codeonly/exp/2026-12-17-conv-ns3d -> 81f55b9f8 (mirror of 7fc3558913: Clarify v2 amendments, shared-node timing and E1 median-matched controls)
+Verified commit 7fc3558913773800447181bf4e4b421af7067835 and mirror 81f55b9f8c4bed12f02ba95f8d8876de7a29079b
+## exp/2026-12-17-conv-ns3d
+
+codex
+- Dated A1 and A1b and clarified that report amendment references belong to v2.
+- Documented shared-node timing, overlapping jobs, drift checks and possible co-tenancy noise.
+- Added generated E1 median-matched ranges of **2.256–8.840× published** and **2.224–6.643× repeated**.
+- Regenerated the report and lab entry. `finalize.sh --check` passed. No analysis changes or new GPU jobs.
+
+**Commit:** `7fc3558913`  
+**Mirror:** `81f55b9f8`
+
+Worktree clean.
+tokens used
+544,266
+- Dated A1 and A1b and clarified that report amendment references belong to v2.
+- Documented shared-node timing, overlapping jobs, drift checks and possible co-tenancy noise.
+- Added generated E1 median-matched ranges of **2.256–8.840× published** and **2.224–6.643× repeated**.
+- Regenerated the report and lab entry. `finalize.sh --check` passed. No analysis changes or new GPU jobs.
+
+**Commit:** `7fc3558913`  
+**Mirror:** `81f55b9f8`
+
+Worktree clean.

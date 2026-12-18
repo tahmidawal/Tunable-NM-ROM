@@ -27,11 +27,13 @@ The archives, generated `REPORT.md` and `checks/fits.json` are in the lane. The 
 
 Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. 7 H200 jobs, 48,805 GPU-seconds (13.5569 GPU-hours). Jobs 8424523, 8432768, 8432769, 8432770, 8432778, 8436002, 8436009. All outputs and logs were verified and remote directories removed.
 
-All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×.
+All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings at the output times, median-matched speedups were 2.256–8.840× in published E1 and 2.224–6.643× in our native-grid repeat. Worst-case-matched speedups were 3.452–12.313× in E1 and 3.049–9.692× in the repeat.
 
 On 16 new cases at five evolved output times, the model was faster in every comparison. The median-matched range was **1.492–4.741×** and the worst-matched range was **2.567–10.701×** across all settings. At every 0.01 on $128^3$, **the classical solver was faster for every median match** (0.376–0.593×). Worst matching on that grid gave 0.866–1.172×. The original spectral-tail check leaves these ratios provisional. The separate post-data check against a finer reference passed for every matched output mesh. The estimates use the frozen primary scores and include decoding and spectral mesh transfers.
 
 For the accurate width-128 head on $128^3$ at spacing 0.04, speedups were 2.411 [1.154, 3.871]× at the median and 4.697 [4.247, 6.443]× at the worst case. At spacing 0.01, the same model took 60.84 ms. The median match took 28.47 ms, giving 0.468 [0.292, 0.584]×. The worst match took 52.72 ms, giving 0.866 [0.866, 1.198]×. The worst-match interval includes parity.
+
+All 7 v2 jobs ran on node `pax010`, each with its own H200 during its allocation. The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. Each speedup compares timings from the same job. In each held-out panel, drift checks compared timings during and after the first group with its warm baseline. The ratios spanned 0.942–1.003, with at most 2 slow calls per panel. We cannot rule out co-tenancy on the node as a source of timing noise.
 
 - CN/AB2 time order was 2.053 [2.046, 4.132] with an unstable coarse step. The post-data stable-range estimate was 2.012 [2.011, 2.027]. FD-CG gave spatial order 1.992 [1.721, 2.050] and time order 2.263 [2.209, 3.003].
 - Output error was flat by the registered band. The slope against $1/N$ was -0.0472 [-0.0485, -0.0400] (provisional under the primary tail test) and -0.0472 [-0.0485, -0.0400] with the finer A2 reference. The A2 median was 0.00646 on the finest grid.

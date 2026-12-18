@@ -79,11 +79,23 @@ def render(C):
     best=[x for x in groups[n,20] if x["arm"]=="r128_head"]
     med,worst=[x["aug"] for x in best]
     missed=[x for group in groups.values() for x in group if x["aug"]["lost"]]
-    def agreement(b,field):
-        return bounds([x[field] for x in control if x["b"]==b and x["stat"]=="worst" and x["table"]])
+    def agreement(stat,field):
+        return bounds([x[field] for x in control if x["b"]==5 and x["stat"]==stat and x["table"]])
     q=d["q1"];t=d["q5"];w=f["q4"]
     charge=f'{len(jobs)} H200 jobs, {C["seconds"]:,} GPU-seconds ({num(C["seconds"]/3600,4)} GPU-hours)'
-    archive=f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. For the printed settings, the published output-time worst-match range was {agreement(5,"ratio")} and our native-grid repeat gave {agreement(5,"repeat")}.'
+    archive=(f'All {len(control)} archived seed-zero matches reproduced, with maximum ratio difference {sci(max(x["ratio_gap"] for x in control))}. '
+             f'The replay of {jobs["replay"]["states"]:,} trajectories differed in error by at most {sci(max(x["gap"] for x in control))}. '
+             f'For the printed settings at the output times, median-matched speedups were {agreement("median","ratio")} in published E1 and {agreement("median","repeat")} in our native-grid repeat. '
+             f'Worst-case-matched speedups were {agreement("worst","ratio")} in E1 and {agreement("worst","repeat")} in the repeat.')
+    drift=[check[phase] for panel in panels.values() for check in panel["stability"].values()
+           for phase in ("block","end")]
+    slow=max(panel["slow"] for panel in panels.values())
+    timing=(f'All {len(jobs)} v2 jobs ran on node `pax010`, each with its own H200 during its allocation. '
+            'The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. '
+            'Each speedup compares timings from the same job. '
+            'In each held-out panel, drift checks compared timings during and after the first group with its warm baseline. '
+            f'The ratios spanned {num(min(drift))}–{num(max(drift))}, with at most {slow} slow calls per panel. '
+            'We cannot rule out co-tenancy on the node as a source of timing noise.')
     headline=(f'On {P["heldcount"]} new cases at five evolved output times, the model was faster in every comparison. '
               f'The median-matched range was **{speed(5,"median")}** and the worst-matched range was **{speed(5,"worst")}** across all settings. '
               f'At every {cadence(20)} on ${n}^3$, **the classical solver was faster for every median match** ({speed(20,"median",n)}). '
@@ -98,7 +110,7 @@ def render(C):
             "The estimates use the frozen primary scores and include decoding and spectral mesh transfers.")
     lines=["# Harder Navier–Stokes family · convergence and accuracy-matched cost",
            headline+" "+status,example,
-           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. "
+           "The [accepted smoother-family report](REPORT-v1.md) is unchanged. All amendment labels in this report refer to the [v2 design](DESIGN-v2.md). A1 corrected the inventory, A1b documented an implementation fix without changing the rules, and A2 and A3 added post-data checks. "
            "The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.",
            "![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)",
            "## Published control and new comparison",
@@ -107,6 +119,7 @@ def render(C):
            'Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. '
            'Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. '
            'This device-resident comparison excludes host transfers. The separate cost ladders below include them.',
+           timing,
            r'We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. '
            f'The horizon is {P["T"]}. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. '
            'Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.',
@@ -257,7 +270,7 @@ def render(C):
          "Grid counts points per edge. Spacing is time between outputs. Width counts retained spatial patterns. Accurate and fast are the published settings. Match names the statistic across cases. Target is the model’s maximum-in-time relative error summarized by that statistic. Winner names the historical classical solver, its mesh and time steps. CN combines Crank–Nicolson and Adams–Bashforth. RK4 uses fourth-order Runge–Kutta. Published and repeat divide solver time by model time. Error gap is the maximum absolute difference in reproduced scores."]
     log=["## 2026-12-18","### Harder-family Navier–Stokes convergence and matched cost",
          f'Lane `experiments/conv-ns3d/` on Tufts `conv-ns3d`. {charge}. Jobs {seq([v["job"] for v in jobs.values()],str)}. All outputs and logs were verified and remote directories removed.',
-         archive,headline+" "+status,example,
+         archive,headline+" "+status,example,timing,
          "\n".join("- "+text for text in [q1,q2,q3,q4,q5,q6]),verification,limits,
          "Open issues include the sparse sample for worst-case matching, dense-output slowdowns, LM stagnation and instability of the coarse full-order steps. The fresh finest projection missed the primary threshold outside the matched grid sizes. See `DESIGN-v2.md`, `REPORT.md`, `v2/CONTROL.md` and `v2/MATCHES.md`."]
     return {"REPORT.md":"\n\n".join(lines)+"\n","LAB-LOG-ENTRY.md":"\n\n".join(log)+"\n",

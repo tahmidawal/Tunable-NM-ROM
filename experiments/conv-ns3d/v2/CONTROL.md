@@ -1,6 +1,6 @@
 # Published harder-family control · seed zero
 
-All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×.
+All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings at the output times, median-matched speedups were 2.256–8.840× in published E1 and 2.224–6.643× in our native-grid repeat. Worst-case-matched speedups were 3.452–12.313× in E1 and 3.049–9.692× in the repeat.
 
 These are complete control results for the published sample of 128 cases. The original and repeated timing blocks include only native-grid work for the classical solver. The repeat uses the same winners. All repeated stability checks passed. Timing changes include hardware and block composition. See the [fresh comparison](MATCHES.md) for output-grid interpolation and case intervals.
 

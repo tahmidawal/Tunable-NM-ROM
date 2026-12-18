@@ -4,15 +4,17 @@ On 16 new cases at five evolved output times, the model was faster in every comp
 
 For the accurate width-128 head on $128^3$ at spacing 0.04, speedups were 2.411 [1.154, 3.871]× at the median and 4.697 [4.247, 6.443]× at the worst case. At spacing 0.01, the same model took 60.84 ms. The median match took 28.47 ms, giving 0.468 [0.292, 0.584]×. The worst match took 52.72 ms, giving 0.866 [0.866, 1.198]×. The worst-match interval includes parity.
 
-The [accepted smoother-family report](REPORT-v1.md) is unchanged. The [v2 design](DESIGN-v2.md) records the frozen E1 model and menus, the inventory correction A1 and post-data checks A2 and A3. The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.
+The [accepted smoother-family report](REPORT-v1.md) is unchanged. All amendment labels in this report refer to the [v2 design](DESIGN-v2.md). A1 corrected the inventory, A1b documented an implementation fix without changing the rules, and A2 and A3 added post-data checks. The [full match tables](v2/MATCHES.md) give every interval, solver choice, time and error. The [control tables](v2/CONTROL.md) give the published and repeated ratios.
 
 ![Accurate head speedups with case-bootstrap intervals](v2/matched.svg)
 
 ## Published control and new comparison
 
-All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings, the published output-time worst-match range was 3.452–12.313× and our native-grid repeat gave 3.049–9.692×. Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.
+All 96 archived seed-zero matches reproduced, with maximum ratio difference 0. The replay of 6,144 trajectories differed in error by at most 2.99e-15. For the printed settings at the output times, median-matched speedups were 2.256–8.840× in published E1 and 2.224–6.643× in our native-grid repeat. Worst-case-matched speedups were 3.452–12.313× in E1 and 3.049–9.692× in the repeat. Hardware and block composition differ. This first replay timed the published winners at their native resolutions. It verifies the historical calculation without treating a repeat on another GPU as a new selection.
 
 The fresh experiment uses seed 2026121703 after replay of public seed 2026111151. Each mesh gets one GPU allocation. Both paths start with the same device field and viscosity and finish with synchronized fields on that mesh. Timed work includes the classical input restriction or padding, solve and output interpolation. The model locates the frame, fits the code, evolves it and decodes the requested fields. This device-resident comparison excludes host transfers. The separate cost ladders below include them.
+
+All 7 v2 jobs ran on node `pax010`, each with its own H200 during its allocation. The three held-out timing jobs overlapped one another and, at different times, `dev_1`, `fine_1`, and `verify_1`. Each speedup compares timings from the same job. In each held-out panel, drift checks compared timings during and after the first group with its warm baseline. The ratios spanned 0.942–1.003, with at most 2 slow calls per panel. We cannot rule out co-tenancy on the node as a source of timing noise.
 
 We score $e=\max_{0<t\leq T}\|u(t)-u_*(t)\|_2/\|u_*(0)\|_2$. The horizon is 0.2. Initial time is returned and excluded from the maximum. For each statistic, the winner is the fastest stable solver at or below the model error. Every candidate is timed. Fixed-grid steps must reach every requested instant exactly. A nonfinite value, a failed score or linear solve, or any error above unity disqualifies a candidate.
 

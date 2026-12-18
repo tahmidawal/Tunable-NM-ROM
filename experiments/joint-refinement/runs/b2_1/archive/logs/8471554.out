@@ -1,0 +1,29 @@
+host=pax050 source_commit=304d63637fda45a07cb56b80b32c7d10ac09146b job=8471554
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.21:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA A100 80GB PCIe, GPU-d3b4eac9-553b-ac7f-475c-a7e58f8c909b, 81920 MiB
+jax_backend=gpu
+x64=True precision=highest NVIDIA A100 80GB PCIe b2
+dev 0 reference 11:08:28
+dev 0 verified 8 11:10:33
+dev 1 reference 11:10:33
+dev 1 verified 16 11:11:18
+development decision {'multiplier': 2, 'failures': [0, 0], 'ratio': 0.554611555962064, 'pairs': 8}
+held 0 reference 11:11:18
+held 0 verified 102 11:13:26
+held 1 reference 11:13:26
+held 1 verified 188 11:15:05
+held 2 reference 11:15:05
+held 2 verified 274 11:16:51
+held 3 reference 11:16:51
+held 3 verified 360 11:18:50
+held 4 reference 11:18:50
+held 4 verified 446 11:20:49
+held 5 reference 11:20:49
+held 5 verified 532 11:22:32
+held 6 reference 11:22:32
+held 6 verified 618 11:24:28
+held 7 reference 11:24:28
+held 7 verified 704 11:26:10
+verified 704 7.226225185307626e-16
+ALL-DONE

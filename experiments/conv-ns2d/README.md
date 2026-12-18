@@ -1,8 +1,12 @@
 # Periodic Navier–Stokes convergence study
 
-The [brief](BRIEF.md) specifies the lane. [DESIGN.md](DESIGN.md) registers the six questions and dates the amendments. Read the generated [report](REPORT.md) for the results. [LAB-LOG-ENTRY.md](LAB-LOG-ENTRY.md) is the coordinating session's insert.
+The paper-scale study is in [v2](v2/README.md). See the [follow-up brief](BRIEF-v2.md), [v2 design](DESIGN-v2.md), [current report](REPORT.md) and [current log entry](LAB-LOG-ENTRY.md). To check the current generated outputs run `cd v2 && bash local.sh make_report.py --check`.
 
-## Reproduction
+## Archived pilot
+
+The [brief](BRIEF.md) specifies the lane. [DESIGN.md](DESIGN.md) registers the six questions and dates the amendments. Read the generated [pilot report](REPORT-v1.md) for the results. [LAB-LOG-ENTRY-v1.md](LAB-LOG-ENTRY-v1.md) is the coordinating session's insert.
+
+### Pilot reproduction
 
 Run the following inside `experiments/conv-ns2d` in the original worktree. The local wrapper applies the GB10 cgroup and precision settings. None of these commands submits a job.
 

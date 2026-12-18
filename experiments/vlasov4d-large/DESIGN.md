@@ -37,3 +37,52 @@ Use one extended v2 trained velocity network with spatial Fourier products, orde
 ## Coordinator correction · 2026-12-18 · local scheduling only
 
 The coordinator withdrew the raw process count because it included all four prompts. After sourcing `/etc/profile.d/jax-mem.sh` and setting highest matmul precision, use only the [shared launcher named in the addendum](BRIEF.md#addendum). It serializes admission and waits for capacity below three memory-limited scopes. The lane holds its own lock for the entire call. No direct local invocation of `jaxrun` is allowed. This resolves [the earlier question](QUESTION.md) without changing the scientific design.
+
+## Registration S · 2026-12-18 · production conditional on qualification
+
+Only the pilot may inform whether to proceed. Its archived evidence must follow below before training. Limit scope to one Landau packet, one trained network, one complete time trajectory per timed request, and three large-grid scaling cases. No searching over seeds, tolerances or deployment steps.
+
+### Network and dynamics
+
+- Use the nonlinear reference method on $(80,96)$ with 1152 steps for eight training cases. Include initialization and 48 equally spaced evolved states per case. Normalize each $f-F$ by its own norm. Retain the mean and sine and cosine functions of the four input waves and the two differences $q_1-q_3,q_2-q_4$. The encoder and decoder both use the given parametric input, with no learned initial-condition predictor.
+- Following v2, train a shared velocity MLP on the leading 64 velocity directions from both unfoldings. Use 36 Fourier pairs, two 192-unit SiLU layers, 64 outputs, seed 2026121843, Adam with cosine schedules. Start with 8000 updates at initial rate 0.003, using Fourier-resampled targets on 192 nodes and orthogonality penalty 0.01. Apply thin QR and SVD to all projected snapshots. Refine shared layers for 512 updates at initial rate $10^{-5}$ on the joint reconstruction objective with snapshot codes fixed. Refit the dense product readout by QR and SVD in descending energy order. Archive weights, snapshot codes and normalized spatial projections. Require the independent readout check and commit the checkpoint before drawing evaluation cases.
+- Take prefixes $r=32,48,64$ of this one bank. Order real product Fourier test rows by summed prefix energy on the training mesh. Take the smallest multiple of four covering 98% of every column with $M\ge4r$. Use thin QR of the tested basis and the v2 weak Galerkin projection. With $g=f-F$ the coefficient equation is $\dot c=\kappa Lc+(Jc+H(c,c))/\kappa$. Both $F$ and $g$ contribute to acceleration. Project the analytic initial wave once per unit amplitude by the same quadrature. The online encoder applies this map to the query amplitude.
+- Assemble drift, field and nonlinear tensors by shifted periodic product integration on $101^2 b^2$ nodes offset by 0.375 cell per axis. Use $b=256$ for deployment. Check $b=320$ at width 64 with unchanged tests and steps, reporting the peak relative difference normalized by the reference perturbation. This is a factorized tensor integration rule with preassembled contractions. Report actual node and test counts. Use Crank–Nicolson at 1152 steps with relative residual tolerance $10^{-10}$, at most 60 corrections per step. Any nonfinite or unconverged trajectory invalidates that configuration for speed claims.
+
+### Frozen classical menu
+
+The full nonlinear methods use the same equation, Poisson solve and Strang schedule as the pilot. The alternative centred symbol substitutes the second-order centred derivative frequency for transport. Include deliberately under-resolved controls. Never discard a finite competitor just because a smaller grid is expected to fail.
+
+| Solver | Spatial side | Velocity side | Steps |
+|---|---|---|---|
+| Spectral | 48, 64 | 64 | 192 |
+| Spectral | 64 | 72 | 192, 384 |
+| Spectral | 64 | 80 | 96, 144, 192, 240, 288, 384, 576 |
+| Spectral | 64 | 88 | 192, 288, 384 |
+| Spectral | 64 | 96 | 144, 192, 240, 288, 384, 576 |
+| Spectral | 72 | 96 | 192, 384 |
+| Spectral | 80 | 96 | 192, 384, 576 |
+| Centred | 64 | 80 | 192 |
+| Centred | 80 | 96 | 192 |
+| Linearized Strang | active waves | 96 | 96, 144, 192, 240, 288, 384, 576, 1152 |
+| Linearized fourth order | active waves | 96 | 48, 72, 96, 144, 192, 288 |
+
+The exhaustive primary menu includes a classical approximation that exploits weak amplitudes and bypasses uniform spatial grids. Also show the nonlinear-only subset explicitly. For each active complex amplitude $h_q$ solve
+$$
+\dot h_q=-i\kappa(q\cdot v)h_q+
+\frac{i(q\cdot\nabla_v F)}{\kappa |q|^2}\int h_q\,dv .
+$$
+Use exact drift, periodic spectral differentiation of $F$, trapezoidal moments, and explicit field kick. Interchanging both axes supplies two partner waves from the other two. Use Strang or its symmetric composition with fractions $w,1-2w,w$ where $w=(2-2^{1/3})^{-1}$. Evaluate all four waves at every requested grid point. Both methods omit nonlinear wave coupling and face the identical nonlinear reference. A local reversal smoke found a nonzero mean from sampling the analytic derivative at the unpaired endpoint. Periodic differentiation fixed it before any timing.
+
+### Timings, matching and fits
+
+- On one GPU, use all six cases, all 24 evolved frames returned on $(80,96)$ for **every** configuration. Score both time windows from that one request. Include phase and initial state assembly or amplitude projection, evolution including frame extraction, and full interpolation or decode. No interpolation is charged to a native full-order solve. Parameters and static tables are resident. Exclude compilation, offline work, host transfers and scoring. Synchronize at stage boundaries. Shuffle by PCG64 seed 2026121844, compile and warm once per block, burn the GPU for at least 0.2 seconds before each of three repetitions. Persist all stages, residuals, iterations and actual output scores. Require identical measured statistics and coefficients across repeats. Retain outliers, counting total-query repetitions above three times their case median.
+- Use medians over repetitions then cases. For each width, time window and menu select the least median time satisfying the median, maximum or both error thresholds set by that width, ties by configuration label. Report classical time divided by model time. Every resample repeats the selection, with conditional intervals and unmatched counts. No point match means no measured speed ratio. Require a lower interval endpoint above unity for a speedup, separately flagging any failures of the 1% target or physics checks. Primary inference uses the joint dense comparison on the inclusive menu at width 64. Other comparisons are registered secondary results. Do not infer an advantage from an unmatched same-grid ratio.
+- For scaling use a separate allocation, the first three held-out cases and $N=64,72,80,96,112$. Time spectral Strang and linearized Strang at 192 steps, and width 64 at deployment settings. Return six evolved output frames on every $N^4$ point, score there against the reference trigonometric series evaluated at those nodes. The model still computes all 24 coefficient vectors. Fit $\log t$ against $\log n$, $n=N^4$, by ordinary least squares over all five grid sizes per stage with nonzero cost and per complete path. Give a second descriptive throughput fit for the contiguous largest suffix within a factor 1.5 of the smallest observed time per point, at least three sizes. No cross-allocation comparison. These are fixed-step cost measurements.
+- Use paired case bootstrap throughout, 2000 draws with NumPy PCG64 seed 20261211, percentile 95% intervals. Hold the trained weights fixed. Report measured maxima and counts above target. Report when comparison margins are within the sum of observed refinement diagnostics. No multiple-comparison adjustment.
+
+### Physics and verification
+
+On the common output mesh, compute the signed density cosine amplitude of the first wave, mean mass, total kinetic plus electric energy, distribution norm and electric energy. Fit a damped sinusoid $e^{\gamma t}(A\cos(\omega t)+B\sin(\omega t))$ to the signed amplitude divided by its analytic initial amplitude at all dense times from $t=4.5$ onward. Initialize $(-0.15,1.415,0.8,0.15)$ in order $\gamma,\omega,A,B$. Report empirical rates against each nonlinear reference. Flag absolute rate or frequency discrepancy above 0.02, non-damping, or peak relative mass, energy or norm drift above $10^{-6}$ against the sampled initial state. These flags assess physical usefulness independently of matching.
+
+Independently rebuild network outputs, readout, selected tests, linearized fields and coefficients with NumPy. Use reference projections and orthogonal remainder norms for exact whole-grid re-scoring, plus direct witness samples. Retain separate spatial block sums for every timed method and independently check the physical diagnostics against moments and Fourier energy. Require the registration P tolerance and rejection of cyclic case swaps and frame shifts for each scored trajectory, grouping cases within the relevant cohort. Bind the numerical checks to the original code, log, accounting and checksums. No training or speed claims from incomplete attempts.

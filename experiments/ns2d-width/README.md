@@ -4,7 +4,7 @@ Read [the brief](BRIEF.md) and [the registration](DESIGN.md). The code here deri
 
 ## Sequence
 
-From this lane, `bash local.sh smoke_model.py` runs tiny synthetic tests including a direct product check, Jacobian check and independent decoding. Capture a passing run in `checks/smoke.log`. Use `bash local.sh test_analysis.py` for synthetic selection and bootstrap checks. The wrapper exits with code 75 if the shared count is too high or this lane is already running a smoke.
+From this lane, `bash local.sh smoke_model.py` runs tiny synthetic tests including a direct product check, Jacobian check and independent decoding. Capture a passing run in `checks/smoke.log`. Use `bash local.sh test_analysis.py` for synthetic selection and bootstrap checks. The wrapper waits for a shared slot and holds a separate lane lock.
 
 Commit and mirror before production. Submit `bash cluster/submit.sh original` and `bash cluster/submit.sh refit` for development. The second argument optionally sets GPU type. Each attempt must have a fresh name. To retry use a suffix such as `x2`. After each terminal state run `bash cluster/collect.sh ATTEMPT`. Failed attempts need review and separate cleanup after hash checks. An accepted attempt has a complete output manifest and matching Slurm accounting. Files exceeding the commit limit stay local and are recorded in each attempt's SHA256 manifest.
 

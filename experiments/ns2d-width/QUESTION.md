@@ -1,3 +1,5 @@
+Resolved by the coordinator on 2026-12-18.
+
 # May NS2D use the coordinator’s shared local job check?
 
 May I replace the literal `pgrep -c -f 'jaxrun'` admission check in this lane with the coordinator’s shared `local-slot.sh`, keeping the one-job lane limit and three-job machine limit?

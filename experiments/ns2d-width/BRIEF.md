@@ -93,3 +93,9 @@ improve with the latent dimension as the problem grows. Find out why and fix it 
    and re-run the v3 accuracy-matched comparison with the IDENTICAL registered menu and matching rule of v3 (report
    both old and new). If nothing fixes it, report that plainly with the evidence for the cause.
 Budget 40 GPU-hours.
+
+## Addendum
+
+Coordinator correction to the brief (2026-12-18), applies to the local-job rule: you are right, `pgrep -c -f 'jaxrun'` counts the agents' own prompts, so that check is withdrawn. Replace it with: launch every local GPU smoke ONLY through
+`bash /home/tahmid/Dev/Tunable-NM-ROM-Claude/worktrees/2026-12-18-conv-consolidated/experiments/conv-consolidated/local-slot.sh <program> [args...]`
+(after `source /etc/profile.d/jax-mem.sh` and with `JAX_DEFAULT_MATMUL_PRECISION=highest`). It wraps `jaxrun`, counts active memory-limited `run-*.scope` units machine-wide, serialises admission with flock, holds the slot for the job's lifetime, and waits when 3 are active. Keep at most one local smoke per lane. Do not call `jaxrun` directly. Record this correction in your DESIGN.md (as a coordinator correction, not a design change), copy it into your BRIEF.md as an addendum, commit, sync, and continue the study. Speed matters: aim to finish within ~10 h. Yes to your recommended option: authorised, including the shared lock file /tmp/jaxrun-local-slot.lock and keeping your own lane lock. Mark QUESTION.md with the line 'Resolved by the coordinator on 2026-12-18.' at the top.

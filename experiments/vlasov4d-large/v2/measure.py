@@ -181,7 +181,7 @@ def block(fn, truth, k, row, d, key):
         elapsed, y, coef, diag = fn()
         times.append(elapsed)
         stats.append(diag)
-        vals = jax.device_get(assess(y, truth, k))
+        vals = jax.device_get(assess(y, j.asarray(truth), k))
         scores.append(vals[0])
         if rep == 0:
             saved = vals
@@ -224,6 +224,10 @@ def run(r):
             evidence = witness(truth,weights,n,m,scale)
             np.savez(prefix.with_suffix('.npz'), **evidence,
                      sample=np.asarray(truth[:, :2, :2, ::9, ::9]), params=np.asarray([a, k]))
+            if not scale:
+                # A1: keep reference off device during the timed call.
+                truth = np.asarray(truth)
+                ref = None
             candidates = [s for s in r['menu'] if not scale or s[1:3] == dest]
             for idx in rng.permutation(len(candidates)):
                 spec = candidates[idx]
@@ -238,7 +242,7 @@ def run(r):
                 C, err, it = net.evolve(system, net.encode(cold, a), k, S, TOL)
                 tables = net.decode_data(weights, n, m, 16)
                 u = net.decode(tables, C)
-                values = jax.device_get(assess(u, truth, k))
+                values = jax.device_get(assess(u, j.asarray(truth), k))
                 row['fine'] = dict(scores=values[0], solver=[float(err), int(it)])
                 np.savez(p.OUT/f'fine{i}.npz', C=np.asarray(C), sample=values[-1])
                 del tables, u

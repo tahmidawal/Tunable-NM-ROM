@@ -21,7 +21,7 @@ if [[ "$info" == *"|COMPLETED|"* ]]; then
        grep -qE "$pat" "logs/$id.out"
      done)
 else
-    [[ "$info" =~ \|(FAILED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL|CANCELLED)\| ]]
+    [[ "$info" =~ \|(FAILED|TIMEOUT|OUT_OF_MEMORY|NODE_FAIL|CANCELLED[^|]*)\| ]]
     if test -e "$D/FAILED.sha256"; then (cd "$D"; sha256sum -c FAILED.sha256 --quiet); fi
     echo "Failed attempt archived"
 fi

@@ -25,6 +25,8 @@ def pairwise(x, y):
 
 def clean(o):
     """Strict JSON: NaN / inf -> None, numpy scalars -> Python."""
+    if isinstance(o,np.ndarray):
+        return clean(o.tolist())
     if isinstance(o, dict):
         return {str(k): clean(v) for k, v in o.items()}
     if isinstance(o, (list, tuple)):
@@ -320,7 +322,12 @@ def extended_floors(jobs):
         f = fit(C['widths'],errors(rows,[f'run/{r}/{m}/{anchor_levels[1][0]}/tight' for r in C['widths']],ids))
         f.update(anchors=anchors,ids=ids)
         out[m]=f
-    return dict(steps=[s for s,l in anchor_levels[:2]],results=out,distances={k:v.tolist() for k,v in table.items()})
+    paired = sorted(set(out['GAL']['ids'])&set(out['LSPG']['ids']))
+    shared = {}
+    for m in C['methods']:
+        shared[m] = summary(errors(rows,[f'run/{r}/{m}/{anchor_levels[1][0]}/tight' for r in C['widths']],paired))
+    failed = {k:dict(failed=v['failed'],max_stat=v['max_stat']) for k,v in rows.items() if not v['valid']}
+    return dict(shared=shared,failed=failed,steps=[s for s,l in anchor_levels[:2]],results=out,distances={k:v.tolist() for k,v in table.items()})
 
 def rejected(a):
     d = Path('runs')/a

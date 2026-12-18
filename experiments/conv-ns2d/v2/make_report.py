@@ -97,7 +97,7 @@ def headlines(F):
         f"{speed(speeds.get('worst'))} for worst-case matching and {speed(speeds.get('joint'))} for both. "
         "A ratio below unity means the classical query is cheaper.",
         f"Spectral spatial error decays from {sci(A['space']['median'][0])} to {sci(A['space']['median'][-1])}. "
-        f"Time self-orders are {est(F['q1_self']['time'])} for CN/AB and {est(F['q1_self']['fdTime'])} for FD. "
+        f"Time orders by self-convergence are {est(F['q1_self']['time'])} for CN/AB and {est(F['q1_self']['fdTime'])} for FD. "
         f"The FD space order is {est(A['fdSpace']['fit'])}.",
         f"{flat} of {len(H)-1} output-mesh fits are flat. {pairs} of {total} tested halving pairs qualify. "
         f"At width {r}, tight orders are {est(T[f'{r}/GAL/tight'])} for GAL and {est(T[f'{r}/LSPG/tight'])} for LSPG.",
@@ -245,6 +245,15 @@ def report(F):
     w(tab(['Form','All-width rate [95% CI]','Adjacent rates','Interpretation'],
           [[m,est(a),seq(a['pair'],lambda x:f(x,4)),'converged' if a['anchors'] and all(v['converged'] for v in a['anchors']) else 'descriptive']
            for m,a in W.items()]))
+    for key,row in F['extension']['failed'].items():
+        _,width,method,steps,lev,i=key.split('/')
+        w(f"**Exclusion.** At width {width}, case {i} in {method} missed the {sci(C[lev])} audit threshold "
+          f"at {row['failed']} of {steps} steps (peak normalized gradient {sci(row['max_stat'])}). "
+          f"We excluded that case from all {method} width comparisons in the extension. The two methods therefore use different cohorts.")
+    shared = F['extension']['shared']
+    w(f"**Descriptive sensitivity.** On the same {shared['GAL']['cases']} cases, median errors by width are "
+      f"{seq(shared['GAL']['median'],lambda v:pct(v,4))} for GAL and {seq(shared['LSPG']['median'],lambda v:pct(v,4))} for LSPG. "
+      "The small difference at the widest bank gives little evidence that either method is more accurate.")
     if all(W[m]['median'] for m in W):
         best,m,r = min((v,m,r) for m,a in W.items() for r,v in zip(C['widths'],a['median']))
         w(f"The smallest median in this extension is {pct(best,5)} at width {r} with {m}, "
@@ -254,7 +263,7 @@ def report(F):
           f"From width {C['widths'][-2]} to {C['widths'][-1]}, the changes are "
           f"{seq([pct(W[k]['median'][-1]/W[k]['median'][-2]-1,3) for k in ('GAL','LSPG')])}. "
           "The training projection errors also flatten at high width while the POD tail keeps shrinking. "
-          "The measured rate summarizes the whole width range and is a poor extrapolator beyond it.")
+          "The measured rate describes this width range. The plateau makes extrapolation unreliable.")
     w('### Total error as the step count increases')
     w(tab(['Width / form / level','Median error','Maximum','Outliers'],
           [[k,seq(a['total']['median'],lambda x:pct(x,4)),seq(a['total']['worst'],pct),seq(a['total']['outliers'])] for k,a in ordered(T)]))
@@ -278,6 +287,10 @@ def report(F):
     w(tab(['Path','Throughput by side (million grid points/s)','Qualifying sides','Exponent in $n=N^2$ [95% CI]'],
           [[k,seq(a['throughput'],lambda x:f(x/1e6,3)),seq(a['region']),region(a)] for k,a in
            [('Spectral',p['stages']['total']),('Model',st['total']),('Project',st['project']),('Decode',st['decode'])]]))
+    w(f"Across these sizes the evolution median ranges from {min(st['evolve']['median'])*1000:.2f} to "
+      f"{max(st['evolve']['median'])*1000:.2f} ms. Projection alone did not sustain the qualifying throughput for enough levels. "
+      f"At side {p['grid'][-1]}, decoding accounts for about {pct(st['decode']['median'][-1]/st['total']['median'][-1])} "
+      "of the median query time. The main cost at that size is returning the velocity fields.")
     w(f"The separate step ladder holds the grid side at {C['cost_grid']}. "
       "Each fit uses the full registered step ladder. The step counts differ across methods.")
     w(tab(['Path','Steps','Median ms','Outliers','Exponent in steps [95% CI]'],
@@ -290,7 +303,7 @@ def report(F):
     w(f"Job {cost['job']} used one {cost['gpu'].split(',')[0]}. All {C['cases']} cases return "
       f"{C['train_outputs']+1} frames at side {C['ref_grid']}. The classical ladder crosses spectral sides "
       f"{seq(C['match_grids'])} with {seq(C['match_steps'])} steps and FD sides {seq(C['match_fd'])} with "
-      f"{seq(C['match_fd_steps'])} steps. Each block follows two warm calls per configuration and GPU burn-in. "
+      f"{seq(C['match_fd_steps'])} steps. Each configuration gets two warm calls and each timed block starts with GPU burn-in. "
       f"Times use {C['match_reps']} repetitions per case. Each score uses the timed trajectory.")
     w("Largest error over evolved frames is computed first for each case. Eligible classical queries must match the median, "
       "the maximum, or both across cases. We discard solver failures, nonfinite results and any candidate with worst error greater than unity. "
@@ -328,7 +341,7 @@ def report(F):
     if ratios and all(v and v<1 for v in ratios):
         w(f"At the dense times, the fastest solver meeting both thresholds was "
           f"{f(1/max(ratios),1)}–{f(1/min(ratios),1)} times faster than LSPG across the widths. "
-          "Every winning configuration used the full output grid. A smaller spectral solve also has to restrict the input and interpolate the outputs. "
+          "Every dense-time joint winner used the full output grid. A smaller spectral solve also has to restrict the input and interpolate the outputs. "
           "The ladder measures the combined cost and cannot separate the effect of those operations from differences in transform efficiency.")
     w(f"The smallest dense-time FD median is {pct(fd_best['median'][0],4)} ({fd_best['median'][1]}). "
       f"Its smallest worst-case error is {pct(fd_best['worst'][0],4)} ({fd_best['worst'][1]}). "
@@ -383,7 +396,7 @@ def glossary():
 - **Floor, change, distance, solver.** The floor estimates the error left at the finest tight time step. The three checks compare the change of median error, the median distance between trajectories and the effect of tightening the solver, each divided by the floor.
 - **Order, slope, exponent, rate, CI.** These log–log slopes measure the response to a change in grid spacing, step size, width, cost variable or point count. Adjacent values use successive levels. CI is a case-bootstrap confidence interval. A descriptive fit may include unresolved numerical error.
 - **Project, evolve, decode, throughput.** Projection extracts the starting coefficients. Evolution advances them. Decoding produces grid velocities and returns them to the host. Times are in milliseconds (ms). Throughput divides grid points by elapsed seconds.
-- **Match, joint, cheapest, speedup.** A match meets or improves an error threshold. Joint requires both median and maximum. Solver labels list scheme, side and steps. Cheapest means the lowest measured median time among eligible configurations. Unmatched draws found none. A speedup above unity favors the model.
+- **Match, joint, cheapest, speedup.** A match meets or improves an error threshold. Joint requires both median and maximum. Solver labels list scheme, side and steps. Cheapest means the lowest measured median time among eligible configurations. Unmatched draws count resamples in which no eligible solver was found. A speedup above unity favors the model.
 - **Job, rows, invalid, warnings, commit.** A job is one scheduler allocation on one graphics processor (GPU). Each row is one saved trajectory including a timed repetition where relevant. Invalid rows fail the numerical gate. Affinity warnings count processor-binding messages. The commit identifies the staged source version."""
 
 def lab(F):
@@ -393,6 +406,10 @@ def lab(F):
          'The earlier report and log entry are archived as the pilot. The v2 fits supersede its small bank and latency-range estimates.',
          ', '.join(f"{k} {a['job']} ({a['gpu'].split(',')[0]})" for k,a in I.items())+'.',
          *headlines(F),quality(F),
+         f"At side {C['ref_grid']}, spectral queries win the dense joint match at all widths. Speedups in width order are "
+         f"{seq([speed(X['dense'][str(r)]['choices']['joint']) for r in C['widths']])}. No tested FD candidate met both criteria. "
+         f"The extension retained {W['LSPG']['cases']} LSPG and {W['GAL']['cases']} GAL cases after a missed audit tolerance. "
+         "The errors flatten at the two highest widths.",
          f"The first floor jobs {seq([a['job'] for a in F['rejected']])} failed the independent checkpoint lookup. They were excluded and rerun after a path fix. "
          f"The registered width rates are descriptive because time refinement failed. The extended fits use the same threshold. The coarsest quadrature rule generated {len(F['failed_span'])} solver failures.",
          'Checksums, controls and raw repetitions are recorded in the lane. The accepted job directories were removed after transfer. '

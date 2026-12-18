@@ -20,9 +20,9 @@ def chart(F):
                         'axes.titleweight':'bold','axes.titlelocation':'left','axes.titlepad':11,
                         'axes.spines.right':False,'axes.spines.top':False})
     fig,grid = plt.subplots(2,3,figsize=(13.5,7.1),dpi=145)
-    fig.subplots_adjust(left=.067,right=.984,bottom=.1,top=.86,wspace=.31,hspace=.53)
-    fig.text(.067,.943,'Periodic vortex pair   /   accuracy and computational cost',fontsize=16,weight='bold')
-    fig.text(.067,.901,'Case medians with paired bootstrap intervals. Filled dots on timing curves mark the fitted throughput range.',fontsize=10)
+    fig.subplots_adjust(left=.067,right=.984,bottom=.1,top=.828,wspace=.31,hspace=.53)
+    fig.text(.067,.951,'Periodic vortex pair   /   accuracy and computational cost',fontsize=16,weight='bold')
+    fig.text(.067,.91,'Case medians with paired bootstrap intervals. Filled dots on timing curves mark the fitted throughput range.',fontsize=10)
     def series(ax,x,a,name,color,scale=1.):
         if not a['median']: return
         y = np.asarray(a['median'])*scale
@@ -33,7 +33,7 @@ def chart(F):
         ax.set_xticks(x,labels=list(map(str,x)))
         ax.xaxis.set_minor_locator(NullLocator())
     axes = grid.ravel()
-    labels = [('A   Spectral decay','Retained cutoff','Relative error'),('B   Reduced time refinement','Steps before halving','Trajectory distance'),
+    labels = [('A   Spectral decay','Retained cutoff','Relative error'),('B   Reduced time refinement','Steps before time refinement','Trajectory distance'),
               ('C   Error by bank width','Width','Tight error (%)'),('D   Grid scaling','Side length','Query time (ms)'),
               ('E   Accuracy-matched cost','Width','Classical / model time'),('F   Off-mesh quadrature','Gauss points per axis','Distance to finest rule')]
     for ax,(title,x,y) in zip(axes,labels):
@@ -47,6 +47,7 @@ def chart(F):
     for m,color in [('GAL',teal),('LSPG',gold)]:
         series(axes[1],c['steps'][:-1],F['q3'][f"{c['cost_width']}/{m}/tight"],m,color)
         series(axes[2],w,F['q4'][m],m,color,100)
+    axes[1].set_title(f"B   Time refinement, width {c['cost_width']}")
     axes[1].set_xscale('log')
     ticks(axes[1],c['steps'][:-1])
     ticks(axes[2],w)

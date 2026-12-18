@@ -1,20 +1,25 @@
-## 2026-12-17
+### NS2D paper-scale follow-up on Tufts
 
-### conv-ns2d — convergence and cost of the moving-coordinate span
+Worktree branch exp/2026-12-17-conv-ns2d, lane experiments/conv-ns2d, namespace /cluster/tufts/paralab/tawal01/conv-ns2d. The earlier report and log entry are archived as the pilot. The v2 fits supersede its small bank and latency-range estimates.
 
-Branch `exp/2026-12-17-conv-ns2d`, Tufts `/cluster/tufts/paralab/tawal01/conv-ns2d/`. Jobs were classical 8408749 (139 s), span 8408750 (70 s), span2 8408839 (619 s). The accepted jobs used GPU JAX, float64 and highest matmul precision. Checksums verified and job directories removed. See `experiments/conv-ns2d/DESIGN.md` and `experiments/conv-ns2d/REPORT.md`.
+classical 8411703 (NVIDIA A100-PCIE-40GB), flora 8412023 (NVIDIA H100 PCIe), florb 8412024 (NVIDIA H100 PCIe), florc 8412025 (NVIDIA H100 PCIe), flord 8412026 (NVIDIA H100 PCIe), match 8411785 (NVIDIA H100 PCIe), scale 8411779 (NVIDIA H200), span 8411772 (NVIDIA H100 PCIe), train 8411728 (NVIDIA H100 PCIe).
 
-Brackets give 95% case-bootstrap intervals on 16 evaluation cases (8 timed).
+In the post-data floor check at widths 32, 64, 96, 128, GAL medians are 0.07804%, 0.01472%, 0.01051%, 0.01055%. The converged width slope is -1.499 [-2.312, -0.613]. LSPG medians are 0.0827%, 0.01308%, 0.01046%, 0.0104%. The converged width slope is -1.539 [-2.419, -0.574].
 
-- Spectral spatial error falls from 1.01e-02 to 8.34e-11. The registered CN/AB time order is 2.081 [2.080, 2.083] with measurable sensitivity to the finite reference. The post-data self-convergence check gives 2.004 [2.002, 2.006]. Finite differences give 1.995 [1.984, 2.002] in space and 2.0295 [2.0289, 2.0296] in time.
-- Output-mesh error meets the flatness criterion for 6 of 6 settings. At width 32 the LSPG slope is 7.57e-11 [-2.81e-11, 2.19e-09].
-- 48 of 48 halving pairs passed the solver check. At width 32, tight midpoint time orders are GAL 1.9998 [1.9995, 2.0001] and LSPG 0.977 [0.922, 0.986].
-- At widths 8, 16, 32, the tight Galerkin medians are 2.54%, 1.72%, 1.73%. The all-width rate is -0.279 [-0.366, -0.254]. The median reaches its minimum at width 16.
-- Cost exponents against grid points are 0.2572 [0.2570, 0.2577] for the spectral query, 0.050 [0.048, 0.053] for the model query, -0.001 [-0.001, 0.001] for evolution and 0.149 [0.147, 0.153] for decoding. Against step count the complete-query exponents are 0.916 [0.914, 0.916] for the spectral solver and 0.703 [0.694, 0.715] for the model.
-- The descriptive quadrature slopes at widths 8, 16, 32 are -7.274 [-7.401, -7.148], -7.023 [-7.080, -6.923], -6.714 [-6.790, -6.624]. The final change in quadrature order strongly affects these slopes.
+At width 64, dense-time speedups are 0.08524× [0.07267, 0.09265] for median matching, 0.07284× [0.06978, 0.07586] for worst-case matching and 0.08524× [0.07267, 0.09265] for both. A ratio below unity means the classical query is cheaper.
 
-Job 8408750 stopped before any evaluation trajectory. The 64 × 64 Gauss tensor at width 8 differed from periodic integration by 1.19e-07 relative to its norm. Amendment A1 added 96 nodes per axis as the new finest rule, keeping the gate and base rule fixed. The earlier assumption that order 64 was a verified reference is withdrawn. No scores from the failed job enter a fit.
+Spectral spatial error decays from 8.62e-03 to 1.18e-12. Time orders by self-convergence are 2.005 [2.002, 2.008] for CN/AB and 2.001 [2.000, 2.001] for FD. The FD space order is 1.993 [1.987, 2.001].
 
-Independent scoring reproduced 20,208 frame errors. The largest absolute difference was 2.71e-16. The smallest breaks under case swaps and time shifts were 1.46e+00 and 9.18e-02. Of 3,368 records, 0 failed solver validity. All attempts consumed 0.2300 GPU-hours including the failure.
+8 of 8 output-mesh fits are flat. 64 of 64 tested halving pairs qualify. At width 64, tight orders are 2.000 [2.000, 2.001] for GAL and 1.899 [1.779, 1.997] for LSPG.
 
-These intervals describe case variation for this trained bank, vortex family and horizon. Training-seed variation, longer horizons and accuracy-matched speedups remain open. The cost panel fixes different step counts for spectral and reduced queries. Quadrature slopes summarize the sampled rules and can include integration or solver floors.
+The throughput-qualified exponents against grid points are 0.979 [0.976, 0.980] for the spectral solver, 0.823 [0.794, 0.828] for the full model and 0.909 [0.895, 0.915] for decoding.
+
+Descriptive slopes against quadrature point count in width order are -8.763 [-8.918, -8.557], -9.168 [-9.349, -9.024], -9.503 [-9.636, -9.317], -9.580 [-9.780, -9.274].
+
+Independent scoring reproduced 180,804 frame errors. The largest absolute difference was 7.35e-16. The smallest breaks under case swaps and time shifts were 1.03e+00 and 1.59e-02. Of 11,534 records, 6 failed validity. The v2 allocations consumed 0.9181 GPU-hours.
+
+At side 128, spectral queries win the dense joint match at all widths. Speedups in width order are 0.1248× [0.1196, 0.1312], 0.08524× [0.07267, 0.09265], 0.06053× [0.04807, 0.08973], 0.03973× [0.03098, 0.05999]. No tested FD candidate met both criteria. The extension retained 15 LSPG and 16 GAL cases after a missed audit tolerance. The errors flatten at the two highest widths.
+
+The first floor jobs 8411980, 8411981, 8411982, 8411983 failed the independent checkpoint lookup. They were excluded and rerun after a path fix. The registered width rates are descriptive because time refinement failed. The extended fits use the same threshold. The coarsest quadrature rule generated 5 solver failures.
+
+Checksums, controls and raw repetitions are recorded in the lane. The accepted job directories were removed after transfer. The cost exponents cover the measured throughput range only. Open questions include sensitivity to retraining and longer horizons. See DESIGN-v2.md, REPORT.md and v2/checks/fits.json for the methods, intervals and comparison limits.

@@ -143,7 +143,7 @@ def build():
     lin = min(z['dense']['median'][0] for key,z in cells.items() if key.startswith(('linear','fourth')))
     regime = (f"**This regime is effectively linear.** A linearized solution matched the nonlinear reference "
               f"to {pct(lin)} median dense-time error. V1 exercises the larger-grid part of the brief and "
-              f"leaves the harder nonlinear test open. The {ratio(joint[1]['ratio'][0])} gain over uniform "
+              f"does not test the harder nonlinear regime. The {ratio(joint[1]['ratio'][0])} gain over uniform "
               f"grids relies on prior knowledge of the sparse spectrum. The bank hard-codes the same "
               f"{len(r['modes'])} input wave vectors exploited by the linearized solver.")
     caveat = (f"The bank's total exponent {num(sc['w64']['stages']['total']['alpha'][0])} includes inaccurate sizes. "
@@ -363,9 +363,11 @@ def build():
            'and an axis error in the independent score before acceptance. The first report build caught an outlier '
            'grouping error. Counts were recomputed by grid. No scientific result was retracted. '
            'The comparison remains conditional on a weak, sparse wave packet, one bank and the registered menus. '
-           'Strong nonlinear coupling and generalization beyond this cohort remain open. [Generated report](REPORT.md).', '']
-    return {'REPORT.md':'\n'.join(lines).replace('~~~',chr(96)*3),
+           'V2 tests nonlinear coupling separately. Generalization beyond either cohort remains open. [Generated report](REPORT.md).', '']
+    from v2.sections import merge
+    docs = {'REPORT.md':'\n'.join(lines).replace('~~~',chr(96)*3),
             'LAB-LOG-ENTRY.md':'\n'.join(log).replace('§',chr(96)), 'joint.svg':plot(matches, models)}
+    return merge(docs,jobs,(num,pct,ratio,ci,name,table))
 
 
 def plot(matches, models):

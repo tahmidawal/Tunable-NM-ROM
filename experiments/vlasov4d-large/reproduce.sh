@@ -12,4 +12,5 @@ bash local.sh offgrid.py
 bash local.sh verify_panels.py match
 bash local.sh fits.py
 bash local.sh crosscheck.py
+bash v2/reproduce.sh
 bash local.sh publish.py --check

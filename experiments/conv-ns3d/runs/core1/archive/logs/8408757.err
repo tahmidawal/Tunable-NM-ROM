@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/conv-ns3d/core1/experiments/conv-ns3d/study.py", line 256, in <module>
+    main()
+    ~~~~^^
+  File "/cluster/tufts/paralab/tawal01/conv-ns3d/core1/experiments/conv-ns3d/study.py", line 246, in main
+    d = (mesh if kind=="mesh" else core)(ci,x,G,gh,ops)
+  File "/cluster/tufts/paralab/tawal01/conv-ns3d/core1/experiments/conv-ns3d/study.py", line 86, in core
+    d["classical"][key] = admit(S.full_score(y,truth[::frames//5]),ref["e"])
+                                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/conv-ns3d/core1/experiments/conv-ns3d/selfconv.py", line 58, in full_score
+    assert err <= 1e-9, err
+           ^^^^^^^^^^^
+AssertionError: 3.0517578125e-05

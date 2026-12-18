@@ -1,0 +1,24 @@
+host=pax051 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/vclassical job=8411703 source_commit=e6ae905cbdc9ff32d4a0ac635123c1631fe89b9e
+NVIDIA A100-PCIE-40GB, GPU-62783b1d-9454-5f47-72f9-4c265d10c050
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.26:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest classical 336
+classical 0 21 4.72115726490124e-12
+classical 1 42 4.72115726490124e-12
+classical 2 63 6.087655787631993e-12
+classical 3 84 9.78585176980866e-12
+classical 4 105 9.78585176980866e-12
+classical 5 126 9.78585176980866e-12
+classical 6 147 9.78585176980866e-12
+classical 7 168 9.78585176980866e-12
+classical 8 189 9.78585176980866e-12
+classical 9 210 9.78585176980866e-12
+classical 10 231 9.78585176980866e-12
+classical 11 252 9.78585176980866e-12
+classical 12 273 9.78585176980866e-12
+classical 13 294 9.78585176980866e-12
+classical 14 315 9.78585176980866e-12
+classical 15 336 9.946515068472559e-12
+independent gate {"compared": 2016, "worst": 2.0596988122862354e-16, "controls": {"coarse": [1.2468757015132854, 0.07622911460552294], "fdSpace/128": [1.246109162775078, 0.07510099663162917]}, "bank_gap": null, "status": "pass", "hashes": {"W.npz": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85", "fields.npz": "abbf0fbdb0565ec725e015b26b3bb334a7858bd0a938025c7bfcf1b838a67225", "result.json": "a7e46ffe0d91fdd1815611d6967a40f7fcdbb9edb9a7d9963ac6ff56eda11d59"}}
+ALL-DONE

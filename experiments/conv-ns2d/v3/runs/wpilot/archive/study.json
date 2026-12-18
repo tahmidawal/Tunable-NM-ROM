@@ -1,0 +1,10 @@
+{
+ "family":"periodic thin double shear, harmonics 8 and 16",
+ "delta":0.00225,"a":[0.06,0.10],"b":[-0.035,0.035],"nu":[0.000016,0.000032],
+ "T":0.04,"outputs":20,"pilot_seed":2026121900,"pilot_cases":6,
+ "spectral":[128,256,384,448,504,512,640,768,896,1024],
+ "reference":1600,"ref_grid":2048,"check_grid":3072,"input_grid":4096,
+ "target":0.001,"ref_limit":1e-5,"gate_atol":1e-12,"gate_rtol":1e-10,"control":1e-6,
+ "newton":1e-11,"krylov":1e-10,"bootstrap":2000,"boot_seed":20261211,
+ "gpu_hours":40
+}

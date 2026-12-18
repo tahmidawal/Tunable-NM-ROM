@@ -1,0 +1,38 @@
+host=pax051 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/span2 job=8408839 source_commit=4eb5ad6a16f0648b1f0a46a881b80b5a82ae4db2
+NVIDIA A100-PCIE-40GB, GPU-48047e2d-fae2-98d8-7c89-f61619b7fdf4
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.22:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest span 3032
+training 0 0.7085991808388702
+training 100 0.0019761046713969604
+training 200 0.0007827727680247011
+training 300 0.00046407750198809315
+training 400 0.0003164474380837246
+training 500 0.0002352876457676799
+operators 8 {'M': 400, 'min_seen': 0.9807070708299692, 'tensor_gap': 6.31736463293259e-14}
+operators 16 {'M': 464, 'min_seen': 0.980395487611126, 'tensor_gap': 5.2232243047714746e-14}
+operators 32 {'M': 508, 'min_seen': 0.9810760981226868, 'tensor_gap': 5.03059199965891e-14}
+span 0 142
+span 1 284
+span 2 426
+span 3 568
+span 4 710
+span 5 852
+span 6 994
+span 7 1136
+span 8 1278
+span 9 1420
+span 10 1562
+span 11 1704
+span 12 1846
+span 13 1988
+span 14 2130
+span 15 2272
+timing round 0 152
+timing round 1 304
+timing round 2 456
+timing round 3 608
+timing round 4 760
+independent gate {"compared": 18192, "worst": 2.706168622523819e-16, "controls": {"run/32/LSPG/40/prod": [1.459137271730227, 0.09199012334792782], "run/32/GAL/40/tight": [1.459010629729297, 0.09183113331221307], "cost/PS/128/640/0": [1.4704490444350644, 0.1028176570750699], "quad/16/32": [1.458910390599599, 0.09184014541586738]}, "bank_gap": 4.163336342344337e-16, "status": "pass", "hashes": {"W.npz": "a42b6b3378d569aeb4474ccf3823d5f438a468fc6f77546a709125625570b790", "bank.npz": "17257fbd0708673a94135a22fde362799c4fb522feffae1412708a64b87f628f", "fields.npz": "fe794ef79f346ca39143efd31bbea8c5c936a32d06f23270cfec56e180d49238", "result.json": "54174384b5c4dfa1966561e77847e9c8f96542439f1f8982ee34bdeac39097aa"}}
+ALL-DONE

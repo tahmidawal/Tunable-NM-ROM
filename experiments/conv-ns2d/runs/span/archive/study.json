@@ -1,0 +1,23 @@
+{
+  "family": "periodic diagonal vortex pair, co-rotating",
+  "train_seed": 2026121701, "train_count": 256, "net_seed": 2026121702,
+  "seed": 2026121703, "cases": 16, "timing_seed": 2026121704,
+  "amplitude": 0.2, "distance": [0.12,0.24], "strength": [0.6,1.4],
+  "nu": [0.002,0.01], "T": 0.2, "outputs": 5,
+  "reference": 1600, "ref_grid": 128, "check_grid": 192,
+  "spectral": [16,24,32,48,64,96], "fd": [16,32,64,128],
+  "fd_reference": 640, "newton": 1e-11, "krylov": 1e-10,
+  "fom_time": [80,160,320,640], "fd_time": [20,40,80,160],
+  "meshes": [64,128,256,512], "coarse": 32,
+  "train_grid": 64, "train_steps": 200, "feature_band": 4, "band": 12,
+  "hidden": [128,128], "adam": 600, "lr": 0.002,
+  "widths": [8,16,32], "energy": 0.98, "quadrature": [20,24,28,32,36,48,64],
+  "rule": 48, "methods": ["LSPG","GAL"], "steps": [20,40,80,160,320],
+  "prod": 1e-7, "tight": 1e-9, "tighter": 1e-11, "maxiter": 250,
+  "mesh_steps": 40, "quad_steps": 80, "cost_width": 32,
+  "cost_steps": [160,320,640,1280], "cost_grid": 128, "cost_fixed": 640,
+  "cost_cases": 8, "reps": 5, "burn": 0.2,
+  "bootstrap": 2000, "boot_seed": 20261211, "qual": 10, "flat": 0.1,
+  "floor": 0.01, "gate_atol": 1e-12, "gate_rtol": 1e-10, "control": 1e-6,
+  "ref_limit": 1e-5, "outlier": 3, "gpu_hours": 40
+}

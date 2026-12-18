@@ -1,0 +1,32 @@
+{
+ "attempt": "r2t",
+ "job": "8411695",
+ "seconds": 148,
+ "panel": "refT",
+ "gpu": "NVIDIA A100-PCIE-40GB",
+ "commit": "431f230fb6828fa3fe80d84ff249b3765f5d4d10",
+ "result_sha256": "2d8e48a37362e242b4416d62b8b4928b0dbb25d3d7d40a64bab13a622ccd2181",
+ "files": {
+  "LOGS.sha256": "c4aa2dbc969ff7d36562f9ef2bdd2e055c4abeaa050893ccaf6def95b701a757",
+  "OUTPUTS.sha256": "6a9d964a1f1c031ad045cb3ba0227ae008b21de3e503b241e8e9031e632e63a2",
+  "MANIFEST.sha256": "f38169610ab855ebcdc4409dd2a0c84ab9721cc3a23f8b7f4ef1b8abd0034860"
+ },
+ "gate": {
+  "real": {
+   "count": 1152,
+   "failed": 0,
+   "worst": 1.1102230246251565e-16
+  },
+  "swap": {
+   "count": 288,
+   "failed": 288,
+   "worst": 0.48759630784502617
+  },
+  "shift": {
+   "count": 288,
+   "failed": 288,
+   "worst": 25.525098672947472
+  }
+ },
+ "details": []
+}

@@ -1,0 +1,36 @@
+{
+ "attempt": "nat01",
+ "job": "8408854",
+ "seconds": 48,
+ "panel": "native",
+ "gpu": "NVIDIA A100 80GB PCIe",
+ "commit": "b0041b5f7f09d3339315087e00ad26357a6ec6c3",
+ "result_sha256": "d519d57d08a0f08a68e35c65f2d361a9c7a7581f22838b5703f5dfc9902f7e80",
+ "files": {
+  "LOGS.sha256": "8225eca4c5f7528efb350caecd8228d4dbd424c752af85f731d548cf77c8d8ab",
+  "OUTPUTS.sha256": "44b5630760865f89b3b80ca5aac63cd8b0f81adbc3ff11b06fc28d4b369a3bac",
+  "MANIFEST.sha256": "033244ccc1bf2071783bc1fdd426a9abf6e4df8f6b194c42d1c50bc8a113bc7f"
+ },
+ "compared": 48,
+ "worst": 6.242857793214984e-13,
+ "controls": {
+  "coarse_swap": {
+   "failures": 24,
+   "total": 24,
+   "worst": 0.0525843172486814
+  },
+  "model_swap": {
+   "failures": 24,
+   "total": 24,
+   "worst": 0.05436041924777083
+  },
+  "model_shift": {
+   "failures": 24,
+   "total": 24,
+   "worst": 0.06534792327533945
+  }
+ },
+ "details": {
+  "invalid": []
+ }
+}

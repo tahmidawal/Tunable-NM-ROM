@@ -1,0 +1,58 @@
+host=pax143 dir=/cluster/tufts/paralab/tawal01/conv-ns2d/wscale job=8424662 source_commit=7ebdbb96d4ffc280eec9d876a19090769b2fef6b
+NVIDIA A100-PCIE-40GB, GPU-90bce434-6e9e-b129-6060-6744c34097e8
+Filesystem                       Size  Used Avail Use% Mounted on
+10.235.106.25:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+jax_backend=gpu
+x64=True precision=highest scale
+warm PS 2560 800
+timed PS 2560 800 12
+warm model 1536 80
+timed model 1536 80 24
+warm model 1024 160
+timed model 1024 160 36
+warm model 3584 80
+timed model 3584 80 48
+warm model 1024 640
+timed model 1024 640 60
+warm PS 2048 800
+timed PS 2048 800 72
+warm model 512 80
+timed model 512 80 84
+warm PS 1024 800
+timed PS 1024 800 96
+warm model 1024 40
+timed model 1024 40 108
+warm model 1024 20
+timed model 1024 20 120
+warm model 2048 80
+timed model 2048 80 132
+warm PS 3584 800
+timed PS 3584 800 144
+warm PS 1536 800
+timed PS 1536 800 156
+warm model 1024 80
+timed model 1024 80 168
+warm PS 3072 800
+timed PS 3072 800 180
+warm PS 512 800
+timed PS 512 800 192
+warm model 1024 320
+timed model 1024 320 204
+warm PS 1024 640
+timed PS 1024 640 216
+warm PS 1024 1280
+timed PS 1024 1280 228
+warm model 4096 80
+timed model 4096 80 240
+warm PS 4096 800
+timed PS 4096 800 252
+warm PS 1024 320
+timed PS 1024 320 264
+warm model 2560 80
+timed model 2560 80 276
+warm PS 1024 160
+timed PS 1024 160 288
+warm model 3072 80
+timed model 3072 80 300
+independent gate {"status": "pass", "compared": 1800, "worst": 2.3201926491189795e-17, "controls": {"cost/model/512/80/0": [1.6482779204691964, 0.040987622726259415], "cost/PS/512/800/0": [1.646915630061144, 0.03994819752479904]}, "hashes": {"W.npz": "53d77c8290d7118cde61f5c468fba4d5d13f2a949dc6851ec6464a3d341a0b18", "fields.npz": "e6a33923599c09d999992561f9a135cc1020d0e9465ea14eeaa0a6971e19146d", "result.json": "fabbe8175cbe15e56448b583f5a4247512e5d7a6aedbebcd63b88a61ba20ea46"}}
+ALL-DONE

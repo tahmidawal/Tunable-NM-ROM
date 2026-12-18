@@ -1,0 +1,12 @@
+{
+ "seed": 202609202, "training_seed": 202609201, "family": "original",
+ "bank_sha256": "a1af98e2297c41339a037cb427f757fc1f23bb8791132985f29cbda826431bd5",
+ "base":64,"T":0.2,"eta":0.98,"Mmax":40000,"compression":1e-6,"lm_budget":250,
+ "tolerances":{"prod":1e-7,"tight":1e-9,"control":1e-10},
+ "widths":[48,56,64],"steps":[20,40,80,160,320],"rule_seed":0,
+ "quad":[32,36,40,44,48,52,64],"meshes":[32,64,128,256],"space":[24,32,40,48,64,96,128],
+ "comparators":[24,28,32,40,42,44,46,48,64],"cnab2":[20,25,40,50,60,80],"rk4":[5,10,15,20],
+ "cost_steps":[20,40,80,160],"reps":5,"random_seed":20261211,
+ "core":{"cases":16,"ref":1600,"hours":6,"mem":"120G","gpu":"h100"},
+ "mesh":{"cases":8,"ref":800,"hours":10,"mem":"240G","gpu":"h200"}
+}

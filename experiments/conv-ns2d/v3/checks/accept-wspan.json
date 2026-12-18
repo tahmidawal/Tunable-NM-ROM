@@ -1,0 +1,39 @@
+{
+  "attempt": "wspan",
+  "commit": "42374eab03653fe3018e62d360860dc2c6865f10",
+  "gate": {
+    "compared": 52416,
+    "controls": {
+      "mesh/96/GAL/4096": [
+        1.6486858149815442,
+        0.009102270422046792
+      ],
+      "quad/64/512": [
+        1.648679870430151,
+        0.00898902742820215
+      ],
+      "run/128/LSPG/80/tight": [
+        1.6486816296825497,
+        0.0091541199634913
+      ],
+      "run/32/GAL/80/prod": [
+        1.6486896679213476,
+        0.010031806780680412
+      ]
+    },
+    "hashes": {
+      "W.npz": "0046c0421ce77f83f2251c5e0ffcae56f94c76faf7ffcf7f4b3b263b3ebe3004",
+      "fields.npz": "f140e7e4985b549ec307f6efab3ca753006d429c9fd195a88095e213428d7b04",
+      "result.json": "5640c46fe02d4469437231014f5f592287bf4aa60a92a0e162fe2c32c7c30301"
+    },
+    "status": "pass",
+    "worst": 1.8648277366750676e-17
+  },
+  "gpu": "NVIDIA H100 PCIe, GPU-67432612-9218-18d2-0eab-06c24b0c78f6",
+  "invalid": 0,
+  "job": "8424638",
+  "manifest": "49603d3a86dc2744ef1a0cc7ad74ab06d7512651600e43287f6bdfdcdbc31122",
+  "rows": 2496,
+  "seconds": 431,
+  "transfer": "8cb450ee89591889e84d9229ab66b26e9e836062c38aef174472ee99a44b5fe0"
+}

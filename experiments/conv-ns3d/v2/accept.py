@@ -45,7 +45,7 @@ def verify(a):
     assert job.isdigit()
     id_,name,state,t,code,tres,folder = (run/"accounting.txt").read_text().strip().split("|")
     assert (id_,name,state,code,folder)==(job,"n3_"+a,"COMPLETED","0:0",f"{NS}/{a}")
-    assert "gres/gpu=1" in tres and 0 < int(t) <= P["hours"][kind]*3600
+    assert "gres/gpu=1" in tres and 0 < int(t) <= P["hours"].get(kind,6)*3600
     assert (run/"removed.txt").read_text().split()==[folder,job,sha(d/"ARCHIVE.sha256")]
     assert (run/"submit.log").read_text().split("queue after")[-1].count(folder)==1
     man = manifest(d,"OUTPUTS.sha256")
@@ -74,8 +74,8 @@ def verify(a):
     assert sha(out/"result.json")==(out/"COMPLETE").read_text().strip()
     assert res["kind"]==kind and res["config"]==P and res["x64"] and res["backend"]=="gpu"
     assert res["precision"]=="highest" and "H200" in res["gpu"] and res["gpu"].split(",")[0] in log
-    isold=kind=="replay"; dev=kind=="dev"
-    n=64 if dev else 128 if isold else int(kind[4:])
+    isold=kind=="replay"; dev=kind in ("dev","fine")
+    n=64 if dev or kind=="verify" else 128 if isold else int(kind[4:])
     N=P["oldcount" if isold else "devcount" if dev else "heldcount"]
     assert res["seed"]==P["published" if isold else "development" if dev else "fresh"]
     assert len(res["parameters"])==N and len(set(map(tuple,res["parameters"])))==N
@@ -122,15 +122,23 @@ def verify(a):
                     err=np.exp(2j*np.pi*(c-c[0]-np.cumsum(coeff[:,-3:],0)))-1
                     assert np.abs(err).max()<1e-9
     assert seen==set(models)
+    if kind in ("fine","verify"):
+        assert len(res["refined"])==N and res["refconfig"]==dict(N=384,high=6400,low=3200,base=256,repair=dev)
+        for row in res["refined"]:
+            chk=row["check"]
+            for what in ["half","tail","space"]:
+                assert len(chk["frames"][what])==21 and max(chk["frames"][what])==chk[what]
+            for m,errs in chk["frames"]["project"].items():
+                assert len(errs)==21 and max(errs)==chk["project"][m]
     if dev:
         assert len(res["dev"])==N and res["tensor"]<=1e-9
         for row in res["dev"]:
             assert len(row["rows"])==68 and len(row["quad"])==7
-            assert len(row["mesh"])==len(row["cost"])==4
+            assert len(row["mesh"])==4 and len(row["cost"])==(4 if kind=="dev" else 0)
             for panel in row["cost"].values():
                 for cols in panel.values():
                     assert len(cols)==5 and min(c["query"] for c in cols)>0
-    else:
+    elif kind!="verify":
         assert len(res["refs"])==N
         assert set(res["panels"])==({f"{x}_{b}" for x in P["N"] for b in (5,10,20)} if isold else {f"{n}_{b}" for b in (5,20)})
         for label,panel in res["panels"].items():

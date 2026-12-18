@@ -168,10 +168,12 @@ def development(r):
         errors=[summary([a["e"] for d in D if numeric(a:=full(d,f"{s}_{t}"))]) for t in seq]
         return dict(steps=seq,errors=errors,used=ok,fit=ladder([.2/t for t in ok],[f"{s}_{t}" for t in ok],full) if ok else None,
                     check=max(full(d,key)["e"] for d in D))
-    space={n:summary([full(d,f"sp_{n}")["e"] for d in D]) for n in P["space"]}
-    coarse={k:summary([a["e"] for d in D if numeric(a:=full(d,k))]) for k in D[0]["full"] if k.startswith(("cnab2","rk4","fdsp"))}
-    fdN=[32,48,64,96]
-    fd=ladder([1/n for n in fdN],[f"fdsp_{n}" for n in fdN],full)
+    finer=r["kind"]=="fine"
+    if not finer:
+        space={n:summary([full(d,f"sp_{n}")["e"] for d in D]) for n in P["space"]}
+        coarse={k:summary([a["e"] for d in D if numeric(a:=full(d,k))]) for k in D[0]["full"] if k.startswith(("cnab2","rk4","fdsp"))}
+        fdN=[32,48,64,96]
+        fd=ladder([1/n for n in fdN],[f"fdsp_{n}" for n in fdN],full)
     checks=lambda d:max(d["ref"]["tail"],d["ref"]["half"])
     ref=dict(half=max(d["ref"]["half"] for d in D),tail=max(d["ref"]["tail"] for d in D))
     def resolved(d,v):return checks(d)<min(.01*v["e"],1e-5)
@@ -180,11 +182,11 @@ def development(r):
     mesh["flat"]=mesh["ci"][0]>=-.1 and mesh["ci"][1]<=.1
     q3={}; steps=P["steps"]
     for width in P["R"]:
-        for level,finer in [("prod","tight"),("tight","check")]:
+        for level,next_level in [("prod","tight"),("tight","check")]:
             tag=f"{width}_{level}"
-            valid=[d for d in D if all(numeric(d["rows"][f"{width}_{l}_{t}"]) for l in [level,finer] for t in steps)]
+            valid=[d for d in D if all(numeric(d["rows"][f"{width}_{l}_{t}"]) for l in [level,next_level] for t in steps)]
             y=[[d["dist"][f"{tag}_{t}"] for t in steps[1:]] for d in valid]
-            s=[[d["dist"][f"{width}_{finer}_{t}_cont"] for t in steps] for d in valid]
+            s=[[d["dist"][f"{width}_{next_level}_{t}_cont"] for t in steps] for d in valid]
             q3[tag]=fit([.2/t for t in steps[:-1]],y,s)
     common=[d for d in D if all(numeric(d["rows"][f"{w}_{l}_{t}"]) for w in P["R"] for l in ("tight","check","prod") for t in steps[-2:])]
     q4={}
@@ -201,7 +203,7 @@ def development(r):
                   converged=bool(np.all((change<.01)&(share<.01))))
     else:q4.update(converged=False,change=[],share=[],refbad=len(D))
     q5={}
-    for mode in ["n","steps"]:
+    for mode in ([] if finer else ["n","steps"]):
         for method in ["head","cn"]:
             sizes=P["outputs"] if mode=="n" else [64]*4
             ks=[40 if method=="head" else 160]*4 if mode=="n" else steps[:-1]
@@ -215,13 +217,18 @@ def development(r):
                               refbad=sum(any(not numeric(v[0]) or not resolved(d,v[0]) for v in row) for d,row in zip(D,rows)))
                 q5[f"{mode}_{method}_{part}"]=result
     q6=fit([p**3 for p in P["quad"][:-1]],[[d["quad"][str(p)] for p in P["quad"][:-1]] for d in D if all(numeric(d["rows"][f"q{p}"]) for p in P["quad"])])
-    return dict(q1=dict(space=space,coarse=coarse,fd=fd,cn=timefit("cn"),fdtime=timefit("fd")),q2=mesh,q3=q3,q4=q4,q5=q5,q6=q6,
+    q1={} if finer else dict(space=space,coarse=coarse,fd=fd,cn=timefit("cn"),fdtime=timefit("fd"),sensitivity=ladder([.2/k for k in [80,160,320]],["cn_80","cn_160","cn_320"],full))
+    return dict(q1=q1,q2=mesh,q3=q3,q4=q4,q5=q5,q6=q6,
                 tensor=r["tensor"],kmax=r["kmax"],ref=ref,invalid=sum(not v["valid"] for d in D for v in d["rows"].values()))
 
 def main():
     name=sys.argv[1]
     r,a=A.verify(name)
-    if r["kind"]=="dev":result=development(r)
+    if r["kind"] in ("fine","verify"):
+        result=development(r) if r["kind"]=="fine" else {}
+        result["verification"]=[dict(half=y["check"]["half"],tail=y["check"]["tail"],space=y["check"]["space"],project=y["check"]["project"],old=y["original"]["e"],new=y["finer"]["e"]) for y in r["refined"]]
+        result["repairs"]=sum(x["repairs"] for d in r["dev"] for x in d["rows"].values())
+    elif r["kind"]=="dev":result=development(r)
     elif r["kind"]=="replay":result=dict(rows=r["control"],stability={l:y["stability"] for l,y in r["panels"].items()})
     else:result={k:paired(v,r["refs"]) for k,v in r["panels"].items()}
     path=A.HERE/"checks"/(r["kind"]+".json")

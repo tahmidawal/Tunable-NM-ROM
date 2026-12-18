@@ -39,3 +39,37 @@ def calculate(res):
             table[f'quad/{r}']=dict(finest=[distance(v,a[-1]) for v in a[:-1]],
                                    consecutive=[distance(x,y) for x,y in zip(a,a[1:])])
     return table,max(check)
+
+def extension(res):
+    """S1. Independent orthogonal projections and exact fine-step distances at fixed phase."""
+    from plan import fine
+    root=Path('runs')/res['attempt']/'archive/output'
+    with np.load('frozen.npz') as net:
+        G,k=net['G'],net['k']
+    assert np.max(abs(G.T@G-np.eye(G.shape[1])))<1e-10
+    assert np.max(abs(k))<C['output']//2
+    distances=[]
+    projections=[]
+    with np.load(root/'W.npz') as W,np.load(root/'fields.npz') as z:
+        for i in range(C['cases']):
+            b,rem,den=reference_parts(z[f'ref/{i}'],k,C['output'])
+            def read(r):
+                return np.stack([W[f'run/{r}/LSPG/{s}/{level}/{i}'] for s,level in fine])
+            shift=read(C['widths'][0])[0,:,-2:]
+            centered=b*np.exp(2j*np.pi*(shift@k.T))
+            coeff=centered.real@G
+            distances.append([])
+            projections.append([])
+            for r in C['widths']:
+                states=read(r)
+                assert (states[:,:,-2:]==shift).all()
+                diff=np.diff(states[:,1:,:r],axis=0)
+                distances[-1].append(np.linalg.norm(diff,axis=2).max(1)/den)
+                residual=np.linalg.norm(centered-coeff[:,:r]@G[:,:r].T,axis=1)
+                orth=np.hypot(residual,rem)[1:].max()/den
+                projections[-1].append(orth)
+                for s,level in fine:
+                    e=res['rows'][f'run/{r}/LSPG/{s}/{level}/{i}']['scores']
+                    assert orth<=max(e[1:])+C['gate_atol']
+            assert max(np.diff(projections[-1]))<C['gate_atol']
+    return np.asarray(distances),np.asarray(projections)

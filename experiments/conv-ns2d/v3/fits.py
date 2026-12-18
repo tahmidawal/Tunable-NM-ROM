@@ -178,6 +178,26 @@ def q6(rows,d):
     return ret
 
 
+def extension(res):
+    from plan import fine
+    assert res['meta']['levels']==[list(v) for v in fine]
+    rows=res['rows']
+    D,Y=selfconv.extension(res)
+    keys={r:[f'run/{r}/LSPG/{s}/{level}' for s,level in fine] for r in C['widths']}
+    ids=valid(rows,sum(keys.values(),[]))
+    anchors=[]
+    if ids:
+        for j,r in enumerate(C['widths']):
+            coarse,floor,_=med(errors(rows,keys[r],ids))
+            delta=abs(coarse-floor)
+            dist,contam=med(D[ids,j])
+            anchors.append(dict(r=r,delta=delta/floor,dist=dist/floor,solver=contam/floor,
+                                converged=max(delta,dist,contam)<C['floor']*floor))
+    a=fit(C['widths'],errors(rows,[v[1] for v in keys.values()],ids))
+    a.update(anchors=anchors,ids=ids)
+    return dict(levels=fine,refined=a,projection=fit(C['widths'],Y),projection_cases=Y,checks=D)
+
+
 def saturation(grid,Y):
     points = np.square(grid)
     rate = points/med(Y)
@@ -273,13 +293,18 @@ def matches(rows):
 
 def main():
     jobs,info={},{}
-    for name in ('pilot','pilot2','train','classical','span','match','scale'):
+    failures={}
+    for name in ('pilot','pilot2','train','classical','span','scale','match','match2','floor'):
+        if name=='match' and '|TIMEOUT|' in Path('runs/wmatch/accounting.psv').read_text():
+            failures[name]=accept.timeout('wmatch')
+            continue
         proof,res=accept.verify('w'+name)
         assert proof==accept.load(Path(f'checks/accept-w{name}.json'))
         jobs[name]=res
         info[name]=proof
     assert accept.sha(Path('frozen.npz'))==info['train']['gate']['hashes']['bank.npz']
-    assert all(jobs['span']['parameters']==jobs[t]['parameters'] for t in ('scale','classical','match'))
+    assert all(jobs['span']['parameters']==res['parameters'] for k,res in jobs.items() if k not in ('pilot','pilot2','train'))
+    assert jobs['pilot']['parameters']==jobs['pilot2']['parameters']
     assert len({tuple(np.round(a,12)) for t in ('pilot2','span','train') for a in jobs[t]['parameters']})==C['cases']+C['train_count']+C['pilot_cases']
     import qualify
     pilots=[qualify.summarize(t) for t in ('pilot','pilot2')]
@@ -288,13 +313,24 @@ def main():
     D,gap=selfconv.calculate(jobs['span'])
     Path('checks/selfconv.json').write_text(json.dumps(dict(source=info['span']['manifest'],cases=D),sort_keys=True,allow_nan=False)+'\n')
     T,W=q34(R,D)
-    seconds=sum(v['seconds'] for v in info.values())
+    seconds=sum(v['seconds'] for v in [*info.values(),*failures.values()])
     assert seconds<=C['gpu_hours']*3600
+    primary='match' if 'match' in jobs else 'match2'
+    A=q1(jobs['classical']['rows'])
+    assert max(A[k]['worst'][0] for k in ('spaceGap','timeGap'))<C['ref_limit']
     F=dict(config=C,inventory=info,hours=seconds/3600,physical=gap,pilots=pilots,train=jobs['train']['meta'],
-           meta=jobs['span']['meta']['bank'],q1=q1(jobs['classical']['rows']),q2=q2(R),q3=T,q4=W,
+           meta=jobs['span']['meta']['bank'],q1=A,q2=q2(R),q3=T,q4=W,
            q5=scale(jobs['scale']['rows']),q6=q6(R,D),quadrature=QUAD,noise_floor=NOISE_FLOOR,
-           match=matches(jobs['match']['rows']),failed={k:v.get('failed') for k,v in R.items() if not v['valid']})
-    F['v2']=accept.load(Path('../v2/checks/fits.json'))['match']['dense']
+           primary=primary,match=matches(jobs[primary]['rows']),incomplete=failures,
+           extension=extension(jobs['floor']),
+           failed={k:v.get('failed') for k,v in {**R,**jobs['floor']['rows']}.items() if not v['valid']})
+    if primary=='match':
+        F['alternate']=matches(jobs['match2']['rows'])
+    for r in C['widths']:
+        t=F['match']['dense'][r]['model']
+        if F['match']['configurations'][t]['dense']['stable']:
+            np.testing.assert_allclose(F['match']['configurations'][t]['dense']['median'],
+                F['q2'][f'{r}/LSPG']['median'][C['meshes'].index(C['output'])],rtol=1e-6,atol=1e-11)
     Path('checks/fits.json').write_text(json.dumps(clean(F),indent=1,sort_keys=True,allow_nan=False)+'\n')
     print('verified and fitted',seconds,'GPU seconds')
 if __name__=='__main__':main()

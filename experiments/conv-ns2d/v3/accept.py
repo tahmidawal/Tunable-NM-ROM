@@ -106,6 +106,39 @@ def verify(a,predelete=False):
     return record,res
 
 
+def timeout(a,predelete=False):
+    """Record an incomplete timing job only as an expense and a protocol deviation."""
+    assert a=='wmatch'
+    D=Path('runs')/a
+    root=D/'archive'
+    jid,name,part,status,code,secs,tres,wd=(D/'accounting.psv').read_text().strip().split('|')
+    assert (name,part,status,wd)==('n2_'+a,'gpu','TIMEOUT',NS+'/'+a)
+    assert jid.isdigit() and re.findall(r'^Submitted batch job (\d+)$',(D/'submit.log').read_text(),re.M)==[jid]
+    assert re.search(r'gres/gpu=1(,|$)',tres) and 0<int(secs)<=21600
+    source=(root/'COMMIT.txt').read_text().strip()
+    assert re.fullmatch('[0-9a-f]{40}',source)
+    staged=manifest(root/'MANIFEST.sha256')
+    assert staged['frozen.npz']==sha(Path('frozen.npz'))
+    for p,h in staged.items():
+        if p=='COMMIT.txt': continue
+        path='cluster/job.sh' if p=='job.sh' else p
+        blob=subprocess.check_output(['git','show',source+':experiments/conv-ns2d/v3/'+path])
+        assert hashlib.sha256(blob).hexdigest()==h
+    transfer=manifest(D/'TRANSFER.sha256')
+    for p,h in transfer.items():
+        assert sha(root/p)==h
+    assert all(transfer['./'+p]==h for p,h in staged.items())
+    log=(root/'logs'/f'{jid}.out').read_text()
+    assert f'dir={wd} job={jid} source_commit={source}' in log
+    assert 'jax_backend=gpu\n' in log and 'x64=True precision=highest match' in log
+    assert 'ALL-DONE' not in log and not (root/'output/COMPLETE').exists()
+    if not predelete:
+        assert (D/'deleted').read_text().strip()==jid+' '+wd
+    return dict(attempt=a,job=jid,status=status,seconds=int(secs),commit=source,
+                completed=len(re.findall('^timed ',log,re.M)),gpu=log.splitlines()[1],
+                transfer=sha(D/'TRANSFER.sha256'))
+
+
 if __name__=='__main__':
     attempt = sys.argv[1]
     pre = '--predelete' in sys.argv

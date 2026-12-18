@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import sys
-from figures import draw
+from figures import draw,overview
 
 DASH = "—"
 
@@ -295,6 +295,7 @@ def reports(data):
         "This study measures how accuracy and warm query cost change as bank width, quadrature and time resolution increase together. Results are final for the measured menus except where flagged provisional or descriptive.",
         status,
         "## How much longer does halving the error take?",
+        "![Fitted time multipliers with paired case intervals by family](figures/overview.svg)",
         summary(data),
         "The time and update columns give multipliers for halving the error over each solver’s own observed range. Brackets give conditional 95% intervals. A dash means the data do not support a halving prediction or the solver has no nonlinear iterations. The measured target comparison below uses a common interval.",
         reading(data),
@@ -313,7 +314,7 @@ def reports(data):
         f'Each same-GPU comparison uses {plan["reps"]} synchronized repetitions per case in randomized configuration order after warm-up and a {plan["burn"]} s minimum burn before each block. Cost and error come from the same invocation. We take the median within case and then across cases. Projection, stepping, interpolation and field evaluation count. Compilation, reusable operators, scoring and host transfers do not. Burgers starts from exact initial samples at each method’s native mesh. Each other panel shares device inputs. Compare clocks only within a panel.',
         "Burgers uses the rotated weak span and central finite differences for the full solver. NS uses spectral full solvers, including the periodic strip for shear. In hard NS the bank and head change together, while the head code stays eight-dimensional. Its twelve initial iterations count in time, with three fixed updates per step in the iteration column. Vlasov uses a neural perturbation span and spectral Strang splitting. For NS and Vlasov the weak quadrature operators are assembled offline. Only the Burgers full solver performs nonlinear iterations.",
         "A configuration leaves the fronts if any case has nonfinite output, fails solver checks or exceeds unit peak error. The plateau flag means less than 5% improvement or a reversal. The widest-bank probes report the median across cases of the peak trajectory change divided by the original case error. Changes below 10% count as small. These probes never enter the fits.",
-        "All plots use logarithmic axes. Connected points on the right form the measured time fronts. The model tables include all levels, the full tables the time fronts. [Fitted JSON](checks/fits.json) retains all configurations, including excluded ones."
+        "The per-family plots use logarithmic axes. Connected points on the right form the measured time fronts. The model tables include all levels, the full tables the time fronts. [Fitted JSON](checks/fits.json) retains all configurations, including excluded ones."
     ]
     main = intro + [panel(k,panels[k],cfg) for k,cfg in plan["panels"].items()]
     main += ["## Sensitivity to near-ties in time fronts",
@@ -340,6 +341,7 @@ def reports(data):
 def main():
     data = json.loads(Path("checks/fits.json").read_text())
     builds = reports(data)
+    builds["figures/overview.svg"] = overview(data)
     for k,cfg in data["plan"]["panels"].items():
         builds[f"figures/{k}.svg"] = draw(k,data["panels"][k],cfg)
     for filename,blob in builds.items():

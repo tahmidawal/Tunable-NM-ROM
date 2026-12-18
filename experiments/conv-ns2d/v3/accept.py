@@ -46,6 +46,10 @@ def verify(a,predelete=False):
     assert source==res['commit'] and re.fullmatch('[0-9a-f]{40}',source)
     prov = manifest(root/'MANIFEST.sha256')
     required=set('run.py plan.py audit.py fd.py flow.py job.sh study.json COMMIT.txt'.split())
+    if task=="train": required.add("train.py")
+    if task in ("classical","span","scale","match"): required.add("trials.py")
+    if task in ("span","scale","match"): required.update(["bank.py","lm.py","reduced.py","frozen.npz"])
+    if task in ("scale","match"): required.add("bench.py")
     assert set(prov)==required
     for p,h in prov.items():
         if p!='COMMIT.txt':
@@ -72,6 +76,7 @@ def verify(a,predelete=False):
     assert re.search(r'gres/gpu=1(,|$)',tres) and 0<int(secs)<=28800
     files = manifest(root/'OUTPUTS.sha256')
     names = {'result.json','gate.json','fields.npz','W.npz','COMPLETE'}
+    if task=="train": names.add("bank.npz")
     assert set(files)=={'output/'+k for k in names}=={'output/'+p.name for p in out.iterdir()}
     assert all(transfer['./'+k]==v for k,v in files.items())
     gate = load(out/'gate.json')

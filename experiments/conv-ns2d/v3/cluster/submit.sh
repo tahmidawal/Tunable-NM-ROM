@@ -13,6 +13,10 @@ echo "$commit" > "$D/COMMIT.txt"
 files="study.json plan.py run.py audit.py flow.py fd.py cluster/job.sh"
 case "$TASK" in
  pilot|refine) hours=2;;
+ train) files="$files train.py"; hours=4;;
+ classical) files="$files trials.py"; hours=3;;
+ span) files="$files trials.py bank.py reduced.py lm.py frozen.npz"; hours=7;;
+ scale|match) files="$files trials.py bank.py reduced.py lm.py frozen.npz bench.py"; hours=6;;
 esac
 secs=$((3600*hours))
 for f in $files; do

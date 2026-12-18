@@ -20,6 +20,9 @@ def models():
 
 
 def expected(task):
+    if task.startswith("flor"):
+        r = C["widths"]["abcd".index(task[-1])]
+        return {f"run/{r}/{m}/{s}/{lev}/{i}" for m in C["methods"] for s,lev in anchor_levels for i in range(C["cases"])}
     if task in ("match","scale"):
         return {f"cost/{kind}/{n}/{s}/{rep}/{i}" for kind,n,s in costs(task) for rep in range(C["match_reps" if task=="match" else "reps"]) for i in range(C["cases" if task=="match" else "cost_cases"])}
     if task=="train": return {"projection/0","projection/1"}
@@ -38,3 +41,4 @@ def expected(task):
     out = {f'{key}/{i}' for key in keys for i in range(C['cases'])}
     assert len(out)==len(keys)*C['cases']
     return out
+anchor_levels = [(640,"tight"),(1280,"tight"),(1280,"tighter")]

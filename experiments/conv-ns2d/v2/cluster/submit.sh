@@ -15,6 +15,7 @@ case "$TASK" in
  train) files="$files train.py"; hours=4;;
  classical) hours=1;;
  span) files="$files frozen.npz"; hours=7;;
+ flor?) files="$files frozen.npz"; hours=2;;
  match|scale) files="$files frozen.npz bench.py"; hours=7;;
 esac
 secs=$((3600*hours))

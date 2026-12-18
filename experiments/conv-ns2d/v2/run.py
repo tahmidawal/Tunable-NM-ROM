@@ -156,6 +156,28 @@ def span(rec,params):
     return dict(quadrature=QUAD,bank=meta)
 
 
+def floor_driver(rec,params,task):
+    from plan import anchor_levels
+    r = C['widths']['abcd'.index(task[-1])]
+    with np.load('frozen.npz') as f:
+        G,k = f['G'][:,:r],f['k']
+    M,seen = reduced.rules(G)
+    ops = reduced.operators(G,k,C['rule'])
+    print('floor',r,M,seen,flush=True)
+    decode = bank.decode_fn(N)
+    k,G = j.asarray(k),j.asarray(G)
+    for i,p in enumerate(params):
+        u = initial(N,p)[0]
+        ref = np.asarray(spectral(N,S)(u,p[-1]))
+        a,c = bank.project(u,k,G)
+        for m in C['methods']:
+            for s,lev in anchor_levels:
+                st = reduced.evolve(m,s)(a,c,p[-1],ops,C[lev])
+                v = decode(st[0],st[1],k,G)
+                rec.add(f'run/{r}/{m}/{s}/{lev}',i,v,ref,st)
+        print('floor case',i,len(rec.rows),flush=True)
+    return dict(width=r,M=M,min_seen=seen,levels=anchor_levels)
+
 def main():
     task = sys.argv[1]
     labels = expected(task)
@@ -169,6 +191,8 @@ def main():
     if task in ("scale","match"):
         from bench import benchmark
         meta = benchmark(rec,params,task)
+    elif task.startswith("flor"):
+        meta = floor_driver(rec,params,task)
     elif task=="train":
         from train import train
         meta = train(rec,params)

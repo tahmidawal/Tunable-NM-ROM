@@ -107,6 +107,9 @@ def audit():
         count += len(e)
         worst = max(worst,float(dif.max()))
     tests = ['coarse','fdSpace/128'] if task=='classical' else ['projection'] if task=='train' else ['run/32/LSPG/40/prod','run/32/GAL/40/tight','mesh/128/LSPG/128','quad/64/32']
+    if task.startswith("flor"):
+        r = C["widths"]["abcd".index(task[-1])]
+        tests = [f"run/{r}/{m}/1280/tight" for m in C["methods"]]
     if task=="match": tests = ["cost/PS/32/160/0","cost/model/64/40/0","cost/FD/64/40/0"]
     if task=="scale": tests = ["cost/PS/4096/640/0","cost/model/4096/40/0"]
     controls = {}

@@ -6,7 +6,7 @@ while true; do
     active=$(ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=.n2-cm-v2-%r@%h -o ControlPersist=600 tufts-login 'squeue -h -u "$USER" -o "%i %j %T %M"' )
     todo=0
     for attempt in "$@"; do
-        [[ "$attempt" =~ ^v(classical|train|span|scale|match)[0-9]*$ ]]
+        [[ "$attempt" =~ ^v(classical|train|span|scale|match|flor[a-d])[0-9]*$ ]]
         if test -f "runs/$attempt/deleted"; then continue; fi
         id=$(awk '/^Submitted batch job / {print $NF}' "runs/$attempt/submit.log")
         [[ "$id" =~ ^[0-9]+$ ]]

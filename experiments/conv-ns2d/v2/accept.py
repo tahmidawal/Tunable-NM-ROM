@@ -31,7 +31,7 @@ def load(p):
 
 
 def verify(a,predelete=False):
-    task = re.fullmatch('v(span|classical|train|match|scale)[0-9]*',a).group(1)
+    task = re.fullmatch('v(span|classical|train|match|scale|flor[a-d])[0-9]*',a).group(1)
     D = Path('runs')/a
     root = D/'archive'
     out = root/'output'
@@ -47,7 +47,7 @@ def verify(a,predelete=False):
     prov = manifest(root/'MANIFEST.sha256')
     required=set('bank.py run.py plan.py audit.py reduced.py fd.py flow.py lm.py job.sh study.json COMMIT.txt'.split())
     if task=='train': required.add('train.py')
-    if task in ('span','scale','match'): required.add('frozen.npz')
+    if task.startswith('flor') or task in ('span','scale','match'): required.add('frozen.npz')
     if task in ('scale','match'): required.add('bench.py')
     assert set(prov)==required
     for p,h in prov.items():
@@ -97,7 +97,7 @@ def verify(a,predelete=False):
             if 'model' in k:
                 t = v['seconds']
                 assert abs(t['total']-sum(t[f] for f in ('project','evolve','decode')))<1e-10
-    if task in ("scale","match","span"):
+    if task.startswith('flor') or task in ("scale","match","span"):
         assert sha(Path("frozen.npz"))==prov["frozen.npz"] and gate["bank_gap"]<1e-9
     if task in ("scale","match"):
         order=res["meta"]["timing_order"]

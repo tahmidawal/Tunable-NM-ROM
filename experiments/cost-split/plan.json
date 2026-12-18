@@ -1,0 +1,14 @@
+{
+  "cases": 4, "reps": 3, "burn": 0.20, "seed": 20261211, "B": 2000,
+  "additivity": 0.20, "flat": 0.10, "similar": 0.15, "audit": 1e-8, "negative": 1e-7,
+  "saturation": 0.70, "rtol": 1e-8, "gpu_seconds": 144000,
+  "panels": {
+    "b2": {"name":"Burgers 2D", "d":2, "seed":20260927, "count":32, "T":0.25, "width":128, "rule":"fib4181", "steps":50, "full":25, "outputs":5, "sizes":[256,512,1024,2048,3072,4096,5120], "ref":[2048,200], "score":128, "hours":4},
+    "b3": {"name":"Burgers 3D", "d":3, "seed":923801, "count":64, "T":0.25, "width":256, "rule":"gl24", "steps":25, "full":25, "outputs":5, "sizes":[64,128,192,256,320,384], "ref":[256,100], "score":32, "hours":5},
+    "easy": {"name":"NS 2D · vortex pair", "d":2, "seed":2026121803, "count":16, "T":0.2, "width":64, "rule":96, "steps":40, "full":640, "outputs":5, "sizes":[256,512,1024,1536,2048,3072,4096,5120], "iter":[256,512,1024,2048], "plain":1024, "ref":[128,1600], "score":128, "hours":6},
+    "shear": {"name":"NS 2D · double shear", "d":2, "seed":2026121903, "count":12, "T":0.04, "width":64, "rule":1024, "steps":80, "full":800, "outputs":5, "sizes":[256,512,1024,1536,2048,3072,4096,5120], "iter":[256,512,1024,2048], "plain":1024, "ref":[2048,1600], "score":256, "hours":6},
+    "hard": {"name":"NS 3D · family B", "d":3, "seed":2026121703, "count":16, "T":0.2, "width":96, "rule":584, "steps":20, "full":160, "outputs":5, "sizes":[32,64,96,128,192,256,320], "iter":[32,64,128,256], "plain":128, "ref":[256,800], "score":32, "hours":6},
+    "landau": {"name":"Vlasov–Poisson · Landau", "d":4, "seed":2026121802, "count":6, "T":16, "width":40, "rule":96, "steps":64, "full":64, "outputs":2, "sizes":[32,48,64,80,96,112,128,144], "ref":[64,1024], "score":16, "hours":3},
+    "stream": {"name":"Vlasov–Poisson · two-stream", "d":4, "seed":2026121812, "count":6, "T":16, "width":40, "rule":96, "steps":64, "full":64, "outputs":2, "sizes":[32,48,64,80,96,112,128,144], "ref":[64,1024], "score":16, "hours":3}
+  }
+}

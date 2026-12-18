@@ -18,8 +18,9 @@ commit=$(git rev-parse HEAD)
 echo "$commit" > "$D/COMMIT.txt"
 files="study.json plan.py run.py audit.py flow.py fd.py cluster/job.sh trials.py bank.py reduced.py lm.py frozen.npz refit.py bench.py"
 case "$TASK" in
- original|refit|match) hours=2;;
- *) hours=3;;
+ original|refit) hours=2; limit=00:45:00;;
+ match) hours=2; limit=02:00:00;;
+ *) hours=3; limit=03:00:00;;
 esac
 secs=$((3600*hours))
 for f in $files; do
@@ -48,7 +49,7 @@ test "\$((used+$secs))" -le 144000
 mv .staging/$TAG $A
 cd $A
 sha256sum -c MANIFEST.sha256 --quiet
-id=\$(sbatch --parsable --partition=gpu --gres=gpu:$GPU:1 --time=$hours:00:00 --mem=96G --cpus-per-task=4 --job-name=nw_$A --output=$NS/$A/logs/%j.out --error=$NS/$A/logs/%j.err job.sh $TASK)
+id=\$(sbatch --parsable --partition=gpu --gres=gpu:$GPU:1 --time=$limit --mem=64G --cpus-per-task=4 --job-name=nw_$A --output=$NS/$A/logs/%j.out --error=$NS/$A/logs/%j.err job.sh $TASK)
 echo "Submitted batch job \$id"
 echo '$A $secs' >> ../allocated-width
 q=\$(squeue -u "\$USER" -h -o "%i %j %T %Z")

@@ -60,7 +60,7 @@ def score(v,ref,key,n):
     if info is not None:
         out["cg"]=cg(info)
         if not out["cg"]["ok"]:out["failed"]="CG"
-    if key.startswith("r"):assert not out.get("failed")
+    if key.startswith(("r64_","r96_","r128_","r192_")):assert not out.get("failed")
     return out
 
 def reference_models(n,b,hs,data,par,refs,replay,archive,rows):
@@ -108,7 +108,7 @@ def timed_group(c,calls,ref,n,rows,repeat,baseline,save):
         diff=None
         if not (a.get("failed") or y.get("failed")):
             diff=float(np.max(np.abs(np.array(a["errors"])-y["errors"])))
-            assert diff<=(1e-9 if k.startswith("r") else 1e-7),(k,diff)
+            assert diff<=(1e-9 if k.startswith(("r64_","r96_","r128_","r192_")) else 1e-7),(k,diff)
         else:
             assert a.get("failed")==y.get("failed")
         rows[k]["timed"][str(c)]=dict(ms=ts[k],gap=diff,score=y)

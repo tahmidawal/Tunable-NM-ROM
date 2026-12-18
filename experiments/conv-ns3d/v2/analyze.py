@@ -29,6 +29,7 @@ def med(a, axis=0):
 
 
 def clean(o):
+    if isinstance(o,np.ndarray):return clean(o.tolist())
     """Strict JSON: NaN / inf -> None, numpy scalars -> Python."""
     if isinstance(o, dict):
         return {str(k): clean(v) for k, v in o.items()}
@@ -113,7 +114,7 @@ def paired(panel,refs):
         s,m,k=x.split("|")
         return s,int(m),int(k)
     for k,row in rows.items():
-        if k.startswith("r"):continue
+        if k.startswith(("r64_","r96_","r128_","r192_")):continue
         failures=sum(bool(a.get("failed") or a["e"]>1) for a in row["scores"])
         if failures:bad[k]=failures
         else:eligible.append(k)

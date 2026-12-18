@@ -117,9 +117,9 @@ def verify(a):
                 assert name not in seen and hashlib.sha256(b).hexdigest()==models[name]
                 seen.add(name)
                 with np.load(io.BytesIO(b)) as w:
-                    a,c=w["w"],w["centers"]
-                    assert a.dtype==np.float64 and np.isfinite(a).all()
-                    err=np.exp(2j*np.pi*(c-c[0]-np.cumsum(a[:,-3:],0)))-1
+                    coeff,c=w["w"],w["centers"]
+                    assert coeff.dtype==np.float64 and np.isfinite(coeff).all()
+                    err=np.exp(2j*np.pi*(c-c[0]-np.cumsum(coeff[:,-3:],0)))-1
                     assert np.abs(err).max()<1e-9
     assert seen==set(models)
     if dev:
@@ -140,7 +140,7 @@ def verify(a):
                 sol.update(f"fd|{m}|{t}" for m in (32,48,64) for t in (20,40))
                 assert set(rows)-set(panel["settings"])==sol and len(panel["settings"])==8
             for key,row in rows.items():
-                head=key.startswith("r")
+                head=key.startswith(("r64_","r96_","r128_","r192_"))
                 assert len(row["scores"])==(8 if isold and not head else N)
                 assert set(map(int,row["timed"]))==set(range(0,N,16 if isold else 2))
                 for i,x in row["timed"].items():

@@ -352,7 +352,7 @@ def main():
             raise SystemExit('STALE '+str(figure))
     else:
         figure.write_bytes(pixels)
-    for name,fn in [('REPORT.md',report),('LAB-LOG-ENTRY.md',lab)]:
+    for name,fn in [('REPORT-v1.md',report),('LAB-LOG-ENTRY-v1.md',lab)]:
         path = HERE/name
         text = fn(F).encode()
         if args.check:

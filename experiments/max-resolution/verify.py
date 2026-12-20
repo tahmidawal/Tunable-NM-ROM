@@ -75,7 +75,7 @@ def provenance(folder):
     if data["config"].get("endpoint"):
         from menu import endpoint as config
     if data["config"].get("extended"):
-        assert folder.name=='b2q_2' and data['config']==config(data['panel'],data['plan'],True)
+        assert folder.name==data['panel']+'q_2' and data['config']==config(data['panel'],data['plan'],True)
     elif data["panel"]=="cal":
         c=config("easy",data["plan"])
         c.update(hours=1,sizes=c["sizes"][:-1],calibration=True,models={"Model":[[32,96,10]]})

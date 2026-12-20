@@ -67,4 +67,18 @@ for mode in ['single','batch']:
     print(mode,y.shape,times)
 if c['d']==4:
     np.testing.assert_allclose(reduce_ref(y,c,32),D.sample(y,c,32),atol=1e-12)
+if tag=='hard' and c.get('extended'):
+    c.update(interface=32)
+    for mode in ['single','batch']:
+        _,action,lift=make(p,c,spec,32,mode)
+        assert lift is None
+        packed=jax.tree.map(lambda a:j.stack([a,a]),args) if mode=='batch' else args
+        times,y,st,_=action(packed,mode=='single')
+        assert times['output']==0 and times['core']==times.get('staged',times.get('total'))
+        if mode=='batch':
+            y=y[0]
+            st=jax.tree.map(lambda a:a[0],st)
+        z=A.replay(p,c,32,m,mode,**jax.tree.map(np.asarray,st))
+        np.testing.assert_allclose(z,D.sample(y,c,32),atol=1e-9)
+        print('identity output',mode,y.shape)
 print('SMOKE PASSED')

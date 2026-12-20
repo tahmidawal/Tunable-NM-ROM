@@ -11,7 +11,11 @@ RULES=('median','strict')
 def config(tag,plan,extended=False):
     c=previous(tag,plan)
     c.update(A7['panels'][tag],count=A7['dev']+A7['test'],dev=A7['dev'])
-    if extended:
+    if extended and tag=='hard':
+        sides,steps=c['solvers']['CNAB2']
+        c.update(extended=True,hours=4,interface=128,decode=c['decode']+[88,96,112,128],
+                 solvers={'CNAB2':[sides+[84,88,92,96,104,112,120,128],steps+[160]]})
+    elif extended:
         assert tag=='b2'
         sides,steps=c['solvers']['CC']
         c.update(extended=True,hours=3,bank=[[64,5],[96,10]]+c['bank'],decode=[8,12]+c['decode'],

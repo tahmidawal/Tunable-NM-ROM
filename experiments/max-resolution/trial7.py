@@ -282,7 +282,7 @@ class Fresh(Study):
 
 def main(tag):
     tag=tag.removesuffix('q')
-    c=config(tag,PLAN,extended=os.environ['SLURM_JOB_NAME']=='mr_b2q_2')
+    c=config(tag,PLAN,extended=os.environ['SLURM_JOB_NAME'] in ('mr_b2q_2','mr_hardq_2'))
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision=='highest'
     print('x64=True precision=highest',flush=True)

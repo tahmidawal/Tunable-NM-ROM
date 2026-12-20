@@ -1389,6 +1389,79 @@ The product solver compresses velocity, yet still evolves a full spatial grid ti
 Timing job 8494166 rejected all 876 case swaps and 596 time shifts. The largest scaled replay gap was 4.85e-15. NumPy recomputed charge errors and field energy. SciPy and NumPy reconstructed product solver samples from the position slices and velocity factors. Fixed-subset errors use raw reference samples. Full distribution norms rely on the job’s saved block sums. A separate reduction of raw timing arrays and job errors reproduced 126 ratios and intervals across both product solver rules, the full grid menu and each precision separately. The first replay stopped when the energy check tried to scale a decoded JSON list. Converting it to a NumPy array fixed the reader. No scores or tolerances changed.
 
 
+## Three reduced models on the same wide family
+
+We retained the earlier family, four output times and all reference meshes. The same test inputs had already been measured in the preceding study. Their earlier results and the verifier’s estimates were known. All model fitting, rank selection and step bisection in this follow-up used training and development only. We froze the resulting settings and hashes before rerunning the test cohort. This is a controlled repeat on known cases.
+
+### Representation and evolution
+
+We regenerated the full training fields and measured the span on 24 development cases per dimension. With 24 runs and all 96 training snapshots the best possible global errors were 1.5994% → 19.223% → 29.681%. The fit uses the target-grid norm and permits independent coefficients at each output time. The diagnostic factor ranks test a different space. They combine any retained position mode with any retained joint velocity mode.
+
+
+| Dimensions | Job tag | Inputs | Global span floor | Diagnostic ranks | Factor floor | Selected ranks | Unknowns | Selected floor | Worst rollout |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | xFit1 | 8 | 1.5994% | 16 × 16 | 1.825e-06% | 14 × 16 | 224 | 0.48221% | 0.82363% |
+| 4 | xPlus2 | 12 | 19.223% | 64 × 64 | 0.32545% | 48 × 64 | 3,072 | 0.883% | 0.9851% |
+| 6 | xLong3 | 16 | 29.681% | 128 × 256 | 0.47792% | 112 × 192 | 21,504 | 0.68951% | 0.90124% |
+
+Floors refer to the distribution at the requested side. Rollout also checks both observables at 64 total steps in double precision. We selected the smallest passing number of factor coefficients on the registered rank menu. We skipped ranks whose projection alone failed. The velocity basis contains the constant for charge conservation.
+
+### How many global functions suffice?
+
+For each training size the first two rollout columns describe the largest available rank. The next columns give the first tested rank meeting the projection target alone and the first passing all rollout targets. A dash means no pass. The complete rank curves are in the [development record](THREE-MENU.md).
+
+
+| Dimensions | Runs | Snapshots | Rank cap | Floor at cap | Dense at cap | Common at cap | First floor pass | First rollout pass | Setup s |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 24 | 96 | 96 | 1.5994% | 10.909% | 11.424% | — | — | 9.862 |
+| 2 | 96 | 384 | 373 | 4.2147e-06% | 0.066035% | 0.068538% | 128 | 192 | 12.96 |
+| 2 | 384 | 1,536 | 571 | 2.581e-06% | 0.0065104% | 0.0084922% | 128 | 160 | 19.31 |
+| 4 | 24 | 96 | 96 | 19.223% | 224.98% | 603.47% | — | — | 15.13 |
+| 4 | 96 | 384 | 384 | 4.17% | 127.46% | 198.17% | — | — | 19.2 |
+| 4 | 384 | 1,536 | 1,536 | 0.67222% | 1.654% | 1.8205% | 1024 | — | 29.07 |
+| 4 | 768 | 3,072 | 3,072 | 0.1984% | 0.43657% | 0.50949% | 1024 | 2048 | 41.99 |
+| 4 | 1536 | 6,144 | 6,144 | 0.044441% | 0.11226% | 0.12272% | 768 | 2048 | 67.27 |
+| 6 | 24 | 96 | 96 | 29.679% | 92.097% | 244.38% | — | — | 61.56 |
+| 6 | 96 | 384 | 384 | 8.5341% | 707.6% | 6073.7% | — | — | 165.7 |
+| 6 | 384 | 1,536 | 1,536 | 2.6465% | 30.415% | 37.123% | — | — | 585.2 |
+| 6 | 768 | 3,072 | 3,072 | 1.0797% | 3.9166% | 6.5339% | — | — | 1148 |
+| 6 | 1536 | 6,144 | 6,144 | 0.46609% | 1.9139% | 1.3343% | 2048 | — | 2288 |
+
+The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.
+
+$$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global bank}.$$
+
+Here the departure from equilibrium is $h$, the learned position and velocity modes are $X$ and $V$, and the fixed matrices $C_i$ represent entire phase-space functions. A global update can still be expensive even for a short vector. The compact factor model evolves every entry of $A$ independently. The product method instead has a spatial grid and separate per-axis velocity modes.
+
+### Development step choices
+
+The final-state column counts total RK4 steps. The other columns count steps per output interval. Joint requires the full trajectories and both observables at the same step count. The last column checks the original 64 total steps before bisection. Each service uses its own integer bisection down to an adjacent miss. In both precisions we used the representation selected by the double-precision sweep.
+
+
+| Dimensions | Model | Bits | Final | Common | Dense | Joint | Original worst |
+|---|---|---|---|---|---|---|---|
+| 2 | Product | 32 | 14 | 4 | 4 | 4 | 0.68633% |
+| 2 | Product | 64 | 14 | 4 | 4 | 4 | 0.68633% |
+| 2 | Factor_14_16 | 32 | 14 | 4 | 4 | 4 | 0.82363% |
+| 2 | Factor_14_16 | 64 | 14 | 4 | 4 | 4 | 0.82363% |
+| 2 | Global_96_192 | 32 | 14 | 4 | 4 | 4 | 0.60137% |
+| 2 | Global_96_192 | 64 | 14 | 4 | 4 | 4 | 0.60139% |
+| 2 | Global_384_160 | 32 | 16 | 4 | 4 | 4 | 0.87805% |
+| 2 | Global_384_160 | 64 | 16 | 4 | 4 | 4 | 0.87803% |
+| 4 | Product | 32 | 13 | 4 | 4 | 4 | 0.7183% |
+| 4 | Product | 64 | 13 | 4 | 4 | 4 | 0.71831% |
+| 4 | Factor_48_64 | 32 | 18 | 4 | 5 | 5 | 0.9851% |
+| 4 | Factor_48_64 | 64 | 18 | 4 | 5 | 5 | 0.9851% |
+| 4 | Global_768_2048 | 32 | 13 | 4 | 4 | 4 | 0.85734% |
+| 4 | Global_768_2048 | 64 | 13 | 4 | 4 | 4 | 0.85734% |
+| 4 | Global_1536_2048 | 32 | 13 | 4 | 4 | 4 | 0.85684% |
+| 4 | Global_1536_2048 | 64 | 13 | 4 | 4 | 4 | 0.85683% |
+| 6 | Product | 32 | 13 | 4 | 4 | 4 | 0.91515% |
+| 6 | Product | 64 | 13 | 4 | 4 | 4 | 0.91512% |
+| 6 | Factor_112_192 | 32 | 14 | 4 | 4 | 4 | 0.90124% |
+| 6 | Factor_112_192 | 64 | 14 | 4 | 4 | 4 | 0.90124% |
+
+
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst.
@@ -1473,17 +1546,19 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [wScan23](runs/wScan23/output/result.json) | 8494109 | NVIDIA H200 | 378 | c38c9f814bfb | 1.1e-16 | 256 | 138 |
 | [wScan33](runs/wScan33/output/result.json) | 8494110 | NVIDIA H200 | 649 | c38c9f814bfb | 5.6e-17 | 182 | 110 |
 | [wScan43](runs/wScan43/output/result.json) | 8494111 | NVIDIA H200 | 433 | c38c9f814bfb | 1.1e-16 | 114 | 62 |
+| [xChunk3](runs/xChunk3/output/result.json) | 8494972 | NVIDIA H200 | 717 | cdbf7e9b235b | 7.5e-11 | 24 | 24 |
 | [xFit1](runs/xFit1/output/result.json) | 8494935 | NVIDIA H200 | 123 | 689531f8b0e8 | 2e-14 | 24 | 24 |
 | [xFit2](runs/xFit2/output/result.json) | 8494934 | NVIDIA H200 | 150 | 689531f8b0e8 | 7.7e-15 | 24 | 24 |
+| [xLong3](runs/xLong3/output/result.json) | 8494990 | NVIDIA A100 80GB PCIe | 3427 | 5ccb0f7d1fad | 5.4e-11 | 24 | 24 |
 | [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
 
-All 62,516 swapped-case checks and 61,443 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 4.02e-11.
+All 62,564 swapped-case checks and 61,491 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 64 jobs used 25.4986 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 4 jobs and 0.3797 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 66 jobs used 26.6497 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 6 jobs and 1.5308 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

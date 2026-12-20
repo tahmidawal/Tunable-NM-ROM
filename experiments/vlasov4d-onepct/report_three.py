@@ -207,3 +207,58 @@ def build(lines,log,proofs,runs):
                '- FFT and Delta advance the full distribution and perturbation by spectral splitting. A suffix 4 denotes fourth-order composition. Rank4 adds a rank cap. Real uses a local stencil and Lin evolves independent linear waves.']
     emit('THREE-MENU.md',evidence)
     lines.extend(section)
+
+
+def final(section,lines,log,doc,proofs,runs,frozen):
+    job=proofs['xTime']
+    panels=doc['panels']
+    n=runs['xTime']['mesh'][0]
+    sizes=sorted(int(v) for v in panels['1'])
+    b=str(sizes[1])
+    top=list(panels)[-1]
+    cases=len(runs['xTime']['bydim']['1']['params'])
+    times=sum(len(k['entries']) for k in job['summary'].values())
+    for_test=f"This repeat uses the same {cases} test inputs per dimension at side {n}. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on {job['job']['gpu']} job {doc['job']} with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model."
+    intro=['## Tuned comparison on the wider family','',for_test,'']
+    lead=[]
+    for m in ('common','dense','state'):
+        best=[]
+        for d,v in panels.items():
+            candidates=[(a['ms'],name) for name,a in v[b][m].items() if name in (*ARMS,'Grid') and a['ok']]
+            best.append(min(candidates)[1])
+        lead.append([L[m],*best])
+    table(intro,['Fastest at equal batch '+b,*[f'{2*int(d)}D' for d in panels]],lead)
+    intro.extend(['Time ratios below divide the fastest eligible grid time by the reduced time. Above unity favors the reduced method. A dash means the method did not qualify.',''])
+    rows=[]
+    for m in ('common','dense','state'):
+        for name in ARMS:
+            rows.append([L[m],name,*[short(z[b][m].get(name,{}).get('ratio')) for z in panels.values()]])
+    table(intro,['Grid / model', 'Method',*[f'{2*int(d)}D' for d in panels]],rows)
+    intro.extend(['[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)',''])
+    lines[2:2]=intro
+    log[2:2]=intro
+    section+=['### Paired benchmark','',
+              f"All {times:,} settings come from the same allocation. The primary batch is {b}, matching every solver and dimension under the earlier memory rule. We use both disjoint pairs. We also measure one input per call everywhere and batches of {sizes[-1]} where all candidates fit. Batches repeat the same test inputs. The tables show medians per query, worst errors, and the number of unknowns evolved. Grid unknowns count cells. The smaller global vector still incurs expansion and projection costs.",'',
+              'Final state includes initialization and evolution, with reconstruction for scoring outside the clock. Common returns charge relative to neutrality and mean electric energy at every output. Dense returns all phase-space fields. The error is the worst normalized perturbation error for distribution outputs. For common output it is the larger peak discrepancy in charge or energy divided by the respective peak reference norm. W4 and W5 define the identical reference and service grids. Each measured configuration must pass all cases for its service.', '',
+              f"The grid menu reuses the prior bracketed sources and step counts, including float32 and float64. Each reduced model uses frozen development counts. The fastest passing precision is selected per method and service. The global row also selects among passing training budgets. This finite search on the reused cases favors selection among many candidates. Ratios use {doc['B']:,} paired bootstrap draws with seed {doc['seed']}. Single calls resample cases. Batches resample timing repetitions, holding the mix fixed. Intervals span the central 95% and repeat selection among measured settings. They do not predict the error on a fresh population.",'',
+              'Settings list method, two sizes, precision in bits and steps. For a grid use position and velocity side. For Product use position side and velocity rank per axis. For Factor use position and joint velocity rank. For Global use rank and training runs. Counts cover the full march for state and one interval for other outputs. The pair and single winners can differ. The [complete menu](THREE-MENU.md) records both and all failed settings.', '']
+    compare(section,log,doc,proofs,frozen)
+    growth(section,log,doc,proofs,frozen)
+    sensitivity=[]
+    for d,sets in panels.items():
+        s=job['summary'][d]['quality']
+        for m in ('state','dense'):
+            z=sets[b][m]
+            best=z['Grid']
+            second=z.get('Conservative')
+            sensitivity.append([2*int(d),L[m],pct(best['peak']),pct(s['space']),pct(s['temporal']),
+                                selected(second) if second else '—',pct(second['peak']) if second else '—',
+                                sec(second['ms']) if second else '—'])
+    section.extend(['### How close is the grid to the threshold?','',
+                    'This sensitivity check adds the estimated time error and spatial refinement gap to the grid error before reselection. It is a diagnostic for borderline passes. Those estimates are neither guaranteed bounds nor direct estimates for charge. The primary ratios use the registered reference without a margin.', ''])
+    table(section,['Dimensions','Output','Grid worst','Space gap','Time estimate','Buffered winner','Worst','ms'],sensitivity)
+    g=job['gate']
+    replay=(f"NumPy reproduced all scored configurations and rejected {g['swap']['failed']:,} case swaps and {g['shift']['failed']:,} shifted trajectories. The largest scaled replay difference was {g['real']['max_gap']:.3g}. "
+            'Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.')
+    section.extend(['### Verification','',replay,''])
+    log.extend(['',replay,''])

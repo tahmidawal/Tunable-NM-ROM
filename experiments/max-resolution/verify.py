@@ -64,7 +64,17 @@ def provenance(folder):
     assert data['commit']==commit and data['job']==job and 'H200' in data['gpu']
     assert data['jax_backend']=='gpu' and data['dtype']=='float64' and data['precision']=='highest'
     assert data['plan']==json.loads(Path('plan.json').read_text())
-    if 'delivery' in data:
+    if 'protocol' in data:
+        from menu10 import config,A10
+        assert data['protocol']==A10
+        assert digest(out/'frozen.json')==data['frozen_sha']
+        lines=log.splitlines()
+        j=lines.index('FROZEN '+data['frozen_sha'])
+        for phase in (lines[:j],lines[j+1:]):
+            assert [s for s in phase if s.startswith('reference ')]==[f'reference {i}' for i in range(A10['dev'])]
+        assert not any(s.endswith(' test') for s in lines[:j])
+        assert not any(s.endswith(' dev') for s in lines[j+1:])
+    elif 'delivery' in data:
         from menu7 import config,A7
         assert data['delivery']==A7
     elif "overlay" in data:
@@ -237,7 +247,11 @@ if __name__=='__main__':
     for name in sys.argv[1:]:
         folder=Path('runs')/name
         stat,data=provenance(folder)
-        if data and 'delivery' in data:
+        if data and 'protocol' in data:
+            import verify10,verify4
+            verify10.selection(data,folder/'archive'/'output')
+            stat.update(verify4.evidence(folder,data))
+        elif data and 'delivery' in data:
             import verify7,verify4
             verify7.selection(data)
             stat.update(verify4.evidence(folder,data))

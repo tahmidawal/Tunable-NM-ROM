@@ -10,13 +10,25 @@ IFS='|' read -r id name state seconds code tres dir < "$L/accounting.txt"
 [[ "$id" = "$JOB" && "$name" = "mr_$A" && "$dir" = "$R" && "$seconds" =~ ^[0-9]+$ ]]
 [[ "$state" =~ ^(COMPLETED|FAILED|OUT_OF_MEMORY|TIMEOUT|NODE_FAIL)$ ]]
 $SSH tufts-login "cd $R && test -f logs/$JOB.out && sha256sum -c MANIFEST.sha256 --quiet && find logs output -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum > ARCHIVE.sha256"
-rsync -a -e "$SSH" --exclude .nv --exclude experiments --exclude cache --exclude tmp "tufts-login:$R/" "$D/"
+if [[ "$TAG" == *p && "$state" == COMPLETED ]]; then
+  # Stream the exact raw pack once. Never require two loose copies on the local disk.
+  rsync -a -e "$SSH" --exclude .nv --exclude experiments --exclude cache --exclude tmp \
+        --exclude '*.npz' --exclude '*.npy' "tufts-login:$R/" "$D/"
+  test ! -e "$L/evidence.tar"
+  $SSH tufts-login "cd $R && find output -type f \\( -name '*.npz' -o -name '*.npy' \\) -print0 | sort -z | tar --no-recursion --null -cf - -T -" > "$L/evidence.part"
+  bash report.sh members10.py "$L"
+  mv "$L/evidence.part" "$L/evidence.tar"
+else
+  rsync -a -e "$SSH" --exclude .nv --exclude experiments --exclude cache --exclude tmp "tufts-login:$R/" "$D/"
+  (cd "$D" && sha256sum -c ARCHIVE.sha256 --quiet)
+fi
 cmp "$D/MANIFEST.sha256" "$L/stage/MANIFEST.sha256"
-(cd "$D" && sha256sum -c ARCHIVE.sha256 --quiet)
 test -f "$D/logs/$JOB.out" && test -f "$D/logs/$JOB.err"
 if [ "$state" = COMPLETED ]; then
-  (cd "$D" && sha256sum -c OUTPUTS.sha256 --quiet &&
-    diff <(awk '{print $2}' OUTPUTS.sha256 | sort) <(find output -type f | sort))
+  if [[ "$TAG" != *p ]]; then
+    (cd "$D" && sha256sum -c OUTPUTS.sha256 --quiet &&
+      diff <(awk '{print $2}' OUTPUTS.sha256 | sort) <(find output -type f | sort))
+  fi
   test -s "$D/output/result.json" && test -f "$D/output/COMPLETE"
   for pat in '^jax_backend=gpu$' 'x64=True' 'precision=highest' '^ALL-DONE$'; do
     grep -qE "$pat" "$D/logs/$JOB.out"

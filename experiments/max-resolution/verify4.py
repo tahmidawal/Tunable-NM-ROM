@@ -100,10 +100,24 @@ def evidence(folder,data):
         read.add(name)
         return np.load(io.BytesIO(raw),allow_pickle=False)
     c,plan=data['config'],data['plan']
-    fresh=data.get('delivery')
+    sealed=data.get('protocol')
+    fresh=sealed or data.get('delivery')
     refs={}
     bg={}
-    for n in c['sizes']:
+    if sealed:
+        byphase={}
+        n=c['anchor']
+        for phase,co in data['cohorts'].items():
+            rg=[load(f'{phase}_ref_{n}_{i}.npy') for i in range(c['count'])]
+            assert all(v.dtype==np.float64 and np.isfinite(v).all() for v in rg)
+            eq=None
+            if c['d']==4:
+                eq=load(f'{phase}_equilibrium_{n}.npy')
+                for i,ref in enumerate(rg):
+                    e=errors(load(f'{phase}_alt_{n}_{i}.npy'),ref,eq,c)
+                    np.testing.assert_allclose(e.max(),co['disagreement'][str(n)][i],rtol=1e-10,atol=1e-13)
+            byphase[phase]=(rg,eq)
+    for n in ([] if sealed else c['sizes']):
         refs[n]=[load(f'ref_{n}_{i}.npy') for i in range(c['count'])]
         bg[n]=load(f'equilibrium_{n}.npy') if c['d']==4 else None
         assert all(v.dtype==np.float64 and np.isfinite(v).all() for v in refs[n])
@@ -126,7 +140,10 @@ def evidence(folder,data):
             reps=fresh['anchor_reps'] if at_anchor else fresh['reps']
             assert reps==row['reps']
             if row['mode']=='batch':
-                reps*=2
+                reps*=row['batch']//c['count'] if sealed else 2
+            if sealed:
+                cases=list(range(c['count']))
+                refs[n],bg[n]=byphase['dev' if row['dev'] else 'eval']
         assert sorted((r['case'],r['part'],r['rep']) for r in records)==sorted(
             (i,p,k) for i in cases for p in parts for k in range(reps))
         delta=0.
@@ -158,7 +175,11 @@ def evidence(folder,data):
                 assert key.startswith(f"{row['id']}_{i}_")
                 if key not in cache:
                     with load(key) as z:
-                        y=z['sample']
+                        if sealed:
+                            bits=np.ascontiguousarray(z['delta'].T).view(np.uint64).reshape(ref.shape)
+                            y=(bits^ref.view(np.uint64)).view(np.float64)
+                        else:
+                            y=z['sample']
                         assert y.shape==ref.shape and y.dtype==np.float64
                         if row['model']:
                             assert 'w' in z

@@ -73,8 +73,8 @@ def joint(lines,log,proofs,runs,frozen):
     cols=['Dimensions','Runs','Snapshots','Rank cap','Floor at cap','Dense at cap','Common at cap','First floor pass','First rollout pass','Setup s']
     table(lines,cols,grow)
     table(log,cols,grow)
-    lines.extend(['The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Each derivative evaluation expands the global vector in this larger space. Those costs are included even though the expanded entries are not independent dynamical unknowns. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.','',
-                  r'$$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global bank}.$$','',
+    lines.extend(['The global POD surrogate orders phase-space POD functions in a fixed support learned from the initial training cohort. Each derivative evaluation expands the global vector in this larger space. Those costs are included even though the expanded entries are not independent dynamical unknowns. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.','',
+                  r'$$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global POD surrogate}.$$','',
                   'Here the departure from equilibrium is $h$, the learned position and velocity modes are $X$ and $V$, and the fixed matrices $C_i$ represent entire phase-space functions. A global update can still be expensive even for a short vector. The compact factor model evolves every entry of $A$ independently. The product method instead has a spatial grid and separate per-axis velocity modes.','',
                   '### Development step choices','',
                   f"The final-state column counts total RK4 steps. The other columns count steps per output interval. Joint requires the full trajectories and both observables at the same step count. The last column checks the original {steps*4} total steps before bisection. Each service uses its own integer bisection down to an adjacent miss. In both precisions we used the representation selected by the double-precision sweep.",''])
@@ -131,7 +131,7 @@ def all_times(evidence,doc,proof):
             rows.append([k,sec(c['ms']),pct(np.median(q)),pct(max(q)),sum(v>.01 for v in q),c['slow'],
                          ' / '.join(map(pct,c['parts'])) if c['mode']=='common' else '—'])
         table(evidence,['Identifier','ms per query','Median','Worst','Misses','Slow','Charge / energy'],rows)
-    evidence+=['## Matched results by method and global-bank training size','',
+    evidence+=['## Matched results by method and global POD training size','',
                'Rows with a missing ratio failed on at least one test case. We report the observed error of the setting minimizing the worst error among failures. Grid32 and Grid64 constrain the grid precision. Conservative applies a diagnostic reference margin. The other rows use the original threshold.']
     for d,panels in doc['panels'].items():
         rows=[]
@@ -224,7 +224,9 @@ def final(section,lines,log,doc,proofs,runs,frozen):
     intro=['## Tuned comparison on the wider family','',
            '**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** '
            'It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. '
-           'The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.','',for_test,'']
+           'The global POD surrogate advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.','',for_test,'']
+    from historical import corrections
+    intro[2:2]=corrections(doc,proofs,runs,frozen)
     lead=[]
     for m in ('common','dense','state'):
         best=[]
@@ -255,7 +257,7 @@ def final(section,lines,log,doc,proofs,runs,frozen):
         last=read('checks/final_matched.json')['panels'][top][b]['state']
         small=last['Global']
         careful=last['Conservative']
-        intro.extend([f"A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a {num(small['unknowns'])}-mode global bank meeting the final target at {pct(small['peak'])}. Its paired grid / global ratio is {short(small['ratio'])}, or {careful['ms']/small['ms']:.3f}× with the reference buffer. Its development trajectory failed.",''])
+        intro.extend([f"A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a {num(small['unknowns'])}-mode global POD surrogate meeting the final target at {pct(small['peak'])}. Its paired grid / global ratio is {short(small['ratio'])}, or {careful['ms']/small['ms']:.3f}× with the reference buffer. Its development trajectory failed.",''])
     intro.extend(['[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)',''])
     lines[2:2]=intro
     log[2:2]=intro
@@ -307,16 +309,21 @@ def service_checks(section,log,proofs,runs,frozen,doc):
     for k in ('xChunk3','xLong3'):
         attempt=runs[k]['trials']['Product_64']
         assert attempt['steps']==j and abs(high-np.max(attempt['attempts'][str(j)]['errors']))<1.e-10
-    note=(f"At {2*int(p)}D the global bank with {num(cap)} training runs and {num(int(key.split('_')[2]))} modes projects to {pct(a['floors'][key])}. Its actual trajectory reaches {pct(z['dense'])} dense error and {pct(z['common'])} common error. "
-          "The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. The experiment cannot distinguish all sources of evolution error. "
-          "No larger global bank was tested.")
+    ext=read('external_steps.json')
+    mid=a['roll']['Global_96_384_64']
+    expanded=np.prod([max(q) for q in runs[tag]['width']])
+    note=(f"At {2*int(p)}D the global POD surrogate with {num(cap)} training runs and {num(int(key.split('_')[2]))} modes projects to {pct(a['floors'][key])}. Its actual trajectory reaches {pct(z['dense'])} dense error and {pct(z['common'])} common error. "
+          "The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. "
+          f"At rank {int(key.split('_')[2])//16}, the smaller cohort already showed instability with {pct(mid['dense'])} dense error. Every stage pays for the full factor derivative and two matrix-vector products with a {num(int(key.split('_')[2]))} × {num(expanded)} matrix. "
+          f"The independent verifier reports final errors {seq(map(pct,ext['relative']))} for {seq(ext['steps'])} steps and little precision sensitivity. These final-frame checks argue against time step or roundoff as the explanation for the trajectory miss. They cannot identify a unique closure error. "
+          "No larger global POD surrogate was tested.")
     section+=['### Checks on the interpretation','',note,'',
               f"Two clean development allocations agreed on the product solver’s joint threshold in {2*int(p)}D. With {j*frames} total steps the worst error was {pct(high)}. At {(j-1)*frames} steps one case already missed at {pct(low)}. "
               "We therefore used the measured thresholds in place of extrapolating an earlier CPU estimate. The original timing conclusion was specific to its fixed double-precision step count.",'']
     log.extend(['',note,''])
     series=doc['panels']
     a=series['1']['1']
-    note=(f"In single queries the lowest-dimensional global bank does beat the grid for state, common and dense outputs, by {seq(short(a[m]['Global']['ratio']) for m in MODES)}. "
+    note=(f"In single queries the lowest-dimensional global POD surrogate does beat the grid for state, common and dense outputs, by {seq(short(a[m]['Global']['ratio']) for m in MODES)}. "
           f"In pairs the corresponding ratios fall to {seq(short(series['1']['2'][m]['Global']['ratio']) for m in MODES)}. Its dense pair interval includes equality. "
           "These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.")
     section.extend([note,''])

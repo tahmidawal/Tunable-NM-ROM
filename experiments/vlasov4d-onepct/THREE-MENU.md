@@ -1354,7 +1354,7 @@ Identifiers give method, source sizes, bits, steps, service and batch. For Produ
 | Real_16_32_64_39_state_1 | 1173 | 0.88995% | 0.98001% | 0 | 0 | — |
 | Real_16_32_64_39_state_2 | 1144 | 0.88995% | 0.98001% | 0 | 0 | — |
 
-## Matched results by method and global-bank training size
+## Matched results by method and global POD training size
 
 Rows with a missing ratio failed on at least one test case. We report the observed error of the setting minimizing the worst error among failures. Grid32 and Grid64 constrain the grid precision. Conservative applies a diagnostic reference margin. The other rows use the original threshold.
 ### 2 dimensions
@@ -2003,7 +2003,7 @@ Identifiers give method, source sizes, bits, steps, service and batch. For Produ
 | Real_16_32_64_39_state_1 | 1170 | 0.88995% | 0.98001% | 0 | 0 | — |
 | Real_16_32_64_39_state_2 | 1136 | 0.88995% | 0.98001% | 0 | 0 | — |
 
-## Matched results by method and global-bank training size
+## Matched results by method and global POD training size
 
 Rows with a missing ratio failed on at least one test case. We report the observed error of the setting minimizing the worst error among failures. Grid32 and Grid64 constrain the grid precision. Conservative applies a diagnostic reference margin. The other rows use the original threshold.
 ### 2 dimensions

@@ -2,7 +2,38 @@
 
 ## Tuned comparison on the wider family
 
-**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.
+**At batch 64, the factor model beats the grid in both lower dimensions.** The pair measurements there are launch-overhead-bound. Nearly constant call time as batch doubles reflects sequential GPU dispatch and cannot establish an arithmetic advantage. Dense grid time rises sharply in the highest dimension, where this earlier study stopped at pairs.
+
+
+| Dimensions | Largest shared batch | Grid / factor state | Charge + energy | Dense | Grid dense single ms per call | Grid dense pair ms per call |
+|---|---|---|---|---|---|---|
+| 2 | 64 | 1.288× | 1.299× | 1.453× | 1.701 | 1.697 |
+| 4 | 64 | 2.090× | 1.872× | 2.339× | 3.601 | 3.918 |
+| 6 | 2 | 9.736× | 5.193× | 8.188× | 32.62 | 64.66 |
+
+Each RK stage visits **every** training position. The proxy $2pSr m$ counts multiply-accumulates for the two field contractions in each of $p$ spatial directions with $S$ sites and ranks $r,m$. It omits streaming, velocity operators and output. Compare growth, since grid cells have different work per cell.
+
+
+| Dimensions | Factor unknowns | Sites | Field work per stage | Pair dense grid cells | Tuned dev worst across services | Reused dense worst |
+|---|---|---|---|---|---|---|
+| 2 | 224 | 24 | 10,752 | 512 | 0.99048% | 0.34701% |
+| 4 | 3,072 | 256 | 3,145,728 | 78,400 | 0.99858% | 0.3111% |
+| 6 | 21,504 | 1,728 | 222,953,472 | 7,077,888 | 0.94913% | 0.81954% |
+
+Field work grew 20,736× against 13,824× for grid cells. The 4 reused tests are milder than the development tail in the lower dimensions. Ranks and steps were selected near the cutoff. Individual 6D dense errors were 0.81954% → 0.42519% → 0.41555% → 0.45765%.
+
+
+| Dimensions | Device | Fit s | Whole development s | State payback | Common payback | Dense payback |
+|---|---|---|---|---|---|---|
+| 2 | NVIDIA H200 | 7.541 | 113 | 38,466 | 29,701 | 23,407 |
+| 4 | NVIDIA H200 | 12.46 | 338 | 24,388 | 22,139 | 17,115 |
+| 6 | NVIDIA A100 80GB PCIe | 58.61 | 3413 | 2,415 | 4,254 | 2,065 |
+
+Payback divides setup by median pair savings per query, rounded up. It excludes development references and selection. The slowest setup came from an A100. The H200 replicate took 36.53 s for setup and 713 s for the whole development run. These costs vary with hardware and the search performed.
+
+**Global denotes a plain POD-Galerkin stand-in throughout these tables.** It has no hyper-reduction. It expands in the entire factor support learned on the original cohort. The project’s sampled bank would require a separate test.
+
+**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. The global POD surrogate advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.
 
 This repeat uses the same 4 test inputs per dimension at side 16. Training and development are disjoint from them. Previous test results were known. The main comparison admits only representations that passed all development services. Final-state-only exceptions have a separate comparison below. Each number below compares methods on NVIDIA H200 job 8495299 with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model.
 
@@ -36,7 +67,7 @@ The compact factor state grows through 224 → 3,072 → 21,504 coefficients, a 
 
 The fastest 6D final-state grid has 0.99846% worst error. Its margin is smaller than the 0.016454% spatial refinement gap. The compact factor model still wins if that grid is excluded. The intervals here measure repeated timings on the same inputs. They exclude reference uncertainty and variation across test cohorts.
 
-A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a 6,144-mode global bank meeting the final target at 0.87647%. Its paired grid / global ratio is 0.861×, or 1.030× with the reference buffer. Its development trajectory failed.
+A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a 6,144-mode global POD surrogate meeting the final target at 0.87647%. Its paired grid / global ratio is 0.861×, or 1.030× with the reference buffer. Its development trajectory failed.
 
 [Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)
 
@@ -468,9 +499,9 @@ We regenerated the full training fields and measured the span on 24 development 
 | Dense distribution | Grid | 512 → 78,400 → 7,077,888 | 0.8487 → 1.959 → 32.33 | 0 → 0 → 0 | No training |
 
 
-At 6D the global bank with 1,536 training runs and 6,144 modes projects to 0.46609%. Its actual trajectory reaches 1.9139% dense error and 1.3343% common error. The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. The experiment cannot distinguish all sources of evolution error. No larger global bank was tested.
+At 6D the global POD surrogate with 1,536 training runs and 6,144 modes projects to 0.46609%. Its actual trajectory reaches 1.9139% dense error and 1.3343% common error. The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. At rank 384, the smaller cohort already showed instability with 707.6% dense error. Every stage pays for the full factor derivative and two matrix-vector products with a 6,144 × 61,440 matrix. The independent verifier reports final errors 0.9195% → 0.9186% → 0.9431% for 64 → 32 → 16 steps and little precision sensitivity. These final-frame checks argue against time step or roundoff as the explanation for the trajectory miss. They cannot identify a unique closure error. No larger global POD surrogate was tested.
 
-In single queries the lowest-dimensional global bank does beat the grid for state, common and dense outputs, by 1.255× → 1.214× → 1.420×. In pairs the corresponding ratios fall to 0.802× → 0.844× → 0.914×. Its dense pair interval includes equality. These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.
+In single queries the lowest-dimensional global POD surrogate does beat the grid for state, common and dense outputs, by 1.255× → 1.214× → 1.420×. In pairs the corresponding ratios fall to 0.802× → 0.844× → 0.914×. Its dense pair interval includes equality. These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.
 
 
 NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference. A separate reduction from raw repetition arrays reproduced 138 ratios and intervals across the timed studies.

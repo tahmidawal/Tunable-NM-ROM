@@ -1,18 +1,20 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
-**[Wider nonlinear test](#a-wider-family-over-a-plasma-period)**
+## Earlier wide-family comparison
 
-**The bank met 1% in every dimension. The fastest qualifying grid solver beat it for every output.** The bank never recovers its training cost on this menu. The comparisons use the same error ceiling. The bank generally achieves a smaller error.
+**Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned 64 RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global bank. Both grid and product state counts can grow exponentially with dimension.
+
+At equal batch size 2 in 6D, grid time divided by product time was 0.320× [0.320, 0.325] for charge and energy, 0.590× [0.590, 0.594] for dense output and 0.507× [0.506, 0.511] for native state. The dense winners had 512 → 57,600 → 7,077,888 cells versus 256 → 20,736 → 1,728,000 product unknowns. The 6D maximum-batch native grid passed at 0.99848%, only 0.001521 percentage points below the threshold. The reference space gap of 0.016454% exceeds that margin. Eligibility is sensitive to reference uncertainty. Only the measured product configuration was slower throughout. No tuned-model conclusion follows.
 
 On the wider family over 1.15 plasma periods, the worst errors across all services were Tensor 0.43138% → 0.38389% → 0.43638% and Sobol 0.3382% → 0.45163% → 0.499% in 2 → 4 → 6 dimensions. None of the training-table baselines passed the development target.
 
-At side 16, the fastest eligible grid time divided by the frozen tensor bank time gives the following ratios. Values above unity favor the bank.
+At side 16, grid time divided by product time favors the product solver above unity. The following series use the original maximum batch of each implementation and single queries.
 
 - **Charge and energy** — one query 0.419× → 0.305× → 0.300× and batch 0.363× → 0.268× → 0.334×.
 - **Dense fields** — one query 0.488× → 0.385× → 0.516× and batch 0.408× → 0.415× → 0.677×.
 - **Native state** — one query 0.372× → 0.304× → 0.456× and batch 0.304× → 0.328× → 0.554×.
 
-The batched ratio changes direction for charge and energy and rises at each dimension for dense output. From 2D to 6D the bank width grew 6,750× and training data grew 24,883×. Rebuilding each frozen tensor model took 1.302 → 2.828 → 22.38 seconds. The bank narrows the batched dense-output gap in the highest dimension. The first two dense intervals overlap. There is no demonstrated growth in a bank speed advantage for either output.
+The batched ratio changes direction for charge and energy and rises at each dimension for dense output. From 2D to 6D the product solver width grew 6,750× and training data grew 24,883×. Rebuilding each frozen tensor model took 1.302 → 2.828 → 22.38 seconds. The product solver narrows the batched dense-output gap in the highest dimension. The first two dense intervals overlap. There is no demonstrated growth in a product solver speed advantage for either output.
 
 ## Original accuracy ladder
 
@@ -1038,28 +1040,32 @@ Each sealed job passed the reference and coupling gates. The replay rebuilt the 
 
 ## A wider family over a plasma period
 
+**Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned 64 RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global bank. Both grid and product state counts can grow exponentially with dimension.
+At equal batch size 2 in 6D, grid time divided by product time was 0.320× [0.320, 0.325] for charge and energy, 0.590× [0.590, 0.594] for dense output and 0.507× [0.506, 0.511] for native state. The dense winners had 512 → 57,600 → 7,077,888 cells versus 256 → 20,736 → 1,728,000 product unknowns. The 6D maximum-batch native grid passed at 0.99848%, only 0.001521 percentage points below the threshold. The reference space gap of 0.016454% exceeds that margin. Eligibility is sensitive to reference uncertainty. Only the measured product configuration was slower throughout. No tuned-model conclusion follows.
+
+
 With 24 training and 24 development cases per dimension, the median peak error of the resolved linearization was 22.17% → 19.611% → 20.098% across 2 → 4 → 6 dimensions. The strongest of three tables by worst error missed by 40.729% → 58.964% → 80.685%. The simpler two-parameter results cannot be used as evidence for this family.
 
 Run to 7.2 in units of inverse plasma frequency, or 1.15 plasma periods. Every case has 4 output times. Use wave numbers in [0.085, 0.135], beam speed in [0.56, 0.84] and thermal spread in [0.68, 0.84]. The force parameter spans [0.33, 0.49]. Wave magnitudes have independent multipliers in [0.6, 1.4] and phases span a full turn. Drive every coordinate direction, a doubled first wave and adjacent sums. The velocity distribution is a product of symmetric Gaussian mixtures.
 
 $$f(0,x,v)=F(v)\left[1+\Re\sum_i c_i e^{i q_i\cdot x}\right],\qquad c_i=\frac{KA b_i e^{i\phi_i}}{\sqrt{\sum_j b_j^2/|q_j|^2}}.$$
 
-The initial root mean square force is $A/\sqrt 2$ in every dimension. The base weight of the longer wavevectors is half the coordinate weight. Bank width, factor ranks and quadrature were fixed before drawing the test cases.
+The initial root mean square force is $A/\sqrt 2$ in every dimension. The base weight of the longer wavevectors is half the coordinate weight. product solver width, factor ranks and quadrature were fixed before drawing the test cases.
 
 ### Does a table suffice?
 
-All memorisers see exactly the same training fields as the bank. They predict departures from equilibrium and add back the exact background. Affine uses least squares. Kernel adds Gaussian interpolation of the residual. Quadratic uses a polynomial kernel. Features include both components of each complex wave amplitude, so a phase wrap cannot by itself defeat a table.
+All memorisers see exactly the same training fields as the product solver. They predict departures from equilibrium and add back the exact background. Affine uses least squares. Kernel adds Gaussian interpolation of the residual. Quadratic uses a polynomial kernel. Features include both components of each complex wave amplitude, so a phase wrap cannot by itself defeat a table.
 
 
-| Dimensions | Affine worst | Kernel worst | Quadratic worst | Linear median | Linear minimum | Space gap | Time estimate |
-|---|---|---|---|---|---|---|---|
-| 2 | 51.378% | 48.513% | 40.729% | 22.17% | 16.533% | 0.035992% | 0.0075427% |
-| 4 | 91.837% | 83.306% | 58.964% | 19.611% | 15.683% | 0.033983% | 0.0074398% |
-| 6 | 140.66% | 135.22% | 80.685% | 20.098% | 15.262% | 0.029512% | 0.0074808% |
+| Dimensions | Affine worst | Kernel worst | Quadratic worst | Linear median | Final new modes, median | Linear minimum | Space gap | Time estimate |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 51.378% | 48.513% | 40.729% | 22.17% | 0.45132% | 16.533% | 0.035992% | 0.0075427% |
+| 4 | 91.837% | 83.306% | 58.964% | 19.611% | 0.95756% | 15.683% | 0.033983% | 0.0074398% |
+| 6 | 140.66% | 135.22% | 80.685% | 20.098% | 1.3272% | 15.262% | 0.029512% | 0.0074808% |
 
-The development gates required each table to miss by more than 3%. The ratio of largest to smallest median linearization error was 1.130, below the prespecified 1.5. This makes the strength of nonlinearity comparable by one measure. The result does not rule out a more effective interpolator.
+The development gates required each table to miss by more than 3%. The ratio of largest to smallest median linearization error was 1.130, below the prespecified 1.5. This makes nonlinearity comparable by the linearization error alone. New-mode energy is much lower than in the earlier narrow test. Data starvation limits all three tables. A small training cohort sparsely covers independent phases and varying beam parameters. This failure does not establish that the family requires time integration at higher training budgets.
 
-### What the bank learned
+### What the product solver learned
 
 Each dimension has a separate ordered set of velocity functions. The first is constant. The others are principal components of the training perturbations, pooling only axes of that dimension. Products of those functions form the velocity basis. Spatial coefficients live on a full periodic table. The electric field acts on the evolving distribution. Offline quadrature estimates the projected operators. The number of evolving unknowns includes every position and velocity coefficient.
 
@@ -1096,7 +1102,7 @@ All initial Hermite marches missed. The reported miss is a lower bound on the ma
 
 ### Independent test and grid search
 
-The test cases were sealed until the bank was frozen. Their median linearization errors were 23.438% → 17.699% → 19.348%. The grid search made 1,883 accuracy checks. It retained 240 source and step combinations across services and precisions, including 90 odd counts.
+The test cases were sealed until the product solver was frozen. Their median linearization errors were 23.438% → 17.699% → 19.348%. The grid search made 1,883 accuracy checks. It retained 240 source and step combinations across services and precisions, including 90 odd counts.
 
 
 | Dimensions | Cases | Linear minimum | Linear median | New modes at end, median | Reference sides | Fine sides | Space gap | Time estimate |
@@ -1116,11 +1122,11 @@ New modes give the share of the squared distribution departure outside the initi
 
 Each nonlinear solver and precision started from the same source ladder. At the first passing grid and at the requested grid when it passed, we decreased position and velocity sides separately. We kept every reachable passing grid. A smaller neighbor must either fail at the screening step count or itself enter the timing menu. We then bisected integer step counts to a pass and adjacent miss. An edge marks a retained grid or step count at the bottom of a ladder. The archive includes early rejections. A pass for charge encountered while screening a larger dense source does not extend the charge ladder beyond its own first passing rung.
 
-This search assumes approximately monotone accuracy and cost. It can miss cancellation at untested step counts or a faster grid beyond the first passing rung. Test cases also select among comparator settings, which favors those solvers. No bank setting changed after development.
+This search assumes approximately monotone accuracy and cost. It can miss cancellation at untested step counts or a faster grid beyond the first passing rung. Test cases also select among comparator settings, which favors those solvers. No product solver setting changed after development.
 
 ### What does each timed call return?
 
-All 864 timed settings used NVIDIA H200 job 8494166. Each dimension has 4 independent held-out cases. The step counts, float precision and source sizes can differ by output. Every eligible setting meets 1% on every test case for that service. Ratios divide the fastest passing grid time by bank time. Above unity favors the bank.
+All 864 timed settings used NVIDIA H200 job 8494166. Each dimension has 4 independent held-out cases. The step counts, float precision and source sizes can differ by output. Every eligible setting meets 1% on every test case for that service. Ratios divide the fastest passing grid time by product solver time. Above unity favors the product solver.
 
 - **Native state** stops after initialization and evolution to the final time. Score the final distribution after a separate, untimed reconstruction. States differ across methods.
 - **Charge and energy** returns the charge departure from neutrality at 16 points per position axis plus spatial mean electric-field energy at each of 4 times. Normalize the peak absolute discrepancy of each by its peak reference norm and take the worse ratio.
@@ -1136,56 +1142,56 @@ The intervals use 2,000 paired bootstrap draws with seed 20261211 and percentile
 
 The [full menu](WIDE-MENU.md) includes each setting’s error, outliers, batch size, charge and energy errors, precision and step count. It gives intervals and growth for each solver, including the Sobol comparison. FFT and Delta are second-order Strang splittings. FFT4 and Delta4 compose them at fourth order. Rank4 truncates a full fourth-order grid after each step, so it still pays for grid operations. Real transports by a real-space stencil. Lin is the driven-mode linearization.
 
-The bank keeps 64 Runge–Kutta steps and double precision. The grid solvers optimize both. In the tables a source lists position side × velocity side, then total steps for state or steps per output interval otherwise. The f prefix gives precision in bits. A setting close to the ceiling can be closer than the estimated reference discrepancy. Eligibility uses the recorded reference without a safety margin.
+The product solver keeps 64 Runge–Kutta steps and double precision. The grid solvers optimize both. In the tables a source lists position side × velocity side, then total steps for state or steps per output interval otherwise. The f prefix gives precision in bits. A setting close to the ceiling can be closer than the estimated reference discrepancy. Eligibility uses the recorded reference without a safety margin.
 
 #### Charge and energy
 
 ![Charge and energy against dimension](figures/wide_common.png)
 
 
-| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+| Run | Dimensions | product solver batch | product solver ms | product solver worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / product solver |
 |---|---|---|---|---|---|---|---|---|---|
+| Paired batches | 6 | 2 | 52.72 | 0.30398% | FFT f32 / 8 × 20 / 12 | 2 | 16.9 | 0.95045% | 0.320× [0.320, 0.325] |
 | One query | 2 | 1 | 3.57 | 0.27583% | Real f32 / 16 × 20 / 11 | 1 | 1.495 | 0.9917% | 0.419× [0.415, 0.420] |
 | One query | 4 | 1 | 9.384 | 0.21344% | Real f32 / 12 × 20 / 11 | 1 | 2.864 | 0.98739% | 0.305× [0.301, 0.309] |
 | One query | 6 | 1 | 60.68 | 0.30398% | FFT f32 / 8 × 20 / 12 | 1 | 18.23 | 0.9506% | 0.300× [0.300, 0.301] |
 | Batch | 2 | 64 | 0.06708 | 0.27583% | Real f32 / 16 × 24 / 11 | 64 | 0.02437 | 0.98214% | 0.363× [0.361, 0.445] |
 | Batch | 4 | 64 | 0.5165 | 0.21344% | FFT f32 / 8 × 20 / 12 | 64 | 0.1385 | 0.92886% | 0.268× [0.267, 0.270] |
 | Batch | 6 | 64 | 41.94 | 0.30398% | FFT f32 / 8 × 20 / 12 | 64 | 14.02 | 0.95056% | 0.334× [0.332, 0.335] |
-| Paired batches | 6 | 2 | 52.72 | 0.30398% | FFT f32 / 8 × 20 / 12 | 2 | 16.9 | 0.95045% | 0.320× [0.320, 0.325] |
 
 #### Dense fields
 
 ![Dense fields against dimension](figures/wide_dense.png)
 
 
-| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+| Run | Dimensions | product solver batch | product solver ms | product solver worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / product solver |
 |---|---|---|---|---|---|---|---|---|---|
+| Paired batches | 6 | 2 | 54.4 | 0.43638% | FFT f32 / 8 × 24 / 12 | 2 | 32.11 | 0.98152% | 0.590× [0.590, 0.594] |
 | One query | 2 | 1 | 3.548 | 0.43138% | Real f32 / 16 × 32 / 12 | 1 | 1.731 | 0.89337% | 0.488× [0.480, 0.490] |
 | One query | 4 | 1 | 9.334 | 0.38389% | Real f32 / 16 × 28 / 12 | 1 | 3.589 | 0.90203% | 0.385× [0.383, 0.386] |
 | One query | 6 | 1 | 62.68 | 0.43638% | FFT f32 / 8 × 24 / 12 | 1 | 32.33 | 0.98149% | 0.516× [0.515, 0.517] |
 | Batch | 2 | 64 | 0.06658 | 0.43138% | Real f64 / 16 × 32 / 12 | 64 | 0.02718 | 0.89236% | 0.408× [0.400, 0.486] |
 | Batch | 4 | 64 | 0.5277 | 0.38389% | FFT f32 / 10 × 24 / 12 | 64 | 0.2191 | 0.88872% | 0.415× [0.415, 0.417] |
 | Batch | 6 | 16 | 44.27 | 0.43638% | FFT f32 / 8 × 24 / 12 | 4 | 29.96 | 0.98147% | 0.677× [0.670, 0.683] |
-| Paired batches | 6 | 2 | 54.4 | 0.43638% | FFT f32 / 8 × 24 / 12 | 2 | 32.11 | 0.98152% | 0.590× [0.590, 0.594] |
 
 #### Native state
 
 ![Native state against dimension](figures/wide_state.png)
 
 
-| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+| Run | Dimensions | product solver batch | product solver ms | product solver worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / product solver |
 |---|---|---|---|---|---|---|---|---|---|
+| Paired batches | 6 | 2 | 52.77 | 0.43279% | FFT f32 / 8 × 24 / 47 | 2 | 26.77 | 0.99846% | 0.507× [0.506, 0.511] |
 | One query | 2 | 1 | 3.5 | 0.31655% | Real f32 / 16 × 32 / 40 | 1 | 1.301 | 0.98898% | 0.372× [0.370, 0.377] |
 | One query | 4 | 1 | 9.303 | 0.38389% | Real f32 / 16 × 28 / 40 | 1 | 2.825 | 0.98042% | 0.304× [0.303, 0.304] |
 | One query | 6 | 1 | 60.71 | 0.43279% | FFT f32 / 8 × 24 / 47 | 1 | 27.7 | 0.99845% | 0.456× [0.455, 0.456] |
 | Batch | 2 | 64 | 0.06643 | 0.31655% | Real f32 / 16 × 32 / 40 | 64 | 0.02022 | 0.98898% | 0.304× [0.298, 0.455] |
 | Batch | 4 | 64 | 0.5177 | 0.38389% | FFT f32 / 10 × 24 / 40 | 64 | 0.17 | 0.96504% | 0.328× [0.326, 0.330] |
 | Batch | 6 | 64 | 41.53 | 0.43279% | FFT f32 / 8 × 24 / 47 | 32 | 23.02 | 0.99848% | 0.554× [0.551, 0.555] |
-| Paired batches | 6 | 2 | 52.77 | 0.43279% | FFT f32 / 8 × 24 / 47 | 2 | 26.77 | 0.99846% | 0.507× [0.506, 0.511] |
 
 ### Per-query times for every method
 
-Each cell gives milliseconds and worst test error. The × symbol after the error marks a failure. For a failed method we show the setting with smallest worst error. For a passing method we show its cheapest passing setting. The grid selection considers both precisions. Bank times use double precision throughout.
+Each cell gives milliseconds and worst test error. The × symbol after the error marks a failure. For a failed method we show the setting with smallest worst error. For a passing method we show its cheapest passing setting. The grid selection considers both precisions. product solver times use double precision throughout.
 
 #### One query
 
@@ -1273,35 +1279,35 @@ Each cell gives milliseconds and worst test error. The × symbol after the error
 
 Allowing single precision matters. If the grids also have to use double precision, the 6D batched ratio becomes 1.232× [1.220, 1.240] for dense output and 1.100× [1.094, 1.101] for state. The charge-and-energy ratio remains below unity at 0.668× [0.664, 0.669]. At equal batch size the double-only dense ratio is 1.050× [1.049, 1.054]. These are post hoc restrictions on the measured menu. The requested comparison permits both precisions wherever they pass.
 
-The last columns give tensor-bank payback queries against the double-only winner, using the two offline budgets defined below. A dash indicates no payback.
+The last columns give tensor-product solver payback queries against the double-only winner, using the two offline budgets defined below. A dash indicates no payback.
 
 | Output | Run | Dimensions | Double grid / sides / steps | Batch | ms | Worst | Grid / Tensor | Rebuild | Search |
 |---|---|---|---|---|---|---|---|---|---|
+| Charge and energy | Paired batches | 6 | FFT f64 / 8 × 20 / 12 | 2 | 32.72 | 0.94975% | 0.621× [0.620, 0.624] | — | — |
 | Charge and energy | One query | 2 | Real f64 / 16 × 24 / 11 | 1 | 1.58 | 0.98221% | 0.443× [0.442, 0.445] | — | — |
 | Charge and energy | One query | 4 | Real f64 / 12 × 20 / 11 | 1 | 3.309 | 0.98654% | 0.353× [0.352, 0.354] | — | — |
 | Charge and energy | One query | 6 | FFT f64 / 8 × 20 / 12 | 1 | 34.81 | 0.94975% | 0.574× [0.573, 0.574] | — | — |
 | Charge and energy | Batch | 2 | Real f64 / 16 × 28 / 11 | 64 | 0.02862 | 0.9808% | 0.427× [0.418, 0.445] | — | — |
 | Charge and energy | Batch | 4 | FFT f64 / 8 × 20 / 12 | 64 | 0.2146 | 0.92787% | 0.415× [0.415, 0.425] | — | — |
 | Charge and energy | Batch | 6 | FFT f64 / 8 × 20 / 12 | 64 | 28.01 | 0.94975% | 0.668× [0.664, 0.669] | — | — |
-| Charge and energy | Paired batches | 6 | FFT f64 / 8 × 20 / 12 | 2 | 32.72 | 0.94975% | 0.621× [0.620, 0.624] | — | — |
+| Dense fields | Paired batches | 6 | FFT f64 / 8 × 24 / 12 | 2 | 57.1 | 0.98158% | 1.050× [1.049, 1.054] | 8,300 | 119,799 |
 | Dense fields | One query | 2 | Real f64 / 16 × 32 / 12 | 1 | 1.79 | 0.89236% | 0.505× [0.498, 0.517] | — | — |
 | Dense fields | One query | 4 | Real f64 / 10 × 28 / 13 | 1 | 3.876 | 0.95016% | 0.415× [0.414, 0.419] | — | — |
 | Dense fields | One query | 6 | FFT f64 / 8 × 24 / 12 | 1 | 61.43 | 0.98158% | 0.980× [0.978, 0.983] | — | — |
 | Dense fields | Batch | 2 | Real f64 / 16 × 32 / 12 | 64 | 0.02718 | 0.89236% | 0.408× [0.400, 0.486] | — | — |
 | Dense fields | Batch | 4 | FFT f64 / 10 × 24 / 12 | 64 | 0.4085 | 0.88848% | 0.774× [0.773, 0.776] | — | — |
 | Dense fields | Batch | 6 | FFT f64 / 8 × 24 / 12 | 4 | 54.55 | 0.98158% | 1.232× [1.220, 1.240] | 2,177 | 31,422 |
-| Dense fields | Paired batches | 6 | FFT f64 / 8 × 24 / 12 | 2 | 57.1 | 0.98158% | 1.050× [1.049, 1.054] | 8,300 | 119,799 |
+| Native state | Paired batches | 6 | FFT f64 / 8 × 24 / 47 | 2 | 50.12 | 0.99859% | 0.950× [0.949, 0.953] | — | — |
 | Native state | One query | 2 | Real f64 / 16 × 32 / 40 | 1 | 1.359 | 0.98756% | 0.388× [0.386, 0.391] | — | — |
 | Native state | One query | 4 | Real f64 / 10 × 28 / 43 | 1 | 3.044 | 0.99865% | 0.327× [0.327, 0.329] | — | — |
 | Native state | One query | 6 | FFT f64 / 8 × 24 / 47 | 1 | 54.85 | 0.99859% | 0.903× [0.902, 0.904] | — | — |
 | Native state | Batch | 2 | Real f64 / 16 × 32 / 40 | 64 | 0.02112 | 0.98756% | 0.318× [0.313, 0.485] | — | — |
 | Native state | Batch | 4 | FFT f64 / 10 × 24 / 40 | 64 | 0.318 | 0.96492% | 0.614× [0.613, 0.615] | — | — |
 | Native state | Batch | 6 | FFT f64 / 8 × 24 / 47 | 32 | 45.7 | 0.99859% | 1.100× [1.094, 1.101] | 5,370 | 77,513 |
-| Native state | Paired batches | 6 | FFT f64 / 8 × 24 / 47 | 2 | 50.12 | 0.99859% | 0.950× [0.949, 0.953] | — | — |
 
 ### What batching changes
 
-The launch column times a single compiled addition to the input on the GPU. The CPU comparison is the same initialized bank march under JIT on the host of the allocated GPU. The samples agree. Wall time includes synchronization. A change with batching can reflect fixed costs or more effective use of the device. It cannot isolate dispatch by itself.
+The launch column times a single compiled addition to the input on the GPU. The CPU comparison is the same initialized product solver march under JIT on the host of the allocated GPU. The samples agree. Wall time includes synchronization. A change with batching can reflect fixed costs or more effective use of the device. It cannot isolate dispatch by itself.
 
 
 | Dimensions | Rule | Final worst | Launch ms | CPU ms | GPU single ms | Batch | GPU ms per query | Single / batched |
@@ -1313,7 +1319,7 @@ The launch column times a single compiled addition to the input on the GPU. The 
 | 6 | Tensor | 0.43279% | 0.05367 | 9586 | 60.71 | 64 | 41.53 | 1.46× |
 | 6 | Sobol | 0.38709% | 0.05367 | 9623 | 60.61 | 64 | 41.51 | 1.46× |
 
-From 2D through 6D, batching improved tensor state throughput by 52.7× → 18× → 1.46× and grid throughput by 64.3× → 16.6× → 1.2×. Treat 2D single queries as overhead-bound. The CPU bank is faster there and batching removes most of the per-query cost. The 4D timings also depend strongly on amortizing fixed costs and using the GPU efficiently. The 6D march gains much less from batching and is dominated by work on large arrays. The launch measurement is a scale check. We do not subtract it from any time.
+From 2D through 6D, batching improved tensor state throughput by 52.7× → 18× → 1.46× and grid throughput by 64.3× → 16.6× → 1.2×. Treat 2D single queries as overhead-bound. The CPU product solver is faster there and batching removes most of the per-query cost. The 4D timings also depend strongly on amortizing fixed costs and using the GPU efficiently. The 6D march gains much less from batching and is dominated by work on large arrays. The launch measurement is a scale check. We do not subtract it from any time.
 
 ### Upfront cost and payback
 
@@ -1328,7 +1334,7 @@ We regenerated the training fields and refit the frozen basis in the timing job.
 
 Payback assumes repeated queries of the same kind. Divide offline cost by the measured per-query saving and round up. A dash means no positive saving at equal error. Search charges the full expanded development exercise, including reference checks, in place of the rebuild. This is a budget estimate from a separate allocation. Neither estimate includes earlier discarded architectures or deployment overhead.
 
-Neither bank has a finite payback against the best eligible grid in any of the 21 primary and equal-batch comparisons. The grid is already faster per query. The double-only sensitivity above is a separate calculation.
+Neither product solver has a finite payback against the best eligible grid in any of the 21 primary and equal-batch comparisons. This applies only to the earlier untuned configuration. The double-only sensitivity above is a separate calculation.
 
 ### How much each quantity grew
 
@@ -1345,29 +1351,29 @@ The table follows the primary tensor configuration. Growth factors use the prece
 | Training cases | 24 | 24 | 24 | 1× | 1× | 1× |
 | Training values | 92,160 | 25,165,824 | 2,293,235,712 | 273× | 91.1× | 24,883× |
 | Tensor rebuild s | 1.302 | 2.828 | 22.38 | 2.17× | 7.91× | 17.2× |
-| Native state · One query · bank ms | 3.5 | 9.303 | 60.71 | 2.66× | 6.53× | 17.3× |
+| Native state · One query · product solver ms | 3.5 | 9.303 | 60.71 | 2.66× | 6.53× | 17.3× |
 | Native state · One query · grid ms | 1.301 | 2.825 | 27.7 | 2.17× | 9.81× | 21.3× |
 | Native state · One query · ratio | 0.3716 | 0.3036 | 0.4562 | 0.817× | 1.5× | 1.23× |
-| Native state · Batch · bank ms | 0.06643 | 0.5177 | 41.53 | 7.79× | 80.2× | 625× |
+| Native state · Batch · product solver ms | 0.06643 | 0.5177 | 41.53 | 7.79× | 80.2× | 625× |
 | Native state · Batch · grid ms | 0.02022 | 0.17 | 23.02 | 8.41× | 135× | 1,138× |
 | Native state · Batch · ratio | 0.3044 | 0.3284 | 0.5544 | 1.08× | 1.69× | 1.82× |
-| Charge and energy · One query · bank ms | 3.57 | 9.384 | 60.68 | 2.63× | 6.47× | 17× |
+| Charge and energy · One query · product solver ms | 3.57 | 9.384 | 60.68 | 2.63× | 6.47× | 17× |
 | Charge and energy · One query · grid ms | 1.495 | 2.864 | 18.23 | 1.92× | 6.37× | 12.2× |
 | Charge and energy · One query · ratio | 0.4187 | 0.3052 | 0.3005 | 0.729× | 0.984× | 0.718× |
-| Charge and energy · Batch · bank ms | 0.06708 | 0.5165 | 41.94 | 7.7× | 81.2× | 625× |
+| Charge and energy · Batch · product solver ms | 0.06708 | 0.5165 | 41.94 | 7.7× | 81.2× | 625× |
 | Charge and energy · Batch · grid ms | 0.02437 | 0.1385 | 14.02 | 5.68× | 101× | 575× |
 | Charge and energy · Batch · ratio | 0.3633 | 0.2681 | 0.3342 | 0.738× | 1.25× | 0.92× |
-| Dense fields · One query · bank ms | 3.548 | 9.334 | 62.68 | 2.63× | 6.71× | 17.7× |
+| Dense fields · One query · product solver ms | 3.548 | 9.334 | 62.68 | 2.63× | 6.71× | 17.7× |
 | Dense fields · One query · grid ms | 1.731 | 3.589 | 32.33 | 2.07× | 9.01× | 18.7× |
 | Dense fields · One query · ratio | 0.488 | 0.3845 | 0.5159 | 0.788× | 1.34× | 1.06× |
-| Dense fields · Batch · bank ms | 0.06658 | 0.5277 | 44.27 | 7.93× | 83.9× | 665× |
+| Dense fields · Batch · product solver ms | 0.06658 | 0.5277 | 44.27 | 7.93× | 83.9× | 665× |
 | Dense fields · Batch · grid ms | 0.02718 | 0.2191 | 29.96 | 8.06× | 137× | 1,102× |
 | Dense fields · Batch · ratio | 0.4083 | 0.4152 | 0.6768 | 1.02× | 1.63× | 1.66× |
 
 ### Why a smaller state did not guarantee a speedup
 
 
-| Batched output | Dimensions | Bank coefficients | Grid solver | Grid cells | Cells / coefficients |
+| Batched output | Dimensions | Product coefficients | Grid solver | Grid cells | Cells / coefficients |
 |---|---|---|---|---|---|
 | Charge and energy | 2 | 256 | Real | 384 | 1.5× |
 | Charge and energy | 4 | 20,736 | FFT | 25,600 | 1.23× |
@@ -1376,11 +1382,11 @@ The table follows the primary tensor configuration. Growth factors use the prece
 | Dense fields | 4 | 20,736 | FFT | 57,600 | 2.78× |
 | Dense fields | 6 | 1,728,000 | FFT | 7,077,888 | 4.1× |
 
-The bank compresses velocity, yet still evolves a full spatial grid times a product velocity basis. It applies dense matrices along each axis at every Runge–Kutta stage. The winning grids use local stencils or Fourier shifts and can run in single precision. The degree of compression alone does not predict elapsed time. A small fixed Sobol budget works here because the projected operators use marginal integrals. It gives no evidence that a general coupled phase-space quadrature would scale the same way. The test rejects the three specific interpolation baselines. It cannot exclude a better surrogate. The results describe a fixed output size and a short test cohort. They leave scaling with resolution, alternative time integration for the bank and late saturation open.
+The product solver compresses velocity, yet still evolves a full spatial grid times a product velocity basis. It applies dense matrices along each axis at every Runge–Kutta stage. The winning grids use local stencils or Fourier shifts and can run in single precision. The degree of compression alone does not predict elapsed time. A small fixed Sobol budget works here because the projected operators use marginal integrals. It gives no evidence that a general coupled phase-space quadrature would scale the same way. The test rejects the three specific interpolation baselines. It cannot exclude a better surrogate. The results describe a fixed output size and a short test cohort. They leave scaling with resolution, alternative time integration for the product solver and late saturation open.
 
 ### Replay of the wider test
 
-Timing job 8494166 rejected all 876 case swaps and 596 time shifts. The largest scaled replay gap was 4.85e-15. NumPy recomputed charge errors and field energy. SciPy and NumPy reconstructed bank samples from the position slices and velocity factors. Fixed-subset errors use raw reference samples. Full distribution norms rely on the job’s saved block sums. A separate reduction of raw timing arrays and job errors reproduced 126 ratios and intervals across both bank rules, the full grid menu and each precision separately. The first replay stopped when the energy check tried to scale a decoded JSON list. Converting it to a NumPy array fixed the reader. No scores or tolerances changed.
+Timing job 8494166 rejected all 876 case swaps and 596 time shifts. The largest scaled replay gap was 4.85e-15. NumPy recomputed charge errors and field energy. SciPy and NumPy reconstructed product solver samples from the position slices and velocity factors. Fixed-subset errors use raw reference samples. Full distribution norms rely on the job’s saved block sums. A separate reduction of raw timing arrays and job errors reproduced 126 ratios and intervals across both product solver rules, the full grid menu and each precision separately. The first replay stopped when the energy check tried to scale a decoded JSON list. Converting it to a NumPy array fixed the reader. No scores or tolerances changed.
 
 
 ## What happens over a longer cold-beam transient?

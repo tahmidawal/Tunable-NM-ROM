@@ -11,7 +11,7 @@ def draw(cfg,service,title):
     fig.subplots_adjust(left=.093,right=.977,bottom=.322,top=.79,wspace=.12)
     fig.suptitle(title,fontsize=21,fontweight='bold',y=.975)
     colors=['#176a83','#bb501e']
-    names=['Tensor bank','Fastest eligible grid']
+    names=['Product solver','Fastest eligible grid']
     for ax,regime in zip(axes,['single','batch']):
         panels=[cfg['panels'][str(d)][service+'_'+regime] for d in ds]
         ax.set_yscale('log')
@@ -35,7 +35,8 @@ def draw(cfg,service,title):
     axes[0].set_ylabel('Milliseconds per query, log scale')
     fig.legend(*axes[0].get_legend_handles_labels(),loc='upper center',bbox_to_anchor=(.5,.922),
                frameon=False,ncol=2,fontsize=14)
-    fig.text(.5,.033,'NVIDIA H200   /   Points require every test case to pass. Missing points are marked ×.',
+    steps=int(panels[0]['banks']['Tensor'].split('_')[4])*read('wide_config.json')['frames']
+    fig.text(.5,.033,f'H200   ·   Historical product solver at {steps} untuned RK4 steps in float64   ·   grids tuned in both precisions',
              fontsize=12,color='#3f4a59',ha='center')
     save(fig,'wide_'+service)
 

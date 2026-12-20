@@ -14,6 +14,7 @@ def amount(n):return f'{n:,}' if n else '—'
 
 
 def build(lines,log,proofs,runs):
+    first=len(lines),len(log)
     frozen=read('checks/wide_freeze.json')
     g=runs['wMore1']
     box=read('wide_config.json')
@@ -37,11 +38,11 @@ def build(lines,log,proofs,runs):
     rows=[]
     for p in levels:
         s=proofs[f'wMore{p}']['summary']
-        rows.append([2*p,*[pct(s['table'][m]) for m in LOOK],pct(s['linear']),pct(min(s['peaks']['lin'])),
+        rows.append([2*p,*[pct(s['table'][m]) for m in LOOK],pct(s['linear']),pct(np.median([row['outside'][-1] for row in runs[f'wMore{p}']['rows']])),pct(min(s['peaks']['lin'])),
                      pct(s['space']),pct(s['temporal'])])
-    table(lines,['Dimensions','Affine worst','Kernel worst','Quadratic worst','Linear median','Linear minimum','Space gap','Time estimate'],rows)
+    table(lines,['Dimensions','Affine worst','Kernel worst','Quadratic worst','Linear median','Final new modes, median','Linear minimum','Space gap','Time estimate'],rows)
     lines.extend([f"The development gates required each table to miss by more than {pct(box['miss'])}. The ratio of largest to smallest median linearization error was {max(lin)/min(lin):.3f}, below the prespecified {box['linear_ratio']}. "
-                  'This makes the strength of nonlinearity comparable by one measure. The result does not rule out a more effective interpolator.','',
+                  'This makes nonlinearity comparable by the linearization error alone. New-mode energy is much lower than in the earlier narrow test. Data starvation limits all three tables. A small training cohort sparsely covers independent phases and varying beam parameters. This failure does not establish that the family requires time integration at higher training budgets.','',
                   '### What the bank learned','',
                   "Each dimension has a separate ordered set of velocity functions. The first is constant. The others are principal components of the training perturbations, pooling only axes of that dimension. Products of those functions form the velocity basis. Spatial coefficients live on a full periodic table. The electric field acts on the evolving distribution. Offline quadrature estimates the projected operators. The number of evolving unknowns includes every position and velocity coefficient.",'',
                   r'$$\partial_t c=-K\sum_i V_i\partial_{x_i} c+\sum_i E_i D_i(c+c_F).$$','',
@@ -80,7 +81,7 @@ def build(lines,log,proofs,runs):
     if Path('checks/wide_shortlist.json').exists():
         brackets(lines,log,proofs,runs)
     if 'wBench' in proofs:
-        final_section(lines,log,proofs,runs)
+        final_section(lines,log,proofs,runs,first)
 
 
 def brackets(lines,log,proofs,runs):
@@ -194,7 +195,8 @@ def menu(doc,proof):
                   '- Median and worst summarize peak errors across test cases. Misses count cases over the ceiling. Grid picks the fastest qualifying grid solver. Grid32 and Grid64 restrict that selection to one precision.',
                   '- Tensor and Sobol are the frozen product bases with different offline integration. FFT advances the full distribution. Delta advances departures. The suffix 4 means fourth order. Rank4 adds a rank cap. Real uses a local stencil. Lin drops nonlinear coupling.',
                   '- Affine, Kernel and Quadratic predict from training data without marching. The f prefix denotes precision in bits. A ratio above unity favors the denominator. Brackets give resampling intervals.'])
-    emit('WIDE-MENU.md',items)
+    items[2:2]=[qualification(doc),'']
+    emit('WIDE-MENU.md',[rename(s) for s in items])
 
 
 def timing_tables(lines,log,doc,proof,runs):
@@ -220,7 +222,7 @@ def timing_tables(lines,log,doc,proof,runs):
     for mode in ('common','dense','state'):
         lines+=['#### '+LABEL[mode],'',f"![{LABEL[mode]} against dimension](figures/wide_{mode}.png)",'']
         rows=[]
-        for regime in ('single','batch','pairs'):
+        for regime in ('pairs','single','batch'):
             for d,q in panel_rows(doc,mode,regime):
                 a=q['points'][q['banks']['Tensor']]
                 m=q['matches']['Grid']
@@ -316,7 +318,7 @@ def costs(lines,log,doc,proof,runs):
     panels=[q for series in doc['panels'].values() for q in series.values()]
     assert all(q['matches']['Grid'][rule]['pay'] is None for q in panels for rule in RULES)
     note=(f"Neither bank has a finite payback against the best eligible grid in any of the {len(panels)} primary and equal-batch comparisons. "
-          "The grid is already faster per query. The double-only sensitivity above is a separate calculation.")
+          "This applies only to the earlier untuned configuration. The double-only sensitivity above is a separate calculation.")
     lines.extend([note,''])
     log.extend([text,'',note,''])
     lines+=['### How much each quantity grew','',
@@ -357,9 +359,8 @@ def conclusion(doc,runs):
     all_cells=[q for panels in doc['panels'].values() for q in panels.values()]
     assert all(q['matches']['Grid'][rule]['ratio']<1 for q in all_cells for rule in RULES)
     assert all(not q['matches'][arm]['passed'] for q in all_cells for arm in (*LOOK,'Lin'))
-    start=(f"**The bank met {pct(read('wide_config.json')['target'])} in every dimension. The fastest qualifying grid solver beat it for every output.** "
-           "The bank never recovers its training cost on this menu. The comparisons use the same error ceiling. The bank generally achieves a smaller error.")
-    results=[start,'',text,'',f"At side {n}, the fastest eligible grid time divided by the frozen tensor bank time gives the following ratios. Values above unity favor the bank.",'']
+    results=[qualification(doc),'',explain(doc,runs,None),'',rename(text),'',
+             f"At side {n}, grid time divided by product time favors the product solver above unity. The following series use the original maximum batch of each implementation and single queries.",'']
     results.extend('- '+v for v in answer)
     width=[r['width']['Tensor']['width'] for r in data.values()]
     training=[runs['wMore'+str(p)]['values'] for p in range(1,len(keys)+1)]
@@ -367,15 +368,16 @@ def conclusion(doc,runs):
     results.extend(['',f"The batched ratio {trend(ratio('common','batch'))} for charge and energy and {trend(ratio('dense','batch'))} for dense output. "
                     f"From {first}D to {last}D the bank width grew {factor(width[0],width[-1])} and training data grew {factor(training[0],training[-1])}. "
                     f"Rebuilding each frozen tensor model took {seq(map(val,costs))} seconds. The bank narrows the batched dense-output gap in the highest dimension. The first two dense intervals overlap. There is no demonstrated growth in a bank speed advantage for either output."])
+    results[-1]=rename(results[-1])
     return results
 
 
-def final_section(lines,log,proofs,runs):
+def final_section(lines,log,proofs,runs,first):
     doc=read('checks/wide_matched.json')
     proof=proofs['wBench']
     answer=conclusion(doc,runs)
-    lines[2:2]=['**[Wider nonlinear test](#a-wider-family-over-a-plasma-period)**','',*answer,'','## Original accuracy ladder','']
-    log[2:2]=['## Final comparison on the wider family','',*answer,'','## Original accuracy ladder','']
+
+
     timing_tables(lines,log,doc,proof,runs)
     costs(lines,log,doc,proof,runs)
     workload(lines,log,doc,proof,runs)
@@ -388,12 +390,17 @@ def final_section(lines,log,proofs,runs):
     message+=' The first replay stopped when the energy check tried to scale a decoded JSON list. Converting it to a NumPy array fixed the reader. No scores or tolerances changed.'
     lines.extend(['### Replay of the wider test','',message,''])
     log.extend(['',message,''])
+    for dst,start in zip([lines,log],first):
+        dst[start:]=[rename(s) for s in dst[start:]]
+        dst[start+2:start+2]=['',qualification(doc),explain(doc,runs,proof),'']
+        dst[2:2]=['## Earlier wide-family comparison','',*answer,'','## Original accuracy ladder','']
+
 
 
 def precision(lines,log,doc,proof):
     rows=[]
     for mode in ('common','dense','state'):
-        for regime in ('single','batch','pairs'):
+        for regime in ('pairs','single','batch'):
             for d,q in panel_rows(doc,mode,regime):
                 a=q['matches']['Grid64']
                 key=a['key']
@@ -430,3 +437,32 @@ def workload(lines,log,doc,proof,runs):
           'The test rejects the three specific interpolation baselines. It cannot exclude a better surrogate. The results describe a fixed output size and a short test cohort. They leave scaling with resolution, alternative time integration for the bank and late saturation open.')
     lines.extend([text,''])
     log.extend([text,''])
+
+
+def rename(s):
+    import re
+    return re.sub(r'\bbank(s?)\b',r'product solver\1',s,flags=re.I).replace('product solver coefficients','Product coefficients')
+
+
+def qualification(doc):
+    a=doc['panels']['2']['state_single']
+    steps=int(a['banks']['Tensor'].split('_')[4])*read('wide_config.json')['frames']
+    return (f"**Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned {steps} RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. "
+            "This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global bank. Both grid and product state counts can grow exponentially with dimension.")
+
+
+def explain(doc,runs,proof):
+    panels=doc['panels']['6']
+    first=panels['state_batch']
+    peak=first['points'][winner(first,'Grid')]['peak']
+    margin=read('wide_config.json')['target']-peak
+    gap=read('checks/wBench.json')['summary']['6']['quality']['space']
+    def ratio(service):return interval(panels[service+'_pairs']['matches']['Grid']['Tensor'])
+    count=[]
+    for d,q in panel_rows(doc,'dense','batch'):
+        v=winner(q,'Grid').split('_')
+        count.append(int(v[1])**(int(d)//2)*int(v[2])**(int(d)//2))
+    return (f"At equal batch size {panels['dense_pairs']['points'][winner(panels['dense_pairs'],'Grid')]['batch']} in 6D, grid time divided by product time was {ratio('common')} for charge and energy, {ratio('dense')} for dense output and {ratio('state')} for native state. "
+            f"The dense winners had {seq(map(amount,count))} cells versus {seq(amount(v['width']['Tensor']['width']) for v in runs['wBench']['bydim'].values())} product unknowns. "
+            f"The 6D maximum-batch native grid passed at {pct(peak)}, only {100*margin:.4g} percentage points below the threshold. The reference space gap of {pct(gap)} exceeds that margin. Eligibility is sensitive to reference uncertainty. "
+            "Only the measured product configuration was slower throughout. No tuned-model conclusion follows.")

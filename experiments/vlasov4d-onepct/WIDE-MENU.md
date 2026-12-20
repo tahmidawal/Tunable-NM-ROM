@@ -1,10 +1,12 @@
 # Timings on the wider counterstream family
 
+**Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned 64 RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global product solver. Both grid and product state counts can grow exponentially with dimension.
+
 Final results on the fixed test cohort. Each entry is one timed configuration, grouped by delivered output. The main report gives the design and reference checks.
 
 Job 8494166 ran on NVIDIA H200 at commit db900163e8705b272a19d322fac0b7a6baafd63c. [Inputs and repetitions](runs/wBench/output/result.json) · [Replay](checks/wBench.json) · [Selection and intervals](checks/wide_matched.json).
 
-A source is position side × velocity side, with per-axis velocity rank replacing velocity side for a bank. Steps are total for state and per interval for multi-output services. Lookup has no steps. Errors for charge and energy give the separate worst values. Slow counts clocks more than three times their within-group median.
+A source is position side × velocity side, with per-axis velocity rank replacing velocity side for a product solver. Steps are total for state and per interval for multi-output services. Lookup has no steps. Errors for charge and energy give the separate worst values. Slow counts clocks more than three times their within-group median.
 
 ## 2 dimensions
 

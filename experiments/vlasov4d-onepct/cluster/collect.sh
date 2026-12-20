@@ -9,10 +9,10 @@ echo "$info"
 [[ "$info" == "$id|v1_$A|"*"|$NS/$A" ]]
 printf "%s\n" "$info" > "$D/accounting.txt"
 remote "cd $NS/$A && sha256sum logs/* > LOGS.sha256 && if test -d output; then find output -type f -print0 | sort -z | xargs -0 -r sha256sum > PULL.sha256; fi"
-if [[ "$A" == y* ]]; then
+if [[ "$A" == y* || "$A" == z* ]]; then
   sz=$(remote "du -sb --exclude=cache --exclude=tmp $NS/$A | cut -f1")
   echo "archive bytes $sz"
-  [[ $sz -lt 26000000 ]] || exit 84
+  [[ $sz -lt 32000000 ]] || exit 84
   df -h /home/tahmid
   [[ $(df -B1 --output=avail /home/tahmid | tail -1) -ge 3221225472 ]] || exit 83
 fi

@@ -59,9 +59,9 @@ Mesh independence, claimed carefully & \done & True for the solve (iterations 1-
 Ask & Status & Plan \\
 \midrule
 1. Why Navier--Stokes needs a larger bank at small grids (flat decode at first) & \todo & Run progressively harder variants (extra terms, anisotropy) and see whether the minimum bank size moves. \\
-2. Grids chosen by 1D size $n$: 2D at $n^2$, 3D at $n^3$ (128, 256, 512, 1024 cubed if it fits); 2D up to $4096^2$ & \partly & Run to $32768^2$, $1024^3$, $288^4$ (Sec.~\ref{sec:maxres}); comparison being redone with even rules. \\
-3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \running & Agent~2. \\
-4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \running & Agent~2. \\
+2. Grids chosen by 1D size $n$: 2D at $n^2$, 3D at $n^3$ (128, 256, 512, 1024 cubed if it fits); 2D up to $4096^2$ & \partly & Run to $32768^2$, $1024^3$, $288^4$. Finding: at $1\%$ the grid size hardly matters, because both sides solve coarse and interpolate (Sec.~\ref{sec:maxres}). \\
+3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \partly & Drawn by Agent~2; being redrawn around the eight per-problem comparisons. \\
+4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \partly & Drawn as side-by-side bars (stacking on a log axis misleads); the shared interpolation still has to be shown as its own bar. \\
 5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
 6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Nonlinear speedup $2.25\times$ at $1\%$ (checked). Dimension scaling: three tests done; in 6D our solve is about $20\times$ faster than the cheapest grid solver, but the test family is too narrow to count; a wider one is running. \\
 7. High-dimensional comparators: uniform-grid finite differences only & \done & \done\ Real-space order-8 stencil solver added to every Vlasov comparison (Sec.~\ref{sec:onepct}). \\
@@ -442,36 +442,64 @@ $0.35\%$ worst error relative to $f$; $1.14\%$ relative to the ripple, just abov
 what the trained bank can represent, not the width or the time step.
 
 %======================================================================
-\section{Maximum resolution (19--20 December): first pass, being redone}\label{sec:maxres}
-Agent~2, branch \texttt{exp/2026-12-19-max-resolution}; 12 H200 jobs. An independent check confirmed the
-measurements but found the comparison rules uneven, so the win/loss count below is \emph{not} to be quoted yet.
+\section{Maximum resolution and speed at 1\% (19--20 December)}\label{sec:maxres}
+Agent~2, branch \texttt{exp/2026-12-19-max-resolution}; 22 H200 jobs so far. Two passes, each checked
+independently. A third pass is running to remove the remaining uneven rules.
 
 \subsection{What is solid}
 \begin{itemize}
 \item Largest grids run: Burgers 2D $32768^2$, Burgers 3D $1024^3$, Navier--Stokes 2D $32768^2$, Navier--Stokes 3D $512^3$, Vlasov $288^4$.
-\item \textbf{The solve stays flat all the way up}: 4--39 ms, growth exponent about $0.002$ (Burgers 3D at $1024^3$: 27 ms).
-\item At large grids both our model and the standard solver spend most of their time writing the output.
-\item Timing is clean: one H200 per figure, repeatable to about $1\%$.
+\item \textbf{The solve stays flat all the way up}: 4--39 ms, growth exponent about $0.002$.
+\item \textbf{At a 1\% target, grid size hardly matters for anyone.} A standard solver reaches $1\%$ on a tiny grid
+($16^2$ to $56^3$, $48^4$) in 1--50 ms and then interpolates to the output grid. Our model does the same: solve,
+decode coarse, interpolate. At the largest grids that common interpolation is 60--99\% of both sides' time.
+\item So there are really eight comparisons (one per problem), not one per grid size.
 \end{itemize}
 
-\subsection{What must not be quoted as it stands}
+\subsection{The comparison that matters: the part the two sides do not share}
+Time at a $1\%$ median error, excluding the common interpolation to the output grid (checked).
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Problem & Our model & Standard solver & Standard / ours \\
+\midrule
+Burgers 2D & $20.9$ ms & $30.3$ ms & $1.45\times$ \\
+Navier--Stokes 3D, bank-only & $8.0$ ms & $10.6$ ms & $1.32\times$ \\
+Vlasov, Landau & $20.9$ ms & $47.8$ ms & $2.27\times$ \\
+Vlasov, two-stream & $12.4$ ms & $17.8$--$21.1$ ms & $1.4$--$1.7\times$ \\
+\midrule
+Burgers 3D & $22$--$23$ ms & $21.5$ ms & tie \\
+\midrule
+Navier--Stokes 2D, vortex pair & $4.5$ ms & $1.3$ ms & $0.3\times$ \\
+Navier--Stokes 2D, shear layer & $3.8$--$4.2$ ms & $1.3$--$1.6$ ms & $0.3$--$0.4\times$ \\
+Navier--Stokes 3D, with learned map & $19$ ms & $10.6$ ms & $0.55\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Safe wording:} at a $1\%$ median error, with both methods allowed a coarse solve plus the same
+interpolation, the model is $1.2$--$2.3\times$ faster on four of eight problems, $1.8$--$3\times$ slower on
+three, and tied on one, before a common output cost that dominates on large grids.
+
+\subsection{Caveats on that table}
 \begin{itemize}
-\item \textbf{``Burgers decode takes 400 s at $1024^3$ (68 s at $32768^2$)''.} That is our bank's neural network
-evaluated at every one of a billion output points in double precision, while the standard solver was allowed to
-solve on a coarse grid and interpolate (54 ms). Our model was not allowed the same shortcut. Rerun: let the
-model decode coarse and interpolate too.
-\item \textbf{``The model wins 10 of 45 comparisons at 1\%''.} The count leaves out Burgers 3D, where the model
-loses clearly; several verdicts turn on 2--13\% margins and on how each side receives its input and writes its
-output.
-\item \textbf{Errors at the largest sizes} are measured on a fixed sample of points against a coarser reference.
-They show the output is consistent with the $1\%$ result at moderate size, not that the huge grids are resolved.
+\item All of these are 1--50 ms GPU calls on tiny grids; the GPU's call overhead is a large part of what is timed.
+\item Three test cases per problem. For three problems (shear layer, Navier--Stokes 3D bank-only, Landau) our
+setting chosen in advance missed $1\%$ on the test cases and was replaced; counting only comparisons with no such
+replacement on either side gives 13 for the model, 10 for the standard solver, 1 tie, out of 24.
+\item The $1\%$ rule is on the median. The standard solver's worst case is above $1\%$ in 34 of 50 comparisons, ours in 8.
+\item The standard solver was not always given its fastest passing setting (Burgers 2D: a setting 14\% faster was available).
+\item For Landau above 64 points per axis the reference cannot tell $0.5\%$ from $1.3\%$.
 \end{itemize}
 
-\subsection{Safe statement for now}
-At a $1\%$ target, the model is about level with a coarse standard solver plus interpolation on Vlasov
-two-stream, the 2D shear layer and Navier--Stokes 3D, and slower on Burgers when the full network decode is
-required. The rerun with even rules for both sides, side-by-side bars for encode/solve/decode, and the time
-ratio printed per grid size is in progress.
+\subsection{Not to be quoted}
+\begin{itemize}
+\item ``The model wins 31 of 50'' (second pass) or ``10 of 45'' (first pass): both count the same eight comparisons several times.
+\item Shear-layer wins at $8192^2$ and above: they come from the interpolation step being cheaper from our smaller source grid, not from our model, whose own part is $3\times$ slower.
+\item Burgers 3D at $1024^3$ as a win ($+1.2\%$ is noise).
+\item ``Burgers decode takes 400 s at $1024^3$'': true only if our network is evaluated at every one of a billion points; with coarse decode plus interpolation the whole run takes 73 ms. Single precision did not make the direct decode faster (410 s against 409 s).
+\end{itemize}
+The third pass (running) reports the interpolation as its own stage with a cost that does not depend on the
+source grid, picks the fastest passing setting for both sides, uses more test cases, and times batches of runs.
 
 %======================================================================
 \section{Things that are easy to misread}\label{sec:caveats}
@@ -493,7 +521,7 @@ The rerun by Agent~2 times both sides at a stated error.
 \item[Agent 1: problems and solutions, shown. \done] For each problem: the equations, regenerated reference data, our
 model's output, and the difference between them, as field plots. Finished and independently checked on 19 December
 (Sec.~\ref{sec:gallery}). Branch \texttt{exp/2026-12-19-problem-gallery}.
-\item[Agent 2: maximum resolution. \partly] First pass done and checked; rerun with even rules in progress (Sec.~\ref{sec:maxres}). Extend every current problem to the largest grids that fit
+\item[Agent 2: maximum resolution. \partly] Two passes done and checked; third pass running (Sec.~\ref{sec:maxres}). Extend every current problem to the largest grids that fit
 (2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
 our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
 \item[Agent 3: 4D Vlasov--Poisson to 1\%. \partly] Accuracy done and checked; speed at $1\%$ measured; dimension study being redone (Sec.~\ref{sec:onepct}). Bring the linear (Landau, two-stream) and nonlinear cases to at most
@@ -538,6 +566,7 @@ error, shear-layer width study and large-grid Vlasov finished and verified. Pseu
 \item[20 Dec] Maximum-resolution ladders run ($32768^2$, $1024^3$, $288^4$); solve flat throughout. Comparison rules found uneven by the check; rerun launched.
 \item[20 Dec] Vlasov follow-up checked: nonlinear speedup $2.25\times$ at $1\%$ ($3.63\times$ at our accuracy); real-space solver added; dimension question still open; nonlinear dimension test launched.
 \item[20 Dec] Nonlinear dimension test checked: 6D solve-only about $20\times$ faster than the cheapest grid solver, $1.4\times$ with full output; but a lookup table does as well on this narrow family. Wider-family test launched.
+\item[20 Dec] Maximum resolution, second pass checked: at $1\%$ both sides solve on a tiny grid and interpolate; on the non-shared part the model is faster on four problems, slower on three, tied on one. Third pass launched.
 \end{description}
 
 \end{document}

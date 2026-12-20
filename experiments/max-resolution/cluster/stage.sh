@@ -7,6 +7,7 @@ GPU=${2:-h200}
 core=${TAG%s}
 driver=measure
 if [[ $TAG == *q ]]; then driver=trial7; core=${TAG%q}; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" delivery7.json)"; fi
+if [[ "$A" == b2q_2 ]]; then set -- "$A" "$GPU" 3; fi
 if [[ $TAG == *z ]]; then driver=sym; core=${TAG%z}; set -- "$A" "$GPU" 2; fi
 if [[ $TAG == cal ]]; then driver=calibrate; core=easy; set -- "$A" "$GPU" 1; fi
 if [[ $TAG == *s ]]; then driver=sym; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" symmetric.json)"; fi

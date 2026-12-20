@@ -8,9 +8,14 @@ A7=json.loads(Path(__file__).with_name('delivery7.json').read_text())
 RULES=('median','strict')
 
 
-def config(tag,plan):
+def config(tag,plan,extended=False):
     c=previous(tag,plan)
     c.update(A7['panels'][tag],count=A7['dev']+A7['test'],dev=A7['dev'])
+    if extended:
+        assert tag=='b2'
+        sides,steps=c['solvers']['CC']
+        c.update(extended=True,hours=3,bank=[[64,5],[96,10]]+c['bank'],decode=[8,12]+c['decode'],
+                 solvers={'CC':[sorted([8,12,16,20,24,28,36]+sides),[5,10]+steps]})
     assert c['seed']!=plan['panels'][tag]['seed'] and c['seed'] not in c['train']
     def rule(width):
         if tag=='b2':

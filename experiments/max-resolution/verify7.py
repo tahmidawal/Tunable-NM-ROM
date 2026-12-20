@@ -7,7 +7,7 @@ from menu7 import A7,specs,key,config
 
 def selection(d):
     c=d['config']
-    assert c==config(d['panel'],d['plan']) and d['delivery']==A7
+    assert c==config(d['panel'],d['plan'],c.get('extended',False)) and d['delivery']==A7
     assert c['train']==[a['seed'] for a in d['training']]
     assert all(a['minimum']>1e-12 and a['seed']!=c['seed'] for a in d['training'])
     assert 'H200' in d['gpu'] and d['jax_backend']=='gpu' and d['precision']=='highest'

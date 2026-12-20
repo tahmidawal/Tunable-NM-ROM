@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace as Box
 tag=sys.argv[1]
-c=config(tag,PLAN)
+c=config(tag,PLAN,extended=len(sys.argv)>2)
 assert c['count']==12 and jax.default_backend()=='gpu' and jax.config.x64_enabled
 print(jax.devices(),jax.config.jax_default_matmul_precision,flush=True)
 assert max(s[-1] for s in specs(c))<=c['interface']

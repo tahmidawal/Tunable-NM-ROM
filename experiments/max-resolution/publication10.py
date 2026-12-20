@@ -26,14 +26,19 @@ def duo(values,fmt=number):
 
 def headline(ps,rule,selection):
     pairs=[p.compare(k,rule,selection) for p,k in entries(ps)]
-    text=[]
+    groups=defaultdict(list)
     for B in BATCHES:
         a=[v.p.compare(v.name,rule,selection,B) for v in pairs]
-        wins=[v for v in a if v.q]
-        counts=Counter(v.verdict for v in wins)
-        prefix='At batch '+str(B) if B>1 else 'For single requests'
-        text.append(f"{prefix}, both methods qualified in **{len(wins)} of {len(pairs)}** comparisons. "
-                    f"The model led in {counts['model']} and the standard in {counts['standard']}, with {counts['tie']} timing "+('tie.' if counts['tie']==1 else 'ties.'))
+        groups[tuple(v.verdict for v in a)].append(B)
+    text=[]
+    for verdicts,batches in groups.items():
+        n=sum(v in ('model','standard','tie') for v in verdicts)
+        which=' and '.join('single requests' if b==1 else f'batches of {b}' for b in batches)
+        text.append(f"For {which}, both methods qualified in **{n} of {len(pairs)}** comparisons.")
+        for verdict,label in [('model','The model led on '),('standard','The standard solver led on '),('tie','The methods tied on ')]:
+            names=[v.label for v,w in zip(pairs,verdicts) if w==verdict]
+            if names:
+                text.append(label+(' and '.join(names) if len(names)<3 else ', '.join(names[:-1])+', and '+names[-1])+'.')
     return ' '.join(text)
 
 
@@ -98,7 +103,7 @@ def sensitivity(ps):
                 name=(p.name_for(k) if not i else p.name.split(' · ')[-1]+' standard')
                 (strong if a.t[i]>=2*ms(b,'core') else weak).append(name)
     return (f"Batch {B} at least doubled throughput on {len(strong)} of {len(strong)+len(weak)} measured blind paths. "
-            "This indicates dispatch overhead or low GPU utilization. A batch also changes kernel efficiency and iterative work, so the test cannot isolate dispatch time. "
+            "These single-query timings are sensitive to dispatch overhead or low GPU utilization. A batch also changes kernel efficiency and iterative work, so the test cannot isolate dispatch time. "
             "The table marks these paths with ↑. The common three-dimensional flow comparator is counted once. Accuracy misses are included in this engineering check.")
 
 
@@ -435,10 +440,9 @@ def build(ps,stats,earlier,nfig,extra_ps):
     csv=exports(ps)
     csv.update({'boundary-'+k:v for k,v in exports(extra_ps).items()})
     all_panels=ps+extra_ps
-    intro=(f"**{A10['dev']} development cases and {A10['test']} fresh evaluation cases per family.** "
-           f"Both median and worst sampled error must be at most {pc(A10['target'])} on evaluation. "
-           "The first table keeps each development choice fixed even when it misses. "
-           "These measured times and provisional accuracy results apply to the registered settings and finite references.")
+    intro=(f"The blind test requires median and worst sampled error at or below {pc(A10['target'])}. "
+           f"Each family has {A10['dev']} development cases and {A10['test']} fresh evaluation cases. "
+           "Accuracy results are provisional because they use finite references.")
     scope=(f"These are {len(entries(ps))} comparisons across {len(ps)} families. "
            "The two Navier–Stokes models in the cube share their cases and standard solver. "
            "Changing the requested size on a ladder repeats the same choice. "
@@ -466,7 +470,7 @@ def build(ps,stats,earlier,nfig,extra_ps):
               f"[all {len(csv['comparisons.csv'].splitlines())-1} paired rows](comparisons.csv) give the numbers behind the comparisons. "
               "Use job and cell to join them. Each job link below opens its JSON with settings, inputs and synchronized repetitions. "
               f"The [reproduction instructions](README.md) cover both reports and all {nfig} figures.")
-    lead=[intro,headline(ps,'strict','blind'),scope,read,locked,main_table(ps,'strict','blind'),why(ps,'strict','blind')]
+    lead=[headline(ps,'strict','blind'),intro,read,main_table(ps,'strict','blind'),why(ps,'strict','blind'),locked,scope]
     lines=['# Which method reaches the accuracy target sooner?',*lead,
            '### What changes when requests are batched?',transitions(ps,'strict','blind'),
            '## Oracle on the same evaluation cases',oracle,headline(ps,'strict','oracle'),

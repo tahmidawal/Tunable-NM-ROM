@@ -1,0 +1,227 @@
+host=pax010 source_commit=7099771a60d2616c27bdf9f35f1c4f8dfd461772 job=8495297
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  63% /cluster/tufts/paralab
+NVIDIA H200, GPU-00f941a0-47e4-a46a-3ac2-257f0a4c43cc, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+[mesh 65] bank rows [(640, 250047)] 3.9s
+[mesh 65] Gram cond 1.0000, A (2563, 640) 6.7s
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0000 ('Model', 640, 'lat32768', 50, 40) 128 single dev
+end cell0000 single 1
+begin cell0001 ('Model', 640, 'lat32768', 50, 56) 128 single dev
+end cell0001 single 1
+[mesh 65] bank rows [(768, 250047)] 1.6s
+[mesh 65] Gram cond 1.0000, A (3076, 768) 4.2s
+begin cell0002 ('Model', 768, 'lat32768', 25, 32) 128 single dev
+end cell0002 single 1
+[mesh 65] bank rows [(768, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (3076, 768) 1.3s
+begin cell0003 ('Model', 768, 'lat32768', 50, 40) 128 single dev
+end cell0003 single 1
+begin cell0004 ('Model', 768, 'lat32768', 50, 56) 128 single dev
+end cell0004 single 1
+[mesh 65] bank rows [(896, 250047)] 1.7s
+[mesh 65] Gram cond 1.0000, A (3584, 896) 4.6s
+begin cell0005 ('Model', 896, 'lat32768', 25, 32) 128 single dev
+end cell0005 single 1
+[mesh 65] bank rows [(896, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (3584, 896) 1.4s
+begin cell0006 ('Model', 896, 'lat32768', 50, 40) 128 single dev
+end cell0006 single 1
+begin cell0007 ('Model', 896, 'lat32768', 50, 56) 128 single dev
+end cell0007 single 1
+[mesh 65] bank rows [(1024, 250047)] 1.7s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 4.6s
+begin cell0008 ('Model', 1024, 'lat32768', 20, 32) 128 single dev
+end cell0008 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.4s
+begin cell0009 ('Model', 1024, 'lat32768', 25, 32) 128 single dev
+end cell0009 single 1
+begin cell0010 ('Model', 1024, 'lat32768', 25, 40) 128 single dev
+end cell0010 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.4s
+begin cell0011 ('Model', 1024, 'lat32768', 50, 40) 128 single dev
+end cell0011 single 1
+begin cell0012 ('Model', 1024, 'lat32768', 50, 56) 128 single dev
+end cell0012 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.4s
+begin cell0013 ('Model', 1024, 'lat32768', 75, 56) 128 single dev
+end cell0013 single 1
+begin cell0014 ('CC', None, None, 30, 44) 128 single dev
+end cell0014 single 1
+begin cell0015 ('CC', None, None, 35, 44) 128 single dev
+end cell0015 single 1
+begin cell0016 ('CC', None, None, 25, 48) 128 single dev
+end cell0016 single 1
+begin cell0017 ('CC', None, None, 30, 48) 128 single dev
+end cell0017 single 1
+begin cell0018 ('CC', None, None, 35, 48) 128 single dev
+end cell0018 single 1
+begin cell0019 ('CC', None, None, 25, 56) 128 single dev
+end cell0019 single 1
+begin cell0020 ('CC', None, None, 30, 56) 128 single dev
+end cell0020 single 1
+begin cell0021 ('CC', None, None, 40, 56) 128 single dev
+end cell0021 single 1
+begin cell0022 ('CC', None, None, 50, 56) 128 single dev
+end cell0022 single 1
+begin cell0023 ('CC', None, None, 75, 56) 128 single dev
+end cell0023 single 1
+begin cell0024 ('CC', None, None, 25, 64) 128 single dev
+end cell0024 single 1
+begin cell0025 ('CC', None, None, 30, 64) 128 single dev
+end cell0025 single 1
+begin cell0026 ('CC', None, None, 40, 64) 128 single dev
+end cell0026 single 1
+begin cell0027 ('CC', None, None, 50, 64) 128 single dev
+end cell0027 single 1
+begin cell0028 ('CC', None, None, 75, 64) 128 single dev
+end cell0028 single 1
+begin cell0029 ('CC', None, None, 20, 52) 128 single dev
+end cell0029 single 1
+begin cell0030 ('CC', None, None, 25, 52) 128 single dev
+end cell0030 single 1
+begin cell0031 ('CC', None, None, 30, 52) 128 single dev
+end cell0031 single 1
+begin cell0032 ('CC', None, None, 20, 60) 128 single dev
+end cell0032 single 1
+begin cell0033 ('CC', None, None, 25, 60) 128 single dev
+end cell0033 single 1
+begin cell0034 ('CC', None, None, 30, 60) 128 single dev
+end cell0034 single 1
+begin cell0035 ('CC', None, None, 20, 68) 128 single dev
+end cell0035 single 1
+begin cell0036 ('CC', None, None, 25, 68) 128 single dev
+end cell0036 single 1
+begin cell0037 ('CC', None, None, 30, 68) 128 single dev
+end cell0037 single 1
+begin cell0038 ('CC', None, None, 20, 72) 128 single dev
+end cell0038 single 1
+begin cell0039 ('CC', None, None, 25, 72) 128 single dev
+end cell0039 single 1
+begin cell0040 ('CC', None, None, 30, 72) 128 single dev
+end cell0040 single 1
+FROZEN db02c86744195151e02d7cdb6b0583d0be1eabfc5ffc718ea6c1c50156eb3ab9
+[mesh 65] bank rows [(640, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (2563, 640) 1.4s
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0041 ('CC', None, None, 25, 56) 128 single test
+end cell0041 single 1
+begin cell0042 ('CC', None, None, 25, 48) 128 single test
+end cell0042 single 1
+begin cell0043 ('CC', None, None, 30, 44) 128 single test
+end cell0043 single 1
+begin cell0044 ('CC', None, None, 25, 60) 128 single test
+end cell0044 single 1
+begin cell0045 ('CC', None, None, 30, 56) 128 single test
+end cell0045 single 1
+begin cell0046 ('CC', None, None, 25, 64) 128 single test
+end cell0046 single 1
+begin cell0047 ('CC', None, None, 30, 48) 128 single test
+end cell0047 single 1
+begin cell0048 ('CC', None, None, 35, 44) 128 single test
+end cell0048 single 1
+begin cell0049 ('CC', None, None, 25, 52) 128 single test
+end cell0049 single 1
+begin cell0050 ('CC', None, None, 30, 60) 128 single test
+end cell0050 single 1
+begin cell0051 ('CC', None, None, 30, 64) 128 single test
+end cell0051 single 1
+begin cell0052 ('CC', None, None, 35, 48) 128 single test
+end cell0052 single 1
+begin cell0053 ('CC', None, None, 30, 52) 128 single test
+end cell0053 single 1
+begin cell0054 ('CC', None, None, 25, 72) 128 single test
+end cell0054 single 1
+begin cell0055 ('CC', None, None, 40, 56) 128 single test
+end cell0055 single 1
+begin cell0056 ('CC', None, None, 30, 72) 128 single test
+end cell0056 single 1
+begin cell0057 ('CC', None, None, 40, 64) 128 single test
+end cell0057 single 1
+begin cell0058 ('CC', None, None, 50, 56) 128 single test
+end cell0058 single 1
+begin cell0059 ('CC', None, None, 25, 68) 128 single test
+end cell0059 single 1
+begin cell0060 ('CC', None, None, 50, 64) 128 single test
+end cell0060 single 1
+begin cell0061 ('CC', None, None, 30, 68) 128 single test
+end cell0061 single 1
+begin cell0062 ('CC', None, None, 75, 56) 128 single test
+end cell0062 single 1
+begin cell0063 ('CC', None, None, 75, 64) 128 single test
+end cell0063 single 1
+[mesh 65] bank rows [(896, 250047)] 0.5s
+[mesh 65] Gram cond 1.0000, A (3584, 896) 1.5s
+begin cell0064 ('Model', 896, 'lat32768', 25, 32) 128 single test
+end cell0064 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.5s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.4s
+begin cell0065 ('Model', 1024, 'lat32768', 20, 32) 128 single test
+end cell0065 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.5s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.5s
+begin cell0066 ('Model', 1024, 'lat32768', 25, 32) 128 single test
+end cell0066 single 1
+begin cell0067 ('Model', 1024, 'lat32768', 25, 40) 128 single test
+end cell0067 single 1
+[mesh 65] bank rows [(896, 250047)] 0.5s
+[mesh 65] Gram cond 1.0000, A (3584, 896) 1.5s
+begin cell0068 ('Model', 896, 'lat32768', 50, 40) 128 single test
+end cell0068 single 1
+begin cell0069 ('Model', 896, 'lat32768', 50, 56) 128 single test
+end cell0069 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.5s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.5s
+begin cell0070 ('Model', 1024, 'lat32768', 50, 40) 128 single test
+end cell0070 single 1
+begin cell0071 ('Model', 1024, 'lat32768', 50, 56) 128 single test
+end cell0071 single 1
+[mesh 65] bank rows [(1024, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (4097, 1024) 1.4s
+begin cell0072 ('Model', 1024, 'lat32768', 75, 56) 128 single test
+end cell0072 single 1
+[mesh 65] bank rows [(896, 250047)] 0.4s
+[mesh 65] Gram cond 1.0000, A (3584, 896) 1.6s
+begin cell0073 ('Model', 896, 'lat32768', 25, 32) 128 batch test
+end cell0073 batch16 16
+begin cell0074 ('Model', 896, 'lat32768', 25, 32) 128 batch test
+end cell0074 batch64 64
+begin cell0075 ('CC', None, None, 25, 56) 128 batch test
+end cell0075 batch16 16
+begin cell0076 ('CC', None, None, 25, 56) 128 batch test
+end cell0076 batch64 64
+ALL-DONE

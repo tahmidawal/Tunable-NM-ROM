@@ -9,6 +9,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter,LogLocator,NullLocator
 
 from analyze import LABEL,ROLES,SNAPS,PLAN,ms,valid_split
+from a4stats import MODES,Panel
+from menu import A4
 
 INK='#172d42'
 GREY='#4e6171'
@@ -48,112 +50,158 @@ def title(fig,main,sub):
     fig.text(.055,.873,sub,color=GREY,size=15,va='top')
 
 
-def scale(p,role,folder):
-    fig,ax=plt.subplots(figsize=(15,8.8))
-    fig.subplots_adjust(left=.1,right=.965,bottom=.22,top=.73)
-    title(fig,p.name+'   /   '+ROLES[role],
-          'Median time for all returned fields on one H200. Dots on bars show independently timed totals.')
-    rows=[r for r in p.test if r['accepted'] and (r['model'] or role in r['roles'])]
-    sides=sorted({r['side'] for r in rows})
+def caption(p):
+    return p.name.replace('Navier–Stokes','NS').replace('Vlasov–Poisson','VP')
+
+
+def key(p,mode,model):
+    return '-'.join([p.tag,mode]+([model.lower()] if len(p.models)>1 and model else []))
+
+
+def series(p,mode,model):
+    if model:
+        return [(model,mode)]+[(k,'restriction' if mode=='restriction' else 'transfer') for k in p.methods]
+    return [(k,mode) for k in p.methods]
+
+
+def fmt_error(r):
+    if r is None:
+        return '—'
+    if not r['accepted']:
+        return 'failed'
+    return f"{100*r['error']:.3g}%"
+
+
+def scale(p,mode,model,folder):
+    order=series(p,mode,model)
+    lookup=lambda k,r,n:p.index.get((r,k,n))
+    sides=[n for n in p.sides if any(lookup(k,r,n) for k,r in order)]
     if not sides:
-        plt.close(fig)
         return
-    y=[ms(r) for r in rows]+[ms(r,'encode') for r in rows if valid_split(r)]
-    lo=10**np.floor(np.log10(min(y)*.7))
-    hi=max(y)*2.2
+    rows=[r for k,role in order for n in sides if (r:=lookup(k,role,n)) and r['accepted']]
+    if not rows:
+        return
+    fig=plt.figure(figsize=(17,11.6))
+    ax=fig.add_axes([.145,.415,.82,.38])
+    colors={name:LINE[i] for i,name in enumerate(p.methods)}
+    title0=MODES[mode] if model else ROLES[mode]+'  ·  original runs'
+    suffix='  /  '+LABEL[model] if model and len(p.models)>1 else ''
+    title(fig,caption(p)+suffix+'  /  '+title0,
+          'One H200  ·  median query time  ·  only successful measurements appear in the chart')
+    times=[ms(r) for r in rows]+[ms(r,k) for r in rows if model and valid_split(r) for k in STAGES]
+    lo=min(times)*.40
+    hi=max(times)*1.72
+    if hi/lo<12:
+        hi*=2
+        lo/=2
     axis(ax,lo,hi)
     x=np.arange(len(sides))
-    width=.55/len(p.models)
-    handles=[Patch(facecolor=c,label=k.capitalize()) for k,c in STAGES.items()]
-    for i,name in enumerate(p.models):
+    handles=[]
+    if model:
         for idx,n in enumerate(sides):
-            r=p.index.get(('model',name,n))
+            r=lookup(model,mode,n)
             if not r or not r['accepted']:
                 continue
-            cx=idx+(i-(len(p.models)-1)/2)*width
-            bottom=0.
             if valid_split(r):
-                for key,c in STAGES.items():
-                    value=ms(r,key)
-                    ax.bar(cx,value,width*.95,bottom=bottom,color=c,edgecolor='white',lw=.45,zorder=2)
-                    bottom+=value
-            ax.scatter(cx,ms(r),s=64,marker='o' if r['qualifies'] else 'X',
-                       c=INK if r['qualifies'] else '#aa213b',edgecolors='white',zorder=5)
-    for i,name in enumerate(p.methods):
-        vals=[p.index.get((role,name,n)) for n in sides]
-        times=[ms(r) if r and r['accepted'] else np.nan for r in vals]
-        if np.isfinite(times).any():
-            line,=ax.plot(x,times,color=LINE[i],label=LABEL[name],lw=2.4,
+                for i,(k,c) in enumerate(STAGES.items()):
+                    ax.bar(idx+(i-1)*.2,ms(r,k),.18,color=c,zorder=2)
+            ax.scatter(idx,ms(r),s=88,marker='o',c=INK,edgecolors='white',zorder=6)
+        handles=[Patch(color=c,label=k.capitalize()) for k,c in STAGES.items()]
+        handles.append(Line2D([],[],linestyle='none',marker='o',color=INK,ms=9,label='Model total'))
+    for i,k in enumerate(p.methods):
+        role=dict(order)[k]
+        vals=[ms(r) if (r:=lookup(k,role,n)) and r['accepted'] else np.nan for n in sides]
+        if np.isfinite(vals).any():
+            line,=ax.plot(x,vals,color=colors[k],label=LABEL[k],lw=2.3,
                           marker=['D','s','^','v','P'][i],ms=8,mec='white',mew=.8,zorder=4)
             handles.append(line)
-            for idx,r in enumerate(vals):
-                if r and r['accepted'] and not r['qualifies']:
-                    ax.scatter(idx,ms(r),s=90,marker='X',c='#aa213b',edgecolors='white',zorder=6)
-    ax.set_xticks(x,[f'{p.side_label(n)}\n{num(n**p.d)}\n{num(p.frame_size(n))}' for n in sides])
-    ax.set_xlim(-.58,len(x)-.42)
-    ax.set_ylabel('Time per trajectory (ms, log scale)',labelpad=10)
-    ax.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,1.015),frameon=False,
-              ncol=len(handles),handlelength=1.6,handletextpad=.45,columnspacing=1.1,fontsize=13)
-    fig.text(.53,.095,'Side n   /   total grid count   /   scalar values per returned field',ha='center',size=15,weight='bold')
-    detail='Span left, head right. ' if len(p.models)>1 else ''
-    fig.text(.055,.033,detail+f"Red × above {100*PLAN['target']:g}%. Gaps indicate unavailable or rejected runs. † No finer reference. See the table for both errors.",size=12.5,color=GREY)
-    done(fig,folder,p.tag+'-'+role)
+    ax.set_xticks(x,[f'{p.side_label(n)}\n{num(n**p.d)}' for n in sides])
+    ax.set_xlim(-.5,len(x)-.5)
+    ax.set_ylabel('Time per query (ms, log scale)',labelpad=10)
+    ax.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,1.018),frameon=False,
+              ncol=len(handles),handlelength=1.45,handletextpad=.4,columnspacing=.9,fontsize=13)
+    fig.text(.132,.393,'Side n\nGrid count',ha='right',va='center',size=13,weight='bold')
+    fig.text(.035,.327,'Sampled median error',weight='bold',size=15)
+    fig.text(.97,.327,'Red exceeds the median target. A dash means no measurement.',ha='right',size=13,color=GREY)
+    tab=fig.add_axes([.145,.302-.037*len(order),.82,.037*len(order)])
+    tab.set_axis_off()
+    tab.set_xlim(-.5,len(x)-.5)
+    tab.set_ylim(len(order),0)
+    for i,(name,role) in enumerate(order):
+        tab.axhspan(i,i+1,color='#f0f4f6' if i%2==0 else 'white',lw=0)
+        tab.text(-.59,i+.5,LABEL[name],ha='right',va='center',size=13,
+                 color=colors.get(name,STAGES['solve']),weight='bold')
+        for idx,n in enumerate(sides):
+            r=lookup(name,role,n)
+            color='#b52331' if r and not r['qualifies'] else INK
+            tab.text(idx,i+.5,fmt_error(r),ha='center',va='center',size=13,color=color)
+    fig.text(.035,.035,'† No finer reference. '+('Errors check consistency on aligned and offset samples where available.' if model else
+             'Original aligned samples only. These points do not determine the revised verdicts.'),size=13,color=GREY)
+    done(fig,folder,key(p,mode,model))
 
 
-def snapshots(p,role,folder):
-    names=p.models+p.methods
-    sides=SNAPS['tiled' if p.cfg.get('tiled') else str(p.d)]
-    fig,axs=plt.subplots(1,len(sides),figsize=(20 if len(sides)==3 else 16,8.3),sharey=True)
-    fig.subplots_adjust(left=.08,right=.98,bottom=.24,top=.72,wspace=.1)
-    title(fig,p.name+'   /   '+ROLES[role],
-          'Bars show median query time on one H200. Labels give the median peak error on the sampled reference grid.')
-    lookup=lambda name,n:p.index.get(('model' if name in p.models else role,name,n))
-    alltimes=[ms(r) for n in sides for name in names if (r:=lookup(name,n)) and r['accepted']]
+def snapshots(p,mode,folder):
+    current=isinstance(p,Panel)
+    sides=([1024,4096,32768] if current and p.d==2 else
+           [64,160,288] if current and p.d==4 else SNAPS['tiled' if p.cfg.get('tiled') and not current else str(p.d)])
+    order=([(k,mode,LABEL[k]) for k in p.models] if current else [])
+    if current and p.tag.startswith('b'):
+        order.extend([('Model','direct','Direct 64'),('Model','float32','Direct 32')])
+    order+=[(name,mode,LABEL[name]) for name in p.methods]
+    alltimes=[ms(r) for name,role,_ in order for n in sides if (r:=p.index.get((role,name,n))) and r['accepted']]
     if not alltimes:
-        plt.close(fig)
         return
-    lo=min(alltimes)*.34
-    hi=max(alltimes)*3
+    fig,axs=plt.subplots(1,len(sides),figsize=(21 if len(sides)==3 else 16,8.8),sharey=True)
+    fig.subplots_adjust(left=.08,right=.98,bottom=.26,top=.73,wspace=.08)
+    title(fig,caption(p)+'   /   '+(MODES[mode] if current else ROLES[mode]+'  ·  original runs'),
+          'Query time and sampled median error on one H200. Every label above a bar is a percentage.')
+    lo,hi=min(alltimes)*.28,max(alltimes)*4
     for ax,n in zip(axs,sides):
         axis(ax,lo,hi)
         ax.set_title(f'n = {p.side_label(n)}    ·    {num(n**p.d)} points',pad=16,size=17)
-        for i,name in enumerate(names):
-            r=lookup(name,n)
+        for i,(name,role,_) in enumerate(order):
+            r=p.index.get((role,name,n))
             if r and r['accepted']:
                 y=ms(r)
-                color=STAGES['solve'] if r['model'] else LINE[p.methods.index(name)]
-                ax.bar(i,y,color=color,width=.72)
-                ax.annotate(f"{100*r['error']:.2g}%",(i,y),xytext=(0,7),textcoords='offset points',
-                            ha='center',size=12 if p.d==3 or len(names)>5 else 14,weight='bold',
+                color=('#087777' if role=='transfer' else '#3e8d93' if role=='direct' else '#75afb1') if r['model'] else LINE[p.methods.index(name)]
+                ax.bar(i,y,color=color,width=.7)
+                ax.annotate(fmt_error(r),(i,y),xytext=(0,7),textcoords='offset points',
+                            ha='center',size=12 if len(order)>4 else 14,weight='bold',
                             color=INK if r['qualifies'] else '#a12638')
             else:
-                ax.text(i,.06,'rejected' if r else '—',transform=ax.get_xaxis_transform(),
-                        ha='center',va='bottom',color=GREY,size=11,rotation=90 if r else 0)
-        ax.set_xticks(range(len(names)),[LABEL[k] for k in names],rotation=30,ha='right',fontsize=13)
-        ax.set_xlim(-.65,len(names)-.35)
-    axs[0].set_ylabel('Time per trajectory (ms, log scale)',labelpad=10)
-    fig.text(.055,.046,f"Red labels exceed {100*PLAN['target']:g}%. A dash means no measurement for this grid and schedule. Errors are provisional. † No finer reference.",color=GREY,size=13)
-    done(fig,folder,p.tag+'-'+role+'-snapshots')
+                ax.text(i,.06,'failed' if r else '—',transform=ax.get_xaxis_transform(),
+                        ha='center',va='bottom',color=GREY,size=12,rotation=90 if r else 0)
+        ax.set_xticks(range(len(order)),[s for _,_,s in order],rotation=30,ha='right',fontsize=14)
+        ax.set_xlim(-.65,len(order)-.35)
+    axs[0].set_ylabel('Time per query (ms, log scale)',labelpad=10)
+    fig.text(.055,.055,f"Red labels exceed {100*PLAN['target']:g}%. A dash means no measurement. Errors are provisional. † No finer reference.",color=GREY,size=14)
+    done(fig,folder,p.tag+'-'+mode+'-snapshots')
 
 
-def overview(panels,folder):
+def overview(panels,mode,folder):
     entries=[(p,k) for p in panels for k in p.models]
     cols=max(len(p.sides) for p in panels)
-    fig,ax=plt.subplots(figsize=(17,9.4))
-    fig.subplots_adjust(left=.255,right=.97,bottom=.14,top=.79)
-    title(fig,'Which method reaches the target sooner?',
-          'Each tile gives the output size per axis. Compare the model with the fastest qualifying coarse solver, including interpolation.')
-    colors={'faster':'#086f6e','slower':'#f1bc77','tie':'#c8d6ec','model missed target':'#f4dce0',
-            'no qualifying comparator':'#e4e9ef','model unavailable':'#f6f7f8'}
+    fig,ax=plt.subplots(figsize=(18,9.6))
+    fig.subplots_adjust(left=.22,right=.97,bottom=.18,top=.775)
+    title(fig,'Which method reaches the target sooner?' if mode=='transfer' else 'What if the bank is evaluated at every output point?',
+          'Each tile shows the side length and the standard time divided by model time. Both methods must pass the median target.')
+    colors={'model':'#086f6e','standard':'#eaaa61','tie':'#bfd4f0','model miss':'#f4dce0',
+            'standard miss':'#e4e9ef','unavailable':'#f6f7f8'}
     ylabels=[]
     for row,(p,name) in enumerate(entries):
-        ylabels.append(p.name.replace('Navier–Stokes','NS').replace('Vlasov–Poisson','VP')+
-                       (' · '+LABEL[name] if len(p.models)>1 else ''))
-        for col,pair in enumerate(p.pairs[name]):
-            v=pair['verdict']
-            ax.add_patch(Rectangle((col+.024,row+.038),.95,.92,color=colors[v],ec='none'))
-            ax.text(col+.5,row+.5,str(pair['n']),ha='center',va='center',weight='bold',
-                    color='white' if v=='faster' else GREY if v=='model unavailable' else INK,size=14)
+        ylabels.append(caption(p)+(' · '+LABEL[name] if len(p.models)>1 else ''))
+        for col,n in enumerate(p.sides):
+            a,b,q,v=p.pair(name,n,mode)
+            label=(f'{q:.2f}×' if .01<=q<100 else f'{q:.3g}×') if q else {
+                'model miss':'above','standard miss':'no match','unavailable':'—'}[v]
+            color=colors[v]
+            if q and v!='tie':
+                strength=min(1.,.34+.48*abs(np.log10(q)))
+                color=1-(1-np.array(matplotlib.colors.to_rgb(color)))*strength
+            ax.add_patch(Rectangle((col+.018,row+.035),.964,.93,color=color,ec='none'))
+            ink='white' if v=='model' and strength>.76 else INK
+            ax.text(col+.5,row+.33,str(n),ha='center',va='center',color=ink,size=14)
+            ax.text(col+.5,row+.69,label,ha='center',va='center',weight='bold',color=ink,size=14)
     ax.set_yticks(np.arange(len(entries))+.5,ylabels,size=14)
     ax.tick_params(length=0,pad=12)
     ax.set_xticks([])
@@ -161,20 +209,25 @@ def overview(panels,folder):
     ax.set_ylim(len(entries),0)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    labels=['Model faster','Standard faster','Model above target','No eligible standard','No valid model']
-    legend=[Patch(color=colors[k],label=l) for k,l in zip(
-        ['faster','slower','model missed target','no qualifying comparator','model unavailable'],labels)]
-    fig.legend(handles=legend,loc='lower center',bbox_to_anchor=(.5,.061),ncol=5,frameon=False,fontsize=13)
-    fig.text(.055,.034,f"Both medians must be at most {100*PLAN['target']:g}% on the sampled fields. Each row compares times within one H200 job. VP means Vlasov–Poisson.",size=13,color=GREY)
-    done(fig,folder,'overview')
+    labels=['Model faster','Standard faster','Timing tie','Model above target','No eligible standard','No model']
+    legend=[Patch(color=c,label=l) for c,l in zip(colors.values(),labels)]
+    fig.legend(handles=legend,loc='lower center',bbox_to_anchor=(.5,.085),ncol=6,frameon=False,fontsize=13)
+    fig.text(.055,.046,f"Median target {100*PLAN['target']:g}% on sampled fields. Tie within a factor of {1+A4['tie']:g}. One H200 per row. Larger ratios favor the model.",size=14,color=GREY)
+    done(fig,folder,'overview' if mode=='transfer' else 'direct-overview')
 
 
-def render(panels,folder):
+def render(panels,old,folder):
     folder.mkdir(parents=True,exist_ok=True)
     for p in panels:
-        for role in ROLES:
-            if p.cfg.get("replication") and role!="coarse":
-                continue
-            scale(p,role,folder)
-            snapshots(p,role,folder)
-    overview(panels,folder)
+        for mode in p.modes:
+            for k in p.models:
+                scale(p,mode,k,folder)
+        snapshots(p,'transfer',folder)
+    for p in old:
+        if p.cfg.get('replication'):
+            continue
+        for mode in ('native','continuity'):
+            scale(p,mode,None,folder)
+            snapshots(p,mode,folder)
+    for mode in ('transfer','direct'):
+        overview(panels,mode,folder)

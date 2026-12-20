@@ -1,76 +1,98 @@
 ## 2026-12-20
 
-### Maximum resolution on H200 · exp/2026-12-19-max-resolution
+### Symmetric maximum resolution · exp/2026-12-19-max-resolution
 
-The largest validated outputs were $32768^2$ and $1024^3$ for Burgers, $32768^2$ and $512^3$ for Navier–Stokes, and $288^4$ for both Vlasov–Poisson families. These are full device outputs. Accuracy was checked on a smaller lattice, so the extra points do not establish additional resolved physics.
+Of 50 eligible comparisons, the model was faster in **31** and the standard solver in **18**. **1** fell within the timing tie band. 2 of the 52 requested comparisons lacked a qualifying pair.
 
-**The model was faster in 10 of 45 eligible primary comparisons** against the fastest qualifying coarse solver including interpolation. The standard solver was faster in 35. Each comparison covers a single family, model and output grid. Both held-out median errors had to be at most 1%. Their actual errors can differ.
+The revision used 10 H200 jobs and 9.8028 GPU-hours. Including the first study and all excluded attempts, 22 jobs used 21.1539 of 60 GPU-hours. There are 69 figures.
 
-**Decoding took longer than solving at the largest grid for 8 of 8 primary model series.** In the Burgers cube at $n=1024$ the solve took 27.18 ms. Evaluating the fields took 399.99 seconds of the 400.02 seconds per query. The fitted exponents against grid count were 0.0016 for the solve and 1.0030 for decoding. The cost of returning the full grid grew almost linearly with its point count.
+The primary experiment gives both methods a sampled initial field on their own working grid. Both can generate a coarse trajectory and pay to interpolate it to the requested size. Vlasov–Poisson solvers both start from parameters. Each comparison uses one H200 allocation. Each grid size contributes one comparison per model, including the two models for the same three-dimensional flow.
 
-12 jobs used 40,864 GPU seconds (11.3511 GPU-hours) of the 60 GPU-hour budget.
+**Provisional sampled errors.** The 1% target applies to the median only. Tables show median / worst. A star denotes finite-reference error. A dagger means the output has no finer reference. The 3 evaluation cases were already used in the first study. In 26 eligible comparisons a selected method used a replacement (‡). Fallback choices use evaluation outcomes, so these are optimistic comparisons.
 
-The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. Every accepted run used an NVIDIA H200, `jax_backend=gpu`, float64 and highest matmul precision. Each attempt links to its commit manifest. The archived result JSON records the GPU identifier, parameters, grid, seed, model, iteration counts, all timing repetitions and scores. Samples and coefficients are stored locally in per-attempt evidence archives, with [SHA256 hashes](LARGE_FILES.sha256). The collector checked hashes before removing each remote directory. Repeated cases matched the original draw parameters and the SHA256 hashes of the saved reference arrays. The fresh cases had distinct reference hashes.
+| Family and model | Model faster at n | Standard faster at n | Ties | Outside comparison | Decode first exceeds solve |
+| --- | --- | --- | --- | --- | --- |
+| Burgers 2D · Bank | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | — | 32768 |
+| Burgers 3D · Bank | 1024 | 128, 256 | 512 | — | 1024 |
+| Navier–Stokes 2D · vortex pair · Bank | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | 8192 |
+| Navier–Stokes 2D · double shear · Bank | 8192, 16384, 32768 | 512, 1024, 2048, 4096 | — | 256 | 4096 |
+| Navier–Stokes 3D · family B · Span | 128, 256 | 512 | — | — | 128 |
+| Navier–Stokes 3D · family B · Head | — | 128, 256, 512 | — | — | 128 |
+| Vlasov–Poisson 4D · Landau · Bank | 64, 96, 128, 160, 192, 224, 256, 288 | — | — | 32 | 160 |
+| Vlasov–Poisson 4D · two-stream · Bank | 32, 64, 96, 128, 160, 192, 224, 256, 288 | — | — | — | 160 |
 
-| Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| [b2_1](runs/b2_1/verified.json) | 8490464 | COMPLETED | 4557 | used | [6ff3d6b360](runs/b2_1/archive/MANIFEST.sha256) | [logs](runs/b2_1/archive/logs) |
-| [b3_1](runs/b3_1/verified.json) | 8490460 | COMPLETED | 10167 | used | [6ff3d6b360](runs/b3_1/archive/MANIFEST.sha256) | [logs](runs/b3_1/archive/logs) |
-| [b3x_1](runs/b3x_1/verified.json) | 8490761 | COMPLETED | 9716 | used | [98517f4b94](runs/b3x_1/archive/MANIFEST.sha256) | [logs](runs/b3x_1/archive/logs) |
-| [easy_1](runs/easy_1/verified.json) | 8490462 | COMPLETED | 1456 | used | [6ff3d6b360](runs/easy_1/archive/MANIFEST.sha256) | [logs](runs/easy_1/archive/logs) |
-| [easyx_1](runs/easyx_1/verified.json) | 8490624 | COMPLETED | 1400 | used | [e7b5c82d5d](runs/easyx_1/archive/MANIFEST.sha256) | [logs](runs/easyx_1/archive/logs) |
-| [hard_1](runs/hard_1/verified.json) | 8490461 | COMPLETED | 5026 | used | [6ff3d6b360](runs/hard_1/archive/MANIFEST.sha256) | [logs](runs/hard_1/archive/logs) |
-| [landau_1](runs/landau_1/verified.json) | 8490465 | COMPLETED | 1135 | A1 | [6ff3d6b360](runs/landau_1/archive/MANIFEST.sha256) | [logs](runs/landau_1/archive/logs) |
-| [landau_2](runs/landau_2/verified.json) | 8490501 | COMPLETED | 977 | used | [d8f6f71dd4](runs/landau_2/archive/MANIFEST.sha256) | [logs](runs/landau_2/archive/logs) |
-| [shear_1](runs/shear_1/verified.json) | 8490463 | COMPLETED | 1430 | used | [6ff3d6b360](runs/shear_1/archive/MANIFEST.sha256) | [logs](runs/shear_1/archive/logs) |
-| [shearx_1](runs/shearx_1/verified.json) | 8490625 | COMPLETED | 2032 | used | [e7b5c82d5d](runs/shearx_1/archive/MANIFEST.sha256) | [logs](runs/shearx_1/archive/logs) |
-| [stream_1](runs/stream_1/verified.json) | 8490466 | COMPLETED | 1506 | A1 | [6ff3d6b360](runs/stream_1/archive/MANIFEST.sha256) | [logs](runs/stream_1/archive/logs) |
-| [stream_2](runs/stream_2/verified.json) | 8490566 | COMPLETED | 1462 | used | [922d6dc894](runs/stream_2/archive/MANIFEST.sha256) | [logs](runs/stream_2/archive/logs) |
+| Family | n | Model ms | Median / worst* | Standard | Standard ms | Median / worst* | Ratio | Margin | Faster |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D · Bank | 32768† | 66.982 | 0.4446% / 0.5602% | CC | 76.661 | 0.2885% / 1.63% | 1.1445× | +12.63% | model |
+| Burgers 3D · Bank | 1024† | 73.279 | 0.8114% / 1.033% | CC | 74.149 | 0.8351% / 1.041% | 1.0119× | +1.173% | model |
+| Navier–Stokes 2D · vortex pair · Bank | 32768† | 143.18 | 0.7616% / 0.7744% | Spectral | 140.45 | 0.8984% / 1.085% | 0.98094× | -1.943% | standard |
+| Navier–Stokes 2D · double shear · Bank | 32768† | 236.16 | 0.7378% / 0.7561% | Strip | 287.16 | 0.9448% / 1.14% | 1.216× | +17.76% | model |
+| Navier–Stokes 3D · family B · Span | 512† | 47.682 | 0.9407% / 1.037% | Spectral | 42.555 | 0.9908% / 1.255% | 0.89249× | -12.05% | standard |
+| Navier–Stokes 3D · family B · Head | 512† | 49.168 | 0.6935% / 0.9902% | Spectral | 42.555 | 0.9908% / 1.255% | 0.86551× | -15.54% | standard |
+| Vlasov–Poisson 4D · Landau · Bank | 288† | 118.42 | 0.5334% / 0.6712% | Spectral Strang | 123.68 | 0.7289% / 0.7717% | 1.0444× | +4.254% | model |
+| Vlasov–Poisson 4D · two-stream · Bank | 288† | 71.467 | 0.805% / 0.8127% | Spectral Strang | 79.724 | 0.8861% / 0.9374% | 1.1155× | +10.36% | model |
 
-Starred errors are provisional because the reference and scoring lattice are finite. A dagger means the output side equals or exceeds the reference side. Empty lists use a dash. Last n is the largest measured, validated model output. Hardware limits may lie beyond it.
+| Family | Model | n | Own-grid inputs | Charged conversion |
+| --- | --- | --- | --- | --- |
+| Burgers 3D | Bank | 1024 | model | tie |
+| Navier–Stokes 2D · double shear | Bank | 512, 1024 | standard | standard miss |
 
-| Family and model | Last n | Total ms | Median* | Worst* | Decode first exceeds solve at n | Faster at n | Slower at n |
+The original 10 of 45 count is retired. It charged the model for evaluating every point, gave the comparator a coarse output option and treated small differences as wins. The revised comparison also changes working inputs, grids, schedules and sampled nodes. Its change in win count cannot be assigned to a single modification.
+
+Burgers in three dimensions was a **loss for full bank evaluation**. Originally CC on side 32 scored 1.185%* on evaluation, so the no-fallback rule left the comparison unclassified. Native CC beat the direct model wherever both qualified. On fresh cases at $n$ = 128, 256, 512, 1024 the direct model took 31.06× to 5,187.43× as long as coarse CC. With coarse output on both sides at $n=1024$, the bank margin is +1.173% (ratio 1.0119×). Charging both sides for input conversion changes that margin to +0.4768% (ratio 1.0048×). The narrow advantage depends on input staging.
+
+In a paired check on job 8491904, the tiled vortex decoder was 8.366× to 13.709× faster on the largest three common sizes. At $n=4096$ decode fell from 54.311 to 3.9616 ms. The old implementation scattered modes into a full complex grid for a two-dimensional inverse transform. The replacement uses a one-dimensional inverse transform and evaluates the other coordinate by matrix multiplication. Large fields are returned in strips. The change also reduces workspace. The old flat vortex decode fit is withdrawn.
+
+In the main development searches the chosen settings for the bank and the fastest qualifying standard solver have tested alternatives on both sides of the source grid and step count. Each adjustable bank width is also interior. For the model these checks concern the menu of width and schedule combinations. The learned head has a fixed width. The slower upwind method in the Burgers cube reaches the source cap. Plain conjugate gradients in the flow cube had no qualifying development setting. Some evaluation replacements use the highest bank grid tested. They are upper witnesses, with no search of every intermediate grid after an evaluation miss.
+
+| Family | Model | Upper bank n | Output n using this replacement |
+| --- | --- | --- | --- |
+| Navier–Stokes 3D · family B | Span | 128 | 128, 256, 512 |
+| Vlasov–Poisson 4D · Landau | Bank | 64 | 64, 96, 128, 160, 192, 224, 256, 288 |
+
+| Family | Case seed | Training seeds checked | Rows per seed | Smallest parameter distance |
+| --- | --- | --- | --- | --- |
+| Burgers 2D | 20261219201 | 0, 1000 | 576, 4032 | 0.02956 |
+| Burgers 3D | 20261219202 | 923701 | 1536 | 0.2308 |
+| Navier–Stokes 2D · vortex pair | 20261219203 | 2026121801 | 512 | 0.01206 |
+| Navier–Stokes 2D · double shear | 20261219204 | 2026121901 | 512 | 0.01019 |
+| Navier–Stokes 3D · family B | 20261219205 | 2026111111, 2026111131, 2026111141 | 1024, 1024, 1024 | 0.05792 |
+| Vlasov–Poisson 4D · Landau | 20261219206 | 2026121801 | 10 | 0.0009299 |
+| Vlasov–Poisson 4D · two-stream | 20261219207 | 2026121811 | 10 | 0.0001419 |
+
+Independent smallest-output checks
+
+**Vlasov–Poisson 4D · Landau, $n=32$.** The bank took 20.455 ms at 0.5294% / 0.6668%*. Spectral Strang took 13.045 ms at 0.7278% / 0.7706%*. The standard solver was faster with a ratio of 0.63774× and a model margin of -56.8%. **Navier–Stokes 2D · double shear, $n=256$.** The bank took 3.8856 ms at 0.8405% / 1.23%*. No standard solver qualified. The lowest development median was 1.857%*.
+
+Across the new jobs, 1,750 cells passed the numerical checks and 283 failed, counting development screens. For 3,940 saved returns the largest double-precision reconstruction discrepancy was 5.06e-12. The largest float32 discrepancy was 1.28e-06. The largest independent score difference was 3.33e-16. Swapping the case or shifting the time changed scores by at least 0.000448 and 6.68e-06, respectively. The largest stage-sum gap in the comparison was 23.12%.
+
+Stage sums must be within 20% of the independent total. When this fails, only the total counts. The component bars and the corresponding stage fit observations are omitted. Excluded splits include Navier–Stokes 2D · double shear · Bank · Charged input conversion · $n=256$ (23.12%).
+
+| Family | Cases | Rejected | Nonfinite | Error above unity | Solver failed | Audit failed | Methods affected |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D · Bank | 32768† | 68135 | 0.088% | 0.2885% | 1024 | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 |
-| Burgers 3D · Bank | 1024† | 400,023 | 0.4042% | 0.6668% | 128 | — | — |
-| Navier–Stokes 2D · vortex pair · Bank | 16384† | 252.61 | 0.09171% | 0.09583% | 256 | — | 256, 512, 1024, 2048, 4096, 8192, 16384 |
-| Navier–Stokes 2D · double shear · Bank | 16384† | 58.497 | 0.1317% | 0.1378% | 8192 | 8192, 16384 | 512, 1024, 2048, 4096 |
-| Navier–Stokes 3D · family B · Span | 512† | 128.15 | 0.7782% | 0.9407% | 128 | 128 | 256, 512 |
-| Navier–Stokes 3D · family B · Head | 512† | 143 | 0.1812% | 0.447% | 128 | — | 128, 256, 512 |
-| Vlasov–Poisson 4D · Landau · Bank | 288† | 102.8 | 0.5294% | 0.6668% | 224 | — | 32, 64, 96, 128, 160, 192, 224, 256, 288 |
-| Vlasov–Poisson 4D · two-stream · Bank | 288† | 96.196 | 0.7744% | 0.81% | 160 | 32, 64, 96, 128, 160, 192, 224 | 256, 288 |
-| Navier–Stokes 2D · vortex pair · tiled · Bank | 32768† | 188.04 | 0.09171% | 0.09583% | 8192 | — | 4096, 8192, 16384, 32768 |
-| Navier–Stokes 2D · double shear · tiled · Bank | 32768† | 113.91 | 0.1317% | 0.1378% | 16384 | 8192, 16384, 32768 | 4096 |
-| Burgers 3D · fresh cases · Bank | 1024† | 408,800 | 0.2683% | 0.5781% | 128 | — | 128, 256, 512, 1024 |
-
-The 10 retained jobs contributed 1,191 measured settings. We admitted 1,111 and rejected 80, including development screens. Across 2,686 saved returns the largest job replay discrepancy was 1.19e-14. The largest independent local score difference was 5.55e-17. The smallest score changes for the wrong case and wrong time were 0.0107 and 0.043. The largest gap between the stage sum and the separately timed total was 4.346%. The report contains 57 figures.
-
-Each admitted cell reproduced its own saved scores and the model was independently decoded at the sample nodes. The jobs and separate NumPy check required discrepancies below 1e-08. Every swapped-case and cyclic positive-time control had to change at least one score by more than 1e-07 per case. The minima below cover admitted cells only. Counts include development. The logs retain any host thread placement warnings.
-
-| Attempt | Admitted | Rejected | Samples | Job maximum | Local maximum | Swap minimum | Shift minimum | Affinity warnings |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| b2_1 | 116 | 0 | 274 | 8.42e-15 | 1.39e-17 | 0.492 | 0.312 | 0 |
-| b3_1 | 60 | 0 | 138 | 2.74e-15 | 4.16e-17 | 0.512 | 0.287 | 0 |
-| b3x_1 | 39 | 0 | 171 | 3.25e-15 | 4.16e-17 | 0.434 | 0.287 | 0 |
-| easy_1 | 180 | 0 | 437 | 6.38e-16 | 2.78e-17 | 0.847 | 0.163 | 0 |
-| easyx_1 | 105 | 0 | 240 | 5.24e-16 | 2.78e-17 | 0.847 | 0.163 | 0 |
-| hard_1 | 81 | 50 | 180 | 6.78e-15 | 5.55e-17 | 1.18 | 0.502 | 0 |
-| landau_2 | 81 | 12 | 197 | 1.19e-14 | 1.39e-17 | 0.0335 | 1.35 | 0 |
-| shear_1 | 198 | 2 | 470 | 8.77e-16 | 2.78e-17 | 0.235 | 0.043 | 0 |
-| shearx_1 | 156 | 4 | 348 | 5.67e-16 | 2.78e-17 | 0.278 | 0.043 | 0 |
-| stream_2 | 95 | 12 | 231 | 8.76e-15 | 5.55e-17 | 0.0107 | 7.35 | 0 |
+| Navier–Stokes 2D · vortex pair | development | 1 | 0 | 0 | 0 | 1 | No advance |
+| Navier–Stokes 2D · double shear | development | 1 | 0 | 0 | 0 | 1 | No advance |
+| Navier–Stokes 3D · family B | development | 82 | 14 | 68 | 0 | 0 | FD CG, FD MG-PCG, FD-FFT, Spectral |
+| Vlasov–Poisson 4D · Landau | development | 84 | 0 | 84 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
+| Vlasov–Poisson 4D · two-stream | development | 56 | 0 | 56 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
+| Vlasov–Poisson 4D · Landau · endpoint | development | 58 | 0 | 58 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
+| Navier–Stokes 2D · double shear · endpoint | development | 1 | 0 | 0 | 0 | 1 | No advance |
 
 Job 8490465 (landau_1) is excluded in full. At $n=256$ the coarse Strang transfer logged repeated requests for 68.72 GB, the size of the contiguous two-frame field. The allocator did not identify the buffer by name. The replacement returns dense slabs.
 
 Job 8490466 (stream_1) is excluded in full. At $n=256$ the coarse Strang transfer logged repeated requests for 68.72 GB, the size of the contiguous two-frame field. The allocator did not identify the buffer by name. The replacement returns dense slabs.
 
-| Family | Cases | Rejected | Nonfinite | Error above unity | Solver failed | Audit failed | Methods affected |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Navier–Stokes 2D · double shear | held-out | 2 | 2 | 0 | 0 | 0 | Spectral, Strip |
-| Navier–Stokes 3D · family B | development | 45 | 21 | 24 | 0 | 0 | FD CG, FD MG-PCG, FD-FFT, Spectral |
-| Navier–Stokes 3D · family B | held-out | 5 | 3 | 2 | 0 | 0 | FD MG-PCG, FD-FFT, Spectral |
-| Vlasov–Poisson 4D · Landau | development | 12 | 0 | 12 | 0 | 0 | Centered Strang, Spectral Strang |
-| Vlasov–Poisson 4D · two-stream | development | 12 | 0 | 12 | 0 | 0 | Centered Strang, Spectral Strang |
-| Navier–Stokes 2D · double shear · tiled | held-out | 4 | 4 | 0 | 0 | 0 | FD-FFT, Spectral, Strip |
+| Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| [b2s_1](runs/b2s_1/verified.json) | 8491876 | COMPLETED | 4386 | used | [c7190f9938](runs/b2s_1/archive/MANIFEST.sha256) | [logs](runs/b2s_1/archive/logs) |
+| [b3s_1](runs/b3s_1/verified.json) | 8491874 | COMPLETED | 20703 | used | [c7190f9938](runs/b3s_1/archive/MANIFEST.sha256) | [logs](runs/b3s_1/archive/logs) |
+| [easys_1](runs/easys_1/verified.json) | 8491878 | COMPLETED | 1024 | used | [c7190f9938](runs/easys_1/archive/MANIFEST.sha256) | [logs](runs/easys_1/archive/logs) |
+| [hards_1](runs/hards_1/verified.json) | 8491875 | COMPLETED | 4728 | used | [c7190f9938](runs/hards_1/archive/MANIFEST.sha256) | [logs](runs/hards_1/archive/logs) |
+| [landaus_1](runs/landaus_1/verified.json) | 8491880 | COMPLETED | 792 | used | [c7190f9938](runs/landaus_1/archive/MANIFEST.sha256) | [logs](runs/landaus_1/archive/logs) |
+| [shears_1](runs/shears_1/verified.json) | 8491877 | COMPLETED | 1863 | used | [c7190f9938](runs/shears_1/archive/MANIFEST.sha256) | [logs](runs/shears_1/archive/logs) |
+| [streams_1](runs/streams_1/verified.json) | 8491879 | COMPLETED | 913 | used | [c7190f9938](runs/streams_1/archive/MANIFEST.sha256) | [logs](runs/streams_1/archive/logs) |
+| [cal_1](runs/cal_1/verified.json) | 8491904 | COMPLETED | 112 | used | [3532ab199d](runs/cal_1/archive/MANIFEST.sha256) | [logs](runs/cal_1/archive/logs) |
+| [landauz_1](runs/landauz_1/verified.json) | 8492404 | COMPLETED | 307 | used | [452fab9121](runs/landauz_1/archive/MANIFEST.sha256) | [logs](runs/landauz_1/archive/logs) |
+| [shearz_1](runs/shearz_1/verified.json) | 8492407 | COMPLETED | 462 | used | [452fab9121](runs/shearz_1/archive/MANIFEST.sha256) | [logs](runs/shearz_1/archive/logs) |
 
-The primary count includes both family B models and excludes the post-data extensions. The primary Burgers cube comparator missed on held-out cases. The fresh-case replication is a separate sensitivity check. The earlier mixed-accuracy total plot cannot substantiate a common-target speedup. The new Burgers decoder pays for on-demand feature evaluation. Open questions include denser scoring, larger held-out cohorts, and extending the native methods past their time and memory reservations. See [the generated report](REPORT.md) and [design](DESIGN.md) for every measured point and omission.
+Results are under `experiments/max-resolution/`. The Tufts namespace is `max-resolution`. Remaining limits include the small case count, evaluation fallback, finite menu and absence of fine-grid truth. Only consistency with the reference can be claimed beyond its original side.

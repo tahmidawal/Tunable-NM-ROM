@@ -204,6 +204,24 @@ def maxima(panels):
                   'Ratio','Margin','Faster'],lines)
 
 
+def boundaries(panels,raw):
+    lines=[]
+    for p in panels:
+        history=[raw[p.tag]]
+        if p.tag in ('easy','shear'):
+            history.append(raw[p.tag+'x'])
+        highest=[]
+        for k in p.methods:
+            ok=[r['side'] for before in history for r in before.rows('native',k,True) if r['qualifies']]
+            highest.append(LABEL[k]+' '+(p.side_label(max(ok)) if ok else '—'))
+        n=p.sides[-1]
+        stop=next((s for s in history[-1].data['skips'] if s.get('role')=='model' and s['side']>n),None)
+        size=stop['side'] if stop else '—'
+        gb=number(stop['memory']['bytes']['dense output']/1e9) if stop else '—'
+        lines.append([p.name,p.side_label(n),', '.join(highest),size,gb,stop['reason'] if stop else 'end of ladder'])
+    return table(['Family','Returned n','Largest native n meeting the original median target','Next n','Output alone GB','Stop'],lines)
+
+
 def sensitivity(panels):
     lines=[]
     for p in panels:
@@ -390,6 +408,10 @@ def detail(p):
                    f"The span's first direct setting used {meta['M']:,} tests, compressed to {meta['rows']} rows. "
                    f"The least-covered column retained {pct(meta['seen'])} of its full energy. "
                    "The test threshold is relative to the available test space. The models also differ in how they initialize and advance coefficients.")
+    if p.d<4:
+        work=seq(f"{LABEL[k]} on side {next(r['work'] for r in p.test if r['method']==k)}" for k in p.models)
+        out.append("The initial field is ready on each model's working grid ("+work+"). "
+                   "Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.")
     if p.d==4:
         out.append('Both methods start from parameters. The stage costs switch to slab delivery at the registered boundary. Error is relative to the perturbation about equilibrium.')
     out.extend(['### Development choices',menus(p),'### Evaluation and replacements',alternates(p)])
@@ -566,7 +588,8 @@ def build(panels,stats,old,prior,charts):
             "Fallback choices use evaluation outcomes, so these are optimistic comparisons.")
     summary_text=('The primary experiment gives both methods a sampled initial field on their own working grid. '
                   'Both can generate a coarse trajectory and pay to interpolate it to the requested size. '
-                  'Kinetic solvers both start from parameters. Each comparison uses one H200 allocation.')
+                  'Vlasov–Poisson solvers both start from parameters. Each comparison uses one H200 allocation. '
+                  'Each grid size contributes one comparison per model, including the two models for the same three-dimensional flow.')
     rules=(f"Ratio equals standard time divided by model time. Above {1+A4['tie']:g} favors the model. "
            f"Within a factor of {1+A4['tie']:g} is a timing tie. Margin is the percentage of standard time saved by the model. "
            "The times include interpolation. Different errors can both pass. A missing source or a target miss prevents a speed claim.")
@@ -574,7 +597,10 @@ def build(panels,stats,old,prior,charts):
            headline(panels),summary_text,caveat,rules,plot('overview','Symmetric comparison by size and timing ratio'),
            summary(panels),'**Separate smallest-grid checks.** The unpaired outputs above were screened again at their own size. '
            'These jobs scored every node and are outside the primary count.',endpoint_findings(extra_panels),
-           '## Largest returned grids',maxima(panels),count]
+           '## Largest returned grids',maxima(panels),count,
+           'These are the largest grids returned on the registered ladders. The next output is a memory projection where shown. '
+           'The native limits come from the original aligned scores and include the tiled extensions. A dash means no qualifying run '
+           'or no larger size on the ladder. Detailed memory estimates and omitted runs appear with the original data.',boundaries(panels,raw)]
     original=[pair for p in old if not p.tag.endswith('x') for k in p.models for pair in p.pairs[k]]
     initial=sum(t['verdict']=='faster' for t in original)
     eligible=sum(t['verdict'] in ('faster','slower','tie') for t in original)
@@ -625,6 +651,7 @@ def build(panels,stats,old,prior,charts):
             'After a miss or an oversized source, try remaining development passes in increasing development time. Keep the first passing evaluation choice. '
             'Use the fastest eligible standard method per output. These are finite searches. A bracket refers to sampled menu entries, with no guarantee of a global minimum. '
             'Short planar schedules pay for linear time interpolation to the requested frames. Both sides pay for the same final spatial transfer. '
+            'The shared spatial transfer uses four-point cubic interpolation at walls and Fourier interpolation with the Nyquist mode split on periodic domains. '
             'The charged-input comparison starts from the same output-grid field and includes subsampling or cubic conversion to the working grid, holding choices fixed.',
             f"Run in float64 at highest matmul precision except for the labelled decoder. Warm up and burn for {PLAN['burn']} seconds before each timed block. "
             f"Synchronize the results and report medians across {PLAN['reps']} repetitions per evaluation case, then across cases. "

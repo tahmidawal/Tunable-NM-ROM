@@ -6,6 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch,Rectangle
 from matplotlib.lines import Line2D
+from matplotlib.transforms import ScaledTranslation
 from matplotlib.ticker import FuncFormatter,LogLocator,NullLocator
 
 from analyze import LABEL,ROLES,SNAPS,PLAN,ms,valid_split
@@ -106,7 +107,10 @@ def scale(p,mode,model,folder):
             if valid_split(r):
                 for i,(k,c) in enumerate(STAGES.items()):
                     ax.bar(idx+(i-1)*.2,ms(r,k),.18,color=c,zorder=2)
-            ax.scatter(idx,ms(r),s=88,marker='o',c=INK,edgecolors='white',zorder=6)
+            # Keep both markers visible even for an exact tie.
+            offset=ScaledTranslation(-11/72,0,fig.dpi_scale_trans)
+            ax.scatter(idx,ms(r),s=88,marker='o',c=INK,edgecolors='white',zorder=6,
+                       transform=ax.transData+offset)
         handles=[Patch(color=c,label=k.capitalize()) for k,c in STAGES.items()]
         handles.append(Line2D([],[],linestyle='none',marker='o',color=INK,ms=9,label='Model total'))
     for i,k in enumerate(p.methods):
@@ -144,10 +148,11 @@ def scale(p,mode,model,folder):
 def snapshots(p,mode,folder):
     current=isinstance(p,Panel)
     sides=([1024,4096,32768] if current and p.d==2 else
+           p.sides[-3:] if current and p.d==3 else
            [64,160,288] if current and p.d==4 else SNAPS['tiled' if p.cfg.get('tiled') and not current else str(p.d)])
     order=([(k,mode,LABEL[k]) for k in p.models] if current else [])
     if current and p.tag.startswith('b'):
-        order.extend([('Model','direct','Direct 64'),('Model','float32','Direct 32')])
+        order.extend([('Model','direct','Direct float64'),('Model','float32','Direct float32')])
     order+=[(name,mode,LABEL[name]) for name in p.methods]
     alltimes=[ms(r) for name,role,_ in order for n in sides if (r:=p.index.get((role,name,n))) and r['accepted']]
     if not alltimes:
@@ -210,7 +215,7 @@ def overview(panels,mode,folder):
     ax.set_ylim(len(entries),0)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    labels=['Model faster','Standard faster','Timing tie','Model above target','No eligible standard','No model']
+    labels=['Model faster','Standard faster','Timing tie','Model above target','No eligible standard','No eligible bank grid']
     legend=[Patch(color=c,label=l) for c,l in zip(colors.values(),labels)]
     fig.legend(handles=legend,loc='lower center',bbox_to_anchor=(.5,.085),ncol=6,frameon=False,fontsize=13)
     fig.text(.055,.046,f"Median target {100*PLAN['target']:g}% on sampled fields. Tie within a factor of {1+A4['tie']:g}. One H200 per row. Larger ratios favor the model.",size=14,color=GREY)

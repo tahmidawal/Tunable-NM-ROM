@@ -103,6 +103,9 @@ def generate():
     if "cL" in proofs:
         from report_dim import dimensions
         dimensions(lines,log)
+    if "longN" in proofs:
+        from report_long import section as longer
+        longer(lines,log)
     lines+=['','## Evidence and provenance','',
             "The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected."]
     evidence=[]
@@ -121,7 +124,7 @@ def generate():
         msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
         lines.extend(['',msg])
         log.extend(['',msg])
-    log.append("Open questions include generalization beyond symmetric waves, longer nonlinear horizons and the cost of training. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',

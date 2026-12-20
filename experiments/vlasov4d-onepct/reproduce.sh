@@ -15,7 +15,7 @@ if test -f runs/bN/accounting.txt; then
    sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256 PULL.sha256
    grep -qi 'out of memory' logs/*.err)
 fi
-for a in bL bT bNr cL; do
+for a in bL bT bNr cL fitN longN; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
 if test -s checks/bL.json && test -s checks/bT.json && test -s checks/bNr.json; then

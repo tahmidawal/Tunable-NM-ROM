@@ -215,6 +215,9 @@ def audit(name,check=False):
     assert name!="bN","B2 excludes the entire bN allocation"
     if r['panel'].startswith('diag'):
         summary=diagonal(out,r,gate)
+    elif r["panel"] in ("trainN","longN"):
+        from verify_long import fit,replay
+        summary=(fit if r["panel"]=="trainN" else replay)(out,r,gate)
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)

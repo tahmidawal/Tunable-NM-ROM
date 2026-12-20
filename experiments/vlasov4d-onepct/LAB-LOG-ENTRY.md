@@ -11,9 +11,25 @@ The 64-step march was the main source of the reported 4.8921% and 3.3278% errors
 | Cold beams | 160 | 0.22761% | 0.23937% | 0.037901% | 0.0034609% | 0 | 0 | 0.12127 | 7.1558 | 60.916 | 68.235 |
 
 
+### Landau matched comparison
+
+
+| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|
+| 160 | 0.27494% | 68.73 | Lin2_0_160_88 | 0.43663% | 26.11 | 0.38× [0.375, 0.384] |
+
+
+### Two-stream matched comparison
+
+
+| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|
+| 160 | 0.16071% | 73.89 | FD8_10_32_88 | 0.92258% | 38.87 | 0.526× [0.52, 0.536] |
+
+
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 8 jobs used 1.2997 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 9 jobs used 2.0044 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490412, 8490413, 8490479.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490481, 8490412, 8490413, 8490479.
 Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

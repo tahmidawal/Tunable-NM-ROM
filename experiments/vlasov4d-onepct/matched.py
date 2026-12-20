@@ -74,6 +74,7 @@ def panel(items,n):
 def generate(check=False):
     results=dict(B=B,seed=SEED,target=TARGET,panels={})
     for kind in 'LTN':
+        if kind=="N" and not Path("checks/bNr.json").exists(): continue
         data=json.loads(Path("checks/b"+kind+("r" if kind=="N" else "")+".json").read_text())
         results['panels'][kind]={n:panel(items,int(n)) for n,items in data['summary'].items()}
     write('matched',results,check)

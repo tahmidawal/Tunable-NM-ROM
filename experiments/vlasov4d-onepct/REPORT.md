@@ -94,6 +94,87 @@ Rates are medians per unit simulation time. Landau uses a damped cosine. Two-str
 
 Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.
 
+## Time to meet the shared error target
+
+All matches require the bank and comparator to pass 1% on every case. A ratio above unity means the bank was quicker. Intervals resample cases together and repeat the search for the cheapest passing configuration. They use 2,000 draws at seed 20261211. They describe this cohort and this menu. They exclude training and machine variability.
+
+Each comparison uses one allocation, including a fresh bank timing. The source can be smaller or larger than the output grid. Transfer time is included. A dash denotes no eligible point estimate. The [complete tables](MENU.md) give every timed error, the fastest native and coarse matches, the smallest passing coarse source and the number of draws without a match.
+
+The finite-difference solver showed joint space and time orders of 1.993 and 2.002. The derivative and Laplacian symbols gave final orders of 7.954 and 7.962. The split time step limits the joint order.
+
+| Side | Steps | Median error | Worst error |
+|---|---|---|---|
+| 32 | 16 | 0.18158% | 0.18347% |
+| 64 | 32 | 0.045628% | 0.046109% |
+| 128 | 64 | 0.011393% | 0.011513% |
+
+
+### Landau on NVIDIA H200 in job 8490480
+
+![Synchronized latency by stage and eligible method](figures/matchL.png)
+![Largest grid at matched accuracy](figures/fixedL.png)
+
+| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|
+| 32 | 0.26818% | 44.64 | Lin2_0_32_88 | 0.43663% | 2.705 | 0.0606× [0.0526, 0.061] |
+| 48 | 0.2755% | 44.86 | Lin2_0_48_88 | 0.43663% | 3.027 | 0.0675× [0.0561, 0.0678] |
+| 64 | 0.26872% | 45.34 | Lin2_0_48_88 | 0.43663% | 3.365 | 0.0742× [0.0701, 0.0764] |
+| 80 | 0.27494% | 46.26 | Lin2_0_80_88 | 0.43663% | 4.168 | 0.0901× [0.0822, 0.0906] |
+| 96 | 0.27494% | 47.92 | Lin2_0_48_88 | 0.43663% | 5.785 | 0.121× [0.118, 0.122] |
+| 112 | 0.27494% | 50.44 | Lin2_0_48_88 | 0.43663% | 8.295 | 0.164× [0.163, 0.167] |
+| 128 | 0.27494% | 54.46 | Lin2_0_48_88 | 0.43663% | 12.25 | 0.225× [0.222, 0.226] |
+| 144 | 0.27494% | 60.13 | Lin2_0_144_88 | 0.43663% | 18.03 | 0.3× [0.297, 0.302] |
+| 160 | 0.27494% | 68.73 | Lin2_0_160_88 | 0.43663% | 26.11 | 0.38× [0.375, 0.384] |
+
+The following ratios include transfer. Each column searches only that method.
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 |
+|---|---|---|---|---|---|
+| 32 | 0.164× [0.163, 0.166] | 0.178× [0.17, 0.18] | 0.162× [0.153, 0.165] | 0.0606× [0.0526, 0.061] | — |
+| 48 | 0.195× [0.188, 0.197] | 0.208× [0.206, 0.209] | 0.19× [0.188, 0.19] | 0.0675× [0.0561, 0.0678] | — |
+| 64 | 0.21× [0.202, 0.212] | 0.223× [0.214, 0.224] | 0.203× [0.196, 0.205] | 0.0742× [0.0701, 0.0764] | — |
+| 80 | 0.242× [0.235, 0.243] | 0.254× [0.245, 0.255] | 0.233× [0.23, 0.234] | 0.0901× [0.0822, 0.0906] | — |
+| 96 | 0.278× [0.276, 0.28] | 0.289× [0.28, 0.29] | 0.273× [0.266, 0.274] | 0.121× [0.118, 0.122] | — |
+| 112 | 0.333× [0.331, 0.334] | 0.344× [0.338, 0.345] | 0.327× [0.317, 0.331] | 0.164× [0.163, 0.167] | — |
+| 128 | 0.398× [0.39, 0.401] | 0.406× [0.398, 0.408] | 0.391× [0.39, 0.392] | 0.225× [0.222, 0.226] | — |
+| 144 | 0.52× [0.516, 0.523] | 0.526× [0.521, 0.528] | 0.51× [0.506, 0.515] | 0.3× [0.297, 0.302] | — |
+| 160 | 0.601× [0.598, 0.604] | 0.602× [0.6, 0.604] | 0.589× [0.583, 0.592] | 0.38× [0.375, 0.384] | — |
+
+The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 160.
+
+### Two-stream on NVIDIA H200 in job 8490481
+
+![Synchronized latency by stage and eligible method](figures/matchT.png)
+![Largest grid at matched accuracy](figures/fixedT.png)
+
+| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|
+| 32 | 0.16067% | 49.54 | FFT_6_40_88 | 0.67743% | 10.21 | 0.206× [0.172, 0.209] |
+| 48 | 0.16071% | 49.78 | FFT_6_40_88 | 0.67736% | 10.48 | 0.211× [0.177, 0.213] |
+| 64 | 0.16071% | 49.91 | FFT_6_40_88 | 0.67736% | 10.98 | 0.22× [0.182, 0.222] |
+| 80 | 0.16071% | 51.34 | FFT_6_40_88 | 0.67736% | 12.58 | 0.245× [0.198, 0.248] |
+| 96 | 0.16071% | 53.08 | FFT_6_40_88 | 0.67736% | 14.61 | 0.275× [0.232, 0.276] |
+| 112 | 0.16071% | 55.35 | FD8_10_32_88 | 0.92258% | 17.64 | 0.319× [0.294, 0.322] |
+| 128 | 0.16071% | 58.93 | FD8_10_32_88 | 0.92258% | 22.18 | 0.376× [0.35, 0.382] |
+| 144 | 0.16071% | 64.99 | FD8_10_32_88 | 0.92258% | 29.86 | 0.459× [0.454, 0.468] |
+| 160 | 0.16071% | 73.89 | FD8_10_32_88 | 0.92258% | 38.87 | 0.526× [0.52, 0.536] |
+
+The following ratios include transfer. Each column searches only that method.
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 |
+|---|---|---|---|---|---|
+| 32 | 0.218× [0.179, 0.222] | 0.213× [0.211, 0.217] | 0.206× [0.172, 0.209] | — | — |
+| 48 | 0.223× [0.185, 0.227] | 0.217× [0.206, 0.219] | 0.211× [0.177, 0.213] | — | — |
+| 64 | 0.233× [0.196, 0.236] | 0.227× [0.219, 0.229] | 0.22× [0.182, 0.222] | — | — |
+| 80 | 0.258× [0.202, 0.261] | 0.247× [0.223, 0.254] | 0.245× [0.198, 0.248] | — | — |
+| 96 | 0.288× [0.232, 0.289] | 0.277× [0.248, 0.284] | 0.275× [0.236, 0.276] | — | — |
+| 112 | 0.337× [0.305, 0.342] | 0.319× [0.311, 0.324] | 0.324× [0.294, 0.327] | — | — |
+| 128 | 0.398× [0.366, 0.401] | 0.376× [0.374, 0.385] | 0.383× [0.35, 0.385] | — | — |
+| 144 | 0.503× [0.473, 0.509] | 0.459× [0.454, 0.468] | 0.486× [0.459, 0.492] | — | — |
+| 160 | 0.575× [0.548, 0.579] | 0.526× [0.52, 0.536] | 0.556× [0.532, 0.563] | — | — |
+
+No linearized entry won the full menu.
+
 ## Evidence and provenance
 
 The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected.
@@ -104,11 +185,12 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [aN](runs/aN/output/result.json) | 8490454 | NVIDIA H200 | 181 | a17ca2453eaa | 1.6e-14 | 36 | 36 |
 | [aT](runs/aT/output/result.json) | 8490453 | NVIDIA H200 | 124 | a17ca2453eaa | 4e-15 | 36 | 36 |
 | [bL](runs/bL/output/result.json) | 8490480 | NVIDIA H200 | 2170 | 3d6996ad482a | 3.7e-15 | 1336 | 1336 |
+| [bT](runs/bT/output/result.json) | 8490481 | NVIDIA H200 | 2537 | 3d6996ad482a | 4e-15 | 1336 | 1336 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 8 jobs used 1.2997 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 9 jobs used 2.0044 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 

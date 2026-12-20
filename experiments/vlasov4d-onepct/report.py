@@ -101,6 +101,11 @@ def generate():
     hours=sum(int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt'))/3600
     usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
     lines.append(usage)
+    if Path('runs/bN/accounting.txt').exists():
+        bad=Path('runs/bN/accounting.txt').read_text().split('|')
+        msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
+        lines.extend(['',msg])
+        log.extend(['',msg])
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',
@@ -109,6 +114,7 @@ def generate():
             '- A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.',
             '- Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.',
             '- A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.']
+    lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 uses centered finite differences. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

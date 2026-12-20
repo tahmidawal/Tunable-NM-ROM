@@ -116,3 +116,6 @@ Tufts gpu partition, vlasov4d-onepct namespace. 6 jobs used 0.1850 GPU-hours. Ev
 - A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.
 - Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.
 - A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.
+- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 uses centered finite differences. Lin2 and Lin4 solve the linearized waves with different splitting orders.
+- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.
+- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.

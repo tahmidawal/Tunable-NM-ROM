@@ -175,6 +175,38 @@ The following ratios include transfer. Each column searches only that method.
 
 No linearized entry won the full menu.
 
+### Cold beams on NVIDIA H200 in job 8490544
+
+![Synchronized latency by stage and eligible method](figures/matchN.png)
+![Largest grid at matched accuracy](figures/fixedN.png)
+
+| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|
+| 32 | 0.35212% | 7.487 | FFT_64_120_8 | 0.66822% | 80.09 | 10.7× [10.7, 10.9] |
+| 48 | 0.25619% | 7.976 | Delta_56_112_8 | 0.80501% | 53.83 | 6.75× [6.71, 6.87] |
+| 64 | 0.21592% | 9.026 | Delta_56_112_8 | 0.66784% | 56.1 | 6.22× [6.15, 6.26] |
+| 80 | 0.23034% | 11.11 | Delta_56_112_8 | 0.82333% | 63.73 | 5.74× [5.7, 5.8] |
+| 96 | 0.23825% | 15.06 | Delta_56_112_8 | 0.87552% | 70.85 | 4.7× [4.62, 4.74] |
+| 112 | 0.23933% | 21.44 | FFT_56_112_8 | 0.88205% | 73.73 | 3.44× [3.42, 3.44] |
+| 128 | 0.23937% | 31.61 | Delta_56_112_8 | 0.88339% | 95.32 | 3.02× [2.99, 3.03] |
+| 144 | 0.23937% | 46.71 | Delta_56_112_8 | 0.88338% | 131.6 | 2.82× [2.78, 2.84] |
+| 160 | 0.23937% | 67.73 | Delta_56_112_8 | 0.88338% | 159.9 | 2.36× [2.34, 2.37] |
+
+The following ratios include transfer. Each column searches only that method.
+
+| Side | Delta | FD8 | FFT |
+|---|---|---|---|
+| 32 | 10.7× [10.7, 10.9] | 53.7× [53.5, 54.6] | 10.7× [10.7, 10.9] |
+| 48 | 6.75× [6.71, 6.87] | 50.9× [35, 52] | 10.3× [10.2, 10.5] |
+| 64 | 6.22× [6.15, 6.26] | 31.4× [31.1, 31.6] | 8.97× [8.88, 9.04] |
+| 80 | 5.74× [5.7, 5.8] | 26.6× [26.4, 27] | 8.41× [8.33, 8.52] |
+| 96 | 4.7× [4.62, 4.74] | 19.2× [18.8, 19.3] | 6.71× [6.58, 6.76] |
+| 112 | 3.44× [3.43, 3.44] | 14.9× [14.8, 14.9] | 3.44× [3.42, 3.44] |
+| 128 | 3.02× [2.99, 3.03] | 10.6× [10.6, 10.7] | 4.03× [3.99, 4.05] |
+| 144 | 2.82× [2.79, 2.84] | 7.5× [7.43, 7.53] | 3.58× [2.78, 3.6] |
+| 160 | 2.36× [2.34, 2.37] | 6.29× [6.25, 6.32] | 2.92× [2.34, 2.93] |
+
+
 ## Evidence and provenance
 
 The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected.
@@ -185,12 +217,13 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [aN](runs/aN/output/result.json) | 8490454 | NVIDIA H200 | 181 | a17ca2453eaa | 1.6e-14 | 36 | 36 |
 | [aT](runs/aT/output/result.json) | 8490453 | NVIDIA H200 | 124 | a17ca2453eaa | 4e-15 | 36 | 36 |
 | [bL](runs/bL/output/result.json) | 8490480 | NVIDIA H200 | 2170 | 3d6996ad482a | 3.7e-15 | 1336 | 1336 |
+| [bNr](runs/bNr/output/result.json) | 8490544 | NVIDIA H200 | 4486 | bccfc81cd525 | 1.6e-14 | 684 | 684 |
 | [bT](runs/bT/output/result.json) | 8490481 | NVIDIA H200 | 2537 | 3d6996ad482a | 4e-15 | 1336 | 1336 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 9 jobs used 2.0044 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 10 jobs used 3.2506 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 

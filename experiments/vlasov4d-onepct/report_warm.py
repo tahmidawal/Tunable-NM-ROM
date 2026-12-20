@@ -64,16 +64,35 @@ def training(lines,log,proofs,runs):
             r'$$ \dot c = (K L + J/K)c + H_{\rm quad}(c,c)/K . $$','',
             'Here $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.','',
             '### What had to grow','']
+    verifier=read('narrow_verifier.json')
+    old=read('checks/warm.json')['panels'][str(n)]
     rows=[]
-    for d,name in FITS.items():
+    for i,(d,name) in enumerate(FITS.items()):
         z=proofs[name]['summary']
         info=z['training']
         r=runs[name]
         B,S=[z['choice'][k] for k in BANKS]
-        rows.append([d,' × '.join(map(str,r['mesh'])),f"{info['values']:,}",f"{info['values']*8/1e9:.5g}",
+        rows.append([d,' × '.join(map(str,verifier['ranks'][i])),verifier['offline_seconds'][i],' × '.join(map(str,r['mesh'])),f"{info['values']:,}",f"{info['values']*8/1e9:.5g}",
             f"{info['codes']:,}",ms(info['data_seconds']),ms(info['fit_seconds']),ms(r['search_seconds']),
             f"{B['width']} / {S['width']}",f"{B['nodes']:,}",f"{S['nodes']:,}",f"{box['support']**(d//2):,}"])
-    table(lines,['Dimensions','Train sides x, v','Training values','GB f64','Stored codes','Data s','Fit s','Search s','Widths tensor / Sobol','Tensor sites','Sobol visits','Field sites'],rows)
+    table(lines,['Dimensions','Factor ranks x, v','Offline s ≈','Train sides x, v','Training values','GB f64','Stored codes','Data s','Fit s','Search s','Widths tensor / Sobol','Tensor sites','Sobol visits','Field sites'],rows)
+    v=verifier
+    correction=(f"The independent verifier fitted an affine lookup in amplitude and wave number to {v['development']} development cases. It performs no time integration. "
+                f"On the same sealed cases its worst errors were {join(format(x,'.3%') for x in v['lookup'])}, versus "
+                f"{join(format(z['cells'][z['banks']['Tensor']]['worst'],'.3%') for z in old.values())} for the bank at side {n}. "
+                "The table matches or beats the solver throughout. We withdraw the inference about algorithmic scaling from this family.")
+    cost=(f"Approximate offline seconds include data, fitting and search. The verifier estimated payback in the highest dimension at about {v['payback']:,} native-state queries, "
+          f"or {v['all_fits']:,} counting all three fits. These are approximate cross-hardware estimates, excluding dense outputs. "
+          "There is no payback established against the lookup.")
+    caution=(f"GPU dispatch dominates the roughly {old['2']['cells'][old['2']['banks']['Tensor']]['solve'][0]:.2f} ms bank solve and lower-dimensional grid calls. "
+             f"The independent CPU JIT march took {v['cpu_ms']} ms. The lower-dimensional ratios are overhead measurements. The output sides are replicate allocations for solve-only because the side never enters the march at fixed source settings. The menu includes each native mesh. "
+             f"The highest-dimensional result is about {v['menu'][0]}–{v['menu'][1]}× on this menu, about {v['estimate']}× with a {v['steps']}-step comparator, float32 untested. "
+             f"The latter estimate uses the verifier’s final-only error of {pct(v['final_error'])}. The native states differ and no common downstream quantity was timed. "
+             f"Nonlinearity weakens with dimension as the initial amplitude is spread over more waves. The lowest worst linear errors fall through {join(format(z['quality']['lin'],'.0%') for z in old.values())}. "
+             "The [verifier’s supplied values](narrow_verifier.json) are external evidence, separate from the runs replayed here.")
+    for line in (correction,cost,caution):
+        lines.extend([line,''])
+        log.extend(['',line])
     r=runs['sFit1']
     lines.extend([f"Each fit used {len(r['train'])} cases and {r['training']['frames']} full fields. Data counts the original scalar values before compression. "
                   "Data and fit times measure generation and learning in separate A100 jobs per dimension. Search seconds include assembling and testing the candidate equations, excluding development reference generation. These are individual training costs. We make no speed comparison across those allocations.",
@@ -296,7 +315,7 @@ def inference(doc,lines,log,proofs):
     law=(f"Selected widths were {join(v['choice']['Tensor']['width'] for v in trained)}. "
          f"Offline integration used {seq('Tensor')} tensor sites or {seq('Sparse')} Sobol visits. "
          f"Training used {join(format(v['training']['values'],',') for v in trained)} scalar values. "
-         "The timing trend supports an advantage for advancing this small coefficient vector as dimension grows. It does not establish linear sample growth. "
+         "These timings cannot support a dimension claim or establish linear sample growth. "
          "Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. "
          "The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. "
          "These short runs with fixed phases cannot determine an asymptotic law.")

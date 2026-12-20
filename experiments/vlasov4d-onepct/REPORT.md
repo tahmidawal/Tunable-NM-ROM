@@ -19,7 +19,7 @@ On additive waves, a one-pair grid with the same extension beat the bank in 9 of
 **[Nonlinear dimension study](#coupled-nonlinear-counterstreams)**
 
 For the 12 fresh nonlinear counterstream cases, each at 3 output sizes, worst errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 32 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.92× → 24.1× the tensor bank time for the final state and 1.16× → 1.67× → 1.43× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
-The final-state advantage grows with dimension. The dense-output advantage peaks in the middle dimension on the largest grid. The online timings exclude training and quadrature assembly.
+The narrow family cannot establish a dimension advantage. A lookup table beats the bank and dispatch dominates the lower-dimensional measurements.
 
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
@@ -821,11 +821,17 @@ Here $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ strea
 ### What had to grow
 
 
-| Dimensions | Train sides x, v | Training values | GB f64 | Stored codes | Data s | Fit s | Search s | Widths tensor / Sobol | Tensor sites | Sobol visits | Field sites |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 32 × 40 | 92,160 | 0.00073728 | 46,080 | 1.669 | 9.633 | 21.73 | 6 / 6 | 576 | 65,536 | 32 |
-| 4 | 20 × 32 | 29,491,200 | 0.23593 | 884,736 | 2.238 | 10.03 | 36.55 | 6 / 6 | 65,536 | 65,536 | 1,024 |
-| 6 | 16 × 24 | 4,076,863,488 | 32.615 | 1,769,472 | 15.5 | 37.03 | 96.56 | 8 / 8 | 16,777,216 | 1,048,576 | 32,768 |
+| Dimensions | Factor ranks x, v | Offline s ≈ | Train sides x, v | Training values | GB f64 | Stored codes | Data s | Fit s | Search s | Widths tensor / Sobol | Tensor sites | Sobol visits | Field sites |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 32 × 20 | 33 | 32 × 40 | 92,160 | 0.00073728 | 46,080 | 1.669 | 9.633 | 21.73 | 6 / 6 | 576 | 65,536 | 32 |
+| 4 | 96 × 128 | 49 | 20 × 32 | 29,491,200 | 0.23593 | 884,736 | 2.238 | 10.03 | 36.55 | 6 / 6 | 65,536 | 65,536 | 1,024 |
+| 6 | 192 × 128 | 149 | 16 × 24 | 4,076,863,488 | 32.615 | 1,769,472 | 15.5 | 37.03 | 96.56 | 8 / 8 | 16,777,216 | 1,048,576 | 32,768 |
+
+The independent verifier fitted an affine lookup in amplitude and wave number to 8 development cases. It performs no time integration. On the same sealed cases its worst errors were 0.080% → 0.085% → 0.771%, versus 0.757% → 0.768% → 0.860% for the bank at side 32. The table matches or beats the solver throughout. We withdraw the inference about algorithmic scaling from this family.
+
+Approximate offline seconds include data, fitting and search. The verifier estimated payback in the highest dimension at about 15,500 native-state queries, or 46,000 counting all three fits. These are approximate cross-hardware estimates, excluding dense outputs. There is no payback established against the lookup.
+
+GPU dispatch dominates the roughly 0.43 ms bank solve and lower-dimensional grid calls. The independent CPU JIT march took 0.061 ms. The lower-dimensional ratios are overhead measurements. The output sides are replicate allocations for solve-only because the side never enters the march at fixed source settings. The menu includes each native mesh. The highest-dimensional result is about 20–25× on this menu, about 18× with a 6-step comparator, float32 untested. The latter estimate uses the verifier’s final-only error of 0.865%. The native states differ and no common downstream quantity was timed. Nonlinearity weakens with dimension as the initial amplitude is spread over more waves. The lowest worst linear errors fall through 76% → 53% → 42%. The [verifier’s supplied values](narrow_verifier.json) are external evidence, separate from the runs replayed here.
 
 Each fit used 8 cases and 72 full fields. Data counts the original scalar values before compression. Data and fit times measure generation and learning in separate A100 jobs per dimension. Search seconds include assembling and testing the candidate equations, excluding development reference generation. These are individual training costs. We make no speed comparison across those allocations.
 At each architecture, choose the smallest passing even width and then the smallest passing rule at that width on 8 development cases. The tensor rule integrates all position and velocity axes by products. Sobol visits count repeated draws, with importance weighting in velocity. The Sobol cap is 4,194,304 visits at every dimension. The auxiliary field and velocity tables still have 32 points per axis. Sparse sampling of the integrals does not remove the exponential support tables, training fields or dense output.
@@ -1010,7 +1016,7 @@ With the shared 1% ceiling, the median grid-to-bank ratio rose at both dimension
 
 At the largest side the dense median fell from 1.67× to 1.43× between the last two dimensions. Resampling ranges overlap. The final-state ratio in the largest dimension was 24.1× [20.3, 24.6], compared with 1.428× [1.426, 1.43] for dense output. The grid evolved 8,000,000 source values to deliver 1,073,741,824 values per field. Spectral and Delta times were effectively tied there. The lower-dimensional final-state differences are fractions of a millisecond and include dispatch overhead.
 
-Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 16,777,216 tensor sites or 65,536 → 65,536 → 1,048,576 Sobol visits. Training used 92,160 → 29,491,200 → 4,076,863,488 scalar values. The timing trend supports an advantage for advancing this small coefficient vector as dimension grows. It does not establish linear sample growth. Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. These short runs with fixed phases cannot determine an asymptotic law.
+Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 16,777,216 tensor sites or 65,536 → 65,536 → 1,048,576 Sobol visits. Training used 92,160 → 29,491,200 → 4,076,863,488 scalar values. These timings cannot support a dimension claim or establish linear sample growth. Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. These short runs with fixed phases cannot determine an asymptotic law.
 
 Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.
 

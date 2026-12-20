@@ -77,6 +77,7 @@ def checkjob(tag,check):
         if test:
             assert rows==len(zs)
             g.compare(np.median(v),t['med'])
+            assert np.sum(v>.01)==t['misses']
             times=np.array(t['timing'])
             assert times.min()>0 and times.shape[1]==max(1,24//t['batch'])
             g.compare(np.median(np.median(times,0)),t['ms'])

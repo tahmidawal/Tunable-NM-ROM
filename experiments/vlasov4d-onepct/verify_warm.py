@@ -76,7 +76,7 @@ def learn(out,r,gate):
         assert np.linalg.norm(b[method+'H'])>0
         table[method]=[dict(b=b,best=min([err[t] for t in valid if t.endswith('_'+str(b))],default=None))
                        for b in r[method.lower()]]
-    return dict(floors=floors,table=table,choice=r['choice'],training=r['training'])
+    return dict(spatial_loss=1-a['spatial'].sum()/len(R),velocity_loss=(a['spatial'].sum()-np.sum(a['spec']**2))/len(R),floors=floors,table=table,choice=r['choice'],training=r['training'])
 
 
 def limit(out,r,gate):

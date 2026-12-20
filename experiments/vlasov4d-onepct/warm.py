@@ -41,7 +41,7 @@ def tables(z,d,b,shift=0.,length=2*np.pi,grad=False):
     return (expand(None),[expand(i) for i in range(d)]) if grad else expand(None)
 
 
-def fit(d,quick=False):
+def fit(d,quick=False,caps=(96,128)):
     start=perf_counter()
     x,v,t=REF[d]
     nx,nv=x**d,v**d
@@ -57,7 +57,7 @@ def fit(d,quick=False):
         del z,y,h
     a=perf_counter()
     cov=sum(j.einsum('txv,tyv->xy',g,g) for g in samples)
-    r=min(nx,96)
+    r=min(nx,caps[0])
     lam,X=la.eigh(np.asarray(cov),subset_by_index=(nx-r,nx-1))
     X=X[:,::-1].copy()
     data=np.concatenate([np.asarray(j.asarray(X.T)@g) for g in samples])
@@ -70,7 +70,7 @@ def fit(d,quick=False):
     weights={}
     Q=np.asarray(long_fit.fit_axis(cov,20,seeds(d)['net'],'v',weights,epochs=3 if quick else 1000))
     projected=tx(unfolded,Q,d).reshape(len(data)*r,-1)
-    l=min(128,projected.shape[1])
+    l=min(caps[1],projected.shape[1])
     Y=j.asarray(projected)
     omega=np.random.default_rng(seeds(d)['pca']).normal(size=(len(Y),min(l+32,Y.shape[1])))
     B=Y.T@j.asarray(omega)
@@ -268,7 +268,8 @@ def learn(r):
     r.update(family='warm',d=d,seeds=seeds(d),T=u.T,steps=32,reference=REF[d],mesh=REF[d][:2],
              train=params(d,'train'),params=params(d,'dev'),tensor=TENSOR,sparse=SPARSE)
     s.burn()
-    bank,proof,r['training']=fit(d)
+    r['caps']={'learnL13':(192,128),'learnL23':(192,192)}.get(r['panel'],(96,128))
+    bank,proof,r['training']=fit(d,caps=r['caps'])
     print('fit',r['training'],flush=True)
     dev=development(bank,d,r['params'])
     start=perf_counter()

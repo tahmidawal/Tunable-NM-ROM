@@ -93,7 +93,7 @@ class Trial(Fresh):
     def setup(self,dev):
         if not dev:
             self.cfg['seed']=self.cfg['eval_seed']
-        first=next(specs(self.tag))
+        first=next(specs(self.tag,'edge' in self.cfg))
         self.base=self.get_panel(first)
         super().references(self.base)
         c=self.cfg
@@ -127,7 +127,7 @@ class Trial(Fresh):
         if self.tag=='b3':
             self.module.cube.C.table=lru_cache(2)(self.module.cube.C.table)
         self.setup(True)
-        for spec in specs(self.tag):
+        for spec in specs(self.tag,'edge' in self.cfg):
             self.timed(spec)
         dev={r['id']:r for r in d['rows']}
         groups=rank(c,d['rows'])
@@ -165,7 +165,8 @@ class Trial(Fresh):
 
 def main(tag):
     tag=tag.removesuffix('p')
-    c=config(tag,PLAN,os.environ['SLURM_JOB_NAME']=='mr_'+A11['attempt'])
+    job=os.environ['SLURM_JOB_NAME']
+    c=config(tag,PLAN,job=='mr_'+A11['attempt'],job in ('mr_b2p_2','mr_b3p_2','mr_shearp_2'))
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision=='highest'
     print('x64=True precision=highest',flush=True)

@@ -17,7 +17,30 @@ for tag,p in t.A10['panels'].items():
     assert len(set(specs))==len(specs)
     assert all(t.batch_memory(tag,cfg,s,16)<115 for s in specs)
     print(tag,len(specs))
-if sys.argv[1]=='memory':
+if sys.argv[1]=='edge':
+    import json
+    import dense
+    import pickletools
+    bank=Path('../jcp-combined/inputs/model_W1024/bank.pkl')
+    with bank.open('rb') as f:
+        keys={arg for op,arg,offset in pickletools.genops(f) if isinstance(arg,str)}
+    for tag,p in menu10.EDGE.items():
+        data=json.loads((Path('runs')/(tag+'p_1')/'archive/output/result.json').read_text())
+        menu=list(t.specs(tag,True))
+        c=t.config(tag,t.PLAN,edge=True)
+        assert len(menu)==len(set(menu))
+        assert all(t.key(r) in menu for r in data['rows'] if r['dev'] and r['screen'])
+        assert all(t.batch_memory(tag,c,s,16)<115 for s in menu)
+        assert c['eval_seed'] not in [v for p in t.A10['panels'].values() for v in p['seeds']]
+        assert c['seed']==data['cohorts']['dev']['seed']
+        if tag=='b3':
+            assert all(str(s[1]) in keys for s in menu if s[1])
+        print(tag,len(menu),c['interface'],c['eval_seed'])
+    for d,wall in [(2,True),(3,True),(2,False)]:
+        x=j.ones((2,)+(9 if wall else 8,)*d)
+        lift=dense.transfer(8,12,d,wall)
+        np.testing.assert_allclose(lift(x),1.,atol=1e-12)
+elif sys.argv[1]=='memory':
     cfg=t.config('landau',t.PLAN,True)
     pairs=list(t.specs('landau'))
     assert all(t.batch_memory('landau',cfg,s,16)<115 for s in pairs)
@@ -48,7 +71,7 @@ else:
     c=t.config('easy',t.PLAN)
     c.update(seed=47228,eval_seed=47229,score=8,work=32,ref=[48,30],sizes=[32],interface=24,anchor=32)
     t.PLAN['burn']=.005
-    t.specs=lambda tag:iter([('Model',16,96,5,20),('CNAB2',None,None,10,20)])
+    t.specs=lambda tag,edge=False:iter([('Model',16,96,5,20),('CNAB2',None,None,10,20)])
     d=dict(rows=[],setups=[],cohorts={},skipped=[],config=c,protocol=t.A10)
     with tempfile.TemporaryDirectory(dir='.tmp') as folder:
         trial=t.Trial('easy',dict(c),d,t.clock()+600,Path(folder))

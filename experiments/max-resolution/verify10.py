@@ -5,7 +5,7 @@ import math
 from statistics import median
 from pathlib import Path
 import numpy as np
-from menu10 import A10,A11,config,key,specs,batch_memory,physical
+from menu10 import A10,A11,EDGE,config,key,specs,batch_memory,physical
 
 
 def raw(r):
@@ -34,7 +34,8 @@ def selection(data,out):
     tag=data['panel']
     c=data['config']
     retry=out.parents[1].name==A11['attempt']
-    assert config(tag,data['plan'],retry)==c and data['protocol']==A10
+    edge=tag in EDGE and out.parents[1].name==tag+'p_2'
+    assert config(tag,data['plan'],retry,edge)==c and data['protocol']==A10
     assert 'H200' in data['gpu'] and data['precision']=='highest' and data['jax_backend']=='gpu'
     cohorts=data['cohorts']
     X,Y=[physical(tag,cohorts[phase]['parameters']) for phase in ['dev','eval']]
@@ -42,7 +43,8 @@ def selection(data,out):
     assert len(set(map(tuple,np.vstack([X,Y]))))==len(X)+len(Y)
     sep=min(max(abs(x-y)) for x in X for y in Y)
     assert sep==data['separation'] and sep>1e-12
-    for phase,seed in zip(['dev','eval'],(A11 if retry else A10['panels'][tag])['seeds']):
+    seed_plan=A11 if retry else (EDGE if edge else A10['panels'])[tag]
+    for phase,seed in zip(['dev','eval'],seed_plan['seeds']):
         a=cohorts[phase]
         assert seed==a['seed'] and seed not in c['train']
         assert [v['seed'] for v in a['training']]==c['train']
@@ -55,7 +57,12 @@ def selection(data,out):
         for draw in first['cohorts'].values():
             assert not set(map(tuple,physical(tag,draw['parameters']))).intersection(map(tuple,np.vstack([X,Y])))
     rows=data['rows']
-    menu=list(specs(tag))
+    menu=list(specs(tag,edge))
+    if edge:
+        prior=json.loads((Path('runs')/(tag+'p_1')/'archive/output/result.json').read_text())
+        assert all(key(x) in menu for x in prior['rows'] if x['dev'] and x['screen'])
+        assert np.array_equal(X,physical(tag,prior['cohorts']['dev']['parameters']))
+        assert not set(map(tuple,Y)).intersection(map(tuple,physical(tag,prior['cohorts']['eval']['parameters'])))
     dev=rows[:len(menu)]
     assert [key(r) for r in dev]==menu
     assert all(r['dev'] and r['source'] is None for r in dev)

@@ -7,6 +7,7 @@ GPU=${2:-h200}
 core=${TAG%s}
 driver=measure
 if [[ $TAG == *p ]]; then driver=trial10; core=$(printf %s "$TAG" | sed 's/p$//'); set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" selection10.json)"; fi
+if [[ "$A" =~ ^(b2|b3|shear)p_2$ ]]; then set -- "$A" "$GPU" "$(jq -er ".$core.hours" edge12.json)"; fi
 if [[ $TAG == *q ]]; then driver=trial7; core=${TAG%q}; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" delivery7.json)"; fi
 if [[ "$A" == b2q_2 ]]; then set -- "$A" "$GPU" 3; fi
 if [[ "$A" == hardq_2 ]]; then set -- "$A" "$GPU" 4; fi
@@ -32,7 +33,7 @@ echo "$rev" > "$stage/COMMIT.txt"
   files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
   if [[ "$driver" != measure ]]; then files+=("$lane"/{symmetric.json,sym.py,calibrate.py,audit4.py,delivery.py,menu.py}); fi
   if [[ "$driver" == trial7 ]]; then files+=("$lane"/{trial7.py,menu7.py,delivery7.json}); fi
-  if [[ "$driver" == trial10 ]]; then files+=("$lane"/{trial7.py,menu7.py,delivery7.json,trial10.py,menu10.py,selection10.json}); fi
+  if [[ "$driver" == trial10 ]]; then files+=("$lane"/{trial7.py,menu7.py,delivery7.json,trial10.py,menu10.py,selection10.json,edge12.json}); fi
   case "$core" in
   b2|b3|b3x)
     p=experiments/jcp-combined

@@ -92,7 +92,9 @@ def provenance(folder):
         from a2 import config
     if data["config"].get("endpoint"):
         from menu import endpoint as config
-    if data["config"].get("retry"):
+    if data["config"].get("edge"):
+        assert folder.name==data['panel']+'p_2' and data['config']==config(data['panel'],data['plan'],edge=True)
+    elif data["config"].get("retry"):
         from menu10 import A11
         assert folder.name==A11['attempt'] and data['config']==config(data['panel'],data['plan'],True)
     elif data["config"].get("extended"):

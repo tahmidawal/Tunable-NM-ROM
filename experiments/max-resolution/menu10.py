@@ -8,11 +8,15 @@ A10=json.loads(Path(__file__).with_name('selection10.json').read_text())
 RULES=('strict','median')
 NAMES=('CC','CNAB2','FD-FFT','Strip','Strang')
 A11=dict(attempt='landaup_2',seeds=[20261220816,20261220916],buffers=3)
+EDGE=json.loads(Path(__file__).with_name('edge12.json').read_text())
 
 
-def config(tag,plan,retry=False):
+def config(tag,plan,retry=False,edge=False):
     c=previous(tag,plan)
-    a=A10['panels'][tag]
+    a=(EDGE if edge else A10['panels'])[tag]
+    if edge:
+        assert not retry
+        c.update(edge=a)
     # Each phase has its own generator. Do not construct an evaluation draw at screen time.
     for field in ('diagnostic','decode','bank','head','solvers','sources'):
         c.pop(field,None)
@@ -23,15 +27,15 @@ def config(tag,plan,retry=False):
         c.update(seed=A11['seeds'][0],eval_seed=A11['seeds'][1],retry=A11)
     assert len(set([c['seed'],c['eval_seed'],*c['train']]))==2+len(c['train'])
     c['models']={k:[] for k in c['models']}
-    for name,w,q,s,m in specs(tag):
+    for name,w,q,s,m in specs(tag,edge):
         assert m<=a['K']<a['n']
         if w and [w,q,s] not in c['models'][name]:
             c['models'][name].append([w,q,s])
     return c
 
 
-def specs(tag):
-    a=A10['panels'][tag]
+def specs(tag,edge=False):
+    a=(EDGE if edge else A10['panels'])[tag]
     for group in ('model','head'):
         for w,s,sides in a.get(group,[]):
             name=('Head' if group=='head' else 'Span') if tag=='hard' else 'Model'

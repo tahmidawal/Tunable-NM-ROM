@@ -152,6 +152,7 @@ def measured(lines,log,tag,menu):
     table(lines,['Dimensions','Solve','Decode','Bank total','FFT total','Real total','Lin2 total','Lin4 total'],trends)
     lines.append("Slopes fit log time against log output side over passing measurements at all sizes. The grid solver can switch source and step count. These slopes describe complete requests and cannot establish asymptotic complexity. A dash denotes incomplete coverage.")
     if not sym:
+        fixed(lines,log,data)
         msg=(r"The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. "
              "Neither reduced evolution nor those transfers imply a dimension-independent total cost.")
         lines.append(msg)
@@ -191,3 +192,60 @@ def larger(lines,log,menu):
     for dim,z in fit['summary'].items():
         minima=', '.join(f"{n} → {pair[0]} / {pair[1]**(int(dim)//2):,}" for n,pair in z['by_side'].items())
         lines.append(f"In {dim} dimensions the first passes by side, written as side → width / nodes, were {minima}.")
+
+
+def fixed(lines,log,data):
+    lines+=['','#### Does the solve scale like the number of output values?','',
+            r"The table holds the request side $N$ fixed within each row. Entries for native solvers give the solve stage in milliseconds, the step count and the worst error. Each uses the cheapest complete passing native query. The bank uses its frozen development choice."]
+    rows=[]
+    for dim,z in data.items():
+        for n,p in z['grids'].items():
+            b=p['cells'][p['bank']]
+            fields=[]
+            for arm in ('FFT','Real'):
+                label=p['solo'][arm+'_native']
+                if label:
+                    q=p['cells'][label]
+                    fields.append(f"{q['ms'][2]:.5g} / {label.split('_')[-1]} / {pct(q['worst'])}")
+                else: fields.append('—')
+            rows.append([dim,n,f"{int(n)**int(dim):,}",f"{b['ms'][2]:.5g}",f"{b['ms'][3]:.5g}",pct(b['worst']),*fields])
+    table(lines,['Dimensions','Side','Values per frame','Bank solve ms','Bank decode ms','Bank worst','Native FFT','Native Real'],rows)
+    dim=max(data,key=int)
+    z=data[dim]
+    ns=sorted(z['grids'],key=int)
+    def stages(n):
+        q=z['grids'][n]
+        return q['cells'][q['bank']]['ms']
+    lo,hi=ns[0],ns[-1]
+    small,big=stages(lo),stages(hi)
+    msg=(f"At {dim} dimensions, going from side {lo} to {hi} multiplies the output size by {(int(hi)/int(lo))**int(dim):.4g}. "
+         f"The bank solve changes from {small[2]:.4g} to {big[2]:.4g} ms, decode from {small[3]:.4g} to {big[3]:.4g} ms, and total from {small[0]:.4g} to {big[0]:.4g} ms.")
+    if not z['qualified']: msg+=' These bank times miss the accuracy gate.'
+    lines.append(msg)
+    log.append(msg)
+    for arm in ('FFT','Real'):
+        ratios=[grid['matches'][arm+'_all']['ratio'] for grid in z['grids'].values()]
+        if None not in ratios:
+            note=f"In {dim} dimensions, the best {arm} time divided by bank time at ascending sides was "+', '.join(f"{v:.3g}×" for v in ratios)+'.'
+            lines.append(note)
+            log.append(note)
+
+
+def lead(lines,log,proofs):
+    if 'sym' not in proofs or 'obtest' not in proofs: return
+    info=proofs['sym']['summary']
+    total=sum(len(z['grids']) for z in info.values())
+    wins=sum(g['matches']['Marg_all']['ratio'] is not None and g['matches']['Marg_all']['ratio']<1
+             for z in info.values() for g in z['grids'].values())
+    initial=proofs['obtest']['summary']
+    dim=max(initial,key=int)
+    text=(f"On additive waves, a one-pair grid with the same extension beat the bank in {wins} of {total} comparisons. "
+          f"On oblique waves, the initial bank missed in {dim} dimensions with {pct(initial[dim]['worst'])} worst error.")
+    if 'moretest' in proofs:
+        z=proofs['moretest']['summary']
+        text+=' The separate replication reached '+', '.join(f"{pct(a['worst'])} worst in {d} dimensions" for d,a in z.items())+'.'
+        values=[p['matches']['Any_all'] for a in z.values() for p in a['grids'].values()]
+        linear=sum((m['winner'] or '').startswith('Lin') and m['ratio']<1 for m in values)
+        text+=f" The linearized solver was fastest in {linear} of {len(values)} panels."
+    text+=' The measured sample requirements do not support the proposed dimension law.'
+    for dest in (lines,log): dest.extend(['',text,''])

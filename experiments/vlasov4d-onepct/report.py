@@ -53,20 +53,8 @@ def generate():
                 "The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.")
             lines.append(statement)
             log.append(statement)
-    elif Path("checks/matched.json").exists():
-        matched=read("checks/matched.json")["panels"]
-        lead_rows=[]
-        for key,panels in matched.items():
-            point=panels[str(n)]
-            win=point["matches"]["Any_all"]
-            if win["winner"] is None: continue
-            lo,hi=win["ci"]
-            bank=point["cells"][point["bank"]]
-            solver=point["cells"][win["winner"]]
-            lead_rows.append([names[key],f"{bank['ms'][0]:.4g}",pct(bank["worst"]),win["winner"],f"{solver['ms'][0]:.4g}",pct(solver["worst"]),f"{win['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"])
-        lines.extend([f"Historical threshold search at {n} points per axis. These comparisons are superseded. The two-stream ranking came from unequal menus. The spectral method never received the winning stencil grid. Each row compares queries on the same GPU. A ratio above unity favors the bank.", ""])
-        table(lines,["Family","Bank ms","Bank worst","Best solver","Solver ms","Solver worst","Solver / bank and interval"],lead_rows)
-        lines.append("The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Delta evolves the departure from equilibrium with spectral splitting.")
+    from report_coupling import lead as dimensions_lead
+    dimensions_lead(lines,log,proofs)
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']
     base=before['menu'][0]
@@ -126,17 +114,22 @@ def generate():
     if Path("checks/revised.json").exists():
         from report_revision import common
         common(lines,log)
+    if Path('checks/matched.json').exists():
+        from report_match import section
+        from report_revision import historical
+        hist=['# Historical timing and dimension menus','',
+              'These measurements are retained to document the earlier comparisons. See the [updated report](REPORT.md) for the common menus, the real-space solver and the new dimension test.']
+        section(hist,[],read('checks/matched.json'))
+        if 'cL' in proofs:
+            from report_dim import dimensions
+            dimensions(hist,[])
+        hist+=['','## Glossary','','The [original solver menu](MENU.md) defines the method names, intervals and sources. The [original dimension menu](DIMENSION-MENU.md) defines the symmetry sweep.']
+        emit('HISTORY.md',hist)
+        lines+=['','The [historical tables](HISTORY.md) preserve the earlier unequal menus and the original additive-wave study. They are superseded by the new comparisons.']
+        historical(lines,log)
     if 'obfit' in proofs:
         from report_coupling import section as coupling
         coupling(lines,log,proofs)
-    if Path('checks/matched.json').exists():
-        from report_match import section
-        section(lines,log,read('checks/matched.json'))
-        from report_revision import historical
-        historical(lines,log)
-    if "cL" in proofs:
-        from report_dim import dimensions
-        dimensions(lines,log)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -170,7 +163,7 @@ def generate():
         note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
         lines.append(note)
         log.append(note)
-    log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',

@@ -174,3 +174,7 @@ Allow up to 2 hours for validation and 5 for evaluation from unused reserves. Ch
 ### R4 freeze · Before replication test cases
 
 The replayed [development archive](checks/morefit.json) fixes the chosen width and rule at (10,14), (20,12) and (30,12) in two, four and six dimensions. Use exactly the resulting bank files. The new test remains sealed until this commit is mirrored. The independent separable control has completed. The elapsed charges plus all queued limits are below 32 GPU-hours before the 5-hour replication.
+
+### R3 scheduling amendment · Middle refinement panel
+
+The H200 start for pending uN2 was unknown at 02:28 EST. Listed H200 remaining times exceeded five hours. Use the verified R1 frame-buffer strategy already in the staged R3 code and request an A100 80 GB for this pending job. The eight returned frames at side 144 occupy about 27.5 GB in separate device buffers for native solves. Same cases, candidates and time limit. Reject the allocation in full on any memory failure. Do not compare clocks between this and the other panels. Record the change with the other numeric queue updates.

@@ -25,3 +25,11 @@ The last arguments of stage are GPU type, minutes and host memory in GiB. Submis
 - `dimensions.py` implements the separate symmetry experiment. `verify_dim.py` checks the additive-field inner products on the complete grid.
 - `report.py` generates the report and coordinator log entry. `figures.py` regenerates the figures. All accepted summaries and negative-control counts are in `checks/`.
 - The stretch experiment uses `long_fit.py` and `longer.py`. The new checkpoint and training evidence are in `runs/fitN/output/`. The original and retrained models share the same fresh evaluation cases in `runs/longN/`. See `verify_long.py` for the separate best-in-span projection.
+
+## Follow-up verification
+
+- [COMMON-MENU.md](COMMON-MENU.md) contains the common grid and step searches. The final cold-beam refinement reports every first-case rejection and the timed survivors. [HISTORY.md](HISTORY.md) keeps the earlier unequal menus separate.
+- [COUPLED-MENU.md](COUPLED-MENU.md) gives the dimension-specific development sweeps, solver timings, native and transfer rankings, errors and intervals. The two oblique cohorts have distinct seeds. The second development search reuses the first learned basis.
+- `real.py` implements the conservative local update. `revision.py` contains the common menu and field tests. `framewise.py` retains separate native output buffers. `focus.py` implements the additional cold-beam screen.
+- `revise.py --check` replays bank values and errors using raw samples without loading reference projections. `verify_revision.py` checks field orders, screen failures and sample corruption tests. Full-grid checks still use archived sums and projections. `verify_oblique.py` independently reconstructs the ordered representation and replays all saved development solutions.
+- `oblique.py` runs both the Cartesian marginal control and the coupled studies. `plots_revision.py` draws single-job timing figures with an aligned worst-error row for each method. The full CPU reproduction command above checks all archives including these additions.

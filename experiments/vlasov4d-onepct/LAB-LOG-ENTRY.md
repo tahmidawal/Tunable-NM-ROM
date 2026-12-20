@@ -3,6 +3,9 @@
 12 held-out cases, each on nine output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 
 At side 160 the cold-beam ratio is 2.25× at the shared 1% threshold and 3.63× when the solver must also match the bank’s median and worst errors. The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.
+
+On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The measured sample requirements do not support the proposed dimension law.
+
 The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
 | Family | Side | Median | Worst | Full | Field | Misses | Slow | Encode ms | Solve ms | Decode ms | Total ms |
@@ -105,6 +108,12 @@ The refined cold-beam menu adds a Cartesian search after inspecting the first co
 | 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 
 
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 160 | 0.22761% / 0.23937% | 0.1003 / 7.055 / 60.58 / 67.73 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.45 / 46.15 / 111 / 159.9 | 2.36× [2.34, 2.37] | FFT_80_128_8 | 0.10639% / 0.11175% | 6.218 / 129.2 / 133.7 / 269.1 | 3.97× [3.95, 3.99] |
+
+The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
+
 ## Coupled dimension test
 
 
@@ -130,6 +139,7 @@ At side 24 in 6 dimensions, even fitting every snapshot separately in the frozen
 The bank failed qualification in 6 dimensions. Worst held-out error was 1.6631%. Solver times remain visible. There is no matched ratio on failed panels.
 The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24.
+At 6 dimensions, going from side 12 to 24 multiplies the output size by 64. The bank solve changes from 1.49 to 1.536 ms, decode from 0.4189 to 14.99 ms, and total from 1.96 to 16.52 ms. These bank times miss the accuracy gate.
 The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
 ### Post-data replication with a larger development cohort
@@ -157,48 +167,6 @@ The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
 The one-pair nonlinear grid beat the bank in 9 of 9 panels at the shared target.
 
-### Landau matched comparison
-
-
-| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
-|---|---|---|---|---|---|---|
-| 160 | 0.27494% | 68.73 | Lin2_0_160_88 | 0.43663% | 26.11 | 0.38× [0.375, 0.384] |
-
-
-### Two-stream matched comparison
-
-
-| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
-|---|---|---|---|---|---|---|
-| 160 | 0.16071% | 73.89 | FD8_10_32_88 | 0.92258% | 38.87 | 0.526× [0.52, 0.536] |
-
-
-### Cold beams matched comparison
-
-
-| Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
-|---|---|---|---|---|---|---|
-| 160 | 0.23937% | 67.73 | Delta_56_112_8 | 0.88338% | 159.9 | 2.36× [2.34, 2.37] |
-
-
-| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 160 | 0.22761% / 0.23937% | 0.1003 / 7.055 / 60.58 / 67.73 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.45 / 46.15 / 111 / 159.9 | 2.36× [2.34, 2.37] | FFT_80_128_8 | 0.10639% / 0.11175% | 6.218 / 129.2 / 133.7 / 269.1 | 3.97× [3.95, 3.99] |
-
-The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
-
-## Dimensions
-
-The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
-The dimension advantage here belongs to separability. A single marginal is reused at every dimension. Comparing it with full grids cannot test sample growth for coupled problems. The linearized solver already exploits this structure and wins throughout.
-
-| Dimensions | Largest side | Worst error | Total ms | Winner | Ratio and interval |
-|---|---|---|---|---|---|
-| 2 | 24 | 0.11404% | 40.45 | Lin2_0_48_64 | 0.0512× [0.0409, 0.0515] |
-| 4 | 24 | 0.12259% | 40.35 | Lin2_0_48_64 | 0.0505× [0.0433, 0.0507] |
-| 6 | 24 | 0.13469% | 44.96 | Lin2_0_48_64 | 0.147× [0.14, 0.148] |
-
-
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
@@ -207,7 +175,7 @@ All 37,557 swapped-case checks and 37,557 shifted-time checks rejected the corru
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
-Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
+Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.
 
 Tufts gpu partition, vlasov4d-onepct namespace. 27 jobs used 12.9794 GPU-hours. Every accepted job used double precision and highest matmul precision.
 

@@ -2,9 +2,9 @@
 
 12 held-out cases, each on nine output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 
-At side 160 the cold-beam ratio is 2.25× at the shared 1% threshold and 3.63× when the solver must also match the bank’s median and worst errors. The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.
+At side 160, cold beams gave 2.253× [2.233, 2.260] at 1% and 3.629× [3.611, 3.635] matching the bank’s median and worst errors. Solve took 42.7 ms for the solver versus 7.3 ms for the bank. Output took 110.9 versus 61.8 ms. At side 144, within-job threshold ratios differed by GPU and search panel, 3.03× on NVIDIA A100 80GB PCIe and 2.68× on NVIDIA H200. These panels cannot isolate a hardware effect. The refined intervals give the min–max across all four-case resamples conditional on the rejection screen. Landau favors the linearized solver. The three leading two-stream methods are effectively tied.
 
-On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The measured sample requirements do not support the proposed dimension law.
+On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The oblique family reduces to linear waves and cannot test the proposed dimension law.
 
 The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
@@ -61,7 +61,7 @@ The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 16
 | 160 | 8491541 | NVIDIA H200 | 0.16071% | 73.184 | Real_10_32_88 | 0.92863% | 38.258 | 0.523× [0.518, 0.53] |
 
 The linearized solver never won this menu.
-At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_40_88. Here are the new times within a single job at the former stencil winner’s grid and step count. The time differences are small.
+At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_40_88. Here are the new times within a single job at the former stencil winner’s grid and step count. Treat Real, FFT and FD8 as tied. They share the same output transfer, about 28.7 ms each. Velocity side 32 is the menu edge. Smaller velocity grids remain untested.
 
 | Run | Median | Worst | Total ms |
 |---|---|---|---|
@@ -112,7 +112,7 @@ The refined cold-beam menu adds a Cartesian search after inspecting the first co
 | 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
 | 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 
-Of 18 refined selections across both matching rules, 18 have a failing smaller candidate in every coordinate with the other two fixed. This brackets the result on the registered menu. The optimum over all possible grids and integrators is unknown.
+Of 18 refined selections across both matching rules, 18 have a failing smaller candidate in every coordinate with the other two fixed. Only 14 of 18 have a failing nearest smaller neighbor on every axis. The optimum over all possible grids and integrators is unknown.
 
 | Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -129,7 +129,7 @@ The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 1
 | 4 | 2 | 20 | 12 | 144 | 576 | 0.72612% | 121 | 0 |
 | 6 | 3 | 28 | 12 | 1728 | 10368 | 0.85732% | 173 | 0 |
 
-The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
+The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. The rule is independent of output side here. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
 
 ### Sealed oblique cases
 
@@ -146,7 +146,7 @@ The bank failed qualification in 6 dimensions. Worst held-out error was 1.6631%.
 The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24.
 At 6 dimensions, going from side 12 to 24 multiplies the output size by 64. The bank solve changes from 1.49 to 1.536 ms, decode from 0.4189 to 14.99 ms, and total from 1.96 to 16.52 ms. These bank times miss the accuracy gate.
-The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+This reducible family cannot test the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
 ### Post-data replication with a larger development cohort
 
@@ -172,9 +172,15 @@ Lin4 was the fastest grid or linear comparator at 2D/12, 2D/16, 2D/24, 4D/12, 4D
 The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
 At 6 dimensions, going from side 12 to 24 multiplies the output size by 64. The bank solve changes from 1.531 to 1.554 ms, decode from 0.43 to 15.49 ms, and total from 2.048 to 17.15 ms.
-In 6 dimensions, the best FFT time divided by bank time at ascending sides was 2.15×, 2.21×, 2.79×.
-In 6 dimensions, the best Real time divided by bank time at ascending sides was 9.72×, 7.65×, 2.5×.
-The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+
+#### What the oblique replication measures
+
+This linear-regime family cannot test the dimension hypothesis. Each wave’s velocity dependence after factoring out the Maxwellian reduces to $q\cdot v$. The independent verifier reported unexplained variance 3e-13 and at most 0.14% outside the driven modes. The bank march has no quadratic term. The driven waves do not close a quadratic triad.
+
+- Against the cheapest nonlinear grid solver, the median time ratios across sides are 0.93× and 1.17× in the first two dimensions tested. They range from 1.9× to 2.2× in the last. The bank solve stays near 1.63 ms. Some solvers pass on only 4–6 position points per axis. At side 24 in 6 dimensions the cheapest nonlinear solver is Delta at 1.88×.
+- The linearized solver was fastest in all 9 panels. Its advantage over the bank was 0.585–0.724 ms in the lower dimensions and 3% at side 24 in 6 dimensions.
+- The offline tensor rules used $14^1, 12^2, 12^3$ velocity nodes. That count grows exponentially with the number of velocity directions. It stayed fixed when the output grid changed.
+This reducible family cannot test the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
 ### Additive waves with a one-pair grid baseline
 
@@ -203,4 +209,4 @@ Open questions include late-time nonlinear saturation, broader phase and amplitu
 Tufts gpu partition, vlasov4d-onepct namespace. 32 jobs used 20.9764 GPU-hours. Every accepted job used double precision and highest matmul precision. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8491831, 8492068, 8492083, 8492067, 8491840.
-Verified checksums, raw samples, reconstructed fields and archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.
+Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

@@ -39,7 +39,7 @@ def training(lines,log):
         msg=("The first passing choice stayed fixed as output side increased from "
              f"{r['mesh'][0]} to {r['mesh'][-1]} in every dimension. The velocity node counts were "+
              ', '.join(f"{row[4]:,}" for row in rows)+
-             ". These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.")
+             ". The rule is independent of output side here. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.")
         lines.append(msg)
         log.append(msg)
     return trials
@@ -153,7 +153,7 @@ def measured(lines,log,tag,menu):
     lines.append("Slopes fit log time against log output side over passing measurements at all sizes. The grid solver can switch source and step count. These slopes describe complete requests and cannot establish asymptotic complexity. A dash denotes incomplete coverage.")
     if not sym:
         fixed(lines,log,data)
-        msg=(r"The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. "
+        msg=(r"This reducible family cannot test the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. "
              "Neither reduced evolution nor those transfers imply a dimension-independent total cost.")
         lines.append(msg)
         log.append(msg)
@@ -223,12 +223,7 @@ def fixed(lines,log,data):
     if not z['qualified']: msg+=' These bank times miss the accuracy gate.'
     lines.append(msg)
     log.append(msg)
-    for arm in ('FFT','Real'):
-        ratios=[grid['matches'][arm+'_all']['ratio'] for grid in z['grids'].values()]
-        if None not in ratios:
-            note=f"In {dim} dimensions, the best {arm} time divided by bank time at ascending sides was "+', '.join(f"{v:.3g}×" for v in ratios)+'.'
-            lines.append(note)
-            log.append(note)
+    if all(v['qualified'] for v in data.values()): limits(lines,log,data)
 
 
 def lead(lines,log,proofs):
@@ -247,5 +242,36 @@ def lead(lines,log,proofs):
         values=[p['matches']['Any_all'] for a in z.values() for p in a['grids'].values()]
         linear=sum((m['winner'] or '').startswith('Lin') and m['ratio']<1 for m in values)
         text+=f" The linearized solver was fastest in {linear} of {len(values)} panels."
-    text+=' The measured sample requirements do not support the proposed dimension law.'
+    text+=' The oblique family reduces to linear waves and cannot test the proposed dimension law.'
     for dest in (lines,log): dest.extend(['',text,''])
+
+
+def limits(lines,log,data):
+    grid=[]
+    wins=[]
+    gaps=[]
+    solve=[]
+    for d,z in data.items():
+        rows=[]
+        for n,p in z['grids'].items():
+            b=p['cells'][p['bank']]['ms']
+            solve.append(b[2])
+            choice=min((p['solo'][arm+'_all'] for arm in ('Real','FFT','Delta','FD8') if p['solo'][arm+'_all']),key=lambda k:p['cells'][k]['ms'][0])
+            c=p['cells'][choice]
+            rows.append(c['ms'][0]/b[0])
+            grid.append([d,n,choice,pct(c['worst']),f"{rows[-1]:.3g}×"])
+            linear=p['cells'][p['solo']['Any_all']]
+            if d!=max(data,key=int): gaps.append(b[0]-linear['ms'][0])
+        wins.append(rows)
+    verify=read('report_config.json')['verifier']
+    fit=read('checks/morefit.json')['summary']
+    nodes=[f"{z['choice'][1]}^{int(d)//2}" for d,z in fit.items()]
+    messages=[
+        (r"This linear-regime family cannot test the dimension hypothesis. Each wave’s velocity dependence after factoring out the Maxwellian reduces to $q\cdot v$. "
+         f"The independent verifier reported unexplained variance {verify['unexplained']:.0e} and at most {pct(verify['outside_bound'])} outside the driven modes. The bank march has no quadratic term. The driven waves do not close a quadratic triad."),
+        (f"Against the cheapest nonlinear grid solver, the median time ratios across sides are {np.median(wins[0]):.2f}× and {np.median(wins[1]):.2f}× in the first two dimensions tested. They range from {min(wins[2]):.1f}× to {max(wins[2]):.1f}× in the last. The bank solve stays near {np.mean(solve):.2f} ms. Some solvers pass on only {min(int(q[2].split('_')[1]) for q in grid)}–{max(int(q[2].split('_')[1]) for q in grid if q[0]!=min(data,key=int))} position points per axis. At side {n} in {d} dimensions the cheapest nonlinear solver is {choice.split('_')[0]} at {grid[-1][-1]}."),
+        (f"The linearized solver was fastest in all {len(grid)} panels. Its advantage over the bank was {min(gaps):.3f}–{max(gaps):.3f} ms in the lower dimensions and {1-linear['ms'][0]/b[0]:.0%} at side {n} in {d} dimensions."),
+        ("The offline tensor rules used $"+", ".join(nodes)+"$ velocity nodes. That count grows exponentially with the number of velocity directions. It stayed fixed when the output grid changed.")]
+    for dest in (lines,log):
+        dest.extend(['','#### What the oblique replication measures','',messages[0],'',*['- '+s for s in messages[1:]]])
+    table(lines,['Dimensions','Side','Fastest nonlinear grid','Worst','Grid / bank'],grid)

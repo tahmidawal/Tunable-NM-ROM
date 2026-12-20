@@ -42,15 +42,13 @@ def generate():
     if Path("checks/revised.json").exists():
         from report_revision import leader
         revised=read('checks/revised.json')
-        selected=revised['panels']
+        selected=dict(revised['panels'])
         if revised['focus']: selected['N']=revised['focus']
         leader(lines,selected,n)
         if str(n) in revised['focus']:
             best=revised['focus'][str(n)]
-            a0=best['matches']['Any_all']
-            a1=best['strict']['Any_all']
-            statement=(f"At side {n} the cold-beam ratio is {a0['ratio']:.3g}× at the shared {target:.0%} threshold and {a1['ratio']:.3g}× when the solver must also match the bank’s median and worst errors. "
-                "The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.")
+            from report_revision import headline
+            statement=headline(best,revised,n)
             lines.append(statement)
             log.append(statement)
     from report_coupling import lead as dimensions_lead
@@ -168,7 +166,7 @@ def generate():
         log.append(note)
     log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
-          'Verified checksums, raw samples, reconstructed fields and archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+          'Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")
     lines+=['','## Glossary','',
             '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',

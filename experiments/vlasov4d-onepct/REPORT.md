@@ -11,9 +11,9 @@ At side 160, the updated search gives these within-job comparisons. Each method 
 | Two-stream | 73.18 | 0.16071% | Real_10_32_88 | 38.26 | 0.92863% | 0.523× [0.518, 0.53] |
 | Cold beams | 69.3 | 0.23937% | Delta_56_108_8 | 156.1 | 0.93851% | 2.25× [2.23, 2.26] |
 
-At side 160 the cold-beam ratio is 2.25× at the shared 1% threshold and 3.63× when the solver must also match the bank’s median and worst errors. The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.
+At side 160, cold beams gave 2.253× [2.233, 2.260] at 1% and 3.629× [3.611, 3.635] matching the bank’s median and worst errors. Solve took 42.7 ms for the solver versus 7.3 ms for the bank. Output took 110.9 versus 61.8 ms. At side 144, within-job threshold ratios differed by GPU and search panel, 3.03× on NVIDIA A100 80GB PCIe and 2.68× on NVIDIA H200. These panels cannot isolate a hardware effect. The refined intervals give the min–max across all four-case resamples conditional on the rejection screen. Landau favors the linearized solver. The three leading two-stream methods are effectively tied.
 
-On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The measured sample requirements do not support the proposed dimension law.
+On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The oblique family reduces to linear waves and cannot test the proposed dimension law.
 
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
@@ -210,7 +210,7 @@ The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 16
 
 The linearized solver never won this menu.
 The old two-stream FFT and FFT-stencil ranking cannot establish a stencil advantage. The two methods previously received different sources.
-At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_40_88. Here are the new times within a single job at the former stencil winner’s grid and step count. The time differences are small.
+At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_40_88. Here are the new times within a single job at the former stencil winner’s grid and step count. Treat Real, FFT and FD8 as tied. They share the same output transfer, about 28.7 ms each. Velocity side 32 is the menu edge. Smaller velocity grids remain untested.
 
 | Run | Median | Worst | Total ms |
 |---|---|---|---|
@@ -304,6 +304,7 @@ Each column shows the nearest smaller value tested with the other two coordinate
 ### Cold beams after the finer search
 
 The refined cold-beam menu adds a Cartesian search after inspecting the first common-grid cases. All methods see the same sources. Any candidate above 1% on the first case is already ineligible. The refinement omits those clocks and preserves their raw scores. This cannot change eligibility on the complete cohort. Its intervals condition on that screen. Every surviving candidate and the bank are timed again together.
+The displayed winning intervals for both tolerances equal the min–max over all 256 ordered resamples of the 4 cases. They describe case variation only.
 
 | Side | Job | GPU | Candidates | Screen failures | Timed |
 |---|---|---|---|---|---|
@@ -370,7 +371,7 @@ Each column shows the nearest smaller value tested with the other two coordinate
 | 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
 | 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 
-Of 18 refined selections across both matching rules, 18 have a failing smaller candidate in every coordinate with the other two fixed. This brackets the result on the registered menu. The optimum over all possible grids and integrators is unknown.
+Of 18 refined selections across both matching rules, 18 have a failing smaller candidate in every coordinate with the other two fixed. Only 14 of 18 have a failing nearest smaller neighbor on every axis. The optimum over all possible grids and integrators is unknown.
 
 ![Refined menu stage times and errors](figures/uN0.png)
 
@@ -444,7 +445,7 @@ The weak equations integrate position analytically. The velocity nodes form a sh
 
 Job 8491591 on NVIDIA A100-PCIE-40GB generated training snapshots from side 6 in position and 24 in velocity with 128 steps. MB counts uncompressed double-precision values. Projected values retain the driven waves. Codes count the resulting feature coordinates. Timings are elapsed seconds, including compilation where needed. Later dimensions can reuse compiled feature fitting. Search covers assembly and scoring after the development references are ready.
 The first passing width and then smallest passing rule were chosen on 4 development cases per dimension. The search considered even widths and rule sides [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48]. It stopped at the first joint pass. The [archived sweep](checks/obfit.json) records every evaluated combination and the first pass at each output side. A rejected trial fails the numerical gate.
-The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
+The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. The rule is independent of output side here. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
 
 ### Sealed oblique cases
 
@@ -555,7 +556,7 @@ The table holds the request side $N$ fixed within each row. Entries for native s
 | 6 | 24 | 191,102,976 | 1.5363 | 14.986 | 1.6631% | 986.06 / 16 / 0.45307% | 1820.8 / 16 / 0.46192% |
 
 At 6 dimensions, going from side 12 to 24 multiplies the output size by 64. The bank solve changes from 1.49 to 1.536 ms, decode from 0.4189 to 14.99 ms, and total from 1.96 to 16.52 ms. These bank times miss the accuracy gate.
-The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+This reducible family cannot test the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
 ### Post-data replication with a larger development cohort
 
@@ -678,9 +679,28 @@ The table holds the request side $N$ fixed within each row. Entries for native s
 | 6 | 24 | 191,102,976 | 1.5538 | 15.485 | 0.48786% | 1001 / 16 / 0.46158% | 1808.3 / 16 / 0.47059% |
 
 At 6 dimensions, going from side 12 to 24 multiplies the output size by 64. The bank solve changes from 1.531 to 1.554 ms, decode from 0.43 to 15.49 ms, and total from 2.048 to 17.15 ms.
-In 6 dimensions, the best FFT time divided by bank time at ascending sides was 2.15×, 2.21×, 2.79×.
-In 6 dimensions, the best Real time divided by bank time at ascending sides was 9.72×, 7.65×, 2.5×.
-The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+
+#### What the oblique replication measures
+
+This linear-regime family cannot test the dimension hypothesis. Each wave’s velocity dependence after factoring out the Maxwellian reduces to $q\cdot v$. The independent verifier reported unexplained variance 3e-13 and at most 0.14% outside the driven modes. The bank march has no quadratic term. The driven waves do not close a quadratic triad.
+
+- Against the cheapest nonlinear grid solver, the median time ratios across sides are 0.93× and 1.17× in the first two dimensions tested. They range from 1.9× to 2.2× in the last. The bank solve stays near 1.63 ms. Some solvers pass on only 4–6 position points per axis. At side 24 in 6 dimensions the cheapest nonlinear solver is Delta at 1.88×.
+- The linearized solver was fastest in all 9 panels. Its advantage over the bank was 0.585–0.724 ms in the lower dimensions and 3% at side 24 in 6 dimensions.
+- The offline tensor rules used $14^1, 12^2, 12^3$ velocity nodes. That count grows exponentially with the number of velocity directions. It stayed fixed when the output grid changed.
+
+| Dimensions | Side | Fastest nonlinear grid | Worst | Grid / bank |
+|---|---|---|---|---|
+| 2 | 12 | Real_6_24_16 | 0.39911% | 0.934× |
+| 2 | 16 | Real_6_24_16 | 0.40019% | 0.919× |
+| 2 | 24 | Real_24_24_16 | 0.50583% | 0.926× |
+| 4 | 12 | Real_6_24_16 | 0.39778% | 1.16× |
+| 4 | 16 | Real_6_24_16 | 0.3984% | 1.18× |
+| 4 | 24 | Real_6_24_16 | 0.39862% | 1.17× |
+| 6 | 12 | FFT_4_12_16 | 0.95666% | 2.15× |
+| 6 | 16 | Delta_4_16_16 | 0.46906% | 2.21× |
+| 6 | 24 | Delta_4_16_16 | 0.82163% | 1.88× |
+
+This reducible family cannot test the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
 ### Additive waves with a one-pair grid baseline
 

@@ -171,7 +171,7 @@ def common(lines,log):
                     stencil=m['matches']['FD8_all']['winner']
                     spec=m['matches']['FFT_all']['winner']
                     msg=(f"At side {side} the old job gave {m['cells'][stencil]['ms'][0]:.3g} ms for {stencil} versus {m['cells'][spec]['ms'][0]:.3g} ms for {spec}. "
-                         "Here are the new times within a single job at the former stencil winner’s grid and step count. The time differences are small.")
+                         f"Here are the new times within a single job at the former stencil winner’s grid and step count. Treat Real, FFT and FD8 as tied. They share the same output transfer, about {u['cells'][stencil]['ms'][3]:.1f} ms each. Velocity side {stencil.split('_')[2]} is the menu edge. Smaller velocity grids remain untested.")
                     lines.append(msg)
                     log.append(msg)
                     comparison=[]
@@ -189,8 +189,13 @@ def common(lines,log):
         note=(f"The refined cold-beam menu adds a Cartesian search after inspecting the first common-grid cases. All methods see the same sources. Any candidate above {revised['target']:.0%} on the first case is already ineligible. The refinement omits those clocks and preserves their raw scores. This cannot change eligibility on the complete cohort. Its intervals condition on that screen. Every surviving candidate and the bank are timed again together.")
         lines.extend(['','### Cold beams after the finer search','',note])
         log.extend(['','### Refined cold-beam measurements','',note])
+        count=len(read("checks/"+next(iter(sizes.values()))['tag']+'.json')['summary'][next(iter(sizes))][next(iter(next(iter(sizes.values()))['cells']))])
+        lines.append(f"The displayed winning intervals for both tolerances equal the min–max over all {count**count} ordered resamples of the {count} cases. They describe case variation only.")
         counts=[]
         for n,p in sizes.items():
+            inputs=read(f"checks/{p['tag']}.json")['summary'][n]
+            for key in ('matches','strict'):
+                np.testing.assert_allclose(exact_range(inputs,key=='strict'),p[key]['Any_all']['ci'])
             counts.append([n,p['job'],p['gpu'],len(p['failed'])+len(p['cells']),len(p['failed']),len(p['cells'])])
             menu_detail(menu,p,f"Refined cold beams at {n} in job {p['job']}")
             table(menu,['Rejected before timing','First-case peak'],[[q,pct(e)] for q,e in sorted(p['failed'].items())])
@@ -240,7 +245,8 @@ def brackets(lines,log,sizes):
     table(log,headers,rows[-2:])
     if all('failed' in p for p in sizes.values()):
         confirmed=sum(all('fails' in item or 'screen' in item for item in row[3:]) for row in rows)
-        msg=(f"Of {len(rows)} refined selections across both matching rules, {confirmed} have a failing smaller candidate in every coordinate with the other two fixed. This brackets the result on the registered menu. The optimum over all possible grids and integrators is unknown.")
+        nearest=sum(all("passes" not in item and item!="—" for item in row[3:]) for row in rows)
+        msg=(f"Of {len(rows)} refined selections across both matching rules, {confirmed} have a failing smaller candidate in every coordinate with the other two fixed. Only {nearest} of {len(rows)} have a failing nearest smaller neighbor on every axis. The optimum over all possible grids and integrators is unknown.")
         lines.append(msg)
         log.append(msg)
 
@@ -260,3 +266,28 @@ def rate_windows(lines,log):
           f", against a linear root of {theory:.5g}. These post-data windows show the sensitivity of the two-stream fit.")
     lines.append(text)
     log.append(text)
+
+
+def exact_range(items,strict):
+    from itertools import product
+    keys=sorted(items,key=lambda k:k.startswith('Bank'))
+    count=len(items[keys[0]])
+    draws=np.array(list(product(range(count),repeat=count)))
+    e=np.array([[z['error'] for z in items[k]] for k in keys])[:,draws]
+    ms=np.median(np.array([[z['ms'][0] for z in items[k]] for k in keys])[:,draws],-1)
+    ok=e.max(-1)<=matched.TARGET
+    if strict:
+        for value in (np.median(e,-1),e.max(-1)): ok&=value<=value[-1]
+    ratios=np.min(np.where(ok,ms,np.inf)[:-1],0)/ms[-1]
+    return [ratios.min(),ratios.max()]
+
+
+def headline(best,revised,n):
+    a,b=[best[k]['Any_all'] for k in ('matches','strict')]
+    bank=best['cells'][best['bank']]['ms']
+    g=best['cells'][a['winner']]['ms']
+    prev=sorted(revised['panels']['N'],key=int)[-2]
+    compare=[revised[k][prev] if k=='focus' else revised[k]['N'][prev] for k in ('focus','panels')]
+    label=lambda v:f"{v['ratio']:.3f}× [{v['ci'][0]:.3f}, {v['ci'][1]:.3f}]"
+    return (f"At side {n}, cold beams gave {label(a)} at {matched.TARGET:.0%} and {label(b)} matching the bank’s median and worst errors. Solve took {g[2]:.1f} ms for the solver versus {bank[2]:.1f} ms for the bank. Output took {g[3]:.1f} versus {bank[3]:.1f} ms. "
+            f"At side {prev}, within-job threshold ratios differed by GPU and search panel, "+' and '.join(f"{p['matches']['Any_all']['ratio']:.2f}× on {p['gpu']}" for p in compare)+". These panels cannot isolate a hardware effect. The refined intervals give the min–max across all four-case resamples conditional on the rejection screen. Landau favors the linearized solver. The three leading two-stream methods are effectively tied.")

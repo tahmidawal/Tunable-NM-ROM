@@ -1,4 +1,8 @@
 """Fail-closed archive and numerical checks, adapted from conv-complexity/accept.py."""
+import os
+os.environ["OPENBLAS_NUM_THREADS"]="2"
+os.environ["MKL_NUM_THREADS"]="2"
+os.environ["OMP_NUM_THREADS"]="2"
 import hashlib
 import json
 from pathlib import Path

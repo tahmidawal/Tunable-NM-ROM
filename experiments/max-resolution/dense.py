@@ -75,6 +75,8 @@ def transfer(m,n,d,wall):
         return lambda x:x
     assert m<n
     mat = None if wall else j.asarray(periodic_matrix(m,n))
+    if d==4 and n>=192:
+        return lambda x:slabs(n,_coarse_slab,x,mat)
     return lambda x:interpolate(n,d,wall,x,mat)
 
 
@@ -87,3 +89,36 @@ def kinetic(n,data,w):
         x = jax.lax.dynamic_slice_in_dim(X,(k%n)*n,n)
         return x@factors[k//n]+offset
     return jax.lax.map(slab,j.arange(len(w)*n)).reshape(len(w),n,n,n,n)
+
+
+@jax.jit
+def _coarse_slab(x,P,start):
+    n = P.shape[0]
+    rows = jax.lax.dynamic_slice_in_dim(P,start,n//32)
+    u = j.moveaxis(x,1,-1)@rows.T
+    for _ in range(3):
+        u = j.moveaxis(u,1,-1)@P.T
+    return u
+
+
+@jax.jit
+def _kinetic_slab(X,coef,offset,start):
+    n = X.shape[0]
+    rows = jax.lax.dynamic_slice_in_dim(X,start,n//32)
+    return (rows@coef[:,None]+offset).reshape(len(coef),n//32,n,n,n)
+
+
+@jax.jit
+def _factors(V,w):
+    return (V@w.T).transpose(2,1,0)
+
+
+def slabs(n,call,*args):
+    assert n%32==0
+    # Return all full-resolution samples on device, without a second join.
+    return tuple(call(*args,k) for k in range(0,n,n//32))
+
+
+def chunked_kinetic(n,data,w):
+    X,V,b=data
+    return slabs(n,_kinetic_slab,X.reshape(n,n,-1),_factors(V,w),b)

@@ -120,7 +120,7 @@ def load():
         stat=json.loads((folder/'verified.json').read_text())
         stats.append(stat)
         assert stat['job']==path.read_text().strip()
-        if stat['status']!='COMPLETED':
+        if stat['status']!='COMPLETED' or 'excluded' in stat:
             continue
         f=folder/'archive/output/result.json'
         assert stat['result_sha']==digest(f)

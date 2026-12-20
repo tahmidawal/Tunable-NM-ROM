@@ -43,6 +43,11 @@ def provenance(folder):
             assert digest(path/name)==h,name
     stat=dict(job=job,commit=commit,status=acc[2],seconds=int(acc[3]),attempt=folder.name,
               exit=acc[4],manifest=removed[-1])
+    if job in ("8490465","8490466"):
+        err=(path/"logs"/f"{job}.err").read_text()
+        assert "68719476736" in err and "out of memory" in err
+        stat.update(excluded="A1",failed_bytes=68719476736,failed_n=256,warning_count=err.count("out of memory"))
+        return stat,None
     if acc[2]!='COMPLETED':
         return stat,None
     log=(path/'logs'/f'{job}.out').read_text()

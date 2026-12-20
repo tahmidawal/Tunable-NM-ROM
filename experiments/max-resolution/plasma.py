@@ -87,7 +87,11 @@ class Panel:
 
     def rom(self,L):
         data = net.decode_data(self.weights,self.kind,L,self.cfg['width'])
+        if L>=192:
+            return (lambda a,k:encode(self.cold,a),lambda c,a,k:self.step(c,k,self.ops),
+                    lambda st:dense.chunked_kinetic(L,data,st["w"]))
 
+        # Full outputs at large sizes are tuples of dense slabs.
         @jax.jit
         def decode(data,w):
             return dense.kinetic(L,data,w)

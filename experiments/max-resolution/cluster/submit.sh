@@ -7,6 +7,7 @@ test -f "$L/stage/run.sbatch" && test ! -e "$L/submit.log"
 test -s checks/smoke.log && grep -q '^SMOKE PASSED$' checks/smoke.log
 grep -qx "SMOKE PASSED" checks/kernels.log
 grep -qx "SMOKE PASSED" checks/query.log
+if [[ $TAG =~ ^(landau|stream)$ ]]; then grep -qx "SMOKE PASSED" checks/slabs.log; fi
 (cd "$L/stage" && sha256sum -c MANIFEST.sha256 --quiet)
 test "$(cat "$L/stage/COMMIT.txt")" = "$(git rev-parse HEAD)"
 test "$(git diff 50230fd84f3e1eeeb3c8086a49a879b804b4325f HEAD --name-only | grep -vc '^experiments/max-resolution/' || true)" -eq 0

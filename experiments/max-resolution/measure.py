@@ -36,6 +36,10 @@ def burn(seconds):
 
 def sample(y, L, cfg):
     n, d = cfg['score'], cfg['d']
+    if isinstance(y,tuple):
+        assert d==4 and len(y)==n==32 and L%n==0
+        assert all(v.shape==(2,L//n,L,L,L) and v.dtype==j.float64 for v in y)
+        return j.concatenate([v[:,::L//n,::L//n,::L//n,::L//n] for v in y],axis=1)
     assert L % n == 0 and y.dtype == j.float64
     assert y.shape[-d:] == (L+int(cfg['name'].startswith('Burgers')),)*d
     return y[(Ellipsis,)+(slice(None,None,L//n),)*d]
@@ -168,7 +172,7 @@ def record(row,ret,ref,eq,i,rep,part,cfg,out):
     timing,y,state,diag=ret
     a=sample(y,row['side'],cfg)
     err=np.asarray(score(a,ref,eq))
-    finite=bool(j.all(j.isfinite(y))) and np.isfinite(err).all()
+    finite=all(bool(j.all(j.isfinite(v))) for v in jax.tree.leaves(y)) and np.isfinite(err).all()
     stats=jax.tree.map(np.asarray,diag)
     ok=finite and valid(stats,row['method']) and err[-cfg['outputs']:].max()<=1.
     data=dict(sample=np.asarray(a),**jax.tree.map(np.asarray,state),**stats)

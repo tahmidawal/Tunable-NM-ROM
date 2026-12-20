@@ -22,11 +22,16 @@ def footprint(cfg,method,n,m,role):
         if m!=n:
             buffers['coarse fields']=frames*components*source
             if d==4 and n>=192:
-                buffers['last transform input and transpose']=2*frames*m*n**3*8
+                buffers['last transform input and transpose']=2*frames*m*(n//32)*n**2*8
             else:
                 buffers['scalar-frame transfer scratch']=2*unit
         # Conservative work allowances in scalar grids. These are reservations,
         # not assertions about XLA buffer reuse or measured allocation failures.
         grids=(20 if wall else 10 if d==4 else 42 if d==3 else 32)
-        buffers['solver workspace estimate']=grids*source
+        if d==4 and m!=n and n>=192:
+            # Solver and interpolation workspaces are never live together.
+            solver=(grids+frames)*source
+            buffers["solver excess above transfer peak"]=max(0,solver-sum(buffers.values()))
+        else:
+            buffers["solver workspace estimate"]=grids*source
     return dict(bytes=buffers,total=sum(buffers.values()),limit=133_000_000_000)

@@ -24,7 +24,12 @@ if [ "$state" = COMPLETED ]; then
   grep -q "output/cell.*npz" "$D/OUTPUTS.sha256"
   test "$(cat "$D/output/COMPLETE")" = "$(sha256sum "$D/output/result.json"|cut -d" " -f1)"
   grep -q "NVIDIA H200" "$D/logs/$JOB.out"
-  if grep -Ei "captured.*constant|out of memory|oom-kill|no space left|cuInit.*failed" "$D/logs/$JOB."*; then echo "Review log before removing"; exit 4; fi
+  if grep -Ei "captured.*constant|out of memory|oom-kill|no space left|cuInit.*failed" "$D/logs/$JOB."*; then
+    case "$A/$JOB" in
+      landau_1/8490465|stream_1/8490466) echo "Excluded by A1" ;;
+      *) echo "Review log before removing"; exit 4 ;;
+    esac
+  fi
   jq -e --arg id "$JOB" --arg commit "$(cat "$D/COMMIT.txt")" '.job==$id and .commit==$commit and .jax_backend=="gpu" and .dtype=="float64" and .precision=="highest"' "$D/output/result.json"
 fi
 find "$D" -type f -size +50000000c -print0 | xargs -0 -r sha256sum >> LARGE_FILES.sha256

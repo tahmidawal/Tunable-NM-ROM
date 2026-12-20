@@ -19,7 +19,9 @@ def main(attempt, panel):
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', rows=[])
-    if panel.startswith('timetrio'):
+    if panel.startswith('final'):
+        import final_state as study
+    elif panel.startswith('timetrio'):
         import three_clock as study
     elif panel.startswith('trio'):
         import three as study

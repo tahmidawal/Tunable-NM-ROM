@@ -219,7 +219,10 @@ def final(section,lines,log,doc,proofs,runs,frozen):
     cases=len(runs['xTime']['bydim']['1']['params'])
     times=sum(len(k['entries']) for k in job['summary'].values())
     for_test=f"This repeat uses the same {cases} test inputs per dimension at side {n}. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on {job['job']['gpu']} job {doc['job']} with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model."
-    intro=['## Tuned comparison on the wider family','',for_test,'']
+    intro=['## Tuned comparison on the wider family','',
+           '**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** '
+           'It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. '
+           'The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.','',for_test,'']
     lead=[]
     for m in ('common','dense','state'):
         best=[]
@@ -234,6 +237,13 @@ def final(section,lines,log,doc,proofs,runs,frozen):
         for name in ARMS:
             rows.append([L[m],name,*[short(z[b][m].get(name,{}).get('ratio')) for z in panels.values()]])
     table(intro,['Grid / model', 'Method',*[f'{2*int(d)}D' for d in panels]],rows)
+    dense=[v[b]['dense'] for v in panels.values()]
+    u=[z['Factor']['unknowns'] for z in dense]
+    v=[z['Grid']['unknowns'] for z in dense]
+    intro+=['### What this tells us about dimension','',
+            f"The compact factor state grows through {seq(map(num,u))} coefficients, a {u[-1]/u[0]:,.0f}× increase overall. The fastest dense grids use {seq(map(num,v))} cells. "
+            f"The full position-grid product solver grows {dense[-1]['Product']['unknowns']/dense[0]['Product']['unknowns']:,.0f}× in unknowns. The factor advantage for charge grows with dimension. For the dense distribution the first two point estimates are similar and the largest gain occurs in {2*int(top)}D.",'',
+            r"**These data do not establish $O(N)$ sampling.** The per-axis output side is fixed. The factor solver still visits a full spatial grid to evaluate the field coupling. It uses full training fields and evaluates the background on a velocity grid. Coefficients count evolving unknowns. Samples and arithmetic costs are separate quantities. The cost of dense output itself grows as $N^d$. A resolution sweep with independent sample-count tuning would be needed to test the proposed law.",'']
     intro.extend(['[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)',''])
     lines[2:2]=intro
     log[2:2]=intro

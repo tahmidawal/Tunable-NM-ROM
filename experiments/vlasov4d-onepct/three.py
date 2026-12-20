@@ -373,12 +373,12 @@ def last(z,args,total,kind):
     return output(z,h,args,kind,'dense')
 
 
-def tune(r,refs,name,kind,args,bits):
+def tune(r,refs,name,kind,args,bits,modes=('state','common','dense')):
     """Per-service integer thresholds for a frozen representation."""
     a=cast(args,bits)
     energies=np.stack([np.asarray(q[1]) for _,q in refs])
     label=name+'_'+str(bits)
-    for mode in ('state','common','dense'):
+    for mode in modes:
         key=label+'_'+mode
         trials={}
         def test(s):

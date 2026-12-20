@@ -1,5 +1,41 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
+## Tuned comparison on the wider family
+
+**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.
+
+This repeat uses the same 4 test inputs per dimension at side 16. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on NVIDIA H200 job 8495299 with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model.
+
+
+| Fastest at equal batch 2 | 2D | 4D | 6D |
+|---|---|---|---|
+| Charge + energy | Factor | Factor | Factor |
+| Dense distribution | Factor | Factor | Factor |
+| Final state | Factor | Factor | Factor |
+
+Time ratios below divide the fastest eligible grid time by the reduced time. Above unity favors the reduced method. A dash means the method did not qualify.
+
+
+| Grid / model | Method | 2D | 4D | 6D |
+|---|---|---|---|---|
+| Charge + energy | Product | 1.235× | 1.109× | 1.669× |
+| Charge + energy | Factor | 1.469× | 1.551× | 5.193× |
+| Charge + energy | Global | 0.844× | 0.312× | — |
+| Dense distribution | Product | 1.329× | 1.387× | 2.909× |
+| Dense distribution | Factor | 1.612× | 1.592× | 8.188× |
+| Dense distribution | Global | 0.914× | 0.387× | — |
+| Final state | Product | 1.186× | 1.402× | 3.291× |
+| Final state | Factor | 1.447× | 1.475× | 9.736× |
+| Final state | Global | 0.802× | 0.389× | — |
+
+### What this tells us about dimension
+
+The compact factor state grows through 224 → 3,072 → 21,504 coefficients, a 96× increase overall. The fastest dense grids use 512 → 78,400 → 7,077,888 cells. The full position-grid product solver grows 6,750× in unknowns. The factor advantage for charge grows with dimension. For the dense distribution the first two point estimates are similar and the largest gain occurs in 6D.
+
+**These data do not establish $O(N)$ sampling.** The per-axis output side is fixed. The factor solver still visits a full spatial grid to evaluate the field coupling. It uses full training fields and evaluates the background on a velocity grid. Coefficients count evolving unknowns. Samples and arithmetic costs are separate quantities. The cost of dense output itself grows as $N^d$. A resolution sweep with independent sample-count tuning would be needed to test the proposed law.
+
+[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)
+
 ## Earlier wide-family comparison
 
 **Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned 64 RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global bank. Both grid and product state counts can grow exponentially with dimension.
@@ -1461,6 +1497,145 @@ The final-state column counts total RK4 steps. The other columns count steps per
 | 6 | Factor_112_192 | 32 | 14 | 4 | 4 | 4 | 0.90124% |
 | 6 | Factor_112_192 | 64 | 14 | 4 | 4 | 4 | 0.90124% |
 
+### Paired benchmark
+
+All 932 settings come from the same allocation. The primary batch is 2, matching every solver and dimension under the earlier memory rule. We use both disjoint pairs. We also measure one input per call everywhere and batches of 64 where all candidates fit. Batches repeat the same test inputs. The tables show medians per query, worst errors, and the number of unknowns evolved. Grid unknowns count cells. The smaller global vector still incurs expansion and projection costs.
+
+Final state includes initialization and evolution, with reconstruction for scoring outside the clock. Common returns charge relative to neutrality and mean electric energy at every output. Dense returns all phase-space fields. The error is the worst normalized perturbation error for distribution outputs. For common output it is the larger peak discrepancy in charge or energy divided by the respective peak reference norm. W4 and W5 define the identical reference and service grids. Each measured configuration must pass all cases for its service.
+
+The grid menu reuses the prior bracketed sources and step counts, including float32 and float64. Each reduced model uses frozen development counts. The fastest passing precision is selected per method and service. The global row also selects among passing training budgets. This finite search on the reused cases favors selection among many candidates. Ratios use 2,000 paired bootstrap draws with seed 20261211. Single calls resample cases. Batches resample timing repetitions, holding the mix fixed. Intervals span the central 95% and repeat selection among measured settings. They do not predict the error on a fresh population.
+
+Settings list method, two sizes, precision in bits and steps. For a grid use position and velocity side. For Product use position side and velocity rank per axis. For Factor use position and joint velocity rank. For Global use rank and training runs. Counts cover the full march for state and one interval for other outputs. The pair and single winners can differ. The [complete menu](THREE-MENU.md) records both and all failed settings.
+
+### 2 dimensions
+
+![Per-query cost at equal batch size](figures/three_2d.png)
+
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 256 | Product_16_16_32_14 | 0.57644% | 0.5355 | 1.186× [1.173, 1.562] | 1.182 | 0.57644% |
+| Final state | Factor | 24 | 224 | Factor_14_16_32_14 | 0.47259% | 0.4389 | 1.447× [1.427, 1.933] | 0.6541 | 0.47254% |
+| Final state | Global | 96 | 192 | Global_192_96_64_14 | 0.45127% | 0.7915 | 0.802× [0.787, 1.092] | 1.012 | 0.45123% |
+| Final state | Grid | 0 | 512 | Real_16_32_32_40 | 0.98898% | 0.6349 | 1.000× [1.000, 1.000] | 1.27 | 0.98898% |
+| Charge + energy | Product | 24 | 256 | Product_16_16_32_4 | 0.63841% | 0.6434 | 1.235× [1.177, 1.239] | 1.401 | 0.63848% |
+| Charge + energy | Factor | 24 | 224 | Factor_14_16_64_4 | 0.47788% | 0.541 | 1.469× [1.441, 1.481] | 0.8358 | 0.47772% |
+| Charge + energy | Global | 96 | 192 | Global_192_96_64_4 | 0.45075% | 0.9415 | 0.844× [0.839, 0.850] | 1.221 | 0.3692% |
+| Charge + energy | Grid | 0 | 384 | Real_16_24_64_11 | 0.98221% | 0.7949 | 1.000× [1.000, 1.000] | 1.483 | 0.98015% |
+| Dense distribution | Product | 24 | 256 | Product_16_16_32_4 | 0.55177% | 0.6387 | 1.329× [1.320, 1.671] | 1.397 | 0.55184% |
+| Dense distribution | Factor | 24 | 224 | Factor_14_16_64_4 | 0.34701% | 0.5265 | 1.612× [1.594, 2.068] | 0.801 | 0.34697% |
+| Dense distribution | Global | 384 | 160 | Global_160_384_32_4 | 0.37579% | 0.9285 | 0.914× [0.906, 1.178] | 1.198 | 0.29539% |
+| Dense distribution | Grid | 0 | 512 | Real_16_32_32_12 | 0.89337% | 0.8487 | 1.000× [1.000, 1.000] | 1.701 | 0.89337% |
+
+### 4 dimensions
+
+![Per-query cost at equal batch size](figures/three_4d.png)
+
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 20,736 | Product_12_12_32_13 | 0.66559% | 1.132 | 1.402× [1.254, 1.403] | 2.182 | 0.66557% |
+| Final state | Factor | 24 | 3,072 | Factor_48_64_32_18 | 0.3335% | 1.076 | 1.475× [1.467, 1.476] | 1.721 | 0.33356% |
+| Final state | Global | 1536 | 2,048 | Global_2048_1536_32_13 | 0.62091% | 4.076 | 0.389× [0.383, 0.390] | 6.221 | 0.62993% |
+| Final state | Grid | 0 | 78,400 | Real_10_28_32_44 | 0.97731% | 1.587 | 1.000× [1.000, 1.000] | 2.829 | 0.98042% |
+| Charge + energy | Product | 24 | 20,736 | Product_12_12_32_4 | 0.52674% | 1.429 | 1.109× [1.093, 1.115] | 2.748 | 0.5267% |
+| Charge + energy | Factor | 24 | 3,072 | Factor_48_64_32_4 | 0.43499% | 1.021 | 1.551× [1.516, 1.669] | 1.655 | 0.4351% |
+| Charge + energy | Global | 1536 | 2,048 | Global_2048_1536_32_4 | 0.4357% | 5.08 | 0.312× [0.307, 0.338] | 7.793 | 0.47829% |
+| Charge + energy | Grid | 0 | 57,600 | Real_12_20_32_11 | 0.98764% | 1.584 | 1.000× [1.000, 1.000] | 2.907 | 0.98739% |
+| Dense distribution | Product | 24 | 20,736 | Product_12_12_32_4 | 0.42925% | 1.412 | 1.387× [1.253, 1.394] | 2.719 | 0.42924% |
+| Dense distribution | Factor | 24 | 3,072 | Factor_48_64_64_5 | 0.3111% | 1.231 | 1.592× [1.572, 1.607] | 1.971 | 0.3111% |
+| Dense distribution | Global | 1536 | 2,048 | Global_2048_1536_32_4 | 0.49447% | 5.066 | 0.387× [0.378, 0.387] | 7.757 | 0.49095% |
+| Dense distribution | Grid | 0 | 78,400 | Real_10_28_32_13 | 0.95191% | 1.959 | 1.000× [1.000, 1.000] | 3.601 | 0.90203% |
+
+### 6 dimensions
+
+![Per-query cost at equal batch size](figures/three_6d.png)
+
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 1,728,000 | Product_10_12_32_13 | 0.81019% | 8.222 | 3.291× [3.277, 3.305] | 9.977 | 0.81015% |
+| Final state | Factor | 24 | 21,504 | Factor_112_192_32_14 | 0.89132% | 2.779 | 9.736× [9.187, 9.750] | 3.533 | 0.89135% |
+| Final state | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Final state | Grid | 0 | 7,077,888 | FFT_8_24_32_47 | 0.99846% | 27.06 | 1.000× [1.000, 1.000] | 27.98 | 0.99845% |
+| Charge + energy | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.52543% | 10.22 | 1.669× [1.656, 1.671] | 12.42 | 0.5254% |
+| Charge + energy | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.44727% | 3.286 | 5.193× [4.958, 5.248] | 4.215 | 0.44722% |
+| Charge + energy | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Charge + energy | Grid | 0 | 4,096,000 | FFT_8_20_32_12 | 0.95045% | 17.07 | 1.000× [1.000, 1.000] | 18.49 | 0.9506% |
+| Dense distribution | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.5439% | 11.11 | 2.909× [2.904, 2.923] | 13.39 | 0.54387% |
+| Dense distribution | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.81954% | 3.949 | 8.188× [7.816, 8.211] | 4.97 | 0.81956% |
+| Dense distribution | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Dense distribution | Grid | 0 | 7,077,888 | FFT_8_24_32_12 | 0.98152% | 32.33 | 1.000× [1.000, 1.000] | 32.62 | 0.98149% |
+
+### Larger equal batches
+
+Every solver fits the larger batch in the first two dimensions tested. The largest six-dimensional source limits the common batch under the memory rule. Each batch repeats the same cases.
+
+| Dimensions | Output | Method | Unknowns | ms per query | Worst | Grid / method |
+|---|---|---|---|---|---|---|
+| 2 | Final state | Product | 256 | 0.01839 | 0.57644% | 1.091× [1.085, 1.383] |
+| 2 | Final state | Factor | 224 | 0.01559 | 0.47262% | 1.288× [1.273, 1.695] |
+| 2 | Final state | Global | 192 | 0.02831 | 0.45127% | 0.709× [0.695, 0.952] |
+| 2 | Final state | Grid | 512 | 0.02007 | 0.98898% | 1.000× [1.000, 1.000] |
+| 2 | Charge + energy | Product | 256 | 0.02232 | 0.63841% | 1.097× [1.081, 1.136] |
+| 2 | Charge + energy | Factor | 224 | 0.01884 | 0.47788% | 1.299× [1.285, 1.409] |
+| 2 | Charge + energy | Global | 192 | 0.03365 | 0.45075% | 0.727× [0.717, 0.819] |
+| 2 | Charge + energy | Grid | 384 | 0.02448 | 0.98214% | 1.000× [1.000, 1.000] |
+| 2 | Dense distribution | Product | 256 | 0.02209 | 0.55177% | 1.223× [1.208, 1.240] |
+| 2 | Dense distribution | Factor | 224 | 0.01858 | 0.34701% | 1.453× [1.447, 1.832] |
+| 2 | Dense distribution | Global | 160 | 0.03307 | 0.37567% | 0.817× [0.812, 1.043] |
+| 2 | Dense distribution | Grid | 512 | 0.02701 | 0.89236% | 1.000× [1.000, 1.000] |
+| 4 | Final state | Product | 20,736 | 0.08703 | 0.66559% | 1.990× [1.971, 1.995] |
+| 4 | Final state | Factor | 3,072 | 0.08284 | 0.3335% | 2.090× [2.043, 2.091] |
+| 4 | Final state | Global | 2,048 | 0.3817 | 0.62091% | 0.454× [0.452, 0.454] |
+| 4 | Final state | Grid | 57,600 | 0.1731 | 0.96504% | 1.000× [1.000, 1.000] |
+| 4 | Charge + energy | Product | 20,736 | 0.1078 | 0.52674% | 1.326× [1.322, 1.329] |
+| 4 | Charge + energy | Factor | 3,072 | 0.07636 | 0.43507% | 1.872× [1.843, 1.888] |
+| 4 | Charge + energy | Global | 2,048 | 0.4783 | 0.43573% | 0.299× [0.296, 0.300] |
+| 4 | Charge + energy | Grid | 25,600 | 0.1429 | 0.92886% | 1.000× [1.000, 1.000] |
+| 4 | Dense distribution | Product | 20,736 | 0.1125 | 0.42925% | 1.990× [1.973, 1.993] |
+| 4 | Dense distribution | Factor | 3,072 | 0.09571 | 0.31106% | 2.339× [2.315, 2.370] |
+| 4 | Dense distribution | Global | 2,048 | 0.4795 | 0.49448% | 0.467× [0.465, 0.469] |
+| 4 | Dense distribution | Grid | 57,600 | 0.2238 | 0.88872% | 1.000× [1.000, 1.000] |
+
+### What grows with dimension
+
+Each sequence goes from lowest to highest dimension. Equal pairs determine the selected settings. Setup is the measured cost of data generation and fitting, including operator construction and first-use compilation where incurred. Global setup includes the initial joint support plus the indicated training prefix and final global fit. It excludes discarded smaller global fits. Setup times are budgets from the development jobs. Grid methods need no training. We exclude static solver setup and JIT compilation from online clocks on both sides.
+
+
+| Output | Method | Unknowns | ms per query | Training runs | Setup s |
+|---|---|---|---|---|---|
+| Final state | Product | 256 → 20,736 → 1,728,000 | 0.5355 → 1.132 → 8.222 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Final state | Factor | 224 → 3,072 → 21,504 | 0.4389 → 1.076 → 2.779 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Final state | Global | 192 → 2,048 → — | 0.7915 → 4.076 → — | 96 → 1,536 → — | 12.96 → 67.27 → — |
+| Final state | Grid | 512 → 78,400 → 7,077,888 | 0.6349 → 1.587 → 27.06 | 0 → 0 → 0 | No training |
+| Charge + energy | Product | 256 → 20,736 → 1,728,000 | 0.6434 → 1.429 → 10.22 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Charge + energy | Factor | 224 → 3,072 → 21,504 | 0.541 → 1.021 → 3.286 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Charge + energy | Global | 192 → 2,048 → — | 0.9415 → 5.08 → — | 96 → 1,536 → — | 12.96 → 67.27 → — |
+| Charge + energy | Grid | 384 → 57,600 → 4,096,000 | 0.7949 → 1.584 → 17.07 | 0 → 0 → 0 | No training |
+| Dense distribution | Product | 256 → 20,736 → 1,728,000 | 0.6387 → 1.412 → 11.11 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Dense distribution | Factor | 224 → 3,072 → 21,504 | 0.5265 → 1.231 → 3.949 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Dense distribution | Global | 160 → 2,048 → — | 0.9285 → 5.066 → — | 384 → 1,536 → — | 19.31 → 67.27 → — |
+| Dense distribution | Grid | 512 → 78,400 → 7,077,888 | 0.8487 → 1.959 → 32.33 | 0 → 0 → 0 | No training |
+
+### How close is the grid to the threshold?
+
+This sensitivity check adds the estimated time error and spatial refinement gap to the grid error before reselection. It is a diagnostic for borderline passes. Those estimates are neither guaranteed bounds nor direct estimates for charge. The primary ratios use the registered reference without a margin.
+
+
+| Dimensions | Output | Grid worst | Space gap | Time estimate | Buffered winner | Worst | ms |
+|---|---|---|---|---|---|---|---|
+| 2 | Final state | 0.98898% | 0.0026032% | 0.0075094% | Real_16_32_32_40 | 0.98898% | 0.6349 |
+| 2 | Dense distribution | 0.89337% | 0.0026032% | 0.0075094% | Real_16_32_32_12 | 0.89337% | 0.8487 |
+| 4 | Final state | 0.97731% | 0.0052957% | 0.0073193% | Real_10_28_32_44 | 0.97731% | 1.587 |
+| 4 | Dense distribution | 0.95191% | 0.0052957% | 0.0073193% | Real_10_28_32_13 | 0.95191% | 1.959 |
+| 6 | Final state | 0.99846% | 0.016454% | 0.0071465% | FFT4_8_24_32_19 | 0.97406% | 32.34 |
+| 6 | Dense distribution | 0.98152% | 0.016454% | 0.0071465% | FFT_10_24_32_12 | 0.84415% | 56.69 |
+
+### Verification
+
+NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.
+
 
 ## What happens over a longer cold-beam transient?
 
@@ -1551,14 +1726,15 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [xFit2](runs/xFit2/output/result.json) | 8494934 | NVIDIA H200 | 150 | 689531f8b0e8 | 7.7e-15 | 24 | 24 |
 | [xLong3](runs/xLong3/output/result.json) | 8494990 | NVIDIA A100 80GB PCIe | 3427 | 5ccb0f7d1fad | 5.4e-11 | 24 | 24 |
 | [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
+| [xTime](runs/xTime/output/result.json) | 8495299 | NVIDIA H200 | 3228 | ee126bc33af0 | 3.4e-16 | 944 | 654 |
 
-All 62,564 swapped-case checks and 61,491 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 63,508 swapped-case checks and 62,145 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 66 jobs used 26.6497 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 6 jobs and 1.5308 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 67 jobs used 27.5464 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 7 jobs and 2.4275 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 minutes=$4 mem=$5
-[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit|probe|wide|bench|sweep|trio|timetrio)[LTN][0-9]*$ ]]
+[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit|probe|wide|bench|sweep|trio|timetrio|finalfit|finaltime)[LTN][0-9]*$ ]]
 [[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
 test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
 D=stage/$A
@@ -29,7 +29,7 @@ if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
   cmp "runs/$fit/output/bank$d.npz" "$D/bank$d.npz"
  done
 fi
-if [[ $panel == timetrioL ]]; then
+if [[ $panel == timetrioL || $panel == finalfitL || $panel == finaltimeL ]]; then
  fit=xChunk3
  if grep -q xLong3 checks/three_freeze.json; then fit=xLong3; fi
  for pair in "checks/wide_shortlist.json shortlist.json" "checks/three_freeze.json freeze.json" \
@@ -38,6 +38,10 @@ if [[ $panel == timetrioL ]]; then
    git show "$commit:experiments/vlasov4d-onepct/$from" > "$D/$to"
    cmp "$from" "$D/$to"
  done
+fi
+if [[ $panel == finaltimeL ]]; then
+ git show "$commit:experiments/vlasov4d-onepct/checks/final_freeze.json" > "$D/final.json"
+ cmp checks/final_freeze.json "$D/final.json"
 fi
 if [[ $panel == benchL* ]]; then
  git show "$commit:experiments/vlasov4d-onepct/checks/wide_shortlist.json" > "$D/shortlist.json"

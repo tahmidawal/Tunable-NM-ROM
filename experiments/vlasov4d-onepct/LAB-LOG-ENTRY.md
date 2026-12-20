@@ -1,5 +1,41 @@
 # Vlasov–Poisson lane
 
+## Tuned comparison on the wider family
+
+**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.
+
+This repeat uses the same 4 test inputs per dimension at side 16. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on NVIDIA H200 job 8495299 with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model.
+
+
+| Fastest at equal batch 2 | 2D | 4D | 6D |
+|---|---|---|---|
+| Charge + energy | Factor | Factor | Factor |
+| Dense distribution | Factor | Factor | Factor |
+| Final state | Factor | Factor | Factor |
+
+Time ratios below divide the fastest eligible grid time by the reduced time. Above unity favors the reduced method. A dash means the method did not qualify.
+
+
+| Grid / model | Method | 2D | 4D | 6D |
+|---|---|---|---|---|
+| Charge + energy | Product | 1.235× | 1.109× | 1.669× |
+| Charge + energy | Factor | 1.469× | 1.551× | 5.193× |
+| Charge + energy | Global | 0.844× | 0.312× | — |
+| Dense distribution | Product | 1.329× | 1.387× | 2.909× |
+| Dense distribution | Factor | 1.612× | 1.592× | 8.188× |
+| Dense distribution | Global | 0.914× | 0.387× | — |
+| Final state | Product | 1.186× | 1.402× | 3.291× |
+| Final state | Factor | 1.447× | 1.475× | 9.736× |
+| Final state | Global | 0.802× | 0.389× | — |
+
+### What this tells us about dimension
+
+The compact factor state grows through 224 → 3,072 → 21,504 coefficients, a 96× increase overall. The fastest dense grids use 512 → 78,400 → 7,077,888 cells. The full position-grid product solver grows 6,750× in unknowns. The factor advantage for charge grows with dimension. For the dense distribution the first two point estimates are similar and the largest gain occurs in 6D.
+
+**These data do not establish $O(N)$ sampling.** The per-axis output side is fixed. The factor solver still visits a full spatial grid to evaluate the field coupling. It uses full training fields and evaluates the background on a velocity grid. Coefficients count evolving unknowns. Samples and arithmetic costs are separate quantities. The cost of dense output itself grows as $N^d$. A resolution sweep with independent sample-count tuning would be needed to test the proposed law.
+
+[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)
+
 ## Earlier wide-family comparison
 
 **Historical comparison only.** Every ratio in this earlier study uses the product-basis Galerkin solver at an untuned 64 RK4 steps in float64. The grids were tuned in float32 and float64 unless restricted to one precision. This solver advances a full position grid times a tensor product of per-axis learned velocity functions. It differs from the project’s small global bank. Both grid and product state counts can grow exponentially with dimension.
@@ -360,12 +396,82 @@ We regenerated the full training fields and measured the span on 24 development 
 | 6 | 768 | 3,072 | 3,072 | 1.0797% | 3.9166% | 6.5339% | — | — | 1148 |
 | 6 | 1536 | 6,144 | 6,144 | 0.46609% | 1.9139% | 1.3343% | 2048 | — | 2288 |
 
+### 2 dimensions
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 256 | Product_16_16_32_14 | 0.57644% | 0.5355 | 1.186× [1.173, 1.562] | 1.182 | 0.57644% |
+| Final state | Factor | 24 | 224 | Factor_14_16_32_14 | 0.47259% | 0.4389 | 1.447× [1.427, 1.933] | 0.6541 | 0.47254% |
+| Final state | Global | 96 | 192 | Global_192_96_64_14 | 0.45127% | 0.7915 | 0.802× [0.787, 1.092] | 1.012 | 0.45123% |
+| Final state | Grid | 0 | 512 | Real_16_32_32_40 | 0.98898% | 0.6349 | 1.000× [1.000, 1.000] | 1.27 | 0.98898% |
+| Charge + energy | Product | 24 | 256 | Product_16_16_32_4 | 0.63841% | 0.6434 | 1.235× [1.177, 1.239] | 1.401 | 0.63848% |
+| Charge + energy | Factor | 24 | 224 | Factor_14_16_64_4 | 0.47788% | 0.541 | 1.469× [1.441, 1.481] | 0.8358 | 0.47772% |
+| Charge + energy | Global | 96 | 192 | Global_192_96_64_4 | 0.45075% | 0.9415 | 0.844× [0.839, 0.850] | 1.221 | 0.3692% |
+| Charge + energy | Grid | 0 | 384 | Real_16_24_64_11 | 0.98221% | 0.7949 | 1.000× [1.000, 1.000] | 1.483 | 0.98015% |
+| Dense distribution | Product | 24 | 256 | Product_16_16_32_4 | 0.55177% | 0.6387 | 1.329× [1.320, 1.671] | 1.397 | 0.55184% |
+| Dense distribution | Factor | 24 | 224 | Factor_14_16_64_4 | 0.34701% | 0.5265 | 1.612× [1.594, 2.068] | 0.801 | 0.34697% |
+| Dense distribution | Global | 384 | 160 | Global_160_384_32_4 | 0.37579% | 0.9285 | 0.914× [0.906, 1.178] | 1.198 | 0.29539% |
+| Dense distribution | Grid | 0 | 512 | Real_16_32_32_12 | 0.89337% | 0.8487 | 1.000× [1.000, 1.000] | 1.701 | 0.89337% |
+
+### 4 dimensions
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 20,736 | Product_12_12_32_13 | 0.66559% | 1.132 | 1.402× [1.254, 1.403] | 2.182 | 0.66557% |
+| Final state | Factor | 24 | 3,072 | Factor_48_64_32_18 | 0.3335% | 1.076 | 1.475× [1.467, 1.476] | 1.721 | 0.33356% |
+| Final state | Global | 1536 | 2,048 | Global_2048_1536_32_13 | 0.62091% | 4.076 | 0.389× [0.383, 0.390] | 6.221 | 0.62993% |
+| Final state | Grid | 0 | 78,400 | Real_10_28_32_44 | 0.97731% | 1.587 | 1.000× [1.000, 1.000] | 2.829 | 0.98042% |
+| Charge + energy | Product | 24 | 20,736 | Product_12_12_32_4 | 0.52674% | 1.429 | 1.109× [1.093, 1.115] | 2.748 | 0.5267% |
+| Charge + energy | Factor | 24 | 3,072 | Factor_48_64_32_4 | 0.43499% | 1.021 | 1.551× [1.516, 1.669] | 1.655 | 0.4351% |
+| Charge + energy | Global | 1536 | 2,048 | Global_2048_1536_32_4 | 0.4357% | 5.08 | 0.312× [0.307, 0.338] | 7.793 | 0.47829% |
+| Charge + energy | Grid | 0 | 57,600 | Real_12_20_32_11 | 0.98764% | 1.584 | 1.000× [1.000, 1.000] | 2.907 | 0.98739% |
+| Dense distribution | Product | 24 | 20,736 | Product_12_12_32_4 | 0.42925% | 1.412 | 1.387× [1.253, 1.394] | 2.719 | 0.42924% |
+| Dense distribution | Factor | 24 | 3,072 | Factor_48_64_64_5 | 0.3111% | 1.231 | 1.592× [1.572, 1.607] | 1.971 | 0.3111% |
+| Dense distribution | Global | 1536 | 2,048 | Global_2048_1536_32_4 | 0.49447% | 5.066 | 0.387× [0.378, 0.387] | 7.757 | 0.49095% |
+| Dense distribution | Grid | 0 | 78,400 | Real_10_28_32_13 | 0.95191% | 1.959 | 1.000× [1.000, 1.000] | 3.601 | 0.90203% |
+
+### 6 dimensions
+
+| Output | Method | Runs | Unknowns | Pair setting | Worst | Pair ms | Grid / method | Single ms | Single worst |
+|---|---|---|---|---|---|---|---|---|---|
+| Final state | Product | 24 | 1,728,000 | Product_10_12_32_13 | 0.81019% | 8.222 | 3.291× [3.277, 3.305] | 9.977 | 0.81015% |
+| Final state | Factor | 24 | 21,504 | Factor_112_192_32_14 | 0.89132% | 2.779 | 9.736× [9.187, 9.750] | 3.533 | 0.89135% |
+| Final state | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Final state | Grid | 0 | 7,077,888 | FFT_8_24_32_47 | 0.99846% | 27.06 | 1.000× [1.000, 1.000] | 27.98 | 0.99845% |
+| Charge + energy | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.52543% | 10.22 | 1.669× [1.656, 1.671] | 12.42 | 0.5254% |
+| Charge + energy | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.44727% | 3.286 | 5.193× [4.958, 5.248] | 4.215 | 0.44722% |
+| Charge + energy | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Charge + energy | Grid | 0 | 4,096,000 | FFT_8_20_32_12 | 0.95045% | 17.07 | 1.000× [1.000, 1.000] | 18.49 | 0.9506% |
+| Dense distribution | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.5439% | 11.11 | 2.909× [2.904, 2.923] | 13.39 | 0.54387% |
+| Dense distribution | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.81954% | 3.949 | 8.188× [7.816, 8.211] | 4.97 | 0.81956% |
+| Dense distribution | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Dense distribution | Grid | 0 | 7,077,888 | FFT_8_24_32_12 | 0.98152% | 32.33 | 1.000× [1.000, 1.000] | 32.62 | 0.98149% |
+
+
+| Output | Method | Unknowns | ms per query | Training runs | Setup s |
+|---|---|---|---|---|---|
+| Final state | Product | 256 → 20,736 → 1,728,000 | 0.5355 → 1.132 → 8.222 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Final state | Factor | 224 → 3,072 → 21,504 | 0.4389 → 1.076 → 2.779 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Final state | Global | 192 → 2,048 → — | 0.7915 → 4.076 → — | 96 → 1,536 → — | 12.96 → 67.27 → — |
+| Final state | Grid | 512 → 78,400 → 7,077,888 | 0.6349 → 1.587 → 27.06 | 0 → 0 → 0 | No training |
+| Charge + energy | Product | 256 → 20,736 → 1,728,000 | 0.6434 → 1.429 → 10.22 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Charge + energy | Factor | 224 → 3,072 → 21,504 | 0.541 → 1.021 → 3.286 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Charge + energy | Global | 192 → 2,048 → — | 0.9415 → 5.08 → — | 96 → 1,536 → — | 12.96 → 67.27 → — |
+| Charge + energy | Grid | 384 → 57,600 → 4,096,000 | 0.7949 → 1.584 → 17.07 | 0 → 0 → 0 | No training |
+| Dense distribution | Product | 256 → 20,736 → 1,728,000 | 0.6387 → 1.412 → 11.11 | 24 → 24 → 24 | 1.335 → 2.282 → 41.14 |
+| Dense distribution | Factor | 224 → 3,072 → 21,504 | 0.5265 → 1.231 → 3.949 | 24 → 24 → 24 | 7.541 → 12.46 → 58.61 |
+| Dense distribution | Global | 160 → 2,048 → — | 0.9285 → 5.066 → — | 384 → 1,536 → — | 19.31 → 67.27 → — |
+| Dense distribution | Grid | 512 → 78,400 → 7,077,888 | 0.8487 → 1.959 → 32.33 | 0 → 0 → 0 | No training |
+
+
+NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.
+
 
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 62,564 swapped-case checks and 61,491 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 63,508 swapped-case checks and 62,145 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
@@ -375,7 +481,7 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. A fresh external cohort remains open. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 66 jobs used 26.6497 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 6 jobs and 1.5308 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 67 jobs used 27.5464 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 7 jobs and 2.4275 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8494990, 8494957.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8494990, 8494957, 8495299.
 Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

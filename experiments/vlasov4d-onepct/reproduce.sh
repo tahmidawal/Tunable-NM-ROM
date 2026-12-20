@@ -30,7 +30,7 @@ for a in runs/[ru][NLT][0-9]* runs/s[A-Z]* runs/w[A-Z]* runs/x[A-Z]*; do
 done
 "$PY" freeze_wide.py "${args[@]}"
 if test -f checks/three_freeze.json; then "$PY" freeze_three.py "${args[@]}"; fi
-if test -f checks/xTime.json; then "$PY" stats_three.py "${args[@]}"; "$PY" plot_three.py "${args[@]}"; fi
+if test -f checks/xTime.json; then "$PY" stats_three.py "${args[@]}"; "$PY" check_three.py; "$PY" plot_three.py "${args[@]}"; fi
 "$PY" wide_shortlist.py "${args[@]}"
 "$PY" wide_stats.py "${args[@]}"
 "$PY" check_wide_ratios.py

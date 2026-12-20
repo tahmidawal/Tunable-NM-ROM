@@ -230,3 +230,20 @@ def brackets(lines,log,sizes):
     headers=['Side','Match','Winner','Smaller position','Smaller velocity','Fewer steps']
     table(lines,headers,rows)
     table(log,headers,rows[-2:])
+
+
+def rate_windows(lines,log):
+    r=read('runs/aT/output/result.json')
+    archives=[np.load(f'runs/aT/output/ref{i}.npz') for i in range(len(r['params']))]
+    y=np.stack([2*np.fft.fft2(a['rate_rho'],norm='forward')[:,1,0].real for a in archives])
+    t=np.linspace(0,r['T'],y.shape[1]+1)[1:]
+    theory=read('checks/aT.json')['summary']['rate_median'][2]
+    windows=[]
+    for start in (8,10,12):
+        ix=t>=start
+        slope=np.polyfit(t[ix],np.log(abs(y[:,ix])).T,1)[0]
+        windows.append(f"{np.median(slope):.5g} over $[{start},{r['T']}]$")
+    text=("The reference itself gives median log-amplitude slopes of "+', '.join(windows)+
+          f", against a linear root of {theory:.5g}. These post-data windows show the sensitivity of the two-stream fit.")
+    lines.append(text)
+    log.append(text)

@@ -1,7 +1,8 @@
 # Vlasov–Poisson lane
 
-12 held-out cases, each on 9 output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
+12 held-out cases, each on nine output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 
+At side 160 the cold-beam ratio is 2.25× at the shared 1% threshold and 3.63× when the solver must also match the bank’s median and worst errors. The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.
 The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
 | Family | Side | Median | Worst | Full | Field | Misses | Slow | Encode ms | Solve ms | Decode ms | Total ms |
@@ -10,6 +11,7 @@ The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The 
 | Two-stream | 160 | 0.15921% | 0.16071% | 0.0048652% | 0.38421% | 0 | 0 | 0.15584 | 49.089 | 24.221 | 73.484 |
 | Cold beams | 160 | 0.22761% | 0.23937% | 0.037901% | 0.0034609% | 0 | 0 | 0.12127 | 7.1558 | 60.916 | 68.235 |
 
+The reference itself gives median log-amplitude slopes of 0.2455 over $[8,16.0]$, 0.31371 over $[10,16.0]$, 0.22903 over $[12,16.0]$, against a linear root of 0.27917. These post-data windows show the sensitivity of the two-stream fit.
 
 ## Field convergence
 
@@ -45,6 +47,13 @@ The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 16
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491546 | NVIDIA A100 80GB PCIe | 0.16067% | 51.774 | Real_6_40_72 | 0.82185% | 10.962 | 0.212× [0.206, 0.221] |
+| 48 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 50.61 | Real_6_40_72 | 0.8219% | 11.47 | 0.227× [0.223, 0.239] |
+| 64 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 51.882 | Real_6_40_72 | 0.8219% | 13.062 | 0.252× [0.242, 0.258] |
+| 80 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 54.285 | Real_6_40_72 | 0.8219% | 16.09 | 0.296× [0.293, 0.308] |
+| 96 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 57.748 | Real_6_40_72 | 0.8219% | 20.867 | 0.361× [0.355, 0.372] |
+| 112 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 63.53 | Real_6_40_72 | 0.8219% | 28.468 | 0.448× [0.431, 0.456] |
+| 128 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 72.605 | Real_6_40_72 | 0.8219% | 39.335 | 0.542× [0.532, 0.55] |
 | 144 | 8491541 | NVIDIA H200 | 0.16071% | 64.768 | Real_10_32_88 | 0.92863% | 29.164 | 0.45× [0.44, 0.458] |
 | 160 | 8491541 | NVIDIA H200 | 0.16071% | 73.184 | Real_10_32_88 | 0.92863% | 38.258 | 0.523× [0.518, 0.53] |
 
@@ -79,6 +88,21 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 |---|---|---|---|---|---|
 | 160 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
 | 160 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
+
+
+### Refined cold-beam measurements
+
+The refined cold-beam menu adds a Cartesian search after inspecting the first common-grid cases. All methods see the same sources. Any candidate above 1% on the first case is already ineligible. The refinement omits those clocks and preserves their raw scores. This cannot change eligibility on the complete cohort. Its intervals condition on that screen. Every surviving candidate and the bank are timed again together.
+
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 160 | 0.22761% / 0.23937% | 0.1315 / 7.32 / 61.84 / 69.3 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.514 / 42.7 / 110.9 / 156.1 | 2.25× [2.23, 2.26] | Delta_80_116_8 | 0.17441% / 0.17552% | 5.449 / 117.7 / 128.5 / 251.5 | 3.63× [3.61, 3.63] |
+
+
+| Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
+|---|---|---|---|---|---|
+| 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
+| 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 
 
 ## Coupled dimension test
@@ -154,13 +178,13 @@ The dimension advantage here belongs to separability. A single marginal is reuse
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 25,938 swapped-case checks and 25,938 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 34,566 swapped-case checks and 34,566 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 23 jobs used 9.6578 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 25 jobs used 11.9225 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491541.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491546, 8491541, 8491840.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

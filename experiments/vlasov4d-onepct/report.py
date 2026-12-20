@@ -32,7 +32,8 @@ def generate():
     before=runs['dL']
     count=m*len(a)
     worst={k:max(row['worst'][0] for row in z['grids'].values()) for k,z in a.items()}
-    lead=(f"{count} held-out cases, each on {len(sides)} output grids, passed the {target:.0%} perturbation target. "
+    number_words="zero one two three four five six seven eight nine ten".split()
+    lead=(f"{count} held-out cases, each on {number_words[len(sides)]} output grids, passed the {target:.0%} perturbation target. "
           f"The largest errors over the full ladder were "+', '.join(f"{pct(worst[k])} for {names[k]}" for k in a)+'.')
     lines=['# Accuracy and cost of the trained Vlasov–Poisson bank','',lead,
            f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
@@ -44,6 +45,14 @@ def generate():
         selected=revised['panels']
         if revised['focus']: selected['N']=revised['focus']
         leader(lines,selected,n)
+        if str(n) in revised['focus']:
+            best=revised['focus'][str(n)]
+            a0=best['matches']['Any_all']
+            a1=best['strict']['Any_all']
+            statement=(f"At side {n} the cold-beam ratio is {a0['ratio']:.3g}× at the shared {target:.0%} threshold and {a1['ratio']:.3g}× when the solver must also match the bank’s median and worst errors. "
+                "The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.")
+            lines.append(statement)
+            log.append(statement)
     elif Path("checks/matched.json").exists():
         matched=read("checks/matched.json")["panels"]
         lead_rows=[]
@@ -108,6 +117,8 @@ def generate():
     table(lines,['Family','Bank rate','Reference rate','Linear prediction','Fine gap','Time estimate'],
           [[names[k],*[f'{x:.6g}' for x in z['rate_median']],*map(pct,z['ref_worst'])] for k,z in a.items()])
     lines.append("The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
+    from report_revision import rate_windows
+    rate_windows(lines,log)
     lines.append("Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.")
     if 'fOrder' in proofs:
         from report_revision import orders

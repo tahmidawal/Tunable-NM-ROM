@@ -1,6 +1,6 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
-12 held-out cases, each on 9 output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
+12 held-out cases, each on nine output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.
 
 At side 160, the updated search gives these within-job comparisons. Each method meets the common threshold. The solver may be less accurate than the bank. A ratio above unity favors the bank.
@@ -9,8 +9,9 @@ At side 160, the updated search gives these within-job comparisons. Each method 
 |---|---|---|---|---|---|---|
 | Landau | 68.28 | 0.27494% | Lin4_0_160_48 | 25.14 | 0.30178% | 0.368× [0.363, 0.369] |
 | Two-stream | 73.18 | 0.16071% | Real_10_32_88 | 38.26 | 0.92863% | 0.523× [0.518, 0.53] |
-| Cold beams | 69.09 | 0.23937% | Delta_56_108_8 | 155.2 | 0.93851% | 2.25× [2.24, 2.26] |
+| Cold beams | 69.3 | 0.23937% | Delta_56_108_8 | 156.1 | 0.93851% | 2.25× [2.23, 2.26] |
 
+At side 160 the cold-beam ratio is 2.25× at the shared 1% threshold and 3.63× when the solver must also match the bank’s median and worst errors. The refined search conditions its intervals on the first-case rejection screen. Landau favors a linearized solver. Two-stream favors the local stencil by a small margin over the spectral solver.
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
 
@@ -111,6 +112,7 @@ Rates are medians per unit simulation time. Landau uses a damped cosine. Two-str
 | Cold beams | -0.515391 | -0.515491 | -0.515488 | 0.030878% | 0.0012846% |
 
 The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.
+The reference itself gives median log-amplitude slopes of 0.2455 over $[8,16.0]$, 0.31371 over $[10,16.0]$, 0.22903 over $[12,16.0]$, against a linear root of 0.27917. These post-data windows show the sensitivity of the two-stream fit.
 Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.
 
 ## Separate field checks for space and time
@@ -174,14 +176,31 @@ The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 16
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491546 | NVIDIA A100 80GB PCIe | 0.16067% | 51.774 | Real_6_40_72 | 0.82185% | 10.962 | 0.212× [0.206, 0.221] |
+| 48 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 50.61 | Real_6_40_72 | 0.8219% | 11.47 | 0.227× [0.223, 0.239] |
+| 64 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 51.882 | Real_6_40_72 | 0.8219% | 13.062 | 0.252× [0.242, 0.258] |
+| 80 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 54.285 | Real_6_40_72 | 0.8219% | 16.09 | 0.296× [0.293, 0.308] |
+| 96 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 57.748 | Real_6_40_72 | 0.8219% | 20.867 | 0.361× [0.355, 0.372] |
+| 112 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 63.53 | Real_6_40_72 | 0.8219% | 28.468 | 0.448× [0.431, 0.456] |
+| 128 | 8491546 | NVIDIA A100 80GB PCIe | 0.16071% | 72.605 | Real_6_40_72 | 0.8219% | 39.335 | 0.542× [0.532, 0.55] |
 | 144 | 8491541 | NVIDIA H200 | 0.16071% | 64.768 | Real_10_32_88 | 0.92863% | 29.164 | 0.45× [0.44, 0.458] |
 | 160 | 8491541 | NVIDIA H200 | 0.16071% | 73.184 | Real_10_32_88 | 0.92863% | 38.258 | 0.523× [0.518, 0.53] |
 
 
 | Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
 |---|---|---|---|---|---|---|
+| 32 | 0.273× [0.224, 0.277] | 0.224× [0.219, 0.231] | 0.268× [0.22, 0.272] | — | — | 0.212× [0.206, 0.221] |
+| 48 | 0.293× [0.248, 0.298] | 0.242× [0.237, 0.245] | 0.288× [0.245, 0.293] | — | — | 0.227× [0.223, 0.239] |
+| 64 | 0.314× [0.264, 0.319] | 0.265× [0.261, 0.272] | 0.305× [0.26, 0.309] | — | — | 0.252× [0.242, 0.258] |
+| 80 | 0.349× [0.319, 0.353] | 0.313× [0.309, 0.317] | 0.342× [0.313, 0.348] | — | — | 0.296× [0.293, 0.308] |
+| 96 | 0.4× [0.379, 0.407] | 0.379× [0.372, 0.389] | 0.395× [0.373, 0.402] | — | — | 0.361× [0.355, 0.372] |
+| 112 | 0.481× [0.444, 0.483] | 0.458× [0.435, 0.469] | 0.47× [0.445, 0.478] | — | — | 0.448× [0.431, 0.456] |
+| 128 | 0.558× [0.548, 0.562] | 0.547× [0.543, 0.552] | 0.547× [0.542, 0.552] | — | — | 0.542× [0.532, 0.55] |
 | 144 | 0.458× [0.451, 0.464] | 0.456× [0.445, 0.465] | 0.455× [0.446, 0.462] | — | — | 0.45× [0.44, 0.458] |
 | 160 | 0.535× [0.53, 0.541] | 0.528× [0.524, 0.534] | 0.529× [0.524, 0.535] | — | — | 0.523× [0.518, 0.53] |
+
+
+![Stage times and eligible solver times with worst errors](figures/rT0.png)
 
 
 ![Stage times and eligible solver times with worst errors](figures/rT1.png)
@@ -250,6 +269,39 @@ Each column shows the nearest smaller value tested with the other two coordinate
 | 160 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
 | 160 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
 
+
+### Cold beams after the finer search
+
+The refined cold-beam menu adds a Cartesian search after inspecting the first common-grid cases. All methods see the same sources. Any candidate above 1% on the first case is already ineligible. The refinement omits those clocks and preserves their raw scores. This cannot change eligibility on the complete cohort. Its intervals condition on that screen. Every surviving candidate and the bank are timed again together.
+
+| Side | Job | GPU | Candidates | Screen failures | Timed |
+|---|---|---|---|---|---|
+| 160 | 8491840 | NVIDIA H200 | 477 | 404 | 73 |
+
+Cold beams at two tolerances. The shared threshold allows up to 1% for each method. The stricter search also requires the solver to match or improve both the bank median and its worst error. Both limits and the winner are recomputed in each paired bootstrap draw. Errors show median / worst. Times give encode / solve / output / total in ms. Output includes interpolation for transferred solutions and reconstruction for the bank.
+
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 160 | 0.22761% / 0.23937% | 0.1315 / 7.32 / 61.84 / 69.3 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.514 / 42.7 / 110.9 / 156.1 | 2.25× [2.23, 2.26] | Delta_80_116_8 | 0.17441% / 0.17552% | 5.449 / 117.7 / 128.5 / 251.5 | 3.63× [3.61, 3.63] |
+
+
+| Side | Delta | FD8 | FFT | Real |
+|---|---|---|---|---|
+| 160 | 2.25× [2.23, 2.26] | 6.22× [6.19, 6.24] | 2.55× [2.31, 2.56] | 5.98× [5.98, 5.99] |
+
+
+#### Where the cold-beam search stops
+
+Each column shows the nearest smaller value tested with the other two coordinates and method fixed. If that point passes, the next failing point below it is also shown where available. Errors are case maxima except for entries labeled screen, which already failed on the first case. Short marches include timed linear interpolation to the required frames. Eligibility for the stricter match also depends on the median.
+
+| Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
+|---|---|---|---|---|---|
+| 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
+| 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
+
+
+![Refined menu stage times and errors](figures/uN3.png)
+
 The raw checks rescore a fixed sub-lattice without any reference projections. Sparse samples can miss errors elsewhere. The full grid remains the qualification metric.
 
 | Run | Sides | Worst raw sample error | Rejected swaps | Rejected shifts |
@@ -259,7 +311,9 @@ The raw checks rescore a fixed sub-lattice without any reference projections. Sp
 | rN1 | 2 | 0.46166% | 8 | 8 |
 | rN2 | 1 | 0.46166% | 4 | 4 |
 | rN3b | 1 | 0.46166% | 4 | 4 |
+| rT0 | 7 | 0.16312% | 28 | 28 |
 | rT1 | 2 | 0.16312% | 8 | 8 |
+| uN3 | 1 | 0.46166% | 4 | 4 |
 
 
 ## Dimension study with oblique waves
@@ -610,11 +664,13 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [rN1](runs/rN1/output/result.json) | 8491545 | NVIDIA A100 80GB PCIe | 4669 | 1361d77ca49a | 1.2e-14 | 2392 | 2392 |
 | [rN2](runs/rN2/output/result.json) | 8491543 | NVIDIA H200 | 2332 | 1361d77ca49a | 6.6e-15 | 1196 | 1196 |
 | [rN3b](runs/rN3b/output/result.json) | 8491622 | NVIDIA H200 | 2504 | 1d8b93d0eef8 | 9.3e-15 | 1196 | 1196 |
+| [rT0](runs/rT0/output/result.json) | 8491546 | NVIDIA A100 80GB PCIe | 5164 | 1361d77ca49a | 5.1e-13 | 7636 | 7636 |
 | [rT1](runs/rT1/output/result.json) | 8491541 | NVIDIA H200 | 2610 | 1361d77ca49a | 2.3e-15 | 2264 | 2264 |
+| [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 25,938 swapped-case checks and 25,938 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 34,566 swapped-case checks and 34,566 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 23 jobs used 9.6578 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 25 jobs used 11.9225 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

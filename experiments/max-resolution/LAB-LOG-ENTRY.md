@@ -6,7 +6,7 @@ The blind test requires median and worst sampled error at or below 1%. Each fami
 
 For single requests and batches of 16, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair and double shear. For batches of 64, both methods qualified in **3 of 8** comparisons. The model led on two-stream. The standard solver led on vortex pair. The methods tied on double shear.
 
-Times are milliseconds per query. Read **M / S** as model / standard. Read each **error** as median / worst on sealed single queries. B gives the number processed together. Each verdict compares time through the common grid, including each method’s conversion. Output is the remaining identical operation, timed separately on single queries. Each batch is scored after that operation. The family tables give its own error. Ratios divide standard time by model time. A ratio above one favors the model outside the timing band. “Only” identifies the sole qualifying method. A dash means no value is available.
+Times are milliseconds per query. Read **M / S** as model / standard. Read each **error** as median / worst on sealed single queries. B gives the number processed together. Each verdict compares time through the common grid, including each method’s conversion. Output is the remaining identical operation, timed separately on single queries. Each batch is scored after that operation. The family tables give its own error. Where the standard solver is slower in a batch, **S min** also gives the cheaper single-request time and the resulting ratio if both sides qualify. The first line and figures keep the measured batch comparison. Ratios divide standard time by model time. A ratio above one favors the model outside the timing band. “Only” identifies the sole qualifying method. A dash means no value is available.
 
 Only settings with development median ≤ 0.7% and worst ≤ 1% entered the test. The blind choice is the fastest of these on development. There is no replacement. The same model and standard settings are used at every batch size.
 
@@ -16,39 +16,72 @@ Only settings with development median ≤ 0.7% and worst ≤ 1% entered the test
 | Burgers 3D | — | 0.3408% / 1.099% | — / 0.41811 | — / 48.38 | neither | — / 47.902 | neither | — / 41.765 | neither |
 | Vortex pair | 0.546% / 0.8992% | 0.2415% / 0.87% | 0.20015 / 0.20082 | 4.4148 / 1.7937 | standard 0.40629× | 0.52506 / 0.1996 | standard 0.38015× | 0.12221 / 0.048084 | standard 0.39346× |
 | Double shear | 0.4282% / 0.7069% | 0.4392% / 0.7451% | 0.82357 / 0.84243 | 4.1205 / 1.7894 | standard 0.43426× | 0.6574 / 0.432 | standard 0.65712× | 0.29757 / 0.33147 | tie 1.1139× |
-| NS 3D span | 0.4783% / 1.587% | 0.3066% / 1.145% | 5.6116 / 5.6078 | 12.564 / 72.468 | neither | 3.0087 / 80.608 | neither | 1.9417 / 84.27 | neither |
-| NS 3D head | 0.1652% / 1.573% | 0.3066% / 1.145% | 5.6244 / 5.6078 | 23.858 / 72.468 | neither | 6.2827 / 80.608 | neither | 5.4079 / 84.27 | neither |
-| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444 | model 9.2808× | — / — | memory limit |
+| NS 3D span | 0.4783% / 1.587% | 0.3066% / 1.145% | 5.6116 / 5.6078 | 12.564 / 72.468 | neither | 3.0087 / 80.608<br>S min 72.468 | neither | 1.9417 / 84.27<br>S min 72.468 | neither |
+| NS 3D head | 0.1652% / 1.573% | 0.3066% / 1.145% | 5.6244 / 5.6078 | 23.858 / 72.468 | neither | 6.2827 / 80.608<br>S min 72.468 | neither | 5.4079 / 84.27<br>S min 72.468 | neither |
+| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444<br>S min 44.823 | model 9.2808×<br>S min 8.96× | — / — | memory limit |
 | Two-stream | 0.6987% / 0.7817% | 0.7764% / 0.9346% | 8.8437 / 8.8439 | 15.719 / 23.338 | model 1.4847× | 1.8057 / 13.982 | model 7.7431× | 0.98514 / 13.304 | model 13.504× |
 
-| No speed comparison on single requests | Development cases | Model | Standard |
-| --- | --- | --- | --- |
-| Burgers 2D | 16 | no development pass | no development pass |
-| Burgers 3D | 16 | no development pass | accuracy miss |
-| NS 3D span | 16 | accuracy miss | accuracy miss |
-| NS 3D head | 16 | accuracy miss | accuracy miss |
+**One case out of 16 exceeded 1% for each failed setting below.** Development and sealed cohorts each have 16 cases. Case indices start at zero within each cohort. If a side had no pass, its row shows the smallest worst error in the failed phase for diagnosis. The excess is in percentage points (pp). $\nu$ is viscosity.
+
+| No paired time at target | Model | Standard |
+| --- | --- | --- |
+| Burgers 2D | no development pass · Bank R384 64/50 · development case 10 ($\nu=0.010718$) · 1.633% (+0.633 pp) | no development pass · CC 96/30 · development case 14 ($\nu=0.013799$) · 1.075% (+0.075 pp) |
+| Burgers 3D | no development pass · Bank R640 40/50 · development case 7 ($\nu=0.014773$) · 1.206% (+0.206 pp) | accuracy miss · CC 56/25 · sealed case 1 ($\nu=0.011057$) · 1.099% (+0.099 pp) |
+| NS 3D span | accuracy miss · Span R112 64/20 · sealed case 1 ($\nu=0.00050085$) · 1.587% (+0.587 pp) | accuracy miss · Spectral 96/90 · sealed case 1 ($\nu=0.00050085$) · 1.145% (+0.145 pp) |
+| NS 3D head | accuracy miss · Head R96 128/30 · sealed case 1 ($\nu=0.00050085$) · 1.573% (+0.573 pp) | accuracy miss · Spectral 96/90 · sealed case 1 ($\nu=0.00050085$) · 1.145% (+0.145 pp) |
+
+The primary misses were 0.075–0.633 pp over the limit. In NS 3D, sealed case 1 had the lowest drawn viscosity, $\nu\approx 5.0\times 10^{-4}$, near the family minimum. Bank-only, learned head and spectral errors on that same case were 1.587% / 1.573% / 1.145%. The blind bank-only and head fits at time zero were 0.09648% and 0.1598%. On the difficult draws, initial errors for the full-width Burgers square, primary Burgers cube and widest NS span were 0.03% / 0.04% / 0.07%, respectively. The bank already fit the initial fields well below the target. The misses arose at later times. These measurements cannot separate the growth of initial error from error introduced during evolution.
+
+On Landau the model’s advantage grew from 2.1481× for single requests to **8.96×** at batch 16. The model took 5.0043 ms per request. The standard solver was faster running one request at a time (44.823 ms) than in batches (46.444 ms). Batching both gives 9.2808×.
 
 **Optimistic.** This table selects again using the evaluation measurements. Of 584 development settings, 187 passed. All 187 were evaluated, followed by 32 batch timings of selected settings. The oracle uses the fastest qualifying measured single-query time on the evaluation cases, even if a different setting passed earlier. It only searches the development passes. Timing noise can also favor a chosen minimum. Batched results retain the selected single-query settings.
+
+**NS 3D’s “standard only” result depends on where the model menu ended.** The oracle searched only the 187 primary development passes across all families. Spectral 104/100 passed at 121.3 ms. The sealed worst for the bank-only model fell from 1.587% at width 112 and 20 steps to 1.289% at the upper limits of width 128 and 30 steps. The search ended while that error was still falling. Performance beyond those limits is unknown.
 
 For single requests, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair and double shear. For batches of 16, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair. The methods tied on double shear. For batches of 64, both methods qualified in **3 of 8** comparisons. The model led on double shear and two-stream. The standard solver led on vortex pair.
 
 | Comparison | Model error | Standard error | Output ms M / S | B1 ms M / S | B1 verdict | B16 ms M / S | B16 verdict | B64 ms M / S | B64 verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D | — | — | — / — | — / — | neither | — / — | neither | — / — | neither |
-| Burgers 3D | — | 0.3044% / 0.9204% | — / 0.44585 | — / 53.77 | standard only | — / 71.027 | standard only | — / 65.867 | standard only |
+| Burgers 3D | — | 0.3044% / 0.9204% | — / 0.44585 | — / 53.77 | standard only | — / 71.027<br>S min 53.77 | standard only | — / 65.867<br>S min 53.77 | standard only |
 | Vortex pair | 0.54% / 0.8493% | 0.2754% / 0.982% | 0.20066 / 0.19939 | 4.3919 / 1.7523 | standard 0.39899× | 0.47522 / 0.20566 | standard 0.43277× | 0.12441 / 0.046546 | standard 0.37414× |
 | Double shear | 0.393% / 0.6765% | 0.4392% / 0.7451% | 0.8401 / 0.84243 | 3.8316 / 1.7894 | standard 0.467× | 0.41316 / 0.432 | tie 1.0456× | 0.13973 / 0.33147 | model 2.3723× |
-| NS 3D span | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31 | standard only | — / 138.07 | standard only |
-| NS 3D head | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31 | standard only | — / 138.07 | standard only |
-| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444 | model 9.2808× | — / — | memory limit |
+| NS 3D span | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31<br>S min 121.3 | standard only | — / 138.07<br>S min 121.3 | standard only |
+| NS 3D head | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31<br>S min 121.3 | standard only | — / 138.07<br>S min 121.3 | standard only |
+| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444<br>S min 44.823 | model 9.2808×<br>S min 8.96× | — / — | memory limit |
 | Two-stream | 0.6987% / 0.7817% | 0.7764% / 0.9346% | 8.8437 / 8.8439 | 15.719 / 23.338 | model 1.4847× | 1.8057 / 13.982 | model 7.7431× | 0.98514 / 13.304 | model 13.504× |
 
-| No speed comparison on single requests | Development cases | Model | Standard |
-| --- | --- | --- | --- |
-| Burgers 2D | 16 | no development pass | no development pass |
-| Burgers 3D | 16 | no development pass | pass |
-| NS 3D span | 16 | no evaluation pass | pass |
-| NS 3D head | 16 | no evaluation pass | pass |
+**One case out of 16 exceeded 1% for each failed setting below.** Development and sealed cohorts each have 16 cases. Case indices start at zero within each cohort. If a side had no pass, its row shows the smallest worst error in the failed phase for diagnosis. The excess is in percentage points (pp). $\nu$ is viscosity.
+
+| No paired time at target | Model | Standard |
+| --- | --- | --- |
+| Burgers 2D | no development pass · Bank R384 64/50 · development case 10 ($\nu=0.010718$) · 1.633% (+0.633 pp) | no development pass · CC 96/30 · development case 14 ($\nu=0.013799$) · 1.075% (+0.075 pp) |
+| Burgers 3D | no development pass · Bank R640 40/50 · development case 7 ($\nu=0.014773$) · 1.206% (+0.206 pp) | pass |
+| NS 3D span | no evaluation pass · Span R128 128/30 · sealed case 1 ($\nu=0.00050085$) · 1.289% (+0.289 pp) | pass |
+| NS 3D head | no evaluation pass · Head R96 128/30 · sealed case 1 ($\nu=0.00050085$) · 1.573% (+0.573 pp) | pass |
+
+#### Worst-guarded selection, median-scored
+
+Both sides still had to pass the 16-case development screen (median ≤ 0.7% and worst ≤ 1%). Only the sealed scoring rule changes. The NS 3D single-query ratios of 5.77× for bank-only and 3.04× for the head, and the raw batch-16 bank-only ratio of 26.8×, use Spectral 96/90. Keeping the median margin alone would have selected Spectral 72/55. With just the 1% median target, Spectral 64/45 took 12.9 ms on development but reached 32.89% on its worst draw. The worst-case guard forced the more expensive comparator.
+
+#### Median-only selection and scoring
+
+**In-sample on the 16 development cases, not run on sealed cases.** On each side choose the fastest numerically accepted setting with development median ≤ 1%. Drop both the 0.7% margin and the worst-case guard. These single-query times through the common grid and errors come from the same development runs. The selection rule has no sealed test, even where a setting also appeared in the guarded study.
+
+| Problem | Model | Model ms | Median / worst | Standard | Standard ms | Median / worst | Standard / model |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | Bank R128 24/10 | 8.1607 | 0.7491% / 5.032% | CC 40/20 | 22.558 | 0.8771% / 10.51% | 2.76× |
+| Burgers 3D | Bank R128 16/15 | 16.543 | 0.7732% / 6.278% | CC 28/20 | 25.396 | 0.8671% / 2.473% | 1.54× |
+| Vortex pair | Bank R12 16/5 | 4.1656 | 0.8935% / 1.428% | Spectral 22/12 | 1.5979 | 0.3654% / 1.014% | 0.38× |
+| Double shear | Bank R12 336/5 | 3.746 | 0.5262% / 0.8098% | Strip 640/10 | 1.7125 | 0.8029% / 1.336% | 0.46× |
+| NS 3D span | Span R96 64/15 | 9.0174 | 0.5172% / 1.226% | Spectral 64/45 | 12.886 | 0.9253% / 32.89% | 1.43× |
+| NS 3D head | Head R96 128/10 | 16.91 | 0.3607% / 1.069% | Spectral 64/45 | 12.886 | 0.9253% / 32.89% | 0.76× |
+| Landau | Bank R16 64/192 | 18.445 | 0.773% / 0.9079% | Spectral Strang 44/56 | 39.679 | 0.8674% / 0.9876% | 2.15× |
+| Two-stream | Bank R12 32/128 | 13.057 | 0.8628% / 1.52% | Spectral Strang 32/80 | 18.47 | 0.9211% / 1.188% | 1.41× |
+
+**Why the earlier NS 3D results differ.** For each model, keep development settings that improve median error over every faster setting. For each one, find the fastest spectral solver with the same or lower median error. Across this full range, including medians above 1%, the bank-only model was 1.6–3.2× faster and the head 2.0–2.4× faster before shared output. This is consistent in scale with the [earlier NS 3D study](../conv-ns3d/v2/MATCHES.md), which reported a provisional 2.4–2.9× for the accurate width-128 head at output spacing 0.04, including delivery. Matching typical errors asks a different question from requiring every case to stay within 1%.
+
+#### Earlier results and boundary checks
 
 A7’s replacement search could skip cheaper passes. Its large three-dimensional flow ratios depended on an incomplete spectral search. The new protocol expands the menus, increases both cohorts, requires headroom during development and tests every development pass. The oracle is separate from the locked choices. We also separate reconstruction fidelity from reference accuracy in the earlier float32 probes.
 
@@ -62,7 +95,13 @@ The earlier float32 direct decoder ran at highest matmul precision. In the paire
 
 **Post-data sensitivity.** A12 keeps the 16 difficult development draws from each of these families. It uses 16 new sealed evaluation cases per family. The Burgers menus extend to the full frozen bank widths. The shear menu reaches beyond the original strip choice. Each new job retests every previous development pass and includes larger sources. Every setting now pays a nonzero conversion to its common grid. The menus respond to the first screens and the grid conversion cost has changed. Use these as separate comparisons. They cannot replace a blank in the primary table. See the [registered schedules](edge12.json), [measurements](boundary-points.csv) and [paired rows](boundary-comparisons.csv).
 
-**Separate findings.** In the square, CC 108/25 passed. The best model worst case on 16 development draws was 1.34%, so no model reached evaluation. In the cube, Bank R896 32/25 passed alongside CC 56/25. CC was 9.1335× faster for a single request and led at every batch size. On double shear the model led at batch 64 by 1.2546× with the new grid and evaluation draw. The primary comparison tied there. Several settings still touch a tested limit. These menus establish only measured choices.
+**Burgers 2D.** The frozen bank missed the strict rule at every tested width. Even at full width 512, development case 10 reached 1.34%. The other 15 cases at this setting passed. Only CC 108/25 among the blind choices passed on the new evaluation draw.
+
+**Burgers 3D.** The first tested width to clear development was 896. Bank R896 32/25 and CC 56/25 both passed on the sealed draw. The model took 9.13× as long as CC for single requests and 8.19× as long per query at batch 16.
+
+The CC slowdown between phases is unexplained. Across the 15 primary cube schedules retested, evaluation times were 21%–31% higher than development times. In the separate boundary job, CC 56/25 rose from 36.529 to 43.18 ms (18.2%). On development clocks for both methods, the model took 10.8× as long as CC. The phases used different draws, so timing drift and case difficulty are confounded.
+
+**Double shear.** The model led at batch 64 by 1.2546× with the new grid and evaluation draw. The primary comparison tied there. Several settings still touch a tested limit.
 
 #### A12 blind
 
@@ -80,7 +119,9 @@ The earlier float32 direct decoder ran at highest matmul precision. In the paire
 | Burgers 3D | 0.1406% / 0.716% | 0.3911% / 0.7332% | 0.5329 / 0.51492 | 394.39 / 43.18 | standard 0.10949× | 339.7 / 41.466 | standard 0.12207× | 336.41 / 36.297 | standard 0.1079× |
 | Double shear | 0.414% / 0.9161% | 0.5338% / 0.9395% | 1.1108 / 1.1164 | 4.2332 / 2.2036 | standard 0.52054× | 0.78647 / 0.68841 | tie 0.87532× | 0.42208 / 0.56023 | model 1.3273× |
 
-Landau job 8494960 exhausted memory during warm-up of the vectorized conversion. Autotuning a float64 transpose of shape 64 × 2 × 80 × 80 × 80 × 80 needed another 41.94304 GB. We excluded the entire allocation, including its completed single requests. Amendment A11 reserves 3 common-grid buffers for that conversion. Job 8495253 repeated the full study with new disjoint development and evaluation draws. Only that job contributes Landau results.
+Landau job 8494960 exhausted memory during warm-up of the vectorized conversion. Autotuning a float64 transpose of shape 64 × 2 × 80 × 80 × 80 × 80 needed another 41.94304 GB. We excluded the entire allocation, including its completed single requests. Amendment A11 reserves 3 common-grid buffers for that conversion. Job 8495253 repeated the full study with new disjoint development and evaluation draws. Only that job contributes to the primary Landau comparisons.
+
+**Corroboration only.** Before the memory failure, [job 8494960](runs/landaup_1/archive/output/result.json) completed its sealed single requests with the same blind choices as the replacement. Bank R16 64/224 took 20.813 ms (0.5957% / 0.7489% median / worst) and Spectral Strang 44/64 took 44.801 ms (0.6958% / 0.7939%), a **2.153×** model advantage. The jobs used different draws. These earlier times are excluded from the rankings, paired results and verification totals.
 
 Numerical checks admitted 1,128 cells and rejected 36. On 18,048 saved returns, the largest reconstruction discrepancy was 2.59e-11. Independent local scoring differed by at most 1.67e-16. Deliberately swapping cases or shifting times changed scores by at least 0.00736 and 0.0745, respectively, above the required 1e-07. The maximum accepted stage-sum gap was 3.309%.
 

@@ -25,6 +25,8 @@ Open diagnostic cases only. Sample uses times [8, 16] and full uses [4, 8, 12, 1
 
 The resolution control kept the old test set. Minimum column coverage fell to 92.936% on Landau. This limits what that retraining comparison can isolate. Neither retrained bank was used for qualification.
 
+![Worst error on each output grid](figures/accuracy.png)
+
 ## Fresh cases and complete queries
 
 Each case uses the largest $\|f-f_{\rm ref}\|_2/\|f_{\rm ref}-F\|_2$ at the requested times. Full uses $\|f_{\rm ref}\|_2$ instead. Field measures the largest absolute difference in electric energy divided by the largest sampled reference energy including initialization.
@@ -103,8 +105,9 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [aT](runs/aT/output/result.json) | 8490453 | NVIDIA H200 | 124 | a17ca2453eaa | 4e-15 | 36 | 36 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
+| [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 5 jobs used 0.1722 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 6 jobs used 0.1850 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 ## Glossary
 

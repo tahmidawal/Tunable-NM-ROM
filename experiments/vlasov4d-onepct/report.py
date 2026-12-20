@@ -59,6 +59,7 @@ def generate():
     lo=min(v['seen'] for v in before['operators'].values())
     core.append(f"The resolution control kept the old test set. Minimum column coverage fell to {pct(lo)} on Landau. This limits what that retraining comparison can isolate. Neither retrained bank was used for qualification.")
     lines+=core
+    lines+=['','![Worst error on each output grid](figures/accuracy.png)']
     lines+=['','## Fresh cases and complete queries','',
             r"Each case uses the largest $\|f-f_{\rm ref}\|_2/\|f_{\rm ref}-F\|_2$ at the requested times. Full uses $\|f_{\rm ref}\|_2$ instead. Field measures the largest absolute difference in electric energy divided by the largest sampled reference energy including initialization.",
             "Full and field columns show case maxima. The reference is a refined numerical solution. Sampled agreement on coarse grids does not imply that a grid resolves the cold beams. Timings are medians across repetitions and then cases in milliseconds. Stage medians need not add to the median total. Compare clocks only within each family and job."]

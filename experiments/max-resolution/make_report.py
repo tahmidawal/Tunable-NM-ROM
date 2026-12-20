@@ -43,7 +43,7 @@ def exclusions(panels):
             if not bad:
                 continue
             counts=Counter(map(status,bad))
-            rows.append([p.name,'development' if dev else 'held-out',len(bad),
+            rows.append([p.name+(' · endpoint' if p.cfg.get('endpoint') else ''),'development' if dev else 'held-out',len(bad),
                          counts['nonfinite'],counts['error above unity'],counts['solver gate'],
                          counts['audit failed'],seq(sorted(set(LABEL[r['method']] for r in bad)))])
     return table(['Family','Cases','Rejected','Nonfinite','Error above unity','Solver failed',
@@ -171,6 +171,41 @@ def sensitivity(panels):
                 lines.append([p.name,LABEL[k],seq(ns),before,after])
     return table(['Family','Model','n','Own-grid inputs','Charged conversion'],lines) if lines else (
         'Charging both methods for input conversion did not change any verdict.')
+
+
+def delivery_cost(panels):
+    lines=[]
+    for p in panels:
+        n=p.sides[-1]
+        for k in p.models:
+            for mode in ('transfer','direct','float32'):
+                if mode not in p.modes:
+                    continue
+                a,b,q,v=p.pair(k,n,mode)
+                lines.append([p.name+' · '+LABEL[k],p.side_label(n),
+                              'Coarse + lift' if mode=='transfer' else 'Direct '+('float32' if mode=='float32' else 'float64'),
+                              a['mesh'],number(ms(a,'decode')),number(ms(a)),score(a),ratios(q)[0],v])
+    return table(['Family','n','Output method','Bank n','Decode ms','Total ms','Median / worst*','Ratio','Faster'],lines)
+
+
+def split_notes(panels):
+    failed=[f"{p.name} · {LABEL[r['method']]} · {MODES[r['mode']]} · $n={r['side']}$ ({pct(r['gap'])})"
+            for p in panels for r in p.test if r['model'] and r['accepted'] and not valid_split(r)]
+    note=(f"Stage sums must be within {pct(PLAN['additivity'])} of the independent total. "
+          "When this fails, only the total counts. The component bars and the corresponding stage fit observations are omitted.")
+    return note+(' Excluded splits include '+', '.join(failed)+'.' if failed else ' All splits passed.')
+
+
+def history_cube(p):
+    lines=[]
+    for r in p.rows('model','Model',True):
+        n=r['side']
+        for mode in ('coarse','native'):
+            b=p.index.get((mode,'CC',n))
+            if b and b['qualifies']:
+                lines.append([p.side_label(n),number(ms(r)),score(r),mode,b['mesh'],number(ms(b)),score(b),
+                              f'{ms(r)/ms(b):,.2f}×'])
+    return table(['n','Direct ms','Model median / worst*','CC','CC n','CC ms','CC median / worst*','Direct / CC'],lines)
 
 
 def changed_nodes(panels):
@@ -322,9 +357,13 @@ def historical(p):
     out=['### '+p.name]
     if p.cfg.get('replication'):
         out.append('Separate fresh-case replication after the original Burgers miss. It used the original cases for development. Its clocks remain separate.')
+        out.append(history_cube(p))
         for r in ('coarse',):
             out.append(classical_table(p,r))
         return '\n\n'.join(out)
+    if p.tag=='b3':
+        out.extend(['These within-job comparisons use the original direct decoder and qualifying native CC runs.',
+                    history_cube(p)])
     draws=np.random.default_rng(PLAN['seed']).integers(0,PLAN['cases'],(PLAN['bootstrap'],PLAN['cases']))
     for role in ('native','continuity'):
         out.append('#### '+ROLES[role])
@@ -365,7 +404,8 @@ def calibration(original):
         ratios.append(ratio)
         lines.append([n,number(ms(a,'decode')),number(ms(b,'decode')),f'{ratio:.3f}×',
                       number(ms(a)),number(ms(b)),score(a),score(b)])
-    note=(f"In a paired check on job {d['job']}, the tiled vortex decoder was {min(ratios):.3f}× to {max(ratios):.3f}× faster. "
+    note=(f"In a paired check on job {d['job']}, the tiled vortex decoder was {min(ratios[-3:]):.3f}× to {max(ratios[-3:]):.3f}× faster "
+          f"on the largest three common sizes. At $n={lines[-3][0]}$ decode fell from {lines[-3][1]} to {lines[-3][2]} ms. "
           "The old implementation scattered modes into a full complex grid for a two-dimensional inverse transform. "
           "The replacement uses a one-dimensional inverse transform and evaluates the other coordinate by matrix multiplication. "
           "Large fields are returned in strips. The change also reduces workspace. The old flat vortex decode fit is withdrawn.")
@@ -466,6 +506,7 @@ def build(panels,stats,old,prior,charts):
     r=raw['b3'].rows('coarse','CC')[0]
     a3=raw['b3x']
     losses=a3.wins('Model','slower')
+    losses_factor=[ms(t['model'])/ms(t['standard']) for t in a3.pairs['Model'] if t['n'] in losses]
     cube=next(p for p in panels if p.tag=='b3')
     latest=cube.pair('Model',cube.sides[-1])
     change=(f"The original {initial} of {eligible} count is retired. It charged the model for evaluating every point, "
@@ -474,14 +515,15 @@ def build(panels,stats,old,prior,charts):
             "Its change in win count cannot be assigned to a single modification.")
     burg=(f"Burgers in three dimensions was a **loss for full bank evaluation**. "
           f"Originally CC on side {r['mesh']} scored {pct(r['error'])}* on evaluation, so the no-fallback rule left the comparison unclassified. "
-          f"On fresh cases the original direct model lost at $n$ = {seq(losses)}. "
+          f"Native CC beat the direct model wherever both qualified. On fresh cases at $n$ = {seq(losses)} "
+          f"the direct model took {min(losses_factor):.2f}× to {max(losses_factor):,.2f}× as long as coarse CC. "
           f"The new symmetric outcome at $n={cube.sides[-1]}$ is **{latest[3]}** "
           f"with a standard/model ratio of {ratios(latest[2])[0]}.")
     lines+=['## What changed from the first report',change,burg,note,tbl,
             '### Charging both methods for input conversion',sensitivity(panels),
             '### When the bank is evaluated at every output point',headline(panels,'direct'),
             plot('direct-overview','Full direct bank evaluation against the coarse comparator'),
-            summary(panels,'direct'),
+            summary(panels,'direct'),'### Cost of each output method on the largest grid',delivery_cost(panels),
             'The direct results use the same frozen coefficients and schedule choices as the transfer comparison where they are available. '
             'Float32 changes only the Burgers decoder. Both precision conversions are inside the measurement. '
             'The earlier near-linear decode observation was specific to direct evaluation of the Burgers coordinate network.',
@@ -520,14 +562,14 @@ def build(panels,stats,old,prior,charts):
             'Distance is the smallest maximum absolute coordinate difference over comparisons against the draw, including development. '
             'Burgers uses the canonical and extra planar draws and the cube training manifest. Flow seeds are from the frozen studies. '
             'The hard case includes the sibling training seeds from the prior audit. The kinetic seeds are the training draws in the physics module.',
-            '## Execution and checks',audits(jobs,panels),
+            '## Execution and checks',audits(jobs,panels),split_notes(panels+extra_panels),
             'Every admitted timing has its own measured error. Saved state replay reconstructs model values independently. '
             'The local verifier checks samples, both lattice scores, every timing repetition, selection order, manifests, Git content, GPU preflight and Slurm receipts. '
             f"Replay limits were {PLAN['audit']:g} in double precision and {A4['fp32_audit']:g} for the single-precision diagnostic. "
             f"Both negative controls had to change scores by more than {PLAN['negative']:g}. "
             "Nonfinite values, solver failures and any case above unit relative error veto the setting. "
             'Persistence is a deliberate negative control and cannot pass a shifted-time check.',
-            attempts(jobs),verification(jobs),exclusions(panels),
+            attempts(jobs),verification(jobs),exclusions(panels+extra_panels),
             'The [point table](points.csv) includes development screens, attempt IDs, settings, solver iterations, both lattice errors and the chosen comparisons. '
             'CSV errors are fractions. The [raw archive hashes](LARGE_FILES.sha256) and [verification instructions](README.md) accompany the table.']
     lines+=['## What the offset sample caught',
@@ -547,7 +589,7 @@ def build(panels,stats,old,prior,charts):
     entry=['## '+A4['date'],'### Symmetric maximum resolution · '+META['branch'],headline(panels),count,summary_text,
            caveat,summary(panels),maxima(panels),sensitivity(panels),change,burg,note,training(panels),
            'Independent smallest-output checks',summary(extra_panels),
-           audits(jobs,panels),exclusions(panels),failed(all_jobs),attempts(jobs),
+           audits(jobs,panels),split_notes(panels+extra_panels),exclusions(panels+extra_panels),failed(all_jobs),attempts(jobs),
            'Results are under `experiments/max-resolution/`. The Tufts namespace is `max-resolution`. '
            'Remaining limits include the small case count, evaluation fallback, finite menu and absence of fine-grid truth. '
            'Only consistency with the reference can be claimed beyond its original side.']

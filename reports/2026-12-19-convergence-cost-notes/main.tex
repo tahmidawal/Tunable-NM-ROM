@@ -63,7 +63,7 @@ Ask & Status & Plan \\
 3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \partly & Drawn by Agent~2; being redrawn around the eight per-problem comparisons. \\
 4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \partly & Drawn as side-by-side bars (stacking on a log axis misleads); the shared interpolation still has to be shown as its own bar. \\
 5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
-6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Nonlinear speedup $2.25\times$ at $1\%$ (checked). Dimension scaling: five tests done. A compact bank is $5$--$10\times$ faster than the grid in 6D, but its work still grows like a grid's (Sec.~\ref{sec:onepct}); a sampled-quadrature version is running. \\
+6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Nonlinear speedup $2.25\times$ at $1\%$ (checked). Dimension scaling: six tests done. In 6D a compact bank is $15$--$43\times$ faster than the tuned grid for the solve (24 unseen cases), but the points it visits still grow geometrically with dimension (Sec.~\ref{sec:onepct}); a true empirical-quadrature test is running. \\
 7. High-dimensional comparators: uniform-grid finite differences only & \done & \done\ Real-space order-8 stencil solver added to every Vlasov comparison (Sec.~\ref{sec:onepct}). \\
 \bottomrule
 \end{tabularx}
@@ -512,20 +512,76 @@ although its best possible fit is $0.47\%$); it was unstable at moderate sizes.
 \item The settings sit right at the $1\%$ line on the tuning cases, and the four test cases are milder than the worst tuning cases.
 \end{itemize}
 
+\subsection{Cost against dimension, sixth test: sampling the position points (20 December, checked)}
+The compact factor bank of the fifth test, now evaluating the nonlinear term at a subset of position points.
+24 fresh test cases per dimension, H200. Settings tuned with a safety margin ($0.8\%$ on the tuning cases) for
+both sides. An independent solver reproduced the 2D and 4D errors.
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+Dimension & Output points per axis & Position points used / all & Worst error & Grid cells needed \\
+\midrule
+2 & 16, 24, 32 & 16 / 24, 36, 48 & $0.58$--$0.63\%$ & 720--864 \\
+4 (first model) & 16, 24, 32 & 144--169 / 256--1{,}024 & $1.3\%$ (fails) & 82{,}944 \\
+4 (larger model, rerun) & 16, 24, 32 & 196--225 / 256--1{,}024 & $0.43\%$ & 82{,}944 \\
+6 & 16, 24 & 1{,}331 / 1{,}728, 4{,}096 & $0.71$--$0.74\%$ & 13{,}824{,}000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+6D: grid time / our time & One run & 8 at once & 64 at once \\
+\midrule
+Solve only (final state) & $15\times$ & $30\times$ & $43\times$ \\
+Full field, $16^6$ output & $13\times$ & $23\times$ & -- \\
+Full field, $24^6$ output & $5.1\times$ & $6.0\times$ & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{vlasov/sites.png}
+\caption{Left: position points used out of all. Middle and right: grid time over our time with the full field written out, one run and best batch. Circles: all points; diamonds: sampled. ``4R'' is the larger 4D model, a separate rerun.}
+\end{figure}
+\textbf{What is safe to say.}
+\begin{itemize}
+\item \textbf{6D, solve only:} about $15\times$ faster than the tuned grid for a single run and about $43\times$ at 64 runs at once, the same at both output sizes. Error at most $0.74\%$ on 24 unseen cases; the grid needs 13.8 million cells for the same accuracy.
+\item \textbf{6D, full field written out:} $13\times$ (one run) and $23\times$ (8 at once) for $16^6$ points; $5$--$6\times$ for $24^6$, where writing the output dominates both sides.
+\item \textbf{4D:} the first model missed ($1.3\%$, 2 of 24 cases over). A larger model, registered after seeing that and run on another fresh set, gives about $2.4$--$2.6\times$.
+\item \textbf{2D:} the $1.8$--$2.3\times$ is GPU launch overhead, not less work.
+\item The earlier $8.2\times$ in 6D became $15\times$ at the same batch size because the safety margin forces the grid solver onto a finer grid (twice the cost); batching accounts for the rest.
+\end{itemize}
+\textbf{What it says about Hari's hypothesis.}
+\begin{itemize}
+\item \textbf{Against output size and mesh: yes.} The number of position points our model visits does not change
+with the mesh or the output size (16; about 200; 1{,}331), and its solve time is flat.
+\item \textbf{But the grid's cost is flat too} at a fixed accuracy: it solves on its own coarse grid and
+interpolates. So this sweep cannot show ``ours like $N$, the grid like $N^d$''.
+\item \textbf{Against dimension: no.} The points grow geometrically with dimension (16, about 200, 1{,}331),
+because the rule used is a regular sub-grid in each direction, and they are no fewer than the grid solver's own
+position points ($11^3$ against $10^3$ in 6D). Our advantage comes from compressing the velocity directions
+(224 functions against $24^3$ cells), not from sampling.
+\item The rule tested is \emph{not} empirical quadrature. A chosen-point rule (non-negative least squares, or
+interpolation points), in position and in velocity, has not been tried.
+\item Nothing here is our own small bank: its plain stand-in loses in 2D and 4D ($0.4$--$0.6\times$) and was left out in 6D.
+\end{itemize}
+
 \subsection{Cost against dimension: where it stands}
-Five tests, all checked.
+Six tests, all checked.
 \begin{enumerate}
 \item Separable waves: a 2D grid solve using the same symmetry beats the bank 9 of 9.
 \item Oblique waves: effectively linear; a linearized solver is fastest 9 of 9.
-\item Narrow nonlinear family: in 6D our solve is about 18--25$\times$ faster than the cheapest grid solver, but a lookup table matches our accuracy.
-\item Wide nonlinear family, grid-like variant: reaches $1\%$; as first timed (unevenly) the grid was faster.
-\item Wide nonlinear family, tuned evenly: a compact factor bank is $5$--$10\times$ faster than the grid in 6D; our plain small bank does not reach $1\%$ in 6D.
+\item Narrow nonlinear family: a lookup table matches our accuracy, so not a test of a solver.
+\item Wide nonlinear family, grid-like variant: reaches $1\%$; modest lead once tuned evenly ($1.3$--$2.9\times$).
+\item Wide family, compact factor bank: $5$--$10\times$ faster than the grid in 6D.
+\item Same, with sampled position points and 24 fresh cases: $15\times$ (one run) to $43\times$ (batched) in 6D for the solve; about $2.5\times$ in 4D with a larger model.
 \end{enumerate}
-\textbf{Bottom line so far.} A reduced model can beat a tuned grid solver in 6D on a problem that needs a
-solver, by $5$--$10\times$. But nothing yet shows the reduced model's work growing more slowly with dimension or
-resolution than the grid's (Hari's hypothesis): the model that wins still touches every position point.
-\textbf{Now running:} the same compact bank with sampled quadrature in place of the full sum over position points
-(this is the hypothesis itself), on 24 fresh test cases per dimension, at two or more resolutions, with a sweep over batch size.
+\textbf{Bottom line so far.} On a nonlinear 6D problem that needs a solver, a compact reduced model is
+$15$--$43\times$ faster than a tuned grid solver at under $1\%$ error, and its solve does not depend on the mesh or
+output size. The growth law Hari proposed is not shown: the points we visit still grow geometrically with
+dimension, and the grid solver's cost does not grow with output size at fixed accuracy.
+\textbf{Now running:} true empirical quadrature (chosen points and weights, in position and velocity) and
+tighter accuracy targets that force the grid solver to refine.
 
 \subsection{Longer nonlinear run (to $T=0.9$, retrained bank)}
 $0.35\%$ worst error relative to $f$; $1.14\%$ relative to the ripple, just above the target. The limit ($1.13\%$) is
@@ -691,6 +747,7 @@ error, shear-layer width study and large-grid Vlasov finished and verified. Pseu
 \item[20 Dec] Maximum resolution, third pass checked (eight fresh cases): ours faster on Vlasov and 3D Navier--Stokes, standard faster on 2D Navier--Stokes, Burgers depends on batching. Fourth pass launched.
 \item[20 Dec] Maximum resolution, fourth pass checked (16 unseen cases): Vlasov faster under both rules; fluids faster only in the typical-case sense; 2D Navier--Stokes slower. Local disk full.
 \item[20 Dec] Fifth dimension test checked: compact factor bank $8\times$ faster than the tuned grid in 6D with full output; work per step still grows like a grid's; plain small bank misses in 6D. Sampled-quadrature test launched.
+\item[20 Dec] Sixth dimension test checked (24 fresh cases): 6D solve $15\times$ faster for one run, $43\times$ batched; points visited independent of mesh but geometric in dimension. Empirical-quadrature test launched.
 \end{description}
 
 \end{document}

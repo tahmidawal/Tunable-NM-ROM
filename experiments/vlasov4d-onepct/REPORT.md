@@ -3,16 +3,12 @@
 12 held-out cases, each on 9 output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.
 
-Historical threshold search at 160 points per axis. These comparisons are superseded. The two-stream ranking came from unequal menus. The spectral method never received the winning stencil grid. Each row compares queries on the same GPU. A ratio above unity favors the bank.
+At side 160, the updated search gives these within-job comparisons. Each method meets the common threshold. The solver may be less accurate than the bank. A ratio above unity favors the bank.
 
-
-| Family | Bank ms | Bank worst | Best solver | Solver ms | Solver worst | Solver / bank and interval |
+| Family | Bank ms | Bank worst | Cheapest eligible | Solver ms | Solver worst | Ratio and interval |
 |---|---|---|---|---|---|---|
-| Landau | 68.73 | 0.27494% | Lin2_0_160_88 | 26.11 | 0.43663% | 0.38× [0.375, 0.384] |
-| Two-stream | 73.89 | 0.16071% | FD8_10_32_88 | 38.87 | 0.92258% | 0.526× [0.52, 0.536] |
-| Cold beams | 67.73 | 0.23937% | Delta_56_112_8 | 159.9 | 0.88338% | 2.36× [2.34, 2.37] |
+| Landau | 68.28 | 0.27494% | Lin4_0_160_48 | 25.14 | 0.30178% | 0.368× [0.363, 0.369] |
 
-The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Delta evolves the departure from equilibrium with spectral splitting.
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
 
@@ -125,6 +121,39 @@ Real applies a conservative finite difference stencil directly to each position 
 | Real | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
 | FD8 | mesh | 16, 32, 64, 128 | 1.0077%, 0.0052286%, 2.1923e-05%, 8.7165e-08% | 7.5904, 7.8978, 7.9745 |
 | FD8 | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
+
+
+## Re-timed solvers on identical grids and step counts
+
+Each method must stay within 1% on every case. All grid solvers receive exactly the same candidate triples. The linearized solvers share a velocity and step menu. Real uses a local stencil. FD8 uses FFTs. Transfer includes interpolation even when the source is finer than requested. The intervals resample cases in pairs 2,000 times with seed 20261211, repeating the search. The winning time is a minimum over the listed trials. The interval excludes uncertainty from repeated benchmarking on other machines.
+
+The [full updated menu](COMMON-MENU.md) includes every error, stage split, native and coarse match, smallest eligible coarse grid and rejected bootstrap draw count. Each ratio uses a single job. Each plot uses a single allocation.
+
+For each measured query the archive now includes raw reference and output values on a common sub-lattice at every time. The [raw replay](revise.py) uses only those values, bank weights and coefficients for its sample checks. Full-grid checks additionally use the job’s block sums and reference projections.
+
+### Landau on the common menu
+
+
+| Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|
+| 144 | 8491542 | NVIDIA H200 | 0.27494% | 60.113 | Lin4_0_144_48 | 0.30178% | 17.071 | 0.284× [0.282, 0.284] |
+| 160 | 8491542 | NVIDIA H200 | 0.27494% | 68.284 | Lin4_0_160_48 | 0.30178% | 25.135 | 0.368× [0.363, 0.369] |
+
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
+|---|---|---|---|---|---|---|
+| 144 | 0.514× [0.513, 0.514] | 0.496× [0.494, 0.497] | 0.495× [0.491, 0.496] | 0.285× [0.282, 0.286] | 0.284× [0.284, 0.284] | 0.499× [0.497, 0.5] |
+| 160 | 0.596× [0.591, 0.597] | 0.583× [0.58, 0.584] | 0.582× [0.578, 0.584] | 0.37× [0.365, 0.37] | 0.368× [0.363, 0.369] | 0.585× [0.582, 0.585] |
+
+
+![Stage times and eligible solver times with worst errors](figures/rL1.png)
+
+The linearized solver was fastest at sides 144, 160.
+The raw checks rescore a fixed sub-lattice without any reference projections. Sparse samples can miss errors elsewhere. The full grid remains the qualification metric.
+
+| Run | Sides | Worst raw sample error | Rejected swaps | Rejected shifts |
+|---|---|---|---|---|
+| rL1 | 2 | 0.25672% | 8 | 8 |
 
 
 ## Dimension study with oblique waves
@@ -376,10 +405,11 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [longN](runs/longN/output/result.json) | 8491255 | NVIDIA H200 | 334 | 5c4ac6ccfd81 | 6.7e-15 | 8 | 8 |
 | [obfit](runs/obfit/output/result.json) | 8491591 | NVIDIA A100-PCIE-40GB | 66 | 1d8b93d0eef8 | 2.7e-13 | 1044 | 1044 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
+| [rL1](runs/rL1/output/result.json) | 8491542 | NVIDIA H200 | 2156 | 1361d77ca49a | 2.6e-15 | 2264 | 2264 |
 
-All 5,498 swapped-case checks and 5,498 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 7,762 swapped-case checks and 7,762 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 16 jobs used 3.6467 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 17 jobs used 4.2456 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

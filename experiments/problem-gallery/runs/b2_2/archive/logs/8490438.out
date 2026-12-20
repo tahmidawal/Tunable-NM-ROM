@@ -1,0 +1,15 @@
+host=pax052 source_commit=7116436276277e71d563e8f193dd891cffe7afd7 job=8490438
+10.235.106.32:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA A100-PCIE-40GB, GPU-6d5c239f-5fc4-b04c-9ac7-2e6d590c5b4f, 40960 MiB
+jax_backend=gpu
+x64=True precision=highest b2 NVIDIA A100-PCIE-40GB, GPU-6d5c239f-5fc4-b04c-9ac7-2e6d590c5b4f
+generated 0 [0.01325189 0.00499521 0.00230827 0.00136335 0.00104617 0.0009842 ]
+generated 1 [0.00816229 0.00106741 0.00053334 0.00031842 0.00024034 0.00021361]
+generated 2 [0.02342251 0.0037172  0.00193213 0.00130466 0.00093944 0.00070159]
+generated 3 [0.05709079 0.02748849 0.01252058 0.00655986 0.00432274 0.0030533 ]
+checked 0 {'case': 0, 'scores': Array([0.00499521, 0.00230827, 0.00136335, 0.00104617, 0.0009842 ],      dtype=float64), 'ic': Array(0.01325189, dtype=float64), 'replay': np.float64(1.803163848904903e-15), 'swap': np.float64(2.7705005635200948), 'shift': np.float64(0.3997570831834078), 'historical': np.float64(1.3617579286417936e-16)}
+checked 1 {'case': 1, 'scores': Array([0.00106741, 0.00053334, 0.00031842, 0.00024034, 0.00021361],      dtype=float64), 'ic': Array(0.00816229, dtype=float64), 'replay': np.float64(2.4408409160489798e-15), 'swap': np.float64(0.836552658100913), 'shift': np.float64(0.40948114794965285), 'historical': np.float64(2.183583175385806e-16)}
+checked 2 {'case': 2, 'scores': Array([0.0037172 , 0.00193213, 0.00130466, 0.00093944, 0.00070159],      dtype=float64), 'ic': Array(0.02342251, dtype=float64), 'replay': np.float64(2.205098539350154e-15), 'swap': np.float64(2.4093144235376998), 'shift': np.float64(0.43253434519716283), 'historical': np.float64(2.0166160408230382e-17)}
+checked 3 {'case': 3, 'scores': Array([0.02748849, 0.01252058, 0.00655986, 0.00432274, 0.0030533 ],      dtype=float64), 'ic': Array(0.05709079, dtype=float64), 'replay': np.float64(3.744509406627173e-15), 'swap': np.float64(0.9491065432254091), 'shift': np.float64(0.4189318404829294), 'historical': np.float64(1.9949319973733282e-16)}
+REPLAY PASSED
+ALL-DONE

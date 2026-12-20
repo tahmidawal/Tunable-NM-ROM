@@ -1,0 +1,17 @@
+host=pax142 source_commit=7116436276277e71d563e8f193dd891cffe7afd7 job=8490435
+10.235.106.35:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA A100-PCIE-40GB, GPU-f035c4c0-85b2-cc3e-5b3e-8c686397d2d6, 40960 MiB
+jax_backend=gpu
+x64=True precision=highest b3 NVIDIA A100-PCIE-40GB, GPU-f035c4c0-85b2-cc3e-5b3e-8c686397d2d6
+[mesh 65] bank rows [(256, 250047)] 7.0s
+[mesh 65] Gram cond 1.0000, A (1027, 256) 9.2s
+generated 0 [0.01257541 0.00929691 0.01298333 0.01634053 0.01933721 0.01927759]
+generated 1 [0.0072429  0.00356006 0.00174386 0.00120598 0.00097156 0.00084231]
+generated 2 [0.00082328 0.00144531 0.00171399 0.00156078 0.00119413 0.00092328]
+generated 3 [0.00604494 0.00336592 0.00377119 0.00361104 0.00348067 0.00305417]
+checked 0 {'case': 0, 'scores': Array([0.00929691, 0.01298333, 0.01634053, 0.01933721, 0.01927759],      dtype=float64), 'ic': Array(0.01257541, dtype=float64), 'replay': np.float64(1.4699925922841162e-15), 'swap': np.float64(0.6749072221735961), 'shift': np.float64(0.4496214904108175), 'historical': np.float64(2.0816681711721685e-17)}
+checked 1 {'case': 1, 'scores': Array([0.00356006, 0.00174386, 0.00120598, 0.00097156, 0.00084231],      dtype=float64), 'ic': Array(0.0072429, dtype=float64), 'replay': np.float64(1.5065823528890608e-15), 'swap': np.float64(0.6639735494975646), 'shift': np.float64(0.4253295124399377), 'historical': np.float64(5.2475385148298415e-17)}
+checked 2 {'case': 2, 'scores': Array([0.00144531, 0.00171399, 0.00156078, 0.00119413, 0.00092328],      dtype=float64), 'ic': Array(0.00082328, dtype=float64), 'replay': np.float64(1.0708452428722791e-15), 'swap': np.float64(0.9140898503116908), 'shift': np.float64(0.4550197515465872), 'historical': np.float64(4.228388472693467e-17)}
+checked 3 {'case': 3, 'scores': Array([0.00336592, 0.00377119, 0.00361104, 0.00348067, 0.00305417],      dtype=float64), 'ic': Array(0.00604494, dtype=float64), 'replay': np.float64(1.3311126494979466e-15), 'swap': np.float64(0.9732515713452488), 'shift': np.float64(0.38423730086902036), 'historical': np.float64(3.426078865054194e-17)}
+REPLAY PASSED
+ALL-DONE

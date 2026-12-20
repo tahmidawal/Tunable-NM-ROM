@@ -487,8 +487,8 @@ what the trained bank can represent, not the width or the time step.
 
 %======================================================================
 \section{Maximum resolution and speed at 1\% (19--20 December)}\label{sec:maxres}
-Agent~2, branch \texttt{exp/2026-12-19-max-resolution}; 22 H200 jobs so far. Three passes, each checked
-independently. A fourth pass is running to fix how the settings are chosen.
+Agent~2, branch \texttt{exp/2026-12-19-max-resolution}; 42 H200 jobs, 37 GPU-hours. Four passes, each checked
+independently.
 
 \subsection{What is solid}
 \begin{itemize}
@@ -501,57 +501,79 @@ decode coarse, interpolate. At the largest grids that common interpolation is 60
 \end{itemize}
 
 \subsection{The comparison that matters: the part the two sides do not share}
-Time at a $1\%$ median error, excluding the common interpolation to the output grid. Third pass, eight fresh
-test cases per problem, checked. ``One run'' is a single query; ``16 at once'' is the time per run when 16 runs
-are sent to the GPU together. Ratio $=$ standard time $/$ our time, so above 1 we are faster.
+Fourth pass, checked. Settings were tuned on 16 cases and then tested once on 16 unseen cases. Times exclude the
+common interpolation to the output grid. Ratio $=$ standard time $/$ our time, so above 1 we are faster.
+``One run'' is a single query; ``16 at once'' is the time per run when 16 are sent to the GPU together.
+
+\paragraph{Strict rule: every one of the 16 unseen cases within 1\%.}
 \begin{center}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
- & \multicolumn{2}{c}{One run} & \multicolumn{2}{c}{16 at once} \\
-Problem & Ours / standard (ms) & Ratio & Ours / standard (ms) & Ratio \\
+Problem & Who is faster & One run & 16 at once \\
 \midrule
-Vlasov, Landau & $21.5$ / $39.3$ & $1.83\times$ & $2.65$ / $40.7$ & $15\times$ \\
-Vlasov, two-stream & $15.1$ / $20.8$ & $1.37\times$ & $2.73$ / $13.1$ & $4.8\times$ \\
-Navier--Stokes 3D, bank-only & $8.4$ / $\le54$ & faster$^{*}$ & $2.3$ / $\le55$ & faster$^{*}$ \\
-Navier--Stokes 3D, learned map & $18.7$ / $\le54$ & faster$^{*}$ & $6.8$ / $\le55$ & faster$^{*}$ \\
-\midrule
-Burgers 2D & $14.1$ / $20.9$ & $1.49\times$ & $5.40$ / $2.46$ & $0.46\times$ \\
-Burgers 3D & $23.1$ / $24.4$ & tie & $8.83$ / $5.39$ & $0.61\times$ \\
-\midrule
-Navier--Stokes 2D, vortex pair & $4.32$ / $1.72$ & $0.40\times$ & $0.51$ / $0.17$ & $0.33\times$ \\
-Navier--Stokes 2D, shear layer & $4.17$ / $1.59$ & $0.38\times$ & $0.64$ / $0.26$ & $0.41\times$ \\
+Vlasov, Landau & us & $2.1\times$ & $9.3\times$ \\
+Vlasov, two-stream & us & $1.5\times$ & $7.7\times$ \\
+Navier--Stokes 2D, vortex pair & standard solver & $0.41\times$ & $0.38\times$ \\
+Navier--Stokes 2D, shear layer & standard solver & $0.43\times$ & $0.66\times$ \\
+Burgers 2D & only the standard solver can meet the rule & -- & -- \\
+Burgers 3D & standard solver (after-the-fact check) & $0.11\times$ & $0.12\times$ \\
+Navier--Stokes 3D (both models) & no verdict & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{center}
-{\small $^{*}$ The standard solver's cheapest passing setting for 3D Navier--Stokes was not pinned down (nothing
-was run between a 12.6 ms setting that fails at $1.6\%$ and a 54 ms one that passes), so the size of our lead
-there is unknown. When every test case must be within $1\%$, the learned-map model is $2.3$--$2.9\times$ faster.}
-
-\medskip\noindent\textbf{Safe wording.} At a $1\%$ median error, with both methods allowed a coarse solve plus
-the same interpolation: the model is faster on both Vlasov problems ($1.4$--$1.8\times$ for one run, $5$--$15\times$
-when runs are batched) and on 3D Navier--Stokes (lead not yet pinned down); the standard solver is
-$2.5\times$ faster on both 2D Navier--Stokes flows; Burgers depends on how you run it (ours $1.5\times$ faster in
-2D for a single run, the standard solver about $2\times$ faster when batched).
-
-\subsection{Caveats on that table}
 \begin{itemize}
-\item \textbf{Only three of the eight comparisons hold up when settings are fixed in advance}: Landau and
-two-stream (ours faster) and the vortex pair (standard faster). For the other five, the settings were tuned on
-only four cases and then missed $1\%$ on the fresh ones, on one side or both. The table above uses the cheapest
-settings that pass on the fresh cases, which is optimistic for both sides.
-\item These are 1--60 ms runs on tiny grids; for a single run the GPU's call overhead is a large part of the
-time, which is why batching changes the picture.
+\item \textbf{Burgers 2D:} our bank misses the strict rule at every width (one case stays at $1.3\%$ even at full width 512).
+\item \textbf{Burgers 3D:} our bank needs width 896 to pass and is then $9\times$ slower than the standard solver.
+\item \textbf{Navier--Stokes 3D:} one case in 16 (the lowest viscosity) is above $1\%$ for everyone: ours $1.59\%$ and
+$1.57\%$, the standard solver $1.15\%$. A finer standard grid passes (121 ms); our settings stopped before they could.
+\item In each failing problem it is one case of 16, between $0.1$ and $0.6$ points over $1\%$; the fit of the initial condition is not the cause.
+\end{itemize}
+
+\paragraph{Median rule: the typical case within 1\%.} Chosen and scored on the 16 tuning cases (not on unseen cases), one run.
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Problem & Standard time / our time \\
+\midrule
+Burgers 2D & $2.8\times$ \\
+Vlasov, Landau & $2.2\times$ \\
+Burgers 3D & $1.5\times$ \\
+Navier--Stokes 3D, bank-only & $1.4\times$ \\
+Vlasov, two-stream & $1.4\times$ \\
+Navier--Stokes 3D, learned map & $0.76\times$ \\
+Navier--Stokes 2D, shear layer & $0.46\times$ \\
+Navier--Stokes 2D, vortex pair & $0.38\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip\noindent\textbf{Safe wording.} Plasma (Vlasov) problems: the model is faster at $1\%$ under both rules,
+$1.5$--$2\times$ for a single run and $8$--$9\times$ when runs are batched. Fluid problems: the model is faster only
+in the typical-case sense (Burgers, 3D Navier--Stokes), the standard solver is faster on 2D Navier--Stokes, and
+guaranteeing the worst case costs the bank more than it costs the solver in Burgers.
+
+\medskip\noindent\textbf{How this fits the earlier 3D Navier--Stokes result.} At matched typical-case error the
+bank-only model is $1.6$--$3.2\times$ faster and the learned-map model $2.0$--$2.4\times$, in line with the
+$2.4$--$2.9\times$ reported on 18 December. That is a different question from ``every case within $1\%$''.
+
+\subsection{Caveats}
+\begin{itemize}
+\item These are 1--60 ms runs on small grids; for a single run the GPU's call overhead is a large part of the time.
 \item The common output step is 64--99.5\% of the total time at the largest grids.
+\item The median-rule table is in-sample; it has not been run on unseen cases.
+\item The standard solver for Burgers 3D ran 21--31\% slower in the test phase than in tuning, unexplained; with the tuning-phase times it would be $10.8\times$ faster than our bank instead of $9.1\times$.
 \end{itemize}
 
 \subsection{Not to be quoted}
 \begin{itemize}
 \item ``The model wins 31 of 50'' (second pass) or ``10 of 45'' (first pass): both count the same eight comparisons several times.
-\item Shear-layer wins at $8192^2$ and above from the second pass: they came from the interpolation step, not from our model. Gone in the third pass.
+\item Shear-layer wins at $8192^2$ and above from the second pass: they came from the interpolation step, not from our model.
 \item ``Burgers decode takes 400 s at $1024^3$'': true only if our network is evaluated at every one of a billion points; with coarse decode plus interpolation the whole run takes 73 ms.
 \end{itemize}
-The fourth pass (running) tunes settings on 16 cases with a safety margin, tests once on 16 fresh cases, fills
-the gaps in the 3D Navier--Stokes and 3D Burgers settings, and reports single and batched times side by side.
+
+\subsection{Disk space (20 December)}
+The raw outputs of this lane take 255 GB on the local disk (158 GB from the first three passes, 97 GB from the
+fourth) and are not in git. The disk is full. No more runs in this lane until that is resolved.
 
 %======================================================================
 \section{Things that are easy to misread}\label{sec:caveats}
@@ -573,7 +595,7 @@ The rerun by Agent~2 times both sides at a stated error.
 \item[Agent 1: problems and solutions, shown. \done] For each problem: the equations, regenerated reference data, our
 model's output, and the difference between them, as field plots. Finished and independently checked on 19 December
 (Sec.~\ref{sec:gallery}). Branch \texttt{exp/2026-12-19-problem-gallery}.
-\item[Agent 2: maximum resolution. \partly] Three passes done and checked; fourth pass running (Sec.~\ref{sec:maxres}). Extend every current problem to the largest grids that fit
+\item[Agent 2: maximum resolution. \done] Four passes done and checked (Sec.~\ref{sec:maxres}). Extend every current problem to the largest grids that fit
 (2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
 our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
 \item[Agent 3: 4D Vlasov--Poisson to 1\%. \partly] Accuracy done and checked; speed at $1\%$ measured; dimension study being redone (Sec.~\ref{sec:onepct}). Bring the linear (Landau, two-stream) and nonlinear cases to at most
@@ -621,6 +643,7 @@ error, shear-layer width study and large-grid Vlasov finished and verified. Pseu
 \item[20 Dec] Maximum resolution, second pass checked: at $1\%$ both sides solve on a tiny grid and interpolate; on the non-shared part the model is faster on four problems, slower on three, tied on one. Third pass launched.
 \item[20 Dec] Wide nonlinear dimension test checked: our small bank cannot represent the family from 24 runs; a grid-like variant reaches $1\%$ but is not faster. Compact-bank test launched.
 \item[20 Dec] Maximum resolution, third pass checked (eight fresh cases): ours faster on Vlasov and 3D Navier--Stokes, standard faster on 2D Navier--Stokes, Burgers depends on batching. Fourth pass launched.
+\item[20 Dec] Maximum resolution, fourth pass checked (16 unseen cases): Vlasov faster under both rules; fluids faster only in the typical-case sense; 2D Navier--Stokes slower. Local disk full.
 \end{description}
 
 \end{document}

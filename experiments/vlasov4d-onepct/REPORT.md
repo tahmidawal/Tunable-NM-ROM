@@ -1618,6 +1618,25 @@ Each sequence goes from lowest to highest dimension. Equal pairs determine the s
 | Dense distribution | Global | 160 → 2,048 → — | 0.9285 → 5.066 → — | 384 → 1,536 → — | 19.31 → 67.27 → — |
 | Dense distribution | Grid | 512 → 78,400 → 7,077,888 | 0.8487 → 1.959 → 32.33 | 0 → 0 → 0 | No training |
 
+### Checks on the interpretation
+
+At 6D the global bank with 1,536 training runs and 6,144 modes projects to 0.46609%. Its actual trajectory reaches 1.9139% dense error and 1.3343% common error. The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. The experiment cannot distinguish all sources of evolution error. No larger global bank was tested.
+
+Two clean development allocations agreed on the product solver’s joint threshold in 6D. With 16 total steps the worst error was 0.97457%. At 12 steps one case already missed at 1.1486%. We therefore used the measured thresholds in place of extrapolating an earlier CPU estimate. The original timing conclusion was specific to its fixed double-precision step count.
+
+In single queries the lowest-dimensional global bank does beat the grid for state, common and dense outputs, by 1.255× → 1.214× → 1.420×. In pairs the corresponding ratios fall to 0.802× → 0.844× → 0.914×. Its dense pair interval includes equality. These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.
+
+Development devices in dimensional order were NVIDIA H200 → NVIDIA H200 → NVIDIA A100 80GB PCIe. Offline seconds are job-specific. The separate NVIDIA H200 six-dimensional replication needed 36.53 s for the factor setup and 21.64 s for Product. Only the common timing allocation enters speed ratios.
+
+
+| Dimensions | Position side | Velocity side | Field sites | Velocity sites | Factor unknowns | Original training values |
+|---|---|---|---|---|---|---|
+| 2 | 24 | 40 | 24 | 40 | 224 | 92,160 |
+| 4 | 16 | 32 | 256 | 1,024 | 3,072 | 25,165,824 |
+| 6 | 12 | 24 | 1,728 | 13,824 | 21,504 | 2,293,235,712 |
+
+The field sites enter the nonlinear update. Velocity sites enter the initial projection and the fixed operators. Training values count the uncompressed fields. They explain why timing gains in this family do not imply dimension-independent sampling.
+
 ### How close is the grid to the threshold?
 
 This sensitivity check adds the estimated time error and spatial refinement gap to the grid error before reselection. It is a diagnostic for borderline passes. Those estimates are neither guaranteed bounds nor direct estimates for charge. The primary ratios use the registered reference without a margin.
@@ -1724,17 +1743,18 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [xChunk3](runs/xChunk3/output/result.json) | 8494972 | NVIDIA H200 | 717 | cdbf7e9b235b | 7.5e-11 | 24 | 24 |
 | [xFit1](runs/xFit1/output/result.json) | 8494935 | NVIDIA H200 | 123 | 689531f8b0e8 | 2e-14 | 24 | 24 |
 | [xFit2](runs/xFit2/output/result.json) | 8494934 | NVIDIA H200 | 150 | 689531f8b0e8 | 7.7e-15 | 24 | 24 |
+| [xLastDev](runs/xLastDev/output/result.json) | 8495986 | NVIDIA H200 | 1218 | ceee7dba9a4d | 2.1e-12 | 3 | 72 |
 | [xLong3](runs/xLong3/output/result.json) | 8494990 | NVIDIA A100 80GB PCIe | 3427 | 5ccb0f7d1fad | 5.4e-11 | 24 | 24 |
 | [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
 | [xTime](runs/xTime/output/result.json) | 8495299 | NVIDIA H200 | 3228 | ee126bc33af0 | 3.4e-16 | 944 | 654 |
 
-All 63,508 swapped-case checks and 62,145 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 63,511 swapped-case checks and 62,217 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 67 jobs used 27.5464 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 7 jobs and 2.4275 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 68 jobs used 27.8847 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 8 jobs and 2.7658 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

@@ -100,7 +100,11 @@ def timing(out,r,gate):
     assert sha(out.parent/'shortlist.json')==sha('checks/wide_shortlist.json')
     assert sha(out.parent/'freeze.json')==sha('checks/three_freeze.json')
     frozen=json.loads(Path('checks/three_freeze.json').read_text())
-    assert frozen==r['width']
+    only=r['panel']=='finaltimeL'
+    if only:
+        assert sha(out.parent/'final.json')==sha('checks/final_freeze.json')
+        states=json.loads(Path('checks/final_freeze.json').read_text())
+    else: assert frozen==r['width']
     menu=json.loads(Path('checks/wide_shortlist.json').read_text())
     for idx,block in r['bydim'].items():
         p=int(idx)
@@ -130,7 +134,7 @@ def timing(out,r,gate):
             for y,s in [(16,8),(24,16),(32,32)]:
                 for mode in ('state','common','dense'):
                     expected.add(('Lin',0,y,bits,s*(4 if mode=='state' else 1),mode))
-        for tag,methods in frozen[idx]['settings'].items():
+        for tag,methods in (states[idx] if only else frozen[idx]["settings"]).items():
             *parts,bits=tag.split('_')
             method=parts[0]
             if method=='Product':
@@ -140,6 +144,7 @@ def timing(out,r,gate):
             else:y,x=map(int,parts[1:])
             for mode,count in methods.items():
                 if count is not None:expected.add((method,x,y,int(bits),count,mode))
+        if only:expected={key for key in expected if key[-1]=='state'}
         batches=[1,2,64] if p<3 else [1,2]
         assert set(block['times'])=={'_'.join(map(str,(*key,size))) for key in expected for size in batches}
         entries={}

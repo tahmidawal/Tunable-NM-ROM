@@ -228,7 +228,10 @@ def audit(name,check=False):
     elif r["panel"].startswith("trioL"):
         from verify_three import development
         summary=development(out,r,gate)
-    elif r["panel"].startswith("timetrioL"):
+    elif r["panel"]=="finalfitL":
+        from verify_final import dev
+        summary=dev(out,r,gate)
+    elif r["panel"] in ("timetrioL","finaltimeL"):
         from verify_three import timing
         summary=timing(out,r,gate)
     elif r['panel'].startswith('benchL'):

@@ -464,6 +464,11 @@ We regenerated the full training fields and measured the span on 24 development 
 | Dense distribution | Grid | 512 → 78,400 → 7,077,888 | 0.8487 → 1.959 → 32.33 | 0 → 0 → 0 | No training |
 
 
+At 6D the global bank with 1,536 training runs and 6,144 modes projects to 0.46609%. Its actual trajectory reaches 1.9139% dense error and 1.3343% common error. The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. The experiment cannot distinguish all sources of evolution error. No larger global bank was tested.
+
+In single queries the lowest-dimensional global bank does beat the grid for state, common and dense outputs, by 1.255× → 1.214× → 1.420×. In pairs the corresponding ratios fall to 0.802× → 0.844× → 0.914×. Its dense pair interval includes equality. These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.
+
+
 NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.
 
 
@@ -471,7 +476,7 @@ NumPy reproduced all scored configurations and rejected 944 case swaps and 654 s
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 63,508 swapped-case checks and 62,145 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 63,511 swapped-case checks and 62,217 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
@@ -481,7 +486,7 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. A fresh external cohort remains open. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 67 jobs used 27.5464 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 7 jobs and 2.4275 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 68 jobs used 27.8847 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 8 jobs and 2.7658 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8494990, 8494957, 8495299.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8495986, 8494990, 8494957, 8495299.
 Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

@@ -254,6 +254,7 @@ def final(section,lines,log,doc,proofs,runs,frozen):
               'Settings list method, two sizes, precision in bits and steps. For a grid use position and velocity side. For Product use position side and velocity rank per axis. For Factor use position and joint velocity rank. For Global use rank and training runs. Counts cover the full march for state and one interval for other outputs. The pair and single winners can differ. The [complete menu](THREE-MENU.md) records both and all failed settings.', '']
     compare(section,log,doc,proofs,frozen)
     growth(section,log,doc,proofs,frozen)
+    service_checks(section,log,proofs,runs,frozen,doc)
     sensitivity=[]
     for d,sets in panels.items():
         s=job['summary'][d]['quality']
@@ -272,3 +273,48 @@ def final(section,lines,log,doc,proofs,runs,frozen):
             'Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.')
     section.extend(['### Verification','',replay,''])
     log.extend(['',replay,''])
+
+
+def service_checks(section,log,proofs,runs,frozen,doc):
+    p='3'
+    meta=frozen[p]
+    tag=meta['tag']
+    a=proofs[tag]['summary']
+    cap=max([int(z.split('_')[1]) for z in a['floors'] if z.startswith('Global')])
+    key=max([k for k in a['floors'] if k.startswith('Global_'+str(cap)+'_')],key=lambda k:int(k.split('_')[-1]))
+    z=a['roll'][key+'_64']
+    b=runs[tag]['trials']['Product_64']
+    j=b['steps']
+    frames=len(runs[tag]['rows'][0]['lin'])
+    high=np.max(b['attempts'][str(j)]['errors'])
+    low=np.max(b['attempts'][str(j-1)]['errors'])
+    for k in ('xChunk3','xLong3'):
+        attempt=runs[k]['trials']['Product_64']
+        assert attempt['steps']==j and abs(high-np.max(attempt['attempts'][str(j)]['errors']))<1.e-10
+    note=(f"At {2*int(p)}D the global bank with {num(cap)} training runs and {num(int(key.split('_')[2]))} modes projects to {pct(a['floors'][key])}. Its actual trajectory reaches {pct(z['dense'])} dense error and {pct(z['common'])} common error. "
+          "The best available coefficients can represent the snapshots. That does not guarantee accurate dynamics. The experiment cannot distinguish all sources of evolution error. "
+          "No larger global bank was tested.")
+    section+=['### Checks on the interpretation','',note,'',
+              f"Two clean development allocations agreed on the product solver’s joint threshold in {2*int(p)}D. With {j*frames} total steps the worst error was {pct(high)}. At {(j-1)*frames} steps one case already missed at {pct(low)}. "
+              "We therefore used the measured thresholds in place of extrapolating an earlier CPU estimate. The original timing conclusion was specific to its fixed double-precision step count.",'']
+    log.extend(['',note,''])
+    series=doc['panels']
+    a=series['1']['1']
+    note=(f"In single queries the lowest-dimensional global bank does beat the grid for state, common and dense outputs, by {seq(short(a[m]['Global']['ratio']) for m in MODES)}. "
+          f"In pairs the corresponding ratios fall to {seq(short(series['1']['2'][m]['Global']['ratio']) for m in MODES)}. Its dense pair interval includes equality. "
+          "These short calls are sensitive to GPU overhead. The fastest method can change with the batch size. The single-query and batch ratios use separate timed invocations.")
+    section.extend([note,''])
+    log.extend([note,''])
+    address=[proofs[u['tag']]['job']['gpu'] for u in frozen.values()]
+    ref=proofs['xChunk3']
+    section.extend([f"Development devices in dimensional order were {seq(address)}. Offline seconds are job-specific. The separate {ref['job']['gpu']} six-dimensional replication needed {sec(ref['summary']['timing']['Factor'])} s for the factor setup and {sec(ref['summary']['timing']['Product'])} s for Product. Only the common timing allocation enters speed ratios.",''])
+    rows=[]
+    for d,s in series.items():
+        t=runs[frozen[d]['tag']]
+        x,v=t['train_mesh']
+        factor=t['choices']['Factor']
+        r,m=map(int,factor.split('_')[1:])
+        p=int(d)
+        rows.append([2*p,x,v,num(x**p),num(v**p),num(r*m),num(24*frames*(x*v)**p)])
+    table(section,['Dimensions','Position side','Velocity side','Field sites','Velocity sites','Factor unknowns','Original training values'],rows)
+    section+=['The field sites enter the nonlinear update. Velocity sites enter the initial projection and the fixed operators. Training values count the uncompressed fields. They explain why timing gains in this family do not imply dimension-independent sampling.','']

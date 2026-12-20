@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/problem-gallery/b3_1/experiments/problem-gallery/gallery.py", line 77, in <module>
+    if __name__=='__main__':main(sys.argv[1])
+                            ~~~~^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/problem-gallery/b3_1/experiments/problem-gallery/gallery.py", line 72, in main
+    else:spatial(tag,c,res)
+         ~~~~~~~^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/problem-gallery/b3_1/experiments/problem-gallery/gallery.py", line 43, in spatial
+    np.savez_compressed(OUT/f'case{i}.npz',ref=r,model=v,**state,**diag)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: numpy.savez_compressed() got multiple values for keyword argument 'model'

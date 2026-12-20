@@ -40,7 +40,7 @@ def spatial(tag,c,res):
         v=sub(decode(state),L,n,d)
         assert v.shape==r.shape and len(v)==6
         err=j.linalg.norm((v-r).reshape(6,-1),axis=1)/j.linalg.norm(r[0])
-        np.savez_compressed(OUT/f'case{i}.npz',ref=r,model=v,**state,**diag)
+        np.savez_compressed(OUT/f'case{i}.npz',ref=r,model=v,**state,**{"diag_"+k:v for k,v in diag.items()})
         res['rows'].append(dict(case=i,scores=err[1:],ic=err[0]))
         print('generated',i,err,flush=True)
     for i,row in enumerate(res['rows']):

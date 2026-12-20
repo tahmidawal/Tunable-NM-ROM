@@ -1,0 +1,23 @@
+W1220 00:44:19.909802 2927665 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 58.87GiB (rounded to 63209883392)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 00:44:19.910915 2927665 bfc_allocator.cc:525] ********______________________________*******************************_______________________________
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/driver.py", line 43, in <module>
+    main(*sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/driver.py", line 34, in main
+    study.run(r, dict(np.load('weights.npz')))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/revision.py", line 217, in run
+    else: common(r,w)
+          ~~~~~~^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/revision.py", line 149, in common
+    cell=measure(invoke,kind,y,n,k,d,evidence)
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/revision.py", line 91, in measure
+    times,f,C,info=invoke()
+                   ~~~~~~^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/rN3/schemes.py", line 144, in invoke
+    f=solve(kind,delta,frames,g,op,steps//frames,F if delta and not resize and kind=="N" else 0.).block_until_ready()
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 58.87GiB. [tf-allocator-allocation-error=''] [executable_name='jit_solve']

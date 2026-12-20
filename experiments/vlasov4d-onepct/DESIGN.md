@@ -146,3 +146,7 @@ Budget up to 19 GPU-hours across R2 jobs, including development. A single GPU pe
 ### R1 scheduling amendment · Pending jobs only
 
 At 00:43 EST the pending H200 start estimates for small panels extended to 13:08. Move the pending panels ending at side 128 or below to A100 80 GB where possible, using guarded numeric Slurm updates. Do not touch running allocations. Archive the queue changes and actual GPU types. Never combine hardware types on a plot or compare wall time between allocations. Same menus, seeds, clocks and scoring. The larger panels retain the requested H200.
+
+### R1 memory amendment · Native cold-beam frame buffers
+
+Reject rN3 (8491530, 243 seconds) in full. An H200 failed to allocate a contiguous 58.87 GiB temporary on the native grid. Keep all cells and repeats. On the replacement panel use separate device buffers for successive complete native frames instead of a fused scan returning one contiguous array. Include each dispatch, final half drift and any dense interpolation in measured time. Apply the same strategy if another native cold-beam panel fails allocation. No change to scoring, cases, updates or eligibility. The small-grid queue changes are recorded in checks/queue_revision.txt.

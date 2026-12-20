@@ -2,7 +2,7 @@
 import argparse
 import tempfile
 from pathlib import Path
-from analyze import PLAN,LABEL,ROLES,load,ms,pct,seq
+from analyze import PLAN,META,LABEL,ROLES,load,ms,pct,seq,valid_split
 from tables import number,table,csv_data,choice_table,pair_table,model_table,fit_table,classical_table,skipped
 from figures import render
 
@@ -42,6 +42,60 @@ def decision(panels):
             f"Both held-out median errors had to be at most {pct(PLAN['target'])}. Their actual errors can differ.")
 
 
+def extent(panels):
+    by_tag={p.tag:p for p in panels}
+    def top(tag):
+        p=by_tag[tag]
+        return min(max(p.ranges[k]) for k in p.models)
+    def size(n,d):
+        return '$'+str(n)+'^'+str(d)+'$'
+    return ('The largest validated outputs were '+size(top('b2'),2)+' and '+size(top('b3'),3)+
+            ' for Burgers, '+size(min(top('easyx'),top('shearx')),2)+' and '+size(top('hard'),3)+
+            ' for Navier–Stokes, and '+size(min(top('landau'),top('stream')),4)+' for both Vlasov–Poisson families. '
+            'These are full device outputs. Accuracy was checked on a smaller lattice, so the extra points do not establish additional resolved physics.')
+
+
+def coverage(panels):
+    lines=[]
+    for p in panels:
+        if p.cfg.get('replication'):
+            continue
+        highest=[]
+        for name in p.methods:
+            ok=[r['side'] for r in p.rows('native',name,True) if r['qualifies']]
+            highest.append(LABEL[name]+' '+(p.side_label(max(ok)) if ok else '—'))
+        stop=next((s for s in p.data['skips'] if s.get('role')=='model'),None)
+        size=stop['side'] if stop else '—'
+        output=number(stop['memory']['bytes']['dense output']/1e9) if stop else '—'
+        lines.append([p.name,', '.join(highest),size,output,stop['reason'] if stop else 'end of ladder'])
+    return table(['Family','Last eligible native n by solver','First model stop n','Output alone GB','Reason'],lines)
+
+
+def comparison(p,k):
+    text=[]
+    for state,label in [('faster','was faster'),('slower','was slower'),('tie','tied')]:
+        if sides:=p.wins(k,state):
+            text.append(label+f" at $n$ = {seq(sides)}")
+    line=f"**{LABEL[k]}** "+(' and '.join(text) if text else 'had no eligible comparison')+'.'
+    misses=p.wins(k,'no qualifying comparator')
+    if misses:
+        line+=f" No coarse solver passed on evaluation at $n$ = {seq(misses)}."
+        rows=[r for method in p.methods for r in p.rows('coarse',method,True) if r['side'] in misses]
+        if rows:
+            row=min(rows,key=lambda r:r['error'])
+            line+=f" The best sampled median there was {pct(row['error'])}* for {LABEL[row['method']]}."
+    missed=p.wins(k,'model missed target')
+    if missed:
+        line+=' The model missed the target at $n$ = '+seq(missed)+'.'
+    valid=p.rows('model',k,True)
+    if valid:
+        r=valid[-1]
+        if valid_split(r):
+            line+=(f" At $n={r['side']}$ the solve took {number(ms(r,'solve'))} ms "
+                   f"and decoding took {number(ms(r,'decode'))} ms.")
+    return line
+
+
 def verification(stats):
     return table(['Attempt','Admitted','Rejected','Samples','Job maximum','Local maximum','Swap minimum',
                   'Shift minimum','Affinity warnings'],
@@ -62,7 +116,7 @@ def failed(stats):
 
 def model_note(p):
     if p.cfg.get("replication"):
-        return f"Post-data A3 replication. Use the original {p.cfg['dev']} cases for selection and the next {PLAN['cases']} for independent evaluation. This tests the coarse comparison separately after the primary choice missed on evaluation."
+        return f"Post-data A3 replication. The original {p.cfg['dev']} cases were used for selection and the next {PLAN['cases']} for independent evaluation. This tests the coarse comparison separately after the primary choice missed on evaluation."
     if p.cfg.get("tiled"):
         return "Post-data A2 extension. This separate job rebuilds the same bank output in strips. Its times and fits stand alone. The overlapping sides are repeated measurements, excluded from the primary win count."
     if p.tag=='hard':
@@ -87,9 +141,7 @@ def detail(p):
     c=p.cfg
     out=[f'## {p.name}',model_note(p)]
     for k in p.models:
-        bad=[q['n'] for q in p.pairs[k] if q['verdict'] not in ('faster','slower','tie')]
-        out.append(f"**{LABEL[k]}** was faster at $n$ = {seq(p.wins(k,'faster'))} and slower at $n$ = {seq(p.wins(k,'slower'))}. "
-                   f"Unqualified sizes were {seq(bad)}. A dash means the list is empty.")
+        out.append(comparison(p,k))
         out.append(pair_table(p,k))
     reference='CC' if p.tag.startswith('b') else 'spectral Strang' if p.d==4 else 'spectral strip' if p.tag.startswith("shear") else 'spectral CN/AB2'
     out.append(f"Starred errors are provisional. The {reference} reference uses side {c['ref'][0]} with {c['ref'][1]} nominal steps. "
@@ -139,7 +191,13 @@ def build(panels,stats):
     caveat=('Starred errors are provisional because the reference and scoring lattice are finite. '
             'A dagger means the output side equals or exceeds the reference side. Empty lists use a dash. '
             'Last n is the largest measured, validated model output. Hardware limits may lie beyond it.')
-    lead=[decision(panels),budget,'![Within-job comparison at each output resolution](figures/overview.png)',caveat,summary(panels)]
+    lead=[extent(panels),decision(panels),budget,
+          '![Within-job comparison at each output resolution](figures/overview.png)',caveat,summary(panels),
+          'The primary count includes both family B models. It excludes the separate tiled extensions and the fresh-case replication. Each row stands alone. '
+          'The crossover is the first measured side where decoding was slower than solving. If this occurs at the smallest size, the actual crossing may be earlier.',
+          '## Where each solver stopped',coverage(panels),
+          'A dash in the native column means no tested setting passed all gates. The final columns show the first omitted model output and its exact array size rounded to GB. '
+          'A projected stop includes workspace. The per-problem tables itemize those reservations and separate them from time and search limits.']
     gate=(f"Each admitted cell reproduced its own saved scores and the model was independently decoded at the sample nodes. "
           f"The jobs and separate NumPy check required discrepancies below {PLAN['audit']:g}. "
           f"Every swapped-case and cyclic positive-time control had to change at least one score by more than {PLAN['negative']:g} per case. "
@@ -150,24 +208,25 @@ def build(panels,stats):
                 "The collector checked hashes before removing each remote directory.")
     methodology=[
         '## How to read the comparisons',
-        f"The [registered design](DESIGN.md) and [menus](plan.json) fix {PLAN['dev']} development cases, {PLAN['cases']} separate evaluation cases and {PLAN['reps']} evaluation repetitions. "
-        "Choose the cheapest qualifying model on the anchor grid. Reuse it at every size. Search nominal step counts from fewest to most. The first passing choice has the largest tested step. The coarse path searches grids from smallest to largest first.",
+        f"The [registered design](DESIGN.md) and [menus](plan.json) fix {PLAN['dev']} development cases per primary panel, {PLAN['cases']} separate evaluation cases and {PLAN['reps']} evaluation repetitions. "
+        "We chose the cheapest qualifying model on the anchor grid and reused it at every size. For each standard solver we tried nominal step counts from fewest to most. The first passing choice has the largest tested step. The coarse path searched grids from smallest to largest first.",
         'The **native** curves measure the cost of running directly on the requested grid. **Coarse plus interpolation** measures the cost of delivering those same output sizes from a smaller solve. **Earlier step count** reruns the previous standard settings. Only the middle comparison determines the winner. An above-target result remains visible. A failed validation removes the point from the plots and fits.',
         r'For each case take the largest sampled error over positive output times, $e=\max_j\|y_j-r_j\|_2/D_j$. Here $r$ is the regenerated reference. Use $D_j=\|r_0\|_2$ for fluids and $D_j=\|r_j-F\|_2$ for the kinetic perturbation about equilibrium $F$. Every score uses the actual returned fields. There is no carried error.',
         f"Times are medians within case and then across cases, after warm-up and a {PLAN['burn']:g} s clock burn before each block. "
         f"Synchronize each stage and separately synchronize a complete invocation at its end. Hide the stack if the discrepancy exceeds {pct(PLAN['additivity'])}. "
         "The coarse total includes a barrier after the solve and another after interpolation. Geometry, compilation, transfers to the host and scoring are outside all measurements.",
         r'Fit $\log t=a+\alpha\log N$ over at least three validated sizes. '+
-        f"The intervals are central 95% percentiles of {PLAN['bootstrap']:,} paired case resamples. They are descriptive with so few cases. "
+        f"The intervals cover the central {META['interval'][1]-META['interval'][0]:g}% of {PLAN['bootstrap']:,} paired case resamples. They are descriptive with so few cases. "
         "Stage fits also require the split check. Changing step counts, the switch to slabs and launch overhead can influence the fitted exponents.",
         'The [point table](points.csv) gives the numbers behind every panel, including single-call development screening for standard methods. Errors in that file are fractions. The tables here give percentages. The [regeneration instructions](README.md) cover independent checks and the full archive.',
         '## What was excluded or corrected',failed(stats),
         'The previous total-time graphic used different accuracy levels and GPU types. It cannot support a common-target speed claim. Here every speed comparison stays within one allocation. Neither native times nor earlier configurations imply that both methods attained equal error.',
         '## Execution and verification',provenance,attempts(stats),gate,verification(stats)]
     report=['# How far can the solvers go on one H200?',*lead,*methodology,*[detail(p) for p in panels],GLOSSARY]
-    log=['## 2026-12-19','### Maximum resolution on H200 · exp/2026-12-19-max-resolution',
-         decision(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
+    log=['## '+META['date'],f"### Maximum resolution on H200 · exp/{META['date']}-max-resolution",
+         extent(panels),decision(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
          attempts(stats),caveat,summary(panels),gate,verification(stats),failed(stats),
+         'The primary count includes both family B models and excludes the post-data extensions. The primary Burgers cube comparator missed on held-out cases. The fresh-case replication is a separate sensitivity check. '
          'The earlier mixed-accuracy total plot cannot substantiate a common-target speedup. The new Burgers decoder pays for on-demand feature evaluation. '
          'Open questions include denser scoring, larger held-out cohorts, and extending the native methods past their time and memory reservations. '
          'See [the generated report](REPORT.md) and [design](DESIGN.md) for every measured point and omission.']

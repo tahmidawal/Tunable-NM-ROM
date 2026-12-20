@@ -52,7 +52,7 @@ def scale(p,role,folder):
     fig,ax=plt.subplots(figsize=(15,8.8))
     fig.subplots_adjust(left=.1,right=.965,bottom=.22,top=.73)
     title(fig,p.name+'   /   '+ROLES[role],
-          'Median time for the full trajectory on one H200. The dots on the bars are independent total timings.')
+          'Median time for all returned fields on one H200. Dots on bars show independently timed totals.')
     rows=[r for r in p.test if r['accepted'] and (r['model'] or role in r['roles'])]
     sides=sorted({r['side'] for r in rows})
     if not sides:
@@ -86,20 +86,23 @@ def scale(p,role,folder):
             line,=ax.plot(x,times,color=LINE[i],label=LABEL[name],lw=2.4,
                           marker=['D','s','^','v','P'][i],ms=8,mec='white',mew=.8,zorder=4)
             handles.append(line)
-    ax.set_xticks(x,[f'{n}\n{num(n**p.d)}' for n in sides])
+            for idx,r in enumerate(vals):
+                if r and r['accepted'] and not r['qualifies']:
+                    ax.scatter(idx,ms(r),s=90,marker='X',c='#aa213b',edgecolors='white',zorder=6)
+    ax.set_xticks(x,[f'{p.side_label(n)}\n{num(n**p.d)}\n{num(p.frame_size(n))}' for n in sides])
     ax.set_xlim(-.58,len(x)-.42)
     ax.set_ylabel('Time per trajectory (ms, log scale)',labelpad=10)
     ax.legend(handles=handles,loc='lower center',bbox_to_anchor=(.5,1.015),frameon=False,
               ncol=len(handles),handlelength=1.6,handletextpad=.45,columnspacing=1.1,fontsize=13)
-    fig.text(.53,.111,'Points per axis n   /   total grid count below',ha='center',size=15,weight='bold')
+    fig.text(.53,.095,'Side n   /   total grid count   /   scalar values per returned field',ha='center',size=15,weight='bold')
     detail='Span left, head right. ' if len(p.models)>1 else ''
-    fig.text(.055,.044,detail+'A red × marks a model above target. Gaps indicate unavailable or rejected runs. See the table for both errors.',size=12.5,color=GREY)
+    fig.text(.055,.033,detail+f"Red × above {100*PLAN['target']:g}%. Gaps indicate unavailable or rejected runs. † No finer reference. See the table for both errors.",size=12.5,color=GREY)
     done(fig,folder,p.tag+'-'+role)
 
 
 def snapshots(p,role,folder):
     names=p.models+p.methods
-    sides=[8192,16384,32768] if p.cfg.get('tiled') else SNAPS[p.d]
+    sides=SNAPS['tiled' if p.cfg.get('tiled') else str(p.d)]
     fig,axs=plt.subplots(1,len(sides),figsize=(20 if len(sides)==3 else 16,8.3),sharey=True)
     fig.subplots_adjust(left=.08,right=.98,bottom=.24,top=.72,wspace=.1)
     title(fig,p.name+'   /   '+ROLES[role],
@@ -113,7 +116,7 @@ def snapshots(p,role,folder):
     hi=max(alltimes)*3
     for ax,n in zip(axs,sides):
         axis(ax,lo,hi)
-        ax.set_title(f'n = {n}    ·    {num(n**p.d)} points',pad=16,size=17)
+        ax.set_title(f'n = {p.side_label(n)}    ·    {num(n**p.d)} points',pad=16,size=17)
         for i,name in enumerate(names):
             r=lookup(name,n)
             if r and r['accepted']:
@@ -129,7 +132,7 @@ def snapshots(p,role,folder):
         ax.set_xticks(range(len(names)),[LABEL[k] for k in names],rotation=30,ha='right',fontsize=13)
         ax.set_xlim(-.65,len(names)-.35)
     axs[0].set_ylabel('Time per trajectory (ms, log scale)',labelpad=10)
-    fig.text(.055,.046,'Red labels exceed the target. A dash means no measurement for this grid and schedule. The reference is finite.',color=GREY,size=13)
+    fig.text(.055,.046,f"Red labels exceed {100*PLAN['target']:g}%. A dash means no measurement for this grid and schedule. Errors are provisional. † No finer reference.",color=GREY,size=13)
     done(fig,folder,p.tag+'-'+role+'-snapshots')
 
 

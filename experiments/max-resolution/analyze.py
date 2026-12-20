@@ -9,7 +9,8 @@ ROLES={'native':'Native grid','coarse':'Coarse grid plus interpolation','continu
 LABEL={'Model':'Bank','Span':'Span','Head':'Head','CNAB2':'Spectral','Strip':'Strip',
        'FD-FFT':'FD-FFT','CG':'FD CG','MGPCG':'FD MG-PCG','CC':'CC','UB':'UB',
        'Strang':'Spectral Strang','Centered':'Centered Strang'}
-SNAPS={2:[1024,4096],3:[128,256,512],4:[64,128,160]}
+META=json.loads(Path('presentation.json').read_text())
+SNAPS=META['snapshots']
 
 
 def pct(x):
@@ -44,7 +45,7 @@ def fit(rows,key,d,draws):
     def slope(t):
         return (x@np.log(np.median(t,axis=-1)))/(x@x)
     return dict(sides=[r['side'] for r in rows],alpha=float(slope(y)),
-                interval=np.percentile(slope(y[:,draws]),[2.5,97.5]).tolist())
+                interval=np.percentile(slope(y[:,draws]),META['interval']).tolist())
 
 
 class Panel:
@@ -113,6 +114,11 @@ class Panel:
     def side_label(self,n):
         return str(n)+('†' if n>=self.cfg['ref'][0] else '')
 
+    def frame_size(self,n):
+        if self.tag.startswith('b'):
+            return (n+1)**self.d
+        return n**self.d*(self.d if self.d<4 else 1)
+
 
 def load():
     stats=[]
@@ -131,6 +137,7 @@ def load():
         assert data['panel'] not in panels and 'H200' in data['gpu']
         selection(data)
         panels[data['panel']]=Panel(data)
+        panels[data['panel']].evidence=str(f)
     order=[*PLAN['panels'],'easyx','shearx','b3x']
     assert set(panels)==set(order)
     assert sum(s['seconds'] for s in stats)<=PLAN['budget']

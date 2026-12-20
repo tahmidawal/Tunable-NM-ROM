@@ -131,14 +131,17 @@ def skipped(p):
 def records(p):
     for r in p.data['rows']:
         yield dict(job=p.data['job'],gpu=p.data['gpu'],commit=p.data['commit'],seed=p.cfg['seed'],
+                   jax_backend=p.data['jax_backend'],dtype=p.data['dtype'],precision=p.data['precision'],
                    panel=p.tag,cell=r['id'],sample='development' if r['dev'] else 'held-out',
                    role='+'.join(r['roles']),method=r['method'],width=r['width'],rule=r['rule'],
-                   n=r['side'],N=r['side']**p.d,source=r['mesh'],steps=steps(r),nominal=r['steps'],
+                   n=r['side'],N=r['side']**p.d,values_per_frame=p.frame_size(r['side']),
+                   source=r['mesh'],steps=steps(r),nominal=r['steps'],positive_outputs=p.cfg['outputs'],
                    ref=p.cfg['ref'][0],ref_steps=p.cfg['ref'][1],score=p.cfg['score'],finer_ref=r['side']<p.cfg['ref'][0],
                    **{k+'_ms':ms(r,k) for k in ('encode','solve','decode','solver','interpolate','total')},
                    gap=r.get('gap'),median_error=r['error'],worst_error=max(r['peaks']) if None not in r['peaks'] else None,
                    errors=json.dumps(r['peaks']),iterations=json.dumps(iterations(r),sort_keys=True),
                    accepted=r['accepted'],gate=status(r),audit_max=r['audit']['worst'],
+                   evidence=p.evidence,
                    control_min=min((min(x) for x in r['audit']['controls']),default=None))
 
 

@@ -340,3 +340,39 @@ Use the R2 frozen factor arrays, same normalized problem, same seeds, training f
 ### R3 final-state freeze
 
 The post hoc development job 8495986 reproduced the three original final-frame errors and selected 17, 14 and 15 total steps, respectively, in both precisions. The SHA-checked support arrays are unchanged. Freeze checks/final_freeze.json for the final-state-only rerun. The same R2 billing, burn-in, replay and precision rules apply. The eligible grid set is the entire R2 state subset, timed again within this allocation.
+
+## Amendment S1 — fresh resolution and position sampling experiment
+
+Registered after the three-model audit, before new production. The older four-case study is diagnostic. No fresh inputs may be drawn until the full development menu, source, thresholds and selections have been committed. Keep W5 physics, seeds for 24 training and 24 development inputs (three.training and three.dev), four equally spaced outputs to $T=7.2$, and perturbation, charge and energy norms. Draw 24 iid cases per dimension from the same box with NumPy PCG64 seed $2026123100+p$ after freeze, paired across resolutions. Check disjointness including the earlier four. No rescue using fresh cases. The comparison is conditional on this box.
+
+|Spatial dimension p|Output sides n|Training (position,velocity) per axis|
+|---|---|---|
+|1|16,24,32|24×40,36×48,48×56|
+|2|16,24,32|16×32,24×36,32×40|
+|3|16,24|12×24,16×28|
+
+Every cell refits from seed on its own mesh. Spectral FFT4 reference in double precision, 16 steps per output interval on the larger (componentwise) of the training mesh and the W5 reference. Check refinement (both space and step count) on at least the first two cases. Flag gaps above 0.1%. Transfer with the periodic cardinal matrix. For the largest output only, permit caching perturbation references after transfer in float32 with a checked round-trip bound below 0.0001%, accumulating scores in double. No full fields leave the job. Archive per-frame block reductions, sparse probes of the actual timed outputs, charge/energy diagnostics and timing arrays. Replay on CPU with independent reduction and sample reconstruction. Swaps and time shifts must be detected on real reference traces. Check GPU logs, source hashes and complete Slurm accounting. Check df before each pull and stop below 3 GB. Keep total new local storage including staging and git below 1.5 GB.
+
+### Frozen decision procedure
+
+Use one integrator configuration for all requested services. Primary comparison is dense output at all times, secondary measurements are charge plus electric energy at all times and final native state with the same total steps. Require worst development errors at most 0.8% across all times, density and energy. For test require at most 1% on all 24 for the measured service. Report failures, median and maximum, and count misses. Selection happens on development only. The minimum timed cost over the frozen passing menu is a conditional envelope. Avoid interpreting this as prospective selection of a winner.
+
+Refit three.factors and use listed ordered position and joint velocity rank pairs, stopping at the first full-rule rollout passing at 16 steps/interval in float64. These are finite menus informed by R2.
+
+- $p=1$: (12,12), (14,14), (14,16), (16,16), (16,20), (20,20), (20,24), (24,32).
+- $p=2$: (48,64), (64,56), (64,64), (64,80), (80,80), (80,96), (96,112), (112,144).
+- $p=3$: (112,192), (128,192), (128,224), (144,224), (160,256), (192,320).
+
+For a controlled comparison hold that rank pair fixed between full and sampled models. Contract the equilibrium force exactly offline via $X^T G_i$. For the nonlinear term use positive periodic off-mesh trapezoid quadrature with rows of $X$ and the field operator $G_i$ evaluated by cardinal interpolation, normalized by the training / sample site ratio. This removes all training-site operations from the sampled derivative. It remains a tensor rule. Scan integer sides starting at 4 through the first pass at 16 steps per interval, up to the training side (the full rule). Record every smaller miss including instability. Report $2p S r m$ multiply-accumulates per stage for the site contractions and $p r m(r+2m)$ for the principal site-independent products. Neither counts launch overhead, field vectors, initial projection or dense output.
+
+Also test the sampled term with the POD-Galerkin surrogate at 96 runs / 256 modes in 2D and 768 runs / 3,072 modes in 4D, with the same site scan if the full rule passes. Its support remains the maximum factor space and both dense basis transforms remain online. No extrapolation to the project's full architecture. Exclude 6D POD from this sweep because even the 1,536-run control missed the trajectory target and each full fit already costs over half an hour. The factor comparison is primary.
+
+Re-tune spectral Strang FFT and Delta, fourth-order FFT4 and Delta4, and the real-space solver independently on each mesh. Retain the small spatial and velocity meshes near the earlier brackets and add larger fallbacks. Use the same candidate sources for all grids. Screen meshes at 32 steps/interval for second-order and 12 for fourth-order. Test position and velocity neighbours and record the finite menu. For each method retain the smallest passing cell count and any registered near competitors, then bisect positive integer counts separately in float32 and float64 with an adjacent failing count (or one step). Use the same bisection at ceiling 16 for each reduced model. Failed screens may stop on the first miss. No rejected linear or low-rank control enters this full-trajectory sweep. Archive every screen. Precision is an explicit exception to the usual double-only configuration. If even the top rank or grid fails, disclose it before any amendment.
+
+### Timing and budget
+
+Use one H200 per comparison cell, within-allocation ratios only. Measure batch 1, 2, 8, 64, with circular padding from the same cohort for 64. Cap batches conservatively by memory using output and intermediate sizes, record omissions. Compile, burn before each timed block, synchronize calls and save at least three repeats per group. Score actual timed outputs. Estimate per-query latency and best throughput separately for each side with median group clocks per query. Bootstrap 2,000 times, seed 20261211, resample paired case groups and repeats using shared case indices, repeat minimization. Intervals are conditional on this cohort and batch layout. Report offline fit seconds and break-even counts excluding search, with development totals separately. Use trends at fixed dimension and fixed resolution, with no asymptotic inference from two points.
+
+Allocate up to 14 GPU-hours development, 14 testing, and 3 for failed runs or checks (31 new maximum). No more than eight concurrent v1_ jobs. Local tiny smoke first, commit and mirror this design before production. Stop on budget or disk limits per brief.
+
+Implementation detail for S1. The explicit SOURCES list in sites.py starts at small per-axis grids. At the high step count screen sources in list order to two passes and add their immediate smaller neighbours in each axis (two fewer position or four fewer velocity points). Retain the two smallest passing cell counts, breaking ties lexicographically. Mesh screen is double precision. Bisection at each precision need not imply global monotonicity. Use the existing three.RANKS maximum supports for POD and emulate the same randomized velocity fit in 6D. Benchmark batches permitted by memory in both precisions, retaining per-service case errors from actual timed calls.

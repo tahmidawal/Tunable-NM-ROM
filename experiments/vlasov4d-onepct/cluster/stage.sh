@@ -1,7 +1,7 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 minutes=$4 mem=$5
-[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit|probe|wide|bench|sweep|trio|timetrio|finalfit|finaltime)[LTN][0-9]*$ ]]
+[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit|probe|wide|bench|sweep|trio|timetrio|finalfit|finaltime|sites|seal)[LTN][0-9]*$ ]]
 [[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
 test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
 D=stage/$A
@@ -19,8 +19,14 @@ case "$panel" in
   *T*) model=vlasov4d/runs/m2t;;
   *N*) model=vlasov4d-large/v2/runs/v2t/output;;
 esac
+if [[ $panel != sitesL* && $panel != sealL* ]]; then
 git show "$commit:experiments/$model/weights.npz" > "$D/weights.npz"
 cmp "../$model/weights.npz" "$D/weights.npz"
+fi
+if [[ $panel == sealL* ]]; then
+ git show "$commit:experiments/vlasov4d-onepct/checks/sites_freeze.json" > "$D/freeze.json"
+ cmp checks/sites_freeze.json "$D/freeze.json"
+fi
 if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
  fit=obfit
  if [[ $panel == moretestL ]]; then fit=morefit; fi

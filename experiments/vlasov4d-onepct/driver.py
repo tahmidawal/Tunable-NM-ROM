@@ -19,7 +19,9 @@ def main(attempt, panel):
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', rows=[])
-    if panel.startswith('final'):
+    if panel.startswith(('sites','seal')):
+        import sites as study
+    elif panel.startswith('final'):
         import final_state as study
     elif panel.startswith('timetrio'):
         import three_clock as study
@@ -43,7 +45,7 @@ def main(attempt, panel):
         import study
     else:
         import compare as study
-    study.run(r, dict(np.load('weights.npz')))
+    study.run(r, {} if panel.startswith(('sites','seal')) else dict(np.load('weights.npz')))
     r.update(complete=True, elapsed=time.monotonic()-started)
     (out/'result.json').write_text(json.dumps(r, indent=1, allow_nan=False,
                                              default=lambda x:x.tolist())+'\n')

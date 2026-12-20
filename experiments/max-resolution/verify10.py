@@ -5,7 +5,7 @@ import math
 from statistics import median
 from pathlib import Path
 import numpy as np
-from menu10 import A10,config,key,specs,batch_memory,physical
+from menu10 import A10,A11,config,key,specs,batch_memory,physical
 
 
 def raw(r):
@@ -33,7 +33,8 @@ def raw(r):
 def selection(data,out):
     tag=data['panel']
     c=data['config']
-    assert config(tag,data['plan'])==c and data['protocol']==A10
+    retry=out.parents[1].name==A11['attempt']
+    assert config(tag,data['plan'],retry)==c and data['protocol']==A10
     assert 'H200' in data['gpu'] and data['precision']=='highest' and data['jax_backend']=='gpu'
     cohorts=data['cohorts']
     X,Y=[physical(tag,cohorts[phase]['parameters']) for phase in ['dev','eval']]
@@ -41,7 +42,7 @@ def selection(data,out):
     assert len(set(map(tuple,np.vstack([X,Y]))))==len(X)+len(Y)
     sep=min(max(abs(x-y)) for x in X for y in Y)
     assert sep==data['separation'] and sep>1e-12
-    for phase,seed in zip(['dev','eval'],A10['panels'][tag]['seeds']):
+    for phase,seed in zip(['dev','eval'],(A11 if retry else A10['panels'][tag])['seeds']):
         a=cohorts[phase]
         assert seed==a['seed'] and seed not in c['train']
         assert [v['seed'] for v in a['training']]==c['train']
@@ -49,6 +50,10 @@ def selection(data,out):
     previous=Path('runs')/(tag+'q_1')/'archive/output/result.json'
     old=json.loads(previous.read_text())
     assert not set(map(tuple,physical(tag,old['parameters']))).intersection(map(tuple,np.vstack([X,Y])))
+    if retry:
+        first=json.loads(Path('runs/landaup_1/archive/output/result.json').read_text())
+        for draw in first['cohorts'].values():
+            assert not set(map(tuple,physical(tag,draw['parameters']))).intersection(map(tuple,np.vstack([X,Y])))
     rows=data['rows']
     menu=list(specs(tag))
     dev=rows[:len(menu)]

@@ -11,6 +11,7 @@ if [[ $TAG == *p ]]; then
   grep -qx "SMOKE PASSED" checks/p-cohorts.log
   grep -qx "SMOKE PASSED" checks/p-flow.log
 fi
+if [[ "$A" == landaup_2 ]]; then grep -qx "SMOKE PASSED" checks/p-memory.log; fi
 if [[ $TAG == *q ]]; then grep -qx "SMOKE PASSED" "checks/q-${TAG%q}.log"; fi
 if [[ "$A" == b2q_2 ]]; then grep -qx "SMOKE PASSED" checks/extended.log; fi
 if [[ "$A" == hardq_2 ]]; then grep -qx "SMOKE PASSED" checks/extended-hard.log; fi

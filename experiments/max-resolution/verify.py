@@ -48,6 +48,14 @@ def provenance(folder):
         assert "68719476736" in err and "out of memory" in err
         stat.update(excluded="A1",failed_bytes=68719476736,failed_n=256,warning_count=err.count("out of memory"))
         return stat,None
+    if job=='8494960':
+        err=(path/'logs'/f'{job}.err').read_text()
+        assert acc[2]=='FAILED' and 'f64[64,2,80,80,80,80]' in err and '39.06GiB' in err
+        assert 'jax_backend=gpu' in (path/'logs'/f'{job}.out').read_text()
+        stat.update(excluded='A11 · Landau transpose',failed_shape=[64,2,80,80,80,80],
+                    failed_bytes=8*64*2*80**4,pack_sha=digest(folder/'evidence.tar'))
+        assert manifest(Path('LARGE_FILES.sha256'))[str(folder/'evidence.tar')]==stat['pack_sha']
+        return stat,None
     if acc[2]!='COMPLETED':
         return stat,None
     log=(path/'logs'/f'{job}.out').read_text()
@@ -84,7 +92,10 @@ def provenance(folder):
         from a2 import config
     if data["config"].get("endpoint"):
         from menu import endpoint as config
-    if data["config"].get("extended"):
+    if data["config"].get("retry"):
+        from menu10 import A11
+        assert folder.name==A11['attempt'] and data['config']==config(data['panel'],data['plan'],True)
+    elif data["config"].get("extended"):
         assert folder.name==data['panel']+'q_2' and data['config']==config(data['panel'],data['plan'],True)
     elif data["panel"]=="cal":
         c=config("easy",data["plan"])

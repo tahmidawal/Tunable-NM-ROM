@@ -1,16 +1,16 @@
 # Maximum resolution study
 
-Read [the registered design and amendments](DESIGN.md), [the report](REPORT.md), [the point table](points.csv) and [the paired comparisons](comparisons.csv). Only jobs with a successful local verification contribute to timing plots. Screens that failed a numerical gate stay in the point table. Files in `checks/` cover tiny smoke tests and earlier development checks.
-
-The primary protocol is A7 in [delivery7.json](delivery7.json) with the exact schedule expansion in [menu7.py](menu7.py). Jobs end in `q_1`. A8 (`b2q_2`) expands the Burgers 2D search at the cheap end. A9 (`hardq_2`) raises the 3D flow source limit after the primary spectral solver had no strict development pass. These checks reuse cases in separate H200 allocations and contribute no additional primary comparisons. The earlier reports are archived in Git at `155c7072eb` and `09381df4f3`. Their headline verdicts are superseded. The first study's coarse Vlasov errors did not test the interpolated field.
+Start with [the sealed comparison](REPORT.md), [the design](DESIGN.md), [the timed settings](points.csv) and [the paired comparisons](comparisons.csv). The [historical supplement](DELIVERY.md) keeps older size ladders separate. A10 measures one requested size per family. Attaching an earlier output time to a new setting would mix allocations.
 
 ## Reading the results
 
-Filter `comparisons.csv` to `study=A7`, `selection=blind`, `rule=median`, `series=single` and `part=core` for the eight primary comparisons. The two 3D flow models share a comparator. A strict rule independently reselects both sides with the worst case also at target. Optimistic rows permit evaluation-informed replacements. The replacement columns mark which choices changed. The total rows show what happens when returning each requested output size using the same choices. Rows labelled batch record per-request time for a vectorized batch on the common grid.
+Use `selection=blind` and `rule=strict` in `comparisons.csv`. Each batch size then has one row per comparison. The two three-dimensional flow models use the same cases and standard solver. Every ratio uses times from one job on one H200. A missing ratio means the pair lacks a qualifying measurement. The two gate columns explain why.
 
-Each clock is in milliseconds. In `points.csv`, `native_ms` covers the computation on side `mesh`, including bank evaluation when applicable. `convert_ms` charges each method to reach the agreed side `K`. Together these constitute `core_ms`. The fixed operator from `K` to `n` costs `output_ms` and is timed separately for each method. Component medians need not sum to `total_ms`. The direct float32 probes use `series=highest` or `series=default` for the decoder precision. The job-wide precision stays highest.
+The [exact menus](selection10.json) and [expansion](menu10.py) define A10. Within each family, both sides use the same fresh development cohort and the same separate evaluation cohort. After the guarded screen, the runner writes `frozen.json` before drawing the evaluation cases. It evaluates each development pass once in order, retaining all misses. The blind setting stays fixed. The optimistic oracle takes the fastest measured evaluation pass from that complete list. The secondary median-only test uses the same development pool. The choices stay fixed at every batch size.
 
-Join the model or standard cell to `points.csv` by job and cell. The `choice` field identifies the development cell within the job. The `evidence` path locates all repetition arrays. In each JSON record `runs[].lattices` stores the errors on aligned and, when applicable, shifted nodes. A case contributes its maximum over evolved times and lattices. All CSV errors, spreads, bands, shares and margins are fractions. Ratio is standard time divided by model time. Margin is the fraction of standard time saved. Both are blank unless both sides qualify.
+Join each side’s cell to `points.csv` by job and cell. The `choice` field identifies its development cell. In development rows this is the cell itself and the field is empty. The `evidence` path locates all repetition arrays. In each JSON record `runs[].lattices` stores errors on aligned and displaced nodes. Each case contributes its maximum over positive times, repetitions and lattices. CSV errors, spreads, bands, shares and margins are fractions. Ratio divides standard time by model time. Margin is the fraction of standard time saved by the model. `accepted` records numerical admission. `gate` in the points file describes numerical status and the median target. Use `dev_pass` for the guarded screen and `strict` for the combined median and worst evaluation gate.
+
+Each clock is milliseconds per request. In `points.csv`, `native_ms` covers computation on side `mesh`, including bank evaluation where applicable. `convert_ms` charges each side to reach the agreed side `K`. Together these constitute `core_ms`. The fixed operator from `K` to `n` costs `output_ms` and is timed separately on each single request. Component medians need not sum to `total_ms`. The batch clock ends on the common grid. Each member is then delivered and scored separately. Each batch row in the paired CSV also links the corresponding single-query output and total. The largest batch repeats the same paired inputs, adding no independent cases.
 
 ## Rebuild
 
@@ -34,22 +34,8 @@ bash report.sh make_report.py --check
 
 Every attempt has a submission log, a Slurm accounting line and a removal receipt. `archive/MANIFEST.sha256` covers the exact staged source files and inputs. `archive/ARCHIVE.sha256` covers log and output members at collection. `evidence.tar` holds the raw sample, reference, state and diagnostic arrays under their original output paths. The large packs stay in the local worktree with their SHA256 entries committed. The code-only mirror carries the small result and verification files. Rechecking the raw evidence also requires access to the original Git objects, including the pre-existing large frozen checkpoints.
 
-## Workflow
+## Workflow and history
 
-`local.sh` runs each tiny smoke under the shared slot guard. Production uses `cluster/stage.sh`, `cluster/submit.sh` and `cluster/collect.sh` in order with one unique attempt name. `cluster/progress.sh` fetches a provisional snapshot only. The collector requires terminal accounting, checks the logs and hashes and removes the matching remote directory. `archive.sh` packs the downloaded arrays, then `verify.py` checks the jobs against Git and independently scores those arrays. For the new jobs `pack_checked.sh` removes redundant loose arrays after verifying exact contents against the local pack. No script here appends to the canonical lab log.
+`local.sh` runs each tiny smoke under the shared slot guard. Production uses `cluster/stage.sh`, `cluster/submit.sh` and `cluster/collect.sh` with a unique attempt name. A10 jobs end in `p_1`. Amendment A11 repeats Landau with fresh seeds in `landaup_2` after the original memory failure. Collection requires terminal accounting, hashes each streamed array, verifies logs and removes only the matching remote directory. `archive.sh` records the pack hash. Then `verify.py` checks the staged sources against Git, the timing order against the frozen record, and numerical evidence against the original samples. In A10 the saved byte planes encode the bitwise difference between each sample and its reference. Reversing the same exclusive-or restores the exact sample bits. The coordinator uses `LAB-LOG-ENTRY.md` to update the canonical lab log.
 
-```mermaid
-flowchart LR
-    A[Frozen bank] --> B[Development cases]
-    B --> C[Select model and standard settings]
-    C --> D[Time held-out trajectories]
-    D --> E[Replay and perturb saved outputs]
-    E --> F[Verify pulled samples]
-    F --> G[Tables and figures]
-    classDef frozen fill:#ddebf7,stroke:#264f76
-    classDef measured fill:#d7f1e9,stroke:#087777
-    classDef checked fill:#fce6bc,stroke:#bf7a19
-    class A,C frozen
-    class B,D measured
-    class E,F,G checked
-```
+A7 jobs end in `q_1`. A8 and A9 were checks on the earlier cases. The previous report and historical CSVs are at Git revision `ab6a204b75`. The earlier versions are at `155c7072eb` and `09381df4f3`. Their headline verdicts are superseded. The first study's coarse Vlasov scores omitted interpolation error. A7 replacements could skip faster passing settings. The report recomputes the fastest observed A7 passes from those raw records.

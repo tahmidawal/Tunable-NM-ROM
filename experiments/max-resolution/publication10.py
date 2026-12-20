@@ -150,8 +150,10 @@ def detail(p):
                 if B==1 and r['model']:
                     vals=[number(ms(r,k)) for k in ('encode','solve','bank')] if valid_split(r) else ['—']*3
                     split.append([source,brief(r),*vals,number(ms(r,'native')),pc(r.get('gap'))])
-    return '\n\n'.join([table(['Side','ID','Cell','Batch','Native','Convert','Core','Spread','Error','Output','Total','Share','Iterations per step'],rows),
-                         table(['ID','Model','Encode','Solve','Evaluate bank','Native','Full-query split gap'],split)])
+    result=[table(['Side','ID','Cell','Batch','Native','Convert','Core','Spread','Error','Output','Total','Share','Iterations per step'],rows)]
+    if split:
+        result.append(table(['ID','Model','Encode','Solve','Evaluate bank','Native','Full-query split gap'],split))
+    return '\n\n'.join(result) if rows else 'No side passed development.'
 
 
 def allocations(ps,stats):
@@ -242,6 +244,27 @@ def diagnostics(ps):
                          seq(limits) if limits else 'inside',score(e),
                          factor(e['error']/r['error']) if e and e['error'] is not None and r['error'] else '—'])
     return table(['Problem','Side','Dev cases','Use','Setting','Dev error','Menu limits','Eval error','Eval / dev median'],rows)
+
+
+def difficult_cases(ps):
+    rows=[]
+    for p in ps:
+        for k,g in p.rank.items():
+            core=[r for r in p.ids.values() if r['dev'] and r['accepted'] and
+                  (r['method'] if r['model'] else 'Standard')==k and r['error']<=A10['margin']]
+            misses=[r for r in core if worst(r)>A10['target']]
+            assert len(core)-len(misses)==len(g['order'])
+            def failures(r):
+                return [i for i,a in enumerate(r['peaks']) if a>A10['target']]
+            counts=Counter(i for r in misses for i in failures(r))
+            ev=p.rows.get((g['blind'],1))
+            rows.append([p.name,k,len(core),len(misses),seq(f"{i} ({n})" for i,n in counts.most_common(3)),
+                         len(failures(ev)) if ev and ev['accepted'] else '—'])
+    return '\n\n'.join([
+        f"Among settings meeting the {pc(A10['margin'])} median limit, the worst-case guard can reject many settings because of the same draw. "
+        "The development column lists the most frequent case indices and the number of settings they ruled out. "
+        "A setting can miss multiple cases. Indices start at zero and refer to the local cohort. No case was dropped.",
+        table(['Problem','Side','Dev median passes','Rejected by worst','Dev case (settings)','Blind eval cases over target'],rows)])
 
 
 def timing_stats(ps,rule,sel):
@@ -342,6 +365,18 @@ def progress(stats,prior):
             "Each job ran under `/cluster/tufts/paralab/tawal01/max-resolution/`. Checksums and deletion receipts are archived.")
 
 
+def restart(stats,ps):
+    failure=next(s for s in stats if s.get('failed_shape'))
+    retry=next(p for p in ps if p.cfg.get('retry'))
+    shape=' × '.join(map(str,failure['failed_shape']))
+    return (f"Landau job {failure['job']} exhausted memory during warm-up of the vectorized conversion. "
+            f"Autotuning a float64 transpose of shape {shape} needed another {failure['failed_bytes']/1e9:.5f} GB. "
+            "We excluded the entire allocation, including its completed single requests. "
+            f"Amendment A11 reserves {retry.cfg['retry']['buffers']} common-grid buffers for that conversion. "
+            f"Job {retry.data['job']} repeated the full study with new disjoint development and evaluation draws. "
+            "Only that job contributes Landau results.")
+
+
 def screening_count(ps):
     data=[r for p in ps for r in p.ids.values()]
     screened=sum(r['dev'] for r in data)
@@ -424,6 +459,7 @@ def build(ps,stats,earlier,nfig):
                   "The next table checks the change in error between cohorts. When no development setting passed, “dev only” identifies the closest numerical pass "
                   "by the larger of median / median limit and worst / worst limit. It stays outside evaluation. Menu limits refer to each method’s tested range along each axis. "
                   "Interior coordinates do not guarantee that every combination was tested.",diagnostics(ps),
+                  '### Which draws drove the worst-case exclusions?',difficult_cases(ps),
                   '## Measurement protocol',protocol(ps),'## Cases and reference limits',scoring(ps,stats),
                   '## How to read the family measurements',evidence,
                   "R is the retained bank width. A setting ends with source side / nominal steps. The first table lists distinct selections. "
@@ -432,7 +468,7 @@ def build(ps,stats,earlier,nfig):
     lines.extend(path_cases(p) for p in ps)
     lines.extend(['## What changed from the previous report',changes,old.corrections(previous,extra),
                   '### Direct float32 probes',old.precision(previous,extra),
-                  '## Provenance and checks',progress(stats,prior),h.attempts(stats),audit(stats,ps),h.verification(stats),
+                  '## Provenance and checks',progress(stats,prior),restart(stats,ps),h.attempts(stats),audit(stats,ps),h.verification(stats),
                   "Reconstruct the model from saved coefficients and independently score every distinct stored return on the local CPU. "
                   "For the negative controls, assign a different case or rotate the output times. Each must change the measured error. "
                   "Numerical rejection and exceeding the accuracy target are recorded separately. A failed split suppresses the component times only.",
@@ -441,7 +477,7 @@ def build(ps,stats,earlier,nfig):
          'The lane is `experiments/max-resolution/`. '+progress(stats,prior),intro,headline(ps,'strict','blind'),read,locked,
          main_table(ps,'strict','blind'),why(ps,'strict','blind'),oracle,headline(ps,'strict','oracle'),
          main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),changes,old.precision(previous,extra),
-         audit(stats,ps),scoring(ps,stats),limits]
+         restart(stats,ps),audit(stats,ps),scoring(ps,stats),limits]
     return {**csv,'REPORT.md':'\n\n'.join(lines).strip()+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(lab).strip()+'\n',
             'DELIVERY.md':old.supplement(previous,a4,original,prior)}
 

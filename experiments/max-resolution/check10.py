@@ -17,7 +17,21 @@ for tag,p in t.A10['panels'].items():
     assert len(set(specs))==len(specs)
     assert all(t.batch_memory(tag,cfg,s,16)<115 for s in specs)
     print(tag,len(specs))
-if sys.argv[1]=='flow':
+if sys.argv[1]=='memory':
+    cfg=t.config('landau',t.PLAN,True)
+    pairs=list(t.specs('landau'))
+    assert all(t.batch_memory('landau',cfg,s,16)<115 for s in pairs)
+    assert all(t.batch_memory('landau',cfg,s,64)>115 for s in pairs if s[-1]!=80)
+    assert all(t.batch_memory('landau',cfg,s,64)<115 for s in pairs if s[-1]==80)
+    assert not set(t.A11['seeds']).intersection(w for p in t.A10['panels'].values() for w in p['seeds'])
+    import dense
+    x=j.asarray(np.random.default_rng(40).normal(size=(4,2,8,8,8,8)))
+    lift=dense.transfer(8,10,4,False)
+    y=jax.vmap(lift)(x)
+    assert y.shape==(4,2,10,10,10,10)
+    np.testing.assert_allclose(y,j.stack([lift(a) for a in x]),atol=1e-12)
+    print('Landau retry',cfg['retry'],'largest B16 GB',max(t.batch_memory('landau',cfg,s,16) for s in pairs))
+elif sys.argv[1]=='flow':
     import fluids
     sys.path.insert(0,str(fluids.ROOT/'conv-ns3d/v2'))
     import engine

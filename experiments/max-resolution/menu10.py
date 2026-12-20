@@ -7,9 +7,10 @@ from menu7 import config as previous,key
 A10=json.loads(Path(__file__).with_name('selection10.json').read_text())
 RULES=('strict','median')
 NAMES=('CC','CNAB2','FD-FFT','Strip','Strang')
+A11=dict(attempt='landaup_2',seeds=[20261220816,20261220916],buffers=3)
 
 
-def config(tag,plan):
+def config(tag,plan,retry=False):
     c=previous(tag,plan)
     a=A10['panels'][tag]
     # Each phase has its own generator. Do not construct an evaluation draw at screen time.
@@ -17,6 +18,9 @@ def config(tag,plan):
         c.pop(field,None)
     c.update(seed=a['seeds'][0],eval_seed=a['seeds'][1],count=A10['dev'],dev=A10['dev'],
              hours=a['hours'],sizes=[a['n']],anchor=a['n'],interface=a['K'],selection10=True)
+    if retry:
+        assert tag=='landau'
+        c.update(seed=A11['seeds'][0],eval_seed=A11['seeds'][1],retry=A11)
     assert len(set([c['seed'],c['eval_seed'],*c['train']]))==2+len(c['train'])
     c['models']={k:[] for k in c['models']}
     for name,w,q,s,m in specs(tag):
@@ -72,7 +76,9 @@ def batch_memory(tag,c,spec,B):
     if method=='Head':work=128
     if d==4:
         # Two frames at K, one native trajectory and contraction or complex FFT workspaces.
-        count=2*K**4+(4 if w else 20)*m**4
+        # A11 includes input and output of the batch transpose and its autotuning buffer.
+        copies=c['retry']['buffers'] if c.get('retry') else 1
+        count=copies*2*K**4+(4 if w else 20)*m**4
         if m==K and w:
             count=3*K**4
     elif tag=='hard':

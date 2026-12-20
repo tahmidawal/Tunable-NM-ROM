@@ -10,7 +10,7 @@ IFS='|' read -r id name state seconds code tres dir < "$L/accounting.txt"
 [[ "$id" = "$JOB" && "$name" = "mr_$A" && "$dir" = "$R" && "$seconds" =~ ^[0-9]+$ ]]
 [[ "$state" =~ ^(COMPLETED|FAILED|OUT_OF_MEMORY|TIMEOUT|NODE_FAIL)$ ]]
 $SSH tufts-login "cd $R && test -f logs/$JOB.out && sha256sum -c MANIFEST.sha256 --quiet && find logs output -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum > ARCHIVE.sha256"
-if [[ "$TAG" == *p && "$state" == COMPLETED ]]; then
+if [[ "$TAG" == *p && ( "$state" == COMPLETED || "$A" == landaup_1 ) ]]; then
   # Stream the exact raw pack once. Never require two loose copies on the local disk.
   rsync -a -e "$SSH" --exclude .nv --exclude experiments --exclude cache --exclude tmp \
         --exclude '*.npz' --exclude '*.npy' "tufts-login:$R/" "$D/"

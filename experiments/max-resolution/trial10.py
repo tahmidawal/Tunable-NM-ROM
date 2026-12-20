@@ -2,7 +2,7 @@
 from functools import lru_cache
 from trial7 import (Fresh,PLAN,OUT,make,clock,ready,burn,observed,record,audit,
                     hashlib,gc,jax,j,np,subprocess,os,sys)
-from menu10 import A10,RULES,config,specs,key,rank,pass_dev,pass_eval,separation,batch_memory
+from menu10 import A10,A11,RULES,config,specs,key,rank,pass_dev,pass_eval,separation,batch_memory
 from measure import write
 
 
@@ -165,7 +165,7 @@ class Trial(Fresh):
 
 def main(tag):
     tag=tag.removesuffix('p')
-    c=config(tag,PLAN)
+    c=config(tag,PLAN,os.environ['SLURM_JOB_NAME']=='mr_'+A11['attempt'])
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision=='highest'
     print('x64=True precision=highest',flush=True)

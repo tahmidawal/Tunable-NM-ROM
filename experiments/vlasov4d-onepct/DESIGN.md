@@ -150,3 +150,7 @@ At 00:43 EST the pending H200 start estimates for small panels extended to 13:08
 ### R1 memory amendment · Native cold-beam frame buffers
 
 Reject rN3 (8491530, 243 seconds) in full. An H200 failed to allocate a contiguous 58.87 GiB temporary on the native grid. Keep all cells and repeats. On the replacement panel use separate device buffers for successive complete native frames instead of a fused scan returning one contiguous array. Include each dispatch, final half drift and any dense interpolation in measured time. Apply the same strategy if another native cold-beam panel fails allocation. No change to scoring, cases, updates or eligibility. The small-grid queue changes are recorded in checks/queue_revision.txt.
+
+### R2 freeze · Before any oblique test draw
+
+Development archive [obfit](checks/obfit.json) fixes the selected banks and velocity rules. Use its saved matrices, unchanged. The complete candidate lists are produced by oblique.menu in this commit, shuffle seeds 2026122140 (symmetry) and 2026122141 (oblique). No further fitting. Only the development draw has been used to inspect oblique accuracy. Use an A100 with 80 GB or an H200 per complete study to include the largest six-dimensional reference and native grid. The separable panel reuses C's already checked reference refinement. Verify that its regenerated reference moments and projection values agree.

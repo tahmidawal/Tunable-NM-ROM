@@ -264,3 +264,204 @@ def run(r,w):
              dimensions=[2*d for d in DIMS],rules=RULES,net=dict(rank=12,updates=1000))
     if r['panel']=='obfitL': development(r)
     else: evaluation(r)
+
+
+def menu(n,sym):
+    if sym:
+        grids=[(x,v,t) for x,v in [(4,48),(6,48),(10,48),(n,n)] for t in (64,88)]
+        linear=[(v,t) for v in (n,48,64) for t in (64,88)]
+    else:
+        grids=[(x,v,t) for x,v in [(4,12),(4,16),(6,16),(6,24),(8,24),(n,n)]
+               for t in (8,16,32)]+[(8,32,32)]
+        linear=list(dict.fromkeys((v,t) for _,v,t in grids))
+    return ([('Bank',n,n,512 if sym else 128)]+
+            [(a,*z) for a in ARMS+ (('Marg',) if sym else ()) for z in grids]+
+            [(a,0,v,t) for a in ('Lin2','Lin4') for v,t in linear])
+
+
+@partial(jax.jit,static_argnames=('d',))
+def marginal_output(d,y,P,Q,F,G,h):
+    g=dm.project(y,P,Q,F,G)-G
+    return jax.lax.map(lambda z:dm.extend(z,h,d),g)
+
+
+@jax.jit
+def decode(C,X,V,core,F):
+    d=F.ndim
+    def one(c):
+        a=j.tensordot(c,core,axes=1)
+        for _ in range(d): a=j.tensordot(a,V,axes=(-d,1))
+        return (X@a.reshape(2*d,-1)).reshape(F.shape*2)+F
+    return jax.lax.map(one,C)
+
+
+@partial(jax.jit,static_argnames=('d','m','fourth'))
+def lin_init(d,m,fourth,c,k,dt,Q):
+    v=beams.axes(m)[1]
+    H=dm.H(m)
+    D=j.fft.ifft(j.fft.fft(H)*(2j*j.pi/12)*beams.frequencies(m)).real
+    F=dm.background(d,m)
+    dot=sum(Q[:,i,None]*dm.axis(v,i,d).reshape(1,-1) if d==1 else
+            Q[:,i].reshape((d,)+(1,)*d)*dm.axis(v,i,d) for i in range(d))
+    deriv=sum(Q[:,i].reshape((d,)+(1,)*d)*prod(dm.axis(D if l==i else H,l,d)
+                   for l in range(d)) for i in range(d))
+    b=1j*dt*deriv.reshape(d,-1)*(12/m)**d/(k*d)
+    phase=-1j*dt*k*dot.reshape(d,-1)
+    w=1/(2-2**(1/3)) if fourth else 1.
+    half=j.exp(.5*w*phase)
+    mid=j.exp(.5*(1-w)*phase)
+    h=(c[:d]-1j*c[d:])[:,None]*F.ravel()
+    return h*half,(half,mid,w*b,(1-2*w)*b)
+
+
+@partial(jax.jit,static_argnames=('fourth',))
+def lin_solve(fourth,z,op,count):
+    half,mid,b,c=op
+    def kick(y,B): return y+B*j.sum(y,axis=1,keepdims=True)
+    def step(_,y):
+        y=kick(y,b)
+        if fourth: y=kick(kick(y*mid,c)*mid,b)
+        return y*half**2
+    def block(y,_):
+        z=jax.lax.fori_loop(0,count,step,y)
+        return z,z*j.conj(half)
+    return jax.lax.scan(block,z,None,length=4)[1]
+
+
+@jax.jit
+def linear_output(C,P,X,F):
+    d=F.ndim
+    def one(c):
+        h=j.concatenate([c.real,-c.imag]).reshape((2*d,)+(P.shape[1],)*d)
+        if P.shape[1]!=len(P):
+            for _ in range(d): h=j.tensordot(h,P,axes=(-d,1))
+        return (X@h.reshape(2*d,-1)).reshape(F.shape*2)+F
+    return jax.lax.map(one,C)
+
+
+def query(d,n,spec,param,bank,sym):
+    arm,x,v,t=spec
+    if sym:
+        a,k=param
+        if arm=='Bank' or arm.startswith('Lin'):
+            return dm.query(d,n,spec,a,k,bank)
+    else:
+        k,c=coefs(param)
+        c=jax.device_put(c)
+    delta=arm=='Delta'
+    if arm=='Bank':
+        w=int(bank['width'])
+        A,L,J=jax.device_put(tuple(bank[q] for q in ('A','L','J')))
+        data=jax.device_put((spatial(d,n),cold.cardinal(24,n)[0]@bank['V'],
+                              bank['core'][:w],dm.background(d,n)))
+        init=lambda:encode(A,c)
+        advance=lambda z:march(z,L,J,k)
+        output=lambda y:decode(y,*data)
+    elif arm=='Marg':
+        data=dm.transfer(1,x,v,n,n,'ref')
+        h=dm.H(n)
+        init=lambda:dm.encode(1,x,v,'FFT',a,k,t)
+        advance=lambda st:dm.solve(1,False,4,*st,t//4)
+        output=lambda y:marginal_output(d,y,*data,h)
+    elif arm.startswith('Lin'):
+        fourth=arm=='Lin4'
+        Q=jax.device_put(waves(d))
+        data=jax.device_put((cold.cardinal(v,n)[0],spatial(d,n),dm.background(d,n)))
+        init=lambda:lin_init(d,v,fourth,c,k,T/t,Q)
+        advance=lambda st:lin_solve(fourth,*st,t//4)
+        output=lambda y:linear_output(y,*data)
+    else:
+        if not sym: X=jax.device_put(spatial(d,x))
+        def init():
+            if sym and arm!='Real': return dm.encode(d,x,v,arm,a,k,t)
+            f=dm.initial(d,x,v,a) if sym else initial(d,x,v,delta,X,c)
+            dt=(16. if sym else T)/t
+            return real.init(f,k,dt) if arm=='Real' else operators(f,k,dt,arm)
+        advance=lambda st:real.solve(4,*st,t//4) if arm=='Real' else dm.solve(d,delta,4,*st,t//4)
+        data=dm.transfer(d,x,v,n,n,'Delta' if delta else 'FFT')
+        output=lambda y:dm.project(y,*data) if (x,v)!=(n,n) or delta else y
+    def invoke():
+        start=perf_counter()
+        z=jax.block_until_ready(init())
+        u=perf_counter()
+        y=jax.block_until_ready(advance(z))
+        v=perf_counter()
+        f=output(y).block_until_ready()
+        end=perf_counter()
+        return [end-start,u-start,v-u,end-v],f,y if arm in ('Marg','Bank','Lin2','Lin4') else None
+    return invoke
+
+
+def refcheck(d,param,y,archive):
+    checks={}
+    for tag,x,v,t in [('fine',*FINE,REF[2]),('half',*REF[:2],REF[2]//2)]:
+        _,f=reference(d,x,v,t,param)
+        u,z=(dm.project(y,*dm.transfer(d,*REF[:2],x,v,'ref')),f) if tag=='fine' else (f,y)
+        e,b,_,sm=jax.device_get(dm.evidence(u,z,dm.background(d,v)))
+        archive[tag]=b
+        checks[tag]=e
+        del f,u,z
+    return checks
+
+
+def panel(d,n,i,param,bank,sym,y,ref,r,rng):
+    dest=dm.project(y,*dm.transfer(d,*ref[:2],n,n,'ref'))
+    sl=(slice(None),)+(slice(None,None,n//4),)*(2*d)
+    sample=np.asarray(dest[sl])
+    F=np.asarray(dm.background(d,4))
+    store=dict(truth=sample)
+    if sym:
+        store['proj'],store['amp']=jax.device_get(dm.project_wave(dest,dm.background(d,n),dm.H(n)))
+    else:
+        store['h'],store['amp'],store['rem']=jax.device_get(project(dest,spatial(d,n),dm.background(d,n)))
+    result={}
+    options=r['menu'][str(n)]
+    for index in rng.permutation(len(options)):
+        spec=options[index]
+        tag='_'.join(map(str,spec))
+        invoke=query(d,n,spec,param,bank,sym)
+        cell=dm.measure(d,n,invoke,dest,store,tag)
+        def norm(x): return np.linalg.norm(x.reshape(len(x),-1),axis=1)
+        cell['sample_score']=norm(store[tag+'_sample']-sample)/norm(sample-F)
+        print(i,d,n,tag,max(cell['error'][:,0]),np.median(cell['times'],0)[0],flush=True)
+        result[tag]=cell
+        del invoke
+    np.savez_compressed(p.OUT/f'c{i}d{d}n{n}.npz',**store)
+    return result
+
+
+def symmetry(r,w):
+    Z,core,spec,data=dm.fit(w)
+    ops,meta=dm.assemble(Z,core,*dm.PRIMARY)
+    bank=(Z,core,ops)
+    np.savez_compressed(p.OUT/'readout.npz',Z=Z,core=core,spectrum=spec,coordinates=data)
+    r.update(seeds=dict(train=2026121801,net=20261218,test=2026121975,shuffle=2026122140),
+             family='L',T=16.,frames=4,steps=512,width=24,rule=96,settings=meta,
+             reference=[6,48,1024],mesh=SIDES,dimensions=[2,4,6],
+             menu={str(n):menu(n,True) for n in SIDES})
+    r['params']=np.random.default_rng(r['seeds']['test']).uniform(*p.KINDS['L'][1:3],(4,2))
+    rng=np.random.default_rng(r['seeds']['shuffle'])
+    for i,param in enumerate(r['params']):
+        for d in DIMS:
+            y=dm.truth(d,*r['reference'],*param)
+            entry={n:panel(d,n,i,param,bank,True,y,r['reference'],r,rng) for n in SIDES}
+            r['rows'].append(dict(case=i,pairs=d,panels=entry))
+            del y
+
+
+def evaluation(r):
+    r.update(shuffle=2026122141,menu={str(n):menu(n,False) for n in SIDES},settings={})
+    rng=np.random.default_rng(r['shuffle'])
+    for d in DIMS:
+        bank=dict(np.load(f'bank{d}.npz'))
+        r['settings'][d]=dict(width=int(bank['width']),rule=int(bank['rule']))
+        params=cases(d,'test')
+        assert len(np.unique(np.vstack([cases(d,'train'),cases(d,'dev'),params]),axis=0))==24
+        for i,param in enumerate(params):
+            _,y=reference(d,*REF,param)
+            archive={}
+            checks=refcheck(d,param,y,archive)
+            np.savez_compressed(p.OUT/f'ref{i}d{d}.npz',**archive)
+            entry={n:panel(d,n,i,param,bank,False,y,REF,r,rng) for n in SIDES}
+            r['rows'].append(dict(case=i,pairs=d,param=param,checks=checks,panels=entry))
+            del y

@@ -221,7 +221,7 @@ def final(section,lines,log,doc,proofs,runs,frozen):
     cases=len(runs['xTime']['bydim']['1']['params'])
     times=sum(len(k['entries']) for k in job['summary'].values())
     for_test=f"This repeat uses the same {cases} test inputs per dimension at side {n}. Training and development are disjoint from them. Previous test results were known. The main comparison admits only representations that passed all development services. Final-state-only exceptions have a separate comparison below. Each number below compares methods on {job['job']['gpu']} job {doc['job']} with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model."
-    intro=['## Tuned comparison on the wider family','',
+    intro=['## Earlier tuned comparison on the four reused cases','',
            '**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** '
            'It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. '
            'The global POD surrogate advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.','',for_test,'']

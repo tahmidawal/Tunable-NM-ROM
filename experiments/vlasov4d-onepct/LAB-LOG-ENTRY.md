@@ -2,19 +2,45 @@
 
 ## Position sampling on fresh cases
 
-**Interim report.** The largest dimension is still being timed. All rows shown below have passed replay.
+**The sampled factor model beat the grid in 2D and 6D. It missed the 1% target in the original 4D test.** Each dimension had 24 new cases, shared across output sizes. The separate 4D repeat below used a larger model and a new cohort.
 
-**Why there are two four-dimensional cohorts.** In the original cohort the full factor model with 3,584 coefficients reached 1.3047% → 1.2962% → 1.2937% worst dense error at sides 16 → 24 → 32. Sampling gave 1.3051% → 1.3086% → 1.3058%. Both miss the target at every side. The same case has the largest error at the same output in both methods. Removing samples alone cannot explain these failures. The sampled global POD surrogate passed but ran at 0.561× → 0.549× → 0.508× the grid throughput.
+In 6D the sampled solver delivered 29.092× → 6.037× the dense throughput of the fastest qualifying grid at sides 16 → 24. Worst errors were 0.73551% → 0.70662%. Full-site factors already reached 26.393× → 4.940×. Sampling alone improved dense throughput by 1.102× → 1.222×.
+
+**Dimension and resolution give different answers.** The high-dimensional advantage over the grid is much larger than in 2D at common sides. The original 4D miss prevents a full equal-error comparison across dimensions. Increasing resolution gives no consistent increase in the dense advantage. Both solvers have to write the larger distribution. The native-state throughput ratios at 6D were 43.454× → 42.738× and charge plus energy ratios were 44.515× → 43.954×.
+
+**6D dense output.** Compare equal batches before comparing the best throughput allowed by the memory gates. Each ratio divides grid time by sampled-model time.
+
+
+| Side | Single | Common batch | Equal batch | Grid batch | Sample batch | Best throughput | Payback queries |
+|---|---|---|---|---|---|---|---|
+| 16 | 13.200× [13.147, 13.250] | 8 | 22.651× [22.590, 22.662] | 8 | 64 | 29.092× [29.005, 29.142] | 671 |
+| 24 | 5.117× [5.100, 5.121] | 8 | 6.037× [5.987, 6.042] | 8 | 8 | 6.037× [5.987, 6.042] | 2,425 |
+
+**Why this differs from the earlier paired comparison.** The old dense winner used 8 position and 24 velocity points per axis. Under the new joint development rule this mesh already reached 0.92544% → 0.95463% at the two resolutions by case 5. The screening runs stopped there. This excludes the smaller mesh at the development margin and leaves its fresh-cohort performance at the nominal target unknown. The current fastest dense source has 10 position and 24 velocity points per axis. These ratios apply to the frozen menu. The full-site versus sampled comparison holds rank and cohort fixed.
+
+**Does work grow more slowly?** Between the lowest and highest dimensions, the sampled site count went from 16 to 1,331. Site contractions grew faster than the winning grid cell count. Including the rank-only matrix products changes that comparison because their share is greater in the lowest dimension. A count of grid cells cannot establish the actual operation count for a spectral time step. The measured speed ratios are stronger evidence for this hardware and menu than extrapolating these counts.
+
+
+| Side | Lowest-D grid cells | Highest-D grid cells | Cell growth | Site work growth | Principal matrix work growth |
+|---|---|---|---|---|---|
+| 16 | 720 | 13,824,000 | 19,200× | 27,951× | 13,600× |
+| 24 | 864 | 13,824,000 | 16,000× | 27,951× | 13,600× |
+
+**The data do not establish linear sample growth.** Within 6D the selected ranks and sampled side stayed fixed. Using 11 points along every position direction still gives a tensor product. At fixed target both a sampled model and a grid solver can solve on coarser internal meshes and interpolate. A fixed site count on this short ladder does not identify an asymptotic exponent. The remaining velocity projection uses the entire training velocity grid. The speedups do not imply a fully sampled online solver.
+
+**Why there are two four-dimensional cohorts.** In the original cohort the full factor model with 3,584 coefficients reached 1.3047% → 1.2962% → 1.2937% worst dense error at sides 16 → 24 → 32. Sampling gave 1.3051% → 1.3086% → 1.3058%. Both miss the target at every side. Case 7 has the largest error at output 3 in both methods across all batches and precisions. Removing samples alone cannot explain these failures. The sampled global POD surrogate passed but ran at 0.561× → 0.549× → 0.508× the grid throughput.
 
 **Separate 4D repeat.** After those misses we expanded development from 24 to 72 cases, tightened the factor ceiling to 0.5% and froze 6,400 coefficients. We kept the original grid and POD menu. On another 24 fresh cases the sampled model reached 0.43409% → 0.43271% → 0.43161% worst error and 2.583× → 2.397× → 2.412× the grid throughput. Full-site throughput ratios were 2.410× → 1.677× → 1.245×. This changes the model and cohort together. The repeat does not repair the initial failure or isolate the effect of margin.
 
-At the lower-dimensional sides 16 → 24 → 32, the 2D sampled solver reached 1.837× → 1.825× → 1.916× the grid throughput. The full-site solver reached 1.833× → 1.824× → 1.861×. On these short calls, saving site work has little effect. Many queries are needed for the fit to pay back.
+At sides 16 → 24 → 32, the 2D sampled solver reached 1.837× → 1.825× → 1.916× the grid throughput. The full-site solver reached 1.833× → 1.824× → 1.861×. On these short calls, saving site work has little effect. Many queries are needed for the fit to pay back.
+
+The complete sweep contains 3,245 timed settings. An independent reduction of clock arrays reproduced 1,191 ratios and timing intervals. Every match uses a shared ceiling. Actual errors differ between methods.
 
 ![Speed and position samples](figures/sites.png)
 
 ### Complete distribution at every output
 
-R labels the separate replication. MISS gives the fastest observed failing time for context. It receives no matched speedup. The grid row names the fastest qualifying grid by throughput. Its size counts source cells. Reduced sizes give position × velocity ranks or the number of POD modes. Sites count online nonlinear quadrature points over all training positions. Work shows site contractions and then principal matrix products including those contractions, in multiply-accumulates per RK stage. For POD add both basis transformations described below. Errors describe the throughput winner. Clocks are milliseconds per query with batch size in parentheses. Each speed ratio uses the fastest eligible grid in its own column. Above unity favors the row. A dash in payback means no positive savings or no fit.
+R labels the separate replication. MISS gives the fastest observed failing time for context. It receives no matched speedup. The grid row names the fastest qualifying grid by throughput. Its size counts source cells. Reduced sizes give position × velocity ranks or the number of POD modes. Sites count online nonlinear quadrature points over all training positions. Work shows site contractions and then principal matrix products including those contractions, in multiply-accumulates per RK stage. POD work includes both basis transformations described below. Errors describe the throughput winner. Clocks are milliseconds per query with batch size in parentheses. Each speed ratio uses the fastest eligible grid in its own column. Above unity favors the row. A dash in payback means no positive savings or no fit.
 
 
 | Dim | Side | Solver | Size | Sites | Site / total work | Median / worst | Latency | Grid / row | Throughput ms | Grid / row | Fit s | Payback |
@@ -22,39 +48,45 @@ R labels the separate replication. MISS gives the fastest observed failing time 
 | 2 | 16 | Real | 720 | — | — | 0.73053% / 0.77354% | 1.788 (1) | 1.000× [1.000, 1.000] | 0.03378 (64) | 1.000× [1.000, 1.000] | — | — |
 | 2 | 16 | Full | 256 (16 × 16) | 24/24 | 12,288 / 24,576 | 0.27496% / 0.59754% | 0.9138 (1) | 1.957× [1.939, 1.967] | 0.01843 (64) | 1.833× [1.816, 2.226] | 7.503 | 488,612 |
 | 2 | 16 | Sample | 256 (16 × 16) | 16/24 | 8,192 / 20,480 | 0.27788% / 0.62714% | 0.7839 (1) | 2.281× [2.262, 2.295] | 0.01839 (64) | 1.837× [1.830, 2.238] | 7.127 | 462,840 |
-| 2 | 16 | POD | 256 | 16/24 | 30,720 / 130,560 | 0.28897% / 0.51607% | 1.313 (1) | 1.362× [1.356, 1.368] | 0.03373 (64) | 1.002× [0.992, 1.234] | 11.24 | 195,757,017 |
+| 2 | 16 | POD | 256 | 16/24 | 30,720 / 622,080 | 0.28897% / 0.51607% | 1.313 (1) | 1.362× [1.356, 1.368] | 0.03373 (64) | 1.002× [0.992, 1.234] | 11.24 | 195,757,017 |
 | 2 | 24 | Real | 864 | — | — | 0.71949% / 0.77163% | 1.79 (1) | 1.000× [1.000, 1.000] | 0.03359 (64) | 1.000× [1.000, 1.000] | — | — |
 | 2 | 24 | Full | 256 (16 × 16) | 36/36 | 18,432 / 30,720 | 0.27322% / 0.53002% | 0.9179 (1) | 1.950× [1.933, 1.962] | 0.01841 (64) | 1.824× [1.776, 2.106] | 8.546 | 563,066 |
 | 2 | 24 | Sample | 256 (16 × 16) | 16/36 | 8,192 / 20,480 | 0.28673% / 0.58454% | 0.7819 (1) | 2.289× [2.264, 2.303] | 0.0184 (64) | 1.825× [1.814, 2.161] | 8.127 | 535,111 |
-| 2 | 24 | POD | 256 | 16/36 | 30,720 / 130,560 | 0.33616% / 0.52847% | 1.302 (1) | 1.374× [1.366, 1.387] | 0.03347 (64) | 1.003× [0.986, 1.198] | 12.58 | 111,359,638 |
+| 2 | 24 | POD | 256 | 16/36 | 30,720 / 622,080 | 0.33616% / 0.52847% | 1.302 (1) | 1.374× [1.366, 1.387] | 0.03347 (64) | 1.003× [0.986, 1.198] | 12.58 | 111,359,638 |
 | 2 | 32 | Real | 864 | — | — | 0.71972% / 0.77211% | 1.709 (1) | 1.000× [1.000, 1.000] | 0.03451 (64) | 1.000× [1.000, 1.000] | — | — |
 | 2 | 32 | Full | 256 (16 × 16) | 48/48 | 24,576 / 36,864 | 0.27528% / 0.53709% | 0.9277 (1) | 1.842× [1.805, 1.851] | 0.01854 (64) | 1.861× [1.824, 2.097] | 9.503 | 595,158 |
 | 2 | 32 | Sample | 256 (16 × 16) | 16/48 | 8,192 / 20,480 | 0.28708% / 0.5811% | 0.7976 (1) | 2.142× [2.106, 2.160] | 0.01801 (64) | 1.916× [1.877, 2.186] | 9.046 | 548,332 |
-| 2 | 32 | POD | 256 | 16/48 | 30,720 / 130,560 | 0.33804% / 0.53628% | 1.334 (1) | 1.281× [1.270, 1.288] | 0.03406 (64) | 1.013× [0.993, 1.235] | 13.81 | 30,375,515 |
+| 2 | 32 | POD | 256 | 16/48 | 30,720 / 622,080 | 0.33804% / 0.53628% | 1.334 (1) | 1.281× [1.270, 1.288] | 0.03406 (64) | 1.013× [0.993, 1.235] | 13.81 | 30,375,515 |
 | 4 | 16 | FFT | 82,944 | — | — | 0.71356% / 0.80778% | 5.073 (1) | 1.000× [1.000, 1.000] | 0.3232 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4 | 16 | Full MISS | 3,584 (64 × 56) | 256/256 | 3,670,016 / 4,931,584 | 0.39852% / 1.3047% | 1.742 (1) | — | 0.07884 (64) | — | 12.43 | — |
 | 4 | 16 | Sample MISS | 3,584 (64 × 56) | 169/256 | 2,422,784 / 3,684,352 | 0.4003% / 1.3051% | 1.741 (1) | — | 0.07123 (64) | — | 12.21 | — |
-| 4 | 16 | POD | 3,072 | 169/256 | 12,113,920 / 27,596,800 | 0.39482% / 0.80506% | 10.13 (1) | 0.501× [0.500, 0.503] | 0.5765 (64) | 0.561× [0.560, 0.579] | 31.43 | — |
+| 4 | 16 | POD | 3,072 | 169/256 | 12,113,920 / 137,697,280 | 0.39482% / 0.80506% | 10.13 (1) | 0.501× [0.500, 0.503] | 0.5765 (64) | 0.561× [0.560, 0.579] | 31.43 | — |
 | 4 | 24 | FFT | 82,944 | — | — | 0.71396% / 0.82843% | 5.088 (1) | 1.000× [1.000, 1.000] | 0.3281 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4 | 24 | Full MISS | 3,584 (64 × 56) | 576/576 | 8,257,536 / 9,519,104 | 0.4006% / 1.2962% | 1.892 (1) | — | 0.1145 (64) | — | 15.29 | — |
 | 4 | 24 | Sample MISS | 3,584 (64 × 56) | 144/576 | 2,064,384 / 3,325,952 | 0.3888% / 1.3086% | 2.149 (1) | — | 0.09231 (64) | — | 14.73 | — |
-| 4 | 24 | POD | 3,072 | 196/576 | 14,049,280 / 29,532,160 | 0.3779% / 0.68746% | 10.3 (1) | 0.494× [0.491, 0.495] | 0.5973 (64) | 0.549× [0.548, 0.575] | 42.46 | — |
+| 4 | 24 | POD | 3,072 | 196/576 | 14,049,280 / 139,632,640 | 0.3779% / 0.68746% | 10.3 (1) | 0.494× [0.491, 0.495] | 0.5973 (64) | 0.549× [0.548, 0.575] | 42.46 | — |
 | 4 | 32 | FFT | 82,944 | — | — | 0.71396% / 0.81389% | 5.129 (1) | 1.000× [1.000, 1.000] | 0.3823 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4 | 32 | Full MISS | 3,584 (64 × 56) | 1,024/1,024 | 14,680,064 / 15,941,632 | 0.40057% / 1.2937% | 2.009 (1) | — | 0.169 (64) | — | 14.47 | — |
 | 4 | 32 | Sample MISS | 3,584 (64 × 56) | 144/1,024 | 2,064,384 / 3,325,952 | 0.38722% / 1.3058% | 2.154 (1) | — | 0.1156 (64) | — | 14.18 | — |
-| 4 | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 27,596,800 | 0.39988% / 0.88078% | 12.55 (1) | 0.409× [0.408, 0.410] | 0.7519 (64) | 0.508× [0.507, 0.524] | 52.2 | — |
+| 4 | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 137,697,280 | 0.39988% / 0.88078% | 12.55 (1) | 0.409× [0.408, 0.410] | 0.7519 (64) | 0.508× [0.507, 0.524] | 52.2 | — |
+| 6 | 16 | FFT | 13,824,000 | — | — | 0.72355% / 0.77278% | 64.2 (1) | 1.000× [1.000, 1.000] | 56.9 (8) | 1.000× [1.000, 1.000] | — | — |
+| 6 | 16 | Full | 28,672 (128 × 224) | 1,728/1,728 | 297,271,296 / 346,816,512 | 0.35788% / 0.72766% | 5.422 (1) | 11.841× [11.808, 11.863] | 2.156 (64) | 26.393× [26.318, 26.439] | 36.88 | 674 |
+| 6 | 16 | Sample | 28,672 (128 × 224) | 1,331/1,728 | 228,974,592 / 278,519,808 | 0.36195% / 0.73551% | 4.864 (1) | 13.200× [13.147, 13.250] | 1.956 (64) | 29.092× [29.005, 29.142] | 36.83 | 671 |
+| 6 | 24 | FFT | 13,824,000 | — | — | 0.72637% / 0.77277% | 68.09 (1) | 1.000× [1.000, 1.000] | 63.56 (8) | 1.000× [1.000, 1.000] | — | — |
+| 6 | 24 | Full | 28,672 (128 × 224) | 4,096/4,096 | 704,643,072 / 754,188,288 | 0.34568% / 0.70491% | 15.54 (1) | 4.380× [4.376, 4.385] | 12.87 (8) | 4.940× [4.928, 4.946] | 128.6 | 2,537 |
+| 6 | 24 | Sample | 28,672 (128 × 224) | 1,331/4,096 | 228,974,592 / 278,519,808 | 0.34736% / 0.70662% | 13.31 (1) | 5.117× [5.100, 5.121] | 10.53 (8) | 6.037× [5.987, 6.042] | 128.6 | 2,425 |
 | 4R | 16 | FFT | 82,944 | — | — | 0.69228% / 0.76161% | 5.136 (1) | 1.000× [1.000, 1.000] | 0.3225 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4R | 16 | Full | 6,400 (80 × 80) | 256/256 | 6,553,600 / 9,625,600 | 0.14765% / 0.4325% | 2.085 (1) | 2.463× [2.450, 2.477] | 0.1338 (64) | 2.410× [2.382, 2.418] | 11.92 | 63,207 |
 | 4R | 16 | Sample | 6,400 (80 × 80) | 196/256 | 5,017,600 / 8,089,600 | 0.15728% / 0.43409% | 1.969 (1) | 2.608× [2.595, 2.630] | 0.1248 (64) | 2.583× [2.571, 2.593] | 11.66 | 58,981 |
-| 4R | 16 | POD | 3,072 | 169/256 | 12,113,920 / 27,596,800 | 0.38026% / 0.62925% | 10.04 (1) | 0.512× [0.511, 0.513] | 0.5613 (64) | 0.574× [0.565, 0.590] | 30.56 | — |
+| 4R | 16 | POD | 3,072 | 169/256 | 12,113,920 / 137,697,280 | 0.38026% / 0.62925% | 10.04 (1) | 0.512× [0.511, 0.513] | 0.5613 (64) | 0.574× [0.565, 0.590] | 30.56 | — |
 | 4R | 24 | FFT | 82,944 | — | — | 0.6922% / 0.7633% | 5.022 (1) | 1.000× [1.000, 1.000] | 0.3299 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4R | 24 | Full | 6,400 (80 × 80) | 576/576 | 14,745,600 / 17,817,600 | 0.14868% / 0.43263% | 2.311 (1) | 2.173× [2.167, 2.181] | 0.1967 (64) | 1.677× [1.670, 1.682] | 14.21 | 106,683 |
 | 4R | 24 | Sample | 6,400 (80 × 80) | 225/576 | 5,760,000 / 8,832,000 | 0.14883% / 0.43271% | 1.995 (1) | 2.517× [2.490, 2.539] | 0.1376 (64) | 2.397× [2.387, 2.406] | 13.75 | 71,491 |
-| 4R | 24 | POD | 3,072 | 196/576 | 14,049,280 / 29,532,160 | 0.37575% / 0.5177% | 10.26 (1) | 0.490× [0.489, 0.492] | 0.5683 (64) | 0.581× [0.572, 0.589] | 41.58 | — |
+| 4R | 24 | POD | 3,072 | 196/576 | 14,049,280 / 139,632,640 | 0.37575% / 0.5177% | 10.26 (1) | 0.490× [0.489, 0.492] | 0.5683 (64) | 0.581× [0.572, 0.589] | 41.58 | — |
 | 4R | 32 | FFT | 82,944 | — | — | 0.6922% / 0.75968% | 5.158 (1) | 1.000× [1.000, 1.000] | 0.3805 (64) | 1.000× [1.000, 1.000] | — | — |
 | 4R | 32 | Full | 6,400 (80 × 80) | 1,024/1,024 | 26,214,400 / 29,286,400 | 0.1488% / 0.43161% | 2.436 (1) | 2.118× [2.086, 2.142] | 0.3055 (64) | 1.245× [1.242, 1.251] | 15.25 | 203,340 |
 | 4R | 32 | Sample | 6,400 (80 × 80) | 225/1,024 | 5,760,000 / 8,832,000 | 0.14883% / 0.43161% | 2.046 (1) | 2.521× [2.488, 2.543] | 0.1577 (64) | 2.412× [2.404, 2.434] | 14.63 | 65,674 |
-| 4R | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 27,596,800 | 0.39325% / 0.83863% | 12.53 (1) | 0.412× [0.411, 0.413] | 0.7542 (64) | 0.505× [0.503, 0.518] | 52.14 | — |
+| 4R | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 137,697,280 | 0.39325% / 0.83863% | 12.53 (1) | 0.412× [0.411, 0.413] | 0.7542 (64) | 0.505× [0.503, 0.518] | 52.14 | — |
 
 [All settings, missed targets and memory exclusions](SITES-MENU.md)
 
@@ -77,11 +109,12 @@ Read across each row in the order shown. Grid cells count the source grid of the
 
 | Comparison | Order | Values per frame | Source cells | Unknowns | Full sites | Sampled sites | Sampled work | Grid / full | Grid / sampled | Full / sampled |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Side 16 | 2 → 4 | 256 → 65,536 | 720 → 82,944 | 256 → 3,584 | 24 → 256 | 16 → 169 | 20,480 → 3,684,352 | 1.833× → Miss | 1.837× → Miss | 1.002× → — |
-| Side 24 | 2 → 4 | 576 → 331,776 | 864 → 82,944 | 256 → 3,584 | 36 → 576 | 16 → 144 | 20,480 → 3,325,952 | 1.824× → Miss | 1.825× → Miss | 1.001× → — |
+| Side 16 | 2 → 4 → 6 | 256 → 65,536 → 16,777,216 | 720 → 82,944 → 13,824,000 | 256 → 3,584 → 28,672 | 24 → 256 → 1,728 | 16 → 169 → 1,331 | 20,480 → 3,684,352 → 278,519,808 | 1.833× → Miss → 26.393× | 1.837× → Miss → 29.092× | 1.002× → — → 1.102× |
+| Side 24 | 2 → 4 → 6 | 576 → 331,776 → 191,102,976 | 864 → 82,944 → 13,824,000 | 256 → 3,584 → 28,672 | 36 → 576 → 4,096 | 16 → 144 → 1,331 | 20,480 → 3,325,952 → 278,519,808 | 1.824× → Miss → 4.940× | 1.825× → Miss → 6.037× | 1.001× → — → 1.222× |
 | Side 32 | 2 → 4 | 1,024 → 1,048,576 | 864 → 82,944 | 256 → 3,584 | 48 → 1,024 | 16 → 144 | 20,480 → 3,325,952 | 1.861× → Miss | 1.916× → Miss | 1.029× → — |
 | 2D | 16 → 24 → 32 | 256 → 576 → 1,024 | 720 → 864 → 864 | 256 → 256 → 256 | 24 → 36 → 48 | 16 → 16 → 16 | 20,480 → 20,480 → 20,480 | 1.833× → 1.824× → 1.861× | 1.837× → 1.825× → 1.916× | 1.002× → 1.001× → 1.029× |
 | 4D | 16 → 24 → 32 | 65,536 → 331,776 → 1,048,576 | 82,944 → 82,944 → 82,944 | 3,584 → 3,584 → 3,584 | 256 → 576 → 1,024 | 169 → 144 → 144 | 3,684,352 → 3,325,952 → 3,325,952 | Miss → Miss → Miss | Miss → Miss → Miss | — → — → — |
+| 6D | 16 → 24 | 16,777,216 → 191,102,976 | 13,824,000 → 13,824,000 | 28,672 → 28,672 | 1,728 → 4,096 | 1,331 → 1,331 | 278,519,808 → 278,519,808 | 26.393× → 4.940× | 29.092× → 6.037× | 1.102× → 1.222× |
 
 Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.
 
@@ -98,9 +131,9 @@ The sampled POD surrogate also uses this nonlinear rule. It expands and projects
 
 All clocks use NVIDIA H200. Each comparison uses a single allocation. The reference solution uses fourth-order composition in double precision. For the largest 6D side (24), cached transferred perturbations use single precision after a round-trip check. The score accumulates in double. Development timing includes references and search. Offline fit covers data generation, factorization, operators and first construction for that row. Payback divides this cost by the per-query throughput saving in that allocation, excluding selection. It is an estimate for repeat use.
 
-Take the median synchronized time per query across repetitions and then groups. The largest batch cycles through the cohort. Hardware limits and conservative work-buffer allowances exclude some sizes. Intervals give central 95% ranges over 2,000 bootstrap draws with seed 20261211. Resample groups through shared case indices and resample timing repetitions, repeating the minimum over eligible settings and batches. With a single group the interval covers timing noise alone. Neither the accuracy cutoff nor its uncertainty is resampled.
+Take the median synchronized time per query across repetitions and then groups. When a batch exceeds the cohort size, it cycles through the same cases. Hardware limits and conservative work-buffer allowances exclude some sizes. Intervals give central 95% ranges over 2,000 bootstrap draws with seed 20261211. Resample groups through shared case indices and resample timing repetitions, repeating the minimum over eligible settings and batches. With a single group the interval covers timing noise alone. Neither the accuracy cutoff nor its uncertainty is resampled.
 
-CPU replay reconstructed 216 sets of velocity samples from saved projected rows. The largest absolute discrepancy was 9.25e-08. Full error replay uses archived GPU block sums and energy traces. Each job also tested a passing trajectory on a fixed sub-lattice. All 624 swaps and 624 shifts exceeded the error target. The checks do not recompute the entire reference.
+CPU replay reconstructed 248 sets of velocity samples from saved projected rows. The largest absolute discrepancy was 9.25e-08. Full error replay uses archived GPU block sums and energy traces. Each job also tested a passing trajectory on a fixed sub-lattice. All 672 swaps and 672 shifts exceeded the error target. The checks do not recompute the entire reference.
 
 
 | Dim | Side | Train | Reference | Space gap | Time gap | Development s | Fit s | Memory skips |
@@ -111,6 +144,8 @@ CPU replay reconstructed 216 sets of velocity samples from saved projected rows.
 | 4 | 16 | 16 × 32 | 16 × 32 | 0.016846% | 0.0060166% | 221.7 | 11.45 | 0 |
 | 4 | 24 | 24 × 36 | 24 × 36 | 0.00094782% | 0.0060535% | 242.4 | 13.84 | 0 |
 | 4 | 32 | 32 × 40 | 32 × 40 | 0.00011509% | 0.0060535% | 249.9 | 13.38 | 0 |
+| 6 | 16 | 12 × 24 | 16 × 28 | 0.007616% | 0.0063917% | 953.6 | 35.28 | 53 |
+| 6 | 24 | 16 × 28 | 16 × 28 | 0.0079432% | 0.0063924% | 1909 | 127 | 74 |
 | 4R | 16 | 16 × 32 | 16 × 32 | 0.01524% | 0.0068284% | 86.24 | 10.91 | 0 |
 | 4R | 24 | 24 × 36 | 24 × 36 | 0.00021043% | 0.0068389% | 93.56 | 12.92 | 0 |
 | 4R | 32 | 32 × 40 | 32 × 40 | 2.0809e-05% | 0.006839% | 97.63 | 13.66 | 0 |
@@ -138,6 +173,10 @@ The previous side is the next smaller integer quadrature side at the screening s
 | 4 | 32 | Full | 64 × 56 | 32 | — | 64b 4 / 32b 4 | 0.7516% |
 | 4 | 32 | Sample | 64 × 56 | 12 | 1.7591% | 64b 5 / 32b 5 | 0.75594% |
 | 4 | 32 | POD | 112 × 160 | 13 | 1.1995% | 64b 5 / 32b 5 | 0.78893% |
+| 6 | 16 | Full | 128 × 224 | 12 | — | 64b 4 / 32b 4 | 0.7614% |
+| 6 | 16 | Sample | 128 × 224 | 11 | 0.96248% | 64b 4 / 32b 4 | 0.76171% |
+| 6 | 24 | Full | 128 × 224 | 16 | — | 64b 4 / 32b 4 | 0.75896% |
+| 6 | 24 | Sample | 128 × 224 | 11 | 0.82326% | 64b 4 / 32b 4 | 0.75896% |
 | 4R | 16 | Full | 80 × 80 | 16 | — | 64b 5 / 32b 5 | 0.45995% |
 | 4R | 16 | Sample | 80 × 80 | 14 | 0.64037% | 64b 5 / 32b 5 | 0.48196% |
 | 4R | 16 | POD | 112 × 160 | 13 | 0.8375% | 64b 4 / 32b 4 | 0.75698% |
@@ -148,7 +187,7 @@ The previous side is the next smaller integer quadrature side at the screening s
 | 4R | 32 | Sample | 80 × 80 | 15 | 0.70205% | 64b 5 / 32b 5 | 0.46312% |
 | 4R | 32 | POD | 112 × 160 | 13 | 1.1995% | 64b 5 / 32b 5 | 0.78893% |
 
-## Tuned comparison on the wider family
+## Earlier tuned comparison on the four reused cases
 
 **At batch 64, the factor model beats the grid in both lower dimensions.** The pair measurements there are launch-overhead-bound. Nearly constant call time as batch doubles reflects sequential GPU dispatch and cannot establish an arithmetic advantage. Dense grid time rises sharply in the highest dimension, where this earlier study stopped at pairs.
 
@@ -677,7 +716,7 @@ In 6D the final-only bank with 6,144 modes from 1,536 runs had 0.87647% worst fi
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 64,397 swapped-case checks and 62,853 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 64,445 swapped-case checks and 62,901 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 Excluded job 8496870 after 100 seconds because the full training covariance exhausted GPU memory. Training was repeated in two passes.
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
@@ -688,7 +727,7 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. The position sampling study uses a separate fresh cohort. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 90 jobs used 31.4967 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The sampling sweep used 21 jobs and 2.9947 GPU-hours including exclusions. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 92 jobs used 34.3642 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The sampling sweep used 23 jobs and 5.8622 GPU-hours including exclusions. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8495986, 8496146, 8494990, 8494957, 8495299, 8496908, 8496876, 8496875, 8496874, 8496873, 8496872, 8496871, 8496917, 8497444, 8497443, 8497442, 8497461, 8497460, 8497459, 8497394, 8497393, 8497392, 8497391, 8497390, 8497389.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8494166, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111, 8494972, 8494935, 8494934, 8495986, 8496146, 8494990, 8494957, 8495299, 8496908, 8496876, 8496875, 8496874, 8496873, 8496872, 8496871, 8496917, 8497444, 8497443, 8497442, 8497461, 8497460, 8497459, 8497394, 8497393, 8497392, 8497391, 8497390, 8497389, 8497388, 8497387.
 Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

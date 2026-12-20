@@ -33,7 +33,7 @@ def plot():
                 q=g[kind];y=i+dy;x=q['ratio']
                 ax.plot(q['ci'],[y,y],lw=2.6,c=c)
                 ax.scatter([x],[y],color=c,s=52,marker='o' if kind=='Full' else 'D',zorder=4)
-                ax.annotate(f"{x:.2f}×  ·  {q['peak']:.2%}",(x,y),xytext=(9,0),textcoords='offset points',ha='left',va='center',fontsize=11.6,color=c,fontweight='bold')
+                ax.annotate(f"{x:.2f}×  ·  {q['peak']:.2%}",(max(x,q['ci'][1]),y),xytext=(9,0),textcoords='offset points',ha='left',va='center',fontsize=11.6,color=c,fontweight='bold')
     for ax,t in zip((left,mid,right),['Nonlinear sites used','Single-query speedup','Best throughput speedup']):
         ax.set_title(t,fontsize=16)
         ax.set_ylim(len(labels)-.5,-.5)

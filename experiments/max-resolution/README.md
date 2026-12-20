@@ -4,6 +4,8 @@ Start with [the sealed comparison](REPORT.md), [the design](DESIGN.md), [the tim
 
 ## Reading the results
 
+The [A12 boundary checks](edge12.json) are separate. Their tables are [boundary-points.csv](boundary-points.csv) and [boundary-comparisons.csv](boundary-comparisons.csv). These jobs use the same difficult development cases with new evaluation cohorts. They retest the development passes and extend the grid and width ranges. They use larger intermediate grids. Do not pool them with A10 or use them to fill primary misses.
+
 Use `selection=blind` and `rule=strict` in `comparisons.csv`. Each batch size then has one row per comparison. The two three-dimensional flow models use the same cases and standard solver. Every ratio uses times from one job on one H200. A missing ratio means the pair lacks a qualifying measurement. The two gate columns explain why.
 
 The [exact menus](selection10.json) and [expansion](menu10.py) define A10. Within each family, both sides use the same fresh development cohort and the same separate evaluation cohort. After the guarded screen, the runner writes `frozen.json` before drawing the evaluation cases. It evaluates each development pass once in order, retaining all misses. The blind setting stays fixed. The optimistic oracle takes the fastest measured evaluation pass from that complete list. The secondary median-only test uses the same development pool. The choices stay fixed at every batch size.

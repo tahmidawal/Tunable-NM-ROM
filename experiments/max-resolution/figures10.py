@@ -47,14 +47,44 @@ def overview(ps,rule,folder):
                 if v.q:
                     ax.text(x+.5,j+.704,f'{v.q:.3f}×',ha='center',va='center',fontsize=14,color=ink)
     fig.text(.04,.146,'Each ratio divides standard time by model time per query. A timing tie uses the observed repeat spread.',size=14)
-    fig.text(.04,.098,'“Only” names the sole method meeting the accuracy rule. “Neither” means both missed. No ratio is shown in these cases.',size=14,color=GREY)
+    fig.text(.04,.098,'“Only” names the sole qualifying method. “Neither” includes empty development screens. These cases have no speed ratio.',size=14,color=GREY)
     fig.text(.04,.050,'Batch sizes keep the single-query choices fixed. Memory marks a projected limit. Errors are sampled. Oracle choices are optimistic.',size=13.5,color=GREY)
     done(fig,folder,'a10-'+rule)
 
 
+def empty_screen(p,k,folder):
+    fig,ax=plt.subplots(figsize=(15.6,9))
+    fig.subplots_adjust(left=.105,bottom=.18,right=.94,top=.78)
+    fig.text(.055,.915,p.name_for(k)+'   /   Neither method cleared the development screen',size=22,weight='bold')
+    fig.text(.055,.843,f"Each marker is one numerically accepted setting on {A10['dev']} cases. Both errors must be inside the shaded area.",size=16,color=GREY)
+    mx,my=A10['margin']*100,A10['target']*100
+    ax.add_patch(Rectangle((0,0),mx,my,color='#d6edeb'))
+    ax.axhline(my,ls='--',color=GREY)
+    ax.axvline(mx,ls='--',color=GREY)
+    for name,color,marker in ((k,MODEL,'o'),('Standard',STD,'s')):
+        rows=[r for r in p.ids.values() if r['dev'] and r['accepted'] and (r['method'] if r['model'] else 'Standard')==name]
+        if not rows:
+            continue
+        r=min(rows,key=worst)
+        ax.scatter([x['error']*100 for x in rows],[worst(x)*100 for x in rows],
+                   color=color,marker=marker,s=92,alpha=.82,edgecolors='white',
+                   label=f"{name}   ·   best worst case {100*worst(r):.4g}%")
+    ax.set_xlim(left=0)
+    ax.set_yscale('log')
+    ax.set_yticks([1,2,3,5,10,20,30],labels=[1,2,3,5,10,20,30])
+    ax.set_ylim(.7,37)
+    ax.set_xlabel('Median development error (%)',fontsize=15)
+    ax.set_ylabel('Worst development error (%, log scale)',fontsize=15)
+    ax.legend(loc='upper left',frameon=True,framealpha=1,edgecolor="white",fontsize=14)
+    fig.text(.055,.045,f"Required median ≤ {mx:g}% and worst ≤ {my:g}%. No setting went forward to evaluation or batch timing.",size=15,color=GREY)
+    done(fig,folder,'a10-'+p.tag+'-'+k.lower())
+
+
 def detail(p,k,folder):
-    fig=plt.figure(figsize=(18.8,10.4))
     base=p.compare(k)
+    if not any(base.rows):
+        return empty_screen(p,k,folder)
+    fig=plt.figure(figsize=(18.8,10.4))
     fig.text(.05,.929,base.label+'   /   How batching changes time per query',weight='bold',size=23)
     fig.text(.05,.868,f"Median and worst ≤ {A10['target']*100:g}%   /   {A10['dev']} development and {A10['test']} evaluation cases   /   common grid side {p.K}   /   requested side {p.n}   /   one H200",size=15,color=GREY)
     fig.text(.05,.79,'Time to the common grid',weight='bold',size=17)

@@ -203,8 +203,9 @@ def path_cases(p):
           f"The common side was {p.K} and the requested side was {p.label(p.n)}. "
           "All times are milliseconds per request. IDs link the selected settings to development cells.",
           settings(p),detail(p)]
-    for k in p.models:
-        text.append(h.plot('a10-'+p.tag+'-'+k.lower(),p.name_for(k)+' batch times and accuracy'))
+    if p.study=='A10':
+        for k in p.models:
+            text.append(h.plot('a10-'+p.tag+'-'+k.lower(),p.name_for(k)+' timing and accuracy'))
     return '\n\n'.join(text)
 
 
@@ -402,9 +403,11 @@ GLOSSARY=r"""## Glossary
 
 
 
-def build(ps,stats,earlier,nfig):
+def build(ps,stats,earlier,nfig,extra_ps):
     previous,a4,original,prior,extra=earlier
     csv=exports(ps)
+    csv.update({'boundary-'+k:v for k,v in exports(extra_ps).items()})
+    all_panels=ps+extra_ps
     intro=(f"**{A10['dev']} development cases and {A10['test']} fresh evaluation cases per family.** "
            f"Both median and worst sampled error must be at most {pc(A10['target'])} on evaluation. "
            "The first table keeps each development choice fixed even when it misses. "
@@ -466,18 +469,31 @@ def build(ps,stats,earlier,nfig):
                   "The next separates source production and conversion, then reports the combined core clock and the single-query return. "
                   "The last table divides model work into encoding, solving and evaluating the bank. All errors apply to delivered fields."])
     lines.extend(path_cases(p) for p in ps)
+    boundary=(f"**Post-data sensitivity.** A12 keeps the {A10['dev']} difficult development draws from each of these families. "
+              f"It uses {A10['test']} new sealed evaluation cases per family. The Burgers menus extend to the full frozen bank widths. "
+              "The shear menu reaches beyond the original strip choice. Each new job retests every previous development pass and includes larger sources. "
+              "Every setting now pays a nonzero conversion to its common grid. "
+              "The menus respond to the first screens and the grid conversion cost has changed. "
+              "Use these as separate comparisons. They cannot replace a blank in the primary table. "
+              "See the [registered schedules](edge12.json), [measurements](boundary-points.csv) and [paired rows](boundary-comparisons.csv).")
+    lines.extend(['## Do the newly exposed menu limits matter?',boundary,screening_count(extra_ps),
+                  '### A12 blind, median and worst',main_table(extra_ps,'strict','blind'),why(extra_ps,'strict','blind'),
+                  '### A12 oracle, median and worst',main_table(extra_ps,'strict','oracle'),why(extra_ps,'strict','oracle'),
+                  traversal(extra_ps),diagnostics(extra_ps),difficult_cases(extra_ps),allocations(extra_ps,stats),memory(extra_ps)])
+    lines.extend(path_cases(p).replace('## ','### A12 · ',1) for p in extra_ps)
     lines.extend(['## What changed from the previous report',changes,old.corrections(previous,extra),
                   '### Direct float32 probes',old.precision(previous,extra),
-                  '## Provenance and checks',progress(stats,prior),restart(stats,ps),h.attempts(stats),audit(stats,ps),h.verification(stats),
+                  '## Provenance and checks',progress(stats,prior),restart(stats,ps),h.attempts(stats),audit(stats,all_panels),h.verification(stats),
                   "Reconstruct the model from saved coefficients and independently score every distinct stored return on the local CPU. "
                   "For the negative controls, assign a different case or rotate the output times. Each must change the measured error. "
                   "Numerical rejection and exceeding the accuracy target are recorded separately. A failed split suppresses the component times only.",
-                  rejects(ps),'## What remains open',limits,GLOSSARY])
+                  '### Primary jobs',rejects(ps),'### Boundary checks',rejects(extra_ps),'## What remains open',limits,GLOSSARY])
     lab=[f"### {A10['date']} · Maximum resolution, guarded development and sealed evaluation",
          'The lane is `experiments/max-resolution/`. '+progress(stats,prior),intro,headline(ps,'strict','blind'),read,locked,
          main_table(ps,'strict','blind'),why(ps,'strict','blind'),oracle,headline(ps,'strict','oracle'),
          main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),changes,old.precision(previous,extra),
-         restart(stats,ps),audit(stats,ps),scoring(ps,stats),limits]
+         boundary,main_table(extra_ps,'strict','blind'),main_table(extra_ps,'strict','oracle'),
+         restart(stats,ps),audit(stats,all_panels),scoring(ps,stats),limits]
     return {**csv,'REPORT.md':'\n\n'.join(lines).strip()+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(lab).strip()+'\n',
             'DELIVERY.md':old.supplement(previous,a4,original,prior)}
 
@@ -486,14 +502,14 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--check',action='store_true')
     args=ap.parse_args()
-    panels,stats=load()
+    panels,stats,extra=load()
     earlier=old.previous()
     with tempfile.TemporaryDirectory(dir='.tmp') as work:
         dest=Path(work)
         fig.render(panels,dest/'figures')
         old.render(earlier[0],earlier[2],dest/'figures')
         pngs={p.relative_to(dest) for p in (dest/'figures').glob('*.png')}
-        artifacts=build(panels,stats,earlier,len(pngs))
+        artifacts=build(panels,stats,earlier,len(pngs),extra)
         reports=['REPORT.md','DELIVERY.md']
         links=lambda s:{Path(x) for x in re.findall(r'!\[.*?\]\((figures/[^/)]+\.png)\)',s)}
         assert pngs==set.union(*(links(artifacts[f]) for f in reports))

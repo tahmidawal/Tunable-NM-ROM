@@ -1,7 +1,7 @@
 """A10 data access. Each pair uses one allocation and fixed settings across batch sizes."""
 import json
 from pathlib import Path
-from menu10 import A10,RULES,batch_memory,key
+from menu10 import A10,EDGE,RULES,batch_memory,key
 from freshstats import (Panel as Prior,entries,PLAN,ms,spread,worst,share,score,brief,
                         csv_text,outcome,grid_errors,counts,status,digest)
 import verify10
@@ -18,7 +18,7 @@ def eligible(row,rule):
 class Panel(Prior):
     def __init__(self,d,path):
         super().__init__(d,path)
-        self.study='A10'
+        self.study='A12' if 'edge' in self.cfg else 'A10'
         self.n=self.anchor
         self.rows={(r['source'],r['batch']):r for r in d['rows'] if not r['dev']}
         self.gaps={z['source']:z for z in d['skipped']}
@@ -84,6 +84,7 @@ class Comparison:
 
 def load():
     panels={}
+    follow={}
     stats=[]
     for f in sorted(Path('runs').glob('*p_*/job.id')):
         root=f.parent
@@ -98,10 +99,12 @@ def load():
         assert s['commit']==d['commit'] and d['job']==s['job'] and d['plan']==PLAN
         assert d['frozen_sha']==digest(path.with_name('frozen.json'))
         verify10.selection(d,path.parent)
-        assert d['panel'] not in panels
-        panels[d['panel']]=Panel(d,path)
+        dest=follow if 'edge' in d['config'] else panels
+        assert d['panel'] not in dest
+        dest[d['panel']]=Panel(d,path)
     assert set(panels)==set(A10['panels'])
-    return [panels[t] for t in A10['panels']],stats
+    assert set(follow)==set(EDGE)
+    return [panels[t] for t in A10['panels']],stats,[follow[t] for t in EDGE]
 
 
 def points(p):

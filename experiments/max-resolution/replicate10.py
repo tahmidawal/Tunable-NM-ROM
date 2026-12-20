@@ -59,7 +59,9 @@ def check(points,pairs):
             jobs[j]=d,{x['id']:x for x in d['rows']}
         d,ids=jobs[j]
         x=ids[r['cell']]
-        assert r['study']=='A10' and r['panel']==d['panel']
+        assert r['study']==('A12' if 'edge' in d['config'] else 'A10') and r['panel']==d['panel']
+        if r['study']=='A12':
+            assert d['config']['edge']==read('edge12.json')[r['panel']]
         assert r['commit']==d['commit'] and r['gpu']==d['gpu'] and 'H200' in r['gpu']
         assert (x['method'],x['mesh'],x['steps'],x['side'],x['batch'])==(r['method'],int(r['mesh']),int(r['steps']),int(r['n']),int(r['batch']))
         assert r['choice']==(x['source'] or '') and r['dev']==str(x['dev'])
@@ -125,6 +127,7 @@ def check(points,pairs):
         j,name,rule,sel,B=r['job'],r['model'],r['rule'],r['selection'],int(r['batch'])
         expected.remove((j,name,rule,sel,B))
         d,ids=jobs[j]
+        assert r['study']==('A12' if 'edge' in d['config'] else 'A10')
         a=d['protocol']
         assert int(r['dev_cases'])==a['dev'] and int(r['eval_cases'])==a['test']
         assert int(r['K'])==d['config']['interface'] and int(r['n'])==d['config']['anchor']
@@ -195,6 +198,12 @@ def main():
         print(*group,dict(v))
     text='\n'.join(Path(f).read_text() for f in ('REPORT.md','DELIVERY.md','LAB-LOG-ENTRY.md'))
     figures(text)
+    with open('boundary-points.csv',newline='') as f,open('boundary-comparisons.csv',newline='') as g:
+        points=list(csv.DictReader(f))
+        pairs=list(csv.DictReader(g))
+    checks=check(points,pairs)
+    assert len(checks)==12 and all(sum(v.values())==3 for v in checks.values())
+    print(len(points),'separate boundary timings,',len(pairs),'paired rows')
     for f in re.findall(r'\]\(([^)]+)\)',text):
         if not f.startswith(('http','#')):
             assert Path(f).exists(),f

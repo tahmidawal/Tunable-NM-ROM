@@ -83,6 +83,7 @@ def match(r,w):
     rng=np.random.default_rng(r['seeds']['shuffle'])
     for i,(a,k) in enumerate(r['params']):
         y=s.ref(kind,*r['reference'],a,k,r['frames'])
+        if kind=="N": y=np.asarray(y)
         row={}
         for n in r['mesh']:
             start,rho=jax.device_get(s.moments(s.seed_field(kind,n,n,a),k,kind))

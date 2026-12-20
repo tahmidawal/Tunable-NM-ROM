@@ -24,7 +24,7 @@ def section(lines,log,results):
           'These are final within-job measurements for the [registered menu](DESIGN.md). All intervals use whole-case resampling.','',
           'Run labels give method, spatial side, velocity side and steps. The linear methods have no spatial grid. Transfer indicates a source larger than the output in at least one axis. The bank label gives the output sides.']
     for k,sizes in results['panels'].items():
-        r=read('runs/b'+k+'/output/result.json')
+        r=read('runs/b'+k+('r' if k=='N' else '')+'/output/result.json')
         lines+=['',f"### {names[k]} on {r['gpu']} in job {r['job_id']}",'']
         lines.append(f"![Synchronized latency by stage and eligible method](figures/match{k}.png)")
         lines.append(f"![Largest grid at matched accuracy](figures/fixed{k}.png)")

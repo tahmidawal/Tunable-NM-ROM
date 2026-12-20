@@ -43,7 +43,7 @@ def encode(kind,arm,x,v,a,k,T,steps,F):
 
 
 @partial(jax.jit,static_argnames=('kind','delta','frames'))
-def solve(kind,delta,frames,g,op,count):
+def solve(kind,delta,frames,g,op,count,native_background=0.):
     P,kick,A,B,dt,F=op
     v=g.shape[-1]
     vel=beams.axes(v)[1]
@@ -63,7 +63,7 @@ def solve(kind,delta,frames,g,op,count):
         return beams.drift(q,full)
     def block(f,_):
         z=jax.lax.fori_loop(0,count,update,f)
-        return z,beams.drift(z,j.conj(P))
+        return z,beams.drift(z,j.conj(P))+native_background
     return jax.lax.scan(block,g,None,length=frames)[1]
 
 
@@ -134,16 +134,16 @@ def query(spec,kind,n,r,a,k):
     F=s.eq(kind,v).block_until_ready()
     delta=arm=='Delta'
     resize=(x,v)!=(n,n)
-    if resize or delta:
+    if resize or (delta and kind!="N"):
         data=jax.block_until_ready((j.asarray(cardinal(x,n)[0]),j.asarray(cardinal(v,n)[0]),
                                     s.eq(kind,n) if delta else j.array(0.)))
     def invoke():
         t=perf_counter()
         g,op=jax.block_until_ready(encode(kind,arm,x,v,a,k,r['T'],steps,F))
         u=perf_counter()
-        f=solve(kind,delta,frames,g,op,steps//frames).block_until_ready()
+        f=solve(kind,delta,frames,g,op,steps//frames,F if delta and not resize and kind=="N" else 0.).block_until_ready()
         w=perf_counter()
-        if resize or delta:
+        if resize or (delta and kind!="N"):
             f=transfer(f,*data).block_until_ready()
         end=perf_counter()
         return [end-t,u-t,w-u,end-w],f,None,None

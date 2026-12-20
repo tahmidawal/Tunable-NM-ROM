@@ -212,6 +212,7 @@ def audit(name,check=False):
     kind=r['panel'][-1]
     assert sha(out.parent/'weights.npz')==sha(Path('..')/CKPT[kind]/'weights.npz')
     gate=Gate()
+    assert name!="bN","B2 excludes the entire bN allocation"
     if r['panel'].startswith('diag'):
         summary=diagonal(out,r,gate)
     elif r["panel"].startswith("dim"):

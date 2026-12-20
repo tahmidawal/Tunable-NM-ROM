@@ -142,6 +142,9 @@ def generate():
     if Path('checks/three_freeze.json').exists():
         from report_three import build as compare_models
         compare_models(lines,log,proofs,runs)
+    if Path('checks/sites_stats.json').exists():
+        from report_sites import output
+        output(lines,log,proofs,runs)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -166,6 +169,15 @@ def generate():
     extra={k:v for k,v in records.items() if k.startswith(('uN','rN','rL','rT','more','ob')) or k in ('sym','fOrder')}
     warm={k:v for k,v in records.items() if k[0]=='s' and k[1].isupper()}
     three={k:v for k,v in records.items() if k.startswith('x')}
+    sites={k:v for k,v in records.items() if k.startswith('y')}
+    if sites:
+        usage+=f" The sampling sweep used {len(sites)} jobs and {sum(sites.values())/3600:.4f} GPU-hours including exclusions."
+        for k,v in sites.items():
+            if k not in proofs:
+                job=Path(f'runs/{k}/accounting.txt').read_text().split('|')[0]
+                note=f"Excluded job {job} after {v} seconds because the full training covariance exhausted GPU memory. Training was repeated in two passes."
+                lines.append(note)
+                log.append(note)
     if three:
         usage+=f" The three-model follow-up used {len(three)} jobs and {sum(three.values())/3600:.4f} GPU-hours, including exclusions."
         for k in sorted(three):
@@ -189,7 +201,7 @@ def generate():
             failed=f"Excluded {k}, job {job} ({v} seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison."
             log+=['',failed]
             lines+=['',failed]
-    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)-len(three)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values())-sum(three.values()))/3600:.4f} GPU-hours."
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)-len(three)-len(sites)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values())-sum(three.values())-sum(sites.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
@@ -203,7 +215,7 @@ def generate():
         note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
         lines.append(note)
         log.append(note)
-    log.append("Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. A fresh external cohort remains open. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. The position sampling study uses a separate fresh cohort. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")
@@ -223,6 +235,8 @@ def generate():
     lines.extend(['- In the wider test, POD means proper orthogonal decomposition. It finds velocity functions explaining the variance of the training fields. A tensor site counts a velocity-product quadrature point. A Sobol visit supplies samples for all marginal integrals.',
                   '- The native state is the final internal representation. Common output is charge density relative to neutrality plus electric-field energy. Dense output contains the full distribution on the requested mesh.',
                   '- A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.'])
+    lines+=['- Full evaluates the coupling on every training position. Sample uses a smaller position quadrature. Support counts position and joint velocity modes available to the POD surrogate. A stage is one evaluation of the derivative in a time step.',
+            '- Latency times one query. Throughput time is the best measured milliseconds per query over the batch menu. Dim counts all space and velocity dimensions. Fit seconds measure offline model construction.']
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

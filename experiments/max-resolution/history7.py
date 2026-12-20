@@ -74,7 +74,7 @@ GLOSSARY=r'''## Glossary
 - **Steps, iterations, source solve and interpolation** count actual time advances, solver updates per advance, time on the source grid and time to evaluate the answer on the requested grid. The nominal count precedes any startup subdivision. An identity transfer costs zero. Median stage times need not sum to the median total.
 - **ms, total and gap** are milliseconds, independently measured complete latency and relative difference between the stage sum and that total. A missing group of bars indicates a failed timing check. The log axis places equal factors equally far apart.
 - **Median, worst, over, outliers and gate** give the middle peak error, largest peak error, count over target, count above three times the median and whether the cell passed validation and accuracy. Starred errors are sampled against a finite reference. Dev denotes development. A solver gate checks residuals, iteration status and replay. A dash means unavailable. Nonfinite means a value was undefined or infinite.
-- **Native, coarse and continuity** mean solving directly on the output grid, solving on the coarsest qualifying development grid with interpolation charged, and using the earlier nominal step count. The fastest eligible solver is chosen among coarse paths meeting the held-out target.
+- **Historical native, coarse and continuity** mean solving directly on the output grid, solving on the coarsest qualifying development grid with interpolation charged, and using the earlier nominal step count. The new comparison ranks all admissible schedules by time to the common grid.
 - **Exponent $\alpha$ and case interval** describe a power fit against total grid count and the range of estimates when whole cases are resampled. These intervals cannot resolve hardware variation or represent the whole population.
 - **Attempt, job, state, commit and GPU seconds** identify one isolated run, its scheduler ID, how it ended, the exact source revision and the time for which the graphics processor was allocated. GB uses decimal bytes. An estimated workspace includes temporary arrays. A projected stop is a planning limit.
 - **Admitted, rejected, samples, maxima and minima** count validated cells, excluded cells and distinct archived returns used in verification. Maxima bound score or reconstruction differences. Minima measure the smallest score change after deliberately misassigning the case or output time. An affinity warning concerns CPU thread placement.'''
@@ -82,7 +82,7 @@ GLOSSARY=r'''## Glossary
 
 
 GLOSSARY+=r'''
-- **Transfer and direct** distinguish evaluating the bank on a smaller source with interpolation from evaluating it at the requested output size. Source decode is the time before the lift, or transfer to a new grid. Decode includes both. A tile or slab is a strip of the output array.
+- **Transfer and direct** distinguish evaluating the bank on a smaller source with interpolation from evaluating it at the requested output size. In A4, decode included both bank evaluation and interpolation. In A7 these are timed separately. A tile or slab is a strip of the output array.
 - **Own grid and charged input** mean the initial field is already on the solver's working grid or it has to be converted from the requested grid inside the clock. A persistence control returns the initial field at all times.
 - **Aligned and shifted** refer to a regular subset of grid nodes and another subset displaced from the first. An anchor is the grid used to select settings. A source witness is a higher-resolution or longer-schedule development check. A bracket requires tested alternatives on both sides of the selected setting.
 - **Fallback, ratio, margin and tie** mean switching to a replacement after an evaluation miss, standard time divided by model time, the percentage of standard time saved, and a difference inside the timing band. A negative margin means extra time spent. A case interval resamples the same evaluation cases across sizes.
@@ -220,10 +220,10 @@ def audits(stats,panels):
     gaps=[r['gap'] for p in panels for r in p.data['rows'] if r.get('gap') is not None and r['accepted']]
     return (f"Across the new jobs, {admitted:,} cells passed the numerical checks and {rejected:,} failed, counting development screens. "
             f"For {samples:,} saved returns the largest double-precision reconstruction discrepancy was {max(s['job_max'] for s in ok):.3g}. "
-            f"The largest float32 discrepancy was {max(s['float_max'] for s in ok if s.get('float_max') is not None):.3g}. "
+            f"The largest admitted float32 discrepancy was {max(s['float_max'] for s in ok if s.get('float_max') is not None):.3g}. "
             f"The largest independent score difference was {max(s['local_max'] for s in ok):.3g}. "
             f"Swapping the case or shifting the time changed scores by at least {min(s['swap_min'] for s in ok):.3g} and {min(s['shift_min'] for s in ok):.3g}, respectively. "
-            f"The largest stage-sum gap in the comparison was {pct(max(gaps))}.")
+            f"The largest stage-sum gap among numerically accepted cells was {pct(max(gaps))}.")
 
 
 def endpoints(panels):

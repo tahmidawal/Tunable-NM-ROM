@@ -103,6 +103,35 @@ def batch_table(ps,rule,fb):
                   'Batch median / worst','Band','Ratio','Batch outcome'],rows)
 
 
+def batch_note(ps):
+    strong,weak={},{}
+    for p,k in entries(ps):
+        for name in (k,'Standard'):
+            a,b=[p.row(name,'median',False,p.anchor,mode) for mode in ('single','batch')]
+            if not (a and b and a['accepted'] and b['accepted']):
+                continue
+            gain=ms(a,'core')/ms(b,'core')
+            label=(p.name_for(name) if name!='Standard' else h.LABEL[b['method']]+' on '+p.name)
+            (strong if gain>=2 else weak)[label]=gain
+    return (f"On the blind median choices, {len(strong)} of {len(strong)+len(weak)} distinct paths show this sensitivity, "
+            "counting the shared flow comparator once. The paths below the threshold are "+
+            (seq(f'{s} ({factor(v)})' for s,v in weak.items()) if weak else 'none')+'.')
+
+
+def square_menu(p):
+    dev=[r for r in p.data['rows'] if r['dev'] and r['method']=='CC']
+    used=[p.chosen('Standard',rule,False) for rule in RULES]
+    candidates=[r for r in dev if r['id'] in used or (r['mesh'],r['steps']) in [(48,35),(56,25)]]
+    return table(['CC grid / steps','Time through K (ms)','Development median / worst','Median gate','Strict gate','Selected for'],
+                 [[brief(r),number(ms(r,'core')),score(r),status(r),'met' if passes(r,'strict') else 'miss',
+                   seq(RULE[t] for t,k in zip(RULES,used) if k==r['id'])]
+                  for r in sorted(candidates,key=lambda t:ms(t,'core'))])
+
+
+def study_label(p):
+    return ('A8' if p.cfg.get('extended') else 'A7')+' · '+p.name
+
+
 def menus(p):
     lines=[]
     for name,levels in p.rank.items():
@@ -137,11 +166,18 @@ def growth(p,k,rule,fb):
 def precision(ps):
     rows=[]
     for p in ps:
-        for r in p.data['rows']:
-            if r['mode']=='float32':
-                rows.append([p.name,p.label(r['side']),r['width'],r['steps'],r['series'],number(ms(r)),score(r),
-                             f"{r['audit']['worst']:.4g}",status(r)])
-    return table(['Family','n','Width','Steps','Float32 matmul','Total ms','Median / worst','Replay gap','Gate'],rows)
+        probe=[r for r in p.data['rows'] if r['mode']=='float32']
+        if not probe:
+            continue
+        a,b=probe
+        assert a['series']=='highest' and b['series']=='default' and a['source']==b['source']
+        ratio=ms(a)/ms(b) if a['accepted'] and b['accepted'] else None
+        for r in probe:
+            rows.append([study_label(p),p.data['job'],p.label(r['side']),r['width'],r['steps'],r['series'],
+                         number(ms(r)),pc(spread(r,'total')),score(r),f"{r['audit']['worst']:.4g}",status(r),
+                         factor(ratio) if r==b else '—'])
+    return table(['Family','Job','n','Width','Steps','Float32 matmul','Total ms','Spread','Median / worst',
+                  'Replay gap','Gate','Highest / default'],rows)
 
 
 def kinetic(ps):
@@ -213,7 +249,7 @@ GLOSSARY=h.GLOSSARY+r'''
 - **Spread and band** give the typical range of repeated measurements relative to their median and the tolerance for calling two timings a tie. A verdict of “only” means only that method met the error rule. A timing ratio then has no interpretation at the target.
 - **Batch, gain and ↑** describe simultaneous requests, single latency divided by per-request batch time, and sensitivity to overhead or low device utilization. “Same” in a stage chart means an identity conversion.
 - **Reference disagreement and !** mean maximum relative difference from a second reference, and a warning where this exceeds the registered threshold. A shifted sample includes nodes displaced in each coordinate. Combined error takes a maximum across the two sample sets.
-- **A4 and A7** identify the previous and current measurement protocols in the design. Their clocks stay separate. **Kinetic** refers to the Vlasov–Poisson problems. **Nyquist** is the highest frequency represented on an even grid.
+- **A4, A7 and A8** identify the previous protocol, primary fresh comparison and wider Burgers square search in the design. Their clocks stay separate. **Kinetic** refers to the Vlasov–Poisson problems. **Nyquist** is the highest frequency represented on an even grid.
 '''
 
 
@@ -243,7 +279,7 @@ def gates(ps):
     for p in ps:
         bad=Counter(status(r) for r in p.data['rows'] if not r['accepted'])
         missing=[r['id'] for r in p.data['rows'] if r.get('gap',0)>PLAN['additivity']]
-        lines.append([p.name,sum(r['dev'] for r in p.data['rows']),sum(not r['dev'] for r in p.data['rows']),
+        lines.append([study_label(p),sum(r['dev'] for r in p.data['rows']),sum(not r['dev'] for r in p.data['rows']),
                       sum(bad.values()),seq(f'{k} ({v})' for k,v in bad.items()),seq(missing)])
     return table(['Family','Dev cells','Evaluation cells','Numerical rejects','Reasons','Excluded stage splits'],lines)
 
@@ -259,6 +295,23 @@ def focus(ps):
                               number(ms(out.b)),score(out.b),pc(out.band),margin(out.margin),out.result])
     return table(['Blind comparison','Rule','Before output','n','Model total','Median / worst',
                   'Standard total','Median / worst','Band','Margin','Delivered outcome'],lines)
+
+
+def reissued(ps):
+    notes=[]
+    for p,k in entries(ps):
+        if p.tag!='shear' and k!='Span':
+            continue
+        q=p.pair(k)
+        a=p.ladder(k,'median',False)[-1]
+        label='Double shear' if k!='Span' else 'The bank-only flow'
+        words={'model':'the model is faster','standard':'the standard solver is faster','tie':'the timings tie',
+               'model only':'only the model qualifies','standard only':'only the standard solver qualifies',
+               'neither':'both methods miss the target'}
+        notes.append(f"{label} uses a common grid of side {p.K}. Under the blind median rule, {words[q.result]} before output. "
+                     f"At $n={a.n}$, {words[a.result]} after output. The same return operation took "
+                     f"{number(ms(a.a,'output'))} ms for the model and {number(ms(a.b,'output'))} ms for the standard solver.")
+    return ' '.join(notes)
 
 
 def render(panels,old,folder):
@@ -312,11 +365,15 @@ def build(ps,stats,a4,old,prior,nfig,extra):
            "The repeated cases add no statistical information. Each returned field is separately interpolated and scored outside this batch clock. "
            "An upward arrow marks at least a doubling of throughput, evidence that dispatch overhead or low utilization matters for the single-query latency. "
            "It does not measure how much of that time is dispatch. Batching also changes kernel efficiency and iterative work. The choices were selected for single queries.")
+    max_gap=max(p.refgap(n) for p in ps if p.d==4 for n in p.sides)
     refnote=(f"The kinetic reference uses {next(p.cfg['ref'][0] for p in ps if p.d==4)} points per axis, checked against "
              f"{next(p.cfg['second'] for p in ps if p.d==4)} at the same step count. "
              "The discrepancy is the largest over evaluation cases, lattices and times, relative to the finer perturbation norm. "
-             f"An exclamation mark flags disagreement above {pc(A7['ref_warning'])}. The gate uses the finer reference. "
+             f"The largest observed difference is {pct(max_gap)}. An exclamation mark flags disagreement above {pc(A7['ref_warning'])}. The gate uses the finer reference. "
              "Neither reference checks time-step bias independently.")
+    wider=('The first development screen reached its cheapest bank width and smallest CC grid. '
+           'A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. '
+           'This sensitivity is outside the primary comparison. Its times are paired only within its own job.')
     audit=h.audits(stats,ps+extra)
     prior_text,old_band,source,withdrawal=h.reassess(a4)
     lines=['# How long does each solver take before returning the requested grid?',
@@ -330,8 +387,8 @@ def build(ps,stats,a4,old,prior,nfig,extra):
            output_verdicts(ps,'median',False),
            '## Blind selection with both median and worst at target',headline(ps,'strict'),
            pairs(ps,'strict',False),biggest(ps,'strict',False),h.plot('strict-overview','Blind worst-case selection'),
-           output_verdicts(ps,'strict',False),'### Double shear and the bank-only flow',focus(ps),
-           '## What happens when queries are batched?',batch]
+           output_verdicts(ps,'strict',False),'### Double shear and the bank-only flow',reissued(ps),focus(ps),
+           '## What happens when queries are batched?',batch,batch_note(ps)]
     for rule in RULES:
         lines.extend(['### '+RULE[rule]+' · blind',batch_table(ps,rule,False)])
     lines+=['## What changed from the preceding report',prior_text,old_band,source,withdrawal,
@@ -340,10 +397,12 @@ def build(ps,stats,a4,old,prior,nfig,extra):
             'The earlier float32 direct runs were at highest matmul precision. This probe changes the precision setting only inside the float32 coordinate decoder. '
             'The casts and float64 output are timed. Each pair uses identical settings on the same device. '
             'Default requests the backend default and makes no assumption about the exact hardware instruction. '
-            'Results with a failed replay are shown as rejected diagnostics and cannot support a latency claim.',precision(ps),
+            'Results with a failed replay are shown as rejected diagnostics and cannot support a latency claim.',precision(ps+extra),
             '## How the blind comparison works',selection,
             'The [amendment](DESIGN.md) and [exact menus](delivery7.json) define the search. These finite menus focus on standard methods that were competitive in the previous study. '
             'The upwind, iterative finite-difference and centered Strang measurements remain historical. A pass is specific to this menu and cohort.',
+            'The earlier grid-first rule could skip a faster passing schedule. Here are the two disputed Burgers square schedules and the new development choices, all timed in the primary square job.',
+            square_menu(next(p for p in ps if p.tag=='b2')),
             r'''For each case take the peak over all positive output times $j$ and both sampled lattices $\ell$,
 $$e=\max_{j,\ell}\frac{\|y_{j,\ell}-r_{j,\ell}\|_2}{D_{j,\ell}}.$$
 For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. For Vlasov–Poisson $D_{j,\ell}=\|r_{j,\ell}-F_\ell\|_2$ uses analytic equilibrium $F$. The displaced lattice has half the aligned side. Its first index is coprime to the output size, near one third of the stride. A fully scored grid needs only one lattice.''',
@@ -378,15 +437,12 @@ flowchart LR
         lines+=['### '+RULE[rule]+' · optimistic',headline(ps,rule,True),pairs(ps,rule,True),
                 h.plot(slug+'-fallback',RULE[rule]+' replacements'),output_verdicts(ps,rule,True),
                 stage_rows(ps,rule,True),batch_table(ps,rule,True)]
-    lines+=['## Separate Burgers square menu check',
-            'The first development screen reached its cheapest bank width and smallest CC grid. '
-            'A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. '
-            'This sensitivity is outside the primary comparison. Its times are paired only within its own job.',
-            menus(extra[0])]
+    lines+=['## Separate Burgers square menu check',wider,menus(extra[0])]
     for rule in RULES:
-        lines+=['### '+RULE[rule]+' · wider search',pairs(extra,rule,False),batch_table(extra,rule,False),sizes(extra[0],'Model',rule,False)]
+        lines+=['### '+RULE[rule]+' · wider search',pairs(extra,rule,False),stage_rows(extra,rule,False),batch_table(extra,rule,False),sizes(extra[0],'Model',rule,False)]
         if extra[0].distinguish('Model',rule,True):
-            lines+=['Optimistic replacement on the wider search',pairs(extra,rule,True),sizes(extra[0],'Model',rule,True)]
+            lines+=['Optimistic replacement on the wider search',pairs(extra,rule,True),stage_rows(extra,rule,True),
+                    batch_table(extra,rule,True),sizes(extra[0],'Model',rule,True)]
     lines+=['## Execution and checks',cost,audit,
             'Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, '
             'checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. '
@@ -403,14 +459,16 @@ flowchart LR
             'These historical runs use the original aligned references, steps and cases. They are separate from the blind comparison. '
             'The original reference sides and step counts are in [the plan](plan.json). Projected memory stops are estimates. '
             'The previous full direct ladders and paired tiling experiment remain at Git revision `09381df4f3`. Its rankings and Landau claims above the old reference are superseded.',
-            h.boundaries(ps,{p.tag:p for p in old}),h.failed(all_jobs),h.attempts(prior),h.verification(prior)]
+            h.boundaries(a4,{p.tag:p for p in old}),h.failed(all_jobs),h.attempts(prior),h.verification(prior)]
     lines.extend(h.historical(p) for p in old)
     lines.append(GLOSSARY)
     entry=['## '+A7['date'],'### Maximum resolution · blind comparison · '+h.META['branch'],intro,headline(ps),cost,caveat,read,
            pairs(ps,'median',False),return_cost(ps),biggest(ps,'median',False),output_verdicts(ps,'median',False),
-           '#### Median and worst reselected',headline(ps,'strict'),pairs(ps,'strict',False),focus(ps),
-           '#### Batched queries',batch,batch_table(ps,'median',False),precision(ps),
+           '#### Median and worst reselected',headline(ps,'strict'),pairs(ps,'strict',False),reissued(ps),focus(ps),
+           '#### Batched queries',batch,batch_note(ps),batch_table(ps,'median',False),
+           '#### Direct float32 diagnostic',precision(ps+extra),
            '#### Optimistic replacements',fallback,pairs(ps,'median',True),pairs(ps,'strict',True),
+           '#### Separate Burgers square check',wider,pairs(extra,'median',False),pairs(extra,'strict',False),
            '#### Withdrawals and checks',prior_text,old_band,withdrawal,refnote,kinetic(ps),audit,h.attempts(stats),
            'The Tufts namespace is `max-resolution`. Reproduction files are in `experiments/max-resolution/`. '
            'The main uncertainties are the small sample, finite menus, overhead sensitivity and lack of fine-grid truth. '+references]

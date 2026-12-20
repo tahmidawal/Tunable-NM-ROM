@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 export TMPDIR="$PWD/.tmp"
 mkdir -p .tmp
 A=${1:?attempt required}
-[[ "$A" =~ ^(b2|b3|b3x|easy|shear|easyx|shearx|hard|landau|stream|b2s|b3s|easys|shears|hards|landaus|streams)_[0-9]+$ ]]
+[[ "$A" =~ ^(b2|b3|b3x|easy|shear|easyx|shearx|hard|landau|stream|b2s|b3s|easys|shears|hards|landaus|streams|cal)_[0-9]+$ ]]
 TAG=${A%_*}
 NS=/cluster/tufts/paralab/tawal01/max-resolution
 SSH="ssh -o BatchMode=yes -o ControlMaster=auto -o ControlPath=.tmp/mr.sock -o ControlPersist=600 -o ConnectTimeout=30"

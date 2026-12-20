@@ -6,6 +6,7 @@ GPU=${2:-h200}
 [[ $TAG != b3 || $GPU == h200 ]]
 core=${TAG%s}
 driver=measure
+if [[ $TAG == cal ]]; then driver=calibrate; core=easy; set -- "$A" "$GPU" 1; fi
 if [[ $TAG == *s ]]; then driver=sym; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" symmetric.json)"; fi
 hours=${3:-$(jq -er ".panels.${core%x}.hours" plan.json)}
 [[ "$hours" =~ ^[1-8]$ ]]
@@ -24,7 +25,7 @@ echo "$rev" > "$stage/COMMIT.txt"
   cd "$base"
   lane=experiments/max-resolution
   files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
-  if [[ "$driver" == sym ]]; then files+=("$lane"/{symmetric.json,sym.py,audit4.py,delivery.py,menu.py}); fi
+  if [[ "$driver" != measure ]]; then files+=("$lane"/{symmetric.json,sym.py,calibrate.py,audit4.py,delivery.py,menu.py}); fi
   case "$core" in
   b2|b3|b3x)
     p=experiments/jcp-combined

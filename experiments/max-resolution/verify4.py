@@ -15,6 +15,12 @@ def selection(d):
     assert len(idx)==len(rows)
     assert [t['seed'] for t in d['training']]==c['train']
     assert all(t['minimum']>1e-12 and t['seed']!=c['seed'] for t in d['training'])
+    if d["panel"]=="cal":
+        for n in c["sizes"]:
+            a,b=sorted((r for r in rows if r["side"]==n),key=lambda r:r["mode"])
+            assert [a["mode"],b["mode"]]==["direct","legacy"] and a["accepted"] and b["accepted"]
+            np.testing.assert_allclose(a["peaks"],b["peaks"],atol=1e-10,rtol=0)
+        return
     assert set(d['rank'])==set(c['cap'])|set(c['models'])
     assert set(d['selected'])==set(map(str,c['sizes']))
     for name,rank in d['rank'].items():

@@ -69,7 +69,12 @@ def provenance(folder):
         assert data["overlay"]==A4
     else:
         from a2 import config
-    assert data["config"]==config(data["panel"],data["plan"])
+    if data["panel"]=="cal":
+        c=config("easy",data["plan"])
+        c.update(hours=1,sizes=c["sizes"][:-1],calibration=True,models={"Model":[[32,96,10]]})
+        assert data["config"]==c
+    else:
+        assert data["config"]==config(data["panel"],data["plan"])
     return stat,data
 
 

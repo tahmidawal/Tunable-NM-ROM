@@ -9,6 +9,7 @@ At side 160, the updated search gives these within-job comparisons. Each method 
 |---|---|---|---|---|---|---|
 | Landau | 68.28 | 0.27494% | Lin4_0_160_48 | 25.14 | 0.30178% | 0.368× [0.363, 0.369] |
 | Two-stream | 73.18 | 0.16071% | Real_10_32_88 | 38.26 | 0.92863% | 0.523× [0.518, 0.53] |
+| Cold beams | 69.09 | 0.23937% | Delta_56_108_8 | 155.2 | 0.93851% | 2.25× [2.24, 2.26] |
 
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
@@ -137,19 +138,36 @@ For each measured query the archive now includes raw reference and output values
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491547 | NVIDIA A100 80GB PCIe | 0.26818% | 47.193 | Lin4_0_32_48 | 0.30178% | 1.9201 | 0.0407× [0.0366, 0.0418] |
+| 48 | 8491547 | NVIDIA A100 80GB PCIe | 0.2755% | 45.605 | Lin4_0_48_48 | 0.30178% | 2.1861 | 0.0479× [0.0468, 0.0508] |
+| 64 | 8491547 | NVIDIA A100 80GB PCIe | 0.26872% | 47.225 | Lin4_0_64_48 | 0.30178% | 3.0745 | 0.0651× [0.0638, 0.0687] |
+| 80 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 49.255 | Lin4_0_80_48 | 0.30178% | 4.9321 | 0.1× [0.0987, 0.103] |
+| 96 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 53.134 | Lin4_0_48_48 | 0.30178% | 8.3792 | 0.158× [0.156, 0.158] |
+| 112 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 57.827 | Lin4_0_64_48 | 0.30178% | 14.192 | 0.245× [0.245, 0.247] |
+| 128 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 67.44 | Lin4_0_48_48 | 0.30178% | 22.821 | 0.338× [0.337, 0.339] |
 | 144 | 8491542 | NVIDIA H200 | 0.27494% | 60.113 | Lin4_0_144_48 | 0.30178% | 17.071 | 0.284× [0.282, 0.284] |
 | 160 | 8491542 | NVIDIA H200 | 0.27494% | 68.284 | Lin4_0_160_48 | 0.30178% | 25.135 | 0.368× [0.363, 0.369] |
 
 
 | Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
 |---|---|---|---|---|---|---|
+| 32 | 0.199× [0.188, 0.208] | 0.215× [0.207, 0.225] | 0.195× [0.186, 0.199] | 0.044× [0.0394, 0.0456] | 0.0407× [0.0366, 0.0418] | 0.222× [0.205, 0.229] |
+| 48 | 0.272× [0.267, 0.276] | 0.262× [0.256, 0.271] | 0.264× [0.259, 0.27] | 0.0508× [0.0501, 0.0532] | 0.0479× [0.0468, 0.0508] | 0.264× [0.261, 0.266] |
+| 64 | 0.294× [0.29, 0.3] | 0.289× [0.281, 0.297] | 0.291× [0.284, 0.294] | 0.0677× [0.0659, 0.0717] | 0.0651× [0.0638, 0.0687] | 0.288× [0.286, 0.301] |
+| 80 | 0.354× [0.349, 0.362] | 0.353× [0.344, 0.36] | 0.35× [0.345, 0.355] | 0.102× [0.1, 0.105] | 0.1× [0.0987, 0.103] | 0.355× [0.348, 0.363] |
+| 96 | 0.423× [0.42, 0.423] | 0.416× [0.414, 0.429] | 0.42× [0.417, 0.426] | 0.159× [0.158, 0.163] | 0.158× [0.156, 0.158] | 0.423× [0.418, 0.435] |
+| 112 | 0.518× [0.514, 0.521] | 0.517× [0.511, 0.522] | 0.517× [0.51, 0.521] | 0.25× [0.248, 0.251] | 0.245× [0.245, 0.247] | 0.519× [0.515, 0.522] |
+| 128 | 0.607× [0.602, 0.609] | 0.599× [0.595, 0.601] | 0.596× [0.594, 0.598] | 0.34× [0.337, 0.341] | 0.338× [0.337, 0.339] | 0.603× [0.601, 0.604] |
 | 144 | 0.514× [0.513, 0.514] | 0.496× [0.494, 0.497] | 0.495× [0.491, 0.496] | 0.285× [0.282, 0.286] | 0.284× [0.284, 0.284] | 0.499× [0.497, 0.5] |
 | 160 | 0.596× [0.591, 0.597] | 0.583× [0.58, 0.584] | 0.582× [0.578, 0.584] | 0.37× [0.365, 0.37] | 0.368× [0.363, 0.369] | 0.585× [0.582, 0.585] |
 
 
+![Stage times and eligible solver times with worst errors](figures/rL0.png)
+
+
 ![Stage times and eligible solver times with worst errors](figures/rL1.png)
 
-The linearized solver was fastest at sides 144, 160.
+The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 160.
 
 ### Two-stream on the common menu
 
@@ -185,21 +203,36 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 112 | 8491545 | NVIDIA A100 80GB PCIe | 0.23933% | 43.636 | FFT_56_112_8 | 0.88205% | 172.84 | 3.96× [3.94, 3.97] |
+| 128 | 8491545 | NVIDIA A100 80GB PCIe | 0.23937% | 67.942 | Delta_56_108_8 | 0.93852% | 237.01 | 3.49× [3.49, 3.49] |
 | 144 | 8491543 | NVIDIA H200 | 0.23937% | 47.462 | Delta_56_108_8 | 0.93851% | 127.24 | 2.68× [2.67, 2.69] |
+| 160 | 8491622 | NVIDIA H200 | 0.23937% | 69.086 | Delta_56_108_8 | 0.93851% | 155.25 | 2.25× [2.24, 2.26] |
 
 
 | Side | Delta | FD8 | FFT | Real |
 |---|---|---|---|---|
+| 112 | 3.97× [3.96, 3.98] | 17.4× [17.4, 17.5] | 3.96× [3.94, 3.97] | 13.9× [13.9, 14] |
+| 128 | 3.49× [3.49, 3.49] | 12× [11.9, 12] | 4.05× [4.04, 4.06] | 9.72× [9.71, 9.73] |
 | 144 | 2.68× [2.67, 2.69] | 7.38× [7.36, 7.39] | 3.08× [2.77, 3.08] | 7.07× [7.05, 7.08] |
+| 160 | 2.25× [2.24, 2.26] | 6.21× [6.21, 6.22] | 2.55× [2.32, 2.56] | 6.01× [6, 6.03] |
+
+
+![Stage times and eligible solver times with worst errors](figures/rN1.png)
 
 
 ![Stage times and eligible solver times with worst errors](figures/rN2.png)
+
+
+![Stage times and eligible solver times with worst errors](figures/rN3b.png)
 
 Cold beams at two tolerances. The shared threshold allows up to 1% for each method. The stricter search also requires the solver to match or improve both the bank median and its worst error. Both limits and the winner are recomputed in each paired bootstrap draw. Errors show median / worst. Times give encode / solve / output / total in ms. Output includes interpolation for transferred solutions and reconstruction for the bank.
 
 | Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 112 | 0.22757% / 0.23933% | 0.2333 / 7.447 / 35.94 / 43.64 | FFT_56_112_8 | 0.84286% / 0.88205% | 5.083 / 111 / 56.69 / 172.8 | 3.96× [3.94, 3.97] | Delta_80_112_8 | 0.14782% / 0.15182% | 10.17 / 231.7 / 71.55 / 313.5 | 7.18× [7.17, 7.2] |
+| 128 | 0.22761% / 0.23937% | 0.2107 / 7.457 / 60.3 / 67.94 | Delta_56_108_8 | 0.90195% / 0.93852% | 4.871 / 103.2 / 129 / 237 | 3.49× [3.49, 3.49] | FFT_80_128_8 | 0.071046% / 0.074082% | 13.28 / 296.6 / 110.7 / 420.7 | 6.19× [6.19, 6.2] |
 | 144 | 0.22761% / 0.23937% | 0.1155 / 7.025 / 40.31 / 47.46 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.468 / 42.67 / 82.07 / 127.2 | 2.68× [2.67, 2.69] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.627 / 115 / 98.04 / 218.7 | 4.61× [4.6, 4.61] |
+| 160 | 0.22761% / 0.23937% | 0.1045 / 7.165 / 61.8 / 69.09 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.377 / 42.29 / 110.4 / 155.2 | 2.25× [2.24, 2.26] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.549 / 114.4 / 130.6 / 250.5 | 3.63× [3.62, 3.63] |
 
 
 #### Where the cold-beam search stops
@@ -208,15 +241,24 @@ Each column shows the nearest smaller value tested with the other two coordinate
 
 | Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
 |---|---|---|---|---|---|
+| 112 | Threshold | FFT_56_112_8 | 52 · 2.4831% · fails | 108 · 1.7611% · fails | 4 · 1.4109% · fails |
+| 112 | Strict | Delta_80_112_8 | 72 · 0.81025% · fails | — | — |
+| 128 | Threshold | Delta_56_108_8 | — | 104 · 1.0614% · fails | — |
+| 128 | Strict | FFT_80_128_8 | 64 · 0.82747% · fails | 120 · 0.39472% · fails | 4 · 1.4068% · fails |
 | 144 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
 | 144 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
+| 160 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
+| 160 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
 
 The raw checks rescore a fixed sub-lattice without any reference projections. Sparse samples can miss errors elsewhere. The full grid remains the qualification metric.
 
 | Run | Sides | Worst raw sample error | Rejected swaps | Rejected shifts |
 |---|---|---|---|---|
+| rL0 | 7 | 0.25672% | 28 | 28 |
 | rL1 | 2 | 0.25672% | 8 | 8 |
+| rN1 | 2 | 0.46166% | 8 | 8 |
 | rN2 | 1 | 0.46166% | 4 | 4 |
+| rN3b | 1 | 0.46166% | 4 | 4 |
 | rT1 | 2 | 0.16312% | 8 | 8 |
 
 
@@ -469,13 +511,16 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [longN](runs/longN/output/result.json) | 8491255 | NVIDIA H200 | 334 | 5c4ac6ccfd81 | 6.7e-15 | 8 | 8 |
 | [obfit](runs/obfit/output/result.json) | 8491591 | NVIDIA A100-PCIE-40GB | 66 | 1d8b93d0eef8 | 2.7e-13 | 1044 | 1044 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
+| [rL0](runs/rL0/output/result.json) | 8491547 | NVIDIA A100 80GB PCIe | 4549 | 1361d77ca49a | 1.8e-13 | 7636 | 7636 |
 | [rL1](runs/rL1/output/result.json) | 8491542 | NVIDIA H200 | 2156 | 1361d77ca49a | 2.6e-15 | 2264 | 2264 |
+| [rN1](runs/rN1/output/result.json) | 8491545 | NVIDIA A100 80GB PCIe | 4669 | 1361d77ca49a | 1.2e-14 | 2392 | 2392 |
 | [rN2](runs/rN2/output/result.json) | 8491543 | NVIDIA H200 | 2332 | 1361d77ca49a | 6.6e-15 | 1196 | 1196 |
+| [rN3b](runs/rN3b/output/result.json) | 8491622 | NVIDIA H200 | 2504 | 1d8b93d0eef8 | 9.3e-15 | 1196 | 1196 |
 | [rT1](runs/rT1/output/result.json) | 8491541 | NVIDIA H200 | 2610 | 1361d77ca49a | 2.3e-15 | 2264 | 2264 |
 
-All 11,222 swapped-case checks and 11,222 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 22,446 swapped-case checks and 22,446 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 19 jobs used 5.6183 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 22 jobs used 8.8744 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

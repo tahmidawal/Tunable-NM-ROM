@@ -35,7 +35,7 @@ def chart(groups,title,axis_name,tag):
         high.extend(times[:,0])
         points=[('Bank','#174b73',bank)]
         for m in methods:
-            data=[p['cells'].get(p['matches'].get(m+'_all',{}).get('winner')) for p in series]
+            data=[p['cells'].get(p['solo'][m+'_all'] if 'solo' in p else p['matches'].get(m+'_all',{}).get('winner')) for p in series]
             points.append((LABEL[m],COLOR[m],data))
             y=np.array([z['ms'][0] if z else np.nan for z in data])
             if not np.any(np.isfinite(y)): continue
@@ -99,7 +99,7 @@ def draw():
                 assert len({(z['gpu'],z['job']) for z in data})==1
                 label=data[0]['gpu']
                 chart([(label,data,sides)],names[k]+'  ·  Complete query time','Points per output axis',tag)
-    for tag,name in [('obtest','Oblique waves'),('sym','Additive waves')]:
+    for tag,name in [('obtest','Oblique waves, initial test'),('moretest','Oblique waves, replication'),('sym','Additive waves')]:
         if Path('checks/'+tag+'.json').is_file():
             paired(read(f'checks/{tag}.json')['summary'],tag,name)
 

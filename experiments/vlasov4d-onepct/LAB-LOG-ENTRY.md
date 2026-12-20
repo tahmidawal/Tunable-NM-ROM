@@ -28,10 +28,17 @@ Real applies a conservative finite difference stencil directly to each position 
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491547 | NVIDIA A100 80GB PCIe | 0.26818% | 47.193 | Lin4_0_32_48 | 0.30178% | 1.9201 | 0.0407× [0.0366, 0.0418] |
+| 48 | 8491547 | NVIDIA A100 80GB PCIe | 0.2755% | 45.605 | Lin4_0_48_48 | 0.30178% | 2.1861 | 0.0479× [0.0468, 0.0508] |
+| 64 | 8491547 | NVIDIA A100 80GB PCIe | 0.26872% | 47.225 | Lin4_0_64_48 | 0.30178% | 3.0745 | 0.0651× [0.0638, 0.0687] |
+| 80 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 49.255 | Lin4_0_80_48 | 0.30178% | 4.9321 | 0.1× [0.0987, 0.103] |
+| 96 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 53.134 | Lin4_0_48_48 | 0.30178% | 8.3792 | 0.158× [0.156, 0.158] |
+| 112 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 57.827 | Lin4_0_64_48 | 0.30178% | 14.192 | 0.245× [0.245, 0.247] |
+| 128 | 8491547 | NVIDIA A100 80GB PCIe | 0.27494% | 67.44 | Lin4_0_48_48 | 0.30178% | 22.821 | 0.338× [0.337, 0.339] |
 | 144 | 8491542 | NVIDIA H200 | 0.27494% | 60.113 | Lin4_0_144_48 | 0.30178% | 17.071 | 0.284× [0.282, 0.284] |
 | 160 | 8491542 | NVIDIA H200 | 0.27494% | 68.284 | Lin4_0_160_48 | 0.30178% | 25.135 | 0.368× [0.363, 0.369] |
 
-The linearized solver was fastest at sides 144, 160.
+The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 160.
 
 ### Two-stream on the common menu
 
@@ -57,18 +64,21 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 112 | 8491545 | NVIDIA A100 80GB PCIe | 0.23933% | 43.636 | FFT_56_112_8 | 0.88205% | 172.84 | 3.96× [3.94, 3.97] |
+| 128 | 8491545 | NVIDIA A100 80GB PCIe | 0.23937% | 67.942 | Delta_56_108_8 | 0.93852% | 237.01 | 3.49× [3.49, 3.49] |
 | 144 | 8491543 | NVIDIA H200 | 0.23937% | 47.462 | Delta_56_108_8 | 0.93851% | 127.24 | 2.68× [2.67, 2.69] |
+| 160 | 8491622 | NVIDIA H200 | 0.23937% | 69.086 | Delta_56_108_8 | 0.93851% | 155.25 | 2.25× [2.24, 2.26] |
 
 
 | Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 144 | 0.22761% / 0.23937% | 0.1155 / 7.025 / 40.31 / 47.46 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.468 / 42.67 / 82.07 / 127.2 | 2.68× [2.67, 2.69] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.627 / 115 / 98.04 / 218.7 | 4.61× [4.6, 4.61] |
+| 160 | 0.22761% / 0.23937% | 0.1045 / 7.165 / 61.8 / 69.09 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.377 / 42.29 / 110.4 / 155.2 | 2.25× [2.24, 2.26] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.549 / 114.4 / 130.6 / 250.5 | 3.63× [3.62, 3.63] |
 
 
 | Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
 |---|---|---|---|---|---|
-| 144 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
-| 144 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
+| 160 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
+| 160 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
 
 
 ## Coupled dimension test
@@ -128,13 +138,13 @@ The dimension advantage here belongs to separability. A single marginal is reuse
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 11,222 swapped-case checks and 11,222 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 22,446 swapped-case checks and 22,446 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 19 jobs used 5.6183 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 22 jobs used 8.8744 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8490479, 8491542, 8491543, 8491541.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491541.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

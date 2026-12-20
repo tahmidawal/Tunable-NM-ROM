@@ -71,6 +71,10 @@ def menu_detail(menu,p,heading):
     table(menu,['Run','Source','Median','Worst','Full','Field','Misses','Slow','Encode / solve / output / total ms'],
           [[tag,z['source'],pct(z['median']),pct(z['worst']),pct(z['full']),format_field(z['field']),
             z['misses'],z['slow'],stages(z)] for tag,z in p['cells'].items()])
+    if 'solo' in p:
+        table(menu,['Selection independent of bank','Run','Worst','Total ms'],
+            [[label,key or '—',pct(p['cells'][key]['worst']) if key else '—',
+              f"{p['cells'][key]['ms'][0]:.5g}" if key else '—'] for label,key in p['solo'].items()])
     for lab,schema in [('Threshold','matches'),('Bank median and worst','strict')]:
         if schema in p:
             table(menu,[lab,'Chosen run','Worst','Ratio and interval','Unmatched draws'],

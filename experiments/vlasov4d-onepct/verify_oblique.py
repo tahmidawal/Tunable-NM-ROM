@@ -221,6 +221,18 @@ def evaluate(out,r,gate):
             for tag,cell in grids[n]['cells'].items():
                 arm,x,v,_=tag.split('_')
                 cell['points']=(max(1,int(x))*int(v))**(1 if arm=='Marg' else d)
+            grid=grids[n]
+            solos={}
+            for code in grid['matches']:
+                method,mode=code.split('_')
+                ok={tag:a for tag,a in grid['cells'].items() if not tag.startswith('Bank') and
+                    (method=='Any' or tag.startswith(method+'_')) and a['worst']<=.01 and
+                    (mode=='all' or a['source']==('coarse' if mode=='smallest' else mode))}
+                solos[code]=min(ok,key=lambda tag:((ok[tag]['points'] if mode=='smallest' else 0),
+                                                   ok[tag]['ms'][0],tag)) if ok else None
+                if grid['cells'][grid['bank']]['worst']<=.01:
+                    assert solos[code]==grid['matches'][code]['winner']
+            grid['solo']=solos
             print('checked',d,n,len(items),flush=True)
         worst=max(q['cells'][q['bank']]['worst'] for q in grids.values())
         results[2*d]=dict(grids=grids,fine=fine,time=temporal,worst=worst,

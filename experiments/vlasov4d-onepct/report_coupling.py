@@ -50,6 +50,7 @@ def measured(lines,log,tag,menu):
     r=read(f'runs/{tag}/output/result.json')
     sym=tag=='sym'
     title='Additive waves with a one-pair grid baseline' if sym else 'Sealed oblique cases'
+    if tag=='moretest': title='Fresh oblique cases after the larger development search'
     heading='### '+title
     lines+=['',heading,'',
             f"Job {r['job_id']} on {r['gpu']} returned {r['frames']} complete fields on each query. Both solver menus and bank choices were frozen before evaluation. Each reported solver cost is the cheapest passing measurement in the fixed menu on this cohort."]
@@ -71,14 +72,15 @@ def measured(lines,log,tag,menu):
         for n,p in grids.items():
             b=p['cells'][p['bank']]
             best=p['matches']['Any_all']
-            q=p['cells'].get(best['winner'])
-            if best['winner']: victories.setdefault(best['winner'].split('_')[0],[]).append(f"{dim}D/{n}")
+            chosen=p['solo']['Any_all']
+            q=p['cells'].get(chosen)
+            if chosen: victories.setdefault(chosen.split('_')[0],[]).append(f"{dim}D/{n}")
             rows.append([dim,n,pct(b['median']),pct(b['worst']),*[f'{x:.4g}' for x in [*b['ms'][1:],b['ms'][0]]],
-                         best['winner'] or '—',pct(q['worst']) if q else '—',
+                         chosen or '—',pct(q['worst']) if q else '—',
                          f"{q['ms'][0]:.4g}" if q else '—',fmt(best)])
             menu_detail(menu,p,f'{dim} dimensions at side {n}')
             def cost(method):
-                key=p['matches'][method+'_all']['winner']
+                key=p['solo'][method+'_all']
                 return p['cells'][key]['ms'][0] if key else np.nan
             times.append([b['ms'][2],b['ms'][3],b['ms'][0],cost('FFT'),cost('Real'),cost('Lin2'),cost('Lin4')])
         slopes=np.polyfit(np.log(ns),np.log(np.array(times)),1)[0]
@@ -87,9 +89,35 @@ def measured(lines,log,tag,menu):
     headers=['Dimensions','Side','Median','Worst','Encode ms','Solve ms','Decode ms','Total ms','Best solver','Its worst','Its ms','Ratio and interval']
     table(lines,headers,rows)
     table(log,headers,[v for v in rows if int(v[1])==max(r['mesh'])])
-    wins=' '.join(f"{arm} won at "+', '.join(keys)+'.' for arm,keys in victories.items())
-    lines.append(wins)
-    log.append(wins)
+    wins=' '.join(f"{arm} was the fastest grid or linear comparator at "+', '.join(keys)+'.' for arm,keys in victories.items())
+    messages=[wins]
+    bank_wins=[]
+    lin_wins=[]
+    for dim,z in data.items():
+        if not z['qualified']:
+            messages.append(f"The bank failed qualification in {dim} dimensions. Worst held-out error was {pct(z['worst'])}. Solver times remain visible. There is no matched ratio on failed panels.")
+        for n,grid in z['grids'].items():
+            ans=grid['matches']['Any_all']
+            if ans['ratio'] is None: continue
+            if ans['ratio']>1: bank_wins.append(f"{dim}D/{n}")
+            for m in ('Lin2','Lin4'):
+                x=grid['matches'][m+'_all']['ratio']
+                if x is not None and x<1:
+                    lin_wins.append(f"{dim}D/{n}")
+                    break
+    messages.append('The bank beat every listed comparator at '+', '.join(bank_wins)+'.' if bank_wins else 'The bank never beat the fastest eligible comparator.')
+    messages.append('A linearized solver beat the bank at '+', '.join(lin_wins)+'.' if lin_wins else 'No passing linearized solver beat a qualified bank.')
+    lines.extend(messages)
+    log.extend(messages)
+    lines.append("The figures align each point with its worst error below the axis. A dash means there was no qualifying solver. The bank is shown even when it misses. The time scale is logarithmic above a short linear interval at zero.")
+    cols=['FFT','Delta','FD8','Real','Lin2','Lin4']+(['Marg'] if sym else [])
+    def value(g,m):
+        tag=g['solo'][m+'_all']
+        if not tag: return '—'
+        cell=g['cells'][tag]
+        return f"{cell['ms'][0]:.4g} / {pct(cell['worst'])}"
+    lines.append("Each solver entry gives the cheapest passing time in milliseconds and its worst error.")
+    table(lines,['Dimensions','Side',*cols],[[dim,n,*[value(g,m) for m in cols]] for dim,z in data.items() for n,g in z['grids'].items()])
     if sym:
         marg=[]
         for dim,z in data.items():
@@ -120,7 +148,34 @@ def measured(lines,log,tag,menu):
 
 def section(lines,log,proofs):
     menu=training(lines,log)
-    for tag in ('obtest','sym'):
+    if 'obtest' in proofs: measured(lines,log,'obtest',menu)
+    if 'morefit' in proofs:
+        larger(lines,log,menu)
+    for tag in ('moretest','sym'):
         if tag in proofs: measured(lines,log,tag,menu)
     lines+=['','[Development sweep and complete dimension timings, including native and transferred matches](COUPLED-MENU.md)']
     menu_end(menu,'COUPLED-MENU.md')
+
+
+def larger(lines,log,menu):
+    fit=read('checks/morefit.json')
+    r=read('runs/morefit/output/result.json')
+    initial=read('runs/obfit/output/result.json')
+    title='### Post-data replication with a larger development cohort'
+    msg=(f"The first oblique study had only {len(initial['rows'][0]['params'])} development cases per dimension. After seeing a held-out miss, we kept all original results and registered a separate search on {len(r['rows'][0]['params'])} fresh development cases per dimension. "
+         "It uses the same training data, networks, ordered basis and candidate menus. The original test cases stay outside selection. The new test uses independent seeds. This replication was motivated by the earlier failure.")
+    rows=[]
+    for dim,z in fit['summary'].items():
+        w,b=z['choice']
+        key=f'w{w}b{b}'
+        row=r['rows'][int(dim)//2-1]
+        rows.append([dim,w,b,b**(int(dim)//2),pct(z['errors'][key]),len(z['errors']),
+                     f"{row['ref_seconds']:.4g}",f"{z['seconds']:.4g}"])
+        menu+=['',f"### Replication development at {dim} dimensions"]
+        table(menu,['Trial','Worst error'],[[k,pct(err)] for k,err in z['errors'].items()])
+    for dest in (lines,log):
+        dest.extend(['',title,'',msg])
+        table(dest,['Dimensions','Width','Rule side','Nodes','Development worst','Scored','Reference s','Search s'],rows)
+    for dim,z in fit['summary'].items():
+        minima=', '.join(f"{n} → {pair[0]} / {pair[1]**(int(dim)//2):,}" for n,pair in z['by_side'].items())
+        lines.append(f"In {dim} dimensions the first passes by side, written as side → width / nodes, were {minima}.")

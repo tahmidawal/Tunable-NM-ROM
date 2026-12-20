@@ -209,7 +209,7 @@ def diagonal(out,r,gate):
 
 def audit(name,check=False):
     out,r,job=verify(name)
-    kind=r['panel'][-1]
+    kind=r['panel'].rstrip('0123456789')[-1]
     assert sha(out.parent/'weights.npz')==sha(Path('..')/CKPT[kind]/'weights.npz')
     gate=Gate()
     assert name!="bN","B2 excludes the entire bN allocation"
@@ -221,9 +221,12 @@ def audit(name,check=False):
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)
-    elif r["panel"].startswith(("order","match")):
+    elif r['panel']=='fieldsL':
+        from verify_revision import fields
+        summary=fields(out,r,gate)
+    elif r["panel"].startswith(("order","match","common")):
         from verify_match import match,order
-        summary=(match if r["panel"].startswith("match") else order)(out,r,gate)
+        summary=(match if r["panel"].startswith(("match","common")) else order)(out,r,gate)
     else:
         from verify_model import replay
         summary=replay(out,r,gate)

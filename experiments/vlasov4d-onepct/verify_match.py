@@ -45,7 +45,10 @@ def match(out,r,gate):
     kind=r['family']
     aroot=Path('runs/a'+kind+'/output')
     ar=json.loads((aroot/'result.json').read_text())
+    common=r['panel'].startswith('common')
+    if common: assert set(r['mesh'])<=set(ar['mesh'])
     for name in ('params','mesh','steps','width','rule','reference','frames'):
+        if common and name=='mesh': continue
         assert ar[name]==r[name]
     for name in ('m','M'): assert ar['tests'][name]==r['tests'][name]
     for name in ('condition','seen'):
@@ -58,6 +61,9 @@ def match(out,r,gate):
         menu=['_'.join(map(str,spec)) for spec in r['menu'][str(n)]]
         assert len(set(menu))==len(menu)
         totals={tag:[] for tag in menu}
+        if common:
+            shapes=[{tuple(z[1:]) for z in r['menu'][str(n)] if z[0]==method} for method in ('FFT','FD8','Delta','Real')]
+            assert shapes[0] and all(q==shapes[0] for q in shapes)
         for i,c in enumerate(cases):
             a,k=r['params'][i]
             entries=r['rows'][i][str(n)]
@@ -75,6 +81,9 @@ def match(out,r,gate):
                 gate.compare(d['wave'],np.array(cell['moment'])[:,0])
                 gate.compare(cases[(i+1)%4][tag+'_wave'],d['wave'],'swap')
                 gate.compare(np.roll(d['wave'],1),d['wave'],'shift')
+                if common:
+                    from verify_revision import check_raw
+                    check_raw(c,cases[(i+1)%4],d,tag,kind,n,w,cell,gate)
                 if arm=='Bank':
                     # The design, bank, cases, reference and grid are identical to A.
                     # Use A's independently archived projections for a second full rescore.

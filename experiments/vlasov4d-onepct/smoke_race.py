@@ -2,7 +2,7 @@ import race as t
 import numpy as np
 param=(.87,.36)
 for d in (1,2):
-    for method in (*t.GRID,'Lin'):
+    for method in (*t.GRID,'RankHi','Lin'):
         states=[]
         for frames in (1,4):
             enc,step,out=t.plan((method,8,12,8),10,d,param,None,frames)

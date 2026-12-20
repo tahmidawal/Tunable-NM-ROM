@@ -54,7 +54,7 @@ def march(method,frames,f,op,count,omega):
                 return u.marginal(t-12*j.floor((t+6)/12))
             z=z+(prod(shape(shift(E),i) for i,E in enumerate(fields))-F)
         z=dm.drift(z,full,d)
-        if method=='Rank':
+        if method in ('Rank','RankHi'):
             # Fixed sketch, one power iteration, truncate after every complete split.
             h=(z-F).reshape(n**d,-1)
             def basis(A): return j.linalg.qr(A,mode='reduced')[0]
@@ -112,8 +112,8 @@ def dense(c,X,V,C,F):
 
 
 def sketch(method,d,x,v):
-    if method!='Rank': return None
-    return np.random.default_rng(RSEED+d).normal(size=(v**d,min(RANK,x**d,v**d)))
+    if method not in ('Rank','RankHi'): return None
+    return np.random.default_rng(RSEED+d).normal(size=(v**d,min(RANK if method=='Rank' else 128,x**d,v**d)))
 
 
 def plan(spec,n,d,param,bank,frames):
@@ -186,3 +186,138 @@ def limit(r):
 def run(r):
     if r['panel']=='limitL': limit(r)
     else: benchmark(r)
+
+RULES=('Tensor','Sparse')
+BASE={
+  1:[(16,24),(20,24),(24,24),(24,28),(28,32),(32,32),(32,40),(40,48)],
+  2:[(8,16),(10,20),(12,20),(12,24),(16,24),(20,24),(20,32),(24,32)],
+  3:[(6,16),(8,16),(8,20),(10,16),(10,20),(12,20),(12,24),(16,24),(20,24),(16,32)]}
+STEPS=(4,8,16)
+REPS=3
+
+
+def menu(d,n):
+    meshes=sorted(set(BASE[d]+[(n,n)]))
+    return ([(m,0,0,32) for m in RULES]
+            +[(m,x,v,t) for x,v in meshes for m in (GRID+('RankHi',) if d==3 else GRID) for t in STEPS]
+            +[('Lin',0,v,t) for v in sorted(set(v for x,v in meshes)) for t in STEPS])
+
+
+def timing(ops,reps):
+    # Free the previous repetition before launching the next. Keep only the
+    # last timed result. The one-state timer never calls a decoder.
+    times=[]
+    for i in range(reps+1):
+        if i==1:s.burn()
+        t0=perf_counter()
+        seed=jax.block_until_ready(ops[0]())
+        t1=perf_counter()
+        state=jax.block_until_ready(ops[1](seed))
+        t2=perf_counter()
+        del seed
+        if len(ops)==3:
+            y=jax.block_until_ready(ops[2](state))
+            t3=perf_counter()
+        else:
+            t3=t2
+            y=None
+        if i: times.append(np.array([t3-t0,t1-t0,t2-t1,t3-t2])*1000.)
+        if i<reps:del state,y
+    return times,state,y
+
+@jax.jit
+def sample(y):
+    return y[(slice(None),)+(slice(None,None,y.shape[1]//3),)*(y.ndim-1)]
+
+
+@jax.jit
+def compare(y,ref,transfer):
+    def score(ab):
+        a,b=ab
+        projected=dm.project(b[None],*transfer)
+        e,blocks,wave,_=dm.evidence(a[None],projected,transfer[-1])
+        return e[0],blocks[0],wave[0]
+    return jax.lax.map(score,(y,ref))
+
+
+def inspect(spec,n,d,param,bank,ref,archive,reps=REPS):
+    key='_'.join(map(str,spec))
+    method,x,v,t=spec
+    one=plan(spec,n,d,param,bank,1)
+    final,last,_=timing(one[:2],reps)
+    # Execute decode for the score only after the final-state clock has stopped.
+    check=one[2](last).block_until_ready()
+    del last,one
+    # Retaining a full extra native state during this block could exceed memory.
+    sub=np.asarray(sample(check))
+    data=u.transfer(d,ref.shape[1],ref.shape[-1],n,n)
+    err,blocks,_=jax.device_get(compare(check,ref[-1:],data))
+    del check
+    dense_times,state,y=timing(plan(spec,n,d,param,bank,4),reps)
+    proof={'final':blocks,'sub':sub}
+    if method=="Lin":
+        z=np.asarray(state).reshape(4,2*d,*([v]*d))
+        P=cold.cardinal(v,n)[0][::n//3]
+        for i in range(d): z=np.tensordot(z,P.T,axes=(-d,0))
+        proof["modes"]=z.reshape(4,2*d,-1)
+    elif method in RULES:
+        proof['code']=np.asarray(state)
+    else:
+        # Re-evaluate the transfer on a sub-grid from the timed source states.
+        stride=n//3
+        P,Q,H,B=u.transfer(d,x,v,n,n)
+        proof['source']=np.asarray(dm.project(state,P[::stride],Q[::stride],0. if method=='Delta' else H,
+                            B[(slice(None,None,stride),)*d]))
+    del state
+    scores,b,wave=jax.device_get(compare(y,ref,data))
+    proof.update(blocks=b,sample=np.asarray(sample(y)),wave=wave)
+    archive.update({key+'_'+name:a for name,a in proof.items()})
+    return dict(spec=spec,error=scores,final_error=err,solve=final,dense=dense_times)
+
+
+def truth(d,n,param,bank,save):
+    x,v,t=w.REF[d]
+    fine=w.FINE[d]
+    ref=u.reference(d,x,v,t,param)
+    row=u.physics(ref,d,save)
+    for tag,l,m,steps in [('half',x,v,t//2),('fine',*fine,t)]:
+        comparison=u.reference(d,l,m,steps,param)
+        z=u.lift(ref,l,m) if tag=='fine' else ref
+        row[tag]=u.check(z,comparison,d,save,tag) if tag=='fine' else u.check(comparison,z,d,save,tag)
+        del z,comparison
+    z=u.lift(ref,n,n).block_until_ready()
+    X,R=np.linalg.qr(w.tables(bank['X'],d,n))
+    V,S=np.linalg.qr(w.tables(bank['V'],d,n))
+    h,a,b=jax.device_get(w.project(z,u.background(d,n),X,V))
+    save.update(ref=np.asarray(sample(z)),h=h,amp=a,rem=b,R=R,S=S)
+    return ref,row
+
+FITS={1:'sFit1',2:'sFit2',3:'sWide3'}
+
+def benchmark(r):
+    n=int(r['panel'][5:])
+    r.update(family='warm',mesh=[n],reference=w.REF,fine=w.FINE,T=u.T,frames=4,
+             seeds={d:w.seeds(d) for d in (1,2,3)},rank_seed=RSEED,rank=RANK,rank_hi=128,
+             steps=STEPS,width={},menu={},fits=FITS,params={})
+    for d in (1,2,3):
+        bank=dict(np.load(f'warm{d}.npz'))
+        r['width'][d]={name:len(bank[name+'init']) for name in RULES}
+        r['params'][d]=w.params(d,'test')
+        r['menu'][d]=menu(d,n)
+        for i,param in enumerate(r['params'][d]):
+            save={}
+            ref,row=truth(d,n,param,bank,save)
+            row.update(d=d,i=i,cells={})
+            print('ref',d,i,row['outside'][-1]-row['mean'][-1],max(row['fine'][:,0]),flush=True)
+            # Randomized blocks to distribute warm-state bias across the methods.
+            indices=np.random.default_rng(RSEED+100*d+i).permutation(len(r['menu'][d]))
+            for index in indices:
+                spec=r['menu'][d][index]
+                tag='_'.join(map(str,spec))
+                c=inspect(spec,n,d,param,bank,ref,save)
+                row['cells'][tag]=c
+                print(d,i,tag,'error',max(c['error'][:,0]),'ms',np.median(c['dense'],axis=0)[0],flush=True)
+            np.savez_compressed(p.OUT/f'd{d}c{i}.npz',**save)
+            r['rows'].append(row)
+            del save,ref
+        jax.clear_caches()

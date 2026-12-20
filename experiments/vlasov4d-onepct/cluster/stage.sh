@@ -29,6 +29,14 @@ if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
   cmp "runs/$fit/output/bank$d.npz" "$D/bank$d.npz"
  done
 fi
+if [[ $panel == raceL* ]]; then
+ for d in 1 2 3; do
+  fit=sFit$d
+  if [[ $d == 3 ]]; then fit=sWide3; fi
+  git show "$commit:experiments/vlasov4d-onepct/runs/$fit/output/bank.npz" > "$D/warm$d.npz"
+  cmp "runs/$fit/output/bank.npz" "$D/warm$d.npz"
+ done
+fi
 if [[ $panel == longN ]]; then
  git show "$commit:experiments/vlasov4d-onepct/runs/fitN/output/weights.npz" > "$D/extended.npz"
  cmp runs/fitN/output/weights.npz "$D/extended.npz"

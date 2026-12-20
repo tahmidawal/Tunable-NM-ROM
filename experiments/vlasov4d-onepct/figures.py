@@ -64,6 +64,57 @@ def comparisons():
         save(fig,'match'+k)
 
 
+
+def snapshots():
+    panels=json.loads(Path('checks/matched.json').read_text())['panels']
+    for k,items in panels.items():
+        n=list(items)[-1]
+        p=items[n]
+        fig,ax=plt.subplots(figsize=(11,5),layout='constrained')
+        for i,method in enumerate(['Bank']+list(palette)):
+            if method=='Bank':
+                tag=p['bank']
+            else:
+                tag=p['matches'].get(method+'_all',{}).get('winner')
+            if not tag: continue
+            cell=p['cells'][tag]
+            ms=cell['ms'][0]
+            ax.barh(method,ms,color=palette.get(method,colors[1]),height=.62)
+            ax.annotate(f" {ms:.3g} ms  ·  {100*cell['worst']:.3g}%",(ms,method),va='center')
+        ax.set_xlim(0,ax.get_xlim()[1]*1.44)
+        ax.set(title=f"{names[k]} at {n} per axis  ·  Time and worst error",xlabel='Complete query for qualifying methods (ms)')
+        save(fig,'fixed'+k)
+
+
+def dimension():
+    data=json.loads(Path('checks/cL.json').read_text())['summary']
+    if not all(x['qualified'] for x in data.values()): return
+    dims=list(data)
+    sizes=list(data[dims[0]]['grids'])
+    for flip in (False,True):
+        row,col=(dims,sizes) if flip else (sizes,dims)
+        fig,axes=plt.subplots(1,len(row),figsize=(15,5.7),layout='constrained',sharey=True)
+        x=np.arange(len(col))
+        handles={}
+        for ax,v in zip(axes,row):
+            cells=[data[v]['grids'][w] if flip else data[w]['grids'][v] for w in col]
+            steps(ax,x,np.array([p['cells'][p['bank']]['ms'] for p in cells]))
+            for method,c in palette.items():
+                y=[p['cells'].get(p['matches'][method+'_all']['winner'],{'ms':[np.nan]})['ms'][0] for p in cells]
+                if np.any(np.isfinite(y)): ax.plot(x,y,marker='o',color=c,lw=2.4,ms=7,label=labels[method])
+            handles.update({label:artist for artist,label in zip(*ax.get_legend_handles_labels())})
+            ax.set(xticks=x,xticklabels=col,title=f'{v} dimensions' if flip else f'{v} points per axis',
+                   xlabel='Points per axis' if flip else 'Dimensions',yscale='log')
+            ax.grid(axis='y',alpha=.2)
+        axes[0].set_ylabel('Query time (ms, log scale)')
+        axes[-1].legend(handles.values(),handles.keys(),loc='center left',bbox_to_anchor=(1,.5),frameon=False,fontsize=12)
+        fig.suptitle('Landau waves  ·  Time at the shared accuracy target',weight='bold')
+        save(fig,'side' if flip else 'dimension')
+
+
 if __name__=='__main__':
     accuracy()
-    if Path('checks/matched.json').exists(): comparisons()
+    if Path('checks/matched.json').exists():
+        comparisons()
+        snapshots()
+    if Path('checks/cL.json').exists(): dimension()

@@ -27,6 +27,7 @@ def section(lines,log,results):
         r=read('runs/b'+k+'/output/result.json')
         lines+=['',f"### {names[k]} on {r['gpu']} in job {r['job_id']}",'']
         lines.append(f"![Synchronized latency by stage and eligible method](figures/match{k}.png)")
+        lines.append(f"![Largest grid at matched accuracy](figures/fixed{k}.png)")
         rows=[]
         for n,p in sizes.items():
             m=p['matches']['Any_all']

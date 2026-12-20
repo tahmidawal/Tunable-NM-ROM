@@ -85,6 +85,9 @@ def generate():
     if Path('checks/matched.json').exists():
         from report_match import section
         section(lines,log,read('checks/matched.json'))
+    if "cL" in proofs:
+        from report_dim import dimensions
+        dimensions(lines,log)
     lines+=['','## Evidence and provenance','',
             "The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected."]
     evidence=[]

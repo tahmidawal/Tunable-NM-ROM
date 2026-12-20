@@ -214,6 +214,9 @@ def audit(name,check=False):
     gate=Gate()
     if r['panel'].startswith('diag'):
         summary=diagonal(out,r,gate)
+    elif r["panel"].startswith("dim"):
+        from verify_dim import replay
+        summary=replay(out,r,gate)
     elif r["panel"].startswith(("order","match")):
         from verify_match import match,order
         summary=(match if r["panel"].startswith("match") else order)(out,r,gate)

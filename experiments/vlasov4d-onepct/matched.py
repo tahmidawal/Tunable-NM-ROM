@@ -25,7 +25,7 @@ def cells(items,n):
         e=np.array([r['error'] for r in rows])
         _,x,v,steps=label.split('_')
         result[label]=dict(ms=np.median(t,0),median=np.median(e),worst=max(e),
-            full=max(q['full'] for q in rows),field=max(q['field'] for q in rows),
+            full=max(q['full'] for q in rows),field=(max(q['field'] for q in rows) if rows[0]['field'] is not None else None),
             source=source(label,n),misses=int(sum(e>TARGET)),slow=sum(q['slow'] for q in rows),
             points=max(1,int(x))**2*int(v)**2 if int(x) else int(v))
     return result

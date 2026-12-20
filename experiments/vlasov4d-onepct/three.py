@@ -26,8 +26,8 @@ def dev(p):
     return np.concatenate([w.cases(p,1),np.random.default_rng(w.seed(p,3)).random((16,4+4*p))])
 
 
-def training(p):
-    return np.random.default_rng(w.seed(p,0)).random((max(GRID),4+4*p))
+def training(p,n=max(GRID)):
+    return np.random.default_rng(w.seed(p,0)).random((n,4+4*p))
 
 
 def transfer(U,n,p):
@@ -268,7 +268,10 @@ def search(r,refs,key,args,kind,bits,full=False):
 
 def run(r,_):
     p=int(r['panel'][-1])
-    train=training(p)
+    extra=r['panel']=='trioL42'
+    grid=GRID+(768,1536) if extra else GRID
+    levels=LEVEL+(2048,2560,3072,4096,5120,6144) if extra else LEVEL
+    train=training(p,max(grid))
     params=dev(p)
     x,v=w.REF[p]
     r.update(family='wide',d=p,params=params,train=train,width=RANKS[p],mesh=[N],reference=t.REF[p],
@@ -331,7 +334,7 @@ def run(r,_):
     jax.clear_caches()
     total=r['timing']['Factor']
     previous=24
-    for n in GRID:
+    for n in grid:
         begin=now()
         for k in range(previous,n,4):
             data=j.concatenate([data,compress(t.make_data(p,train[k:k+4]),X,V)])
@@ -340,13 +343,13 @@ def run(r,_):
         data.block_until_ready()
         total+=now()-begin
         begin=now()
-        C=global_basis(data,min(4*n,max(LEVEL))).block_until_ready()
+        C=global_basis(data,min(4*n,max(levels))).block_until_ready()
         r['timing'][f'Global_{n}']=total+now()-begin
         R0=j.matmul(R,C.reshape(-1,R.shape[1],S.shape[1]))@S.T
         L=R0.reshape(len(C),-1)
         gram=L@L.T
         cross=c@L.T
-        for rank in sorted({k for k in LEVEL if k<=len(C)}|{len(C)}):
+        for rank in sorted({k for k in levels if k<=len(C)}|{len(C)}):
             name=f'Global_{n}_{rank}'
             info=projection(gram[:rank,:rank],cross[:,:,:rank],den)
             floors[name]=info

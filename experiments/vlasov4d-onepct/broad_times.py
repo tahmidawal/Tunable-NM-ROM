@@ -44,6 +44,9 @@ def dense_stats(y,z,ref):
 
 @partial(jax.jit,static_argnames=('spec',))
 def final_decode(z,h,args,spec):
+    if spec[0] in ("Product","Factor","Global"):
+        import three
+        return three.output(z,h,args,spec[0],"dense")
     return e.output(z,h,args,spec,'dense')
 
 
@@ -66,6 +69,9 @@ def summarize(y,a,idx,mode,spec,args,refs,zs):
 
 
 def compute(batch,args,steps,spec,mode):
+    if spec[0] in ("Product","Factor","Global"):
+        import three_clock
+        return three_clock.batched(batch,args,steps,spec[0],mode)
     return e.batched(batch,args,steps,spec,mode)
 
 

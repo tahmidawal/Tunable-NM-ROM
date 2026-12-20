@@ -225,6 +225,12 @@ def audit(name,check=False):
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)
+    elif r["panel"].startswith("trioL"):
+        from verify_three import development
+        summary=development(out,r,gate)
+    elif r["panel"].startswith("timetrioL"):
+        from verify_three import timing
+        summary=timing(out,r,gate)
     elif r['panel'].startswith('benchL'):
         from verify_wide import timings
         summary=timings(out,r,gate)

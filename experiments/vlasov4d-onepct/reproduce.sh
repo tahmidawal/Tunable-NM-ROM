@@ -19,7 +19,7 @@ fi
 for a in bL bT bNr cL fitN longN fOrder obfit sym obtest morefit moretest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
-for a in runs/[ru][NLT][0-9]* runs/s[A-Z]* runs/w[A-Z]*; do
+for a in runs/[ru][NLT][0-9]* runs/s[A-Z]* runs/w[A-Z]* runs/x[A-Z]*; do
   if test -f "$a/output/COMPLETE"; then
     "$PY" audit.py "${a#runs/}" "${args[@]}"
   elif test -f "$a/accounting.txt"; then

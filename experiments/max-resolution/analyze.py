@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import numpy as np
-from verify import digest,selection
+from verify import digest,manifest,selection
 
 PLAN=json.loads(Path('plan.json').read_text())
 ROLES={'native':'Native grid','coarse':'Coarse grid plus interpolation','continuity':'Earlier step count'}
@@ -120,6 +120,34 @@ class Panel:
         return n**self.d*(self.d if self.d<4 else 1)
 
 
+def check_cohorts(stats):
+    """Reused case IDs must mean exactly the same inputs and reference bytes."""
+    seen={}
+    for stat in stats:
+        root=Path('runs',stat['attempt'],'archive')
+        assert digest(root/'ARCHIVE.sha256')==stat['manifest']
+        if stat['status']!='COMPLETED':
+            continue
+        files=manifest(root/'ARCHIVE.sha256')
+        result=root/'output/result.json'
+        assert digest(result)==files['output/result.json']
+        data=json.loads(result.read_text())
+        key=data['panel'].removesuffix('x')
+        cfg=data['config']
+        assert cfg['seed']==PLAN['panels'][key]['seed']
+        refs=[files[f'output/ref_{i}.npy'] for i in range(cfg['count'])]
+        assert len(set(refs))==len(refs)
+        if cfg.get('replication'):
+            assert cfg['dev']==PLAN['dev']+PLAN['cases']
+            assert len(refs)==cfg['dev']+PLAN['cases']
+        params=data['parameters']
+        if key=='b3':
+            n=PLAN['dev']+PLAN['cases']
+            params={k:params[k][:n] for k in ('B','c','w','rho','A','nu','s_star')}
+            refs=refs[:n]
+        assert seen.setdefault(key,(refs,params))==(refs,params)
+
+
 def load():
     stats=[]
     panels={}
@@ -140,5 +168,6 @@ def load():
         panels[data['panel']].evidence=str(f)
     order=[*PLAN['panels'],'easyx','shearx','b3x']
     assert set(panels)==set(order)
+    check_cohorts(stats)
     assert sum(s['seconds'] for s in stats)<=PLAN['budget']
     return [panels[k] for k in order],stats

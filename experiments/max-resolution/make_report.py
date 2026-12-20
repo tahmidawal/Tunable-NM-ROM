@@ -1,9 +1,10 @@
 """Regenerate the report, lab entry, tables and figures from verified jobs."""
 import argparse
+from collections import Counter
 import tempfile
 from pathlib import Path
 from analyze import PLAN,META,LABEL,ROLES,load,ms,pct,seq,valid_split
-from tables import number,table,csv_data,choice_table,pair_table,model_table,fit_table,classical_table,skipped
+from tables import number,table,csv_data,choice_table,pair_table,model_table,fit_table,classical_table,skipped,status
 from figures import render
 
 
@@ -102,6 +103,21 @@ def verification(stats):
                  [[s['attempt'],s['accepted'],s['rejected'],s['replays'],
                    *[f"{s[k]:.3g}" for k in ('job_max','local_max','swap_min','shift_min')],s['affinity']]
                   for s in stats if 'replays' in s])
+
+
+def exclusions(panels):
+    rows=[]
+    for p in panels:
+        for dev in (True,False):
+            bad=[r for r in p.data['rows'] if r['dev']==dev and not r['accepted']]
+            if not bad:
+                continue
+            counts=Counter(map(status,bad))
+            rows.append([p.name,'development' if dev else 'held-out',len(bad),
+                         counts['nonfinite'],counts['error above unity'],counts['solver gate'],
+                         counts['audit failed'],seq(sorted(set(LABEL[r['method']] for r in bad)))])
+    return table(['Family','Cases','Rejected','Nonfinite','Error above unity','Solver failed',
+                  'Audit failed','Methods affected'],rows)
 
 
 def failed(stats):
@@ -205,7 +221,8 @@ def build(panels,stats):
     provenance=("Every accepted run used an NVIDIA H200, `jax_backend=gpu`, float64 and highest matmul precision. "
                 "Each attempt links to its commit manifest. The archived result JSON records the GPU identifier, parameters, grid, seed, model, iteration counts, all timing repetitions and scores. "
                 "Samples and coefficients are stored locally in per-attempt evidence archives, with [SHA256 hashes](LARGE_FILES.sha256). "
-                "The collector checked hashes before removing each remote directory.")
+                "The collector checked hashes before removing each remote directory. "
+                "Repeated cases matched the original draw parameters and the SHA256 hashes of the saved reference arrays. The fresh cases had distinct reference hashes.")
     methodology=[
         '## How to read the comparisons',
         f"The [registered design](DESIGN.md) and [menus](plan.json) fix {PLAN['dev']} development cases per primary panel, {PLAN['cases']} separate evaluation cases and {PLAN['reps']} evaluation repetitions. "
@@ -219,13 +236,16 @@ def build(panels,stats):
         f"The intervals cover the central {META['interval'][1]-META['interval'][0]:g}% of {PLAN['bootstrap']:,} paired case resamples. They are descriptive with so few cases. "
         "Stage fits also require the split check. Changing step counts, the switch to slabs and launch overhead can influence the fitted exponents.",
         'The [point table](points.csv) gives the numbers behind every panel, including single-call development screening for standard methods. Errors in that file are fractions. The tables here give percentages. The [regeneration instructions](README.md) cover independent checks and the full archive.',
-        '## What was excluded or corrected',failed(stats),
+        '## What was excluded or corrected',failed(stats),exclusions(panels),
+        'The table counts each invalid setting once, even when it serves more than one curve. A nonfinite field takes precedence over the other checks. '
+        'A single case with peak relative error above unity also rejects the entire setting, even when the median looks good. '
+        'Finite errors above the target can still be plotted when they pass these broader checks.',
         'The previous total-time graphic used different accuracy levels and GPU types. It cannot support a common-target speed claim. Here every speed comparison stays within one allocation. Neither native times nor earlier configurations imply that both methods attained equal error.',
         '## Execution and verification',provenance,attempts(stats),gate,verification(stats)]
     report=['# How far can the solvers go on one H200?',*lead,*methodology,*[detail(p) for p in panels],GLOSSARY]
     log=['## '+META['date'],f"### Maximum resolution on H200 · exp/{META['date']}-max-resolution",
          extent(panels),decision(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
-         attempts(stats),caveat,summary(panels),gate,verification(stats),failed(stats),
+         attempts(stats),caveat,summary(panels),gate,verification(stats),failed(stats),exclusions(panels),
          'The primary count includes both family B models and excludes the post-data extensions. The primary Burgers cube comparator missed on held-out cases. The fresh-case replication is a separate sensitivity check. '
          'The earlier mixed-accuracy total plot cannot substantiate a common-target speedup. The new Burgers decoder pays for on-demand feature evaluation. '
          'Open questions include denser scoring, larger held-out cohorts, and extending the native methods past their time and memory reservations. '

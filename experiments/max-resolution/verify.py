@@ -150,6 +150,17 @@ def evidence(folder,data):
                 assert len(val)==reps and min(val)>0 and np.isfinite(val).all()
                 np.testing.assert_allclose(np.median(val),t[idx],rtol=1e-12)
         np.testing.assert_allclose(np.median(row['times']['total'])*1000,row['ms'],rtol=1e-12)
+        if 'solve' in row['times']:
+            split=sum(np.median(row['times'][k]) for k in ('encode','solve','decode'))
+            gap=abs(split/np.median(row['times']['total'])-1.)
+            np.testing.assert_allclose(gap,row['gap'],atol=1e-14,rtol=1e-12)
+        for r in records:
+            t=r['seconds']
+            if r['part']=='split':
+                np.testing.assert_allclose(t['staged'],t['encode']+t['solve']+t['decode'],rtol=1e-12)
+            if 'interpolate' in t:
+                np.testing.assert_allclose(t['total'],t['solver']+t['interpolate'],rtol=1e-12)
+        assert row['qualifies']==bool(row['accepted'] and row['error']<=plan['target'])
         if row['error'] is not None:
             np.testing.assert_allclose(peaks,row['peaks'],atol=1e-8,rtol=1e-12)
             np.testing.assert_allclose(np.median(peaks),row['error'],atol=1e-8,rtol=1e-12)
@@ -170,6 +181,8 @@ def selection(data):
     rows=data['rows']
     cfg=data['config']
     for kind,menu in cfg['models'].items():
+        screened=[[r['width'],r['rule'],r['steps']] for r in rows if r['method']==kind and r['dev']]
+        assert screened==menu
         dev=[r for r in rows if r['method']==kind and r['dev'] and r['accepted']]
         elig=[r for r in dev if r['qualifies']]
         if not dev:

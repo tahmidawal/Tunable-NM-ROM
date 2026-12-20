@@ -313,6 +313,8 @@ The refined cold-beam menu adds a Cartesian search after inspecting the first co
 | 80 | 8492083 | NVIDIA A100 80GB PCIe | 477 | 410 | 67 |
 | 96 | 8492083 | NVIDIA A100 80GB PCIe | 477 | 410 | 67 |
 | 112 | 8492083 | NVIDIA A100 80GB PCIe | 477 | 405 | 72 |
+| 128 | 8492067 | NVIDIA A100 80GB PCIe | 477 | 414 | 63 |
+| 144 | 8492067 | NVIDIA A100 80GB PCIe | 477 | 404 | 73 |
 | 160 | 8491840 | NVIDIA H200 | 477 | 404 | 73 |
 
 Cold beams at two tolerances. The shared threshold allows up to 1% for each method. The stricter search also requires the solver to match or improve both the bank median and its worst error. Both limits and the winner are recomputed in each paired bootstrap draw. Errors show median / worst. Times give encode / solve / output / total in ms. Output includes interpolation for transferred solutions and reconstruction for the bank.
@@ -325,6 +327,8 @@ Cold beams at two tolerances. The shared threshold allows up to 1% for each meth
 | 80 | 0.21887% / 0.23034% | 0.2586 / 7.35 / 9.666 / 17.27 | Delta_56_108_8 | 0.85503% / 0.88721% | 4.802 / 103.3 / 40.81 / 149 | 8.62× [8.52, 8.66] | Delta_80_120_8 | 0.12866% / 0.12905% | 11.87 / 263.2 / 34.01 / 309.2 | 17.9× [17.7, 18] |
 | 96 | 0.22651% / 0.23825% | 0.2375 / 7.473 / 19.59 / 27.29 | Delta_56_104_8 | 0.95484% / 0.98947% | 4.503 / 105.1 / 57.25 / 166.8 | 6.11× [6.09, 6.19] | Delta_80_120_8 | 0.12501% / 0.12659% | 11.82 / 263.2 / 84.39 / 359.6 | 13.2× [13.1, 13.4] |
 | 112 | 0.22757% / 0.23933% | 0.2448 / 7.463 / 36.07 / 43.72 | FFT_56_112_8 | 0.84286% / 0.88205% | 5.113 / 110.9 / 56.6 / 172.6 | 3.95× [3.9, 3.96] | Delta_80_112_8 | 0.14782% / 0.15182% | 10.11 / 231.9 / 71.44 / 313.5 | 7.17× [7.09, 7.18] |
+| 128 | 0.22761% / 0.23937% | 0.1696 / 7.476 / 60.03 / 67.73 | Delta_56_108_8 | 0.90195% / 0.93852% | 4.701 / 103.2 / 128.2 / 236 | 3.49× [3.47, 3.49] | FFT_80_128_8 | 0.071046% / 0.074082% | 13.08 / 296.5 / 110.2 / 419.8 | 6.2× [6.18, 6.22] |
+| 144 | 0.22761% / 0.23937% | 0.1877 / 7.51 / 100.6 / 108.3 | Delta_56_108_8 | 0.90194% / 0.93851% | 4.651 / 103.1 / 220.2 / 327.9 | 3.03× [3, 3.05] | Delta_80_116_8 | 0.17441% / 0.17552% | 10.94 / 270.5 / 262.7 / 544.1 | 5.03× [4.98, 5.05] |
 | 160 | 0.22761% / 0.23937% | 0.1315 / 7.32 / 61.84 / 69.3 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.514 / 42.7 / 110.9 / 156.1 | 2.25× [2.23, 2.26] | Delta_80_116_8 | 0.17441% / 0.17552% | 5.449 / 117.7 / 128.5 / 251.5 | 3.63× [3.61, 3.63] |
 
 
@@ -336,6 +340,8 @@ Cold beams at two tolerances. The shared threshold allows up to 1% for each meth
 | 80 | 8.62× [8.52, 8.66] | 40.1× [39.6, 40.2] | 10.4× [10.3, 10.4] | 19.3× [19, 19.3] |
 | 96 | 6.11× [6.09, 6.19] | 24.5× [24.3, 24.8] | 7.35× [7.3, 7.46] | 18.9× [18.8, 19.2] |
 | 112 | 3.96× [3.91, 3.97] | 17.4× [17.2, 17.4] | 3.95× [3.9, 3.96] | 13.9× [13.8, 14] |
+| 128 | 3.49× [3.47, 3.49] | 12× [11.9, 12] | 3.53× [3.52, 3.54] | 9.72× [9.67, 9.79] |
+| 144 | 3.03× [3, 3.05] | 7.45× [7.37, 7.48] | 3.44× [3.13, 3.46] | 6.05× [5.99, 6.08] |
 | 160 | 2.25× [2.23, 2.26] | 6.22× [6.19, 6.24] | 2.55× [2.31, 2.56] | 5.98× [5.98, 5.99] |
 
 
@@ -357,14 +363,22 @@ Each column shows the nearest smaller value tested with the other two coordinate
 | 96 | Strict | Delta_80_120_8 | 76 · 0.34908% · fails | 116 · 0.1774% · passes / 112 · 0.26178% · fails | 4 · 1.4021% · screen |
 | 112 | Threshold | FFT_56_112_8 | 52 · 2.4799% · screen | 108 · 1.6197% · screen | 4 · 1.4049% · screen |
 | 112 | Strict | Delta_80_112_8 | 76 · 0.36192% · fails | 108 · 0.29592% · fails | 4 · 1.401% · screen |
+| 128 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4142% · screen |
+| 128 | Strict | FFT_80_128_8 | 76 · 0.33691% · fails | 120 · 0.39472% · fails | 4 · 1.4008% · screen |
+| 144 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
+| 144 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 | 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
 | 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
 
+Of 18 refined selections across both matching rules, 18 have a failing smaller candidate in every coordinate with the other two fixed. This brackets the result on the registered menu. The optimum over all possible grids and integrators is unknown.
 
 ![Refined menu stage times and errors](figures/uN0.png)
 
 
 ![Refined menu stage times and errors](figures/uN1.png)
+
+
+![Refined menu stage times and errors](figures/uN2.png)
 
 
 ![Refined menu stage times and errors](figures/uN3.png)
@@ -383,6 +397,7 @@ The raw checks rescore a fixed sub-lattice without any reference projections. Sp
 | rT1 | 2 | 0.16312% | 8 | 8 |
 | uN0 | 3 | 0.46166% | 12 | 12 |
 | uN1 | 3 | 0.46166% | 12 | 12 |
+| uN2 | 2 | 0.46166% | 8 | 8 |
 | uN3 | 1 | 0.46166% | 4 | 4 |
 
 
@@ -405,6 +420,7 @@ Cold beams at two tolerances. The shared threshold allows up to 1% for each meth
 | 160 | 0.22761% / 0.23937% | 0.1003 / 7.055 / 60.58 / 67.73 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.45 / 46.15 / 111 / 159.9 | 2.36× [2.34, 2.37] | FFT_80_128_8 | 0.10639% / 0.11175% | 6.218 / 129.2 / 133.7 / 269.1 | 3.97× [3.95, 3.99] |
 
 The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
+In that single historical allocation the threshold ratio was 10.7× at 32, 3.44× at 112, 2.36× at 160. At side 160, the solver spent 46.15 ms marching and 111 ms interpolating. The bank spent 7.055 ms marching and 60.58 ms decoding. The updated panels use separate allocations and must not be compared by absolute elapsed time across jobs.
 
 ## Dimension study with oblique waves
 
@@ -819,16 +835,18 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [sym](runs/sym/output/result.json) | 8491831 | NVIDIA A100 80GB PCIe | 3630 | 7ee2934ab7b1 | 6.8e-13 | 1908 | 1908 |
 | [uN0](runs/uN0/output/result.json) | 8492068 | NVIDIA A100 80GB PCIe | 5038 | b93bb8e5c26f | 1.6e-14 | 2563 | 2563 |
 | [uN1](runs/uN1/output/result.json) | 8492083 | NVIDIA A100 80GB PCIe | 6528 | b93bb8e5c26f | 1e-14 | 2885 | 2885 |
+| [uN2](runs/uN2/output/result.json) | 8492067 | NVIDIA A100 80GB PCIe | 5665 | b93bb8e5c26f | 1.2e-14 | 1914 | 1914 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 52,477 swapped-case checks and 52,477 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
+All 54,391 swapped-case checks and 54,391 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 31 jobs used 19.4028 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 32 jobs used 20.9764 GPU-hours. Every accepted job used double precision and highest matmul precision. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
+The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.
 
 ## Glossary
 

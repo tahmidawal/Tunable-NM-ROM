@@ -150,6 +150,9 @@ def generate():
     log.extend(["",msg])
     hours=sum(int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt'))/3600
     usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
+    records={p.parent.name:int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt')}
+    extra={k:v for k,v in records.items() if k.startswith(('uN','rN','rL','rT','more','ob')) or k in ('sym','fOrder')}
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)} jobs and {(sum(records.values())-sum(extra.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
@@ -165,7 +168,8 @@ def generate():
         log.append(note)
     log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
-          'Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+          'Verified checksums, raw samples, reconstructed fields and archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+    lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")
     lines+=['','## Glossary','',
             '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',
             '- A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.',

@@ -44,6 +44,14 @@ def historical(lines,log):
          "The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.")
     lines.append(msg)
     log.append(msg)
+    data=read('checks/matched.json')['panels']['N']
+    limits=list(data)
+    hi=data[limits[-1]]
+    b=hi['cells'][hi['bank']]
+    g=hi['cells'][hi['matches']['Any_all']['winner']]
+    sides=[limits[0],x,limits[-1]]
+    matches=', '.join(f"{data[n]['matches']['Any_all']['ratio']:.3g}× at {n}" for n in sides)
+    lines.append(f"In that single historical allocation the threshold ratio was {matches}. At side {limits[-1]}, the solver spent {g['ms'][2]:.4g} ms marching and {g['ms'][3]:.4g} ms interpolating. The bank spent {b['ms'][2]:.4g} ms marching and {b['ms'][3]:.4g} ms decoding. The updated panels use separate allocations and must not be compared by absolute elapsed time across jobs.")
 
 
 def orders(lines,log):
@@ -230,6 +238,11 @@ def brackets(lines,log,sizes):
     headers=['Side','Match','Winner','Smaller position','Smaller velocity','Fewer steps']
     table(lines,headers,rows)
     table(log,headers,rows[-2:])
+    if all('failed' in p for p in sizes.values()):
+        confirmed=sum(all('fails' in item or 'screen' in item for item in row[3:]) for row in rows)
+        msg=(f"Of {len(rows)} refined selections across both matching rules, {confirmed} have a failing smaller candidate in every coordinate with the other two fixed. This brackets the result on the registered menu. The optimum over all possible grids and integrators is unknown.")
+        lines.append(msg)
+        log.append(msg)
 
 
 def rate_windows(lines,log):

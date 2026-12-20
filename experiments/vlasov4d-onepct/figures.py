@@ -1,6 +1,8 @@
 """Regenerate the slide figures using the audited JSON only."""
 import json
 from pathlib import Path
+from io import BytesIO
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
@@ -17,7 +19,13 @@ labels=dict(FD8='FFT stencil',FFT='Spectral',Delta='Perturbation FFT',Lin2='Line
 
 
 def save(fig,key):
-    fig.savefig(OUT/(key+'.png'),dpi=200,bbox_inches='tight',pad_inches=.16)
+    target=OUT/(key+'.png')
+    data=BytesIO()
+    fig.savefig(data,format='png',dpi=200,bbox_inches='tight',pad_inches=.16)
+    if '--check' in sys.argv:
+        assert target.read_bytes()==data.getvalue(), target
+    else:
+        target.write_bytes(data.getvalue())
     plt.close(fig)
 
 

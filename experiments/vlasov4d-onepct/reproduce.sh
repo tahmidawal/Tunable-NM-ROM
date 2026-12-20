@@ -29,6 +29,7 @@ done
 if test -s checks/bL.json && test -s checks/bT.json && test -s checks/bNr.json; then
   "$PY" matched.py "${args[@]}"
 fi
-if [[ $mode == --write ]]; then "$PY" figures.py; "$PY" plots_revision.py; fi
+"$PY" figures.py "${args[@]}"
+"$PY" plots_revision.py "${args[@]}"
 "$PY" report.py "${args[@]}"
 "$PY" report.py --check

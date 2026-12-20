@@ -23,6 +23,6 @@ echo "host=$(hostname) source_commit=$SOURCE_COMMIT job=$SLURM_JOB_ID"
 df -h . | tail -1
 nvidia-smi --query-gpu=name,uuid,memory.total --format=csv,noheader
 "$PY" -c "import jax,sys; b=jax.default_backend(); print(f'jax_backend={b}',flush=True); sys.exit(0 if b=='gpu' else 42)"
-"$PY" -u experiments/max-resolution/measure.py @TAG@
+"$PY" -u experiments/max-resolution/@DRIVER@.py @TAG@
 find output -type f -print0 | sort -z | xargs -0 sha256sum > OUTPUTS.sha256
 echo ALL-DONE

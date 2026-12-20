@@ -38,7 +38,7 @@ class Panel:
             self.ops = reduced.operators(self.G,self.k,cfg['rule'])
             tests,seen = reduced.rules(self.G)
             self.meta = dict(M=tests, seen=seen)
-        self.evolve = reduced.evolve('LSPG',cfg['steps'],cfg['outputs'])
+        self.evolve = reduced.evolve("LSPG",cfg["steps"],min(cfg["steps"],cfg["outputs"]))
         self.tol = j.asarray(flow.cfg['prod'])
 
     def cube(self):
@@ -55,7 +55,7 @@ class Panel:
             self.init,self.run = span.functions(r,self.cfg["steps"])
             return
         self.meta = E.heads(128)['r96_head'].copy()
-        assert (self.meta['rank'],self.meta['M'],self.meta['steps']) == (r,self.cfg['rule'],self.cfg['steps'])
+        assert (self.meta['rank'],self.meta['M'],self.meta['steps']) == (r,self.cfg['rule'],20)
         # Load only the designated immutable checkpoint after hash verification.
         E.P = dict(E.P,R=[r])
         model = E.load(128,self.meta)
@@ -89,7 +89,7 @@ class Panel:
             op = self.E.solver(steps,5)
             geom = self.E.F.geometry(L)
             return lambda u,nu:op(u,nu,geom)
-        return self.flow.spectral(L,steps,L,5)
+        return self.flow.spectral(L,steps,L,min(5,steps))
 
     def full(self,L,method):
         cfg = self.cfg
@@ -100,7 +100,7 @@ class Panel:
         if method == 'Strip':
             # Identical physical input and output contracts including tiling.
             f = self.flow
-            advance = f.strip(L,steps,5)
+            advance = f.strip(L,steps,min(5,steps))
 
             @jax.jit
             def run(u,nu):
@@ -112,7 +112,7 @@ class Panel:
                 v = f.ifft(j.stack([psi*y,-psi*x],axis=1))
                 return j.tile(v,(1,1,8,1)),{}
             return run
-        return periodic.build(cfg['d'],steps,cfg['T'],5,method)
+        return periodic.build(cfg['d'],steps,cfg["T"],min(5,steps),method)
 
     def rom(self,L):
         if self.tag == 'hard':
@@ -140,7 +140,7 @@ class Panel:
 
         if self.cfg.get("tiled"):
             from a2 import make
-            frames=make(L,self.k,shear)
+            frames=make(L,self.k,shear,self.cfg.get("symmetric",False))
 
         def solve(ic,u,nu):
             a,c = ic

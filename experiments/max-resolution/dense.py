@@ -21,13 +21,14 @@ def tile_bank(n,d,tile,p,rotation,w):
     def block(k,out):
         start = j.minimum(k*tile,total-tile)
         idx = start+j.arange(tile,dtype=j.int64)
-        x = j.stack([(idx//(n+1)**i)%(n+1) for i in reversed(range(d))],1)/n
+        x = j.stack([(idx//(n+1)**i)%(n+1) for i in reversed(range(d))],1).astype(A.dtype)/n
         ang = 2*j.pi*(x@freq)
         u = j.concatenate([j.sin(ang),j.cos(ang)],-1)
         for mat,shift in layers[:-1]:
             u = jax.nn.silu(u@mat+shift)
         mask = (4**d*scale)*j.prod(x*(1-x),axis=1)
-        y = (u@A+b).T*mask
+        assert u.dtype==A.dtype==mask.dtype
+        y = ((u@A+b).T*mask).astype(j.float64)
         return jax.lax.dynamic_update_slice_in_dim(out,y,start,axis=1)
     out = jax.lax.fori_loop(0,(total+tile-1)//tile,block,j.zeros((len(w),total)))
     return out.reshape((len(w),)+(n+1,)*d)

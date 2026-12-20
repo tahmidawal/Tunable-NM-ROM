@@ -4,7 +4,10 @@ source "$(dirname "$0")/common.sh"
 GPU=${2:-h200}
 [[ $GPU =~ ^h200$ ]]
 [[ $TAG != b3 || $GPU == h200 ]]
-hours=${3:-$(jq -er ".panels.${TAG%x}.hours" plan.json)}
+core=${TAG%s}
+driver=measure
+if [[ $TAG == *s ]]; then driver=sym; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" symmetric.json)"; fi
+hours=${3:-$(jq -er ".panels.${core%x}.hours" plan.json)}
 [[ "$hours" =~ ^[1-8]$ ]]
 base=$(git rev-parse --show-toplevel)
 rev=$(git rev-parse HEAD)
@@ -21,7 +24,8 @@ echo "$rev" > "$stage/COMMIT.txt"
   cd "$base"
   lane=experiments/max-resolution
   files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
-  case "$TAG" in
+  if [[ "$driver" == sym ]]; then files+=("$lane"/{symmetric.json,sym.py,audit4.py,delivery.py,menu.py}); fi
+  case "$core" in
   b2|b3|b3x)
     p=experiments/jcp-combined
     files+=("$lane"/{burgers,dirichlet}.py "$p"/{c2common,c3common,t2core,fs3}.py
@@ -30,7 +34,7 @@ echo "$rev" > "$stage/COMMIT.txt"
             "$p"/vendor/quad3d/vendor/{burgers3d-span/common,burgers3d-retry/tables,paper-b3d/vendor/b3d_common}.py
             experiments/jcp-speed3d/fomcore.py experiments/mr-burgers2d/{engines,iterative_paths}.py
             experiments/separable-decoder/sep_common.py)
-    if [[ "$TAG" == b2 ]]; then
+    if [[ "$core" == b2 ]]; then
       files+=(experiments/separable-decoder/runs/dn256b/out/sep_hfit_dense_mid_N256_dense.pkl)
     else
       files+=("$p"/inputs/model_W1024/bank.pkl "$p"/vendor/quad3d/rules/rules.npz)
@@ -47,7 +51,7 @@ echo "$rev" > "$stage/COMMIT.txt"
     files+=("${src[@]}") ;;
   landau|stream)
     ck=s2l
-    [[ "$TAG" == stream ]] && ck=m2t
+    [[ "$core" == stream ]] && ck=m2t
     files+=("$lane"/plasma.py experiments/vlasov4d/{vp,bank,physics,neural}.py "experiments/vlasov4d/runs/$ck/weights.npz") ;;
   esac
   git archive "$rev" -- "${files[@]}" | tar -x -C "$stage"
@@ -55,7 +59,7 @@ echo "$rev" > "$stage/COMMIT.txt"
     cmp "$f" "$stage/$f"
   done
 )
-mem=$(jq -er ".panels.${TAG%x}.mem" plan.json)
-sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$TAG/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
+mem=$(jq -er ".panels.${core%x}.mem" plan.json)
+sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$core/g; s/@DRIVER@/$driver/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
 (cd "$stage"; find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
 echo "$A $rev $GPU $hours"

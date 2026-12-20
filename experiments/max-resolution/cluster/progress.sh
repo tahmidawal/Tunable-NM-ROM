@@ -5,5 +5,5 @@ job=$(cat "$L/job.id")
 [[ "$job" =~ ^[0-9]+$ ]]
 tmp=".tmp/$A.json"
 $SSH tufts-login "cat $R/output/result.json" > "$tmp"
-jq -e --arg j "$job" --arg t "$TAG" '.job==$j and .panel==$t and .jax_backend=="gpu" and .dtype=="float64" and .precision=="highest"' "$tmp" >/dev/null
+jq -e --arg j "$job" --arg t "${TAG%s}" '.job==$j and .panel==$t and .jax_backend=="gpu" and .dtype=="float64" and .precision=="highest"' "$tmp" >/dev/null
 jq -c '{panel,job,commit,choices,coarse,rows:(.rows|length),last:(.rows[-1]|{method,mesh,steps,side})}' "$tmp"

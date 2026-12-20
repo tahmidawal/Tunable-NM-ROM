@@ -1,0 +1,107 @@
+W1220 05:19:53.431461 1104915 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 46.04GiB (rounded to 49433741312)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 05:19:53.431950 1104915 bfc_allocator.cc:525] ************************************************************************____________________________
+W1220 05:20:03.432116 1104915 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 46.04GiB (rounded to 49433741312)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 05:20:03.432190 1104915 bfc_allocator.cc:525] ************************************************************************____________________________
+W1220 05:20:03.449201 1104874 hlo_rematerialization.cc:3231] Can't reduce memory use below 101.97GiB (109494819539 bytes) by rematerialization; only reduced to 152.38GiB (163621608768 bytes), down from 152.38GiB (163621608864 bytes) originally
+W1220 05:20:06.611224 1104874 hlo_rematerialization.cc:3231] Can't reduce memory use below 101.97GiB (109494819532 bytes) by rematerialization; only reduced to 152.41GiB (163653995536 bytes), down from 152.41GiB (163653995680 bytes) originally
+W1220 05:20:13.222553 1104874 hlo_rematerialization.cc:3231] Can't reduce memory use below 101.96GiB (109480481440 bytes) by rematerialization; only reduced to 152.38GiB (163621923232 bytes), down from 152.38GiB (163621923328 bytes) originally
+E1220 05:20:22.125355 1104917 gpu_hlo_schedule.cc:968] The byte size of input/output arguments (139314069504) exceeds the base limit (120088218828). This indicates an error in the calculation!
+E1220 05:20:22.125368 1104914 gpu_hlo_schedule.cc:968] The byte size of input/output arguments (139314069504) exceeds the base limit (120088218828). This indicates an error in the calculation!
+E1220 05:20:22.125368 1104916 gpu_hlo_schedule.cc:968] The byte size of input/output arguments (139314069504) exceeds the base limit (120088218828). This indicates an error in the calculation!
+W1220 05:20:32.254588 1104916 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.87GiB (rounded to 69657034752)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 05:20:32.254721 1104916 bfc_allocator.cc:525] ***************************************************_________________________________________________
+W1220 05:20:42.254854 1104916 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.87GiB (rounded to 69657034752)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 05:20:42.254882 1104916 bfc_allocator.cc:525] ***************************************************_________________________________________________
+W1220 05:20:52.254967 1104916 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.87GiB (rounded to 69657034752)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 05:20:52.255045 1104916 bfc_allocator.cc:525] ***************************************************_________________________________________________
+E1220 05:20:52.255142 1104874 config_assigner.cc:383] Could not get config for HLO: %input_transpose_fusion.4 = f64[4,36,36,36,36,36,36]{6,5,4,3,2,1,0} fusion(%while.17.0), kind=kInput, calls=
+(param_0.188: f64[4,36,36,36,36,36,36]) -> f64[4,36,36,36,36,36,36] {
+  %param_0.188 = f64[4,36,36,36,36,36,36]{3,2,1,0,6,5,4} parameter(0)
+  %bitcast.49.1 = f64[36,36,36,4,36,36,36]{6,5,4,3,2,1,0} bitcast(%param_0.188)
+  ROOT %transpose.25.1 = f64[4,36,36,36,36,36,36]{6,5,4,3,2,1,0} transpose(%bitcast.49.1), dimensions={3,4,5,6,0,1,2}, metadata={op_name="jit(march)/while" stack_frame_id=30}
+}, metadata={op_name="jit(march)/while" stack_frame_id=30}. Status: INTERNAL: Autotuning failed for HLO: %input_transpose_fusion.4 = f64[4,36,36,36,36,36,36]{6,5,4,3,2,1,0} fusion(%while.17.0), kind=kInput, calls=%fused_transpose.4, metadata={op_name="jit(march)/while" stack_frame_id=30}. Failed to pick best config: All configs failed during profiling.
+Failures (3):
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/driver.py", line 47, in <module>
+    main(*sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/driver.py", line 38, in main
+    study.run(r, dict(np.load('weights.npz')))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/nonlinear.py", line 123, in run
+    warm.run(r)
+    ~~~~~~~~^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/warm.py", line 288, in run
+    race.run(r)
+    ~~~~~~~~^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/race.py", line 175, in run
+    if r['panel']=='limitL': limit(r)
+                             ~~~~~^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/sLimit/race.py", line 161, in limit
+    cost=memory(march.lower(name,4,f,op,2,omega).compile())
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/stages.py", line 592, in compile
+    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,
+                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py", line 1239, in compile
+    executable = UnloadedMeshExecutable.from_hlo(
+        self._name, self._hlo, **self.compile_args,
+        compiler_options_kvs=compiler_options_kvs,
+        device_list=compilation_device_list)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py", line 1733, in from_hlo
+    xla_executable = _cached_compilation(
+        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,
+        tuple(host_callbacks), backend, device_list, compiler_options_kvs,
+        pgle_profiler)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py", line 1516, in _cached_compilation
+    xla_executable = compiler.compile_or_get_cached(
+        backend, computation, dev, compile_options, host_callbacks,
+        da, pgle_profiler)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/compiler.py", line 469, in compile_or_get_cached
+    return _compile_and_write_cache(
+        backend,
+    ...<5 lines>...
+        cache_key,
+    )
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/compiler.py", line 737, in _compile_and_write_cache
+    executable = backend_compile_and_load(
+        backend, computation, executable_devices, compile_options, host_callbacks
+    )
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/profiler.py", line 420, in wrapper
+    return func(*args, **kwargs)
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/compiler.py", line 363, in backend_compile_and_load
+    raise e
+  File "/cluster/tufts/paralab/tawal01/ae-research/venv/lib/python3.13/site-packages/jax/_src/compiler.py", line 353, in backend_compile_and_load
+    return backend.compile_and_load(
+           ~~~~~~~~~~~~~~~~~~~~~~~~^
+        module,
+        ^^^^^^^
+        executable_devices=executable_devices,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        compile_options=options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+jax.errors.JaxRuntimeError: INTERNAL: Autotuning failed for HLO: %input_transpose_fusion.4 = f64[4,36,36,36,36,36,36]{6,5,4,3,2,1,0} fusion(%while.17.0), kind=kInput, calls=%fused_transpose.4, metadata={op_name="jit(march)/while" stack_frame_id=30}. Failed to pick best config: All configs failed during profiling.
+Failures (3):
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']
+EXECUTION FAILED: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 64.87GiB. [tf-allocator-allocation-error='']

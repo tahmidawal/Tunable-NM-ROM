@@ -92,4 +92,11 @@ def limit(out,r,gate):
         for z in rows:
             assert z['peak']==max(sum(m[:3])-m[3] for m in (z['init'],z['march']))
         costs[n]=max(80*n**6,max(z['peak'] for z in rows))
+    assert r['actual']==max(n for n in costs if costs[n]<=r['memory']*.85)
+    for method in ('FFT','Delta','Rank','Real'):
+        z=[dict(np.load(out/f'{method}{i}.npz')) for i in range(2)]
+        for i,a in enumerate(z):
+            gate.compare(np.linalg.norm(a['sample'].reshape(4,-1),axis=1),a['norm'])
+            gate.compare(z[1-i]['sample'],a['sample'],'swap')
+            gate.compare(np.roll(a['sample'],1,axis=0),a['sample'],'shift')
     return dict(peaks=costs,limit=r['memory']*.85,side=max(n for n in costs if costs[n]<=r['memory']*.85))

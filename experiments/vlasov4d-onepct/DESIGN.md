@@ -209,3 +209,7 @@ Use the largest common side whose peak argument plus result plus temporary bytes
 ## S3 · Representation follow-up before any test generation
 
 The first three-pair fit failed on development. Keep S1 data, all seeds, quadrature budgets, width ordering and gates. Perform the following nested trial. Increase the spatial factor cap from 96 to 192 with velocity rank kept at 128. Also fit with caps (192,192). Use the smaller architecture if both quadratures meet target for it, else use the larger if both pass there. Otherwise maximize number of passing rules and then minimize the worst development score. The projection floors include both coordinate truncations. Compare discarded energy at each compression stage to diagnose limitations. No parameter or wave changes. These are exploratory architecture changes on the same development split. Keep the registered test set sealed. Use S1 budget.
+
+## S4 · Memory preflight correction
+
+Exclude sLimit. Even compilation tried to allocate tuning buffers for oversized arrays and logged allocator warnings. Repeat the S2 memory calculation for 30, 32 and 34, with autotuning disabled only for the over-limit side 34. Larger sides already exceed the ten-field bound. On the largest side meeting S2, run native four-frame steps for all four nonlinear solvers on two open development cases. Save sub-lattices and time and case sentinels. This is an allocation test only. If the run has any allocation failures, reject it and retry one even side smaller. No scientific timing or accuracy from planning.

@@ -150,19 +150,31 @@ def limit(r):
     def memory(comp):
         z=comp.memory_analysis()
         return [z.argument_size_in_bytes,z.output_size_in_bytes,z.temp_size_in_bytes,z.alias_size_in_bytes]
-    for side in (28,30,32,34,36):
+    for side in (30,32,34):
+        cfg={"xla_gpu_autotune_level":0} if side==34 else None
         r['mesh'].append(side)
         X=jax.ShapeDtypeStruct((side,)*3,j.float64)
         for name in GRID:
             args=(name,X,X,.87,.36,u.T/8)
             f,op=jax.eval_shape(partial(initialize,name),*args[1:])
-            init=memory(initialize.lower(*args).compile())
+            init=memory(initialize.lower(*args).compile(compiler_options=cfg))
             omega=jax.ShapeDtypeStruct((side**3,RANK),j.float64) if name=='Rank' else None
-            cost=memory(march.lower(name,4,f,op,2,omega).compile())
+            cost=memory(march.lower(name,4,f,op,2,omega).compile(compiler_options=cfg))
             row=dict(side=side,method=name,init=init,march=cost,
                      peak=max(sum(t[:3])-t[3] for t in (init,cost)))
             r['rows'].append(row)
             print(name,side,row['peak']/1e9,flush=True)
+    side=max(n for n in r['mesh'] if max(80*n**6,max(a['peak'] for a in r['rows'] if a['side']==n))<=.85*r['memory'])
+    r['actual']=side
+    r['open']=w.params(3,'dev')[:2]
+    for method in GRID:
+        for i,param in enumerate(r['open']):
+            enc,step,out=plan((method,side,side,8),side,3,param,None,4)
+            y=out(step(enc())).block_until_ready()
+            sub=np.asarray(y[(slice(None),)+(slice(None,None,side//4),)*6])
+            np.savez(p.OUT/f'{method}{i}.npz',sample=sub,norm=np.linalg.norm(sub.reshape(4,-1),axis=1))
+            print(method,i,side,'allocated',flush=True)
+            del enc,step,out,y
     # Exercise the compiled scheme on small open cases with a second implementation.
     for i,param in enumerate(r['params']):
         enc,step,out=plan(('FFT',12,16,8),12,1,param,None,4)

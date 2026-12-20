@@ -1,0 +1,255 @@
+host=pax011 source_commit=6ff3d6b360c115c53e59847d30534971cbd9538f job=8490466
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA H200, GPU-93ddaabe-6cf7-2cd6-01f5-29b33cce5e5d, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+begin cell0000 Model 64 64 128 model dev
+end cell0000 True 0.007036028512812787 14.491889509372413
+begin cell0001 Model 64 64 256 model dev
+end cell0001 True 0.0019061928403763507 25.228129990864545
+begin cell0002 Model 64 64 256 model dev
+end cell0002 True 0.0024204446311495344 25.965550041291863
+begin cell0003 Model 64 64 512 model dev
+end cell0003 True 0.0015617191078025733 44.8921665083617
+begin cell0004 Strang 16 32 32 search dev
+end cell0004 False 8.730394478005207 4.12521546240896
+begin cell0005 Strang 16 32 48 search dev
+end cell0005 False 8.73040930898092 5.43820351595059
+begin cell0006 Strang 16 32 64 search dev
+end cell0006 False 8.730419673271486 6.779339979402721
+begin cell0007 Strang 16 32 96 search dev
+end cell0007 False 8.730428648980414 9.53724846476689
+begin cell0008 Strang 16 32 128 search dev
+end cell0008 False 8.730432094688876 12.21711648395285
+begin cell0009 Strang 16 32 256 search dev
+end cell0009 False 8.730435565155116 22.858437965624034
+begin cell0010 Strang 32 32 32 search dev
+end cell0010 True 0.05097187970920514 7.201902510132641
+begin cell0011 Strang 32 32 48 search dev
+end cell0011 True 0.02222174037912611 10.518813505768776
+begin cell0012 Strang 32 32 64 search dev
+end cell0012 True 0.012402809313170728 14.741264458280057
+begin cell0013 Strang 32 32 96 search dev
+end cell0013 True 0.005468016422658084 21.371340029872954
+begin cell0014 Centered 16 32 32 search dev
+end cell0014 False 8.749759052636982 4.05037950258702
+begin cell0015 Centered 16 32 48 search dev
+end cell0015 False 8.750119242434703 5.3226014715619385
+begin cell0016 Centered 16 32 64 search dev
+end cell0016 False 8.750244380291324 6.630255549680442
+begin cell0017 Centered 16 32 96 search dev
+end cell0017 False 8.750333503718352 9.664792974945158
+begin cell0018 Centered 16 32 128 search dev
+end cell0018 False 8.750364648113997 11.98748842580244
+begin cell0019 Centered 16 32 256 search dev
+end cell0019 False 8.750394656962579 22.693589504342526
+begin cell0020 Centered 32 32 32 search dev
+end cell0020 True 0.20403559453369086 7.8964445274323225
+begin cell0021 Centered 32 32 48 search dev
+end cell0021 True 0.22442131567620244 12.687192007433623
+begin cell0022 Centered 32 32 64 search dev
+end cell0022 True 0.23143430469773096 14.356695988681167
+begin cell0023 Centered 32 32 96 search dev
+end cell0023 True 0.2364034190375961 20.939726033248007
+begin cell0024 Centered 32 32 128 search dev
+end cell0024 True 0.23813461562550142 27.489635453093797
+begin cell0025 Centered 32 32 256 search dev
+end cell0025 True 0.23980003634092822 53.56332048540935
+begin cell0026 Centered 64 64 32 search dev
+end cell0026 True 0.029879287088784325 79.59797797957435
+begin cell0027 Centered 64 64 48 search dev
+end cell0027 True 0.04664735054964064 115.53705553524196
+begin cell0028 Centered 64 64 64 search dev
+end cell0028 True 0.05523467481829683 152.45464706094936
+begin cell0029 Centered 64 64 96 search dev
+end cell0029 True 0.061398439219423354 226.34298400953412
+begin cell0030 Centered 64 64 128 search dev
+end cell0030 True 0.06355638822079532 301.17505602538586
+begin cell0031 Centered 64 64 256 search dev
+end cell0031 True 0.06563647162340608 596.7964259325527
+begin cell0032 Centered 96 96 32 search dev
+end cell0032 True 0.02178185407977537 407.4898649705574
+begin cell0033 Centered 96 96 48 search dev
+end cell0033 True 0.01338354788062459 599.7263730387203
+begin cell0034 Centered 96 96 64 search dev
+end cell0034 True 0.0186670134647089 792.8680644836277
+begin cell0035 Centered 96 96 96 search dev
+end cell0035 True 0.024942310249750264 1178.4329049405642
+begin cell0036 Centered 96 96 128 search dev
+end cell0036 True 0.02717538776988871 1563.2200984982774
+begin cell0037 Centered 96 96 256 search dev
+end cell0037 True 0.02933751293268616 3104.1736970073543
+begin cell0038 Centered 128 128 32 search dev
+end cell0038 True 0.03390749364647543 1158.7994575384073
+begin cell0039 Centered 128 128 48 search dev
+end cell0039 True 0.006951360029005966 1707.6017134822905
+begin cell0040 Model 32 32 128 model test
+end cell0040 True 0.007744365086497325 14.623122988268733
+begin cell0041 Strang 32 32 96 coarse test
+end cell0041 True 0.005711021305006644 21.33956307079643
+skip source larger than output {'method': 'Centered', 'mesh': 128, 'side': 32}
+begin cell0042 Model 64 64 128 model test
+end cell0042 True 0.007744365086497337 15.244463924318552
+begin cell0043 Strang 32 64 96 coarse test
+end cell0043 True 0.005711021305006369 21.593532990664244
+skip source larger than output {'method': 'Centered', 'mesh': 128, 'side': 64}
+begin cell0044 Model 96 96 128 model test
+end cell0044 True 0.007744365086497509 16.973632969893515
+begin cell0045 Strang 32 96 96 coarse test
+end cell0045 True 0.005711021305006369 23.000576999038458
+skip source larger than output {'method': 'Centered', 'mesh': 128, 'side': 96}
+begin cell0046 Model 128 128 128 model test
+end cell0046 True 0.007744365086497488 20.804119994863868
+begin cell0047 Strang 32 128 96 coarse test
+end cell0047 True 0.005711021305006369 27.84013096243143
+begin cell0048 Centered 128 128 48 coarse test
+end cell0048 True 0.007457995249571038 1707.4107199441642
+begin cell0049 Model 160 160 128 model test
+end cell0049 True 0.007744365086497488 29.71712197177112
+begin cell0050 Strang 32 160 96 coarse test
+end cell0050 True 0.005711021305006369 34.17187207378447
+begin cell0051 Centered 128 160 48 coarse test
+end cell0051 True 0.007457995249570852 1746.6329059097916
+begin cell0052 Model 192 192 128 model test
+end cell0052 True 0.0077443650864973184 43.64061797969043
+begin cell0053 Strang 32 192 96 coarse test
+end cell0053 True 0.005711021305006369 30.988257029093802
+begin cell0054 Centered 128 192 48 coarse test
+end cell0054 True 0.007457995249570852 1765.3542959596962
+begin cell0055 Model 224 224 128 model test
+end cell0055 True 0.007744365086497335 66.81963603477925
+begin cell0056 Strang 32 224 96 coarse test
+end cell0056 True 0.005711021305006369 43.001746060326695
+begin cell0057 Centered 128 224 48 coarse test
+end cell0057 True 0.007457995249570852 1800.544440979138
+begin cell0058 Model 256 256 128 model test
+end cell0058 True 0.007744365086497337 99.77319906465709
+begin cell0059 Strang 32 256 96 coarse test
+end cell0059 True 0.005711021305006369 51.617846940644085
+skip projected memory {'method': 'Centered', 'mesh': 128, 'side': 256, 'steps': 48, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 68719476736, 'coarse fields': 4294967296, 'last transform input and transpose': 68719476736, 'solver workspace estimate': 21474836480}, 'total': 163208757248, 'limit': 133000000000}}
+begin cell0060 Model 288 288 128 model test
+end cell0060 True 0.007744365086497302 152.60274696629494
+skip projected memory {'method': 'Strang', 'mesh': 32, 'side': 288, 'steps': 96, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 110075314176, 'coarse fields': 16777216, 'last transform input and transpose': 24461180928, 'solver workspace estimate': 83886080}, 'total': 134637158400, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 128, 'side': 288, 'steps': 48, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 110075314176, 'coarse fields': 4294967296, 'last transform input and transpose': 97844723712, 'solver workspace estimate': 21474836480}, 'total': 233689841664, 'limit': 133000000000}}
+skip projected memory {'method': 'Model', 'mesh': 320, 'side': 320, 'steps': 128, 'dev': False, 'role': 'model', 'memory': {'bytes': {'dense output': 167772160000, 'factors and tile allowance': 2147483648}, 'total': 169919643648, 'limit': 133000000000}}
+skip projected memory {'method': 'Strang', 'mesh': 32, 'side': 320, 'steps': 96, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 167772160000, 'coarse fields': 16777216, 'last transform input and transpose': 33554432000, 'solver workspace estimate': 83886080}, 'total': 201427255296, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 128, 'side': 320, 'steps': 48, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 167772160000, 'coarse fields': 4294967296, 'last transform input and transpose': 134217728000, 'solver workspace estimate': 21474836480}, 'total': 327759691776, 'limit': 133000000000}}
+begin cell0061 Strang 32 32 64 continuity test
+end cell0061 True 0.012930635822833497 14.471717993728817
+skip no eligible native schedule {'method': 'Centered', 'side': 32}
+begin cell0062 Centered 32 32 64 continuity test
+end cell0062 True 0.233081546582657 14.538623974658549
+begin cell0063 Strang 64 64 32 search dev
+end cell0063 True 0.050970719852295815 78.90027749817818
+begin cell0064 Strang 64 64 48 search dev
+end cell0064 True 0.02221937035239633 115.68062996957451
+begin cell0065 Strang 64 64 64 search dev
+end cell0065 True 0.012398734604868174 152.71160250995308
+begin cell0066 Strang 64 64 96 search dev
+end cell0066 True 0.005459040116209315 226.4075599377975
+begin cell0067 Strang 64 64 96 native test
+end cell0067 True 0.005686857581984828 226.4876599656418
+begin cell0068 Strang 64 64 64 continuity test
+end cell0068 True 0.012919730387359128 152.64276205562055
+skip no eligible native schedule {'method': 'Centered', 'side': 64}
+begin cell0069 Centered 64 64 64 continuity test
+end cell0069 True 0.05535844837532722 152.56365400273353
+begin cell0070 Strang 96 96 32 search dev
+end cell0070 True 0.050970718115827734 408.0943660228513
+begin cell0071 Strang 96 96 48 search dev
+end cell0071 True 0.02221936858815697 600.1304325181991
+begin cell0072 Strang 96 96 64 search dev
+end cell0072 True 0.01239873283169737 793.3886355021968
+begin cell0073 Strang 96 96 96 search dev
+end cell0073 True 0.005459038336933656 1178.4194289939478
+begin cell0074 Strang 96 96 96 native test
+end cell0074 True 0.005686855753456687 1177.900220034644
+begin cell0075 Strang 96 96 64 continuity test
+end cell0075 True 0.012919728564154766 792.9498380981386
+skip no eligible native schedule {'method': 'Centered', 'side': 96}
+begin cell0076 Centered 96 96 64 continuity test
+end cell0076 True 0.01844708535272972 792.9823879385367
+begin cell0077 Strang 128 128 32 search dev
+end cell0077 True 0.050970717393325135 1159.1317339916714
+begin cell0078 Strang 128 128 48 search dev
+end cell0078 True 0.022219367855026456 1707.7175274607725
+begin cell0079 Strang 128 128 64 search dev
+end cell0079 True 0.012398732095220927 2256.2845274806023
+begin cell0080 Strang 128 128 96 search dev
+end cell0080 True 0.005459037598158599 3352.2839830257
+begin cell0081 Strang 128 128 96 native test
+end cell0081 True 0.00568685499878207 3353.0692129861563
+begin cell0082 Strang 128 128 64 continuity test
+end cell0082 True 0.012919727811200083 2256.2469380209222
+begin cell0083 Centered 128 128 64 continuity test
+end cell0083 True 0.007068118322725854 2256.0757489409298
+begin cell0084 Strang 160 160 32 search dev
+end cell0084 True 0.050970717006752056 2780.144571501296
+begin cell0085 Strang 160 160 48 search dev
+end cell0085 True 0.02221936746196482 4093.7038509873673
+begin cell0086 Strang 160 160 64 search dev
+end cell0086 True 0.012398731700114723 5405.330867972225
+begin cell0087 Strang 160 160 96 search dev
+end cell0087 True 0.005459037201571957 8032.08530502161
+begin cell0088 Strang 160 160 96 native test
+end cell0088 True 0.005686854599252347 8031.783081009053
+begin cell0089 Strang 160 160 64 continuity test
+end cell0089 True 0.012919727412956524 5405.524154077284
+begin cell0090 Centered 160 160 32 search dev
+end cell0090 True 0.0399317869866071 2780.551786941942
+begin cell0091 Centered 160 160 48 search dev
+end cell0091 True 0.01175214491699415 4092.635019973386
+begin cell0092 Centered 160 160 64 search dev
+end cell0092 True 0.003734039608644355 5405.745366530027
+begin cell0093 Centered 160 160 64 native test
+end cell0093 True 0.003543144182841481 5405.718105030246
+begin cell0094 Strang 192 192 32 search dev
+end cell0094 True 0.050970716762039514 5878.863106481731
+begin cell0095 Strang 192 192 48 search dev
+end cell0095 True 0.02221936721429922 8661.972935427912
+begin cell0096 Strang 192 192 64 search dev
+end cell0096 True 0.012398731451487503 11445.136795460712
+begin cell0097 Strang 192 192 96 search dev
+end cell0097 True 0.005459036952358147 17011.731082573533
+begin cell0098 Strang 192 192 96 native test
+end cell0098 True 0.005686854340712445 17012.02004100196
+begin cell0099 Strang 192 192 64 continuity test
+end cell0099 True 0.012919727154800132 11445.129544939846
+begin cell0100 Centered 192 192 32 search dev
+end cell0100 True 0.04326685713927916 5878.422522509936
+begin cell0101 Centered 192 192 48 search dev
+end cell0101 True 0.01483039073228494 8661.734944034833
+begin cell0102 Centered 192 192 64 search dev
+end cell0102 True 0.005328670388177545 11444.828882464208
+begin cell0103 Centered 192 192 64 native test
+end cell0103 True 0.005715530063226164 11445.043876068667
+skip projected memory {'method': 'Strang', 'mesh': 224, 'side': 224, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 40282095616, 'solver workspace estimate': 201410478080}, 'total': 241692573696, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Strang', 'side': 224}
+skip projected memory {'method': 'Strang', 'mesh': 224, 'side': 224, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 40282095616, 'solver workspace estimate': 201410478080}, 'total': 241692573696, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 224, 'side': 224, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 40282095616, 'solver workspace estimate': 201410478080}, 'total': 241692573696, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Centered', 'side': 224}
+skip projected memory {'method': 'Centered', 'mesh': 224, 'side': 224, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 40282095616, 'solver workspace estimate': 201410478080}, 'total': 241692573696, 'limit': 133000000000}}
+skip projected memory {'method': 'Strang', 'mesh': 256, 'side': 256, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 68719476736, 'solver workspace estimate': 343597383680}, 'total': 412316860416, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Strang', 'side': 256}
+skip projected memory {'method': 'Strang', 'mesh': 256, 'side': 256, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 68719476736, 'solver workspace estimate': 343597383680}, 'total': 412316860416, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 256, 'side': 256, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 68719476736, 'solver workspace estimate': 343597383680}, 'total': 412316860416, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Centered', 'side': 256}
+skip projected memory {'method': 'Centered', 'mesh': 256, 'side': 256, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 68719476736, 'solver workspace estimate': 343597383680}, 'total': 412316860416, 'limit': 133000000000}}
+skip projected memory {'method': 'Strang', 'mesh': 288, 'side': 288, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 110075314176, 'solver workspace estimate': 550376570880}, 'total': 660451885056, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Strang', 'side': 288}
+skip projected memory {'method': 'Strang', 'mesh': 288, 'side': 288, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 110075314176, 'solver workspace estimate': 550376570880}, 'total': 660451885056, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 288, 'side': 288, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 110075314176, 'solver workspace estimate': 550376570880}, 'total': 660451885056, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Centered', 'side': 288}
+skip projected memory {'method': 'Centered', 'mesh': 288, 'side': 288, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 110075314176, 'solver workspace estimate': 550376570880}, 'total': 660451885056, 'limit': 133000000000}}
+skip projected memory {'method': 'Strang', 'mesh': 320, 'side': 320, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 167772160000, 'solver workspace estimate': 838860800000}, 'total': 1006632960000, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Strang', 'side': 320}
+skip projected memory {'method': 'Strang', 'mesh': 320, 'side': 320, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 167772160000, 'solver workspace estimate': 838860800000}, 'total': 1006632960000, 'limit': 133000000000}}
+skip projected memory {'method': 'Centered', 'mesh': 320, 'side': 320, 'steps': 32, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 167772160000, 'solver workspace estimate': 838860800000}, 'total': 1006632960000, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'Centered', 'side': 320}
+skip projected memory {'method': 'Centered', 'mesh': 320, 'side': 320, 'steps': 64, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 167772160000, 'solver workspace estimate': 838860800000}, 'total': 1006632960000, 'limit': 133000000000}}
+ALL-DONE

@@ -132,6 +132,31 @@ The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24.
 The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
 
+### Post-data replication with a larger development cohort
+
+The first oblique study had only 4 development cases per dimension. After seeing a held-out miss, we kept all original results and registered a separate search on 64 fresh development cases per dimension. It uses the same training data, networks, ordered basis and candidate menus. The original test cases stay outside selection. The new test uses independent seeds. This replication was motivated by the earlier failure.
+
+| Dimensions | Width | Rule side | Nodes | Development worst | Scored | Reference s | Search s |
+|---|---|---|---|---|---|---|---|
+| 2 | 10 | 14 | 14 | 0.44856% | 54 | 6.482 | 8.085 |
+| 4 | 20 | 12 | 144 | 0.73161% | 121 | 10.6 | 17.24 |
+| 6 | 30 | 12 | 1728 | 0.50508% | 186 | 37.41 | 63.25 |
+
+
+### Additive waves with a one-pair grid baseline
+
+
+| Dimensions | Side | Median | Worst | Encode ms | Solve ms | Decode ms | Total ms | Best solver | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 24 | 0.10447% | 0.11404% | 0.1877 | 42.77 | 0.2724 | 43.26 | Lin2_0_48_64 | 0.75638% | 1.981 | 0.0458× [0.0424, 0.0469] |
+| 4 | 24 | 0.1176% | 0.12259% | 0.1783 | 42.92 | 0.2589 | 43.42 | Lin2_0_64_64 | 0.75953% | 1.997 | 0.046× [0.0434, 0.0471] |
+| 6 | 24 | 0.12932% | 0.13469% | 0.1925 | 43.41 | 10.41 | 54.06 | Lin2_0_48_64 | 0.76268% | 12.26 | 0.227× [0.214, 0.228] |
+
+Lin2 was the fastest grid or linear comparator at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
+The bank never beat the fastest eligible comparator.
+A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
+The one-pair nonlinear grid beat the bank in 9 of 9 panels at the shared target.
+
 ### Landau matched comparison
 
 
@@ -178,13 +203,13 @@ The dimension advantage here belongs to separability. A single marginal is reuse
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 34,566 swapped-case checks and 34,566 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 37,557 swapped-case checks and 37,557 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 25 jobs used 11.9225 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 27 jobs used 12.9794 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491546, 8491541, 8491840.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491546, 8491541, 8491831, 8491840.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

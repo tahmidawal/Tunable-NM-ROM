@@ -103,11 +103,14 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [aL](runs/aL/output/result.json) | 8490452 | NVIDIA H200 | 122 | a17ca2453eaa | 3.7e-15 | 36 | 36 |
 | [aN](runs/aN/output/result.json) | 8490454 | NVIDIA H200 | 181 | a17ca2453eaa | 1.6e-14 | 36 | 36 |
 | [aT](runs/aT/output/result.json) | 8490453 | NVIDIA H200 | 124 | a17ca2453eaa | 4e-15 | 36 | 36 |
+| [bL](runs/bL/output/result.json) | 8490480 | NVIDIA H200 | 2170 | 3d6996ad482a | 3.7e-15 | 1336 | 1336 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 6 jobs used 0.1850 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 8 jobs used 1.2997 GPU-hours. Every accepted job used double precision and highest matmul precision.
+
+Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 
 ## Glossary
 

@@ -95,3 +95,7 @@ Reuse the trained Landau velocity network of A at its native nodes. Fit an order
 The cold-beam timing attempt bN, job 8490482, logged failed allocations of a complete eight-frame output at the largest size during case zero. Reject the whole allocation, including completed earlier timings. Preserve logs, hashes, accounting and any returned outputs. No score, clock or selection from that attempt enters the results.
 
 Repeat the complete B1 cold-beam menu on one H200 under bNr. Leave every case, time, source, ordering, repetition and metric unchanged. Keep the reference on the host between scoring calls, transferring individual frames only after the timer. For native Delta include the final analytic background addition directly in the frame write of the final drift to avoid a second whole output allocation. Keep transfer and addition charged to the request. No other solver changes. If audit evidence or allocation gates fail again, register any further change before measuring.
+
+## Verification amendment B3 · Floating-point metadata
+
+The first offline replay of bL required exact dictionary equality for all test metadata. The recomputed condition estimates differed in the last floating-point digits. Keep exact checks on all configuration values and integer counts. Compare numerical condition estimates and measured coverage to $10^{-12}$ absolute or relative. Retain the original $10^{-8}$ replay tolerance, block, negative-control and log gates without change. No new measurements or selection changes.

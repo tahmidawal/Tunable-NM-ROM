@@ -45,8 +45,11 @@ def match(out,r,gate):
     kind=r['family']
     aroot=Path('runs/a'+kind+'/output')
     ar=json.loads((aroot/'result.json').read_text())
-    for name in ('params','mesh','steps','width','rule','reference','frames','tests'):
+    for name in ('params','mesh','steps','width','rule','reference','frames'):
         assert ar[name]==r[name]
+    for name in ('m','M'): assert ar['tests'][name]==r['tests'][name]
+    for name in ('condition','seen'):
+        np.testing.assert_allclose(ar['tests'][name],r['tests'][name],atol=1e-12,rtol=1e-12)
     assert len(r['rows'])==4
     w=dict(np.load(out.parent/'weights.npz'))
     grids={}

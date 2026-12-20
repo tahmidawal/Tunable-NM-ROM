@@ -35,6 +35,12 @@ def dimensions(lines,log):
     section.extend([f"The first passing pair minimizes width and then velocity rule across all cases and sizes. The timed pair was fixed at width {study['width']} and rule {study['rule']}. "
                     "Nodes are used in offline assembly. Tensor nodes count a hypothetical product without symmetry. The bank slope is a log time versus log side fit. Changing output size does not change this rule. A linear growth law for the required quadrature cannot be inferred.",
                     '',f"![Time against dimension](figures/dimension.png)",'',f"![Time against side](figures/side.png)"])
+    method_rows=[]
+    for d,z in data.items():
+        for n,v in z["grids"].items():
+            method_rows.append([d,n,*[fmt(v["matches"][key+"_all"]) for key in ("FD8","FFT","Delta","Lin2","Lin4")]])
+    section.append("There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.")
+    table(section,["Dimensions","Side","Finite differences","Spectral","Perturbation FFT","Linear Strang","Linear fourth order"],method_rows)
     summary=[]
     menu=['# Dimension test configurations','',
           'These are the registered finite searches on the symmetry-reduced family. Every error uses the full nonlinear reference.']
@@ -59,4 +65,5 @@ def dimensions(lines,log):
     emit('DIMENSION-MENU.md',menu)
     lines.extend(section)
     log.extend(['','## Dimensions','',answer])
+    log.append(next(s for s in section if s.startswith("There is a narrower result")))
     table(log,['Dimensions','Largest side','Worst error','Total ms','Winner','Ratio and interval'],[[r[i] for i in (0,1,2,3,7,9)] for r in summary if r[1]==sides[-1]])

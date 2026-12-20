@@ -2,7 +2,7 @@
 
 All 108 held-out case and grid combinations passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 
-The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only the last 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
+The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
 
 | Family | Side | Median | Worst | Full | Field | Misses | Slow | Encode ms | Solve ms | Decode ms | Total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -35,9 +35,22 @@ The 64-step march was the main source of the reported 4.8921% and 3.3278% errors
 | 160 | 0.23937% | 67.73 | Delta_56_112_8 | 0.88338% | 159.9 | 2.36× [2.34, 2.37] |
 
 
+## Dimensions
+
+The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
+There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.
+
+| Dimensions | Largest side | Worst error | Total ms | Winner | Ratio and interval |
+|---|---|---|---|---|---|
+| 2 | 24 | 0.11404% | 40.45 | Lin2_0_48_64 | 0.0512× [0.0409, 0.0515] |
+| 4 | 24 | 0.12259% | 40.35 | Lin2_0_48_64 | 0.0505× [0.0433, 0.0507] |
+| 6 | 24 | 0.13469% | 44.96 | Lin2_0_48_64 | 0.147× [0.14, 0.148] |
+
+
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
+Open questions include generalization beyond symmetric waves, longer nonlinear horizons and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 10 jobs used 3.2506 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 11 jobs used 3.4297 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8490412, 8490413, 8490479.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8490479.
 Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

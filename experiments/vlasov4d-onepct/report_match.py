@@ -49,6 +49,11 @@ def section(lines,log,results):
         if k!='N':
             winners=[n for n,p in sizes.items() if (p['matches']['Any_all']['winner'] or '').startswith('Lin')]
             lines.append('The linearized solver was fastest at sides '+', '.join(winners)+'.' if winners else 'No linearized entry won the full menu.')
+            best_linear=min(row["worst"] for tag,row in p["cells"].items() if tag.startswith("Lin"))
+            lines.append(f"At side {n}, the smallest worst-case error of any linearized method was {pct(best_linear)}.")
+        else:
+            failed=[n for n,p in sizes.items() if p["matches"]["Any_native"]["winner"] is None]
+            if failed: lines.append("No native comparator passed at sides "+", ".join(failed)+". The eligible solvers there used larger source grids and returned samples at the requested nodes.")
         log.extend(['',f"### {names[k]} matched comparison",''])
         table(log,headers,rows[-1:])
     menu+=['## Glossary','',

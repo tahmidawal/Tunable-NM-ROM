@@ -38,12 +38,26 @@ def generate():
            f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
            "The cold beams cover only a short transient in a narrow parameter range.",'']
     log=['# Vlasov–Poisson lane','',lead,'']
+    if Path("checks/matched.json").exists():
+        matched=read("checks/matched.json")["panels"]
+        lead_rows=[]
+        for key,panels in matched.items():
+            point=panels[str(n)]
+            win=point["matches"]["Any_all"]
+            if win["winner"] is None: continue
+            lo,hi=win["ci"]
+            bank=point["cells"][point["bank"]]
+            solver=point["cells"][win["winner"]]
+            lead_rows.append([names[key],f"{bank['ms'][0]:.4g}",pct(bank["worst"]),win["winner"],f"{solver['ms'][0]:.4g}",pct(solver["worst"]),f"{win['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"])
+        lines.extend([f"At {n} points per axis the bank was faster only on the cold beams. The linearized method won on Landau. A finite-difference solve with interpolation won on two-stream. Each row compares queries on the same GPU. A ratio above unity favors the bank.", ""])
+        table(lines,["Family","Bank ms","Bank worst","Best solver","Solver ms","Solver worst","Solver / bank and interval"],lead_rows)
+        lines.append("The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.")
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']
     base=before['menu'][0]
     deploy=next(z for z in before['menu'] if z[0]=='deploy')
     text=(f"The {base[1]}-step march was the main source of the reported {pct(old[0])} and {pct(old[1])} errors. "
-          f"The archived scores used only the last {len(before['sample'])-1} selected times on a common grid with {before['sample'][0]} points per axis. "
+          f"The archived scores used only {len(before['sample'])-1} selected times on a common grid with {before['sample'][0]} points per axis. "
           f"Those points coincide with training nodes, so they hide errors between nodes. "
           f"Taking {deploy[1]} steps with the same width and rule removed most of the error. "
           "Interpolating the trained values additionally improved the full-grid result. "
@@ -81,6 +95,7 @@ def generate():
             "Rates are medians per unit simulation time. Landau uses a damped cosine. Two-stream uses a late-window exponential. Both are finite-time fits, so agreement with the nonlinear reference and agreement with the asymptotic linear dispersion root are separate tests. Cold beams use a short-window density slope and a linear initial-value prediction. There is no saturation claim."]
     table(lines,['Family','Bank rate','Reference rate','Linear prediction','Fine gap','Time estimate'],
           [[names[k],*[f'{x:.6g}' for x in z['rate_median']],*map(pct,z['ref_worst'])] for k,z in a.items()])
+    lines.append("The two-stream growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
     lines.append("Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.")
     if Path('checks/matched.json').exists():
         from report_match import section
@@ -106,6 +121,7 @@ def generate():
         msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
         lines.extend(['',msg])
         log.extend(['',msg])
+    log.append("Open questions include generalization beyond symmetric waves, longer nonlinear horizons and the cost of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',

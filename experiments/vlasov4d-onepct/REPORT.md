@@ -3,9 +3,19 @@
 All 108 held-out case and grid combinations passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. The cold beams cover only a short transient in a narrow parameter range.
 
+At 160 points per axis the bank was faster only on the cold beams. The linearized method won on Landau. A finite-difference solve with interpolation won on two-stream. Each row compares queries on the same GPU. A ratio above unity favors the bank.
+
+
+| Family | Bank ms | Bank worst | Best solver | Solver ms | Solver worst | Solver / bank and interval |
+|---|---|---|---|---|---|---|
+| Landau | 68.73 | 0.27494% | Lin2_0_160_88 | 26.11 | 0.43663% | 0.38× [0.375, 0.384] |
+| Two-stream | 73.89 | 0.16071% | FD8_10_32_88 | 38.87 | 0.92258% | 0.526× [0.52, 0.536] |
+| Cold beams | 67.73 | 0.23937% | Delta_56_112_8 | 159.9 | 0.88338% | 2.36× [2.34, 2.37] |
+
+The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.
 ## What caused the meeting errors?
 
-The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only the last 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
+The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
 
 Open diagnostic cases only. Sample uses times [8, 16] and full uses [4, 8, 12, 16] at 144 points per axis. Each error below is a median of case peaks.
 
@@ -92,6 +102,7 @@ Rates are medians per unit simulation time. Landau uses a damped cosine. Two-str
 | Two-stream | 0.313648 | 0.313715 | 0.27917 | 8.0573e-07% | 0.0050081% |
 | Cold beams | -0.515391 | -0.515491 | -0.515488 | 0.030878% | 0.0012846% |
 
+The two-stream growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.
 Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.
 
 ## Time to meet the shared error target
@@ -141,6 +152,7 @@ The following ratios include transfer. Each column searches only that method.
 | 160 | 0.601× [0.598, 0.604] | 0.602× [0.6, 0.604] | 0.589× [0.583, 0.592] | 0.38× [0.375, 0.384] | — |
 
 The linearized solver was fastest at sides 32, 48, 64, 80, 96, 112, 128, 144, 160.
+At side 160, the smallest worst-case error of any linearized method was 0.43663%.
 
 ### Two-stream on NVIDIA H200 in job 8490481
 
@@ -174,6 +186,7 @@ The following ratios include transfer. Each column searches only that method.
 | 160 | 0.575× [0.548, 0.579] | 0.526× [0.52, 0.536] | 0.556× [0.532, 0.563] | — | — |
 
 No linearized entry won the full menu.
+At side 160, the smallest worst-case error of any linearized method was 3.322%.
 
 ### Cold beams on NVIDIA H200 in job 8490544
 
@@ -206,6 +219,55 @@ The following ratios include transfer. Each column searches only that method.
 | 144 | 2.82× [2.79, 2.84] | 7.5× [7.43, 7.53] | 3.58× [2.78, 3.6] |
 | 160 | 2.36× [2.34, 2.37] | 6.29× [6.25, 6.32] | 2.92× [2.34, 2.93] |
 
+No native comparator passed at sides 32, 48, 64, 80. The eligible solvers there used larger source grids and returned samples at the requested nodes.
+
+## Does adding dimensions increase the advantage?
+
+The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
+
+This is a separate Landau test. The bank uses the same learned velocity features in each direction. It solves one marginal equation by symmetry, then sums its contributions. This omits interactions between directions. The fully nonlinear reference includes them. The linearized solver also exploits symmetry.
+
+Job 8491124 on NVIDIA H200 returned 4 fields per query. The tested sides are deliberately small. A native solve can fail even when a transferred output at the same nodes is accurate.
+
+| Dimensions | Fine gap | Time estimate | First width | Rule | Actual nodes | Tensor nodes | Timed worst | Bank slope |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 0.15268% | 0.0028131% | 16 | 40 | 280 | 280 | 0.11404% | 0.00344 |
+| 4 | 0.15268% | 0.0028131% | 16 | 40 | 280 | 78400 | 0.12259% | -0.00367 |
+| 6 | 0.15268% | 0.0028131% | 16 | 40 | 280 | 21952000 | 0.13469% | 0.156 |
+
+The first passing pair minimizes width and then velocity rule across all cases and sizes. The timed pair was fixed at width 24 and rule 96. Nodes are used in offline assembly. Tensor nodes count a hypothetical product without symmetry. The bank slope is a log time versus log side fit. Changing output size does not change this rule. A linear growth law for the required quadrature cannot be inferred.
+
+![Time against dimension](figures/dimension.png)
+
+![Time against side](figures/side.png)
+There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.
+
+| Dimensions | Side | Finite differences | Spectral | Perturbation FFT | Linear Strang | Linear fourth order |
+|---|---|---|---|---|---|---|
+| 2 | 12 | 0.106× [0.0979, 0.108] | 0.0979× [0.0958, 0.108] | 0.102× [0.0986, 0.106] | 0.0512× [0.0425, 0.0518] | — |
+| 2 | 16 | 0.101× [0.0964, 0.107] | 0.106× [0.0966, 0.108] | 0.108× [0.0999, 0.109] | 0.044× [0.0411, 0.0514] | — |
+| 2 | 24 | 0.103× [0.0968, 0.104] | 0.102× [0.0963, 0.103] | 0.107× [0.099, 0.108] | 0.0512× [0.0409, 0.0515] | — |
+| 4 | 12 | 0.203× [0.196, 0.206] | 0.172× [0.167, 0.173] | 0.176× [0.169, 0.178] | 0.0459× [0.0409, 0.0503] | — |
+| 4 | 16 | 0.205× [0.202, 0.206] | 0.169× [0.165, 0.173] | 0.177× [0.171, 0.179] | 0.0509× [0.0426, 0.0516] | — |
+| 4 | 24 | 0.203× [0.2, 0.207] | 0.176× [0.166, 0.177] | 0.178× [0.169, 0.181] | 0.0505× [0.0433, 0.0507] | — |
+| 6 | 12 | 23.3× [23.2, 23.3] | 2.06× [2.06, 2.06] | 2.07× [2.07, 2.07] | 0.0523× [0.0521, 0.0529] | — |
+| 6 | 16 | 23.3× [23.2, 23.3] | 2.22× [2.21, 2.22] | 2.23× [2.22, 2.23] | 0.0593× [0.0505, 0.0599] | — |
+| 6 | 24 | 22.2× [22.2, 22.3] | 2.9× [2.89, 2.91] | 2.91× [2.9, 2.92] | 0.147× [0.14, 0.148] | — |
+
+
+| Dimensions | Side | Bank worst | Total ms | Encode ms | Solve ms | Decode ms | Best competitor | Its worst | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 12 | 0.11353% | 40.35 | 0.1027 | 40.09 | 0.157 | Lin2_0_64_64 | 0.71435% | 0.0512× [0.0358, 0.0518] |
+| 2 | 16 | 0.088943% | 40.43 | 0.1023 | 40.18 | 0.1443 | Lin2_0_64_64 | 0.7492% | 0.044× [0.0411, 0.0514] |
+| 2 | 24 | 0.11404% | 40.45 | 0.1052 | 40.2 | 0.1435 | Lin2_0_48_64 | 0.75638% | 0.0512× [0.0409, 0.0515] |
+| 4 | 12 | 0.1215% | 40.45 | 0.1037 | 40.2 | 0.1484 | Lin2_0_48_64 | 0.71912% | 0.0459× [0.0366, 0.0503] |
+| 4 | 16 | 0.10635% | 40.45 | 0.1019 | 40.2 | 0.1544 | Lin2_0_48_64 | 0.75237% | 0.0509× [0.0426, 0.0516] |
+| 4 | 24 | 0.12259% | 40.35 | 0.09532 | 40.08 | 0.1544 | Lin2_0_48_64 | 0.75953% | 0.0505× [0.0433, 0.0507] |
+| 6 | 12 | 0.13005% | 40.5 | 0.1004 | 40.17 | 0.2161 | Lin2_0_48_64 | 0.72387% | 0.0523× [0.0425, 0.0529] |
+| 6 | 16 | 0.12296% | 40.9 | 0.1073 | 40.24 | 0.5429 | Lin2_0_48_64 | 0.75553% | 0.0593× [0.0505, 0.0599] |
+| 6 | 24 | 0.13469% | 44.96 | 0.1013 | 40.12 | 4.738 | Lin2_0_48_64 | 0.76268% | 0.147× [0.14, 0.148] |
+
+[All dimension configurations and sweep errors](DIMENSION-MENU.md)
 
 ## Evidence and provenance
 
@@ -219,11 +281,12 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [bL](runs/bL/output/result.json) | 8490480 | NVIDIA H200 | 2170 | 3d6996ad482a | 3.7e-15 | 1336 | 1336 |
 | [bNr](runs/bNr/output/result.json) | 8490544 | NVIDIA H200 | 4486 | bccfc81cd525 | 1.6e-14 | 684 | 684 |
 | [bT](runs/bT/output/result.json) | 8490481 | NVIDIA H200 | 2537 | 3d6996ad482a | 4e-15 | 1336 | 1336 |
+| [cL](runs/cL/output/result.json) | 8491124 | NVIDIA H200 | 645 | 4d2c8f07212a | 1.1e-12 | 864 | 864 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 10 jobs used 3.2506 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 11 jobs used 3.4297 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 

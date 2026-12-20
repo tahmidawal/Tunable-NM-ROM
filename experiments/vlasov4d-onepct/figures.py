@@ -106,6 +106,7 @@ def dimension():
             ax.set(xticks=x,xticklabels=col,title=f'{v} dimensions' if flip else f'{v} points per axis',
                    xlabel='Points per axis' if flip else 'Dimensions',yscale='log')
             ax.grid(axis='y',alpha=.2)
+            ax.set_ylim(bottom=.05)
         axes[0].set_ylabel('Query time (ms, log scale)')
         axes[-1].legend(handles.values(),handles.keys(),loc='center left',bbox_to_anchor=(1,.5),frameon=False,fontsize=12)
         fig.suptitle('Landau waves  ·  Time at the shared accuracy target',weight='bold')

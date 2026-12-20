@@ -161,14 +161,17 @@ def replay(p,cfg,n,m,mode,w,c=None):
             y=[network(p,t,w) for t in xs]
         else:
             src=network(p,np.arange(m+1)/m,w)
-            y=[project(src,d,card(m,x,True)) for x in xs]
+            mid=cfg.get('interface',m)
+            if m!=mid:
+                src=project(src,d,card(m,np.arange(mid+1)/mid,True))
+            y=[project(src,d,card(mid,x,True)) for x in xs]
     elif d==4:
         y=[plasma(p,w,m,x,direct) for x in xs]
     elif d==3:
         y=[cube(p,w,c,m,x) for x in xs]
     else:
         y=[planar(p,w,c,m,x) for x in xs]
-        if p.cfg['steps']<5:
+        if p.cfg['steps']%5:
             j=np.linspace(0,p.cfg['steps'],6)
             y=[z[np.floor(j).astype(int)]*(1-(j%1))[:,None,None,None]+
                z[np.ceil(j).astype(int)]*(j%1)[:,None,None,None] for z in y]

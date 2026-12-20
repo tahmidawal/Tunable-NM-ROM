@@ -6,6 +6,7 @@ GPU=${2:-h200}
 [[ $TAG != b3 || $GPU == h200 ]]
 core=${TAG%s}
 driver=measure
+if [[ $TAG == *q ]]; then driver=trial7; core=${TAG%q}; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" delivery7.json)"; fi
 if [[ $TAG == *z ]]; then driver=sym; core=${TAG%z}; set -- "$A" "$GPU" 2; fi
 if [[ $TAG == cal ]]; then driver=calibrate; core=easy; set -- "$A" "$GPU" 1; fi
 if [[ $TAG == *s ]]; then driver=sym; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" symmetric.json)"; fi
@@ -27,6 +28,7 @@ echo "$rev" > "$stage/COMMIT.txt"
   lane=experiments/max-resolution
   files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
   if [[ "$driver" != measure ]]; then files+=("$lane"/{symmetric.json,sym.py,calibrate.py,audit4.py,delivery.py,menu.py}); fi
+  if [[ "$driver" == trial7 ]]; then files+=("$lane"/{trial7.py,menu7.py,delivery7.json}); fi
   case "$core" in
   b2|b3|b3x)
     p=experiments/jcp-combined
@@ -61,7 +63,7 @@ echo "$rev" > "$stage/COMMIT.txt"
     cmp "$f" "$stage/$f"
   done
 )
-arg=$core; if [[ $TAG == *z ]]; then arg=$TAG; fi
+arg=$core; if [[ $TAG == *z || $TAG == *q ]]; then arg=$TAG; fi
 mem=$(jq -er ".panels.${core%x}.mem" plan.json)
 sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$arg/g; s/@DRIVER@/$driver/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
 (cd "$stage"; find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 a=${1:?attempt}
-[[ "$a" =~ ^(b2|b3|b3x|easy|shear|easyx|shearx|hard|landau|stream|b2s|b3s|easys|shears|hards|landaus|streams|cal|shearz|landauz)_[0-9]+$ ]]
+[[ "$a" =~ ^(b2|b3|b3x|easy|shear|easyx|shearx|hard|landau|stream|b2s|b3s|easys|shears|hards|landaus|streams|cal|shearz|landauz|b2q|b3q|easyq|shearq|hardq|landauq|streamq)_[0-9]+$ ]]
 d=runs/$a
 test -s "$d/removed.txt"
 (

@@ -74,7 +74,7 @@ def interpolate(n,d,wall,x,P):
 def transfer(m,n,d,wall):
     if m == n:
         return lambda x:x
-    assert m<n
+    assert m>0 and n>0
     mat = None if wall else j.asarray(periodic_matrix(m,n))
     if d==4 and n>=192:
         return lambda x:slabs(n,_coarse_slab,x,mat)

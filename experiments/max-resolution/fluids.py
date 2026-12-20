@@ -9,6 +9,11 @@ import initial
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def outputs(cfg,steps):
+    if cfg.get("interface") and steps%5:
+        return steps
+    return min(steps,5)
+
 
 class Panel:
     def __init__(self, tag, cfg):
@@ -38,7 +43,7 @@ class Panel:
             self.ops = reduced.operators(self.G,self.k,cfg['rule'])
             tests,seen = reduced.rules(self.G)
             self.meta = dict(M=tests, seen=seen)
-        self.evolve = reduced.evolve("LSPG",cfg["steps"],min(cfg["steps"],cfg["outputs"]))
+        self.evolve = reduced.evolve("LSPG",cfg["steps"],outputs(cfg,cfg["steps"]))
         self.tol = j.asarray(flow.cfg['prod'])
 
     def cube(self):
@@ -89,7 +94,7 @@ class Panel:
             op = self.E.solver(steps,5)
             geom = self.E.F.geometry(L)
             return lambda u,nu:op(u,nu,geom)
-        return self.flow.spectral(L,steps,L,min(5,steps))
+        return self.flow.spectral(L,steps,L,outputs(self.cfg,steps))
 
     def full(self,L,method):
         cfg = self.cfg
@@ -100,7 +105,7 @@ class Panel:
         if method == 'Strip':
             # Identical physical input and output contracts including tiling.
             f = self.flow
-            advance = f.strip(L,steps,min(5,steps))
+            advance = f.strip(L,steps,outputs(cfg,steps))
 
             @jax.jit
             def run(u,nu):
@@ -112,7 +117,7 @@ class Panel:
                 v = f.ifft(j.stack([psi*y,-psi*x],axis=1))
                 return j.tile(v,(1,1,8,1)),{}
             return run
-        return periodic.build(cfg['d'],steps,cfg["T"],min(5,steps),method)
+        return periodic.build(cfg['d'],steps,cfg["T"],outputs(cfg,steps),method)
 
     def rom(self,L):
         if self.tag == 'hard':

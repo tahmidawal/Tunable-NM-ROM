@@ -225,6 +225,12 @@ def audit(name,check=False):
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)
+    elif r['panel']=='limitL':
+        from verify_warm import limit
+        summary=limit(out,r,gate)
+    elif r['panel'].startswith('learnL'):
+        from verify_warm import learn
+        summary=learn(out,r,gate)
     elif r['panel']=='pilotL':
         from verify_warm import pilot
         summary=pilot(out,r,gate)

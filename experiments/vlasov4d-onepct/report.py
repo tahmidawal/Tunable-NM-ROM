@@ -108,6 +108,9 @@ def generate():
         section(lines,log,read('checks/matched.json'))
         from report_revision import historical
         historical(lines,log)
+    if "fOrder" in proofs:
+        from report_revision import orders
+        orders(lines,log)
     if "cL" in proofs:
         from report_dim import dimensions
         dimensions(lines,log)
@@ -138,6 +141,12 @@ def generate():
         msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
         lines.extend(['',msg])
         log.extend(['',msg])
+    for path in sorted(Path("runs").glob("r*/accounting.txt")):
+        z=path.read_text().split("|")
+        if z[2]=="COMPLETED": continue
+        note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
+        lines.append(note)
+        log.append(note)
     log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']

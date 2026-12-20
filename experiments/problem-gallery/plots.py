@@ -225,9 +225,10 @@ def electric(tag,c,obj):
             ax.set_xlabel('Time (simulation units)')
             if not beam:ax.set_xticks([0,4,8,12,16])
             else:
-                ax.yaxis.set_major_locator(mpl.ticker.LogLocator(base=10,subs=np.arange(1,10)))
+                lo,hi=ax.get_ylim()
+                ax.yaxis.set_major_locator(mpl.ticker.FixedLocator(np.geomspace(lo,hi,6)))
                 ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
-                ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda f,pos:f'{f:.2g}'))
+                ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda f,pos:f'{f:.5f}'))
             if ax==axs[0]:ax.set_ylabel('Mean field energy (log scale)')
     fig.legend(*axs[0].get_legend_handles_labels(),bbox_to_anchor=(.5,.90),loc='upper center',ncol=4,frameon=False)
     fig.subplots_adjust(left=.08,right=.98,bottom=.15,top=.72,wspace=.29)

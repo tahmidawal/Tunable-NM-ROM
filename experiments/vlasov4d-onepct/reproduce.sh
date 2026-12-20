@@ -19,13 +19,16 @@ fi
 for a in bL bT bNr cL fitN longN fOrder obfit sym obtest morefit moretest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
-for a in runs/[ru][NLT][0-9]* runs/s[A-Z]*; do
+for a in runs/[ru][NLT][0-9]* runs/s[A-Z]* runs/w[A-Z]*; do
   if test -f "$a/output/COMPLETE"; then
     "$PY" audit.py "${a#runs/}" "${args[@]}"
   elif test -f "$a/accounting.txt"; then
     (cd "$a"; sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256; if test -s PULL.sha256; then sha256sum --quiet -c PULL.sha256; fi)
   fi
 done
+"$PY" freeze_wide.py "${args[@]}"
+"$PY" wide_shortlist.py "${args[@]}"
+"$PY" wide_stats.py "${args[@]}"
 "$PY" match_warm.py "${args[@]}"
 "$PY" verify_selection.py "${args[@]}"
 "$PY" revise.py "${args[@]}"
@@ -35,5 +38,6 @@ fi
 "$PY" figures.py "${args[@]}"
 "$PY" plots_revision.py "${args[@]}"
 "$PY" plot_warm.py "${args[@]}"
+"$PY" plot_wide.py "${args[@]}"
 "$PY" report.py "${args[@]}"
 "$PY" report.py --check

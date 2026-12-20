@@ -225,6 +225,9 @@ def audit(name,check=False):
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)
+    elif r['panel'].startswith('benchL'):
+        from verify_wide import timings
+        summary=timings(out,r,gate)
     elif r['panel'].startswith('sweepL'):
         from verify_wide import screen
         summary=screen(out,r,gate)

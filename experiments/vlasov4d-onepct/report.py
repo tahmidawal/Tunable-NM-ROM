@@ -136,6 +136,9 @@ def generate():
     if 'sCap' in proofs:
         from report_warm import section as nonlinear_results
         nonlinear_results(lines,log,proofs,runs)
+    if "wMore3" in proofs:
+        from report_wide import build
+        build(lines,log,proofs,runs)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -155,10 +158,18 @@ def generate():
     lines.extend([msg,""])
     log.extend(["",msg])
     hours=sum(int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt'))/3600
-    usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
+    usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision."
     records={p.parent.name:int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt')}
     extra={k:v for k,v in records.items() if k.startswith(('uN','rN','rL','rT','more','ob')) or k in ('sym','fOrder')}
     warm={k:v for k,v in records.items() if k[0]=='s' and k[1].isupper()}
+    wide={k:v for k,v in records.items() if k[0]=="w" and k[1].isupper()}
+    usage+=f" The wider one-period study used {len(wide)} jobs and {sum(wide.values())/3600:.4f} GPU-hours, including all exploratory runs."
+    for k,v in wide.items():
+        if k not in proofs:
+            fields=Path(f"runs/{k}/accounting.txt").read_text().split("|")
+            failure=f"Excluded {k}, job {fields[0]}, {fields[2]} after {v} seconds. Its output and clocks are excluded."
+            lines.append(failure)
+            log.append(failure)
     usage+=f" The coupled nonlinear study used {len(warm)} jobs and {sum(warm.values())/3600:.4f} GPU-hours."
     for k,v in warm.items():
         if k not in proofs:
@@ -166,7 +177,7 @@ def generate():
             failed=f"Excluded {k}, job {job} ({v} seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison."
             log+=['',failed]
             lines+=['',failed]
-    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values()))/3600:.4f} GPU-hours."
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():

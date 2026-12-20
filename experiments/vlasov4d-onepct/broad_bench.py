@@ -105,7 +105,7 @@ LADDER=((6,12),(8,16),(10,20),(12,24),(16,28),(16,32))
 GROUPS={1:['FFT','FFT4'],2:['Delta','Delta4'],3:['Real'],4:['Rank4']}
 
 
-def cases(r,d):
+def cases(r,d,prefix=''):
     z=w.cases(d,2)
     r.update(family='wide',d=d,params=z,seeds=[w.seed(d,q) for q in (0,1,2)],
              mesh=[N],width=None,T=w.T,steps='individual menu',reference=t.REF[d],fine=t.FINE[d])
@@ -113,8 +113,9 @@ def cases(r,d):
     for i,a in enumerate(z):
         save={}
         ref,obs,row=t.reference(d,a,save)
+        if prefix:save["fixed"]=np.asarray(ref[(slice(None),)+(slice(None,None,6),)*(2*d)])
         refs.append((ref,obs))
-        np.savez_compressed(OUT/f'c{i}.npz',**save)
+        np.savez_compressed(OUT/f'{prefix}c{i}.npz',**save)
         r['rows'].append(row)
         print('ref',d,i,max(row['lin']),max(row['space']),flush=True)
     return refs

@@ -145,11 +145,11 @@ def development(out,r,gate):
 
 
 
-def reference(out,r,gate):
+def reference(out,r,gate,prefix=''):
     p=r['d']
     z=np.random.default_rng(2026122620+p).random((4,4+4*p))
     gate.compare(z,r['params'])
-    data=[dict(np.load(out/f'c{i}.npz')) for i in range(4)]
+    data=[dict(np.load(out/f'{prefix}c{i}.npz')) for i in range(4)]
     summary=[]
     for i,y in enumerate(data):
         row=r['rows'][i]
@@ -224,3 +224,85 @@ def screen(out,r,gate):
                             assert any(j[:2]==pair for j in points)
                 counts.append(num)
     return dict(quality=ref,choices=r['picks'],count=len(peaks),cutoffs=len(counts),odd=sum(t%2 for t in counts))
+
+def timings(out,r,gate):
+    from pathlib import Path
+    from audit import sha
+    import json
+    from scipy.signal import resample
+    from math import lcm
+    if 'bydim' in r:
+        assert sha(out.parent/'shortlist.json')==sha('checks/wide_shortlist.json')
+        results={str(2*int(d)):timings(out,block,gate) for d,block in r['bydim'].items()}
+        lin=[s['quality']['linear_median'] for s in results.values()]
+        assert len(lin)==3 and max(lin)/min(lin)<=1.5
+        return results
+    p=r['d']
+    n=r['mesh'][0]
+    refs,q=reference(out,r,gate,f'd{p}')
+    assert q['space']<.0025 and q['temporal']<.001 and q['linear_median']>.15 and min(q['linear'])>.10
+    assert len(r['launch'])==31 and min(r['launch'])>0
+    bank=json.loads(Path('checks/wide_freeze.json').read_text())[str(p)]
+    assert sha(out.parent/f'pod{p}.npz')==bank['hash']
+    assert sha(out.parent/f'fit{p}.json')==sha(f'runs/wMore{p}/output/result.json')
+    assert bank['choices']==r['width']
+    results={}
+    moments={}
+    for name,cfg in bank['choices'].items():
+        Q=np.load(out.parent/f'pod{p}.npz')['ids'][:,:cfg['m']]
+        k=lcm(len(Q),n)
+        V=resample(Q,k,axis=0)[::k//n]
+        for i in range(4):
+            a=dict(np.load(out/f'd{p}{name}raw{i}.npz'))
+            gate.compare(a['cpu'],a['gpu'])
+            gate.compare(V,a['V'])
+            values=a['space']
+            moments[name,i]=values[(...,)+(0,)*p]*12**p
+            for _ in range(p):values=np.tensordot(values,V[::6].T,axes=(-p,0))
+            results[name,i]=values.reshape(4,-1)
+    entries={}
+    for tag,c in r['times'].items():
+        method,x,v,bits=c['spec']
+        mode=c['mode']
+        proof=np.load(out/(f'd{p}'+tag+'.npz'))['proof']
+        batch=c['batch']
+        rows=[]
+        raw=[]
+        parts=[]
+        assert len(proof)==4
+        for i,sample in enumerate(proof):
+            if mode=='common':
+                rho=sample[:-4].reshape((4,)+(n,)*p)
+                energy=sample[-4:]
+                physical_energy=field(rho,r['params'][i])
+                if bits==32: np.testing.assert_allclose(physical_energy,energy,atol=2e-7,rtol=2e-6)
+                else: gate.compare(physical_energy,energy)
+                values=extra([rho,energy],[refs[i]['rho'],refs[i]['energy']])
+                err=max(values)
+                parts.append(values)
+                raw.append(rho)
+                if method in ('Tensor','Sobol'):
+                    gate.compare(rho[(slice(None),)+(slice(None,None,6),)*p],moments[method,i])
+            else:
+                frames=1 if mode=='state' else 4
+                blocks=sample[:frames*2*n].reshape(frames,2,n)
+                parts.append(norm(blocks))
+                err=norm(blocks).max()
+                raw.append(sample[frames*2*n:].reshape(frames,-1))
+                fixed=refs[i]['fixed'][-frames:].reshape(frames,-1)
+                subset=np.linalg.norm(raw[-1]-fixed,axis=-1)/np.linalg.norm(fixed,axis=-1)
+                gate.compare(subset,c['samples'][i])
+                if method in ('Tensor','Sobol'):
+                    gate.compare(raw[-1],results[method,i][-frames:])
+            rows.append(err)
+        gate.compare(rows,c['errors'])
+        gate.compare(raw[0],raw[1],'swap')
+        if mode!='state':gate.compare(np.roll(raw[0],1,axis=0),raw[0],'shift')
+        rep=np.asarray(c['timing'])
+        assert rep.shape==((4,3) if batch==1 else (max(1,4//batch),5))
+        assert np.all(rep>0) and np.isfinite(rep).all()
+        med=np.median(rep,axis=1)
+        entries[tag]=dict(peak=max(rows),per_component=np.max(parts,0),median=np.median(rows),errors=rows,ms=np.median(med),
+                          slow=int((rep>3*med[:,None]).sum()),spec=c['spec'],mode=mode,count=c['count'],
+                          batch=batch,rep=rep)
+    return dict(quality=q,entries=entries,cpu={m:np.median(np.median(t,axis=1)) for m,t in r['cpu'].items()})

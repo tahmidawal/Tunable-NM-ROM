@@ -30,6 +30,8 @@ if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
  done
 fi
 if [[ $panel == benchL* ]]; then
+ git show "$commit:experiments/vlasov4d-onepct/checks/wide_shortlist.json" > "$D/shortlist.json"
+ cmp checks/wide_shortlist.json "$D/shortlist.json"
  for d in 1 2 3; do
   for pair in "bank.npz pod$d.npz" "result.json fit$d.json"; do
    read -r from to <<< "$pair"

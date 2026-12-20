@@ -232,11 +232,28 @@ Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 
 
 Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.
 
+## Wider counterstreams
+
+With 24 training and 24 development cases per dimension, the median peak error of the resolved linearization was 22.17% → 19.611% → 20.098% across 2 → 4 → 6 dimensions. The strongest of three tables by worst error missed by 40.729% → 58.964% → 80.685%. The simpler two-parameter results cannot be used as evidence for this family.
+
+| Dimensions | x side | m per axis | Position rank | Velocity rank | Width | Tensor sites | Sobol visits | Tensor dev worst | Sobol dev worst |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | 16 | 16 | 16 | 256 | 24 | 64 | 0.68633% | 0.58113% |
+| 4 | 12 | 12 | 144 | 144 | 20,736 | 400 | 64 | 0.71831% | 0.91014% |
+| 6 | 10 | 12 | 1,000 | 1,728 | 1,728,000 | 8,000 | 64 | 0.91512% | 0.9755% |
+
+
+All initial Hermite marches missed. The reported miss is a lower bound on the maximum because the search stopped each trial at its first failure. On the initial 8 development cases the empirical basis passed. We increased development to 24 before test because one result was close to the ceiling. That changed all the selected widths. This is an architecture change on open data. The same training cases are used throughout.
+
+
+The test cases were sealed until the bank was frozen. Their median linearization errors were 23.438% → 17.699% → 19.348%. The grid search made 1,883 accuracy checks. It retained 240 source and step combinations across services and precisions, including 90 odd counts.
+
+
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 59,535 swapped-case checks and 59,535 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 61,568 swapped-case checks and 60,775 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
 
@@ -244,7 +261,7 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, generalization of sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 43 jobs used 22.8392 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 59 jobs used 23.8511 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The wider one-period study used 16 jobs and 1.0119 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840, 8493963, 8493964, 8493965, 8494058, 8494059, 8494060, 8494037, 8494038, 8494039, 8493946, 8494112, 8494108, 8494113, 8494109, 8494110, 8494111.
 Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

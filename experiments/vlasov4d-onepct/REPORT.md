@@ -1020,6 +1020,89 @@ Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 
 
 Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.
 
+## A wider family over a plasma period
+
+With 24 training and 24 development cases per dimension, the median peak error of the resolved linearization was 22.17% → 19.611% → 20.098% across 2 → 4 → 6 dimensions. The strongest of three tables by worst error missed by 40.729% → 58.964% → 80.685%. The simpler two-parameter results cannot be used as evidence for this family.
+
+Run to 7.2 in units of inverse plasma frequency, or 1.15 plasma periods. Every case has 4 output times. Use wave numbers in [0.085, 0.135], beam speed in [0.56, 0.84] and thermal spread in [0.68, 0.84]. The force parameter spans [0.33, 0.49]. Wave magnitudes have independent multipliers in [0.6, 1.4] and phases span a full turn. Drive every coordinate direction, a doubled first wave and adjacent sums. The velocity distribution is a product of symmetric Gaussian mixtures.
+
+$$f(0,x,v)=F(v)\left[1+\Re\sum_i c_i e^{i q_i\cdot x}\right],\qquad c_i=\frac{KA b_i e^{i\phi_i}}{\sqrt{\sum_j b_j^2/|q_j|^2}}.$$
+
+The initial root mean square force is $A/\sqrt 2$ in every dimension. The base weight of the longer wavevectors is half the coordinate weight. All widths, grid ranks and integration budgets were fixed before drawing the test cases.
+
+### Does a table suffice?
+
+All memorisers see exactly the same training fields as the bank. They predict departures from equilibrium and add back the exact background. Affine uses least squares. Kernel adds Gaussian interpolation of the residual. Quadratic uses a polynomial kernel. Features include both components of each complex wave amplitude, so a phase wrap cannot by itself defeat a table.
+
+
+| Dimensions | Affine worst | Kernel worst | Quadratic worst | Linear median | Linear minimum | Space gap | Time estimate |
+|---|---|---|---|---|---|---|---|
+| 2 | 51.378% | 48.513% | 40.729% | 22.17% | 16.533% | 0.035992% | 0.0075427% |
+| 4 | 91.837% | 83.306% | 58.964% | 19.611% | 15.683% | 0.033983% | 0.0074398% |
+| 6 | 140.66% | 135.22% | 80.685% | 20.098% | 15.262% | 0.029512% | 0.0074808% |
+
+The development gates required each table to miss by more than 3%. The ratio of largest to smallest median linearization error was 1.130, below the prespecified 1.5. This makes the strength of nonlinearity comparable by one measure. The result does not rule out a more effective interpolator.
+
+### What the bank learned
+
+Each dimension has a separate ordered set of velocity functions. The first is constant. The others are principal components of the training perturbations, pooling only axes of that dimension. Products of those functions form the velocity basis. Spatial coefficients live on a full periodic table. The electric field acts on the evolving distribution. Offline quadrature estimates the projected operators. The number of evolving unknowns includes every position and velocity coefficient.
+
+$$\partial_t c=-K\sum_i V_i\partial_{x_i} c+\sum_i E_i D_i(c+c_F).$$
+
+Here $V_i$ and $D_i$ are velocity multiplication and derivative matrices. The equilibrium coefficients are $c_F$. Evolution uses classical fourth-order Runge–Kutta. Charge follows from the constant component.
+
+
+| Dimensions | x side | m per axis | Position rank | Velocity rank | Width | Tensor sites | Sobol visits | Tensor dev worst | Sobol dev worst |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | 16 | 16 | 16 | 256 | 24 | 64 | 0.68633% | 0.58113% |
+| 4 | 12 | 12 | 144 | 144 | 20,736 | 400 | 64 | 0.71831% | 0.91014% |
+| 6 | 10 | 12 | 1,000 | 1,728 | 1,728,000 | 8,000 | 64 | 0.91512% | 0.9755% |
+
+
+| Dimensions | Training sides | Cases | Values | Data s | Fit s | Validation s | Search s | Total s | All searches s |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 24 × 40 | 24 | 92,160 | 1.333 | 0.4343 | 10.47 | 39.39 | 51.63 | 196 |
+| 4 | 16 × 32 | 24 | 25,165,824 | 1.814 | 1.132 | 12.14 | 43.06 | 58.15 | 217 |
+| 6 | 12 × 24 | 24 | 2,293,235,712 | 20.03 | 1.584 | 249.3 | 52.13 | 323 | 747 |
+
+The reported width is $(xm)^p$ for $p$ space–velocity pairs. Search by increasing width on the training quadrature, then decrease integration order at the selected ranks. Tensor sites count the equivalent velocity product rule. Its one-dimensional integrals are factored. Sobol visits integrate their marginals using the same sequence, with the lowest count at the search boundary. Neither rule eliminates the online spatial grid. No linear node-count law follows from these observations.
+Validation includes generating development references, testing the linearization and fitting and checking the tables. Total covers the final expanded search. All searches sums the charged allocation seconds of the original Hermite, first empirical and final empirical searches. These offline records are from separate H200 allocations.
+
+
+| Dimensions | Hermite job | Largest width | Observed miss | First POD width | First dev worst | Expanded POD width |
+|---|---|---|---|---|---|---|
+| 2 | 8493963 | 576 | 1.5853% | 168 | 0.72939% | 256 |
+| 4 | 8493964 | 81,920 | 2.8657% | 14,400 | 0.94256% | 20,736 |
+| 6 | 8493965 | 8,388,608 | 1.0813% | 1,404,928 | 0.99135% | 1,728,000 |
+
+
+All initial Hermite marches missed. The reported miss is a lower bound on the maximum because the search stopped each trial at its first failure. On the initial 8 development cases the empirical basis passed. We increased development to 24 before test because one result was close to the ceiling. That changed all the selected widths. This is an architecture change on open data. The same training cases are used throughout.
+
+### Independent test and grid search
+
+The test cases were sealed until the bank was frozen. Their median linearization errors were 23.438% → 17.699% → 19.348%. The grid search made 1,883 accuracy checks. It retained 240 source and step combinations across services and precisions, including 90 odd counts.
+
+
+| Dimensions | Cases | Linear minimum | Linear median | New modes at end, median | Reference sides | Fine sides | Space gap | Time estimate |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 4 | 21.422% | 23.438% | 0.4472% | 24 × 40 | 32 × 48 | 0.0026032% | 0.0075094% |
+| 4 | 4 | 16.585% | 17.699% | 0.81847% | 16 × 32 | 20 × 40 | 0.0052957% | 0.0073193% |
+| 6 | 4 | 14.283% | 19.348% | 1.2374% | 16 × 28 | 20 × 32 | 0.016454% | 0.0071465% |
+
+New modes give the share of the squared distribution departure outside the initial spatial frequencies and the mean. The nonlinearity test here uses the linearization error. The space gap compares interpolated reference fields with finer fields. The time estimate divides the change under step doubling by the fourth-order Richardson divisor. Neither is a rigorous reference error bound.
+
+
+| Dimensions | Runs | Settings checked | Retained | Odd counts | At a lower edge |
+|---|---|---|---|---|---|
+| 2 | wScan1 | 442 | 60 | 30 | 0 |
+| 4 | wScan2 | 649 | 80 | 20 | 0 |
+| 6 | wScan13, wScan23, wScan33, wScan43 | 792 | 100 | 40 | 0 |
+
+Each solver and precision started from the same source ladder. At the first passing grid and at the requested grid when it passed, we decreased position and velocity sides separately. We kept every reachable passing grid. A smaller neighbor must either fail at the screening step count or itself enter the timing menu. We then bisected integer step counts to a pass and adjacent miss. An edge marks a retained grid or step count at the bottom of a ladder. The archive includes early rejections.
+
+This search assumes approximately monotone accuracy and cost. It can miss cancellation at untested step counts or a faster grid beyond the first passing rung. Test cases also select among comparator settings, which favors those solvers. No bank setting changed after development.
+
+
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst.
@@ -1087,12 +1170,28 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [uN1](runs/uN1/output/result.json) | 8492083 | NVIDIA A100 80GB PCIe | 6528 | b93bb8e5c26f | 1e-14 | 2885 | 2885 |
 | [uN2](runs/uN2/output/result.json) | 8492067 | NVIDIA A100 80GB PCIe | 5665 | b93bb8e5c26f | 1.2e-14 | 1914 | 1914 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
+| [wFit1](runs/wFit1/output/result.json) | 8493963 | NVIDIA H200 | 89 | adbbf8078ae8 | 8.1e-14 | 8 | 8 |
+| [wFit2](runs/wFit2/output/result.json) | 8493964 | NVIDIA H200 | 101 | adbbf8078ae8 | 2e-14 | 8 | 8 |
+| [wFit3](runs/wFit3/output/result.json) | 8493965 | NVIDIA H200 | 247 | adbbf8078ae8 | 2.8e-14 | 8 | 8 |
+| [wMore1](runs/wMore1/output/result.json) | 8494058 | NVIDIA H200 | 61 | 62dd6d2385bf | 1.8e-13 | 24 | 24 |
+| [wMore2](runs/wMore2/output/result.json) | 8494059 | NVIDIA H200 | 66 | 62dd6d2385bf | 2e-14 | 24 | 24 |
+| [wMore3](runs/wMore3/output/result.json) | 8494060 | NVIDIA H200 | 332 | 62dd6d2385bf | 2.8e-14 | 24 | 24 |
+| [wPod1](runs/wPod1/output/result.json) | 8494037 | NVIDIA H200 | 46 | 61992b9dcfd8 | 1.1e-13 | 8 | 8 |
+| [wPod2](runs/wPod2/output/result.json) | 8494038 | NVIDIA H200 | 50 | 61992b9dcfd8 | 2e-14 | 8 | 8 |
+| [wPod3](runs/wPod3/output/result.json) | 8494039 | NVIDIA H200 | 168 | 61992b9dcfd8 | 2.8e-14 | 8 | 8 |
+| [wProbe](runs/wProbe/output/result.json) | 8493946 | NVIDIA H200 | 37 | 70883c4fad11 | 0 | 6 | 6 |
+| [wScan1](runs/wScan1/output/result.json) | 8494112 | NVIDIA H200 | 205 | c38c9f814bfb | 5.6e-17 | 446 | 286 |
+| [wScan13](runs/wScan13/output/result.json) | 8494108 | NVIDIA H200 | 358 | c38c9f814bfb | 1.1e-16 | 256 | 138 |
+| [wScan2](runs/wScan2/output/result.json) | 8494113 | NVIDIA H200 | 423 | c38c9f814bfb | 1.1e-16 | 653 | 380 |
+| [wScan23](runs/wScan23/output/result.json) | 8494109 | NVIDIA H200 | 378 | c38c9f814bfb | 1.1e-16 | 256 | 138 |
+| [wScan33](runs/wScan33/output/result.json) | 8494110 | NVIDIA H200 | 649 | c38c9f814bfb | 5.6e-17 | 182 | 110 |
+| [wScan43](runs/wScan43/output/result.json) | 8494111 | NVIDIA H200 | 433 | c38c9f814bfb | 1.1e-16 | 114 | 62 |
 
-All 59,535 swapped-case checks and 59,535 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 61,568 swapped-case checks and 60,775 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 43 jobs used 22.8392 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 59 jobs used 23.8511 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The wider one-period study used 16 jobs and 1.0119 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

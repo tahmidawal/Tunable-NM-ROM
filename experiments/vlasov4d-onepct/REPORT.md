@@ -1,7 +1,23 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
+**[Wider nonlinear test](#a-wider-family-over-a-plasma-period)**
+
+**The bank met 1% in every dimension. The fastest qualifying grid solver beat it for every output.** The bank never recovers its training cost on this menu. The comparisons use the same error ceiling. The bank generally achieves a smaller error.
+
+On the wider family over 1.15 plasma periods, the worst errors across all services were Tensor 0.43138% → 0.38389% → 0.43638% and Sobol 0.3382% → 0.45163% → 0.499% in 2 → 4 → 6 dimensions. None of the training-table baselines passed the development target.
+
+At side 16, the fastest eligible grid time divided by the frozen tensor bank time gives the following ratios. Values above unity favor the bank.
+
+- **Charge and energy** — one query 0.419× → 0.305× → 0.300× and batch 0.363× → 0.268× → 0.334×.
+- **Dense fields** — one query 0.488× → 0.385× → 0.516× and batch 0.408× → 0.415× → 0.677×.
+- **Native state** — one query 0.372× → 0.304× → 0.456× and batch 0.304× → 0.328× → 0.554×.
+
+The batched ratio changes direction for charge and energy and rises at each dimension for dense output. From 2D to 6D the bank width grew 6,750× and training data grew 24,883×. Rebuilding each frozen tensor model took 1.302 → 2.828 → 22.38 seconds. The bank narrows the batched dense-output gap in the highest dimension. The first two dense intervals overlap. There is no demonstrated growth in a bank speed advantage for either output.
+
+## Original accuracy ladder
+
 12 held-out cases, each on nine output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
-These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.
+These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. These original parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.
 
 At side 160, the updated search gives these within-job comparisons. Each method meets the common threshold. The solver may be less accurate than the bank. A ratio above unity favors the bank.
 
@@ -16,7 +32,7 @@ At side 160, cold beams gave 2.253× [2.233, 2.260] at 1% and 3.629× [3.611, 3.
 On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The oblique family reduces to linear waves and cannot test the proposed dimension law.
 
 
-**[Nonlinear dimension study](#coupled-nonlinear-counterstreams)**
+**[Earlier narrow nonlinear study](#coupled-nonlinear-counterstreams)**
 
 For the 12 fresh nonlinear counterstream cases, each at 3 output sizes, worst errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 32 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.92× → 24.1× the tensor bank time for the final state and 1.16× → 1.67× → 1.43× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
 The narrow family cannot establish a dimension advantage. A lookup table beats the bank and dispatch dominates the lower-dimensional measurements.
@@ -1028,7 +1044,7 @@ Run to 7.2 in units of inverse plasma frequency, or 1.15 plasma periods. Every c
 
 $$f(0,x,v)=F(v)\left[1+\Re\sum_i c_i e^{i q_i\cdot x}\right],\qquad c_i=\frac{KA b_i e^{i\phi_i}}{\sqrt{\sum_j b_j^2/|q_j|^2}}.$$
 
-The initial root mean square force is $A/\sqrt 2$ in every dimension. The base weight of the longer wavevectors is half the coordinate weight. All widths, grid ranks and integration budgets were fixed before drawing the test cases.
+The initial root mean square force is $A/\sqrt 2$ in every dimension. The base weight of the longer wavevectors is half the coordinate weight. Bank width, factor ranks and quadrature were fixed before drawing the test cases.
 
 ### Does a table suffice?
 
@@ -1065,8 +1081,8 @@ Here $V_i$ and $D_i$ are velocity multiplication and derivative matrices. The eq
 | 4 | 16 × 32 | 24 | 25,165,824 | 1.814 | 1.132 | 12.14 | 43.06 | 58.15 | 217 |
 | 6 | 12 × 24 | 24 | 2,293,235,712 | 20.03 | 1.584 | 249.3 | 52.13 | 323 | 747 |
 
-The reported width is $(xm)^p$ for $p$ space–velocity pairs. Search by increasing width on the training quadrature, then decrease integration order at the selected ranks. Tensor sites count the equivalent velocity product rule. Its one-dimensional integrals are factored. Sobol visits integrate their marginals using the same sequence, with the lowest count at the search boundary. Neither rule eliminates the online spatial grid. No linear node-count law follows from these observations.
-Validation includes generating development references, testing the linearization and fitting and checking the tables. Total covers the final expanded search. All searches sums the charged allocation seconds of the original Hermite, first empirical and final empirical searches. These offline records are from separate H200 allocations.
+The reported width is $(xm)^p$ for $p$ space–velocity pairs. The search used increasing width at the training integration order, then checked reduced quadratures at those ranks. This is a conditional minimum on the stated menu. Tensor sites count the equivalent velocity product rule. Its one-dimensional integrals are factored. Sobol visits integrate their marginals using the same sequence, with the lowest count at the search boundary. Neither rule eliminates the online spatial grid. No linear node-count law follows from these observations.
+Validation includes generating development references, testing the linearization and fitting and checking the tables. Total covers the final expanded search. The last column sums the allocated seconds of the original Hermite, first empirical and final empirical searches. These offline records are from separate H200 allocations.
 
 
 | Dimensions | Hermite job | Largest width | Observed miss | First POD width | First dev worst | Expanded POD width |
@@ -1076,7 +1092,7 @@ Validation includes generating development references, testing the linearization
 | 6 | 8493965 | 8,388,608 | 1.0813% | 1,404,928 | 0.99135% | 1,728,000 |
 
 
-All initial Hermite marches missed. The reported miss is a lower bound on the maximum because the search stopped each trial at its first failure. On the initial 8 development cases the empirical basis passed. We increased development to 24 before test because one result was close to the ceiling. That changed all the selected widths. This is an architecture change on open data. The same training cases are used throughout.
+All initial Hermite marches missed. The reported miss is a lower bound on the maximum because the search stopped each trial at its first failure. On the initial 8 development cases the empirical basis passed. We increased development to 24 before test because one result was close to the ceiling. That changed all the selected widths. This is an architecture change on open data. The same training cases are used throughout. The empirical basis keeps a full product of the selected factors. Its width counts everything marched online and differs from the narrow study’s count of global basis functions.
 
 ### Independent test and grid search
 
@@ -1098,9 +1114,273 @@ New modes give the share of the squared distribution departure outside the initi
 | 4 | wScan2 | 649 | 80 | 20 | 0 |
 | 6 | wScan13, wScan23, wScan33, wScan43 | 792 | 100 | 40 | 0 |
 
-Each solver and precision started from the same source ladder. At the first passing grid and at the requested grid when it passed, we decreased position and velocity sides separately. We kept every reachable passing grid. A smaller neighbor must either fail at the screening step count or itself enter the timing menu. We then bisected integer step counts to a pass and adjacent miss. An edge marks a retained grid or step count at the bottom of a ladder. The archive includes early rejections.
+Each nonlinear solver and precision started from the same source ladder. At the first passing grid and at the requested grid when it passed, we decreased position and velocity sides separately. We kept every reachable passing grid. A smaller neighbor must either fail at the screening step count or itself enter the timing menu. We then bisected integer step counts to a pass and adjacent miss. An edge marks a retained grid or step count at the bottom of a ladder. The archive includes early rejections. A pass for charge encountered while screening a larger dense source does not extend the charge ladder beyond its own first passing rung.
 
 This search assumes approximately monotone accuracy and cost. It can miss cancellation at untested step counts or a faster grid beyond the first passing rung. Test cases also select among comparator settings, which favors those solvers. No bank setting changed after development.
+
+### What does each timed call return?
+
+All 864 timed settings used NVIDIA H200 job 8494166. Each dimension has 4 independent held-out cases. The step counts, float precision and source sizes can differ by output. Every eligible setting meets 1% on every test case for that service. Ratios divide the fastest passing grid time by bank time. Above unity favors the bank.
+
+- **Native state** stops after initialization and evolution to the final time. Score the final distribution after a separate, untimed reconstruction. States differ across methods.
+- **Charge and energy** returns the charge departure from neutrality at 16 points per position axis plus spatial mean electric-field energy at each of 4 times. Normalize the peak absolute discrepancy of each by its peak reference norm and take the worse ratio.
+- **Dense fields** returns the distribution at 16 points per phase-space axis at each of the same times. Use peak relative perturbation error.
+
+$$e_f=\max_t\frac{\|f(t)-f_{\rm ref}(t)\|_2}{\|f_{\rm ref}(t)-F\|_2},\qquad e_{\rm common}=\max_{u\in\{\rho,\mathcal E\}}\frac{\max_t\|u(t)-u_{\rm ref}(t)\|_2}{\max_t\|u_{\rm ref}(t)\|_2}.$$
+
+These are separate calls. The differences between times do not estimate an isolated reconstruction stage. A grid may qualify for charge while missing the phase-space target. Both sides start with parameters on device. Outputs stay on device. Include interpolation, exclude compilation and static setup. Table methods can use precomputed training charges.
+
+Each single-case time is a median over three synchronized repetitions, followed by the median across cases. A batch cycles the same 4 inputs under one compiled call, with five timed repetitions. The reported throughput divides elapsed time by batch size. A fixed memory rule limits larger sources. A batch of two uses both disjoint pairs, with the median across their medians. Repetition adds no independent test cases.
+
+The intervals use 2,000 paired bootstrap draws with seed 20261211 and percentile endpoints at 2.5% and 97.5%. They repeat the selection over timed candidates. Single-query intervals resample cases. Batch intervals resample timing repetitions at fixed case mix. They describe measurement variation only. Neither captures hardware changes or unseen parameter populations.
+
+The [full menu](WIDE-MENU.md) includes each setting’s error, outliers, batch size, charge and energy errors, precision and step count. It gives intervals and growth for each solver, including the Sobol comparison. FFT and Delta are second-order Strang splittings. FFT4 and Delta4 compose them at fourth order. Rank4 truncates a full fourth-order grid after each step, so it still pays for grid operations. Real transports by a real-space stencil. Lin is the driven-mode linearization.
+
+The bank keeps 64 Runge–Kutta steps and double precision. The grid solvers optimize both. In the tables a source lists position side × velocity side, then total steps for state or steps per output interval otherwise. The f prefix gives precision in bits. A setting close to the ceiling can be closer than the estimated reference discrepancy. Eligibility uses the recorded reference without a safety margin.
+
+#### Charge and energy
+
+![Charge and energy against dimension](figures/wide_common.png)
+
+
+| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+|---|---|---|---|---|---|---|---|---|---|
+| One query | 2 | 1 | 3.57 | 0.27583% | Real f32 / 16 × 20 / 11 | 1 | 1.495 | 0.9917% | 0.419× [0.415, 0.420] |
+| One query | 4 | 1 | 9.384 | 0.21344% | Real f32 / 12 × 20 / 11 | 1 | 2.864 | 0.98739% | 0.305× [0.301, 0.309] |
+| One query | 6 | 1 | 60.68 | 0.30398% | FFT f32 / 8 × 20 / 12 | 1 | 18.23 | 0.9506% | 0.300× [0.300, 0.301] |
+| Batch | 2 | 64 | 0.06708 | 0.27583% | Real f32 / 16 × 24 / 11 | 64 | 0.02437 | 0.98214% | 0.363× [0.361, 0.445] |
+| Batch | 4 | 64 | 0.5165 | 0.21344% | FFT f32 / 8 × 20 / 12 | 64 | 0.1385 | 0.92886% | 0.268× [0.267, 0.270] |
+| Batch | 6 | 64 | 41.94 | 0.30398% | FFT f32 / 8 × 20 / 12 | 64 | 14.02 | 0.95056% | 0.334× [0.332, 0.335] |
+| Paired batches | 6 | 2 | 52.72 | 0.30398% | FFT f32 / 8 × 20 / 12 | 2 | 16.9 | 0.95045% | 0.320× [0.320, 0.325] |
+
+#### Dense fields
+
+![Dense fields against dimension](figures/wide_dense.png)
+
+
+| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+|---|---|---|---|---|---|---|---|---|---|
+| One query | 2 | 1 | 3.548 | 0.43138% | Real f32 / 16 × 32 / 12 | 1 | 1.731 | 0.89337% | 0.488× [0.480, 0.490] |
+| One query | 4 | 1 | 9.334 | 0.38389% | Real f32 / 16 × 28 / 12 | 1 | 3.589 | 0.90203% | 0.385× [0.383, 0.386] |
+| One query | 6 | 1 | 62.68 | 0.43638% | FFT f32 / 8 × 24 / 12 | 1 | 32.33 | 0.98149% | 0.516× [0.515, 0.517] |
+| Batch | 2 | 64 | 0.06658 | 0.43138% | Real f64 / 16 × 32 / 12 | 64 | 0.02718 | 0.89236% | 0.408× [0.400, 0.486] |
+| Batch | 4 | 64 | 0.5277 | 0.38389% | FFT f32 / 10 × 24 / 12 | 64 | 0.2191 | 0.88872% | 0.415× [0.415, 0.417] |
+| Batch | 6 | 16 | 44.27 | 0.43638% | FFT f32 / 8 × 24 / 12 | 4 | 29.96 | 0.98147% | 0.677× [0.670, 0.683] |
+| Paired batches | 6 | 2 | 54.4 | 0.43638% | FFT f32 / 8 × 24 / 12 | 2 | 32.11 | 0.98152% | 0.590× [0.590, 0.594] |
+
+#### Native state
+
+![Native state against dimension](figures/wide_state.png)
+
+
+| Run | Dimensions | Bank batch | Bank ms | Bank worst | Grid / sides / steps | Grid batch | Grid ms | Grid worst | Grid / bank |
+|---|---|---|---|---|---|---|---|---|---|
+| One query | 2 | 1 | 3.5 | 0.31655% | Real f32 / 16 × 32 / 40 | 1 | 1.301 | 0.98898% | 0.372× [0.370, 0.377] |
+| One query | 4 | 1 | 9.303 | 0.38389% | Real f32 / 16 × 28 / 40 | 1 | 2.825 | 0.98042% | 0.304× [0.303, 0.304] |
+| One query | 6 | 1 | 60.71 | 0.43279% | FFT f32 / 8 × 24 / 47 | 1 | 27.7 | 0.99845% | 0.456× [0.455, 0.456] |
+| Batch | 2 | 64 | 0.06643 | 0.31655% | Real f32 / 16 × 32 / 40 | 64 | 0.02022 | 0.98898% | 0.304× [0.298, 0.455] |
+| Batch | 4 | 64 | 0.5177 | 0.38389% | FFT f32 / 10 × 24 / 40 | 64 | 0.17 | 0.96504% | 0.328× [0.326, 0.330] |
+| Batch | 6 | 64 | 41.53 | 0.43279% | FFT f32 / 8 × 24 / 47 | 32 | 23.02 | 0.99848% | 0.554× [0.551, 0.555] |
+| Paired batches | 6 | 2 | 52.77 | 0.43279% | FFT f32 / 8 × 24 / 47 | 2 | 26.77 | 0.99846% | 0.507× [0.506, 0.511] |
+
+### Per-query times for every method
+
+Each cell gives milliseconds and worst test error. The × symbol after the error marks a failure. For a failed method we show the setting with smallest worst error. For a passing method we show its cheapest passing setting. The grid selection considers both precisions. Bank times use double precision throughout.
+
+#### One query
+
+| Output | Method | 2D ms · worst | 4D ms · worst | 6D ms · worst |
+|---|---|---|---|---|
+| Native state | Tensor | 3.5 · 0.31655% | 9.303 · 0.38389% | 60.71 · 0.43279% |
+| Native state | Sobol | 3.512 · 0.23253% | 9.31 · 0.3187% | 60.61 · 0.38709% |
+| Native state | FFT | 2.276 · 0.98529% | 3.721 · 0.96536% | 27.7 · 0.99845% |
+| Native state | FFT4 | 2.505 · 0.9486% | 4.311 · 0.85127% | 32.86 · 0.9741% |
+| Native state | Delta | 2.326 · 0.98486% | 3.584 · 0.96306% | 27.94 · 0.99644% |
+| Native state | Delta4 | 2.548 · 0.95629% | 4.388 · 0.86782% | 33.2 · 0.99605% |
+| Native state | Real | 1.301 · 0.98898% | 2.825 · 0.98042% | 231.7 · 0.96111% |
+| Native state | Rank4 | 5.159 · 0.94901% | 26.48 · 0.8483% | 90.07 · 0.97468% |
+| Native state | Lin | 2.35 · 24.306% × | 2.377 · 20.547% × | 2.613 · 24.153% × |
+| Native state | Affine | 0.07453 · 64.601% × | 0.08647 · 45.613% × | 0.6553 · 128.21% × |
+| Native state | Kernel | 0.09139 · 47.3% × | 0.09327 · 38.03% × | 0.6446 · 120.92% × |
+| Native state | Quadratic | 0.07322 · 40.113% × | 0.1008 · 35.105% × | 0.653 · 68.582% × |
+| Charge and energy | Tensor | 3.57 · 0.27583% | 9.384 · 0.21344% | 60.68 · 0.30398% |
+| Charge and energy | Sobol | 3.572 · 0.3382% | 9.378 · 0.45163% | 61.07 · 0.499% |
+| Charge and energy | FFT | 2.582 · 0.98145% | 4.285 · 0.99991% | 18.23 · 0.9506% |
+| Charge and energy | FFT4 | 2.861 · 0.9987% | 5.669 · 0.72331% | 26.13 · 0.71138% |
+| Charge and energy | Delta | 2.606 · 0.98132% | 4.437 · 0.90804% | 18.38 · 0.99467% |
+| Charge and energy | Delta4 | 2.947 · 0.99896% | 5.919 · 0.93717% | 30.49 · 0.99717% |
+| Charge and energy | Real | 1.495 · 0.9917% | 2.864 · 0.98739% | 39.9 · 0.91648% |
+| Charge and energy | Rank4 | 5.893 · 0.99886% | 22.37 · 0.72322% | 87.56 · 0.71269% |
+| Charge and energy | Lin | 2.499 · 6.6107% × | 0.837 · 5.1935% × | 1.432 · 4.4977% × |
+| Charge and energy | Affine | 0.08602 · 28.289% × | 0.1217 · 13.932% × | 0.14 · 18.096% × |
+| Charge and energy | Kernel | 0.08658 · 29.054% × | 0.09759 · 11.76% × | 0.1776 · 18.008% × |
+| Charge and energy | Quadratic | 0.08577 · 28.406% × | 0.09877 · 20.825% × | 0.1729 · 33.065% × |
+| Dense fields | Tensor | 3.548 · 0.43138% | 9.334 · 0.38389% | 62.68 · 0.43638% |
+| Dense fields | Sobol | 3.558 · 0.23253% | 9.319 · 0.3187% | 62.78 · 0.38709% |
+| Dense fields | FFT | 2.777 · 0.89841% | 4.653 · 0.88867% | 32.33 · 0.98149% |
+| Dense fields | FFT4 | 2.887 · 0.80631% | 4.938 · 0.79163% | 38.84 · 0.99983% |
+| Dense fields | Delta | 2.826 · 0.8984% | 4.474 · 0.88845% | 32.6 · 0.98139% |
+| Dense fields | Delta4 | 2.947 · 0.80657% | 5.069 · 0.79168% | 39.3 · 0.99959% |
+| Dense fields | Real | 1.731 · 0.89337% | 3.589 · 0.90203% | 286 · 0.90168% |
+| Dense fields | Rank4 | 5.915 · 0.80572% | 29.6 · 0.77252% | 118 · 0.83538% |
+| Dense fields | Lin | 2.48 · 24.306% × | 2.487 · 20.547% × | 9.924 · 24.153% × |
+| Dense fields | Affine | 0.1118 · 77.019% × | 0.1701 · 56.612% × | 5.985 · 147.05% × |
+| Dense fields | Kernel | 0.1169 · 71.224% × | 0.1566 · 50.549% × | 5.989 · 141.14% × |
+| Dense fields | Quadratic | 0.1105 · 53.632% × | 0.1723 · 41.195% × | 5.985 · 80.908% × |
+
+#### Batch
+
+| Output | Method | 2D ms · worst | 4D ms · worst | 6D ms · worst |
+|---|---|---|---|---|
+| Native state | Tensor | 0.06643 · 0.31655% | 0.5177 · 0.38389% | 41.53 · 0.43279% |
+| Native state | Sobol | 0.06655 · 0.23253% | 0.5191 · 0.3187% | 41.51 · 0.38709% |
+| Native state | FFT | 0.03542 · 0.98513% | 0.17 · 0.96504% | 23.02 · 0.99848% |
+| Native state | FFT4 | 0.03875 · 0.9486% | 0.2194 · 0.8518% | 27.86 · 0.97406% |
+| Native state | Delta | 0.03597 · 0.98495% | 0.172 · 0.96313% | 23.2 · 0.99645% |
+| Native state | Delta4 | 0.03949 · 0.95631% | 0.2228 · 0.86787% | 28 · 0.99603% |
+| Native state | Real | 0.02022 · 0.98898% | 0.3127 · 0.97731% | 218.8 · 0.9613% |
+| Native state | Rank4 | 0.1012 · 0.9484% | 7.738 · 0.85131% | 95.91 · 0.97464% |
+| Native state | Lin | 0.03658 · 24.306% × | 0.04343 · 20.547% × | 0.3056 · 24.153% × |
+| Native state | Affine | 0.001009 · 64.601% × | 0.002178 · 45.613% × | 0.3037 · 128.21% × |
+| Native state | Kernel | 0.001318 · 47.3% × | 0.00213 · 38.03% × | 0.3051 · 120.92% × |
+| Native state | Quadratic | 0.0009044 · 40.113% × | 0.002642 · 35.105% × | 0.3032 · 68.582% × |
+| Charge and energy | Tensor | 0.06708 · 0.27583% | 0.5165 · 0.21344% | 41.94 · 0.30398% |
+| Charge and energy | Sobol | 0.06713 · 0.3382% | 0.5164 · 0.45163% | 41.87 · 0.499% |
+| Charge and energy | FFT | 0.03984 · 0.98145% | 0.1385 · 0.92886% | 14.02 · 0.95056% |
+| Charge and energy | FFT4 | 0.0447 · 0.9987% | 0.1931 · 0.72331% | 20.65 · 0.71124% |
+| Charge and energy | Delta | 0.04044 · 0.98147% | 0.1407 · 0.95427% | 14.1 · 0.9947% |
+| Charge and energy | Delta4 | 0.04572 · 0.99938% | 0.1952 · 0.93716% | 24.07 · 0.99709% |
+| Charge and energy | Real | 0.02437 · 0.98214% | 0.1877 · 0.9035% | 34.94 · 0.91658% |
+| Charge and energy | Rank4 | 0.1131 · 0.99865% | 3.986 · 0.72334% | 132.3 · 0.70759% |
+| Charge and energy | Lin | 0.03801 · 6.6107% × | 0.01298 · 5.1935% × | 0.1936 · 4.4977% × |
+| Charge and energy | Affine | 0.001273 · 28.289% × | 0.001507 · 13.932% × | 0.005867 · 18.096% × |
+| Charge and energy | Kernel | 0.001287 · 29.054% × | 0.001444 · 11.76% × | 0.003667 · 18.008% × |
+| Charge and energy | Quadratic | 0.001249 · 28.406% × | 0.001447 · 20.825% × | 0.006059 · 33.065% × |
+| Dense fields | Tensor | 0.06658 · 0.43138% | 0.5277 · 0.38389% | 44.27 · 0.43638% |
+| Dense fields | Sobol | 0.06674 · 0.23253% | 0.5278 · 0.3187% | 44.27 · 0.38709% |
+| Dense fields | FFT | 0.04369 · 0.89863% | 0.2191 · 0.88872% | 29.96 · 0.98147% |
+| Dense fields | FFT4 | 0.04467 · 0.80656% | 0.2618 · 0.79169% | 36.03 · 0.99987% |
+| Dense fields | Delta | 0.04405 · 0.8984% | 0.2228 · 0.88837% | 30.15 · 0.9814% |
+| Dense fields | Delta4 | 0.0462 · 0.80657% | 0.2637 · 0.79172% | 36.26 · 0.99959% |
+| Dense fields | Real | 0.02718 · 0.89236% | 0.3847 · 0.95191% | 272.9 · 0.90186% |
+| Dense fields | Rank4 | 0.1155 · 0.80553% | 8.629 · 0.79154% | 133.6 · 0.75576% |
+| Dense fields | Lin | 0.0382 · 24.306% × | 0.06649 · 20.547% × | 8.727 · 24.153% × |
+| Dense fields | Affine | 0.001997 · 77.019% × | 0.02182 · 56.612% × | 5.951 · 147.05% × |
+| Dense fields | Kernel | 0.00213 · 71.224% × | 0.01527 · 50.549% × | 5.961 · 141.14% × |
+| Dense fields | Quadratic | 0.001963 · 53.632% × | 0.01507 · 41.194% × | 5.949 · 80.908% × |
+
+### Does precision change the conclusion?
+
+Allowing single precision matters. If the grids also have to use double precision, the 6D batched ratio becomes 1.232× [1.220, 1.240] for dense output and 1.100× [1.094, 1.101] for state. The charge-and-energy ratio remains below unity at 0.668× [0.664, 0.669]. At equal batch size the double-only dense ratio is 1.050× [1.049, 1.054]. These are post hoc restrictions on the measured menu. The requested comparison permits both precisions wherever they pass.
+
+The last columns give tensor-bank payback queries against the double-only winner, using the two offline budgets defined below. A dash indicates no payback.
+
+| Output | Run | Dimensions | Double grid / sides / steps | Batch | ms | Worst | Grid / Tensor | Rebuild | Search |
+|---|---|---|---|---|---|---|---|---|---|
+| Charge and energy | One query | 2 | Real f64 / 16 × 24 / 11 | 1 | 1.58 | 0.98221% | 0.443× [0.442, 0.445] | — | — |
+| Charge and energy | One query | 4 | Real f64 / 12 × 20 / 11 | 1 | 3.309 | 0.98654% | 0.353× [0.352, 0.354] | — | — |
+| Charge and energy | One query | 6 | FFT f64 / 8 × 20 / 12 | 1 | 34.81 | 0.94975% | 0.574× [0.573, 0.574] | — | — |
+| Charge and energy | Batch | 2 | Real f64 / 16 × 28 / 11 | 64 | 0.02862 | 0.9808% | 0.427× [0.418, 0.445] | — | — |
+| Charge and energy | Batch | 4 | FFT f64 / 8 × 20 / 12 | 64 | 0.2146 | 0.92787% | 0.415× [0.415, 0.425] | — | — |
+| Charge and energy | Batch | 6 | FFT f64 / 8 × 20 / 12 | 64 | 28.01 | 0.94975% | 0.668× [0.664, 0.669] | — | — |
+| Charge and energy | Paired batches | 6 | FFT f64 / 8 × 20 / 12 | 2 | 32.72 | 0.94975% | 0.621× [0.620, 0.624] | — | — |
+| Dense fields | One query | 2 | Real f64 / 16 × 32 / 12 | 1 | 1.79 | 0.89236% | 0.505× [0.498, 0.517] | — | — |
+| Dense fields | One query | 4 | Real f64 / 10 × 28 / 13 | 1 | 3.876 | 0.95016% | 0.415× [0.414, 0.419] | — | — |
+| Dense fields | One query | 6 | FFT f64 / 8 × 24 / 12 | 1 | 61.43 | 0.98158% | 0.980× [0.978, 0.983] | — | — |
+| Dense fields | Batch | 2 | Real f64 / 16 × 32 / 12 | 64 | 0.02718 | 0.89236% | 0.408× [0.400, 0.486] | — | — |
+| Dense fields | Batch | 4 | FFT f64 / 10 × 24 / 12 | 64 | 0.4085 | 0.88848% | 0.774× [0.773, 0.776] | — | — |
+| Dense fields | Batch | 6 | FFT f64 / 8 × 24 / 12 | 4 | 54.55 | 0.98158% | 1.232× [1.220, 1.240] | 2,177 | 31,422 |
+| Dense fields | Paired batches | 6 | FFT f64 / 8 × 24 / 12 | 2 | 57.1 | 0.98158% | 1.050× [1.049, 1.054] | 8,300 | 119,799 |
+| Native state | One query | 2 | Real f64 / 16 × 32 / 40 | 1 | 1.359 | 0.98756% | 0.388× [0.386, 0.391] | — | — |
+| Native state | One query | 4 | Real f64 / 10 × 28 / 43 | 1 | 3.044 | 0.99865% | 0.327× [0.327, 0.329] | — | — |
+| Native state | One query | 6 | FFT f64 / 8 × 24 / 47 | 1 | 54.85 | 0.99859% | 0.903× [0.902, 0.904] | — | — |
+| Native state | Batch | 2 | Real f64 / 16 × 32 / 40 | 64 | 0.02112 | 0.98756% | 0.318× [0.313, 0.485] | — | — |
+| Native state | Batch | 4 | FFT f64 / 10 × 24 / 40 | 64 | 0.318 | 0.96492% | 0.614× [0.613, 0.615] | — | — |
+| Native state | Batch | 6 | FFT f64 / 8 × 24 / 47 | 32 | 45.7 | 0.99859% | 1.100× [1.094, 1.101] | 5,370 | 77,513 |
+| Native state | Paired batches | 6 | FFT f64 / 8 × 24 / 47 | 2 | 50.12 | 0.99859% | 0.950× [0.949, 0.953] | — | — |
+
+### What batching changes
+
+The launch column times a single compiled addition to the input on the GPU. The CPU comparison is the same initialized bank march under JIT on the host of the allocated GPU. The samples agree. Wall time includes synchronization. A change with batching can reflect fixed costs or more effective use of the device. It cannot isolate dispatch by itself.
+
+
+| Dimensions | Rule | Final worst | Launch ms | CPU ms | GPU single ms | Batch | GPU ms per query | Single / batched |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Tensor | 0.31655% | 0.05288 | 1.057 | 3.5 | 64 | 0.06643 | 52.7× |
+| 2 | Sobol | 0.23253% | 0.05288 | 1.072 | 3.512 | 64 | 0.06655 | 52.8× |
+| 4 | Tensor | 0.38389% | 0.0534 | 73.2 | 9.303 | 64 | 0.5177 | 18× |
+| 4 | Sobol | 0.3187% | 0.0534 | 73.68 | 9.31 | 64 | 0.5191 | 17.9× |
+| 6 | Tensor | 0.43279% | 0.05367 | 9586 | 60.71 | 64 | 41.53 | 1.46× |
+| 6 | Sobol | 0.38709% | 0.05367 | 9623 | 60.61 | 64 | 41.51 | 1.46× |
+
+From 2D through 6D, batching improved tensor state throughput by 52.7× → 18× → 1.46× and grid throughput by 64.3× → 16.6× → 1.2×. Treat 2D single queries as overhead-bound. The CPU bank is faster there and batching removes most of the per-query cost. The 4D timings also depend strongly on amortizing fixed costs and using the GPU efficiently. The 6D march gains much less from batching and is dominated by work on large arrays. The launch measurement is a scale check. We do not subtract it from any time.
+
+### Upfront cost and payback
+
+We regenerated the training fields and refit the frozen basis in the timing job. The covariance agrees with the archived fit. Rebuild includes those operations and static operator assembly. These are elapsed seconds, including first-use compilation where incurred. Online timing uses the originally frozen basis.
+
+
+| Dimensions | Data s | Fit s | Tensor assembly s | Tensor rebuild s | Sobol rebuild s |
+|---|---|---|---|---|---|
+| 2 | 0.8395 | 0.4608 | 0.001989 | 1.302 | 1.304 |
+| 4 | 1.664 | 1.162 | 0.002091 | 2.828 | 2.83 |
+| 6 | 20.61 | 1.763 | 0.002411 | 22.38 | 22.38 |
+
+Payback assumes repeated queries of the same kind. Divide offline cost by the measured per-query saving and round up. A dash means no positive saving at equal error. Search charges the full expanded development exercise, including reference checks, in place of the rebuild. This is a budget estimate from a separate allocation. Neither estimate includes earlier discarded architectures or deployment overhead.
+
+Neither bank has a finite payback against the best eligible grid in any of the 21 primary and equal-batch comparisons. The grid is already faster per query. The double-only sensitivity above is a separate calculation.
+
+### How much each quantity grew
+
+The table follows the primary tensor configuration. Growth factors use the preceding eligible level or the lowest dimension as shown. The full menu also tabulates time growth separately by comparator.
+
+
+| Quantity | 2D | 4D | 6D | 4D / 2D | 6D / 4D | 6D / 2D |
+|---|---|---|---|---|---|---|
+| Width | 256 | 20,736 | 1,728,000 | 81× | 83.3× | 6,750× |
+| Position rank | 16 | 144 | 1,000 | 9× | 6.94× | 62.5× |
+| Velocity rank | 16 | 144 | 1,728 | 9× | 12× | 108× |
+| Tensor sites | 24 | 400 | 8,000 | 16.7× | 20× | 333× |
+| Sobol visits | 64 | 64 | 64 | 1× | 1× | 1× |
+| Training cases | 24 | 24 | 24 | 1× | 1× | 1× |
+| Training values | 92,160 | 25,165,824 | 2,293,235,712 | 273× | 91.1× | 24,883× |
+| Tensor rebuild s | 1.302 | 2.828 | 22.38 | 2.17× | 7.91× | 17.2× |
+| Native state · One query · bank ms | 3.5 | 9.303 | 60.71 | 2.66× | 6.53× | 17.3× |
+| Native state · One query · grid ms | 1.301 | 2.825 | 27.7 | 2.17× | 9.81× | 21.3× |
+| Native state · One query · ratio | 0.3716 | 0.3036 | 0.4562 | 0.817× | 1.5× | 1.23× |
+| Native state · Batch · bank ms | 0.06643 | 0.5177 | 41.53 | 7.79× | 80.2× | 625× |
+| Native state · Batch · grid ms | 0.02022 | 0.17 | 23.02 | 8.41× | 135× | 1,138× |
+| Native state · Batch · ratio | 0.3044 | 0.3284 | 0.5544 | 1.08× | 1.69× | 1.82× |
+| Charge and energy · One query · bank ms | 3.57 | 9.384 | 60.68 | 2.63× | 6.47× | 17× |
+| Charge and energy · One query · grid ms | 1.495 | 2.864 | 18.23 | 1.92× | 6.37× | 12.2× |
+| Charge and energy · One query · ratio | 0.4187 | 0.3052 | 0.3005 | 0.729× | 0.984× | 0.718× |
+| Charge and energy · Batch · bank ms | 0.06708 | 0.5165 | 41.94 | 7.7× | 81.2× | 625× |
+| Charge and energy · Batch · grid ms | 0.02437 | 0.1385 | 14.02 | 5.68× | 101× | 575× |
+| Charge and energy · Batch · ratio | 0.3633 | 0.2681 | 0.3342 | 0.738× | 1.25× | 0.92× |
+| Dense fields · One query · bank ms | 3.548 | 9.334 | 62.68 | 2.63× | 6.71× | 17.7× |
+| Dense fields · One query · grid ms | 1.731 | 3.589 | 32.33 | 2.07× | 9.01× | 18.7× |
+| Dense fields · One query · ratio | 0.488 | 0.3845 | 0.5159 | 0.788× | 1.34× | 1.06× |
+| Dense fields · Batch · bank ms | 0.06658 | 0.5277 | 44.27 | 7.93× | 83.9× | 665× |
+| Dense fields · Batch · grid ms | 0.02718 | 0.2191 | 29.96 | 8.06× | 137× | 1,102× |
+| Dense fields · Batch · ratio | 0.4083 | 0.4152 | 0.6768 | 1.02× | 1.63× | 1.66× |
+
+### Why a smaller state did not guarantee a speedup
+
+
+| Batched output | Dimensions | Bank coefficients | Grid solver | Grid cells | Cells / coefficients |
+|---|---|---|---|---|---|
+| Charge and energy | 2 | 256 | Real | 384 | 1.5× |
+| Charge and energy | 4 | 20,736 | FFT | 25,600 | 1.23× |
+| Charge and energy | 6 | 1,728,000 | FFT | 4,096,000 | 2.37× |
+| Dense fields | 2 | 256 | Real | 512 | 2× |
+| Dense fields | 4 | 20,736 | FFT | 57,600 | 2.78× |
+| Dense fields | 6 | 1,728,000 | FFT | 7,077,888 | 4.1× |
+
+The bank compresses velocity, yet still evolves a full spatial grid times a product velocity basis. It applies dense matrices along each axis at every Runge–Kutta stage. The winning grids use local stencils or Fourier shifts and can run in single precision. The degree of compression alone does not predict elapsed time. A small fixed Sobol budget works here because the projected operators use marginal integrals. It gives no evidence that a general coupled phase-space quadrature would scale the same way. The test rejects the three specific interpolation baselines. It cannot exclude a better surrogate. The results describe a fixed output size and a short test cohort. They leave scaling with resolution, alternative time integration for the bank and late saturation open.
+
+### Replay of the wider test
+
+Timing job 8494166 rejected all 876 case swaps and 596 time shifts. The largest scaled replay gap was 4.85e-15. NumPy recomputed charge errors and field energy. SciPy and NumPy reconstructed bank samples from the position slices and velocity factors. Fixed-subset errors use raw reference samples. Full distribution norms rely on the job’s saved block sums. A separate reduction of raw timing arrays and job errors reproduced 126 ratios and intervals across both bank rules, the full grid menu and each precision separately. The first replay stopped when the energy check tried to scale a decoded JSON list. Converting it to a NumPy array fixed the reader. No scores or tolerances changed.
 
 
 ## What happens over a longer cold-beam transient?
@@ -1170,6 +1450,7 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [uN1](runs/uN1/output/result.json) | 8492083 | NVIDIA A100 80GB PCIe | 6528 | b93bb8e5c26f | 1e-14 | 2885 | 2885 |
 | [uN2](runs/uN2/output/result.json) | 8492067 | NVIDIA A100 80GB PCIe | 5665 | b93bb8e5c26f | 1.2e-14 | 1914 | 1914 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
+| [wBench](runs/wBench/output/result.json) | 8494166 | NVIDIA H200 | 4564 | db900163e870 | 4.9e-15 | 876 | 596 |
 | [wFit1](runs/wFit1/output/result.json) | 8493963 | NVIDIA H200 | 89 | adbbf8078ae8 | 8.1e-14 | 8 | 8 |
 | [wFit2](runs/wFit2/output/result.json) | 8493964 | NVIDIA H200 | 101 | adbbf8078ae8 | 2e-14 | 8 | 8 |
 | [wFit3](runs/wFit3/output/result.json) | 8493965 | NVIDIA H200 | 247 | adbbf8078ae8 | 2.8e-14 | 8 | 8 |
@@ -1187,11 +1468,11 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [wScan33](runs/wScan33/output/result.json) | 8494110 | NVIDIA H200 | 649 | c38c9f814bfb | 5.6e-17 | 182 | 110 |
 | [wScan43](runs/wScan43/output/result.json) | 8494111 | NVIDIA H200 | 433 | c38c9f814bfb | 1.1e-16 | 114 | 62 |
 
-All 61,568 swapped-case checks and 60,775 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 62,444 swapped-case checks and 61,371 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 59 jobs used 23.8511 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The wider one-period study used 16 jobs and 1.0119 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 60 jobs used 25.1189 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
@@ -1203,7 +1484,7 @@ The reproducibility script checks the archived content hashes, numerical summari
 
 - A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.
 - A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.
-- A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.
+- A case is a set of input parameters, including amplitude and wave number. Held-out cases were excluded from training and bank selection. The perturbation is the departure from the equilibrium distribution $F$.
 - Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.
 - A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.
 - FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.
@@ -1215,3 +1496,6 @@ The reproducibility script checks the archived content hashes, numerical summari
 - Tensor counts every product site in phase space. Sobol uses a scrambled low-discrepancy sequence. A visit is one draw, possibly repeated. Field sites count the separate auxiliary grid in position.
 - A projection floor is the smallest error possible in the chosen space, even with exact coefficients. A rank limits the number of separated products of a position function and a velocity function.
 - New modes measure the fraction of perturbation energy outside the driven position frequencies and their mean. Warm beams have a finite velocity spread. Final time stops at the source state. Dense time includes reconstruction on the requested grid.
+- In the wider test, POD means proper orthogonal decomposition. It finds velocity functions explaining the variance of the training fields. A tensor site counts a velocity-product quadrature point. A Sobol visit supplies samples for all marginal integrals.
+- The native state is the final internal representation. Common output is charge density relative to neutrality plus electric-field energy. Dense output contains the full distribution on the requested mesh.
+- A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.

@@ -34,6 +34,7 @@ def pilot(out,r,gate):
 
 
 def physical(z):
+    z=np.asarray(z)
     p=(len(z)-4)//4
     q=np.eye(p)
     q=np.vstack((q,2*q[0],q[:-1]+q[1:]))
@@ -246,6 +247,7 @@ def timings(out,r,gate):
     assert sha(out.parent/f'pod{p}.npz')==bank['hash']
     assert sha(out.parent/f'fit{p}.json')==sha(f'runs/wMore{p}/output/result.json')
     assert bank['choices']==r['width']
+    service_coverage(r["times"],p,r["width"],json.loads((out.parent/"shortlist.json").read_text())[str(p)])
     results={}
     moments={}
     for name,cfg in bank['choices'].items():
@@ -306,3 +308,41 @@ def timings(out,r,gate):
                           slow=int((rep>3*med[:,None]).sum()),spec=c['spec'],mode=mode,count=c['count'],
                           batch=batch,rep=rep)
     return dict(quality=q,entries=entries,cpu={m:np.median(np.median(t,axis=1)) for m,t in r['cpu'].items()})
+
+
+def service_coverage(records,d,choices,menu):
+    """Reconstruct the timing plan from the W4 cutoffs without calling the driver."""
+    labels=set()
+    for method,cfg in choices.items():
+        for mode in ['state','common','dense']:
+            labels.add((method,cfg['x'],cfg['m'],64,16,mode))
+    for tag,services in menu.items():
+        method,bits=tag.split('_')
+        assert set(services)=={'state','common','dense'}
+        for mode,points in services.items():
+            assert points
+            for x,v,count in points:labels.add((method,x,v,int(bits),count,mode))
+    training=[(24,40),(16,32),(12,24)][d-1]
+    for mode in ['state','common','dense']:
+        for bits in [32,64]:
+            for v,s in [(16,8),(24,16),(32,32)]:
+                labels.add(('Lin',0,v,bits,s*(4 if mode=='state' else 1),mode))
+            for method in ['Affine','Kernel','Quadratic']:
+                labels.add((method,*training,bits,0,mode))
+    expected=set()
+    for name,x,v,bits,count,mode in labels:
+        if name=='Lin':width=2*d*v**d
+        elif not count and mode=='common':width=1
+        else:width=(x*v)**d
+        if mode=='dense':width=max(width,16**(2*d),(16*v)**d)
+        batch=64
+        while width*batch>2**28:batch//=2
+        assert batch>=2
+        for size in ({1,2,batch} if d==3 else {1,batch}):
+            expected.add((name,x,v,bits,count,mode,size))
+    observed=set()
+    for key,c in records.items():
+        params=(*c['spec'],c['count'],c['mode'],c['batch'])
+        assert '_'.join(map(str,params))==key
+        observed.add(params)
+    assert observed==expected, (expected-observed,observed-expected)

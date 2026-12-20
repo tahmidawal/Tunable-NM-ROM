@@ -49,9 +49,11 @@ def reduce_panel(z,raw,fit,mode,which):
         counts[k]=dict(ms=a['ms'],peak=a['peak'],med=a['median'],batch=a['batch'],slow=a['slow'],miss=sum(q>CEILING for q in a['errors']))
     T,E=np.array(values).T,np.array(errors).T
     results={}
-    for arm in SETS+('Grid','Any'):
-        group=ARM if arm=='Grid' else SETS if arm=='Any' else (arm,)
+    for arm in SETS+('Grid','Grid32','Grid64','Any'):
+        group=ARM if arm.startswith('Grid') else SETS if arm=='Any' else (arm,)
         ix=[i for i,m in enumerate(spec) if m in group]
+        if arm in ('Grid32','Grid64'):
+            ix=[i for i in ix if entries[keys[i]]['spec'][3]==int(arm[4:])]
         if not ix:continue
         valid=np.where(E[:,ix]<=CEILING,T[:,ix],np.inf)
         time=valid.min(1)

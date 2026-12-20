@@ -29,6 +29,7 @@ done
 "$PY" freeze_wide.py "${args[@]}"
 "$PY" wide_shortlist.py "${args[@]}"
 "$PY" wide_stats.py "${args[@]}"
+"$PY" check_wide_ratios.py
 "$PY" match_warm.py "${args[@]}"
 "$PY" verify_selection.py "${args[@]}"
 "$PY" revise.py "${args[@]}"

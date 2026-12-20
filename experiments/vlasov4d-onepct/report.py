@@ -37,7 +37,7 @@ def generate():
           f"The largest errors over the full ladder were "+', '.join(f"{pct(worst[k])} for {names[k]}" for k in a)+'.')
     lines=['# Accuracy and cost of the trained Vlasov–Poisson bank','',lead,
            f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
-           "All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.",'']
+           "These original parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.",'']
     log=['# Vlasov–Poisson lane','',lead,'']
     if Path("checks/revised.json").exists():
         from report_revision import leader
@@ -56,7 +56,7 @@ def generate():
     if Path('checks/warm.json').exists():
         from report_warm import answer
         nonlinear=answer(read('checks/warm.json'))
-        lines.extend(["", "**[Nonlinear dimension study](#coupled-nonlinear-counterstreams)**", "", nonlinear, "The narrow family cannot establish a dimension advantage. A lookup table beats the bank and dispatch dominates the lower-dimensional measurements.", ""])
+        lines.extend(["", "**[Earlier narrow nonlinear study](#coupled-nonlinear-counterstreams)**", "", nonlinear, "The narrow family cannot establish a dimension advantage. A lookup table beats the bank and dispatch dominates the lower-dimensional measurements.", ""])
         log.extend(['',nonlinear,''])
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']
@@ -191,14 +191,14 @@ def generate():
         note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
         lines.append(note)
         log.append(note)
-    log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, generalization of sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The wider comparison fixes the bank time step and precision. A lower-cost bank would need fresh test data after retuning. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")
     lines+=['','## Glossary','',
             '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',
             '- A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.',
-            '- A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.',
+            '- A case is a set of input parameters, including amplitude and wave number. Held-out cases were excluded from training and bank selection. The perturbation is the departure from the equilibrium distribution $F$.',
             '- Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.',
             '- A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.']
     lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
@@ -208,6 +208,9 @@ def generate():
     lines.extend(['- Tensor counts every product site in phase space. Sobol uses a scrambled low-discrepancy sequence. A visit is one draw, possibly repeated. Field sites count the separate auxiliary grid in position.',
                   '- A projection floor is the smallest error possible in the chosen space, even with exact coefficients. A rank limits the number of separated products of a position function and a velocity function.',
                   '- New modes measure the fraction of perturbation energy outside the driven position frequencies and their mean. Warm beams have a finite velocity spread. Final time stops at the source state. Dense time includes reconstruction on the requested grid.'])
+    lines.extend(['- In the wider test, POD means proper orthogonal decomposition. It finds velocity functions explaining the variance of the training fields. A tensor site counts a velocity-product quadrature point. A Sobol visit supplies samples for all marginal integrals.',
+                  '- The native state is the final internal representation. Common output is charge density relative to neutrality plus electric-field energy. Dense output contains the full distribution on the requested mesh.',
+                  '- A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.'])
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

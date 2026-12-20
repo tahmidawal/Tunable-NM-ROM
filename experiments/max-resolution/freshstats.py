@@ -138,8 +138,6 @@ def load():
     stats=[]
     for path in sorted(Path('runs').glob('*q_*/job.id')):
         folder=path.parent
-        if folder.name=='hardq_2' and not (folder/'verified.json').exists():
-            continue
         s=json.loads((folder/'verified.json').read_text())
         stats.append(s)
         assert path.read_text().strip()==s['job']
@@ -158,7 +156,7 @@ def load():
         assert p.tag not in panels
         panels[p.tag]=p
     assert set(panels)==set(A7['panels'])
-    assert sorted(p.tag for p in extra) in (['b2'],['b2','hard'])
+    assert sorted(p.tag for p in extra)==['b2','hard']
     assert all(p.data['parameters']==panels[p.tag].data['parameters'] for p in extra)
     return [panels[t] for t in PLAN['panels']],stats,extra
 
@@ -193,6 +191,8 @@ def exports(panels):
                 reps=r['reps'],batch=A7['batch'] if batch else 1,iterations=counts(r),
                 median=r['error'],worst=worst(r),aligned=lats[0] if len(lats) else None,
                 shifted=lats[1] if len(lats)>1 else None,gate=status(r),strict=r['strict'],gap=r.get('gap'),
+                native_spread=spread(r,'native'),convert_spread=spread(r,'convert') if ms(r,'convert') else None,
+                output_spread=spread(r,'output') if ms(r,'output') else None,
                 core_spread=spread(r,'core'),total_spread=None if batch else spread(r,'total'),share=share(r),
                 replay=r['audit']['worst'],case_peaks=json.dumps(r['peaks']),evidence=p.path)
             for field in ['native','convert','core','output','total','encode','solve','bank']:

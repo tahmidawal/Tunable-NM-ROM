@@ -35,7 +35,8 @@ def stats(row):
         if r['lattices'] is not None:
             errors[r['case']].append([max(lat[-row['outputs']:]) for lat in r['lattices']])
     times={k:1000*median(map(median,g.values())) for k,g in clocks.items()}
-    spread={k:median((max(x)-min(x))/median(x) for x in clocks[k].values()) for k in ('core','total')}
+    spread={k:median((max(x)-min(x))/median(x) for x in clocks[k].values()) if times[k] else None
+            for k in ('core','total','native','convert','output')}
     finite=all(len(errors[c])==len(x) for c,x in clocks['total'].items())
     if not finite:
         assert not row['accepted']
@@ -69,7 +70,8 @@ def check(points,pairs):
         for field in ('native','convert','core','output','total','encode','solve','bank'):
             batch=row['mode']=='batch'
             close(None if batch and field in ('output','total') else times.get(field),r[field+'_ms'])
-        close(sp['core'],r['core_spread'])
+        for field in ('native','convert','output','core'):
+            close(sp[field],r[field+'_spread'])
         close(None if batch else sp['total'],r['total_spread'])
         close(times['output']/times['total'] if row['series']=='single' else None,r['share'])
         close(e,r['median'])
@@ -161,12 +163,12 @@ def main():
     results=check(points,pairs)
     assert sum(results['A7','median','blind'].values())==8
     assert sum(results['A8','median','blind'].values())==1
-    if 'Interim report' not in Path('REPORT.md').read_text():
-        assert sum(results['A9','median','blind'].values())==2
+    assert sum(results['A9','median','blind'].values())==2
     print(len(points),'timed cells,',len(pairs),'paired rows')
     for group,v in sorted(results.items()):
         print(*group,dict(v))
     report=Path('REPORT.md').read_text()
+    assert 'Interim report' not in report
     figures(report)
     for f in re.findall(r'\]\(([^)]+)\)',report):
         if not f.startswith('http') and not f.startswith('#'):

@@ -19,7 +19,8 @@ COLORS={'model':'#08716d','standard':'#b65526','tie':'#ccdef4',
 
 
 def tag(p,k,rule,fb):
-    return '-'.join([p.tag,k.lower(),rule,'fallback' if fb else 'blind'])
+    prefix=[] if p.study=='A7' else [p.study.lower()]
+    return '-'.join(prefix+[p.tag,k.lower(),rule,'fallback' if fb else 'blind'])
 
 
 def note(pair):
@@ -82,6 +83,8 @@ def scale(p,k,rule,fb,folder):
     ax=fig.add_axes([.079,.41,.258,.365])
     bx=fig.add_axes([.427,.41,.55,.365])
     state='Optimistic replacement' if fb else 'Blind evaluation'
+    if p.study!='A7':
+        state=p.study+' menu check   /   '+('Optimistic replacement' if fb else 'Development choice')
     fig.text(.05,.932,base.label+'   /   '+state+'   /   Target '+RULE[rule].lower()+f" ≤ {100*A7['target']:g}%",size=24,weight='bold')
     fig.text(.05,.878,f"One H200   ·   median milliseconds per query   ·   both methods start the same output operation on side {p.K}   ·   each pays its own measured time",size=15,color=GREY)
     fig.text(.055,.824,'Work before output',size=17,weight='bold')

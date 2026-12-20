@@ -4,13 +4,13 @@
 
 At the 1% target every problem uses small working grids. Most of the extra cost at large sizes comes from returning the fields. We count one comparison for each family and model. The two models for the same flow share cases and a comparator.
 
-**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Vortex pair. The other comparisons have no speed verdict at the target.
+**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for the vortex pair. The other comparisons have no speed verdict at the target.
 
-The new study used 8 H200 jobs and 4.8222 GPU-hours. Together with all previous attempts, 30 jobs used 25.9761 of 60 GPU-hours. The report links 71 figures.
+The new study used 9 H200 jobs and 6.2700 GPU-hours. Together with all previous attempts, 31 jobs used 27.4239 of 60 GPU-hours. The report links 82 figures.
 
-**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes. **Interim report.** The primary jobs and wider square search are verified. The additional flow sensitivity on job 8494480 is pending. Its time and measurements are excluded.
+**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes.
 
-Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
+The model advances coefficients of a fixed set of learned fields, the bank. The standard solver advances fields on a grid. Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
 
 | Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ At the largest returned grids, the identical final interpolation accounts for 64
 
 #### Median and worst reselected
 
-**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Burgers 3D and Vortex pair. The other comparisons have no speed verdict at the target.
+**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for Burgers 3D and the vortex pair. The other comparisons have no speed verdict at the target.
 
 | Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +143,19 @@ The first development screen reached its cheapest bank width and smallest CC gri
 
 #### Separate flow cube check
 
-**Interim report.** The primary jobs and wider square search are verified. The additional flow sensitivity on job 8494480 is pending. Its time and measurements are excluded.
+In A7 the smallest development maximum for the spectral solver was 1.288% at Spectral 80/120. With no strict pass, its minimum-error setting is shown only as a diagnostic. After seeing that boundary we added larger sources for both sides in A9 and increased K from 80 to 128. The larger menu had 19 strict spectral development passes and a lowest maximum of 0.1803% at Spectral 128/160. This is a post-data sensitivity on the same cases. Within it, blind means the wider search selects on development alone. Its timings stay in their own allocation and its results do not change the primary counts.
+
+In the post-data flow check, Spectral 88/80 passes the stricter rule on evaluation with median / worst error 0.3902% / 0.8826%. The learned head passes at 0.4343% / 0.6167%. Its time through K is 16.953 ms against 49.837 ms for the spectral solver (2.9398×). The bank-only choice misses at 0.6548% / 1.148%. These results reuse the original evaluation cases.
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | Span R64 64/10 | 6.3788 | 2.61% | 1.214% / 2.136% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | neither |
+| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | model only |
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | Span R96 64/15 | 8.7641 | 2.614% | 0.6548% / 1.148% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 7.843% | — | standard only |
+| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 5% | 2.9398× | model |
 
 #### Withdrawals and checks
 
@@ -183,7 +195,7 @@ The kinetic reference uses 128 points per axis, checked against 96 at the same s
 | Vlasov–Poisson 4D · two-stream | 256† | 128 | 96 | 1.159e-05% | 0.7714% / 0.8969% | 0.9138% / 1.123% | below warning |
 | Vlasov–Poisson 4D · two-stream | 288† | 128 | 96 | 1.593e-05% | 0.7714% / 0.9353% | 0.9423% / 1.167% | below warning |
 
-Across the new jobs, 1,822 cells passed the numerical checks and 16 failed, counting development screens. For 8,608 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.342%.
+Across the new jobs, 2,143 cells passed the numerical checks and 81 failed, counting development screens. For 10,052 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.767%.
 
 | Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,6 +204,7 @@ Across the new jobs, 1,822 cells passed the numerical checks and 16 failed, coun
 | [b3q_1](runs/b3q_1/verified.json) | 8494258 | COMPLETED | 2088 | used | [bc5712e95c](runs/b3q_1/archive/MANIFEST.sha256) | [logs](runs/b3q_1/archive/logs) |
 | [easyq_1](runs/easyq_1/verified.json) | 8494259 | COMPLETED | 1204 | used | [bc5712e95c](runs/easyq_1/archive/MANIFEST.sha256) | [logs](runs/easyq_1/archive/logs) |
 | [hardq_1](runs/hardq_1/verified.json) | 8494254 | COMPLETED | 4023 | used | [bc5712e95c](runs/hardq_1/archive/MANIFEST.sha256) | [logs](runs/hardq_1/archive/logs) |
+| [hardq_2](runs/hardq_2/verified.json) | 8494480 | COMPLETED | 5212 | used | [2d6202d91e](runs/hardq_2/archive/MANIFEST.sha256) | [logs](runs/hardq_2/archive/logs) |
 | [landauq_1](runs/landauq_1/verified.json) | 8494253 | COMPLETED | 1766 | used | [bc5712e95c](runs/landauq_1/archive/MANIFEST.sha256) | [logs](runs/landauq_1/archive/logs) |
 | [shearq_1](runs/shearq_1/verified.json) | 8494257 | COMPLETED | 2299 | used | [bc5712e95c](runs/shearq_1/archive/MANIFEST.sha256) | [logs](runs/shearq_1/archive/logs) |
 | [streamq_1](runs/streamq_1/verified.json) | 8494255 | COMPLETED | 1797 | used | [bc5712e95c](runs/streamq_1/archive/MANIFEST.sha256) | [logs](runs/streamq_1/archive/logs) |

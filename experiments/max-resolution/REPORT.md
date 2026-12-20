@@ -2,13 +2,13 @@
 
 At the 1% target every problem uses small working grids. Most of the extra cost at large sizes comes from returning the fields. We count one comparison for each family and model. The two models for the same flow share cases and a comparator.
 
-**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Vortex pair. The other comparisons have no speed verdict at the target.
+**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for the vortex pair. The other comparisons have no speed verdict at the target.
 
-**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes. **Interim report.** The primary jobs and wider square search are verified. The additional flow sensitivity on job 8494480 is pending. Its time and measurements are excluded.
+**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes.
 
 ## Blind comparison before the shared output step
 
-Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
+The model advances coefficients of a fixed set of learned fields, the bank. The standard solver advances fields on a grid. Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
 
 | Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,11 +27,26 @@ Before output the blind median choices have 3.626% median repeat spread and 23.3
 
 For each case use $(\max t-\min t)/\mathrm{median}(t)$ over repeats. The multiplicative tie band is one plus the larger of 5% and 3 times the higher of the two median spreads. Spreads are computed separately for each clock and size. Tie bands describe repeatability on this GPU. They are not population confidence intervals.
 
+### What each method pays to reach the common grid
+
+Model native time includes encoding, solving and evaluating the bank on its own source grid. Standard solve stops on the standard source. Here each spread refers to that time before conversion. Convert is the extra time each method pays to reach K. The anchor is the requested side used for selection. Stage medians can differ from the median of full calls.
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.12182 | 8.4304 | 0.20774 | 8.7523 | 5.707% | 0.12318 | 0.0797% | model 2.55 | 20.262 | 2.355% | 0.14207 | newton 2.07, bicgstab 6.94 |
+| Burgers 3D | 128 | 0.21104 | 15.769 | 1.7984 | 17.649 | 2.269% | 0.14399 | 0.7024% | model 2.43 | 23.707 | 5.248% | 0.17372 | newton 2.05, bicgstab 7.55 |
+| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 9.349% | 0.18646 | 1.245% | model 3.6 | 1.5173 | 18.72% | 0.19494 | direct |
+| Double shear | 1024 | 0.09959 | 2.9453 | 0.18328 | 3.1021 | 21.07% | 0 | 3.388% | model 4.33 | 1.5875 | 14.44% | 0 | direct |
+| NS 3D span | 128 | 1.0973 | 3.2255 | 1.7879 | 5.7584 | 3.612% | 0.49554 | 4.598% | model 3 | 10.168 | 2.173% | 0.54086 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 1.38% | 0 | 1.86% | model 3 | 10.168 | 2.173% | 0.54086 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 2.13% | 0 | 0.2221% | model 2 | 37.779 | 0.7285% | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 4.041% | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.356% | 1.2154 | direct |
+
 ## What the common output step costs
 
 At the largest returned grids, the identical final interpolation accounts for 64.36% to 99.48% of measured total time across the blind median choices. Differences in grid conversion before that step remain charged to each method.
 
-Both methods now return the same shape to the final interpolation. Each executes exactly the same operation from that grid to the requested side. Share is median interpolation time divided by median full-query time. Margin is the percentage of standard time saved by the model. A negative margin means the model took longer.
+Both methods now return the same shape to the final interpolation. Each executes exactly the same operation from that grid to the requested side. Using a fixed intermediate grid isolates the final cost. A direct transfer from a smaller source could be cheaper. Share is median interpolation time divided by median full-query time. Margin is the percentage of standard time saved by the model. A negative margin means the model took longer.
 
 † marks outputs with no finer reference. Above the reference side the aligned nodes repeat. The displaced nodes use the interpolated finite reference. These scores measure consistency with that reference. They cannot establish that all scales on the larger grid are resolved.
 
@@ -61,7 +76,7 @@ Both methods now return the same shape to the final interpolation. Each executes
 
 ## Blind selection with both median and worst at target
 
-**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Burgers 3D and Vortex pair. The other comparisons have no speed verdict at the target.
+**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for Burgers 3D and the vortex pair. The other comparisons have no speed verdict at the target.
 
 Neither flow cube comparison has a qualifying spectral setting on the primary development menu. Its displayed time is diagnostic. The separate larger-source check tests this limit.
 
@@ -244,35 +259,18 @@ Warm up and burn for 0.2 seconds before timing. Run in float64 with highest matm
 
 For $N=n^d$ fit $\log t=a+\alpha\log N$ over at least three numerically accepted sizes, including accuracy misses. Case intervals use 2000 paired resamples of the 8 cases and the central 95% of the slopes. Kinetic fits split at the switch to slab output. The native clock includes bank evaluation or the standard solve. Core adds conversion. Only the anchor separates model stages.
 
-## Blind stage breakdown
+## Blind stage breakdown with both median and worst at target
 
-The stage medians need not sum to the median of full calls. The standard solver finishes on its source grid before its conversion is charged.
-
-### Median
-
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 256 | 0.12182 | 8.4304 | 0.20774 | 8.7523 | 0.12318 | 0.0797% | model 2.55 | 20.262 | 0.14207 | newton 2.07, bicgstab 6.94 |
-| Burgers 3D | 128 | 0.21104 | 15.769 | 1.7984 | 17.649 | 0.14399 | 0.7024% | model 2.43 | 23.707 | 0.17372 | newton 2.05, bicgstab 7.55 |
-| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 0.18646 | 1.245% | model 3.6 | 1.5173 | 0.19494 | direct |
-| Double shear | 1024 | 0.09959 | 2.9453 | 0.18328 | 3.1021 | 0 | 3.388% | model 4.33 | 1.5875 | 0 | direct |
-| NS 3D span | 128 | 1.0973 | 3.2255 | 1.7879 | 5.7584 | 0.49554 | 4.598% | model 3 | 10.168 | 0.54086 | direct |
-| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 10.168 | 0.54086 | direct |
-| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
-| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.2154 | direct |
-
-### Median and worst
-
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 256 | 0.14737 | 13.691 | 0.21389 | 13.979 | 0.12531 | 0.5135% | model 1.8 | 21.157 | 0.15965 | newton 2.23, bicgstab 8.11 |
-| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.1566 | 0.2039% | model 1.39 | 34.223 | 0.1716 | newton 2, bicgstab 6.77 |
-| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 0.18104 | 1.448% | model 3.8 | 1.6172 | 0.19894 | direct |
-| Double shear | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 0.31577 | 1.218% | model 3.5 | 1.5875 | 0 | direct |
-| NS 3D span | 128 | 1.1457 | 5.3986 | 2.3378 | 8.4976 | 0 | 3.908% | model 3 | 54.083 | 0 | direct |
-| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
-| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
-| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.221 | direct |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.14737 | 13.691 | 0.21389 | 13.979 | 5.933% | 0.12531 | 0.5135% | model 1.8 | 21.157 | 4.601% | 0.15965 | newton 2.23, bicgstab 8.11 |
+| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.7205% | 0.1566 | 0.2039% | model 1.39 | 34.223 | 1.873% | 0.1716 | newton 2, bicgstab 6.77 |
+| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 4.164% | 0.18104 | 1.448% | model 3.8 | 1.6172 | 21.81% | 0.19894 | direct |
+| Double shear | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 8.46% | 0.31577 | 1.218% | model 3.5 | 1.5875 | 14.44% | 0 | direct |
+| NS 3D span | 128 | 1.1457 | 5.3986 | 2.3378 | 8.4976 | 2.354% | 0 | 3.908% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 1.38% | 0 | 1.86% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 2.13% | 0 | 0.2221% | model 2 | 37.779 | 0.7285% | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 4.041% | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.128% | 1.221 | direct |
 
 ## Optimistic results after evaluation-informed replacement
 
@@ -282,7 +280,7 @@ In the fresh Burgers cube test, the two blind median choices miss with errors of
 
 ### Median · optimistic
 
-**Both methods qualified in 8 of 8 comparisons** at the selection grid. The model was faster before output for NS 3D span, NS 3D head, Landau and Two-stream. The standard solver was faster for Burgers 2D, Vortex pair and Double shear. The timings tied for Burgers 3D.
+**Both methods qualified in 8 of 8 comparisons** at the selection grid. The model was faster before output for the bank-only flow, the learned-head flow, Landau and two-stream. The standard solver was faster for Burgers 2D, the vortex pair and double shear. The timings tied for Burgers 3D.
 
 | Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -308,16 +306,16 @@ In the fresh Burgers cube test, the two blind median choices miss with errors of
 | Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
 | Two-stream | 32, 64, 96, 128, 160, 192, 224, 256 | — | 288 | — | — | — |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 0.12804 | 0.2376% | model 1.04 | 21.157 | 0.15965 | newton 2.23, bicgstab 8.11 |
-| Burgers 3D ‡ | 128 | 0.2555 | 21.993 | 0.93451 | 22.935 | 0.14316 | 1.131% | model 2.43 | 24.181 | 0.17075 | newton 2.05, bicgstab 7.66 |
-| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 0.18646 | 1.245% | model 3.6 | 1.5173 | 0.19494 | direct |
-| Double shear ‡ | 1024 | 0.13824 | 8.3403 | 0.19259 | 8.6139 | 0 | 0.6078% | model 2 | 1.5875 | 0 | direct |
-| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 0 | 2.662% | model 3 | 54.083 | 0 | direct |
-| NS 3D head ‡ | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
-| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
-| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.2154 | direct |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 1.469% | 0.12804 | 0.2376% | model 1.04 | 21.157 | 4.601% | 0.15965 | newton 2.23, bicgstab 8.11 |
+| Burgers 3D ‡ | 128 | 0.2555 | 21.993 | 0.93451 | 22.935 | 2.578% | 0.14316 | 1.131% | model 2.43 | 24.181 | 6.12% | 0.17075 | newton 2.05, bicgstab 7.66 |
+| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 9.349% | 0.18646 | 1.245% | model 3.6 | 1.5173 | 18.72% | 0.19494 | direct |
+| Double shear ‡ | 1024 | 0.13824 | 8.3403 | 0.19259 | 8.6139 | 3.217% | 0 | 0.6078% | model 2 | 1.5875 | 14.44% | 0 | direct |
+| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 1.293% | 0 | 2.662% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| NS 3D head ‡ | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 1.38% | 0 | 1.86% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 2.13% | 0 | 0.2221% | model 2 | 37.779 | 0.7285% | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 4.041% | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.356% | 1.2154 | direct |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -332,7 +330,7 @@ In the fresh Burgers cube test, the two blind median choices miss with errors of
 
 ### Median and worst · optimistic
 
-**Both methods qualified in 6 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Burgers 2D, Burgers 3D, Vortex pair and Double shear. The other comparisons have no speed verdict at the target.
+**Both methods qualified in 6 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for Burgers 2D, Burgers 3D, the vortex pair and double shear. The other comparisons have no speed verdict at the target.
 
 | Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -358,16 +356,16 @@ In the fresh Burgers cube test, the two blind median choices miss with errors of
 | Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
 | Two-stream | 32, 128, 192, 224 | — | — | 64, 96, 160, 256, 288 | — | — |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 0.12804 | 0.2376% | model 1.04 | 36.913 | 0 | newton 2, bicgstab 5.63 |
-| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.1566 | 0.2039% | model 1.39 | 34.223 | 0.1716 | newton 2, bicgstab 6.77 |
-| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 0.18104 | 1.448% | model 3.8 | 1.6172 | 0.19894 | direct |
-| Double shear ‡ | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 0.31577 | 1.218% | model 3.5 | 2.0106 | 0 | direct |
-| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 0 | 2.662% | model 3 | 54.083 | 0 | direct |
-| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
-| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
-| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.221 | direct |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 1.469% | 0.12804 | 0.2376% | model 1.04 | 36.913 | 2.983% | 0 | newton 2, bicgstab 5.63 |
+| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.7205% | 0.1566 | 0.2039% | model 1.39 | 34.223 | 1.873% | 0.1716 | newton 2, bicgstab 6.77 |
+| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 4.164% | 0.18104 | 1.448% | model 3.8 | 1.6172 | 21.81% | 0.19894 | direct |
+| Double shear ‡ | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 8.46% | 0.31577 | 1.218% | model 3.5 | 2.0106 | 8.862% | 0 | direct |
+| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 1.293% | 0 | 2.662% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 1.38% | 0 | 1.86% | model 3 | 54.083 | 0.6498% | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 2.13% | 0 | 0.2221% | model 2 | 37.779 | 0.7285% | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 4.041% | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.128% | 1.221 | direct |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -412,15 +410,17 @@ Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D | 96 | Bank R128 24/10 | 8.5856 | 2.6% | 1.174% / 2.742% | CC 32/25 | 20.374 | 1.923% | 1.236% / 2.698% | 7.799% | — | neither |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 256 | 0.11375 | 8.2445 | 0.18315 | 8.4674 | 0.11744 | 0.821% | model 2.55 | 20.246 | 0.13031 | newton 2.07, bicgstab 6.94 |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.11375 | 8.2445 | 0.18315 | 8.4674 | 2.61% | 0.11744 | 0.821% | model 2.55 | 20.246 | 1.943% | 0.13031 | newton 2.07, bicgstab 6.94 |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D | 8.5856 | 2.4418 | 3.5161× ↑ | 1.174% / 2.742% | 20.374 | 1.9071 | 10.683× ↑ | 1.236% / 2.698% | 46.54% | — | neither |
 
 #### Burgers 2D
+
+![A8 · Burgers 2D · Median](figures/a8-b2-model-median-blind.png)
 
 | n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -439,15 +439,17 @@ Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D | 96 | Bank R192 20/15 | 13.922 | 2.618% | 0.5889% / 1.666% | CC 72/20 | 21.3 | 1.914% | 0.9087% / 1.175% | 7.854% | — | neither |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 256 | 0.14331 | 13.551 | 0.16868 | 13.803 | 0.11878 | 0.364% | model 1.8 | 21.169 | 0.13054 | newton 2.23, bicgstab 8.18 |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.14331 | 13.551 | 0.16868 | 13.803 | 2.486% | 0.11878 | 0.364% | model 1.8 | 21.169 | 1.95% | 0.13054 | newton 2.23, bicgstab 8.18 |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D | 13.922 | 5.2491 | 2.6522× ↑ | 0.5889% / 1.666% | 21.3 | 2.5428 | 8.3763× ↑ | 0.9087% / 1.175% | 76.71% | — | neither |
 
 #### Burgers 2D
+
+![A8 · Burgers 2D · Median and worst](figures/a8-b2-model-strict-blind.png)
 
 | n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -466,15 +468,17 @@ Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.37 | 0.628% | 0.05955% / 0.3848% | CC 72/20 ‡ | 21.3 | 1.914% | 0.9087% / 1.175% | 5.741% | 0.35876× | standard |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.11897 | 0.09835% | model 1.04 | 21.169 | 0.13054 | newton 2.23, bicgstab 8.18 |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.6261% | 0.11897 | 0.09835% | model 1.04 | 21.169 | 1.95% | 0.13054 | newton 2.23, bicgstab 8.18 |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D ‡ | 59.37 | 27.552 | 2.1548× ↑ | 0.05955% / 0.3848% | 21.3 | 2.5428 | 8.3763× ↑ | 0.9087% / 1.175% | 76.71% | 0.092292× | standard |
 
 #### Burgers 2D
+
+![A8 · Burgers 2D · Median](figures/a8-b2-model-median-fallback.png)
 
 | n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -493,15 +497,17 @@ Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.37 | 0.628% | 0.05955% / 0.3848% | CC 96/50 ‡ | 37.195 | 7.063% | 0.2059% / 0.3394% | 21.19% | 0.62649× | standard |
 
-| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.11897 | 0.09835% | model 1.04 | 37.195 | 0 | newton 2, bicgstab 5.63 |
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.6261% | 0.11897 | 0.09835% | model 1.04 | 37.195 | 7.063% | 0 | newton 2, bicgstab 5.63 |
 
 | Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Burgers 2D ‡ | 59.37 | 27.552 | 2.1548× ↑ | 0.05955% / 0.3848% | 37.195 | 3.9097 | 9.5135× ↑ | 0.2059% / 0.3394% | 22.22% | 0.1419× | standard |
 
 #### Burgers 2D
+
+![A8 · Burgers 2D · Median and worst](figures/a8-b2-model-strict-fallback.png)
 
 | n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -514,11 +520,178 @@ Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
 | 16384† | 58.729 | 11.582 | 16.47% | 70.309 | 0.05951% / 0.3848% | 36.884 | 11.605 | 23.93% | 48.486 | 0.206% / 0.3394% | 5.803% | 0.68961× | -45.01% | standard |
 | 32768† | 59.394 | 45.724 | 43.5% | 105.12 | 0.05951% / 0.3848% | 36.897 | 45.757 | 55.36% | 82.649 | 0.206% / 0.3394% | 5% | 0.78625× | -27.19% | standard |
 
+## Separate three-dimensional flow menu check
+
+In A7 the smallest development maximum for the spectral solver was 1.288% at Spectral 80/120. With no strict pass, its minimum-error setting is shown only as a diagnostic. After seeing that boundary we added larger sources for both sides in A9 and increased K from 80 to 128. The larger menu had 19 strict spectral development passes and a lowest maximum of 0.1803% at Spectral 128/160. This is a post-data sensitivity on the same cases. Within it, blind means the wider search selects on development alone. Its timings stay in their own allocation and its results do not change the primary counts.
+
+In the post-data flow check, Spectral 88/80 passes the stricter rule on evaluation with median / worst error 0.3902% / 0.8826%. The learned head passes at 0.4343% / 0.6167%. Its time through K is 16.953 ms against 49.837 ms for the spectral solver (2.9398×). The bank-only choice misses at 0.6548% / 1.148%. These results reuse the original evaluation cases.
+
+Job [8494480](runs/hardq_2/archive/output/result.json) uses K = 128.
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Span | Median | 77 | cell0023 | Span R64 64/10 | 64 | 0.98 | 5.7997 | 0.7461% / 1.36% | 6.3788 | 1.214% / 2.136% | blind | miss |
+| Span | Median | 77 | cell0021 | Span R64 56/10 | 64 | 0.98 | 6.0639 | 0.7483% / 1.495% | 6.6836 | 1.288% / 2.217% | attempt | miss |
+| Span | Median | 77 | cell0019 | Span R64 48/10 | 64 | 0.98 | 6.1347 | 0.7948% / 1.823% | 6.6343 | 1.493% / 2.383% | attempt | miss |
+| Span | Median | 77 | cell0018 | Span R64 44/10 | 64 | 0.98 | 6.3835 | 0.8714% / 2.208% | 6.6068 | 1.715% / 2.522% | attempt | miss |
+| Span | Median | 77 | cell0116 | Span R112 88/20 | 64 | 0.98 | 12.904 | 0.3062% / 0.694% | 13.524 | 0.4932% / 0.8715% | replacement ‡ | pass |
+| Span | Median and worst | 26 | cell0083 | Span R96 64/15 | 64 | 0.98 | 8.6872 | 0.3676% / 0.8543% | 8.7641 | 0.6548% / 1.148% | blind | miss |
+| Span | Median and worst | 26 | cell0082 | Span R96 60/15 | 64 | 0.98 | 9.1711 | 0.3711% / 0.9183% | 9.2222 | 0.6736% / 1.257% | attempt | miss |
+| Span | Median and worst | 26 | cell0084 | Span R96 72/15 | 64 | 0.98 | 9.3058 | 0.3676% / 0.8543% | 9.3656 | 0.6548% / 1.148% | attempt | miss |
+| Span | Median and worst | 26 | cell0085 | Span R96 80/15 | 64 | 0.98 | 9.4809 | 0.3676% / 0.8543% | 9.5049 | 0.6548% / 1.148% | attempt | miss |
+| Span | Median and worst | 26 | cell0117 | Span R112 96/20 | 64 | 0.98 | 13.236 | 0.3062% / 0.694% | 13.847 | 0.4932% / 0.8715% | replacement ‡ | pass |
+| Head | Median | 52 | cell0149 | Head R96 128/10 | 128 | 584 | 16.916 | 0.3342% / 0.4524% | 16.953 | 0.4343% / 0.6167% | blind | pass |
+| Head | Median and worst | 36 | cell0149 | Head R96 128/10 | 128 | 584 | 16.916 | 0.3342% / 0.4524% | 16.953 | 0.4343% / 0.6167% | blind | pass |
+| Standard | Median | 54 | cell0228 | Spectral 60/40 | 60 | — | 11.062 | 0.9498% / 3.87% | 11.101 | 2.165% / 6.165% | blind | miss |
+| Standard | Median | 54 | cell0238 | Spectral 64/40 | 64 | — | 11.732 | 0.782% / 3.316% | 11.7 | 5.702% / 2.197e+67% | attempt | miss |
+| Standard | Median | 54 | cell0229 | Spectral 60/45 | 60 | — | 12.101 | 0.8699% / 3.818% | 12.153 | 1.999% / 3.766% | attempt | miss |
+| Standard | Median | 54 | cell0239 | Spectral 64/45 | 64 | — | 12.868 | 0.6749% / 2.898% | 12.805 | 1.614% / 7.3% | attempt | miss |
+| Standard | Median | 54 | cell0344 | Spectral 128/160 | 128 | — | 258.57 | 0.03104% / 0.1803% | 258.74 | 0.0607% / 0.1529% | replacement ‡ | pass |
+| Standard | Median and worst | 19 | cell0282 | Spectral 88/80 | 88 | — | 49.715 | 0.1573% / 0.8586% | 49.837 | 0.3902% / 0.8826% | blind | pass |
+
+### Median · wider search · blind
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | Span R64 64/10 | 6.3788 | 2.61% | 1.214% / 2.136% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | neither |
+| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | model only |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | 1.1292 | 3.2782 | 1.4712 | 5.4967 | 3.004% | 0.87939 | 5.767% | model 3 | 10.216 | 3.134% | 0.8832 | direct |
+| NS 3D head | 128 | 3.372 | 3.7455 | 10.221 | 16.953 | 1.628% | 0 | 2.277% | model 3 | 10.216 | 3.134% | 0.8832 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 6.3788 | 2.0098 | 3.1739× ↑ | 1.214% / 2.136% | 11.101 | 9.0293 | 1.2294× | 2.165% / 6.165% | 6.655% | — | neither |
+| NS 3D head | 16.953 | 5.2288 | 3.2422× ↑ | 0.4343% / 0.6167% | 11.101 | 9.0293 | 1.2294× | 2.165% / 6.165% | 5% | — | model only |
+
+#### NS 3D span
+
+![A9 · NS 3D span · Median](figures/a9-hard-span-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 6.3788 | 0 | 0% | 6.3788 | 1.214% / 2.136% | 11.101 | 0 | 0% | 11.101 | 2.165% / 6.165% | 8.667% | — | — | neither |
+| 256† | 6.3491 | 5.6261 | 46.97% | 11.978 | 1.198% / 2.131% | 11.018 | 5.621 | 33.79% | 16.636 | 2.175% / 6.165% | 6.577% | — | — | neither |
+| 512† | 6.3619 | 39.74 | 86.21% | 46.096 | 1.204% / 2.143% | 11.073 | 39.766 | 78.2% | 50.85 | 2.172% / 6.165% | 5% | — | — | neither |
+
+#### NS 3D head
+
+![A9 · NS 3D head · Median](figures/a9-hard-head-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 16.953 | 0 | 0% | 16.953 | 0.4343% / 0.6167% | 11.101 | 0 | 0% | 11.101 | 2.165% / 6.165% | 8.667% | — | — | model only |
+| 256† | 16.948 | 5.6318 | 24.93% | 22.588 | 0.4343% / 0.6273% | 11.018 | 5.621 | 33.79% | 16.636 | 2.175% / 6.165% | 5% | — | — | model only |
+| 512† | 16.936 | 39.798 | 70.15% | 56.733 | 0.4343% / 0.6167% | 11.073 | 39.766 | 78.2% | 50.85 | 2.172% / 6.165% | 5% | — | — | model only |
+
+### Median and worst · wider search · blind
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | Span R96 64/15 | 8.7641 | 2.614% | 0.6548% / 1.148% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 7.843% | — | standard only |
+| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 5% | 2.9398× | model |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 128 | 1.1527 | 5.4345 | 1.6809 | 7.8903 | 2.862% | 0.8823 | 4.227% | model 3 | 48.828 | 0.541% | 1.0135 | direct |
+| NS 3D head | 128 | 3.372 | 3.7455 | 10.221 | 16.953 | 1.628% | 0 | 2.277% | model 3 | 48.828 | 0.541% | 1.0135 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span | 8.7641 | 2.5084 | 3.494× ↑ | 0.6548% / 1.148% | 49.837 | 52.557 | 0.94824× | 0.3902% / 0.8826% | 5.701% | — | standard only |
+| NS 3D head | 16.953 | 5.2288 | 3.2422× ↑ | 0.4343% / 0.6167% | 49.837 | 52.557 | 0.94824× | 0.3902% / 0.8826% | 5% | 10.052× | model |
+
+#### NS 3D span
+
+![A9 · NS 3D span · Median and worst](figures/a9-hard-span-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 8.7641 | 0 | 0% | 8.7641 | 0.6548% / 1.148% | 49.837 | 0 | 0% | 49.837 | 0.3902% / 0.8826% | 7.843% | — | — | standard only |
+| 256† | 8.813 | 5.6244 | 38.96% | 14.438 | 0.6252% / 1.161% | 49.771 | 5.6285 | 10.16% | 55.399 | 0.393% / 0.8649% | 5% | — | — | standard only |
+| 512† | 8.7355 | 39.729 | 81.95% | 48.479 | 0.6398% / 1.153% | 49.768 | 39.765 | 44.41% | 89.532 | 0.3846% / 0.8649% | 5% | — | — | standard only |
+
+#### NS 3D head
+
+![A9 · NS 3D head · Median and worst](figures/a9-hard-head-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 16.953 | 0 | 0% | 16.953 | 0.4343% / 0.6167% | 49.837 | 0 | 0% | 49.837 | 0.3902% / 0.8826% | 5% | 2.9398× | +65.98% | model |
+| 256† | 16.948 | 5.6318 | 24.93% | 22.588 | 0.4343% / 0.6273% | 49.771 | 5.6285 | 10.16% | 55.399 | 0.393% / 0.8649% | 5% | 2.4526× | +59.23% | model |
+| 512† | 16.936 | 39.798 | 70.15% | 56.733 | 0.4343% / 0.6167% | 49.768 | 39.765 | 44.41% | 89.532 | 0.3846% / 0.8649% | 5% | 1.5781× | +36.63% | model |
+
+### Median · wider search · optimistic
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 128 | Span R112 88/20 ‡ | 13.524 | 1.813% | 0.4932% / 0.8715% | Spectral 128/160 ‡ | 258.74 | 0.2472% | 0.0607% / 0.1529% | 5.438% | 19.131× | model |
+| NS 3D head ‡ | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 128/160 ‡ | 258.74 | 0.2472% | 0.0607% / 0.1529% | 5% | 15.262× | model |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 128 | 1.1789 | 9.0903 | 2.6249 | 12.512 | 1.4% | 1.0113 | 2.705% | model 3 | 258.74 | 0.2472% | 0 | direct |
+| NS 3D head ‡ | 128 | 3.372 | 3.7455 | 10.221 | 16.953 | 1.628% | 0 | 2.277% | model 3 | 258.74 | 0.2472% | 0 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 13.524 | 4.1486 | 3.26× ↑ | 0.4932% / 0.8715% | 258.74 | 329.75 | 0.78465× | 0.0607% / 0.1529% | 5% | 79.484× | model |
+| NS 3D head ‡ | 16.953 | 5.2288 | 3.2422× ↑ | 0.4343% / 0.6167% | 258.74 | 329.75 | 0.78465× | 0.0607% / 0.1529% | 5% | 63.065× | model |
+
+#### NS 3D span
+
+![A9 · NS 3D span · Median](figures/a9-hard-span-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 13.524 | 0 | 0% | 13.524 | 0.4932% / 0.8715% | 258.74 | 0 | 0% | 258.74 | 0.0607% / 0.1529% | 5.438% | 19.131× | +94.77% | model |
+| 256† | 13.505 | 5.6262 | 29.41% | 19.133 | 0.4997% / 0.8924% | 258.57 | 5.6501 | 2.138% | 264.22 | 0.06265% / 0.1511% | 5% | 13.81× | +92.76% | model |
+| 512† | 13.499 | 39.742 | 74.63% | 53.252 | 0.4949% / 0.8777% | 258.6 | 39.85 | 13.35% | 298.46 | 0.06135% / 0.1471% | 5% | 5.6046× | +82.16% | model |
+
+#### NS 3D head
+
+![A9 · NS 3D head · Median](figures/a9-hard-head-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 16.953 | 0 | 0% | 16.953 | 0.4343% / 0.6167% | 258.74 | 0 | 0% | 258.74 | 0.0607% / 0.1529% | 5% | 15.262× | +93.45% | model |
+| 256† | 16.948 | 5.6318 | 24.93% | 22.588 | 0.4343% / 0.6273% | 258.57 | 5.6501 | 2.138% | 264.22 | 0.06265% / 0.1511% | 5% | 11.697× | +91.45% | model |
+| 512† | 16.936 | 39.798 | 70.15% | 56.733 | 0.4343% / 0.6167% | 258.6 | 39.85 | 13.35% | 298.46 | 0.06135% / 0.1471% | 5% | 5.2608× | +80.99% | model |
+
+### Median and worst · wider search · optimistic
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 128 | Span R112 96/20 ‡ | 13.847 | 1.798% | 0.4932% / 0.8715% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 5.394% | 3.5991× | model |
+| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 5% | 2.9398× | model |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Spread | Convert | Split gap | Iterations/step | Standard solve | Spread | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 128 | 1.1545 | 9.0943 | 2.8867 | 12.785 | 1.928% | 1.0621 | 2.444% | model 3 | 48.828 | 0.541% | 1.0135 | direct |
+| NS 3D head | 128 | 3.372 | 3.7455 | 10.221 | 16.953 | 1.628% | 0 | 2.277% | model 3 | 48.828 | 0.541% | 1.0135 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| NS 3D span ‡ | 13.847 | 4.4631 | 3.1026× ↑ | 0.4932% / 0.8715% | 49.837 | 52.557 | 0.94824× | 0.3902% / 0.8826% | 5% | 11.776× | model |
+| NS 3D head | 16.953 | 5.2288 | 3.2422× ↑ | 0.4343% / 0.6167% | 49.837 | 52.557 | 0.94824× | 0.3902% / 0.8826% | 5% | 10.052× | model |
+
+#### NS 3D span
+
+![A9 · NS 3D span · Median and worst](figures/a9-hard-span-strict-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 13.847 | 0 | 0% | 13.847 | 0.4932% / 0.8715% | 49.837 | 0 | 0% | 49.837 | 0.3902% / 0.8826% | 5.394% | 3.5991× | +72.21% | model |
+| 256† | 13.793 | 5.6192 | 28.95% | 19.41 | 0.4997% / 0.8924% | 49.771 | 5.6285 | 10.16% | 55.399 | 0.393% / 0.8649% | 5% | 2.8541× | +64.96% | model |
+| 512† | 13.817 | 39.743 | 74.21% | 53.558 | 0.4949% / 0.8777% | 49.768 | 39.765 | 44.41% | 89.532 | 0.3846% / 0.8649% | 5% | 1.6717× | +40.18% | model |
+
 ## Execution and checks
 
-The new study used 8 H200 jobs and 4.8222 GPU-hours. Together with all previous attempts, 30 jobs used 25.9761 of 60 GPU-hours. The report links 71 figures.
+The new study used 9 H200 jobs and 6.2700 GPU-hours. Together with all previous attempts, 31 jobs used 27.4239 of 60 GPU-hours. The report links 82 figures.
 
-Across the new jobs, 1,822 cells passed the numerical checks and 16 failed, counting development screens. For 8,608 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.342%.
+Across the new jobs, 2,143 cells passed the numerical checks and 81 failed, counting development screens. For 10,052 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.767%.
 
 Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. The double replay bound is 1e-08, the diagnostic bound is 3e-05 and both deliberate misassignments must change a score by more than 1e-07. The numerical gate also rejects nonfinite fields, errors above unity and solver failures.
 
@@ -529,6 +702,7 @@ Saved bank states were reconstructed independently. The local verifier reopens t
 | [b3q_1](runs/b3q_1/verified.json) | 8494258 | COMPLETED | 2088 | used | [bc5712e95c](runs/b3q_1/archive/MANIFEST.sha256) | [logs](runs/b3q_1/archive/logs) |
 | [easyq_1](runs/easyq_1/verified.json) | 8494259 | COMPLETED | 1204 | used | [bc5712e95c](runs/easyq_1/archive/MANIFEST.sha256) | [logs](runs/easyq_1/archive/logs) |
 | [hardq_1](runs/hardq_1/verified.json) | 8494254 | COMPLETED | 4023 | used | [bc5712e95c](runs/hardq_1/archive/MANIFEST.sha256) | [logs](runs/hardq_1/archive/logs) |
+| [hardq_2](runs/hardq_2/verified.json) | 8494480 | COMPLETED | 5212 | used | [2d6202d91e](runs/hardq_2/archive/MANIFEST.sha256) | [logs](runs/hardq_2/archive/logs) |
 | [landauq_1](runs/landauq_1/verified.json) | 8494253 | COMPLETED | 1766 | used | [bc5712e95c](runs/landauq_1/archive/MANIFEST.sha256) | [logs](runs/landauq_1/archive/logs) |
 | [shearq_1](runs/shearq_1/verified.json) | 8494257 | COMPLETED | 2299 | used | [bc5712e95c](runs/shearq_1/archive/MANIFEST.sha256) | [logs](runs/shearq_1/archive/logs) |
 | [streamq_1](runs/streamq_1/verified.json) | 8494255 | COMPLETED | 1797 | used | [bc5712e95c](runs/streamq_1/archive/MANIFEST.sha256) | [logs](runs/streamq_1/archive/logs) |
@@ -540,6 +714,7 @@ Saved bank states were reconstructed independently. The local verifier reopens t
 | b3q_1 | 145 | 1 | 712 | 2.77e-15 | 2.78e-17 | 0.66 | 0.321 | 0 |
 | easyq_1 | 208 | 0 | 976 | 2.91e-15 | 5.55e-17 | 1.16 | 0.172 | 0 |
 | hardq_1 | 226 | 13 | 1032 | 4e-14 | 1.11e-16 | 1.26 | 0.588 | 0 |
+| hardq_2 | 321 | 65 | 1444 | 2.81e-14 | 5.55e-17 | 1.26 | 0.588 | 0 |
 | landauq_1 | 171 | 0 | 764 | 2.69e-11 | 4.16e-17 | 0.0761 | 1.39 | 0 |
 | shearq_1 | 383 | 0 | 1736 | 4.25e-14 | 1.39e-17 | 0.226 | 0.0682 | 0 |
 | streamq_1 | 183 | 0 | 852 | 1.3e-11 | 2.08e-17 | 0.0729 | 9.45 | 0 |
@@ -554,6 +729,7 @@ Saved bank states were reconstructed independently. The local verifier reopens t
 | A7 · Vlasov–Poisson 4D · Landau | 151 | 20 | 0 | — | — |
 | A7 · Vlasov–Poisson 4D · two-stream | 153 | 30 | 0 | — | — |
 | A8 · Burgers 2D | 250 | 65 | 1 | audit failed (1) | — |
+| A9 · Navier–Stokes 3D · family B | 345 | 41 | 65 | error above unity (6), nonfinite (59) | — |
 
 ### Training and evaluation draws
 

@@ -33,7 +33,9 @@ def headline(ps,rule='median',fb=False):
     text=[f"**Both methods qualified in {passed} of {len(results)} comparisons** at the selection grid."]
     for key,start in [('model','The model was faster before output for '),('standard','The standard solver was faster for '),
                       ('tie','The timings tied for ')]:
-        names=[v.p.name_for(v.name) for v in results if v.result==key]
+        names=[{'easy':'the vortex pair','shear':'double shear','stream':'two-stream',
+                'hard':'the bank-only flow' if v.name=='Span' else 'the learned-head flow'}.get(v.p.tag,v.p.name_for(v.name))
+               for v in results if v.result==key]
         if names:
             text.append(start+(', '.join(names[:-1])+' and ' if len(names)>1 else '')+names[-1]+'.')
     if passed<len(results):
@@ -104,10 +106,11 @@ def stage_rows(ps,rule,fb):
         v=p.pair(k,rule,fb)
         a,b=v.a,v.b
         stage=[number(ms(a,x)) for x in ['encode','solve','bank']] if a and valid_split(a) else ['—']*3
-        rows.append([v.label,p.anchor,*stage,number(ms(a,'native')),number(ms(a,'convert')),pc(a.get('gap') if a else None),
-                     counts(a) if a else '—',number(ms(b,'native')),number(ms(b,'convert')),counts(b) if b else '—'])
-    return table(['Comparison','Anchor','Encode','Solve','Bank','Model native','Convert','Split gap','Iterations/step',
-                  'Standard solve','Convert','Iterations/step'],rows)
+        rows.append([v.label,p.anchor,*stage,number(ms(a,'native')),pc(spread(a,'native')),number(ms(a,'convert')),
+                     pc(a.get('gap') if a else None),counts(a) if a else '—',number(ms(b,'native')),pc(spread(b,'native')),
+                     number(ms(b,'convert')),counts(b) if b else '—'])
+    return table(['Comparison','Anchor','Encode','Solve','Bank','Model native','Spread','Convert','Split gap','Iterations/step',
+                  'Standard solve','Spread','Convert','Iterations/step'],rows)
 
 
 def batch_table(ps,rule,fb):
@@ -361,6 +364,16 @@ def extended_flow(ps,wide):
             "Its timings stay in their own allocation and its results do not change the primary counts.")
 
 
+def extra_result(p):
+    a=p.pair('Head','strict')
+    b=p.pair('Span','strict')
+    eligibility=lambda passed:'passes' if passed else 'misses'
+    return (f"In the post-data flow check, {brief(a.b)} {eligibility(a.b_ok)} the stricter rule on evaluation with median / worst error {score(a.b)}. "
+            f"The learned head {eligibility(a.a_ok)} at {score(a.a)}. Its time through K is {number(a.times[0])} ms against {number(a.times[1])} ms "
+            f"for the spectral solver ({factor(a.q)}). The bank-only choice {eligibility(b.a_ok)} at {score(b.a)}. "
+            "These results reuse the original evaluation cases.")
+
+
 def wider_tables(p,title,note):
     lines=['## '+title,note,f"Job [{p.data['job']}]({p.path}) uses K = {p.K}.",menus(p)]
     for fb in (False,True):
@@ -371,12 +384,18 @@ def wider_tables(p,title,note):
                     pairs([p],rule,fb),stage_rows([p],rule,fb),batch_table([p],rule,fb)]
             for k in p.models:
                 if not fb or p.distinguish(k,rule,True):
-                    lines+=['#### '+p.name_for(k),sizes(p,k,rule,fb)]
+                    lines+=['#### '+p.name_for(k),h.plot(fig.tag(p,k,rule,fb),p.study+' · '+p.name_for(k)+' · '+RULE[rule]),
+                            sizes(p,k,rule,fb)]
     return lines
 
 
-def render(panels,old,folder):
+def render(panels,old,extra,folder):
     fig.render7(panels,folder)
+    for p,k in entries(extra):
+        for rule in RULES:
+            fig.scale(p,k,rule,False,folder)
+            if p.distinguish(k,rule,True):
+                fig.scale(p,k,rule,True,folder)
     for p in old:
         if p.cfg.get('replication'):
             continue
@@ -398,7 +417,8 @@ def build(ps,stats,a4,old,prior,nfig,extra):
     intro=(f"At the {pc(A7['target'])} target every problem uses small working grids. "
            "Most of the extra cost at large sizes comes from returning the fields. "
            "We count one comparison for each family and model. The two models for the same flow share cases and a comparator.")
-    read=("Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. "
+    read=("The model advances coefficients of a fixed set of learned fields, the bank. The standard solver advances fields on a grid. "
+          "Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. "
           "Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. "
           "Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. "
           "The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. "
@@ -436,21 +456,21 @@ def build(ps,stats,a4,old,prior,nfig,extra):
     wider=('The first development screen reached its cheapest bank width and smallest CC grid. '
            'A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. '
            'This sensitivity is outside the primary comparison. Its times are paired only within its own job.')
-    square=next(p for p in extra if p.tag=='b2')
-    flow=next((p for p in extra if p.tag=='hard'),None)
-    flow_note=extended_flow(ps,flow) if flow else (
-        f"**Interim report.** The primary jobs and wider square search are verified. "
-        f"The additional flow sensitivity on job {Path('runs/hardq_2/job.id').read_text().strip()} is pending. "
-        "Its time and measurements are excluded.")
-    if not flow:
-        caveat+=' '+flow_note
+    square,flow=sorted(extra,key=lambda p:p.study)
+    flow_note=extended_flow(ps,flow)
     audit=h.audits(stats,ps+extra)
     prior_text,old_band,source,withdrawal=h.reassess(a4)
     lines=['# How long does each solver take before returning the requested grid?',
            intro,headline(ps),caveat,
            '## Blind comparison before the shared output step',read,pairs(ps,'median',False),sampling_note(ps),repeat_note(ps),noise,
+           '### What each method pays to reach the common grid',
+           'Model native time includes encoding, solving and evaluating the bank on its own source grid. Standard solve stops on the standard source. '
+           'Here each spread refers to that time before conversion. Convert is the extra time each method pays to reach K. '
+           'The anchor is the requested side used for selection. Stage medians can differ from the median of full calls.',
+           stage_rows(ps,'median',False),
            '## What the common output step costs',return_cost(ps),
            'Both methods now return the same shape to the final interpolation. Each executes exactly the same operation from that grid to the requested side. '
+           'Using a fixed intermediate grid isolates the final cost. A direct transfer from a smaller source could be cheaper. '
            'Share is median interpolation time divided by median full-query time. Margin is the percentage of standard time saved by the model. '
            'A negative margin means the model took longer.',references,
            biggest(ps,'median',False),h.plot('overview','Blind comparison before output and full times by size'),
@@ -499,10 +519,8 @@ flowchart LR
             r'For $N=n^d$ fit $\log t=a+\alpha\log N$ over at least three numerically accepted sizes, including accuracy misses. '
             f"Case intervals use {PLAN['bootstrap']} paired resamples of the {A7['test']} cases and the central {h.META['interval'][1]-h.META['interval'][0]:g}% of the slopes. "
             "Kinetic fits split at the switch to slab output. The native clock includes bank evaluation or the standard solve. Core adds conversion. Only the anchor separates model stages.",
-            '## Blind stage breakdown',
-            'The stage medians need not sum to the median of full calls. The standard solver finishes on its source grid before its conversion is charged.']
-    for rule in RULES:
-        lines+=['### '+RULE[rule],stage_rows(ps,rule,False)]
+            '## Blind stage breakdown with both median and worst at target',
+            stage_rows(ps,'strict',False)]
     lines+=['## Optimistic results after evaluation-informed replacement',fallback,cube_note(ps)]
     for rule in RULES:
         slug='overview' if rule=='median' else 'strict-overview'
@@ -510,8 +528,7 @@ flowchart LR
                 h.plot(slug+'-fallback',RULE[rule]+' replacements'),output_verdicts(ps,rule,True),
                 stage_rows(ps,rule,True),batch_table(ps,rule,True)]
     lines+=wider_tables(square,'Separate Burgers square menu check',wider)
-    if flow:
-        lines+=wider_tables(flow,'Separate three-dimensional flow menu check',flow_note)
+    lines+=wider_tables(flow,'Separate three-dimensional flow menu check',flow_note+'\n\n'+extra_result(flow))
     lines+=['## Execution and checks',cost,audit,
             'Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, '
             'checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. '
@@ -538,7 +555,7 @@ flowchart LR
            '#### Direct float32 diagnostic',precision(ps+extra),
            '#### Optimistic replacements',fallback,cube_note(ps),pairs(ps,'median',True),pairs(ps,'strict',True),
            '#### Separate Burgers square check',wider,pairs([square],'median',False),pairs([square],'strict',False),
-           '#### Separate flow cube check',flow_note,*([pairs([flow],'median',False),pairs([flow],'strict',False)] if flow else []),
+           '#### Separate flow cube check',flow_note,extra_result(flow),pairs([flow],'median',False),pairs([flow],'strict',False),
            '#### Withdrawals and checks',prior_text,old_band,withdrawal,refnote,kinetic(ps),audit,h.attempts(stats),
            'The Tufts namespace is `max-resolution`. Reproduction files are in `experiments/max-resolution/`. '
            'The main uncertainties are the small sample, finite menus, overhead sensitivity and lack of fine-grid truth. '+references]
@@ -552,7 +569,7 @@ def main():
     a4,old,prior,*_=h.prior_runs()
     with tempfile.TemporaryDirectory(dir='.tmp') as work:
         dest=Path(work)
-        render(panels,old,dest/'figures')
+        render(panels,old,extra,dest/'figures')
         pngs={p.relative_to(dest) for p in (dest/'figures').glob('*.png')}
         artifacts=build(panels,stats,a4,old,prior,len(pngs),extra)
         assert pngs=={Path(s) for s in re.findall(r'!\[.*?\]\(([^)]+)\)',artifacts['REPORT.md'])}

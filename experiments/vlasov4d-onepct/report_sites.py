@@ -19,7 +19,7 @@ def output(lines,log,proofs,runs):
     doc=read('checks/sites_stats.json')
     cells=doc['cells']
     freeze=read('checks/sites_freeze.json')
-    intro=['## Position sampling on fresh cases','']
+    intro=['## Uniform tensor sampling on fresh cases','']
     row=[];details=[];controls=[];sweep=[];failed=[]
     appendix=['# Position sampling records','',
               'These are the archived configuration records for the fresh-cohort experiment. The [report](REPORT.md) defines errors, methods and cost. The tables include settings that miss the ceiling.','']
@@ -133,7 +133,7 @@ def methods(r,doc,runs,proofs):
 
 def scaling(cells,runs):
     """All performance changes below use only within-job speed ratios."""
-    out=['### Resolution, dimension and the work inside a stage','',
+    out=['### Output size, dimension and the work inside a stage','',
          'Read across each row in the order shown. Grid cells count the source grid of the fastest eligible dense solver at its best batch. Requested values per frame count output points, including interpolated values. A changing source can reflect a different method, precision or batch. Only ratios measured inside a job enter the speed trends.','']
     grids=sorted({int(k[1:]) for k in cells})
     dimensions=sorted({int(k[0]) for k in cells})
@@ -160,7 +160,7 @@ def scaling(cells,runs):
                             f"{b['ms']/a['ms']:.3f}×" if a and b else '—'])
             rows.append([f'Side {v}' if axis=='dimension' else f'{2*v}D',*[seq(s) for s in zip(*seqs)]])
     table(out,cols,rows)
-    out+=['Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.','']
+    out+=['Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The output-size experiment measures both quantities separately.','']
     return out
 
 
@@ -206,9 +206,8 @@ def main_result(cells,runs,high,two,series):
     top=[cells[k]['dense']['0'] for k in high]
     sides=[int(k[1:]) for k in high]
     p=int(high[0][0])
-    out=[f"**The sampled factor model beat the grid in 2D and 6D. It missed the 1% target in the original 4D test.** Each dimension had {len(runs[test_tag(high[0])]['params'])} new cases, shared across output sizes. The separate 4D repeat below used a larger model and a new cohort.",'',
-         f"In {p*2}D the sampled solver delivered {series(high)} the dense throughput of the fastest qualifying grid at sides {seq(sides)}. Worst errors were {series(high,'peak',fmt=pct)}. Full-site factors already reached {series(high,method='Full')}. Sampling alone improved dense throughput by {seq(f'{v:.3f}×' for v in (z['Full']['ms']/z['Sample']['ms'] for z in top))}.",'',
-         f"**Dimension and resolution give different answers.** The high-dimensional advantage over the grid is much larger than in {2*int(two[0][0])}D at common sides. The original 4D miss prevents a full equal-error comparison across dimensions. Increasing resolution gives no consistent increase in the dense advantage. Both solvers have to write the larger distribution. The native-state throughput ratios at {2*p}D were {series(high,service='state')} and charge plus energy ratios were {series(high,service='common')}.",'']
+    from tensor_context import correction
+    out=correction(cells,runs,high,two)
     pair=[]
     for k,side in zip(high,sides):
         menu=cells[k]['dense']
@@ -226,7 +225,7 @@ def main_result(cells,runs,high,two,series):
         t=next(t for key,t in dev['screen'].items() if key.startswith('_'.join([solver,x,v,'64',''])))
         screen.append(t)
     winner=top[0]['Grid']
-    out.extend([f"**Why this differs from the earlier paired comparison.** The old dense winner used {x} position and {v} velocity points per axis. Under the new joint development rule this mesh already reached {seq(pct(s['peak']) for s in screen)} at the two resolutions by case {screen[0]['count']}. The screening runs stopped there. This excludes the smaller mesh at the development margin and leaves its fresh-cohort performance at the nominal target unknown. The current fastest dense source has {winner['spec'][1]} position and {winner['spec'][2]} velocity points per axis. These ratios apply to the frozen menu. The full-site versus sampled comparison holds rank and cohort fixed.",''])
+    out.extend([f"**Why this differs from the earlier paired comparison.** The old dense winner used {x} position and {v} velocity points per axis. Under the new joint development rule this mesh already reached {seq(pct(s['peak']) for s in screen)} at the two output sizes by case {screen[0]['count']}. The screening runs stopped there. This excludes the smaller mesh at the development margin and leaves its fresh-cohort performance at the nominal target unknown. The current fastest dense source has {winner['spec'][1]} position and {winner['spec'][2]} velocity points per axis. These ratios apply to the frozen menu. The full-site versus sampled comparison holds rank and cohort fixed.",''])
     factors=[]
     for k in high:
         pair=[cells[g]['dense']['0'] for g in ('1'+k[1:],k)]

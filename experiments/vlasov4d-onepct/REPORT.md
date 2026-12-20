@@ -1,12 +1,32 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
-## Position sampling on fresh cases
+## Uniform tensor sampling on fresh cases
 
-**The sampled factor model beat the grid in 2D and 6D. It missed the 1% target in the original 4D test.** Each dimension had 24 new cases, shared across output sizes. The separate 4D repeat below used a larger model and a new cohort.
+**6D solve only.** At output sides 16 → 24, final native state took 3.89 → 3.95 ms per sampled query. The grid / sampled ratios were 15.134× → 14.896× for single calls and 43.454× → 42.738× at equal batch 64. Sampling the nonlinear term improved native-state throughput over the full-site factor model by 1.175× → 2.374× in 6D and 1.066× → 1.473× → 2.177× in the separate 4D repeat.
 
-In 6D the sampled solver delivered 29.092× → 6.037× the dense throughput of the fastest qualifying grid at sides 16 → 24. Worst errors were 0.73551% → 0.70662%. Full-site factors already reached 26.393× → 4.940×. Sampling alone improved dense throughput by 1.102× → 1.222×.
+**Side means output size.** Each per-axis output side also selects a training mesh for the factor model. The grid chooses a source mesh from a side-independent list and interpolates. In 6D it kept 10 position points and 24 velocity points per axis. Changing output size did not force grid refinement. This sweep cannot test grid solve cost proportional to $N^d$.
 
-**Dimension and resolution give different answers.** The high-dimensional advantage over the grid is much larger than in 2D at common sides. The original 4D miss prevents a full equal-error comparison across dimensions. Increasing resolution gives no consistent increase in the dense advantage. Both solvers have to write the larger distribution. The native-state throughput ratios at 6D were 43.454× → 42.738× and charge plus energy ratios were 44.515× → 43.954×.
+**The old sampling rule is a uniform tensor trapezoid sub-grid.** It still uses the full training velocity grid for initialization. The main compression is in velocity, with 224 modes versus 13,824 grid values. Position counts are comparable to or larger than the grid in the higher dimensions. Site contractions consume 82.2% of the 6D principal work estimate. The table counts position points separately from velocities.
+
+
+| Dimensions (repeat for 4D) | Side | Tensor positions | Grid positions | Velocity rank | Grid velocities |
+|---|---|---|---|---|---|
+| 2 | 16 | 16 | 20 | 16 | 36 |
+| 2 | 24 | 16 | 24 | 16 | 36 |
+| 2 | 32 | 16 | 24 | 16 | 36 |
+| 4 | 16 | 196 | 144 | 80 | 576 |
+| 4 | 24 | 225 | 144 | 80 | 576 |
+| 4 | 32 | 225 | 144 | 80 | 576 |
+| 6 | 16 | 1,331 | 1,000 | 224 | 13,824 |
+| 6 | 24 | 1,331 | 1,000 | 224 | 13,824 |
+
+**Dense output.** At equal batch 8, grid / sampled drops from 22.651× to 6.037×. The output is responsible for most of the drop. The larger output writes 4 distributions per query. At batch 8 the sampled dense and final-state clocks are 2.51 → 10.53 and 1.68 → 1.69 ms. Differences include reconstruction and output traffic.
+
+**What changed from the earlier paired result?** At the smaller side, the old paired ratio was 8.188×. The same-batch successor is 15.243×. The grid clock changed from 32.33 to 60.41 ms (1.87×), while the reduced clock contributed 1.00×. Increasing the common batch from 2 to 8 adds 1.49×. This accounting compares ratios across two different cohorts and jobs. It is not a controlled speedup for the sampling method.
+
+**Charge and energy.** Equal batch 64 gives 44.515× → 43.954× under a single configuration selected for all outputs. At batch 2 the smaller-side grid needed 56.24 ms, while the earlier separately tuned service used 17.07 ms on its own cohort. The joint search cannot establish the gain against a service-tuned grid.
+
+GPU launches dominate 2D even at batch 64. The winning grid repetition range divided by its median spans 26%–56%. The 4D timings at batches 1 and 2 are launch-bound too. Only the model in the 4D repeat faced the tighter development margin. Neither the original selected 2D nor 6D rank pair met it. The original screens stopped at the first primary pass.
 
 **6D dense output.** Compare equal batches before comparing the best throughput allowed by the memory gates. Each ratio divides grid time by sampled-model time.
 
@@ -16,7 +36,7 @@ In 6D the sampled solver delivered 29.092× → 6.037× the dense throughput of 
 | 16 | 13.200× [13.147, 13.250] | 8 | 22.651× [22.590, 22.662] | 8 | 64 | 29.092× [29.005, 29.142] | 671 |
 | 24 | 5.117× [5.100, 5.121] | 8 | 6.037× [5.987, 6.042] | 8 | 8 | 6.037× [5.987, 6.042] | 2,425 |
 
-**Why this differs from the earlier paired comparison.** The old dense winner used 8 position and 24 velocity points per axis. Under the new joint development rule this mesh already reached 0.92544% → 0.95463% at the two resolutions by case 5. The screening runs stopped there. This excludes the smaller mesh at the development margin and leaves its fresh-cohort performance at the nominal target unknown. The current fastest dense source has 10 position and 24 velocity points per axis. These ratios apply to the frozen menu. The full-site versus sampled comparison holds rank and cohort fixed.
+**Why this differs from the earlier paired comparison.** The old dense winner used 8 position and 24 velocity points per axis. Under the new joint development rule this mesh already reached 0.92544% → 0.95463% at the two output sizes by case 5. The screening runs stopped there. This excludes the smaller mesh at the development margin and leaves its fresh-cohort performance at the nominal target unknown. The current fastest dense source has 10 position and 24 velocity points per axis. These ratios apply to the frozen menu. The full-site versus sampled comparison holds rank and cohort fixed.
 
 **Does work grow more slowly?** Between the lowest and highest dimensions, the sampled site count went from 16 to 1,331. Site contractions grew faster than the winning grid cell count. Including the rank-only matrix products changes that comparison because their share is greater in the lowest dimension. A count of grid cells cannot establish the actual operation count for a spectral time step. The measured speed ratios are stronger evidence for this hardware and menu than extrapolating these counts.
 
@@ -102,7 +122,7 @@ For a failure the table shows the best observed maximum on the failed step of th
 | 4 | 32 | Full | Test | 1.2936% |
 | 4 | 32 | Sample | Test | 1.3058% |
 
-### Resolution, dimension and the work inside a stage
+### Output size, dimension and the work inside a stage
 
 Read across each row in the order shown. Grid cells count the source grid of the fastest eligible dense solver at its best batch. Requested values per frame count output points, including interpolated values. A changing source can reflect a different method, precision or batch. Only ratios measured inside a job enter the speed trends.
 
@@ -116,7 +136,7 @@ Read across each row in the order shown. Grid cells count the source grid of the
 | 4D | 16 → 24 → 32 | 65,536 → 331,776 → 1,048,576 | 82,944 → 82,944 → 82,944 | 3,584 → 3,584 → 3,584 | 256 → 576 → 1,024 | 169 → 144 → 144 | 3,684,352 → 3,325,952 → 3,325,952 | Miss → Miss → Miss | Miss → Miss → Miss | — → — → — |
 | 6D | 16 → 24 | 16,777,216 → 191,102,976 | 13,824,000 → 13,824,000 | 28,672 → 28,672 | 1,728 → 4,096 | 1,331 → 1,331 | 278,519,808 → 278,519,808 | 26.393× → 4.940× | 29.092× → 6.037× | 1.102× → 1.222× |
 
-Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.
+Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The output-size experiment measures both quantities separately.
 
 ### What was frozen and checked
 

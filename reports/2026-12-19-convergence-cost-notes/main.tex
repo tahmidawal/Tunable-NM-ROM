@@ -267,12 +267,69 @@ nonlinear 4D case.
 \end{figure}
 \begin{itemize}
 \item Careful study (enough time steps): error $0.15$--$0.24\%$ of the ripple; order 2 in time; flat in the grid; solve about 8 ms on every grid up to $128^4$.
-\item Fast timing setup (64 steps, largest grid $144^4$): Landau $4.89\%$, two-stream $3.33\%$. \textbf{This is the number to fix} (Agent~3).
+\item Fast timing setup (64 steps, largest grid $144^4$): Landau $4.89\%$, two-stream $3.33\%$. Cause found on 19 December: too few time steps; with 2{,}048 steps the same model gives $0.19\%$ and $0.15\%$ (Sec.~\ref{sec:gallery}). The timings still have to be redone at an accurate setting (Agent~3).
 \item Near-linear large grids: a cheap linearized solver wins, ratio $0.27$.
 \item Nonlinear large grids: bank $54.2$ ms against $401.4$ ms for the fastest solver that meets the target,
 $7.40\times$ $[7.36,\,7.45]$; $7.38\times$ after adding a fairer solver that evolves only the ripple; a fully
 optimised standard solver would give about $5.5$--$7.4\times$. Scope: short early-nonlinear run, narrow parameter range; the bank width made no difference.
 \end{itemize}
+
+%======================================================================
+\section{What the solutions look like (problem gallery, 19 December)}\label{sec:gallery}
+Agent~1 reran every problem from its saved seeds and plotted the reference solution, our model's solution and
+their difference. Every earlier error reproduced (largest change about $10^{-15}$), and an independent check
+re-derived the equations from the code and recomputed the errors from the saved fields. Full report with 77
+plots: \texttt{experiments/problem-gallery/REPORT.md} on \texttt{exp/2026-12-19-problem-gallery}.
+
+\subsection{The error depends on which setup you look at}
+\input{gallery-table}
+\smallskip
+\begin{itemize}
+\item \textbf{The Vlasov timing error is a time-step problem.} With everything else fixed, going from 64 to 2{,}048
+time steps takes Landau from $4.89\%$ to $0.19\%$ and two-stream from $3.33\%$ to $0.15\%$ (Figs.~\ref{fig:landau-energy},~\ref{fig:stream}).
+\item ``Sampled'' is the four timed cases at two output times on $16^4$ points; ``full'' is six cases at four output times on $64^4$ points.
+\item \textbf{Burgers 2D:} the error is $0.44\%$ after the start but $1.83\%$ if the fit of the initial condition is counted (Fig.~\ref{fig:b2}, top-left difference panel).
+\item The reference solver's own two-stream growth rate is $10$--$12\%$ off linear theory over the measured window (it still contains oscillations); Landau's damping rate is within $0.3$--$0.5\%$.
+\item The 3D plots are drawn on the $32^3$ scoring points, not on the model's output grid.
+\end{itemize}
+
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/b2-3.png}
+\caption{Burgers 2D, the worst case: reference, model and difference at each output time.}\label{fig:b2}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/b3-0.png}
+\caption{Burgers 3D, mid-plane slices.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/easy-0.png}
+\caption{Navier--Stokes 2D, vortex pair.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/hard-0.png}
+\caption{Navier--Stokes 3D, hard family, slices.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/landau-energy.png}
+\caption{Vlasov 4D, Landau damping: electric-field energy against time. The 2{,}048-step model sits on the reference and follows the theoretical damping slope; the 64-step model drifts.}\label{fig:landau-energy}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/landau-1-ripple.png}
+\caption{Vlasov 4D, Landau: the ripple $f-F$ in the $x_1$--$v_1$ plane.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/stream-1-ripple.png}
+\caption{Vlasov 4D, two-stream: the ripple at 64 and at 2{,}048 steps against the reference.}\label{fig:stream}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/stream-energy.png}
+\caption{Vlasov 4D, two-stream: electric-field energy against time and the linear-theory growth slope.}
+\end{figure}
+\begin{figure}[p]\centering
+\includegraphics[width=\textwidth]{gallery/beam-0-density.png}
+\caption{Vlasov 4D, nonlinear cold-beam case: density.}
+\end{figure}
+\clearpage
 
 %======================================================================
 \section{Things that are easy to misread}\label{sec:caveats}
@@ -291,8 +348,9 @@ The rerun by Agent~2 times both sides at a stated error.
 %======================================================================
 \section{Work started on 19 December}\label{sec:next}
 \begin{description}
-\item[Agent 1: problems and solutions, shown.] For each problem: the equations, regenerated reference data, our
-model's output, and the difference between them, as field plots. Branch \texttt{exp/2026-12-19-problem-gallery}.
+\item[Agent 1: problems and solutions, shown. \done] For each problem: the equations, regenerated reference data, our
+model's output, and the difference between them, as field plots. Finished and independently checked on 19 December
+(Sec.~\ref{sec:gallery}). Branch \texttt{exp/2026-12-19-problem-gallery}.
 \item[Agent 2: maximum resolution.] Extend every current problem to the largest grids that fit
 (2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
 our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
@@ -333,6 +391,7 @@ the saved outputs. Slides: \url{https://claude.ai/artifact/Usj9pmediYDZvm6NHGiZA
 \item[18 Dec] Hari asks for the cost split and careful mesh-independence wording. Cost split, time to halve the
 error, shear-layer width study and large-grid Vlasov finished and verified. Pseudo-spectral paragraph written.
 \item[19 Dec] Results presented. Seven new asks (Sec.~\ref{sec:status}). This document started; three agents launched (Sec.~\ref{sec:next}).
+\item[19 Dec, later] Problem gallery finished and checked (Sec.~\ref{sec:gallery}). Cause of the $4.89\%$ Vlasov timing error found: too few time steps.
 \end{description}
 
 \end{document}

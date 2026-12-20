@@ -86,5 +86,66 @@ async def compile_(pid):
     finally:
         await close(b, ws, tid)
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1] in ("new", "compile"):
     asyncio.run({"new": new, "compile": compile_}[sys.argv[1]](sys.argv[2]))
+
+
+async def pull(pid, out):
+    b, ws, tid = await page("https://www.overleaf.com/project")
+    try:
+        await ready(ws)
+        js = """(async () => {
+          const r = await fetch('/project/%s/download/zip');
+          const buf = new Uint8Array(await r.arrayBuffer());
+          let s = ''; for (let i = 0; i < buf.length; i += 32768) s += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+          return JSON.stringify({status: r.status, b64: btoa(s)});
+        })()""" % pid
+        j = json.loads(await ev(ws, js))
+        open(out, "wb").write(base64.b64decode(j["b64"]))
+        print(j["status"], out)
+    finally:
+        await close(b, ws, tid)
+
+
+async def root(pid):
+    """Print the project's root folder id, read from the editor's store."""
+    b, ws, tid = await page(f"https://www.overleaf.com/project/{pid}")
+    try:
+        for _ in range(80):
+            v = await ev(ws, """(() => { try { const p = window.overleaf.unstable.store.get('project');
+                return p && p.rootFolder && p.rootFolder[0] ? p.rootFolder[0]._id : null } catch (e) { return null } })()""")
+            if v:
+                print(v)
+                return v
+            await asyncio.sleep(0.5)
+        print("NOT FOUND")
+    finally:
+        await close(b, ws, tid)
+
+
+async def put(pid, folder, manifest):
+    """manifest: JSON file mapping remote relative path -> local path. Uploads each into the root folder."""
+    files = json.load(open(manifest))
+    b, ws, tid = await page("https://www.overleaf.com/project")
+    try:
+        await ready(ws)
+        for rel, local in files.items():
+            data = base64.b64encode(open(local, "rb").read()).decode()
+            name = rel.split("/")[-1]
+            js = """(async () => {
+              const tok = document.querySelector('meta[name=ol-csrfToken]').content;
+              const bin = Uint8Array.from(atob(%s), c => c.charCodeAt(0));
+              const fd = new FormData();
+              fd.append('relativePath', %s);
+              fd.append('name', %s);
+              fd.append('type', 'application/octet-stream');
+              fd.append('qqfile', new File([bin], %s));
+              const r = await fetch('/project/%s/upload?folder_id=%s', {method: 'POST', headers: {'X-Csrf-Token': tok}, body: fd});
+              return r.status + ' ' + (await r.text()).slice(0, 160);
+            })()""" % (json.dumps(data), json.dumps(rel if "/" in rel else None), json.dumps(name), json.dumps(name), pid, folder)
+            print(rel, "->", await ev(ws, js))
+    finally:
+        await close(b, ws, tid)
+
+if __name__ == "__main__" and sys.argv[1] in ("pull", "root", "put"):
+    asyncio.run({"pull": pull, "root": root, "put": put}[sys.argv[1]](*sys.argv[2:]))

@@ -1,0 +1,42 @@
+{
+  "job": {
+    "attempt": "yT116",
+    "job": "8497394",
+    "seconds": 398,
+    "panel": "sealL116",
+    "gpu": "NVIDIA H200",
+    "commit": "7f377fefd57099033f6fdd7842d58f6c04956ef0",
+    "result_sha256": "8d29e02e8ab835f8a0d3c69d9aff4faa505c135a4b20ec26fda7de5476e1f98e",
+    "files": {
+      "LOGS.sha256": "9a67b2367c6461f64a02bf0df922b4746bf779d045e9f5b66ace8c1fc251c88f",
+      "OUTPUTS.sha256": "b92c7ffcd0488d088fcdc70d6e0d0afcad1335436a99dc29a6388d5f18628269",
+      "MANIFEST.sha256": "5f2f2cb7bd376ce6c3b20f5c94700e8bda9b64edb8c67564dc26c688c6036192",
+      "PULL.sha256": "b92c7ffcd0488d088fcdc70d6e0d0afcad1335436a99dc29a6388d5f18628269"
+    }
+  },
+  "gate": {
+    "real": {
+      "count": 1252,
+      "failed": 0,
+      "max_gap": 1.734723475976807e-18,
+      "min_gap": 0.0
+    },
+    "swap": {
+      "count": 24,
+      "failed": 24,
+      "max_gap": 2.5595116755871588,
+      "min_gap": 0.30791880190417636
+    },
+    "shift": {
+      "count": 24,
+      "failed": 24,
+      "max_gap": 1.3477623243790704,
+      "min_gap": 1.2071920899347153
+    }
+  },
+  "summary": {
+    "rows": 312,
+    "traces": 24,
+    "gap": 7.927251738371055e-08
+  }
+}

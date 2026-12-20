@@ -76,6 +76,10 @@ def checkjob(tag,check):
         g.compare(v.max(),t['peak'])
         if test:
             assert rows==len(zs)
+            target=np.stack([ref['rho'+str(i)] for i in range(24)]) if mode=='common' else sub[:,-ns:]
+            target=target.astype(float).reshape(rows,-1)
+            err=values[:,-target.shape[-1]:]-target
+            g.compare(np.sqrt(np.sum(err**2,axis=1)/np.sum(target**2,axis=1)),t['probes'])
             g.compare(np.median(v),t['med'])
             assert np.sum(v>.01)==t['misses']
             times=np.array(t['timing'])

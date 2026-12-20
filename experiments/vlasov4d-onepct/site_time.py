@@ -61,7 +61,7 @@ def timing(r,spec,args,count,mode,B,refs,archive):
         return
     y=jax.block_until_ready(exe(batches[0],args,count))
     del y
-    clocks=[];proof=[];scores=[];coeff=[]
+    clocks=[];proof=[];scores=[];coeff=[];probes=[]
     study.burn()
     for i in range(5 if B>=8 else 3):
         times=[]
@@ -76,6 +76,10 @@ def timing(r,spec,args,count,mode,B,refs,archive):
                     result=jax.tree.map(lambda x:x[pos],y)
                     error,d,c=inspect(result,mode,args,spec,zs[k],z[pos],refs[k])
                     scores.append(error);proof.append(d)
+                    truth=archive['reference'][('rho' if mode=='common' else 'sub')+str(k)]
+                    if mode=='state':truth=truth[-1:]
+                    target=truth.astype(float).ravel()
+                    probes.append(float(np.linalg.norm(d[-target.size:]-target)/np.linalg.norm(target)))
                     if c is not None:coeff.append(c)
                     del result
             del y
@@ -87,12 +91,12 @@ def timing(r,spec,args,count,mode,B,refs,archive):
     archive[key]=np.stack(proof)
     assert len(scores)==len(zs) and np.isfinite(scores).all()
     r['times'][key]=dict(spec=spec,steps=count,mode=mode,batch=B,peak=max(scores),misses=int(np.sum(np.asarray(scores)>.01)),
-                         timing=clocks,med=np.median(scores),ms=np.median(np.median(clocks,axis=0)),bytes=live)
+                         timing=clocks,probes=probes,med=np.median(scores),ms=np.median(np.median(clocks,axis=0)),bytes=live)
     print(key,max(scores),r['times'][key]['ms'],flush=True)
 
 def run(r,ops,C,refs,freeze):
     r.update(pod_rank=C.shape[0] if C is not None else None,freeze=freeze,times={},omitted={},build={})
-    archive={}
+    archive={'reference':dict(np.load('output/reference.npz'))}
     for config,count in freeze['picks']:
         spec=tuple(config)
         if spec[0] in s.ROM:
@@ -109,4 +113,5 @@ def run(r,ops,C,refs,freeze):
                 timing(r,spec,args,count,mode,B,refs,archive)
         del args
         if s.P==3:jax.clear_caches()
+    del archive['reference']
     np.savez_compressed('output/times.npz',**archive)

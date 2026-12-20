@@ -244,6 +244,10 @@ def development(r,ops,C,references):
         args=model(ops,u,v,X,C)
         if test(spec_for('POD',u,v,X,64),args,16):sample('POD',u,v,C)
     jax.clear_caches()
+    if r['attempt'].startswith('yR'):
+        np.savez_compressed('output/screen.npz',**evidence)
+        print('picks',r['picks'],flush=True)
+        return
     for method in METHODS:
         hi=12 if method.endswith('4') else 32
         def grid(x,v):
@@ -272,17 +276,27 @@ SOURCES={1:[(10,20),(12,24),(12,28),(16,24),(16,28),(16,32),(20,36),(24,40)],
 def run(r,_):
     p=int(r['panel'][-3]);n=int(r['panel'][-2:])
     configure(p,n)
+    global TARGET
     test=r['panel'].startswith('seal')
-    ops,C,cost=fit(p in POD)
+    repeat=r['attempt'].startswith('yR')
+    if repeat:
+        assert p==2
+        TARGET=.005
+    ops,C,cost=fit(p in POD and (test or not repeat))
     if test:
         freeze=json.loads(Path('freeze.json').read_text())[str(100*p+n)]
-        seed=2026123100+p
+        seed=2026123302 if repeat else 2026123100+p
         zs=np.random.default_rng(seed).random((24,4+4*p))
         assert len(np.unique(np.vstack([zs,a.dev(p),w.cases(p,2),a.training(p,POD.get(p,(24,))[0])]),axis=0))==len(zs)+28+POD.get(p,(24,))[0]
+        if repeat:
+            prev=np.random.default_rng(2026123102).random(zs.shape)
+            extra=np.random.default_rng(2026123202).random((48,len(zs.T)))
+            assert len(np.unique(np.vstack([zs,prev,extra]),axis=0))==96
     else:
         zs=a.dev(p)
+        if repeat:zs=np.vstack([zs,np.random.default_rng(2026123202).random((48,len(zs.T)))])
     r.update(params=zs,family='S1',p=p,n=n,mesh=[X,V],cost=cost,T=w.T,
-             seeds=[w.seed(p,0),w.seed(p,1),w.seed(p,3),2026122810+p]+([seed] if test else []))
+             seeds=[w.seed(p,0),w.seed(p,1),w.seed(p,3),2026122810+p]+([2026123202] if repeat else [])+([seed] if test else []))
     jax.clear_caches()
     buf=refs(r,zs,test)
     print('ready',len(buf),flush=True)

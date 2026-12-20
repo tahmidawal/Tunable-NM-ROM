@@ -53,11 +53,11 @@ def compute(r):
 
 if __name__=='__main__':
     res={}
-    for f in sorted(Path('runs').glob('yT*/output/result.json')):
+    for f in sorted(Path('runs').glob('y*T*/output/result.json')):
         tag=f.parents[1].name
         if not Path('checks',tag+'.json').exists():continue
         r=json.loads(f.read_text())
         a=compute(r)
-        res[tag[-3:]]=a
+        res[tag.replace('yRT','R').replace('yT','')]=a
         print(tag,{k:round(q.get('ratio',-1),3) for k,q in a['dense']['0'].items()})
     audit.write('sites_stats',dict(B=B,seed=SEED,cells=res),'--check' in sys.argv)

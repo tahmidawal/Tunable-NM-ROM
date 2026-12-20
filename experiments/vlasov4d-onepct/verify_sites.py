@@ -22,19 +22,22 @@ def checkjob(tag,check):
     p,n=r['p'],r['n']
     zs=np.array(r['params'])
     test='times' in r
-    assert zs.shape==(24,4*p+4)
+    repeat=tag.startswith('yR')
+    ncase=72 if repeat and not test else 24
+    assert zs.shape==(ncase,4*p+4)
     if test:
         expected=np.random.default_rng(r['seeds'][-1]).random(zs.shape)
         assert np.array_equal(zs,expected)
         fr=json.load(open(out.parent/'freeze.json'))
-        assert fr==json.load(open('checks/sites_freeze.json')) and fr[str(100*p+n)]==r['freeze']
+        assert fr==json.load(open('checks/sites_repeat.json' if repeat else 'checks/sites_freeze.json')) and fr[str(100*p+n)]==r['freeze']
         assert sorted(r['times'].keys()|r['omitted'].keys())==sorted('_'.join(map(str,[*spec,k,m,b])) for spec,k in r['freeze']['picks'] for m in ['state','common','dense'] for b in [1,2,8,64])
     else:
         expected=np.vstack([np.random.default_rng(r['seeds'][i]).random((size,len(zs.T))) for i,size in [(1,8),(2,16)]])
+        if repeat:expected=np.vstack([expected,np.random.default_rng(2026123202).random((48,4*p+4))])
         assert np.array_equal(zs,expected)
     ref=dict(np.load(out/'reference.npz'))
-    energy=np.stack([ref['energy'+str(i)] for i in range(24)])
-    sub=np.stack([ref['sub'+str(i)] for i in range(24)])
+    energy=np.stack([ref['energy'+str(i)] for i in range(ncase)])
+    sub=np.stack([ref['sub'+str(i)] for i in range(ncase)])
     for i,q in enumerate(r['quality']):
         for k,v in q.items():g.compare(norms(ref[k+str(i)]),v)
         if 'cache'+str(i) in ref:assert norms(ref['cache'+str(i)]).max()<1.e-6
@@ -76,7 +79,7 @@ def checkjob(tag,check):
         g.compare(v.max(),t['peak'])
         if test:
             assert rows==len(zs)
-            target=np.stack([ref['rho'+str(i)] for i in range(24)]) if mode=='common' else sub[:,-ns:]
+            target=np.stack([ref['rho'+str(i)] for i in range(ncase)]) if mode=='common' else sub[:,-ns:]
             target=target.astype(float).reshape(rows,-1)
             err=values[:,-target.shape[-1]:]-target
             g.compare(np.sqrt(np.sum(err**2,axis=1)/np.sum(target**2,axis=1)),t['probes'])
@@ -85,7 +88,7 @@ def checkjob(tag,check):
             times=np.array(t['timing'])
             assert times.min()>0 and times.shape[1]==max(1,24//t['batch'])
             g.compare(np.median(np.median(times,0)),t['ms'])
-        else:assert t['ok']==bool(rows==24 and v.max()<=.008)
+        else:assert t['ok']==bool(rows==ncase and v.max()<=(.005 if repeat else .008))
     assert checked
     summary=dict(rows=len(r['times' if test else 'screen']),traces=len(sampled),gap=max(sampled.values(),default=0.))
     if not test:
@@ -101,12 +104,22 @@ def checkjob(tag,check):
     return dict(tag=tag,hash=job['result_sha256'],picks=r.get('picks',[]))
 
 if __name__=='__main__':
-    sel={}
+    sel={}; extra={}
     for path in sorted(Path('runs').glob('y*/output/COMPLETE')):
         tag=path.parents[1].name
         if '--only' in sys.argv and tag not in sys.argv:continue
         q=checkjob(tag,'--check' in sys.argv)
         if tag.startswith('yD'):sel[tag[-3:]]=q
+        if tag.startswith('yRD'):extra[tag[-3:]]=q
     if '--freeze' in sys.argv:
         assert sorted(sel)=='116 124 132 216 224 232 316 324'.split()
         audit.write('sites_freeze',sel,'--check' in sys.argv)
+
+    if '--repeat' in sys.argv:
+        assert sorted(extra)==['216','224','232']
+        primary=json.load(open('checks/sites_freeze.json'))
+        for k,q in extra.items():
+            assert set(s[0] for s,t in q['picks'])=={'Full','Sample'}
+            q['base']=primary[k]['hash']
+            q['picks']+=[pair for pair in primary[k]['picks'] if pair[0][0] not in ('Full','Sample')]
+        audit.write('sites_repeat',extra,'--check' in sys.argv)

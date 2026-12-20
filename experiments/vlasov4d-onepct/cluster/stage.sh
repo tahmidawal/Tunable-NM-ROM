@@ -24,8 +24,10 @@ git show "$commit:experiments/$model/weights.npz" > "$D/weights.npz"
 cmp "../$model/weights.npz" "$D/weights.npz"
 fi
 if [[ $panel == sealL* ]]; then
- git show "$commit:experiments/vlasov4d-onepct/checks/sites_freeze.json" > "$D/freeze.json"
- cmp checks/sites_freeze.json "$D/freeze.json"
+ f=sites_freeze
+ if [[ $A == yR* ]]; then f=sites_repeat; fi
+ git show "$commit:experiments/vlasov4d-onepct/checks/$f.json" > "$D/freeze.json"
+ cmp "checks/$f.json" "$D/freeze.json"
 fi
 if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
  fit=obfit

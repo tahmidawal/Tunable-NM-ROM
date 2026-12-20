@@ -47,8 +47,9 @@ fi
 "$PY" plot_wide.py "${args[@]}"
 if test -f checks/sites_stats.json; then
   (cd runs/yD324; sha256sum -c MANIFEST.sha256 LOGS.sha256 --quiet; grep -iq "out of memory" logs/*.err)
-  "$PY" verify_sites.py --freeze "${args[@]}"
+  "$PY" verify_sites.py --freeze --repeat "${args[@]}"
   "$PY" stats_sites.py "${args[@]}"
+  "$PY" check_sites.py
   "$PY" plot_sites.py "${args[@]}"
 fi
 "$PY" report.py "${args[@]}"

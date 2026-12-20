@@ -1,0 +1,246 @@
+"""Field sheets from saved arrays only. Coordinates are physical, no smoothing."""
+from pathlib import Path
+import sys,json
+import numpy as np
+import matplotlib as mpl
+mpl.use('Agg')
+from matplotlib import pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap as Map, Normalize
+from matplotlib.ticker import MaxNLocator,LogLocator
+from signal_check import energy
+from audit import background
+
+D=Path(__file__).resolve().parent
+F=D/'figures'
+F.mkdir(exist_ok=True)
+navy='#152e46'
+blue='#1c6088'
+teal='#007c72'
+red='#bb4126'
+muted='#455b6e'
+colors=[blue,teal,red]
+roles=['Easy','Middle','Worst']
+mpl.rcParams.update({'font.family':'DejaVu Sans','font.size':14,'axes.labelcolor':navy,
+ 'axes.edgecolor':'#92a5b3','axes.titleweight':'bold','axes.titlecolor':navy,
+ 'text.color':navy,'xtick.color':muted,'ytick.color':muted,'figure.facecolor':'white',
+ 'axes.spines.top':False,'axes.spines.right':False,'axes.axisbelow':True,
+ 'savefig.dpi':200,'axes.formatter.use_mathtext':True,'mathtext.default':'regular'})
+div=Map.from_list('signed',['#193b75','#2979b9','#9ecde3','#fbfbfa','#f3af88','#d04931','#7f172c'],257)
+pos=Map.from_list('positive',['#fbfcf7','#c6ebd6','#53bfa6','#197e89','#214477','#241441'])
+names={'b2':'Burgers on the square','b3':'Burgers in the cube','easy':'Co-rotating vortices',
+       'shear':'Double shear layer','hard':'Interacting vortices in 3D',
+       'landau':'Landau damping','stream':'Two-stream instability','beam':'Cold beams'}
+def finish(fig,name):
+    fig.savefig(F/f'{name}.png',facecolor='white',dpi=200)
+    plt.close(fig)
+def scale(a,positive=False):
+    x=np.max(np.abs(a))
+    return mpl.cm.ScalarMappable(norm=Normalize(0 if positive else -x,x),cmap=pos if positive else div)
+def key(fig,sm,x,y,w,title,size=13):
+    ax=fig.add_axes([x,y,w,.014])
+    v=sm.norm.vmax
+    ticks=[sm.norm.vmin,0,v] if sm.norm.vmin<0 else [0,v/2,v]
+    cb=fig.colorbar(sm,cax=ax,orientation='horizontal',ticks=ticks)
+    cb.outline.set_visible(False)
+    cb.ax.set_xticklabels([f'{a:.2g}' for a in ticks],fontsize=size)
+    ax.tick_params(length=2,pad=3)
+    ax.set_title(title,fontsize=size+1,pad=7)
+def tile(fig,box,Z,sm,domain,xlabels,ylabels,labels=False):
+    ax=fig.add_axes(box)
+    x,y=domain
+    ax.imshow(Z.T,origin='lower',interpolation='nearest',norm=sm.norm,cmap=sm.cmap,
+              extent=(*x,*y),aspect='auto')
+    ax.set_xticks(x,xlabels,fontsize=11) if labels else ax.set_xticks([])
+    ax.set_yticks(y,ylabels,fontsize=11) if labels else ax.set_yticks([])
+    ax.spines[['top','right']].set_visible(True)
+    ax.tick_params(length=2,pad=1)
+    return ax
+def header(fig,title,detail):
+    fig.text(.035,.964,title,fontsize=22,weight='bold',va='top')
+    fig.text(.035,.913,detail,fontsize=14,color=muted,va='top')
+def spatial(tag,c,obj,i,z,mode=''):
+    u,v=z['ref'],z['model']
+    what='Scalar field u'
+    if tag in ('hard','easy','shear'):
+        component=1 if mode=='vertical' else 0
+        u,v=u[:,component],v[:,component]
+        what='Vertical velocity' if component else 'First velocity component'
+    if c['d']==3:
+        idx=u.shape[-1]//2 if not mode else np.unravel_index(np.argmax(abs(u[0])),u[0].shape)[2]
+        u,v=u[...,idx],v[...,idx]
+        what+=f' at z = {idx/c["score"]:.4g}'
+    h=scale([u,v],tag.startswith('b') and v.min()>=-1e-10)
+    diff=scale(v-u)
+    fig=plt.figure(figsize=(16,10.6))
+    title=names[tag]+f'   /   Case {i}'
+    header(fig,title,f'{what}   ·   x right, y up   ·   unit square')
+    key(fig,h,.583,.916,.155,'Shared field scale')
+    key(fig,diff,.798,.916,.155,'Model − reference')
+    for row,t in enumerate(np.linspace(0,c['T'],6)):
+        col=row//3
+        y=.592-.272*(row%3)
+        x=.081+.494*col
+        fig.text(x-.012,y+.115,('Initial' if row==0 else f't = {t:g}'),rotation=90,ha='right',va='center',weight='bold',size=15)
+        for a,(lab,arr,sm) in enumerate([('Reference',u,h),('Model',v,h),('Difference',v-u,diff)]):
+            x0=x+a*.14
+            if row%3==0:fig.text(x0+.066,.828,lab,ha='center',weight='bold',size=15)
+            tile(fig,[x0,y,.132,.216],arr[row],sm,((0,1),(0,1)),['0','1'],['0','1'],labels=(a==0 and row%3==2))
+    finish(fig,f'{tag}-{i}'+('-'+mode if mode else ''))
+    if c['d']==3 and not mode:
+        # A fixed line through the strongest initial feature in the central plane.
+        iy=np.unravel_index(np.argmax(abs(u[0])),u[0].shape)[1]
+        axis=np.arange(u.shape[1])/c['score']
+        fig,axs=plt.subplots(2,3,figsize=(14,7.5),sharex=True)
+        header(fig,title,f'{what}   ·   fixed line at y = {iy/c["score"]:.4g}')
+        for q,(ax,t) in enumerate(zip(axs.flat,np.linspace(0,c['T'],6))):
+            ax.plot(axis,u[q,:,iy],lw=2.6,c=blue,label='Reference')
+            ax.plot(axis,v[q,:,iy],ls='--',lw=1.9,c=red,marker='o',ms=4,markevery=4,mfc='white',label='Model')
+            ax.set_title('Initial' if q==0 else f't = {t:g}',fontsize=14)
+            ax.grid(color='#e1e7eb')
+            ax.yaxis.set_major_locator(MaxNLocator(4))
+            if q>=3:ax.set_xlabel('x')
+            if q%3==0:ax.set_ylabel('u' if tag=='b3' else 'Velocity')
+        fig.legend(*axs.flat[0].get_legend_handles_labels(),loc='upper right',frameon=False,ncol=2,bbox_to_anchor=(.98,.975))
+        fig.subplots_adjust(left=.09,right=.98,bottom=.10,top=.79,wspace=.26,hspace=.33)
+        finish(fig,f'{tag}-{i}-cut')
+
+def phase(tag,c,obj,i,z,view):
+    beam=tag=='beam'
+    rho=view=='charge'
+    arms=['accuracy'] if beam else ['timed','accuracy']
+    if rho:
+        u=1-z['density']
+        vv=[1-z[a+'_rho'] for a in arms]
+        title='Net charge density'
+        span=(0,1)
+        ylab=['0','1']
+        detail='Position x₁ right, x₂ up, each as a fraction of its period'
+    else:
+        u=z['ref']
+        vv=[z[a] for a in arms]
+        title='Electron distribution'
+        m=u.shape[-1]
+        if view=='ripple':
+            title='Departure from equilibrium'
+            bg=background(tag,m)[:,int(z['slice_index'])]
+            u=u-bg
+            vv=[v-bg for v in vv]
+        if view=='zoom':
+            title='Positive beam detail'
+            s=slice(11*m//16,13*m//16)
+            u=u[...,s]
+            vv=[v[...,s] for v in vv]
+            span=(2.25,3.75)
+        else:span=(-6,6)
+        ylab=[f'{v:g}' for v in span]
+        detail=f'x₁ / period right, velocity v₁ up   ·   x₂ = 0, v₂ = {obj["items"][i]["v2"]:g}'
+    h=scale(np.concatenate([u,*vv]),view in ('field','zoom'))
+    errs=[v-u[1:] for v in vv]
+    ds=[scale(f) for f in errs]
+    fig=plt.figure(figsize=(16,12.5))
+    fig.text(.045,.966,names[tag]+f'   /   Case {i}   /   '+title,weight='bold',fontsize=22,va='top')
+    fig.text(.045,.921,detail,fontsize=15,color=muted,va='top')
+    def pane(box,Z,sm,lab=False):
+        tile(fig,box,Z,sm,((0,1),span),['0','1'],ylab,lab)
+    pane([.798,.868,.137,.103],u[0],h,True)
+    fig.text(.762,.917,'Initial',rotation=90,ha='center',va='center',weight='bold',size=14)
+    key(fig,h,.058,.828,.18,'Shared field scale')
+    for j,sm in enumerate(ds):
+        key(fig,sm,.321+j*.256,.828,.18,'Difference' if beam else f'Difference · {(64,2048)[j]} steps')
+    v=vv[0]
+    if beam:
+        heads=['Reference','Model','Difference']*2
+        xs=[.085,.224,.363,.57,.709,.848]
+        width=.125
+    else:
+        heads=['Reference','64 steps','Difference','2,048 steps','Difference']
+        xs=[.105,.283,.461,.639,.817]
+        width=.156
+    for x,lab in zip(xs,heads):fig.text(x+width/2,.75,lab,weight='bold',ha='center',size=15)
+    for j,t in enumerate(np.linspace(0,c['T'],len(u))[1:]):
+        y=.569-.17*(j%4)
+        col=3*(j//4)
+        fig.text(xs[col]-.026,y+.075,f't = {t:g}',rotation=90,weight='bold',ha='center',va='center',size=14)
+        fields=[(u[j+1],h)]
+        for a,v in enumerate(vv):fields.extend([(v[j],h),(errs[a][j],ds[a])])
+        for k,(val,sm) in enumerate(fields):pane([xs[col+k],y,width,.152],val,sm,k==0 and j%4==3)
+    finish(fig,f'{tag}-{i}-{view}')
+
+def curves(tag,c,obj):
+    fig,ax=plt.subplots(figsize=(11,5.8))
+    header(fig,names[tag]+'   /   Error through time','')
+    weak=tag in ['landau','stream']
+    for label,color,i in zip(roles,colors,c['gallery']):
+        item=obj['items'][i]
+        y=np.array(item['scores'])*100
+        t=np.arange(1,len(y)+1)*c['T']/len(y)
+        if weak:
+            ax.plot(t,np.array(item['timed'])*100,ls='--',c=color,lw=2,marker='s',mfc='white')
+        if 'ic' in item:t=np.r_[0,t]; y=np.r_[item['ic']*100,y]
+        ax.plot(t,y,c=color,label=f'{label} · {i}',lw=2.5,marker='o',ms=6)
+    ax.set_xticks(t, [f'{v:g}' for v in t],fontsize=12)
+    ax.set_ylabel('Error relative to ripple (%)' if c['d']==4 else 'Error relative to initial field (%)')
+    ax.set_xlabel('Time (simulation units)')
+    ax.grid(which='major',color='#dee6ea')
+    if weak or tag in ["b2","b3"]:
+        ax.set_yscale("log")
+        ax.yaxis.set_major_locator(LogLocator(base=10,subs=(1,2,5)))
+        ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda v,p:f"{v:g}"))
+        ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
+    else:ax.set_ylim(bottom=0)
+    ax.legend(frameon=False,ncol=3,loc='lower left',bbox_to_anchor=(-.01,1.0))
+    if weak:fig.text(.975,.84,'Dashed 64 steps   ·   Solid 2,048',ha='right',color=muted,size=13)
+    fig.subplots_adjust(left=.125,right=.96,bottom=.16,top=.77)
+    finish(fig,tag+'-errors')
+
+def electric(tag,c,obj):
+    fig,axs=plt.subplots(1,3,figsize=(16,6.6))
+    beam=tag=='beam'
+    header(fig,names[tag]+'   /   Electric field energy','')
+    for ax,role,i in zip(axs,roles,c['gallery']):
+        with np.load(D/obj['folder']/f'case{i}.npz') as z:
+            item=obj['items'][i]
+            k=json.loads((D/obj['folder']/'result.json').read_text())['parameters'][i][1]/(13 if beam else 1)
+            y=energy(z['density'] if beam else np.concatenate([z['density'][:1],z['ref_dense']]),k)
+            t=np.linspace(0,c['T'],len(y))
+            ax.semilogy(t,y,color=navy,lw=2.5,label='Reference',marker='o' if beam else None)
+            if not beam:
+                ax.semilogy(t[1:],energy(z['timed_dense'],k),color=red,lw=1.8,ls='--',label='64 steps')
+                rate=item['rates']['ref']['theory']
+                use=t>=(3 if tag=='landau' else 8)
+                y0=np.max(y[use]*np.exp(-2*rate*t[use]))
+                ax.semilogy(t[use],y0*np.exp(2*rate*t[use]),color='#7f5395',lw=2,ls=':',label='Linear theory slope')
+            ax.semilogy(t[1:],energy(z['accuracy_rho' if beam else 'accuracy_dense'],k),
+                        marker='o',ms=6 if beam else 4,mfc='white',mew=1.4,c=teal,ls='--' if beam else 'none',
+                        label='48 steps' if beam else '2,048 steps')
+            ax.set_title(f'{role} · case {i}',size=15)
+            ax.grid(color='#dee6ea')
+            ax.set_xlabel('Time (simulation units)')
+            if not beam:ax.set_xticks([0,4,8,12,16])
+            else:
+                ax.yaxis.set_major_locator(mpl.ticker.LogLocator(base=10,subs=np.arange(1,10)))
+                ax.yaxis.set_minor_locator(mpl.ticker.NullLocator())
+                ax.yaxis.set_major_formatter(mpl.ticker.FuncFormatter(lambda f,pos:f'{f:.2g}'))
+            if ax==axs[0]:ax.set_ylabel('Mean field energy (log scale)')
+    fig.legend(*axs[0].get_legend_handles_labels(),bbox_to_anchor=(.5,.90),loc='upper center',ncol=4,frameon=False)
+    fig.subplots_adjust(left=.08,right=.98,bottom=.15,top=.72,wspace=.29)
+    finish(fig,tag+'-energy')
+
+def draw(tag,c,obj):
+    for i in c['gallery']:
+        with np.load(D/obj['folder']/f'case{i}.npz') as z:
+            if c['d']==4:
+                for view in ['field','charge','zoom' if tag=='beam' else 'ripple']:phase(tag,c,obj,i,z,view)
+            else:
+                spatial(tag,c,obj,i,z)
+                if tag=='hard':spatial(tag,c,obj,i,z,'core')
+                if tag in ('easy','shear'):spatial(tag,c,obj,i,z,'vertical')
+    curves(tag,c,obj)
+    if c['d']==4:electric(tag,c,obj)
+if __name__=='__main__':
+    cfg=json.loads((D/'plan.json').read_text())
+    a=D/'checks/audit.json'
+    data=json.loads(a.read_text())['panels']
+    for k in sys.argv[1:] or list(data):
+        draw(k,cfg[k],data[k])
+        print('plotted',k,flush=True)

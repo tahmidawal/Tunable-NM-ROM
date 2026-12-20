@@ -1,0 +1,157 @@
+"""Fresh-cohort summary and complete S1 audit tables."""
+import numpy as np
+from report import table,emit,read,pct
+from report_three import num,ratio,sec,seq,L
+
+def stage(p,q):
+    _,u,v,l,_=q['spec']
+    return 2*p*u*v*l**p,p*u*v*(u+2*v)
+
+def clock(q):
+    return f"{sec(q['ms'])} ({q['batch']})" if q else '—'
+
+def interval(q):return ratio(q) if q and 'ratio' in q else '—'
+
+def output(lines,log,proofs,runs):
+    doc=read('checks/sites_stats.json')
+    cells=doc['cells']
+    freeze=read('checks/sites_freeze.json')
+    intro=['## Position sampling on fresh cases','']
+    row=[];details=[];controls=[];sweep=[];failed=[];pod=[];effort=[];trend=[]
+    appendix=['# Position sampling records','',
+              'These are the final configuration records for the fresh-cohort experiment. The [report](REPORT.md) defines errors, methods and cost. The tables include settings that miss the ceiling.','']
+    for label,services in cells.items():
+        f=freeze[label]
+        dev=runs[f['tag']]
+        r=runs['yT'+label]
+        z=services['dense']
+        p,n=r['p'],r['n']
+        x,v=r['mesh']
+        dims=[2*p,n]
+        cap=z['0']
+        peak=lambda d,k:max(max(a[k]) for a in d['quality'])
+        controls.append([*dims,f"{x} × {v}",' × '.join(map(str,r['reference'])),pct(peak(r,'space')),pct(peak(r,'time')),
+                          sec(dev['elapsed']),sec(r['cost']['full']),len(r['omitted'])])
+        for kind in ('Grid','Full','Sample','POD'):
+            a=z['1'].get(kind)
+            b=cap.get(kind)
+            if not b:
+                if kind=='POD' and p==3:continue
+                candidates=[t for t in r['times'].values() if t['spec'][0]==kind and t['mode']=='dense']
+                if candidates:failed.append([*dims,kind,'Test',pct(min(t['peak'] for t in candidates))])
+                else:
+                    q=[t['peak'] for k,t in dev['screen'].items() if k.startswith(kind+'_') and t['peak']]
+                    if q:failed.append([*dims,kind,'Development',pct(min(q))])
+                continue
+            _,u,m,l,*_=b['spec']
+            if kind=='Grid':
+                cells0=(u*m)**p
+                sz=num(cells0);sites='—';work='—';cost='—'
+            else:
+                w,h=stage(p,b)
+                sz=f"{u} × {m}" if kind!='POD' else num(r['pod_rank'])
+                sites=f"{num(l**p)}/{num(x**p)}"
+                work=f"{num(w)} / {num(w+h)}"
+                cost=sec(b['setup'])
+                effort.append([*dims,kind,sz,sites,num(w),num(h),b['steps'],sec(b['ms'])])
+            row.append([*dims,kind if kind!='Grid' else b['spec'][0],sz,sites,work,
+                        f"{pct(b['med'])} / {pct(b['peak'])}",clock(a),interval(a),clock(b),interval(b),cost,num(b['pay']) if b.get('pay') else '—'])
+        for mode,sets in services.items():
+            for kind in ['Grid','Full','Sample','POD','Real','FFT','Delta','FFT4','Delta4']:
+                best=sets['0'].get(kind)
+                if not best:continue
+                single=sets['1'].get(kind)
+                a0=best['spec']
+                details.append([*dims,L[mode],kind,*[sec(sets[str(B)][kind]['ms']) if kind in sets[str(B)] else '—' for B in [1,2,8,64]],
+                                best['batch'],pct(best['med']),pct(best['peak']),interval(single),interval(best),num(best['pay']) if best.get('pay') else '—'])
+        for k in ['Full','Sample','POD']:
+            result=[(spec,count) for spec,count in f['picks'] if spec[0]==k]
+            if not result:continue
+            s0=result[0][0]
+            label0='_'.join(map(str,[*s0[:3],s0[3]-1,64,16]))
+            before=dev['screen'].get(label0)
+            passes=[dev['screen']['_'.join(map(str,[*a,c]))]['peak'] for a,c in result]
+            sweep.append([*dims,k,' × '.join(map(str,s0[1:3])),s0[3],pct(before['peak']) if before and before['peak'] else '—',
+                          ' / '.join(f"{a[-1]}b {c}" for a,c in result),pct(max(passes))])
+        appendix.extend([f'## {2*p}D at side {n}','',
+                         f"Development job {dev['job_id']} and test job {r['job_id']}. The committed [selection](checks/sites_freeze.json) links the training and development record to the timed settings.",''])
+        table(appendix,['Development setting','Cases reached','Worst observed','Pass'],
+              [[k,t['count'],pct(t['peak']) if t['peak'] is not None else 'Nonfinite',t['ok']] for k,t in dev['screen'].items()])
+        table(appendix,['Test setting','ms per query','Median','Worst','Above threshold','Slow calls'],
+              [[k,sec(t['ms']),pct(t['med']),pct(t['peak']),t['misses'],int(np.sum(np.asarray(t['timing'])>3*np.median(t['timing'])))] for k,t in r['times'].items()])
+        if r['omitted']:table(appendix,['Omission','Memory gate','Bytes'],[[k,*x] for k,x in r['omitted'].items()])
+    intro.extend(answer(cells,runs))
+    intro+=['![Speed and position samples](figures/sites.png)','',
+            '### Complete distribution at every output','',
+            'The grid row names the fastest qualifying grid by throughput. Its size counts source cells. Reduced sizes give position × velocity ranks or the number of POD modes. Sites count online nonlinear quadrature points over all training positions. Work shows site contractions and then principal matrix products including those contractions, in multiply-accumulates per RK stage. For POD add both basis transformations described below. Errors describe the throughput winner. Clocks are milliseconds per query with batch size in parentheses. Each speed ratio uses the fastest eligible grid in its own column. Above unity favors the row. A dash in payback means no positive savings or no fit.','']
+    table(intro,['Dim','Side','Solver','Size','Sites','Site / total work','Median / worst','Latency','Grid / row','Throughput ms','Grid / row','Fit s','Payback'],row)
+    intro.extend(['[All settings, missed targets and memory exclusions](SITES-MENU.md)',''])
+    if failed:
+        intro+=['For a failure the table shows the best observed maximum on the failed step of the study. Early development stops give only a lower bound.','']
+        table(intro,['Dim','Side','Model','Stage','Observed miss'],failed)
+    intro.extend(scaling(cells,runs))
+    intro.extend(methods(r,doc,runs,proofs))
+    table(intro,['Dim','Side','Train','Reference','Space gap','Time gap','Development s','Fit s','Memory skips'],controls)
+    intro+=['The previous side is the next smaller integer quadrature side at the screening step count. A blank means no smaller site rule was needed for this row. The last column gives the worst across selected precisions and outputs on development.','']
+    table(intro,['Dim','Side','Method','Support','Site side','Previous error','Bits and steps per interval','Dev worst'],sweep)
+    intro.extend(['### Query cost versus batch size','',
+                  'The best eligible time per query in milliseconds is shown for each batch. Accuracy, throughput ratio and payback refer to the fastest batch. Single ratios use the fastest single-query configuration. Native state latency excludes decoding. Charge and energy and the distribution include output at every requested time.',''])
+    table(intro,['Dim','Side','Output','Method',1,2,8,64,'Best batch','Median','Worst','Single ratio','Throughput ratio','Payback'],details)
+    glossary=['- Site means a position used to evaluate the force coupling. Full uses all training sites. Sample uses a uniform off-mesh rule. POD evolves one coefficient per full phase-space function.',
+              '- A development identifier lists model, ranks or source sides, sampled side for reduced models, precision in bits and steps per interval. A timed identifier adds service and batch. Slow calls exceed three times the setting median. A memory exclusion records an estimate or compiled allocation size.',
+              '- Common returns density and field energy. State returns the native final state. Dense returns the distribution. The error is a relative discrepancy over the output times. A miss is any case exceeding the target.']
+    appendix.extend(['## Glossary','',*glossary])
+    emit('SITES-MENU.md',appendix)
+    lines[2:2]=intro
+    log[2:2]=intro[:intro.index('### Query cost versus batch size')]
+
+def methods(r,doc,runs,proofs):
+    count=len(r['params'])
+    z=[a for k,a in proofs.items() if k.startswith('y')]
+    quality=max(max(max(v['space']),max(v['time'])) for k,b in runs.items() if k.startswith('y') for v in b['quality'])
+    largest=max(b['n'] for k,b in runs.items() if k.startswith('y') and b['p']==3)
+    return ['### What was frozen and checked','',
+        f"Each dimension has {count} fresh cases. The same cases recur at every side. Training and development each used {count} cases for the factor models. We kept the earlier nonlinear beam family and horizon $T={r['T']}$. We froze ranks, quadrature sides, admissible grids and precision-specific steps before drawing the cohort. Only training data entered the fits. The largest refinement gap in the checked subset was {pct(quality)}. The refinement checks use the first {len(r['quality'])} cases per panel. They are sensitivity checks, not rigorous error bounds.",'',
+        'A case passes development only when every distribution, charge and energy error meets the 0.8% ceiling. The grid search uses the same finite source list for each method, screening until two pass, testing their smaller neighbours and retaining the two smallest passes. Each reduced model takes the first passing rank pair in its registered menu. We scan every smaller quadrature side at that rank, then bisect steps for every method, including both precisions. These are discrete menu minima. Faster untested grids or rank pairs could exist. Each test service requires all cases at or below 1%. A failed service is excluded even if the median passes. Timings use the fastest passing frozen candidate separately for each service, with the same development protocol across services.','',
+        r'The factor state is a matrix with $r$ position and $m$ velocity directions. The position functions $X$ and Poisson response $G$ are interpolated onto $S$ equally spaced sites in all $p$ position dimensions. We integrate the equilibrium forcing with precomputed $X^T G$. Only the nonlinear force needs samples. Its two tall matrix products cost $2pSrm$. Streaming and the velocity projection contribute $prm(r+2m)$ more. These are work proxies, excluding vector operations, projection of initial data and reconstruction. A tensor rule still multiplies its side count across axes.','',
+        'The sampled POD surrogate also uses this nonlinear rule. It expands and projects the coefficient vector in the larger support at each stage. Multiply the number of POD modes by twice the support size for the extra work. The earlier failed trajectory and expensive fit motivated the registered exclusion in the highest dimension.','',
+        f"All clocks use {r['gpu']}. Each comparison uses a single allocation. The reference solution uses fourth-order composition in double precision. For the largest 6D side ({largest}), cached transferred perturbations use single precision after a round-trip check. The score accumulates in double. Development timing includes references and search. Offline fit covers data generation, factorization, operators and first construction for that row. Payback divides this cost by the per-query throughput saving in that allocation, excluding selection. It is an estimate for repeat use.",'',
+        f"Take the median synchronized time per query across repetitions and then groups. The largest batch cycles through the cohort. Hardware limits and conservative work-buffer allowances exclude some sizes. Intervals give central 95% ranges over {doc['B']:,} bootstrap draws with seed {doc['seed']}. Resample groups through shared case indices and resample timing repetitions, repeating the minimum over eligible settings and batches. With a single group the interval covers timing noise alone. Neither the accuracy cutoff nor its uncertainty is resampled.",'',
+        f"CPU replay reconstructed {sum(q['summary']['traces'] for q in z)} sets of velocity samples from saved projected rows. The largest absolute discrepancy was {max(q['summary']['gap'] for q in z):.3g}. Full error replay uses archived GPU block sums and energy traces. Each job also tested a passing trajectory on a fixed sub-lattice. All {sum(q['gate']['swap']['failed'] for q in z)} swaps and {sum(q['gate']['shift']['failed'] for q in z)} shifts exceeded the error target. The checks do not recompute the entire reference.",'']
+
+def scaling(cells,runs):
+    """All performance changes below use only within-job speed ratios."""
+    out=['### Resolution, dimension and the work inside a stage','',
+         'Read across each row in the order shown. Grid cells count the source grid of the fastest eligible dense solver at its best batch. Requested values per frame count output points, including interpolated values. A changing source can reflect a different method, precision or batch. Only ratios measured inside a job enter the speed trends.','']
+    grids=sorted({int(k[1:]) for k in cells})
+    dimensions=sorted({int(k[0]) for k in cells})
+    cols=['Comparison','Order','Values per frame','Source cells','Unknowns','Full sites','Sampled sites','Sampled work','Grid / full','Grid / sampled','Full / sampled']
+    rows=[]
+    for axis,levels in [('dimension',grids),('side',dimensions)]:
+        for v in levels:
+            labels=[k for k in sorted(cells) if (int(k[1:]) if axis=='dimension' else int(k[0]))==v]
+            if len(labels)<2:continue
+            seqs=[]
+            for k in labels:
+                p,n=int(k[0]),int(k[1:])
+                r=runs['yT'+k]
+                z=cells[k]['dense']['0']
+                opts={s[0]:s for s,c in r['freeze']['picks']}
+                spec=opts['Sample']
+                g=z['Grid']['spec']
+                a=z.get('Sample')
+                b=z.get('Full')
+                seqs.append([2*p if axis=='dimension' else n,num(n**(2*p)),num((g[1]*g[2])**p),
+                            num(spec[1]*spec[2]),num(r['mesh'][0]**p),num(spec[3]**p),
+                            num(sum(stage(p,{'spec':spec}))),
+                            f"{b['ratio']:.3f}×" if b else 'Miss',f"{a['ratio']:.3f}×" if a else 'Miss',
+                            f"{b['ms']/a['ms']:.3f}×" if a and b else '—'])
+            rows.append([f'Side {v}' if axis=='dimension' else f'{2*v}D',*[seq(s) for s in zip(*seqs)]])
+    table(out,cols,rows)
+    out+=['Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.','']
+    return out
+
+def answer(cells,runs):
+    q=next(iter(cells))
+    count=len(runs['yT'+q]['params'])
+    return [f"Fresh results here use {count} new inputs per dimension. Slower and failed configurations are included in the linked menu.",'']

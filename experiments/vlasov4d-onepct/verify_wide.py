@@ -143,3 +143,84 @@ def development(out,r,gate):
                 space=max(peaks['space']),temporal=max(peaks['half'])/15,
                 table={m:max(peaks[m]) for m in table})
 
+
+
+def reference(out,r,gate):
+    p=r['d']
+    z=np.random.default_rng(2026122620+p).random((4,4+4*p))
+    gate.compare(z,r['params'])
+    data=[dict(np.load(out/f'c{i}.npz')) for i in range(4)]
+    summary=[]
+    for i,y in enumerate(data):
+        row=r['rows'][i]
+        diagnostic(y,row,p,gate)
+        gate.compare(field(y['rho'],z[i]),y['energy'])
+        gate.compare(y['raw'],data[i-1]['raw'],'swap')
+        gate.compare(np.roll(y['raw'],1,0),y['raw'],'shift')
+        metrics=[]
+        for tag in ('space','half','lin'):
+            q=norm(y[tag+'b'])
+            gate.compare(q,row[tag])
+            metrics.append(q.max())
+        summary.append(metrics)
+    e=np.array(summary)
+    return data,dict(space=e[:,0].max(),temporal=e[:,1].max()/15,linear=e[:,2],linear_median=np.median(e[:,2]))
+
+
+def check_detail(y,data,p,n,last):
+    count=1 if last else 4
+    B=2*n*count
+    raw=y[B:B+count*3**(2*p)]
+    e=norm(y[:B].reshape(count,2,n))
+    if last:return np.repeat(e,6),raw.reshape(count,-1)
+    i=B+len(raw)
+    g=y[i:i+B].reshape(count,2,n).sum(-1)
+    ene=y[i+B:i+B+4]
+    h=np.sqrt(np.max(g[:,0])/np.max(g[:,1]))
+    a=max(abs(ene-data['energy']))/max(abs(data['energy']))
+    return np.r_[e,h,a],raw.reshape(count,-1)
+
+
+def screen(out,r,gate):
+    data,ref=reference(out,r,gate)
+    p=r['d']
+    n=r['mesh'][0]
+    records={}
+    for f in sorted(out.glob('proof*.npz')):
+        records.update(dict(np.load(f)))
+    peaks={}
+    for label,z in r['trials'].items():
+        raw=[]
+        last=label.startswith('last_')
+        for i,val in enumerate(z['errors']):
+            e,s=check_detail(records[label][i],data[i],p,n,last)
+            gate.compare(e,val)
+            raw.append(s)
+        if len(raw)>1:
+            gate.compare(raw[0],raw[1],'swap')
+            if not last:gate.compare(raw[0],np.roll(raw[0],1,0),'shift')
+        a=np.asarray(z['errors'])
+        peak=[a[:,:4].max(),a[:,4:].max()] if len(a)==4 else [1e30]*2
+        gate.compare(peak,z['peak'])
+        peaks[label]=peak
+    counts=[]
+    for label,services in r['picks'].items():
+        method,bits=label.split('_')
+        hi=10 if method.endswith('4') else 40
+        for mode,points in services.items():
+            for x,v,num in points:
+                last=mode=='state'
+                def passed(x,v,c):
+                    k=('last_' if last else '')+f'{method}_{x}_{v}_{bits}_{c}'
+                    return peaks[k][int(mode=='common')]<=.01
+                assert passed(x,v,num)
+                assert num==1 or not passed(x,v,num-1)
+                for axis,sides in enumerate([[4,6,8,10,12,16,20,24],[8,12,16,20,24,28,32,40]]):
+                    pair=[x,v]
+                    i=sides.index(pair[axis])
+                    if i:
+                        pair[axis]=sides[i-1]
+                        if passed(*pair,hi*(4 if last else 1)):
+                            assert any(j[:2]==pair for j in points)
+                counts.append(num)
+    return dict(quality=ref,choices=r['picks'],count=len(peaks),cutoffs=len(counts),odd=sum(t%2 for t in counts))

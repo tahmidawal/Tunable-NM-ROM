@@ -29,6 +29,16 @@ if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
   cmp "runs/$fit/output/bank$d.npz" "$D/bank$d.npz"
  done
 fi
+if [[ $panel == benchL* ]]; then
+ for d in 1 2 3; do
+  for pair in "bank.npz pod$d.npz" "result.json fit$d.json"; do
+   read -r from to <<< "$pair"
+   src="runs/wMore$d/output/$from"
+   git show "$commit:experiments/vlasov4d-onepct/$src" > "$D/$to"
+   cmp "$src" "$D/$to"
+  done
+ done
+fi
 if [[ $panel == raceL* ]]; then
  for d in 1 2 3; do
   fit=sFit$d

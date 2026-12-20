@@ -74,13 +74,13 @@ def axes(d,x,v,dtype):
     return vel,phase
 
 
-def grid(z,Z,v,count,frames,method):
+def grid(z,Z,v,count,frames,method,omega=None):
     d=(len(z)-4)//4
     x=round(Z.shape[1]**(1/d))
     k,h,t,c=params(z)
     delta=method.startswith('Delta')
     local=method.startswith('Real')
-    dt=T/(count*4)
+    dt=T/(count*frames)
     dt=j.asarray(dt,z.dtype)
     F=bg(z,v)
     A=(c@Z).real.reshape((x,)*d)
@@ -124,10 +124,17 @@ def grid(z,Z,v,count,frames,method):
             if w!=1:
                 y=kick(dm.drift(y,mid,d),(1-2*w)*dt)
                 y=kick(dm.drift(y,mid,d),w*dt)
-            return dm.drift(y,half*half,d)
+            y=dm.drift(y,half*half,d)
+            if omega is not None:
+                f=(y-F).reshape(x**d,-1)
+                A=j.linalg.qr(f@omega)[0]
+                B=j.linalg.qr(f.T@A)[0]
+                A=j.linalg.qr(f@B)[0]
+                y=(A@(A.T@f)).reshape(y.shape)+F
+            return y
         finish=lambda z:dm.drift(z,j.conj(half),d)
     def chunk(y,_):
-        y=jax.lax.fori_loop(0,count*(4//frames),step,y)
+        y=jax.lax.fori_loop(0,count,step,y)
         return y,finish(y)
     out=jax.lax.scan(chunk,y,None,length=frames)[1]
     return out if delta else out-F
@@ -142,11 +149,11 @@ def lin(z,v,count,frames,Q):
     a=[Q[:,i].reshape((len(Q),)+(1,)*d) for i in range(d)]
     dot=sum(a[i]*dm.axis(vel,i,d) for i in range(d))
     deriv=sum(a[i]*prod(dm.axis(D if l==i else H,l,d) for l in range(d)) for i in range(d))
-    dt=j.asarray(T/(count*4),z.dtype)
+    dt=j.asarray(T/(count*frames),z.dtype)
     b=1j*dt*deriv.reshape(len(Q),-1)*(12/v)**d/(k*j.sum(Q*Q,1,keepdims=True))
     half=j.exp(-.5j*dt*k*dot.reshape(len(Q),-1))
     def chunk(y,_):
-        y=jax.lax.fori_loop(0,count*(4//frames),lambda _,g:(g+b*g.sum(1,keepdims=True))*half**2,y)
+        y=jax.lax.fori_loop(0,count,lambda _,g:(g+b*g.sum(1,keepdims=True))*half**2,y)
         return y,y*j.conj(half)
     return jax.lax.scan(chunk,c[:,None]*bg(z,v).ravel()*half,None,length=frames)[1]
 

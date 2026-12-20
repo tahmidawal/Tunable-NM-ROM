@@ -38,7 +38,7 @@ def lookup_data(train):
 def weights(z,data,name):
     a,B,scale,R,Q=data
     f=features(z)
-    base=j.append(j.ones(1),f)@B
+    base=j.append(j.ones(1,dtype=f.dtype),f)@B
     if name=='Affine': return base
     if name=='Kernel': return base+j.exp(-j.sum((a-f)**2,1)/scale)@R
     return (1+f@a.T/a.shape[1])**2@Q

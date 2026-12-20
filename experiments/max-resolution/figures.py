@@ -99,8 +99,8 @@ def scale(p,role,folder):
 
 def snapshots(p,role,folder):
     names=p.models+p.methods
-    sides=SNAPS[p.d]
-    fig,axs=plt.subplots(1,len(sides),figsize=(18 if p.d==3 else 16,8.3),sharey=True)
+    sides=[8192,16384,32768] if p.cfg.get('tiled') else SNAPS[p.d]
+    fig,axs=plt.subplots(1,len(sides),figsize=(20 if len(sides)==3 else 16,8.3),sharey=True)
     fig.subplots_adjust(left=.08,right=.98,bottom=.24,top=.72,wspace=.1)
     title(fig,p.name+'   /   '+ROLES[role],
           'Bars show median query time on one H200. Labels give the median peak error on the sampled reference grid.')

@@ -37,6 +37,9 @@ def burn(seconds):
 def sample(y, L, cfg):
     n, d = cfg['score'], cfg['d']
     if isinstance(y,tuple):
+        if d==2:
+            assert len(y)==64 and all(v.shape==(6,2,L//64,L) and v.dtype==j.float64 for v in y)
+            return j.concatenate([v[...,::L//n,::L//n] for v in y],axis=2)
         assert d==4 and len(y)==n==32 and L%n==0
         assert all(v.shape==(2,L//n,L,L,L) and v.dtype==j.float64 for v in y)
         return j.concatenate([v[:,::L//n,::L//n,::L//n,::L//n] for v in y],axis=1)
@@ -259,6 +262,13 @@ class Study:
         else:
             p.cfg['full']=steps
             fn=p.full(m,name)
+            if cfg.get("tiled") and m>=16384 and name=="CNAB2":
+                dummy=jax.ShapeDtypeStruct((2,m,m),j.float64)
+                mem=p.spectral(m,steps).lower(dummy,j.float64(.001)).compile().memory_analysis()
+                fp["compiler_bytes"]=int(mem.temp_size_in_bytes+mem.output_size_in_bytes+mem.argument_size_in_bytes)
+                if fp["compiler_bytes"]+12_000_000_000>fp["limit"]:
+                    self.skip("compiled memory",**about)
+                    return
             if cfg["d"]==4 and m>=160:
                 from plasma import p as physics
                 a,k=p.inputs(m,0)
@@ -396,7 +406,8 @@ class Study:
 
 
 def main(tag):
-    cfg=dict(PLAN['panels'][tag],count=PLAN['dev']+PLAN['cases'])
+    from a2 import config
+    cfg=config(tag,PLAN)
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision=='highest'
     print('x64=True precision=highest',flush=True)
@@ -408,7 +419,7 @@ def main(tag):
     result=dict(panel=tag,plan=PLAN,config=cfg,commit=os.environ['SOURCE_COMMIT'],job=job,
                 gpu=gpu,jax_backend=jax.default_backend(),version=jax.__version__,
                 precision='highest',dtype='float64',rows=[],skips=[],choices={},coarse={},search={},setups=[])
-    Study(tag,cfg,result,clock()+3600*int(os.environ['MR_HOURS'])-120).execute()
+    Study(tag.removesuffix("x"),cfg,result,clock()+3600*int(os.environ['MR_HOURS'])-120).execute()
 
 
 if __name__=='__main__':

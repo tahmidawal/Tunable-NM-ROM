@@ -4,7 +4,7 @@ source "$(dirname "$0")/common.sh"
 GPU=${2:-h200}
 [[ $GPU =~ ^h200$ ]]
 [[ $TAG != b3 || $GPU == h200 ]]
-hours=${3:-$(jq -er ".panels.$TAG.hours" plan.json)}
+hours=${3:-$(jq -er ".panels.${TAG%x}.hours" plan.json)}
 [[ "$hours" =~ ^[1-8]$ ]]
 base=$(git rev-parse --show-toplevel)
 rev=$(git rev-parse HEAD)
@@ -20,7 +20,7 @@ echo "$rev" > "$stage/COMMIT.txt"
 (
   cd "$base"
   lane=experiments/max-resolution
-  files=("$lane"/{plan.json,DESIGN.md,measure.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
+  files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
   case "$TAG" in
   b2|b3)
     p=experiments/jcp-combined
@@ -35,9 +35,9 @@ echo "$rev" > "$stage/COMMIT.txt"
     else
       files+=("$p"/inputs/model_W1024/bank.pkl "$p"/vendor/quad3d/rules/rules.npz)
     fi ;;
-  easy|shear)
+  easy|shear|easyx|shearx)
     p=experiments/conv-ns2d/v2
-    [[ "$TAG" == shear ]] && p=experiments/conv-ns2d/v3
+    [[ "$TAG" == shear* ]] && p=experiments/conv-ns2d/v3
     files+=("$lane"/{fluids,periodic}.py "$p"/{study.json,frozen.npz,flow.py,bank.py,reduced.py,lm.py,fd.py}) ;;
   hard)
     p=experiments/unified-head-span
@@ -55,7 +55,7 @@ echo "$rev" > "$stage/COMMIT.txt"
     cmp "$f" "$stage/$f"
   done
 )
-mem=$(jq -er ".panels.$TAG.mem" plan.json)
+mem=$(jq -er ".panels.${TAG%x}.mem" plan.json)
 sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$TAG/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
 (cd "$stage"; find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
 echo "$A $rev $GPU $hours"

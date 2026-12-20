@@ -129,6 +129,7 @@ def load():
         assert data['panel'] not in panels and 'H200' in data['gpu']
         selection(data)
         panels[data['panel']]=Panel(data)
-    assert set(panels)==set(PLAN['panels'])
+    order=[*PLAN['panels'],'easyx','shearx']
+    assert set(panels)==set(order)
     assert sum(s['seconds'] for s in stats)<=PLAN['budget']
-    return [panels[k] for k in PLAN['panels']],stats
+    return [panels[k] for k in order],stats

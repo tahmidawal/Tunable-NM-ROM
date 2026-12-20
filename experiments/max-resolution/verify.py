@@ -64,7 +64,8 @@ def provenance(folder):
     assert data['commit']==commit and data['job']==job and 'H200' in data['gpu']
     assert data['jax_backend']=='gpu' and data['dtype']=='float64' and data['precision']=='highest'
     assert data['plan']==json.loads(Path('plan.json').read_text())
-    assert data['config']==dict(data['plan']['panels'][data['panel']],count=data['plan']['cases']+data['plan']['dev'])
+    from a2 import config
+    assert data["config"]==config(data["panel"],data["plan"])
     return stat,data
 
 

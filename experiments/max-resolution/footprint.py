@@ -14,6 +14,8 @@ def footprint(cfg,method,n,m,role):
             buffers['tile allowance']=3*1024**3
         elif d==4:
             buffers['factors and tile allowance']=2*1024**3
+        elif cfg.get("tiled"):
+            buffers["slabs and Fourier coefficients"]=4*1024**3
         elif d==3:
             buffers['three complex frame workspaces']=6*d*unit
         else:

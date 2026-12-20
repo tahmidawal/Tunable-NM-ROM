@@ -33,11 +33,11 @@ def summary(panels):
 
 
 def decision(panels):
-    matches=[a for p in panels for k in p.models for a in p.pairs[k]]
+    matches=[a for p in panels if not p.cfg.get("tiled") for k in p.models for a in p.pairs[k]]
     fast=sum(a['verdict']=='faster' for a in matches)
     slow=sum(a['verdict']=='slower' for a in matches)
     ties=sum(a['verdict']=='tie' for a in matches)
-    return (f"**The model was faster in {fast} of {fast+slow+ties} eligible comparisons** against the fastest qualifying coarse solver including interpolation. "
+    return (f"**The model was faster in {fast} of {fast+slow+ties} eligible primary comparisons** against the fastest qualifying coarse solver including interpolation. "
             f"The standard solver was faster in {slow}. Each comparison covers a single family, model and output grid. "
             f"Both held-out median errors had to be at most {pct(PLAN['target'])}. Their actual errors can differ.")
 
@@ -61,13 +61,15 @@ def failed(stats):
 
 
 def model_note(p):
+    if p.cfg.get("tiled"):
+        return "Post-data A2 extension. This separate job rebuilds the same bank output in strips. Its times and fits stand alone. The overlapping sides are repeated measurements, excluded from the primary win count."
     if p.tag=='hard':
         meta=next(v['meta'] for v in p.data['setups'] if v['kind']=='Span')
         rule='relative to the available test space' if meta['relative'] else 'absolute'
         return (f"The bank-only span uses bank side {meta['bank_side']} and {meta['M']:,} tests compressed to {meta['rows']} rows. "
                 f"The energy criterion was {rule}. The least-covered column retained {pct(meta['seen'])} of its full energy. "
                 "The head uses the larger frozen grid and a learned coefficient map. This comparison changes both initialization and bank discretization.")
-    if p.tag=='shear':
+    if p.tag.startswith("shear"):
         return ('This secondary panel keeps the learned bank. On the smaller grids the Fourier decoder removes unresolved frequencies. '
                 'The input projection can alias frequencies there. Treat those results as diagnostics.')
     if p.tag.startswith('b'):
@@ -87,7 +89,7 @@ def detail(p):
         out.append(f"**{LABEL[k]}** was faster at $n$ = {seq(p.wins(k,'faster'))} and slower at $n$ = {seq(p.wins(k,'slower'))}. "
                    f"Unqualified sizes were {seq(bad)}. A dash means the list is empty.")
         out.append(pair_table(p,k))
-    reference='CC' if p.tag.startswith('b') else 'spectral Strang' if p.d==4 else 'spectral strip' if p.tag=='shear' else 'spectral CN/AB2'
+    reference='CC' if p.tag.startswith('b') else 'spectral Strang' if p.d==4 else 'spectral strip' if p.tag.startswith("shear") else 'spectral CN/AB2'
     out.append(f"Starred errors are provisional. The {reference} reference uses side {c['ref'][0]} with {c['ref'][1]} nominal steps. "
                f"Score side {c['score']} uses nested samples. The dagger marks an output with no finer reference. "
                f"Seed {c['seed']} gives {c['outputs']} positive outputs per case through $T={c['T']}$. The development anchor is $n={c['anchor']}$.")

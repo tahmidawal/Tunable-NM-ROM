@@ -138,6 +138,10 @@ class Panel:
                 return jax.lax.map(lambda a:decoder(a[None],c,k,G)[0],w)
             return jax.lax.map(lambda wc:decoder(wc[0][None],wc[1][None],k,G)[0],(w,c))
 
+        if self.cfg.get("tiled"):
+            from a2 import make
+            frames=make(L,self.k,shear)
+
         def solve(ic,u,nu):
             a,c = ic
             if shear:

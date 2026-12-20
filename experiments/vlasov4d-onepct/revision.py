@@ -130,9 +130,17 @@ def common(r,w):
     kind=r['panel'][-2]
     r.update(family=kind,**s.plan(kind))
     r['mesh']=SPLITS[kind][int(r['panel'][-1])]
+    refine=r['panel'].startswith('focus')
+    if refine:
+        import focus
+        r['mesh']=focus.SPLITS[int(r['panel'][-1])]
+        r['screen']={}
     ops=s.prepare(r,w)
     r['params']=s.cohort(r)
     r['menu']={str(n):menu(kind,n) for n in r['mesh']}
+    if refine:
+        r['candidates']={str(n):focus.options(n,menu(kind,n),ARMS) for n in r['mesh']}
+        r['menu']={str(n):[] for n in r['mesh']}
     r['seeds']['shuffle']=2026122070
     rng=np.random.default_rng(r['seeds']['shuffle'])
     for i,(a,k) in enumerate(r['params']):
@@ -142,12 +150,25 @@ def common(r,w):
         for n in r['mesh']:
             start,rho=jax.device_get(s.moments(s.seed_field(kind,n,n,a),k,kind))
             cells=r['menu'][str(n)]
+            screens={}
+            if refine and not i:
+                cells=r['candidates'][str(n)]
+                r['screen'][str(n)]={}
             entry={}
             evidence=dict(init=start,rho0=rho)
             for j0 in rng.permutation(len(cells)):
                 spec=cells[j0]
                 tag=compare.key(spec)
                 invoke=s.model(kind,w,ops,n,r,a,k)[0] if spec[0]=='Bank' else query(spec,kind,n,r,a,k)
+                if refine and not i:
+                    reject=focus.screen(invoke,y,n,evidence)
+                    if reject is not None:
+                        record,screens[tag+'_raw'],screens[tag+'_blocks']=reject
+                        r['screen'][str(n)][tag]=record
+                        print('screen',n,tag,max(record['error'][:,0]),flush=True)
+                        del invoke
+                        continue
+                    r['menu'][str(n)].append(spec)
                 d={}
                 cell=measure(invoke,kind,y,n,k,d,evidence)
                 cell['init']=start
@@ -157,6 +178,10 @@ def common(r,w):
                 entry[tag]=cell
                 print(i,n,tag,np.max(cell['error'][:,0]),np.median(cell['times'],0)[0],flush=True)
                 del d,invoke
+            if refine and not i:
+                for batch in range(0,len(screens),300):
+                    keys=list(screens)[batch:batch+300]
+                    np.savez_compressed(p.OUT/f'rejected{n}part{batch}.npz',**{z:screens[z] for z in keys})
             row[str(n)]=entry
             np.savez_compressed(p.OUT/f'c{i}n{n}.npz',**evidence)
         r['rows'].append(row)

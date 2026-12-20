@@ -21,7 +21,7 @@ def main(attempt, panel):
              dtype='float64', rows=[])
     if panel in ('obfitL','obtestL','symL'):
         import oblique as study
-    elif panel.startswith(('common','fields')):
+    elif panel.startswith(('common','focus','fields')):
         import revision as study
     elif panel.startswith('diag'):
         import diagnose as study

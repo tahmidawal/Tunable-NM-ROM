@@ -1,7 +1,7 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 minutes=$4 mem=$5
-[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|fields|obfit|obtest|sym)[LTN][0-9]*$ ]]
+[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|sym)[LTN][0-9]*$ ]]
 [[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
 test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
 D=stage/$A
@@ -34,7 +34,7 @@ fi
 duration=$(printf '%02d:%02d:00' "$((minutes/60))" "$((minutes%60))")
 (cd "$D"
  sed "s@JOBDIR@$NS/$A@g;s/ATTEMPT/$A/g;s/GPU_TYPE/$gpu/g;s/MEMORY/$mem/;s/DURATION/$duration/;s/PANEL/$panel/" job.in > run.sbatch
- if [[ $panel == symL || $panel == obtestL ]] && [[ $gpu == a100 ]]; then
+ if [[ $panel == symL || $panel == obtestL || $panel == focus* ]] && [[ $gpu == a100 ]]; then
   sed -i "/^#SBATCH --gres=/a #SBATCH --constraint=a100-80G" run.sbatch
  fi
  bash -n run.sbatch

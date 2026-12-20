@@ -18,7 +18,7 @@ fi
 for a in bL bT bNr cL fitN longN fOrder obfit sym obtest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
-for a in runs/r[NLT][0-9]*; do
+for a in runs/[ru][NLT][0-9]*; do
   if test -f "$a/output/COMPLETE"; then
     "$PY" audit.py "${a#runs/}" "${args[@]}"
   elif test -f "$a/accounting.txt"; then

@@ -230,9 +230,9 @@ def audit(name,check=False):
     elif r['panel']=='fieldsL':
         from verify_revision import fields
         summary=fields(out,r,gate)
-    elif r["panel"].startswith(("order","match","common")):
+    elif r["panel"].startswith(("order","match","common","focus")):
         from verify_match import match,order
-        summary=(match if r["panel"].startswith(("match","common")) else order)(out,r,gate)
+        summary=(match if r["panel"].startswith(("match","common","focus")) else order)(out,r,gate)
     else:
         from verify_model import replay
         summary=replay(out,r,gate)

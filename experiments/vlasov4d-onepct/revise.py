@@ -34,21 +34,24 @@ def raw(tag):
 
 
 def generate(check):
-    result=dict(target=TARGET,B=B,seed=SEED,panels={},raw={})
-    for f in sorted(Path('checks').glob('r[NLT][0-9]*.json')):
+    result=dict(target=TARGET,B=B,seed=SEED,panels={},focus={},raw={})
+    for f in sorted(Path('checks').glob('[ru][NLT][0-9]*.json')):
         content=read(f)
         job=content['job']
         kind=job['panel'][-2]
         tag=job['attempt']
         result['raw'][tag]=raw(tag)
         for n,items in content['summary'].items():
-            group=result['panels'].setdefault(kind,{})
+            group=result['focus'] if tag.startswith('uN') else result['panels'].setdefault(kind,{})
             assert n not in group
             p=panel(items,int(n))
             p.update(tag=tag,gpu=job['gpu'],job=job['job'])
             if kind=='N': p['strict']=panel(items,int(n),True)['matches']
+            if tag.startswith('uN'):
+                failed=read(f'runs/{tag}/output/result.json')['screen'][n]
+                p['failed']={name:max(z[0] for z in q['error']) for name,q in failed.items()}
             group[n]=p
-    if result['panels']: write('revised',result,check)
+    if result['panels'] or result['focus']: write('revised',result,check)
 
 
 if __name__=='__main__': generate('--check' in sys.argv)

@@ -57,3 +57,24 @@ def fields(out,r,gate):
         summary[arm]=dict(space=e,time=h,spatial=sx,temporal=st,qualified=bool(ok))
         print(arm,summary[arm])
     return summary
+
+
+def rejects(out,r,n,cases,menu,gate):
+    failed=r['screen'][str(n)]
+    options={'_'.join(map(str,q)) for q in r['candidates'][str(n)]}
+    assert not set(menu)&set(failed) and options==set(menu)|set(failed)
+    assert len(options)==len(r['candidates'][str(n)])
+    seen=set()
+    for file in sorted(out.glob(f'rejected{n}part*.npz')):
+        archive=dict(np.load(file))
+        for key in archive:
+            if not key.endswith('_raw'): continue
+            tag=key[:-4]
+            assert tag not in seen
+            seen.add(tag)
+            cell=failed[tag]
+            score=block_score(archive[tag+'_blocks'])
+            gate.compare(score,cell['error'])
+            assert max(score[:,0])>.01
+            check_raw(cases[0],cases[1],{'raw':archive[key]},tag,'N',n,None,cell,gate)
+    assert seen==set(failed)

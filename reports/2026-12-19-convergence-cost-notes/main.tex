@@ -63,8 +63,8 @@ Ask & Status & Plan \\
 3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \running & Agent~2. \\
 4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \running & Agent~2. \\
 5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
-6. 4D Vlasov--Poisson results; cost against dimension & \running & Agent~3: first reach 1\% error, then dimension scaling. \\
-7. High-dimensional comparators: uniform-grid finite differences only & \running & Agent~3. \\
+6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Dimension scaling: first attempt does not test the idea; rerun in progress. \\
+7. High-dimensional comparators: uniform-grid finite differences only & \running & Agent~3: a plain real-space finite-difference solver is being added. \\
 \bottomrule
 \end{tabularx}
 
@@ -332,6 +332,53 @@ time steps takes Landau from $4.89\%$ to $0.19\%$ and two-stream from $3.33\%$ t
 \clearpage
 
 %======================================================================
+\section{4D Vlasov--Poisson at 1\% (19--20 December)}\label{sec:onepct}
+Agent~3, branch \texttt{exp/2026-12-19-vlasov4d-onepct}; numbers from its \texttt{REPORT.md}, recomputed by an
+independent check that also re-ran the reference with its own solver.
+
+\subsection{Accuracy: done}
+\begin{figure}[h!]\centering
+\includegraphics[width=0.8\textwidth]{vlasov/accuracy.png}
+\caption{Worst error over 12 unseen cases (4 per family), on nine output grids from 32 to 160 points per axis.}
+\end{figure}
+\begin{itemize}
+\item Worst error: Landau $0.28\%$, two-stream $0.16\%$, nonlinear cold beams $0.35\%$. The reference solver's own error is at most about $0.03\%$.
+\item \textbf{Cause of the $4.89\%$ / $3.33\%$ shown on 19 December:} the 64-step time march, and nothing else on that measure. With 512 steps the same model gives $0.21\%$ / $0.15\%$. A second effect shows only on the full grid: evaluating the bank between its training points ($0.81\%\to0.27\%$ for Landau once the output is interpolated).
+\item No retraining was needed for this.
+\end{itemize}
+
+\subsection{Speed at 1\%, largest grid (160 per axis)}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Family & Our model & Fastest standard solver meeting 1\% & Solver time / our time \\
+\midrule
+Landau & $68.7$ ms & linearized solver, $26.1$ ms & $0.38\times$ \\
+Two-stream & $73.9$ ms & coarse grid + interpolation, $38.9$ ms & $0.53\times$ \\
+Nonlinear cold beams & $67.7$ ms & coarse grid + interpolation, $159.9$ ms & $2.36\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item The standard solvers here are held to the $1\%$ threshold, not to our model's error (ours $0.16$--$0.27\%$, theirs $0.44$--$0.92\%$).
+\item \textbf{Nonlinear case, what to quote:} about $2\times$ at $1\%$ on $160^4$ (about $4\times$ if the solver must match our accuracy). It depends on output size: $10.7\times$ at $32^4$, $3.4\times$ at $112^4$, $2.4\times$ at $160^4$. Most of both times is writing the output (ours: 7 ms solve + 61 ms decode; theirs: 46 ms solve + 111 ms interpolation).
+\item The earlier $7.4\times$ required the solver to match our $0.22\%$ on a smaller output. It is not wrong, but it is a stricter match than ``time to $1\%$''.
+\item For the two weak-wave families the model is slower than a standard solver.
+\item Still to do (follow-up running): a plain real-space finite-difference solver as Hari asked (the one used so far applies its stencil through FFTs), and cheaper settings for the nonlinear comparator.
+\end{itemize}
+
+\subsection{Cost against dimension: not answered yet}
+The first attempt reused one 2D (one space, one velocity) bank in 4D and 6D by symmetry of the problem, with the
+same width and quadrature in every dimension, against full 4D and 6D grid solvers. So it does not test whether
+our samples grow like $N$ rather than $N^d$: a 2D grid solve with the same symmetry trick would do as well. A
+linearized solver was faster in every dimension. \textbf{Rerun in progress} on a family that couples the
+directions, with a bank trained per dimension and width and quadrature chosen per dimension.
+
+\subsection{Longer nonlinear run (to $T=0.9$, retrained bank)}
+$0.35\%$ worst error relative to $f$; $1.14\%$ relative to the ripple, just above the target. The limit ($1.13\%$) is
+what the trained bank can represent, not the width or the time step.
+
+%======================================================================
 \section{Things that are easy to misread}\label{sec:caveats}
 \begin{enumerate}
 \item \textbf{The total-time plot is not at 1\% error.} Each side runs at its own accuracy. At the largest grid the
@@ -354,7 +401,7 @@ model's output, and the difference between them, as field plots. Finished and in
 \item[Agent 2: maximum resolution.] Extend every current problem to the largest grids that fit
 (2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
 our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
-\item[Agent 3: 4D Vlasov--Poisson to 1\%.] Bring the linear (Landau, two-stream) and nonlinear cases to at most
+\item[Agent 3: 4D Vlasov--Poisson to 1\%. \partly] Accuracy done and checked; speed at $1\%$ measured; dimension study being redone (Sec.~\ref{sec:onepct}). Bring the linear (Landau, two-stream) and nonlinear cases to at most
 1\% relative error at every grid size, against uniform-grid finite differences, then measure cost against
 dimension. Branch \texttt{exp/2026-12-19-vlasov4d-onepct}.
 \end{description}
@@ -392,6 +439,7 @@ the saved outputs. Slides: \url{https://claude.ai/artifact/Usj9pmediYDZvm6NHGiZA
 error, shear-layer width study and large-grid Vlasov finished and verified. Pseudo-spectral paragraph written.
 \item[19 Dec] Results presented. Seven new asks (Sec.~\ref{sec:status}). This document started; three agents launched (Sec.~\ref{sec:next}).
 \item[19 Dec, later] Problem gallery finished and checked (Sec.~\ref{sec:gallery}). Cause of the $4.89\%$ Vlasov timing error found: too few time steps.
+\item[20 Dec] 4D Vlasov--Poisson reaches $0.16$--$0.35\%$ on unseen cases (checked). Nonlinear speedup at $1\%$ is about $2\times$, not $7.4\times$. First dimension study does not test the hypothesis; follow-up launched.
 \end{description}
 
 \end{document}

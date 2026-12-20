@@ -144,7 +144,7 @@ def square_menu(p):
 
 
 def study_label(p):
-    return ('A8' if p.cfg.get('extended') else 'A7')+' · '+p.name
+    return p.study+' · '+p.name
 
 
 def menus(p):
@@ -264,7 +264,7 @@ GLOSSARY=h.GLOSSARY+r'''
 - **Spread and band** give the typical range of repeated measurements relative to their median and the tolerance for calling two timings a tie. A verdict of “only” means only that method met the error rule. A timing ratio then has no interpretation at the target.
 - **Batch, gain and ↑** describe simultaneous requests, single latency divided by per-request batch time, and sensitivity to overhead or low device utilization. “Same” in a stage chart means an identity conversion.
 - **Reference disagreement and !** mean maximum relative difference from a second reference, and a warning where this exceeds the registered threshold. A shifted sample includes nodes displaced in each coordinate. Combined error takes a maximum across the two sample sets.
-- **A4, A7 and A8** identify the previous protocol, primary fresh comparison and wider Burgers square search in the design. Their clocks stay separate. **Kinetic** refers to the Vlasov–Poisson problems. **Nyquist** is the highest frequency represented on an even grid.
+- **A4, A7, A8 and A9** identify the previous protocol, primary fresh comparison, wider Burgers square search and larger three-dimensional flow search. Their clocks stay separate. **Kinetic** refers to the Vlasov–Poisson problems. **Nyquist** is the highest frequency represented on an even grid.
 '''
 
 
@@ -329,6 +329,35 @@ def reissued(ps):
     return ' '.join(notes)
 
 
+def extended_flow(ps,wide):
+    p=next(p for p in ps if p.tag=='hard')
+    def best(a):
+        return min((r for r in a.data['rows'] if r['dev'] and not r['model'] and r['accepted']),key=worst)
+    a,b=map(best,(p,wide))
+    g=wide.rank['Standard']['strict']
+    assert not p.rank['Standard']['strict']['order']
+    return (f"In A7 the smallest development maximum for the spectral solver was {pc(worst(a))} at {brief(a)}. "
+            "With no strict pass, its minimum-error setting is shown only as a diagnostic. "
+            f"After seeing that boundary we added larger sources for both sides in A9 and increased K from {p.K} to {wide.K}. "
+            f"The larger menu had {g['n']} strict spectral development passes and a lowest maximum of {pc(worst(b))} at {brief(b)}. "
+            "This is a post-data sensitivity on the same cases. Within it, blind means the wider search selects on development alone. "
+            "Its timings stay in their own allocation and its results do not change the primary counts.")
+
+
+def wider_tables(p,title,note):
+    lines=['## '+title,note,f"Job [{p.data['job']}]({p.path}) uses K = {p.K}.",menus(p)]
+    for fb in (False,True):
+        for rule in RULES:
+            if fb and not any(p.distinguish(k,rule,True) for k in p.models):
+                continue
+            lines+=['### '+RULE[rule]+' · wider search · '+('optimistic' if fb else 'blind'),
+                    pairs([p],rule,fb),stage_rows([p],rule,fb),batch_table([p],rule,fb)]
+            for k in p.models:
+                if not fb or p.distinguish(k,rule,True):
+                    lines+=['#### '+p.name_for(k),sizes(p,k,rule,fb)]
+    return lines
+
+
 def render(panels,old,folder):
     fig.render7(panels,folder)
     for p in old:
@@ -390,6 +419,8 @@ def build(ps,stats,a4,old,prior,nfig,extra):
     wider=('The first development screen reached its cheapest bank width and smallest CC grid. '
            'A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. '
            'This sensitivity is outside the primary comparison. Its times are paired only within its own job.')
+    square,flow=sorted(extra,key=lambda p:p.study)
+    flow_note=extended_flow(ps,flow)
     audit=h.audits(stats,ps+extra)
     prior_text,old_band,source,withdrawal=h.reassess(a4)
     lines=['# How long does each solver take before returning the requested grid?',
@@ -402,6 +433,8 @@ def build(ps,stats,a4,old,prior,nfig,extra):
            biggest(ps,'median',False),h.plot('overview','Blind comparison before output and full times by size'),
            output_verdicts(ps,'median',False),
            '## Blind selection with both median and worst at target',headline(ps,'strict'),
+           'Neither flow cube comparison has a qualifying spectral setting on the primary development menu. '
+           'Its displayed time is diagnostic. The separate larger-source check below tests this limit.',
            pairs(ps,'strict',False),biggest(ps,'strict',False),h.plot('strict-overview','Blind worst-case selection'),
            output_verdicts(ps,'strict',False),'### Double shear and the bank-only flow',reissued(ps),focus(ps),
            '## What happens when queries are batched?',batch,batch_note(ps)]
@@ -453,12 +486,8 @@ flowchart LR
         lines+=['### '+RULE[rule]+' · optimistic',headline(ps,rule,True),pairs(ps,rule,True),
                 h.plot(slug+'-fallback',RULE[rule]+' replacements'),output_verdicts(ps,rule,True),
                 stage_rows(ps,rule,True),batch_table(ps,rule,True)]
-    lines+=['## Separate Burgers square menu check',wider,menus(extra[0])]
-    for rule in RULES:
-        lines+=['### '+RULE[rule]+' · wider search',pairs(extra,rule,False),stage_rows(extra,rule,False),batch_table(extra,rule,False),sizes(extra[0],'Model',rule,False)]
-        if extra[0].distinguish('Model',rule,True):
-            lines+=['Optimistic replacement on the wider search',pairs(extra,rule,True),stage_rows(extra,rule,True),
-                    batch_table(extra,rule,True),sizes(extra[0],'Model',rule,True)]
+    lines+=wider_tables(square,'Separate Burgers square menu check',wider)
+    lines+=wider_tables(flow,'Separate three-dimensional flow menu check',flow_note)
     lines+=['## Execution and checks',cost,audit,
             'Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, '
             'checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. '
@@ -484,7 +513,8 @@ flowchart LR
            '#### Batched queries',batch,batch_note(ps),batch_table(ps,'median',False),
            '#### Direct float32 diagnostic',precision(ps+extra),
            '#### Optimistic replacements',fallback,pairs(ps,'median',True),pairs(ps,'strict',True),
-           '#### Separate Burgers square check',wider,pairs(extra,'median',False),pairs(extra,'strict',False),
+           '#### Separate Burgers square check',wider,pairs([square],'median',False),pairs([square],'strict',False),
+           '#### Separate flow cube check',flow_note,pairs([flow],'median',False),pairs([flow],'strict',False),
            '#### Withdrawals and checks',prior_text,old_band,withdrawal,refnote,kinetic(ps),audit,h.attempts(stats),
            'The Tufts namespace is `max-resolution`. Reproduction files are in `experiments/max-resolution/`. '
            'The main uncertainties are the small sample, finite menus, overhead sensitivity and lack of fine-grid truth. '+references]

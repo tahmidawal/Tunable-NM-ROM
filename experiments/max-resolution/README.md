@@ -2,7 +2,7 @@
 
 Read [the registered design and amendments](DESIGN.md), [the report](REPORT.md), [the point table](points.csv) and [the paired comparisons](comparisons.csv). Only jobs with a successful local verification contribute to timing plots. Screens that failed a numerical gate stay in the point table. Files in `checks/` cover tiny smoke tests and earlier development checks.
 
-The primary protocol is A7 in [delivery7.json](delivery7.json) with the exact schedule expansion in [menu7.py](menu7.py). Jobs end in `q_1`. A8 (`b2q_2`) checks the sensitivity of Burgers 2D to an expanded search in another H200 allocation on the same cases. The earlier reports are archived in Git at `155c7072eb` and `09381df4f3`. Their headline verdicts are superseded. The first study's coarse Vlasov errors did not test the interpolated field.
+The primary protocol is A7 in [delivery7.json](delivery7.json) with the exact schedule expansion in [menu7.py](menu7.py). Jobs end in `q_1`. A8 (`b2q_2`) expands the Burgers 2D search at the cheap end. A9 (`hardq_2`) raises the 3D flow source limit after the primary spectral solver had no strict development pass. These checks reuse cases in separate H200 allocations and contribute no additional primary comparisons. The earlier reports are archived in Git at `155c7072eb` and `09381df4f3`. Their headline verdicts are superseded. The first study's coarse Vlasov errors did not test the interpolated field.
 
 ## Reading the results
 

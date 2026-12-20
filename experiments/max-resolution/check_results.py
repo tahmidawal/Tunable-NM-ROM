@@ -59,7 +59,7 @@ def check(points,pairs):
         row=idx[r['cell']]
         assert data['gpu']==r['gpu'] and data['precision']==r['precision']
         assert (row['method'],row['mesh'],row['steps'],row['side'])==(r['method'],int(r['mesh']),int(r['steps']),int(r['n']))
-        assert r['study']==('A8' if data['config'].get('extended') else 'A7')
+        assert r['study']==({'hard':'A9','b2':'A8'}[data['panel']] if data['config'].get('extended') else 'A7')
         times,sp,e,w,lats=stats(row)
         assert (job,r['cell']) not in values
         values[job,r['cell']]=times,sp,e,w
@@ -161,6 +161,7 @@ def main():
     results=check(points,pairs)
     assert sum(results['A7','median','blind'].values())==8
     assert sum(results['A8','median','blind'].values())==1
+    assert sum(results['A9','median','blind'].values())==2
     print(len(points),'timed cells,',len(pairs),'paired rows')
     for group,v in sorted(results.items()):
         print(*group,dict(v))

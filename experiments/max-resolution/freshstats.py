@@ -57,6 +57,7 @@ class Panel:
         self.cfg=c=d['config']
         self.name=c['name']
         self.tag=d['panel']
+        self.study=('A9' if self.tag=='hard' else 'A8') if c.get('extended') else 'A7'
         self.d=c['d']
         self.sides=c['sizes']
         self.models=list(c['models'])
@@ -116,7 +117,7 @@ class Pair:
                      'standard only' if self.b_ok else 'neither')
 
     def data(self):
-        x=dict(study='A8' if self.p.cfg.get('extended') else 'A7',family=self.p.tag,model=self.name,rule=self.rule,selection='optimistic' if self.adaptive else 'blind',
+        x=dict(study=self.p.study,family=self.p.tag,model=self.name,rule=self.rule,selection='optimistic' if self.adaptive else 'blind',
                part=self.what,series=self.series,job=self.p.data['job'],n=self.n,K=self.p.K,
                ref_disagreement=self.p.refgap(self.n),ratio=self.q,margin=self.margin,band=self.band,verdict=self.result)
         for i,(k,r) in enumerate(zip(['model','standard'],[self.a,self.b])):
@@ -155,7 +156,8 @@ def load():
         assert p.tag not in panels
         panels[p.tag]=p
     assert set(panels)==set(A7['panels'])
-    assert len(extra)==1 and extra[0].data['parameters']==panels['b2'].data['parameters']
+    assert sorted(p.tag for p in extra)==['b2','hard']
+    assert all(p.data['parameters']==panels[p.tag].data['parameters'] for p in extra)
     return [panels[t] for t in PLAN['panels']],stats,extra
 
 
@@ -181,7 +183,7 @@ def exports(panels):
         for r in d['rows']:
             lats=grid_errors(r)
             batch=r['series']=='batch'
-            data=dict(study='A8' if c.get('extended') else 'A7',panel=p.tag,job=d['job'],gpu=d['gpu'],commit=d['commit'],jax_backend=d['jax_backend'],
+            data=dict(study=p.study,panel=p.tag,job=d['job'],gpu=d['gpu'],commit=d['commit'],jax_backend=d['jax_backend'],
                 seed=c['seed'],dtype=d['dtype'],precision=d['precision'],series=r['series'],cell=r['id'],choice=r['source'],
                 dev=r['dev'],method=r['method'],width=r['width'],quadrature=r['rule'],steps=r['steps'],
                 input_side=r['work'],mesh=r['mesh'],K=c['interface'] if r['series']=='single' or batch else None,

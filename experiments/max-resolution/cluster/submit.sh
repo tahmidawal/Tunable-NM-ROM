@@ -7,6 +7,10 @@ test -f "$L/stage/run.sbatch" && test ! -e "$L/submit.log"
 test -s checks/smoke.log && grep -q '^SMOKE PASSED$' checks/smoke.log
 grep -qx "SMOKE PASSED" checks/kernels.log
 grep -qx "SMOKE PASSED" checks/query.log
+if [[ $TAG == *p ]]; then
+  grep -qx "SMOKE PASSED" checks/p-cohorts.log
+  grep -qx "SMOKE PASSED" checks/p-flow.log
+fi
 if [[ $TAG == *q ]]; then grep -qx "SMOKE PASSED" "checks/q-${TAG%q}.log"; fi
 if [[ "$A" == b2q_2 ]]; then grep -qx "SMOKE PASSED" checks/extended.log; fi
 if [[ "$A" == hardq_2 ]]; then grep -qx "SMOKE PASSED" checks/extended-hard.log; fi

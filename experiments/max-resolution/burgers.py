@@ -60,7 +60,11 @@ class Panel:
             self.params = {key:val for key,val in self.tab.items() if key != 'overlap'}
             bk = cube.load_bank('W1024')
             self.p, self.rot = bk['params'],bk['T'][:,:r]
-            trust = .05*float(bk['spread'][str(r)])
+            if cfg.get('selection10') and r in (320,448):
+                spread = np.mean([float(bk['spread'][str(r+j)]) for j in (-64,64)])
+            else:
+                spread = float(bk['spread'][str(r)])
+            trust = .05*spread
             # Only the required prefix. Cholesky and DST use the same rows.
             tables = cube.Tables(65,dict(bk,T=self.rot),[r])
             rules, digest = cube.RULE_FILES[0]
@@ -78,6 +82,9 @@ class Panel:
         self.evolve = jax.jit(T.make_evolve(nl,jac,'LSPG',r,trust))
         self.ops = data
         self.schedule = T.sched('CN',cfg['T']/cfg['steps'],*tol)
+        if cfg.get('selection10'):
+            # audit4.replay reconstructs both lattices directly from the saved state.
+            return
         # Independent host feature evaluation and contraction on the score lattice.
         host = jax.tree.map(np.asarray,self.p)
         count = (s-1)**self.d

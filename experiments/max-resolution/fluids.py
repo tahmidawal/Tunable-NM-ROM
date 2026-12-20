@@ -91,7 +91,14 @@ class Panel:
 
     def spectral(self,L,steps):
         if self.tag == 'hard':
-            op = self.E.solver(steps,5)
+            if self.cfg.get('selection10') and steps%5:
+                from delivery import physical_times
+                advance=self.E.F.make_solver(self.cfg['T']/steps,steps,1)
+                @jax.jit
+                def op(u,nu,geom):
+                    return physical_times(advance(u,nu,geom))
+            else:
+                op = self.E.solver(steps,5)
             geom = self.E.F.geometry(L)
             return lambda u,nu:op(u,nu,geom)
         return self.flow.spectral(L,steps,L,outputs(self.cfg,steps))

@@ -21,6 +21,8 @@ def main(attempt, panel):
              dtype='float64', rows=[])
     if panel.startswith('diag'):
         import diagnose as study
+    elif panel.startswith('dim'):
+        import dimensions as study
     elif panel.startswith('model'):
         import study
     else:

@@ -186,8 +186,9 @@ def headline(panels,mode='transfer'):
     matches=[p.pair(k,n,mode) for p in panels for k in p.models for n in p.sides]
     c=Counter(v for a,b,q,v in matches if q)
     used=sum(c.values())
-    return (f"Of {used} eligible comparisons, the model was faster in **{c['model']}**, "
-            f"the standard solver was faster in **{c['standard']}** and **{c['tie']}** were timing ties. "
+    return (f"Of {used} eligible comparisons, the model was faster in **{c['model']}** "
+            f"and the standard solver in **{c['standard']}**. "
+            f"**{c['tie']}** fell within the timing tie band. "
             f"{len(matches)-used} of the {len(matches)} requested comparisons lacked a qualifying pair.")
 
 
@@ -583,6 +584,7 @@ def build(panels,stats,old,prior,charts):
     losses_factor=[ms(t['model'])/ms(t['standard']) for t in a3.pairs['Model'] if t['n'] in losses]
     cube=next(p for p in panels if p.tag=='b3')
     latest=cube.pair('Model',cube.sides[-1])
+    charged=cube.pair('Model',cube.sides[-1],'restriction')
     change=(f"The original {initial} of {eligible} count is retired. It charged the model for evaluating every point, "
             "gave the comparator a coarse output option and treated small differences as wins. "
             "The revised comparison also changes working inputs, grids, schedules and sampled nodes. "
@@ -591,15 +593,17 @@ def build(panels,stats,old,prior,charts):
           f"Originally CC on side {r['mesh']} scored {pct(r['error'])}* on evaluation, so the no-fallback rule left the comparison unclassified. "
           f"Native CC beat the direct model wherever both qualified. On fresh cases at $n$ = {seq(losses)} "
           f"the direct model took {min(losses_factor):.2f}× to {max(losses_factor):,.2f}× as long as coarse CC. "
-          f"The new symmetric outcome at $n={cube.sides[-1]}$ is **{latest[3]}** "
-          f"with a standard/model ratio of {ratios(latest[2])[0]}.")
+          f"With coarse output on both sides at $n={cube.sides[-1]}$, the bank margin is {ratios(latest[2])[1]} "
+          f"(ratio {ratios(latest[2])[0]}). Charging both sides for input conversion changes that margin to "
+          f"{ratios(charged[2])[1]} (ratio {ratios(charged[2])[0]}). The narrow advantage depends on input staging.")
     lines+=['## What changed from the first report',change,burg,note,tbl,primary_tables(panels),
             '### Charging both methods for input conversion',sensitivity(panels),
             '### When the bank is evaluated at every output point',headline(panels,'direct'),
             plot('direct-overview','Full direct bank evaluation against the coarse comparator'),
             summary(panels,'direct'),'### Cost of each output method on the largest grid',delivery_cost(panels),
-            'The direct results use the same frozen coefficients and schedule choices as the transfer comparison where they are available. '
+            'The direct results use the same bank and schedule choices as the transfer comparison where they are available. '
             'Float32 changes only the Burgers decoder. Both precision conversions are inside the measurement. '
+            'At the largest Burgers sizes changing precision alone saves little or no time. '
             'The earlier near-linear decode observation was specific to direct evaluation of the Burgers coordinate network.',
             '## Accuracy and scope',native_worst(raw),
             r'For each case score every returned positive time on each sampled lattice. Take the maximum over both time and lattice, '

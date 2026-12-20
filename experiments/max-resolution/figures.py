@@ -193,7 +193,7 @@ def overview(panels,mode,folder):
         ylabels.append(caption(p)+(' · '+LABEL[name] if len(p.models)>1 else ''))
         for col,n in enumerate(p.sides):
             a,b,q,v=p.pair(name,n,mode)
-            label=(f'{q:.2f}×' if .01<=q<100 else f'{q:.3g}×') if q else {
+            label=(f'{q:.4f}×' if .97<q<1.03 else f'{q:.2f}×' if .01<=q<100 else f'{q:.3g}×') if q else {
                 'model miss':'above','standard miss':'no match','unavailable':'—'}[v]
             color=colors[v]
             if q and v!='tie':
@@ -201,7 +201,7 @@ def overview(panels,mode,folder):
                 color=1-(1-np.array(matplotlib.colors.to_rgb(color)))*strength
             ax.add_patch(Rectangle((col+.018,row+.035),.964,.93,color=color,ec='none'))
             ink='white' if v=='model' and strength>.76 else INK
-            ax.text(col+.5,row+.33,str(n),ha='center',va='center',color=ink,size=14)
+            ax.text(col+.5,row+.33,str(n)+(' · tie' if v=='tie' else ''),ha='center',va='center',color=ink,size=14)
             ax.text(col+.5,row+.69,label,ha='center',va='center',weight='bold',color=ink,size=14)
     ax.set_yticks(np.arange(len(entries))+.5,ylabels,size=14)
     ax.tick_params(length=0,pad=12)

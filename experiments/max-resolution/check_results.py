@@ -118,8 +118,8 @@ def main():
     for key,c in sorted(counts.items()):
         print(*key,'pairs',sum(c.values()),dict(c))
         if key in [('A4','transfer'),('A4','direct')]:
-            assert (f"Of {sum(c.values())} eligible comparisons, the model was faster in **{c['model']}**, "
-                    f"the standard solver was faster in **{c['standard']}** and **{c['tie']}** were timing ties.") in report
+            assert (f"Of {sum(c.values())} eligible comparisons, the model was faster in **{c['model']}** "
+                    f"and the standard solver in **{c['standard']}**. **{c['tie']}** fell within the timing tie band.") in report
     assert all(counts['A4',mode] for mode in ['transfer','direct','float32','restriction'])
     figures(report)
 

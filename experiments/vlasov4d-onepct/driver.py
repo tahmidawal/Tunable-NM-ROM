@@ -19,7 +19,9 @@ def main(attempt, panel):
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', rows=[])
-    if panel.startswith(('pilot','learn','race','limit')):
+    if panel.startswith(('probe','wide','bench','sweep')):
+        import wider as study
+    elif panel.startswith(('pilot','learn','race','limit')):
         import nonlinear as study
     elif panel in ('obfitL','obtestL','symL','morefitL','moretestL'):
         import oblique as study

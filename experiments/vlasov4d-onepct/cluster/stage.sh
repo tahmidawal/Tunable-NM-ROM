@@ -1,7 +1,7 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 minutes=$4 mem=$5
-[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit)[LTN][0-9]*$ ]]
+[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|focus|fields|obfit|obtest|morefit|moretest|sym|pilot|learn|race|limit|probe|wide|bench|sweep)[LTN][0-9]*$ ]]
 [[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
 test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
 D=stage/$A

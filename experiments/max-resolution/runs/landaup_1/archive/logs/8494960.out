@@ -1,0 +1,153 @@
+host=pax010 source_commit=96e32c030da938edb36258ba5ee4ce4f4f71cadf job=8494960
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA H200, GPU-00f941a0-47e4-a46a-3ac2-257f0a4c43cc, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0000 ('Model', 12, 96, 192, 64) 128 single dev
+end cell0000 single 1
+begin cell0001 ('Model', 16, 96, 160, 64) 128 single dev
+end cell0001 single 1
+begin cell0002 ('Model', 16, 96, 192, 64) 128 single dev
+end cell0002 single 1
+begin cell0003 ('Model', 16, 96, 224, 64) 128 single dev
+end cell0003 single 1
+begin cell0004 ('Model', 16, 96, 256, 52) 128 single dev
+end cell0004 single 1
+begin cell0005 ('Model', 16, 96, 256, 60) 128 single dev
+end cell0005 single 1
+begin cell0006 ('Model', 16, 96, 256, 64) 128 single dev
+end cell0006 single 1
+begin cell0007 ('Model', 16, 96, 256, 72) 128 single dev
+end cell0007 single 1
+begin cell0008 ('Model', 16, 96, 256, 80) 128 single dev
+end cell0008 single 1
+begin cell0009 ('Model', 16, 96, 320, 64) 128 single dev
+end cell0009 single 1
+begin cell0010 ('Model', 24, 96, 224, 64) 128 single dev
+end cell0010 single 1
+begin cell0011 ('Model', 24, 96, 256, 64) 128 single dev
+end cell0011 single 1
+begin cell0012 ('Model', 24, 96, 256, 80) 128 single dev
+end cell0012 single 1
+begin cell0013 ('Model', 40, 96, 512, 64) 128 single dev
+end cell0013 single 1
+begin cell0014 ('Strang', None, None, 80, 40) 128 single dev
+end cell0014 single 1
+begin cell0015 ('Strang', None, None, 56, 44) 128 single dev
+end cell0015 single 1
+begin cell0016 ('Strang', None, None, 60, 44) 128 single dev
+end cell0016 single 1
+begin cell0017 ('Strang', None, None, 64, 44) 128 single dev
+end cell0017 single 1
+begin cell0018 ('Strang', None, None, 68, 44) 128 single dev
+end cell0018 single 1
+begin cell0019 ('Strang', None, None, 72, 44) 128 single dev
+end cell0019 single 1
+begin cell0020 ('Strang', None, None, 80, 44) 128 single dev
+end cell0020 single 1
+begin cell0021 ('Strang', None, None, 96, 44) 128 single dev
+end cell0021 single 1
+begin cell0022 ('Strang', None, None, 56, 48) 128 single dev
+end cell0022 single 1
+begin cell0023 ('Strang', None, None, 60, 48) 128 single dev
+end cell0023 single 1
+begin cell0024 ('Strang', None, None, 64, 48) 128 single dev
+end cell0024 single 1
+begin cell0025 ('Strang', None, None, 68, 48) 128 single dev
+end cell0025 single 1
+begin cell0026 ('Strang', None, None, 72, 48) 128 single dev
+end cell0026 single 1
+begin cell0027 ('Strang', None, None, 80, 48) 128 single dev
+end cell0027 single 1
+begin cell0028 ('Strang', None, None, 96, 48) 128 single dev
+end cell0028 single 1
+begin cell0029 ('Strang', None, None, 64, 52) 128 single dev
+end cell0029 single 1
+begin cell0030 ('Strang', None, None, 80, 52) 128 single dev
+end cell0030 single 1
+begin cell0031 ('Strang', None, None, 64, 56) 128 single dev
+end cell0031 single 1
+begin cell0032 ('Strang', None, None, 80, 56) 128 single dev
+end cell0032 single 1
+begin cell0033 ('Strang', None, None, 128, 64) 128 single dev
+end cell0033 single 1
+FROZEN a0917d35bc7c44bfcae11003d090a2a2d3f1b5a5be90a1e71c61dd52800472b0
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0034 ('Model', 16, 96, 224, 64) 128 single test
+end cell0034 single 1
+begin cell0035 ('Model', 16, 96, 256, 64) 128 single test
+end cell0035 single 1
+begin cell0036 ('Model', 24, 96, 224, 64) 128 single test
+end cell0036 single 1
+begin cell0037 ('Model', 24, 96, 256, 64) 128 single test
+end cell0037 single 1
+begin cell0038 ('Model', 16, 96, 320, 64) 128 single test
+end cell0038 single 1
+begin cell0039 ('Model', 40, 96, 512, 64) 128 single test
+end cell0039 single 1
+begin cell0040 ('Strang', None, None, 64, 44) 128 single test
+end cell0040 single 1
+begin cell0041 ('Strang', None, None, 68, 44) 128 single test
+end cell0041 single 1
+begin cell0042 ('Strang', None, None, 72, 44) 128 single test
+end cell0042 single 1
+begin cell0043 ('Strang', None, None, 60, 48) 128 single test
+end cell0043 single 1
+begin cell0044 ('Strang', None, None, 80, 44) 128 single test
+end cell0044 single 1
+begin cell0045 ('Strang', None, None, 64, 48) 128 single test
+end cell0045 single 1
+begin cell0046 ('Strang', None, None, 68, 48) 128 single test
+end cell0046 single 1
+begin cell0047 ('Strang', None, None, 72, 48) 128 single test
+end cell0047 single 1
+begin cell0048 ('Strang', None, None, 96, 44) 128 single test
+end cell0048 single 1
+begin cell0049 ('Strang', None, None, 80, 48) 128 single test
+end cell0049 single 1
+begin cell0050 ('Strang', None, None, 96, 48) 128 single test
+end cell0050 single 1
+begin cell0051 ('Strang', None, None, 64, 56) 128 single test
+end cell0051 single 1
+begin cell0052 ('Strang', None, None, 64, 52) 128 single test
+end cell0052 single 1
+begin cell0053 ('Strang', None, None, 80, 56) 128 single test
+end cell0053 single 1
+begin cell0054 ('Strang', None, None, 80, 52) 128 single test
+end cell0054 single 1
+begin cell0055 ('Strang', None, None, 128, 64) 128 single test
+end cell0055 single 1
+begin cell0056 ('Model', 16, 96, 224, 64) 128 batch test
+end cell0056 batch16 16
+begin cell0057 ('Model', 16, 96, 224, 64) 128 batch test

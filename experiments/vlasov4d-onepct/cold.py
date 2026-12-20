@@ -101,3 +101,52 @@ def operators(w,r,b,selection):
     return (cold,L,J,H),dict(M=len(idx),seen=seen,condition=float(np.linalg.cond(R)),m=b**4)
 
 
+@jax.jit
+def encode(cold, a):
+    return cold[:, 0]+a*cold[:, 1]
+
+
+@jax.jit
+def evolve(ops,c0,k,steps,tol):
+    L,J,H = ops
+    k = k/p.K0
+    h = .5*p.T/steps
+    B = h*(k*L+J/k)
+    A = j.eye(len(B))-B
+    inv = j.linalg.inv(A)
+    quad = h*H/k
+    def nonlinear(c):
+        return (quad@c)@c
+    def step(_,state):
+        c,worst,iters = state
+        base = c+B@c+nonlinear(c)
+        scale = j.linalg.norm(c)
+        def residual(x):
+            return base+nonlinear(x)-A@x
+        def update(state):
+            x,res,it = state
+            y = x+inv@res
+            return y,residual(y),it+1
+        def more(state):
+            x,res,it = state
+            return (j.linalg.norm(res)>tol*scale)&(it<60)
+        x,res,it = jax.lax.while_loop(more,update,(c,residual(c),0))
+        return x,j.maximum(worst,j.linalg.norm(res)/scale),iters+it
+    def block(state,_):
+        state = jax.lax.fori_loop(0,steps//p.FRAMES,step,state)
+        return state,state[0]
+    (_,err,it),W = jax.lax.scan(block,(c0,0.,0),None,length=p.FRAMES)
+    return W,err,it
+
+@jax.jit
+def decode(data,C):
+    U,V,S,core,P,Q,F = data
+    U,V = P@U,Q@V
+    X = (U@S.transpose(2,0,1)@U.T).reshape(S.shape[-1],-1).T
+    def frame(c):
+        coeff = j.tensordot(c,core,axes=1)
+        A = (V@coeff@V.T).reshape(S.shape[-1],-1)
+        return X@A+F
+    return jax.lax.map(frame,C)
+
+

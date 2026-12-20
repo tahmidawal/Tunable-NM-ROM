@@ -2,11 +2,30 @@
 
 All **8 families** reproduced their archived model errors. The largest change in any checked frame score was 7.45e-16. These comparisons are final for the specified runs. All errors are **provisional against the continuum** because the references are finite numerical solutions.
 
+### How the error changes with the comparison
+
+| Family | Error in timed setup | Error in accuracy study | Error if initial fit is counted |
+| --- | --- | --- | --- |
+| Burgers 2D | 0.43562% | 0.414% | 1.83372% |
+| Burgers 3D | 0.366562% | 0.566% | 0.664392% |
+| Vortex pair | 0.0116719% | 0.01308% | 0.0116719% |
+| Double shear | 0.17654% | 0.1773% | 0.17654% |
+| Navier–Stokes 3D · B | 0.181218% | 0.17% | 0.181218% |
+| Landau | **4.89% sampled** · **5.75% full** | 0.23546% | 4.89% sampled |
+| Two-stream | **3.33% sampled** · **4.78% full** | 0.14878% | 3.33% sampled |
+| Cold beams | 0.221034% (separate study) | 0.22103% | 0.221034% |
+
+Each entry is a provisional median of case peak errors. The accuracy column uses the published study’s own settings. The last column adds $t=0$ to the timing score for each case before taking the median. For cold beams both comparisons use the separate nonlinear study. For plasma, we reconstructed the initial error from the saved starting coefficients and the analytic initial distribution.
+
+For the two weak waves, **sampled** uses the four timed cases at $t=8,16$ on $16^4$ nodes. **Full** uses the same step count and solver settings on six cases at $t=4,8,12,16$ on $64^4$ nodes. The samples, output times and cohort all change. Only the first four cases were timed. The breakdowns below also give the full scores on those four alone. The [summary](#one-page-summary) explains which reference samples remain available.
+
+**The case swap fails to discriminate for two-stream case 4 at 64 steps.** On the full grid the swapped peak is 4.526% against 4.492% for the correct case, only 1.01×. The sampled ratio is 1.48×. This case is outside the original timing cohort. With 2,048 steps and the same tolerance, the full-grid swap ratio rises to 32.09×.
+
 **The number of steps explains most of the plasma error gap.** With the timing cases, weights, tolerance, scoring nodes and output times fixed, changing only the number of steps reduced Landau from **4.89207% to 0.193025%** and two-stream from **3.32775% to 0.145794%**. Both original timings were above the requested one-percent target. There is no measured speed at that target here.
 
 **Initialization also matters.** On the Burgers square the median rises from 0.43562% to 1.8337% if the initial fit counts. The nonlinear cold-beam result reproduced at 0.221034% over a short horizon. Its timing belongs to a different study.
 
-[Burgers square](#burgers-2d) · [Burgers cube](#burgers-3d) · [Planar flows](#navier-stokes-2d) · [Family B](#navier-stokes-3d) · [Plasmas](#vlasov-poisson-4d) · [Verification](#verification) · [One-page summary](#one-page-summary)
+[Burgers square](#burgers-2d) · [Burgers cube](#burgers-3d) · [Planar flows](#navier-stokes-2d) · [Family B](#navier-stokes-3d) · [Plasmas](#vlasov-poisson-4d) · [Verification](#verification) · [Controls by case](#negative-controls-by-case) · [One-page summary](#one-page-summary)
 
 ### How to read the gallery
 
@@ -14,9 +33,11 @@ A **bank** is a fixed list of learned fields. Its **width** is the number retain
 
 The plots cover 24 of 38 regenerated case trajectories. Open the lower-middle and easy cases below each visible example. Ranks come from the archived error before rerunning. For even cohorts the lower middle is an actual trajectory. The median in the tables averages the two middle scores. The Burgers cases are reused validation cases held out of training. No cohort here is new blind evidence.
 
-Read paired blocks down the left, then down the right. Each field and its reference share a scale across time. A separate signed scale shows **model minus reference**, with red positive and blue negative. Compare the printed limits before comparing colors. Images use the saved nodes, without spatial smoothing. Each figure comes from one GPU allocation. All coordinates, fields and times are in dimensionless simulation units.
+Read paired blocks down the left, then down the right. Each field and its reference share a color scale. Two-stream ripple plots use a separate scale at each time, with limits printed on every tile. Other field plots keep the same scale through time. A separate signed scale shows **model minus reference**, with red positive and blue negative. Compare the printed limits before comparing colors. Images use the saved nodes, without spatial smoothing. Each figure comes from one GPU allocation. All coordinates, fields and times are in dimensionless simulation units.
 
 Burgers grid sizes count intervals. Each plotted axis includes one more node to show both walls. Periodic grids count distinct nodes. The run records give full precision for each case parameter.
+
+**The 3D slices and line cuts use the scoring lattices.** Navier–Stokes uses $32^3$ sampled nodes from the $128^3$ output grid. Burgers uses $33^3$ nodes including both walls from the $65^3$ output grid.
 
 For Burgers and the fluids, the case score is
 
@@ -821,16 +842,17 @@ Seed `2026121802` generated 6 rows. The replay used 6. The model grid was $64^4$
 
 **Code, design and paper**
 
-`vlasov4d/physics.py` and `neural.py` agree with the long-horizon [design](../vlasov4d/DESIGN-v2.md). The pilot’s amplitude range and horizon were superseded. The cost-split [adapter](plasma.py) returns fewer times and uses a smaller scoring lattice. The accuracy study’s separate matched-cost benchmark scores only the final field. The current manuscript has no plasma benchmark. The timing checkpoint and accuracy checkpoint differ in stored arrays. Both are frozen and tested below.
+`vlasov4d/physics.py` and `neural.py` agree with the long-horizon [design](../vlasov4d/DESIGN-v2.md). The pilot’s amplitude range and horizon were superseded. The cost-split [adapter](plasma.py) returns fewer times and uses a smaller scoring lattice. The accuracy study’s separate matched-cost benchmark scores only the final field. The current manuscript has no plasma benchmark. The largest absolute difference across all Landau checkpoint arrays is 2.6e-14. The weights agree to numerical precision.
 
 #### What we report against what we get
 
 | Comparison · provisional errors | Cases | Printed median | New median | New worst | Outliers |
 | --- | --- | --- | --- | --- | --- |
-| Timed setting | 4 | 4.892% | 4.89207% | 5.4715% | 0 |
+| Timed setting, sampled | 4 | 4.892% | 4.89207% | 5.4715% | 0 |
+| Same settings, full grid and all outputs | 6 | — | 5.75115% | 6.0577% | 0 |
 | Accuracy setting | 6 | 0.23546% | 0.235458% | 0.23599% | 0 |
 
-**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The following controls isolate the effect of step count before changing the tolerance or bank.
+**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The controlled runs below isolate step count and then tolerance. Reloading the accuracy checkpoint only checks consistency. It supplies no independent test of different weights.
 
 At the replay mesh, the same timed cases gave Centered 2.3749%, Strang 0.64156%. These are archived classical errors.
 
@@ -880,9 +902,8 @@ The two full-grid columns use every accuracy output on the selected cases. The r
 | Timed settings | 64 | $10^{-10}$ | 4.892072% | 5.770315% | 5.751148% |
 | Only increase steps | 2048 | $10^{-10}$ | 0.1930246% | 0.2356562% | 0.2354575% |
 | Then tighten tolerance | 2048 | $10^{-13}$ | 0.1930246% | 0.2356562% | 0.2354575% |
-| Then use accuracy weights | 2048 | $10^{-13}$ | 0.1930246% | 0.2356562% | 0.2354575% |
 
-Keeping the timing score definition fixed, the step change alone gives **0.193025%**. The combined further change from tolerance and weights is 3.94e-09 percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.
+Keeping the timing score definition fixed, the step change alone gives **0.193025%**. Tightening tolerance then changes the median by 3.93e-09 percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.
 
 | Case | Wave number | Linear rate | Reference fit | Timed model fit | Accuracy model fit |
 | --- | --- | --- | --- | --- | --- |
@@ -985,16 +1006,17 @@ Seed `2026121812` generated 6 rows. The replay used 6. The model grid was $64^4$
 
 **Code, design and paper**
 
-`vlasov4d/physics.py` and `neural.py` agree with the long-horizon [design](../vlasov4d/DESIGN-v2.md). The pilot’s amplitude range and horizon were superseded. The cost-split [adapter](plasma.py) returns fewer times and uses a smaller scoring lattice. The accuracy study’s separate matched-cost benchmark scores only the final field. The current manuscript has no plasma benchmark. The two checkpoint files have matching SHA256 digests.
+`vlasov4d/physics.py` and `neural.py` agree with the long-horizon [design](../vlasov4d/DESIGN-v2.md). The pilot’s amplitude range and horizon were superseded. The cost-split [adapter](plasma.py) returns fewer times and uses a smaller scoring lattice. The accuracy study’s separate matched-cost benchmark scores only the final field. The current manuscript has no plasma benchmark. The two-stream checkpoint files are byte-identical.
 
 #### What we report against what we get
 
 | Comparison · provisional errors | Cases | Printed median | New median | New worst | Outliers |
 | --- | --- | --- | --- | --- | --- |
-| Timed setting | 4 | 3.328% | 3.32775% | 3.5935% | 0 |
+| Timed setting, sampled | 4 | 3.328% | 3.32775% | 3.5935% | 0 |
+| Same settings, full grid and all outputs | 6 | — | 4.78033% | 5.1544% | 0 |
 | Accuracy setting | 6 | 0.14878% | 0.148777% | 0.15553% | 0 |
 
-**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The following controls isolate the effect of step count before changing the tolerance or bank.
+**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The controlled runs below isolate step count and then tolerance. Reloading the accuracy checkpoint only checks consistency. It supplies no independent test of different weights.
 
 At the replay mesh, the same timed cases gave Centered 5.6458%, Strang 1.3449%. These are archived classical errors.
 
@@ -1044,9 +1066,8 @@ The two full-grid columns use every accuracy output on the selected cases. The r
 | Timed settings | 64 | $10^{-10}$ | 3.327752% | 4.956736% | 4.780333% |
 | Only increase steps | 2048 | $10^{-10}$ | 0.1457938% | 0.1470565% | 0.1487776% |
 | Then tighten tolerance | 2048 | $10^{-13}$ | 0.1457935% | 0.1470562% | 0.1487773% |
-| Then use accuracy weights | 2048 | $10^{-13}$ | 0.1457935% | 0.1470562% | 0.1487773% |
 
-Keeping the timing score definition fixed, the step change alone gives **0.145794%**. The combined further change from tolerance and weights is 3.03e-07 percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.
+Keeping the timing score definition fixed, the step change alone gives **0.145794%**. Tightening tolerance then changes the median by 3.03e-07 percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.
 
 | Case | Wave number | Linear rate | Reference fit | Timed model fit | Accuracy model fit |
 | --- | --- | --- | --- | --- | --- |
@@ -1057,6 +1078,8 @@ Keeping the timing score definition fixed, the step change alone gives **0.14579
 The reference rate differs from the linear prediction by 10.3% to 11.8% across these cases. The growth window still includes oscillations. The fitted rate describes that finite transient.
 
 Velocity slice at $v_2=1.875$. The extra ripple view subtracts the same equilibrium from both fields. Error curves use all four accuracy outputs on the full grid for both model settings.
+
+Each ripple row has one common field scale and separate difference scales. Compare the printed limits to see the amplitude growth across time.
 
 #### Fields and errors
 
@@ -1146,7 +1169,7 @@ Seed `2026121852` generated 6 rows. The replay used 6. The model grid was $112^2
 | Operation | Standard method | Model |
 | --- | --- | --- |
 | Space | Periodic spectral Strang with real FFT alternative | Learned spatial and velocity factors with cardinal Fourier interpolation, width 16. 1,168 learned product tests, 1,358,954,496 points ($192^4$) |
-| Time | Real FFT Strang, eight steps for the matched solver | Galerkin CN, 48 steps of 0.00625 |
+| Time | Real FFT Strang, eight steps for the fastest eligible classical solver | Galerkin CN, 48 steps of 0.00625 |
 | Equation solve | Explicit split flows, direct FFT Poisson | Dense linear inverse plus fixed point, tolerance $10^{-10}$, cap 60 |
 | Reference for both | $112^2\times 128^2$, 48 steps | Same reference and output times for each paired score |
 | Accuracy study | Same nonlinear reference and all evolved frames | Same bank, rule and step count |
@@ -1163,7 +1186,7 @@ The [beam solver](beam/physics.py) and [bank](beam/neural.py) agree with `vlasov
 
 **Separate study.** The printed result comes from `vlasov4d-large/REPORT.md`, registered nonlinear v2. It is limited to the narrow amplitude and wavelength range and short duration above. The earlier near-linear family is outside this comparison.
 
-The matched real FFT solver at $80^2\times128^2$ with eight steps had 0.068807% median and 0.072063% worst error on the same outputs. Cost-split has no cold-beam timing.
+The fastest tested classical solver meeting both the model’s median and worst-case targets used the real FFT at $80^2\times128^2$ with eight steps. Its median error was **0.0688%** against **0.221%** for the model. The worst errors were 0.072063% and 0.23245%, respectively. The classical solver was more accurate. The comparison measured time to meet a target, with unequal errors. Cost-split has no cold-beam timing.
 
 **Cases shown**
 
@@ -1237,26 +1260,260 @@ Velocity slice at $v_2=3$. The detail magnifies the positive beam in addition to
 
 ## Verification
 
-All 8 completed jobs passed. The 5 earlier jobs failed before saving their first case because the field and the iteration counts used the same archive key. Amendment A1 renamed the diagnostics. No scores were retained from the failed jobs. Total allocation was 1,228 GPU-seconds (0.3411 GPU-hours), including 269 failed GPU-seconds.
+All 8 completed jobs reproduced their frame scores. The revised negative controls are assessed separately below. The 5 earlier jobs failed before saving their first case because the field and the iteration counts used the same archive key. Amendment A1 renamed the diagnostics. No scores were retained from the failed jobs. Total allocation was 1,228 GPU-seconds (0.3411 GPU-hours), including 269 failed GPU-seconds.
 
 Jobs ran on Tufts under `problem-gallery`. All accepted logs show `jax_backend=gpu`, float64 and highest matmul precision. Some nodes logged CPU affinity warnings. This study makes no performance estimate. Manifests and scheduler records accompany each job. All job directories were removed after checksum verification. The checked source is `7116436276277e71d563e8f193dd891cffe7afd7`. The paper comparison uses `0987569bbfb42f5b0100ef158670aa08a5fc7280`.
 
 **Independent checks.** The spatial jobs read the saved coefficients back, used host evaluations of the coordinate networks or independent Fourier synthesis, and rescored the arrays. A second pass compared both fields to the original cost-split samples. Phase-space jobs reopened the saved coefficients, evaluated the learned factors independently in NumPy and accumulated direct differences over spatial blocks of the full reference. The archive retains block sums, slices and densities in place of entire four-dimensional trajectories. The local pass rechecks each block-based score and both controls. Recreating the entire reference requires the cluster run.
 
-Agreement had to be better than $10^{-8}$. A wrong case and a cyclic one-output time shift had to change the error vector by more than $10^{-7}$ in at least one entry **for every checked comparison**. All checks passed. Beam sampling uses the full lattice, so its duplicate score paths are one physical comparison. The worst replay discrepancy was 6.27e-14. The smallest wrong-case and wrong-time discrepancies were 1.55e-02 and 1.16e-01. These are fractions, without the percentage multiplier.
+The worst normalized replay discrepancy was 6.27e-14, below the $10^{-8}$ tolerance. The archive and replay discrepancies are fractions, without the percentage multiplier.
 
 An [additional offline check](verify_fields.py) reconstructed 240 model slices and 3,120 model density frames across all plasma settings from the saved coefficients and frozen weights. The [largest absolute discrepancy](checks/fields.json) was 1.24e-14 in simulation units.
 
-| Family | Job | GPU | Seed | Replay max | Case swap min | Shift min | Archive gap max |
+| Family | Job | GPU | Seed | Replay max | Swap ratio min | Shift ratio min | Archive gap max |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | [8490438](runs/b2_2/archive/logs/8490438.out) | A100-PCIE-40GB | 20260927 | 3.74e-15 | 8.37e-01 | 4.00e-01 | 2.15e-16 |
-| Burgers 3D | [8490435](runs/b3_2/archive/logs/8490435.out) | A100-PCIE-40GB | 923801 | 1.51e-15 | 6.64e-01 | 3.84e-01 | 4.25e-17 |
-| Vortex pair | [8490437](runs/easy_2/archive/logs/8490437.out) | A100-PCIE-40GB | 2026121803 | 3.39e-16 | 1.30e+00 | 2.06e-01 | 2.38e-17 |
-| Double shear | [8490436](runs/shear_2/archive/logs/8490436.out) | A100-PCIE-40GB | 2026121903 | 3.72e-16 | 1.57e+00 | 1.16e-01 | 4.23e-17 |
-| Navier–Stokes 3D · B | [8490433](runs/hard_2/archive/logs/8490433.out) | H200 | 2026121703 | 7.02e-15 | 1.31e+00 | 5.95e-01 | 7.45e-16 |
-| Landau | [8490439](runs/landau_1/archive/logs/8490439.out) | A100-PCIE-40GB | 2026121802 | 4.43e-14 | 1.72e-01 | 1.37e+00 | 2.03e-16 |
-| Two-stream | [8490440](runs/stream_1/archive/logs/8490440.out) | A100-PCIE-40GB | 2026121812 | 6.27e-14 | 2.35e-02 | 1.04e+01 | 6.77e-16 |
-| Cold beams | [8490434](runs/beam_1/archive/logs/8490434.out) | H200 | 2026121852 | 1.50e-14 | 1.55e-02 | 2.60e+00 | 1.16e-16 |
+| Burgers 2D | [8490438](runs/b2_2/archive/logs/8490438.out) | A100-PCIE-40GB | 20260927 | 3.74e-15 | 35.53× | 16.24× | 2.15e-16 |
+| Burgers 3D | [8490435](runs/b3_2/archive/logs/8490435.out) | A100-PCIE-40GB | 923801 | 1.51e-15 | 35.38× | 23.73× | 4.25e-17 |
+| Vortex pair | [8490437](runs/easy_2/archive/logs/8490437.out) | A100-PCIE-40GB | 2026121803 | 3.39e-16 | 9,484.9× | 1,243.3× | 2.38e-17 |
+| Double shear | [8490436](runs/shear_2/archive/logs/8490436.out) | A100-PCIE-40GB | 2026121903 | 3.72e-16 | 745.7× | 54.19× | 4.23e-17 |
+| Navier–Stokes 3D · B | [8490433](runs/hard_2/archive/logs/8490433.out) | H200 | 2026121703 | 7.02e-15 | 537.7× | 298.5× | 7.45e-16 |
+| Landau | [8490439](runs/landau_1/archive/logs/8490439.out) | A100-PCIE-40GB | 2026121802 | 4.43e-14 | 3.85× | 22.94× | 2.03e-16 |
+| Two-stream | [8490440](runs/stream_1/archive/logs/8490440.out) | A100-PCIE-40GB | 2026121812 | 6.27e-14 | 1.01× | 291.0× | 6.77e-16 |
+| Cold beams | [8490434](runs/beam_1/archive/logs/8490434.out) | H200 | 2026121852 | 1.50e-14 | 7.82× | 1,130.6× | 1.16e-16 |
+
+### Negative controls by case
+
+**Post-run correction A2.** We withdraw the earlier claim that all controls discriminate. The original rule could accept a small change at one time even when the wrong and correct peaks were almost identical. We now require each wrong peak to be at least **2×** the correct peak. This descriptive threshold asks for at least a doubling. It was chosen after seeing the results.
+
+Take the maximum of each error trajectory over the same positive times, then divide the wrong peak by the true peak. For Burgers and the fluids we compare the current model with the next reference and use that reference’s initial norm. For plasma we compare the other model with the current reference. The first four weak-wave cases cycle within the timing cohort. Additional cases use the next case modulo the full cohort. The time control rotates model outputs one frame forward with wraparound.
+
+**2 of 122 paired checks fail** across the archived settings. Both failures are case swaps for the same trajectory, one on each scoring lattice. Every time shift passes. We count the identical cold-beam scoring paths once. The checkpoint replays below repeat the accuracy setting to check reproducibility.
+
+**The case swap fails to discriminate for two-stream case 4 at 64 steps.** On the full grid the swapped peak is 4.526% against 4.492% for the correct case, only 1.01×. The sampled ratio is 1.48×. This case is outside the original timing cohort. With 2,048 steps and the same tolerance, the full-grid swap ratio rises to 32.09×.
+
+<details>
+<summary>Burgers 2D · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Scoring nodes | 0.49952% | 277.55% | 555.6× | 40.475% | 81.03× | Pass |
+| 1 | 2 | Scoring nodes | 0.10674% | 83.762% | 784.7× | 41.055% | 384.6× | Pass |
+| 2 | 3 | Scoring nodes | 0.37172% | 241.3% | 649.2× | 43.625% | 117.4× | Pass |
+| 3 | 0 | Scoring nodes | 2.7488% | 97.66% | 35.53× | 44.642% | 16.24× | Pass |
+
+</details>
+
+<details>
+<summary>Burgers 3D · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Scoring nodes | 1.9337% | 68.42% | 35.38× | 45.892% | 23.73× | Pass |
+| 1 | 2 | Scoring nodes | 0.35601% | 66.753% | 187.5× | 42.889% | 120.5× | Pass |
+| 2 | 3 | Scoring nodes | 0.1714% | 91.554% | 534.2× | 45.647% | 266.3× | Pass |
+| 3 | 0 | Scoring nodes | 0.37712% | 97.662% | 259.0× | 38.76% | 102.8× | Pass |
+
+</details>
+
+<details>
+<summary>Vortex pair · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Scoring nodes | 0.016597% | 173.05% | 10,426.9× | 20.635% | 1,243.3× | Pass |
+| 1 | 2 | Scoring nodes | 0.0084079% | 140.92% | 16,761.0× | 21.868% | 2,600.9× | Pass |
+| 2 | 3 | Scoring nodes | 0.0090545% | 130.02% | 14,359.2× | 26.242% | 2,898.2× | Pass |
+| 3 | 0 | Scoring nodes | 0.014289% | 135.53% | 9,484.9× | 28.031% | 1,961.7× | Pass |
+
+</details>
+
+<details>
+<summary>Double shear · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Scoring nodes | 0.16834% | 164.98% | 980.0× | 12.925% | 76.78× | Pass |
+| 1 | 2 | Scoring nodes | 0.17655% | 169.22% | 958.5× | 12% | 67.97× | Pass |
+| 2 | 3 | Scoring nodes | 0.17653% | 157.01% | 889.4× | 13.109% | 74.26× | Pass |
+| 3 | 0 | Scoring nodes | 0.21662% | 161.53% | 745.7× | 11.738% | 54.19× | Pass |
+
+</details>
+
+<details>
+<summary>Navier–Stokes 3D · B · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Scoring nodes | 0.24835% | 133.54% | 537.7× | 74.138% | 298.5× | Pass |
+| 1 | 2 | Scoring nodes | 0.19891% | 139.41% | 700.9× | 74.022% | 372.1× | Pass |
+| 2 | 3 | Scoring nodes | 0.13447% | 138.81% | 1,032.3× | 63.867% | 475.0× | Pass |
+| 3 | 0 | Scoring nodes | 0.16353% | 130.76% | 799.6× | 59.677% | 364.9× | Pass |
+
+</details>
+
+<details>
+<summary>Landau · all cases and controls · 0 failed checks</summary>
+
+Sampled means $16^4$ at $t=8,16$. Full means $64^4$ at $t=4,8,12,16$. The extra cases were re-scored on both lattices. Only the original timing cases enter the sampled headline.
+
+**Timing** · 64 steps · tolerance $10^{-10}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 5.6467% | 46.075% | 8.16× | 138.85% | 24.59× | Pass |
+| 0 | 1 | Sampled | 4.647% | 44.838% | 9.65× | 155.34% | 33.43× | Pass |
+| 1 | 2 | Full | 6.0577% | 24.042% | 3.97× | 138.95% | 22.94× | Pass |
+| 1 | 2 | Sampled | 5.4715% | 22.706% | 4.15× | 155.02% | 28.33× | Pass |
+| 2 | 3 | Full | 5.8939% | 40.167% | 6.82× | 138.84% | 23.56× | Pass |
+| 2 | 3 | Sampled | 5.1372% | 36.546% | 7.11× | 155.49% | 30.27× | Pass |
+| 3 | 0 | Full | 5.6196% | 21.616% | 3.85× | 138.88% | 24.71× | Pass |
+| 3 | 0 | Sampled | 4.5937% | 21.453% | 4.67× | 155.26% | 33.80× | Pass |
+| 4 | 5 | Full | 5.604% | 42.772% | 7.63× | 138.89% | 24.78× | Pass |
+| 4 | 5 | Sampled | 4.569% | 43.005% | 9.41× | 155.21% | 33.97× | Pass |
+| 5 | 0 | Full | 5.8556% | 37.196% | 6.35× | 138.83% | 23.71× | Pass |
+| 5 | 0 | Sampled | 5.0567% | 35.092% | 6.94× | 155.54% | 30.76× | Pass |
+
+**More steps** · 2,048 steps · tolerance $10^{-10}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.23585% | 50.63% | 214.7× | 138.4% | 586.8× | Pass |
+| 0 | 1 | Sampled | 0.19127% | 48.249% | 252.3× | 154.95% | 810.1× | Pass |
+| 1 | 2 | Full | 0.23546% | 19.303% | 81.98× | 138.69% | 589.0× | Pass |
+| 1 | 2 | Sampled | 0.19478% | 18.691% | 95.96× | 154.71% | 794.3× | Pass |
+| 2 | 3 | Full | 0.23599% | 35.921% | 152.2× | 138.53% | 587.0× | Pass |
+| 2 | 3 | Sampled | 0.19695% | 33.613% | 170.7× | 155.14% | 787.7× | Pass |
+| 3 | 0 | Full | 0.23287% | 21.666% | 93.04× | 138.4% | 594.3× | Pass |
+| 3 | 0 | Sampled | 0.18868% | 21.512% | 114.0× | 154.86% | 820.8× | Pass |
+| 4 | 5 | Full | 0.23458% | 46.469% | 198.1× | 138.41% | 590.0× | Pass |
+| 4 | 5 | Sampled | 0.19009% | 44.967% | 236.6× | 154.81% | 814.4× | Pass |
+| 5 | 0 | Full | 0.23545% | 34.714% | 147.4× | 138.49% | 588.2× | Pass |
+| 5 | 0 | Sampled | 0.19674% | 33.841% | 172.0× | 155.18% | 788.8× | Pass |
+
+**Tighter tolerance** · 2,048 steps · tolerance $10^{-13}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.23585% | 50.63% | 214.7× | 138.4% | 586.8× | Pass |
+| 0 | 1 | Sampled | 0.19127% | 48.249% | 252.3× | 154.95% | 810.1× | Pass |
+| 1 | 2 | Full | 0.23546% | 19.303% | 81.98× | 138.69% | 589.0× | Pass |
+| 1 | 2 | Sampled | 0.19478% | 18.691% | 95.96× | 154.71% | 794.3× | Pass |
+| 2 | 3 | Full | 0.23599% | 35.921% | 152.2× | 138.53% | 587.0× | Pass |
+| 2 | 3 | Sampled | 0.19695% | 33.613% | 170.7× | 155.14% | 787.7× | Pass |
+| 3 | 0 | Full | 0.23287% | 21.666% | 93.04× | 138.4% | 594.3× | Pass |
+| 3 | 0 | Sampled | 0.18868% | 21.512% | 114.0× | 154.86% | 820.8× | Pass |
+| 4 | 5 | Full | 0.23458% | 46.469% | 198.1× | 138.41% | 590.0× | Pass |
+| 4 | 5 | Sampled | 0.19009% | 44.967% | 236.6× | 154.81% | 814.4× | Pass |
+| 5 | 0 | Full | 0.23545% | 34.714% | 147.4× | 138.49% | 588.2× | Pass |
+| 5 | 0 | Sampled | 0.19674% | 33.841% | 172.0× | 155.18% | 788.8× | Pass |
+
+**Checkpoint replay** · 2,048 steps · tolerance $10^{-13}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.23585% | 50.63% | 214.7× | 138.4% | 586.8× | Pass |
+| 0 | 1 | Sampled | 0.19127% | 48.249% | 252.3× | 154.95% | 810.1× | Pass |
+| 1 | 2 | Full | 0.23546% | 19.303% | 81.98× | 138.69% | 589.0× | Pass |
+| 1 | 2 | Sampled | 0.19478% | 18.691% | 95.96× | 154.71% | 794.3× | Pass |
+| 2 | 3 | Full | 0.23599% | 35.921% | 152.2× | 138.53% | 587.0× | Pass |
+| 2 | 3 | Sampled | 0.19695% | 33.613% | 170.7× | 155.14% | 787.7× | Pass |
+| 3 | 0 | Full | 0.23287% | 21.666% | 93.04× | 138.4% | 594.3× | Pass |
+| 3 | 0 | Sampled | 0.18868% | 21.512% | 114.0× | 154.86% | 820.8× | Pass |
+| 4 | 5 | Full | 0.23458% | 46.469% | 198.1× | 138.41% | 590.0× | Pass |
+| 4 | 5 | Sampled | 0.19009% | 44.967% | 236.6× | 154.81% | 814.4× | Pass |
+| 5 | 0 | Full | 0.23545% | 34.714% | 147.4× | 138.49% | 588.2× | Pass |
+| 5 | 0 | Sampled | 0.19674% | 33.841% | 172.0× | 155.18% | 788.8× | Pass |
+
+</details>
+
+<details>
+<summary>Two-stream · all cases and controls · 2 failed checks</summary>
+
+Sampled means $16^4$ at $t=8,16$. Full means $64^4$ at $t=4,8,12,16$. The extra cases were re-scored on both lattices. Only the original timing cases enter the sampled headline.
+
+**Timing** · 64 steps · tolerance $10^{-10}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 4.672% | 41.346% | 8.85× | 2469.8% | 528.6× | Pass |
+| 0 | 1 | Sampled | 2.9581% | 41.447% | 14.01× | 1060.3% | 358.4× | Pass |
+| 1 | 2 | Full | 5.1544% | 13.471% | 2.61× | 2482.4% | 481.6× | Pass |
+| 1 | 2 | Sampled | 3.5935% | 11.45% | 3.19× | 1045.6% | 291.0× | Pass |
+| 2 | 3 | Full | 5.0594% | 32.02% | 6.33× | 2483.1% | 490.8× | Pass |
+| 2 | 3 | Sampled | 3.4651% | 29.689% | 8.57× | 1050.4% | 303.1× | Pass |
+| 3 | 0 | Full | 4.8541% | 26.369% | 5.43× | 2479.3% | 510.8× | Pass |
+| 3 | 0 | Sampled | 3.1904% | 24.389% | 7.64× | 1057.5% | 331.5× | Pass |
+| 4 | 5 | Full | 4.4923% | 4.5261% | 1.01× | 2455.5% | 546.6× | **FAIL** |
+| 4 | 5 | Sampled | 2.7492% | 4.0802% | 1.48× | 1059.9% | 385.5× | **FAIL** |
+| 5 | 0 | Full | 4.7066% | 51.966% | 11.04× | 2472.4% | 525.3× | Pass |
+| 5 | 0 | Sampled | 3.0012% | 50.484% | 16.82× | 1060.1% | 353.2× | Pass |
+
+**More steps** · 2,048 steps · tolerance $10^{-10}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.15553% | 42.586% | 273.8× | 2455% | 15,784.5× | Pass |
+| 0 | 1 | Sampled | 0.15463% | 41.761% | 270.1× | 1053.2% | 6,811.2× | Pass |
+| 1 | 2 | Full | 0.14304% | 9.9259% | 69.39× | 2470.1% | 17,268.7× | Pass |
+| 1 | 2 | Sampled | 0.14188% | 9.8529% | 69.45× | 1039.8% | 7,329.2× | Pass |
+| 2 | 3 | Full | 0.14472% | 28.633% | 197.9× | 2470.1% | 17,068.9× | Pass |
+| 2 | 3 | Sampled | 0.14344% | 28.268% | 197.1× | 1044.3% | 7,280.2× | Pass |
+| 3 | 0 | Full | 0.1494% | 23.012% | 154.0× | 2465.1% | 16,500.5× | Pass |
+| 3 | 0 | Sampled | 0.14814% | 22.499% | 151.9× | 1050.9% | 7,093.4× | Pass |
+| 4 | 5 | Full | 0.14935% | 4.7921% | 32.09× | 2440.3% | 16,340.2× | Pass |
+| 4 | 5 | Sampled | 0.14759% | 4.781% | 32.39× | 1052.7% | 7,132.3× | Pass |
+| 5 | 0 | Full | 0.14821% | 48.821% | 329.4× | 2457.6% | 16,582.0× | Pass |
+| 5 | 0 | Sampled | 0.14667% | 48.826% | 332.9× | 1053.1% | 7,180.3× | Pass |
+
+**Tighter tolerance** · 2,048 steps · tolerance $10^{-13}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.15553% | 42.586% | 273.8× | 2455% | 15,784.5× | Pass |
+| 0 | 1 | Sampled | 0.15463% | 41.761% | 270.1× | 1053.2% | 6,811.2× | Pass |
+| 1 | 2 | Full | 0.14304% | 9.9259% | 69.39× | 2470.1% | 17,268.7× | Pass |
+| 1 | 2 | Sampled | 0.14188% | 9.8529% | 69.45× | 1039.8% | 7,329.2× | Pass |
+| 2 | 3 | Full | 0.14472% | 28.633% | 197.9× | 2470.1% | 17,068.9× | Pass |
+| 2 | 3 | Sampled | 0.14344% | 28.268% | 197.1× | 1044.3% | 7,280.2× | Pass |
+| 3 | 0 | Full | 0.1494% | 23.012% | 154.0× | 2465.1% | 16,500.5× | Pass |
+| 3 | 0 | Sampled | 0.14814% | 22.499% | 151.9× | 1050.9% | 7,093.5× | Pass |
+| 4 | 5 | Full | 0.14935% | 4.7921% | 32.09× | 2440.3% | 16,340.2× | Pass |
+| 4 | 5 | Sampled | 0.14759% | 4.781% | 32.39× | 1052.7% | 7,132.3× | Pass |
+| 5 | 0 | Full | 0.14821% | 48.821% | 329.4× | 2457.6% | 16,582.0× | Pass |
+| 5 | 0 | Sampled | 0.14667% | 48.826% | 332.9× | 1053.1% | 7,180.4× | Pass |
+
+**Checkpoint replay** · 2,048 steps · tolerance $10^{-13}$
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.15553% | 42.586% | 273.8× | 2455% | 15,784.5× | Pass |
+| 0 | 1 | Sampled | 0.15463% | 41.761% | 270.1× | 1053.2% | 6,811.2× | Pass |
+| 1 | 2 | Full | 0.14304% | 9.9259% | 69.39× | 2470.1% | 17,268.7× | Pass |
+| 1 | 2 | Sampled | 0.14188% | 9.8529% | 69.45× | 1039.8% | 7,329.2× | Pass |
+| 2 | 3 | Full | 0.14472% | 28.633% | 197.9× | 2470.1% | 17,068.9× | Pass |
+| 2 | 3 | Sampled | 0.14344% | 28.268% | 197.1× | 1044.3% | 7,280.2× | Pass |
+| 3 | 0 | Full | 0.1494% | 23.012% | 154.0× | 2465.1% | 16,500.5× | Pass |
+| 3 | 0 | Sampled | 0.14814% | 22.499% | 151.9× | 1050.9% | 7,093.5× | Pass |
+| 4 | 5 | Full | 0.14935% | 4.7921% | 32.09× | 2440.3% | 16,340.2× | Pass |
+| 4 | 5 | Sampled | 0.14759% | 4.781% | 32.39× | 1052.7% | 7,132.3× | Pass |
+| 5 | 0 | Full | 0.14821% | 48.821% | 329.4× | 2457.6% | 16,582.0× | Pass |
+| 5 | 0 | Sampled | 0.14667% | 48.826% | 332.9× | 1053.1% | 7,180.4× | Pass |
+
+</details>
+
+<details>
+<summary>Cold beams · all cases and controls · 0 failed checks</summary>
+
+| Case | Other ID | Grid | True peak | Swapped peak | Swap ratio | Shifted peak | Shift ratio | Control gate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1 | Full | 0.2186% | 1.7101% | 7.82× | 266.37% | 1,218.5× | Pass |
+| 1 | 2 | Full | 0.22637% | 4.5302% | 20.01× | 267.06% | 1,179.8× | Pass |
+| 2 | 3 | Full | 0.20608% | 4.0044% | 19.43× | 261.41% | 1,268.4× | Pass |
+| 3 | 4 | Full | 0.22347% | 1.7768% | 7.95× | 263.8% | 1,180.5× | Pass |
+| 4 | 5 | Full | 0.21583% | 3.6635% | 16.97× | 260.33% | 1,206.2× | Pass |
+| 5 | 0 | Full | 0.23245% | 4.1335% | 17.78× | 262.82% | 1,130.6× | Pass |
+
+</details>
 
 <details>
 <summary>Attempts, code and data</summary>
@@ -1285,7 +1542,7 @@ Each result JSON gives full precision settings, parameters, case IDs, job, devic
 
 ## One-page summary
 
-**All same-setting checks reproduced.** Columns headed “printed” and “replay” use the same cases and score. The separate accuracy column uses each study’s own metric. All percentages are provisional against finite references. No cross-family ranking or matched-time claim follows.
+**All same-setting error scores reproduced.** Columns headed “printed” and “replay” use the same cases and score. The separate accuracy column uses each study’s own metric. All percentages are provisional against finite references. No cross-family ranking or matched-time claim follows.
 
 | Family | Width | Steps | Printed | Replay | Worst | Accuracy study | Why the columns differ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1297,6 +1554,12 @@ Each result JSON gives full precision settings, parameters, case IDs, job, devic
 | Landau | 40 | 64 | 4.892% | 4.89207% | 5.4715% | 0.23546% | Shorter march and sampled score |
 | Two-stream | 40 | 64 | 3.328% | 3.32775% | 3.5935% | 0.14878% | Shorter march and sampled score |
 | Cold beams | 16 | 48 | 0.22103% | 0.221034% | 0.23245% | 0.22103% | Separate nonlinear study |
+
+At 64 steps, Landau measured **4.89% sampled / 5.75% full** and two-stream **3.33% sampled / 4.78% full**. Sampled covers the four timed cases at two outputs. Full covers six cases at four outputs.
+
+**The full 4D reference fields are not archived.** The full-grid Landau and two-stream errors come from block sums computed in jobs 8490439 and 8490440, respectively. We independently decoded the saved coefficients and re-scored the $16^4$ samples against upstream [r2l](../vlasov4d/runs/r2l/output/) (job 8411694) and [r2t](../vlasov4d/runs/r2t/output/) (job 8411695). The largest absolute difference in a sampled frame score was 1.28e-14. This checks the sampled step comparison only. A fresh full-grid check would require regenerating the reference fields.
+
+**The case swap fails to discriminate for two-stream case 4 at 64 steps.** On the full grid the swapped peak is 4.526% against 4.492% for the correct case, only 1.01×. The sampled ratio is 1.48×. This case is outside the original timing cohort. With 2,048 steps and the same tolerance, the full-grid swap ratio rises to 32.09×.
 
 The weak-wave accuracy replays gave 0.235458% on Landau and 0.148777% on two-stream. The original timing curves cannot be described as time to reach one percent. All primary timed families used different error levels on the two sides. The beam row comes from the large-grid study.
 
@@ -1317,4 +1580,4 @@ The weak-wave accuracy replays gave 0.235458% on Landau and 0.148777% on two-str
 - **Vorticity, density and rate.** Vorticity measures local rotation. A streamfunction generates divergence-free velocity. The plasma ripple is departure from the background distribution. A negative amplitude rate means damping and a positive rate means growth. A logarithmic axis gives equal space to equal ratios.
 - **Linear rate and fitted rate.** Linear theory predicts growth or decay of a tiny wave in isolation. A fit estimates that rate from a finite time series. The timed and accuracy fits use the settings of the respective historical studies. In the cumulative comparison, each row keeps the preceding changes. Full scores include every grid point and every accuracy output. Timing scores use the smaller historical sample.
 - **Reference, E0 and Richardson extrapolation.** A reference is a separate numerical approximation. E0 identifies the earlier refined Burgers reference. Richardson extrapolation estimates remaining error from changes as the grid and step shrink.
-- **Job, GPU, commit and gates.** A job is a scheduler allocation on one graphics processor. GPU-seconds measure allocated time. A commit pins code. Replay max is the largest normalized reconstruction or score disagreement. Swap and shift minima are the smallest changes under deliberate wrong pairings. Archive gap is the largest absolute change from source frame errors. A checksum detects altered files.
+- **Job, GPU, commit and gates.** A job is a scheduler allocation on one graphics processor. GPU-seconds measure allocated time. A commit pins code. Replay max is the largest normalized reconstruction or score disagreement. Swap and shift minima are the smallest ratios of a deliberately wrong peak to its correct peak. The other ID identifies the substituted reference or model. A failed ratio means the wrong pairing changes the peak too little to identify the mistake reliably. Archive gap is the largest absolute change from source frame errors. A checksum detects altered files.

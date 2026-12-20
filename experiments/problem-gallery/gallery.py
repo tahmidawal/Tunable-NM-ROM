@@ -3,6 +3,7 @@ import json, os, sys, subprocess
 from pathlib import Path
 import jax
 import jax.numpy as j
+from controls import gate, spatial_controls
 import numpy as np
 
 HERE=Path(__file__).resolve().parent
@@ -17,10 +18,6 @@ def sub(u,n,score,d):
 
 def scores(x,r):
     return np.linalg.norm((x-r).reshape(len(x),-1),axis=1)/np.linalg.norm(r[0].ravel())
-
-def gate(delta,swap,shift):
-    assert delta<1.e-8 and min(swap,shift)>1.e-7,(delta,swap,shift)
-    return dict(replay=delta,swap=swap,shift=shift)
 
 def spatial(tag,c,res):
     if tag in ('b2','b3'):
@@ -51,9 +48,8 @@ def spatial(tag,c,res):
             e=scores(b,ref)
             delta=max(np.linalg.norm((b-z["model"]).reshape(6,-1),axis=1).max()/np.linalg.norm(ref[0]),abs(e-old).max())
         with np.load(OUT/f'case{(i+1)%len(res["rows"])}.npz') as z:
-            swap=abs(scores(b,z['ref'])[1:]-old[1:]).max()
-        shift=abs(scores(np.roll(b[1:],1,axis=0),ref[1:])*np.linalg.norm(ref[1])/np.linalg.norm(ref[0])-old[1:]).max()
-        row.update(gate(delta,swap,shift),historical=abs(e[1:]-c['target'][i]).max())
+            swap,shift=spatial_controls(b,ref,z['ref'])
+        row.update(gate(delta,old[1:],swap,shift),historical=abs(e[1:]-c['target'][i]).max())
         print('checked',i,row,flush=True)
 
 def main(tag):
@@ -70,6 +66,12 @@ def main(tag):
         from kinetic import run
         run(tag,c,res,gate)
     else:spatial(tag,c,res)
+    if c['d']==4:
+        gates=[arm[key] for row in res['rows'] for arm in row['arms'].values()
+               for key in ('scores_gate','sample_gate')]
+    else:gates=res['rows']
+    res['controls_passed']=all(g['passed'] for g in gates)
+    print('CONTROL GATE', 'PASS' if res['controls_passed'] else 'FAIL',flush=True)
     write(res)
     (OUT/'COMPLETE').touch()
     print('REPLAY PASSED',flush=True)

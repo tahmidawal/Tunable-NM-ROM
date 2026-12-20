@@ -5,6 +5,7 @@ import numpy as np
 from scipy.optimize import root, least_squares
 from scipy.special import wofz
 from signal_check import rates,energy
+from controls import MIN_RATIO, gate, spatial_controls
 
 D=Path(__file__).resolve().parent
 E=D.parent
@@ -54,6 +55,17 @@ def background(tag,m):
     h=np.mean([np.exp(-.5*((v-u)/s)**2) for u in centers],axis=0)/s/np.sqrt(2*np.pi)
     return np.outer(h,h)
 
+def control_record(old, true, swapped, shifted, arm, lattice, other):
+    record=gate(old['replay'],true,swapped,shifted)
+    if 'swap' in old:
+        # Validate the historical diagnostics without using them as acceptance criteria.
+        np.testing.assert_allclose([np.max(abs(v-true)) for v in (swapped,shifted)],
+                                   [old['swap'],old['shift']],rtol=1e-8,atol=1e-10)
+    else:
+        for key in record:
+            np.testing.assert_allclose(record[key],old[key],rtol=1e-8,atol=1e-10)
+    return dict(arm=arm,lattice=lattice,other=other,**record)
+
 def kinetic(tag,i,z,res,out):
     c=res['config']
     n,m=c['ref'] if tag=='beam' else (64,64)
@@ -79,9 +91,10 @@ def kinetic(tag,i,z,res,out):
             np.testing.assert_allclose(v[:,0],row[key],atol=1e-8,rtol=0)
             if w and tag!='beam':v=v[1::2]
             assert v[:,1].max()<1e-8
-            ng=np.max(abs(v[:,2:]-v[:,0,None]),axis=0)
-            assert ng.min()>1e-7
-            np.testing.assert_allclose(ng,[row[key+'_gate'][q] for q in ['swap','shift']],atol=1e-8)
+            if w and tag=='beam':continue  # same lattice and outputs
+            cycle=len(c['target']) if i<len(c['target']) else len(res['rows'])
+            out['controls'].append(control_record(row[key+'_gate'],v[:,0],v[:,2],v[:,3],
+                                                   arm,'sample' if w else 'full',(i+1)%cycle))
         assert z[arm].shape==yy.shape and np.isfinite(z[arm]).all()
         assert np.isfinite(energy(z[arm+'_rho'],K)).all()
     out.update(v2=12*ii/m-6,scores=arm_rows['accuracy']['scores'],
@@ -122,7 +135,7 @@ def process(path,tag):
         assert hashlib.sha256((old/'result.json').read_bytes()).hexdigest()==c['history']['sha']
         with np.load(old/'references.npz') as orig:historical=[orig[str(i)] for i in range(4)]
     for i,row in enumerate(res['rows']):
-        out={'case':i}
+        out={'case':i,'controls':[]}
         with np.load(path/f'case{i}.npz') as z:
             if c['d']==4:
                 kinetic(tag,i,z,res,out)
@@ -141,18 +154,24 @@ def process(path,tag):
                 with np.load(old/f'Model_{c["side"]}_{i}.npz') as prev:
                     out['field_gap']=max(np.linalg.norm(prev['sample']-x),np.linalg.norm(historical[i]-r))/ref_scale
                 assert out['field_gap']<1.e-8
+                other=(i+1)%len(res['rows'])
+                with np.load(path/f'case{other}.npz') as pair:
+                    wrong,roll=spatial_controls(x,r,pair['ref'])
+                out['controls'].append(control_record(row,err[1:],wrong,roll,'timed','score',other))
                 out.update(ic=err[0],scores=err[1:],saved=err[1:])
         if i<len(c['target']):
             diffs.extend(abs(np.asarray(out['saved'])-c['target'][i]))
         items.append(out)
     worst=max(g['replay'] for g in checks)
-    swap=min(g['swap'] for g in checks)
-    shift=min(g['shift'] for g in checks)
-    assert worst<1e-8 and min(swap,shift)>1e-7
+    assert worst<1e-8
+    controls=[g for item in items for g in item['controls']]
+    swap=min(g['swap_ratio'] for g in controls)
+    shift=min(g['shift_ratio'] for g in controls)
     err=np.array([max(o['saved']) for o in items[:len(c['target'])]])
     obj=dict(tag=tag,items=items,job=res['job'],gpu=res['gpu'].split(',')[0],
              commit=res['commit'],folder=str(path.relative_to(D)),replay=worst,
-             swap=swap,shift=shift,historical=max(diffs),checks=len(checks),
+             swap_ratio=swap,shift_ratio=shift,historical=max(diffs),checks=len(controls),
+             failed_controls=sum(not g['passed'] for g in controls),
              median=np.median(err),maximum=max(err),outliers=int(sum(err>3*np.median(err))),
              accuracy=context(tag),setup=res['setup'])
     if c['d']==4:
@@ -184,7 +203,14 @@ def build(partial=False):
     assert partial or set(panels)==set(plan)
     total=sum(r['seconds'] for r in attempts)
     assert total<=54000
-    return dict(panels=panels,attempts=attempts,seconds=total)
+    # Each case and scoring window remains in the record even on a failed control.
+    for tag,pan in panels.items():
+        for item in pan['items']:
+            for g in item['controls']:
+                if not g['passed']:
+                    print('CONTROL FAIL',tag,item['case'],g['arm'],g['lattice'],
+                          'swap',g['swap_ratio'],'shift',g['shift_ratio'])
+    return dict(panels=panels,attempts=attempts,seconds=total,control_min_ratio=MIN_RATIO)
 if __name__=='__main__':
     partial='--partial' in sys.argv
     text=json.dumps(build(partial),indent=2,allow_nan=False,default=lambda x:np.asarray(x).tolist())+'\n'

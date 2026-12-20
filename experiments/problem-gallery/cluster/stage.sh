@@ -19,7 +19,7 @@ echo "$rev" > "$stage/COMMIT.txt"
 (
   cd "$base"
   lane=experiments/problem-gallery
-  files=("$lane"/{plan.json,DESIGN.md,gallery.py,cluster/stage.sh,cluster/template})
+  files=("$lane"/{plan.json,DESIGN.md,gallery.py,controls.py,cluster/stage.sh,cluster/template})
   case "$TAG" in
   b2|b3)
     p=experiments/jcp-combined

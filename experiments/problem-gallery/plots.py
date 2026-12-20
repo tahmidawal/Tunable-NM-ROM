@@ -45,13 +45,21 @@ def key(fig,sm,x,y,w,title,size=13):
     cb.ax.set_xticklabels([f'{a:.5g}' if sm.norm.vmin>0 else f'{a:.2g}' for a in ticks],fontsize=size)
     ax.tick_params(length=2,pad=3)
     ax.set_title(title,fontsize=size+1,pad=7)
-def tile(fig,box,Z,sm,domain,xlabels,ylabels,labels=False):
+def tile(fig,box,Z,sm,domain,xlabels,ylabels,xname=None,yname=None):
     ax=fig.add_axes(box)
     x,y=domain
     ax.imshow(Z.T,origin='lower',interpolation='nearest',norm=sm.norm,cmap=sm.cmap,
               extent=(*x,*y),aspect='auto')
-    ax.set_xticks(x,xlabels,fontsize=11) if labels else ax.set_xticks([])
-    ax.set_yticks(y,ylabels,fontsize=11) if labels else ax.set_yticks([])
+    ax.set_xticks(x,xlabels,fontsize=11) if xname else ax.set_xticks([])
+    ax.set_yticks(y,ylabels,fontsize=11) if yname else ax.set_yticks([])
+    if xname:
+        ax.get_xticklabels()[0].set_ha('left')
+        ax.get_xticklabels()[-1].set_ha('right')
+        ax.set_xlabel(xname,fontsize=13)
+        ax.xaxis.set_label_coords(.5,-.042)
+    if yname:
+        ax.set_ylabel(yname,fontsize=13)
+        ax.yaxis.set_label_coords(-.08,.5)
     ax.spines[['top','right']].set_visible(True)
     ax.tick_params(length=2,pad=1)
     return ax
@@ -73,25 +81,26 @@ def spatial(tag,c,obj,i,z,mode=''):
     diff=scale(v-u)
     fig=plt.figure(figsize=(16,10.6))
     title=names[tag]+f'   /   Case {i}'
-    header(fig,title,f'{what}   ·   x right, y up   ·   unit square')
+    lattice=f"   ·   {u.shape[-1]}³ scoring nodes" if c['d']==3 else '   ·   unit square'
+    header(fig,title,what+lattice)
     key(fig,h,.583,.916,.155,'Shared field scale')
     key(fig,diff,.798,.916,.155,'Model − reference')
     for row,t in enumerate(np.linspace(0,c['T'],6)):
         col=row//3
         y=.592-.272*(row%3)
         x=.081+.494*col
-        fig.text(x-.012,y+.115,('Initial' if row==0 else f't = {t:g}'),rotation=90,ha='right',va='center',weight='bold',size=15)
+        fig.text(x-.031,y+.115,('Initial' if row==0 else f't = {t:g}'),rotation=90,ha='right',va='center',weight='bold',size=15)
         for a,(lab,arr,sm) in enumerate([('Reference',u,h),('Model',v,h),('Difference',v-u,diff)]):
             x0=x+a*.14
             if row%3==0:fig.text(x0+.066,.828,lab,ha='center',weight='bold',size=15)
-            tile(fig,[x0,y,.132,.216],arr[row],sm,((0,1),(0,1)),['0','1'],['0','1'],labels=(a==0 and row%3==2))
+            tile(fig,[x0,y,.132,.216],arr[row],sm,((0,1),(0,1)),['0','1'],['0','1'],'x' if row%3==2 else None,'y' if a==0 else None)
     finish(fig,f'{tag}-{i}'+('-'+mode if mode else ''))
     if c['d']==3 and not mode:
         # A fixed line through the strongest initial feature in the central plane.
         iy=np.unravel_index(np.argmax(abs(u[0])),u[0].shape)[1]
         axis=np.arange(u.shape[1])/c['score']
         fig,axs=plt.subplots(2,3,figsize=(14,7.5),sharex=True)
-        header(fig,title,f'{what}   ·   fixed line at y = {iy/c["score"]:.4g}')
+        header(fig,title,f'{what}   ·   fixed line at y = {iy/c["score"]:.4g}'+lattice)
         for q,(ax,t) in enumerate(zip(axs.flat,np.linspace(0,c['T'],6))):
             ax.plot(axis,u[q,:,iy],lw=2.6,c=blue,label='Reference')
             ax.plot(axis,v[q,:,iy],ls='--',lw=1.9,c=red,marker='o',ms=4,markevery=4,mfc='white',label='Model')
@@ -103,6 +112,43 @@ def spatial(tag,c,obj,i,z,mode=''):
         fig.legend(*axs.flat[0].get_legend_handles_labels(),loc='upper right',frameon=False,ncol=2,bbox_to_anchor=(.98,.975))
         fig.subplots_adjust(left=.09,right=.98,bottom=.10,top=.79,wspace=.26,hspace=.33)
         finish(fig,f'{tag}-{i}-cut')
+
+def stream_ripple(i,u,vv,detail,c):
+    """A common symmetric range for the three fields at each time, separate error limits."""
+    fig=plt.figure(figsize=(17,13.5))
+    header(fig,f'Two-stream instability   /   Case {i}   /   Departure from equilibrium',detail)
+    fig.text(.035,.853,'Each row shares one field scale. Each difference has its own scale.',
+             fontsize=15,weight='bold')
+    bar=fig.add_axes([.038,.802,.265,.016])
+    cb=fig.colorbar(scale(np.array([1.])),cax=bar,orientation='horizontal',ticks=[-1,0,1])
+    cb.outline.set_visible(False)
+    bar.set_xticklabels(['−limit','0','+limit'],fontsize=13)
+    fig.text(.346,.802,'Limits are printed above each tile. Differences are model − reference.',
+             fontsize=13,color=muted)
+    def draw(x,y,w,h,Z,sm,left,bottom):
+        tile(fig,[x,y,w,h],Z,sm,((0,1),(-6,6)),['0','1'],['−6','6'],
+             'x₁ / period' if bottom else None,'v₁' if left else None)
+        fig.text(x+w*.5,y+h+.006,f'±{sm.norm.vmax:.3g}',ha='center',va='bottom',
+                 color=muted,fontsize=13)
+    fig.text(.779,.897,'Initial',rotation=90,ha='center',va='center',size=14,weight='bold')
+    draw(.818,.844,.144,.114,u[0],scale(u[0]),True,True)
+    xs=[.091,.272,.453,.634,.815]
+    heads=['Reference',f"{c['steps']:,} steps",'Difference',f"{c['accurate_steps']:,} steps",'Difference']
+    for x,lab in zip(xs,heads):
+        fig.text(x+.079,.731,lab,ha='center',weight='bold',size=16)
+    for j,t in enumerate(np.linspace(0,c['T'],len(u))[1:]):
+        y=.542-.164*j
+        fig.text(.039,y+.062,f't = {t:g}',rotation=90,ha='center',va='center',weight='bold',size=15)
+        ref=u[j+1]
+        common=scale([ref,*[v[j] for v in vv]])
+        fields=[(ref,common)]
+        for v in vv:
+            err=v[j]-ref
+            fields.extend([(v[j],common),(err,scale(err))])
+        for k,(Z,sm) in enumerate(fields):
+            draw(xs[k],y,.158,.124,Z,sm,k==0,j==len(u)-2)
+    finish(fig,f'stream-{i}-ripple')
+
 
 def phase(tag,c,obj,i,z,view):
     beam=tag=='beam'
@@ -138,6 +184,8 @@ def phase(tag,c,obj,i,z,view):
         else:span=(-6,6)
         ylab=[f'{v:g}' for v in span]
         detail=f'x₁ / period right, velocity v₁ up   ·   x₂ = 0, v₂ = {obj["items"][i]["v2"]:g}'
+    if tag=='stream' and view=='ripple':
+        return stream_ripple(i,u,vv,detail,c)
     h=scale(np.concatenate([u,*vv]),view in ('field','zoom'))
     if view=='density':
         delta=np.max(abs(np.concatenate([u,*vv])-1))
@@ -147,10 +195,11 @@ def phase(tag,c,obj,i,z,view):
     fig=plt.figure(figsize=(16,12.5))
     fig.text(.045,.966,names[tag]+f'   /   Case {i}   /   '+title,weight='bold',fontsize=22,va='top')
     fig.text(.045,.921,detail,fontsize=15,color=muted,va='top')
-    def pane(box,Z,sm,lab=False):
-        tile(fig,box,Z,sm,((0,1),span),['0','1'],ylab,lab)
-    pane([.798,.868,.137,.103],u[0],h,True)
-    fig.text(.762,.917,'Initial',rotation=90,ha='center',va='center',weight='bold',size=14)
+    def pane(box,Z,sm,bottom=True,left=True):
+        tile(fig,box,Z,sm,((0,1),span),['0','1'],ylab,
+             'x₁ / period' if bottom else None,('x₂ / period' if rho else 'v₁') if left else None)
+    pane([.826,.868,.137,.103],u[0],h)
+    fig.text(.782,.917,'Initial',rotation=90,ha='center',va='center',weight='bold',size=14)
     key(fig,h,.058,.828,.18,'Shared field scale')
     for j,sm in enumerate(ds):
         key(fig,sm,.321+j*.256,.828,.18,'Difference' if beam else f'Difference · {(64,2048)[j]} steps')
@@ -167,10 +216,10 @@ def phase(tag,c,obj,i,z,view):
     for j,t in enumerate(np.linspace(0,c['T'],len(u))[1:]):
         y=.569-.17*(j%4)
         col=3*(j//4)
-        fig.text(xs[col]-.026,y+.075,f't = {t:g}',rotation=90,weight='bold',ha='center',va='center',size=14)
+        fig.text(xs[col]-.044,y+.075,f't = {t:g}',rotation=90,weight='bold',ha='center',va='center',size=14)
         fields=[(u[j+1],h)]
         for a,v in enumerate(vv):fields.extend([(v[j],h),(errs[a][j],ds[a])])
-        for k,(val,sm) in enumerate(fields):pane([xs[col+k],y,width,.152],val,sm,k==0 and j%4==3)
+        for k,(val,sm) in enumerate(fields):pane([xs[col+k],y,width,.152],val,sm,j%4==3,k==0)
     finish(fig,f'{tag}-{i}-{view}')
 
 def curves(tag,c,obj):

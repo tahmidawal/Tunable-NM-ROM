@@ -182,7 +182,7 @@ def run(tag,c,res,gate):
                     e=row[key][idx]
                     rr=R[idx,jx,:]
                     delta=max(np.max(abs(rr[:,0]-e)),np.max(rr[:,1]))
-                    row[key+'_gate']=gate(delta,*np.max(abs(rr[:,2:]-e[:,None]),axis=0))
+                    row[key+'_gate']=gate(delta,e,rr[:,2],rr[:,3])
                     if (arm=='accuracy' and not jx) or (arm=='timed' and jx and i<4):
                         target=c['accuracy' if arm=='accuracy' and not beam else 'target'][i]
                         row['historical']=np.max(abs(e-target))

@@ -20,8 +20,8 @@ seconds=audit['seconds']
 failed=[j for j in jobs if j['state']!='COMPLETED']
 worst=max(o['historical'] for o in A.values())
 replay=max(o['replay'] for o in A.values())
-swap=min(o['swap'] for o in A.values())
-shift=min(o['shift'] for o in A.values())
+threshold=audit['control_min_ratio']
+failures=sum(o['failed_controls'] for o in A.values())
 checks=sum(o['checks'] for o in A.values())
 count=sum(len(o['items']) for o in A.values())
 figs=set()
@@ -39,6 +39,51 @@ def old(tag):return cit[tag]['printed']
 def med(tag):return pct(A[tag]['median'],6)
 def fine(tag):return pct(A[tag]['ablations']['accuracy'][2],6)
 def corrected(tag):return pct(A[tag]['ablations']['steps'][0],6)
+def full(t):return A[t]['ablations']['timed'][2]
+def factor(x):return f'{x:.2f}×' if x<100 else f'{x:,.1f}×'
+def control(t,i,arm,lattice):
+    return next(g for g in A[t]['items'][i]['controls'] if g['arm']==arm and g['lattice']==lattice)
+def control_note():
+    t='stream'
+    idx=next(item['case'] for item in A[t]['items'] if any(not g['passed'] for g in item['controls']))
+    g=control(t,idx,'timed','full')
+    sampled=control(t,idx,'timed','sample')
+    slow=control(t,idx,'steps','full')
+    assert not g['passed'] and not sampled['passed'] and slow['passed']
+    assert failures==sum(not k['passed'] for k in A[t]['items'][idx]['controls'])==2
+    assert all(o['shift_ratio']>=threshold for o in A.values())
+    return (f"**The case swap fails to discriminate for two-stream case {idx} at {plan[t]['steps']} steps.** "
+            f"On the full grid the swapped peak is {pct(g['swap_peak'],4)} against {pct(g['peak'],4)} for the correct case, only {factor(g['swap_ratio'])}. "
+            f"The sampled ratio is {factor(sampled['swap_ratio'])}. This case is outside the original timing cohort. "
+            f"With {plan[t]['accurate_steps']:,} steps and the same tolerance, the full-grid swap ratio rises to {factor(slow['swap_ratio'])}.")
+def upstream_note():
+    refs=[fields[t]['upstream'] for t in weak]
+    assert refs[1]['byte_identical'] and refs[0]['checkpoint_max_gap']<1e-12
+    links=' and '.join(f"[{Path(r['path']).parent.name}](../{r['path']}/) (job {r['job_id']})" for r in refs)
+    return (f"**The full 4D reference fields are not archived.** The full-grid Landau and two-stream errors come from block sums computed in jobs "
+            f"{A['landau']['job']} and {A['stream']['job']}, respectively. "
+            f"We independently decoded the saved coefficients and re-scored the $16^4$ samples against upstream {links}. "
+            f"The largest absolute difference in a sampled frame score was {pp(max(r['max_sample_gap'] for r in refs))}. "
+            "This checks the sampled step comparison only. A fresh full-grid check would require regenerating the reference fields.")
+def overview():
+    add('### How the error changes with the comparison')
+    rows=[]
+    for t in names:
+        if t in weak:
+            timed=f"**{pct(A[t]['median'],3)} sampled** · **{pct(full(t),3)} full**"
+            included=pct(fields[t]['inclusive'],3)+' sampled'
+        elif t=='beam':
+            timed=med(t)+' (separate study)'
+            included=pct(fields[t]['inclusive'],6)
+        else:
+            timed=med(t)
+            included=pct(A[t]['inclusive'],6)
+        rows.append([names[t],timed,fact(t),included])
+    table(['Family','Error in timed setup','Error in accuracy study','Error if initial fit is counted'],rows)
+    add(r"""Each entry is a provisional median of case peak errors. The accuracy column uses the published study’s own settings. The last column adds $t=0$ to the timing score for each case before taking the median. For cold beams both comparisons use the separate nonlinear study. For plasma, we reconstructed the initial error from the saved starting coefficients and the analytic initial distribution.
+
+For the two weak waves, **sampled** uses the four timed cases at $t=8,16$ on $16^4$ nodes. **Full** uses the same step count and solver settings on six cases at $t=4,8,12,16$ on $64^4$ nodes. The samples, output times and cohort all change. Only the first four cases were timed. The breakdowns below also give the full scores on those four alone. The [summary](#one-page-summary) explains which reference samples remain available.""")
+    add(control_note())
 def grid(n,d):
     if isinstance(n,list):return f'${n[0]}^2\\times {n[1]}^2$'
     return f'${n}^{d}$'
@@ -68,7 +113,7 @@ def settings(t,std,model,advance,solve,floor):
     size=grid(c['side'],d)
     if t=='beam':
         ref=f'{size}, {c["steps"]} steps'
-        std_time='Real FFT Strang, eight steps for the matched solver'
+        std_time='Real FFT Strang, eight steps for the fastest eligible classical solver'
     else:
         ref=f'{grid(c["ref"][0],d)}, {c["ref"][1]} nominal steps'
         std_time=f'{c["full"]} nominal steps'
@@ -97,8 +142,10 @@ def parameters(tag,ids,p):
 def historic(t,explanation):
     c,o,raw=setup(t)
     add('#### What we report against what we get')
-    rows=[['Timed setting' if t!='beam' else 'Nonlinear study, all outputs',len(c['target']),old(t),med(t),pct(o['maximum']),o['outliers']]]
+    rows=[['Timed setting, sampled' if t in weak else 'Timed setting' if t!='beam' else 'Nonlinear study, all outputs',len(c['target']),old(t),med(t),pct(o['maximum']),o['outliers']]]
     if t in weak:
+        dense=[max(i['timed']) for i in o['items']]
+        rows.append(['Same settings, full grid and all outputs',len(dense),'—',pct(full(t),6),pct(max(dense)),sum(v>3*median(dense) for v in dense)])
         vals=[max(i['scores']) for i in o['items']]
         rows.append(['Accuracy setting',len(vals),fact(t),fine(t),pct(max(vals)),sum(v>3*median(vals) for v in vals)])
     elif t!='beam':
@@ -126,7 +173,9 @@ def historic(t,explanation):
             add(f"Job {extra['job']} on {extra['gpu'].split(',')[0]}, [cost-split amendment A2](../cost-split/DESIGN.md). The model and finite-difference settings stayed fixed. The original rejected cells remain excluded.")
             end()
     else:
-        add(f"The matched real FFT solver at $80^2\\times128^2$ with eight steps had {pct(median(map(max,c['classical'])))} median and {pct(max(map(max,c['classical'])))} worst error on the same outputs. Cost-split has no cold-beam timing.")
+        classical=median(map(max,c['classical']))
+        worst_classic=max(map(max,c['classical']))
+        add(f"The fastest tested classical solver meeting both the model’s median and worst-case targets used the real FFT at $80^2\\times128^2$ with eight steps. Its median error was **{pct(classical,3)}** against **{pct(o['median'],3)}** for the model. The worst errors were {pct(worst_classic)} and {pct(o['maximum'])}, respectively. The classical solver was more accurate. The comparison measured time to meet a target, with unequal errors. Cost-split has no cold-beam timing.")
     add('**Cases shown**')
     rows=[]
     for role,i in zip(roles,c['gallery']):
@@ -175,13 +224,13 @@ def gallery(t):
 def intro():
     add(f"""# What the reduced model gets right, field by field
 
-All **{len(plan)} families** reproduced their archived model errors. The largest change in any checked frame score was {pp(worst)}. These comparisons are final for the specified runs. All errors are **provisional against the continuum** because the references are finite numerical solutions.
-
-**The number of steps explains most of the plasma error gap.** With the timing cases, weights, tolerance, scoring nodes and output times fixed, changing only the number of steps reduced Landau from **{med('landau')} to {corrected('landau')}** and two-stream from **{med('stream')} to {corrected('stream')}**. Both original timings were above the requested one-percent target. There is no measured speed at that target here.
+All **{len(plan)} families** reproduced their archived model errors. The largest change in any checked frame score was {pp(worst)}. These comparisons are final for the specified runs. All errors are **provisional against the continuum** because the references are finite numerical solutions.""")
+    overview()
+    add(f"""**The number of steps explains most of the plasma error gap.** With the timing cases, weights, tolerance, scoring nodes and output times fixed, changing only the number of steps reduced Landau from **{med('landau')} to {corrected('landau')}** and two-stream from **{med('stream')} to {corrected('stream')}**. Both original timings were above the requested one-percent target. There is no measured speed at that target here.
 
 **Initialization also matters.** On the Burgers square the median rises from {med('b2')} to {pct(A['b2']['inclusive'])} if the initial fit counts. The nonlinear cold-beam result reproduced at {med('beam')} over a short horizon. Its timing belongs to a different study.
 
-[Burgers square](#burgers-2d) · [Burgers cube](#burgers-3d) · [Planar flows](#navier-stokes-2d) · [Family B](#navier-stokes-3d) · [Plasmas](#vlasov-poisson-4d) · [Verification](#verification) · [One-page summary](#one-page-summary)
+[Burgers square](#burgers-2d) · [Burgers cube](#burgers-3d) · [Planar flows](#navier-stokes-2d) · [Family B](#navier-stokes-3d) · [Plasmas](#vlasov-poisson-4d) · [Verification](#verification) · [Controls by case](#negative-controls-by-case) · [One-page summary](#one-page-summary)
 
 ### How to read the gallery
 
@@ -189,9 +238,11 @@ A **bank** is a fixed list of learned fields. Its **width** is the number retain
 
 The plots cover {sum(len(c['gallery']) for c in plan.values())} of {count} regenerated case trajectories. Open the lower-middle and easy cases below each visible example. Ranks come from the archived error before rerunning. For even cohorts the lower middle is an actual trajectory. The median in the tables averages the two middle scores. The Burgers cases are reused validation cases held out of training. No cohort here is new blind evidence.
 
-Read paired blocks down the left, then down the right. Each field and its reference share a scale across time. A separate signed scale shows **model minus reference**, with red positive and blue negative. Compare the printed limits before comparing colors. Images use the saved nodes, without spatial smoothing. Each figure comes from one GPU allocation. All coordinates, fields and times are in dimensionless simulation units.
+Read paired blocks down the left, then down the right. Each field and its reference share a color scale. Two-stream ripple plots use a separate scale at each time, with limits printed on every tile. Other field plots keep the same scale through time. A separate signed scale shows **model minus reference**, with red positive and blue negative. Compare the printed limits before comparing colors. Images use the saved nodes, without spatial smoothing. Each figure comes from one GPU allocation. All coordinates, fields and times are in dimensionless simulation units.
 
-Burgers grid sizes count intervals. Each plotted axis includes one more node to show both walls. Periodic grids count distinct nodes. The run records give full precision for each case parameter.""")
+Burgers grid sizes count intervals. Each plotted axis includes one more node to show both walls. Periodic grids count distinct nodes. The run records give full precision for each case parameter.
+
+**The 3D slices and line cuts use the scoring lattices.** Navier–Stokes uses $32^3$ sampled nodes from the $128^3$ output grid. Burgers uses $33^3$ nodes including both walls from the $65^3$ output grid.""")
     add(r"""For Burgers and the fluids, the case score is
 
 $$
@@ -458,40 +509,75 @@ Here $L$ represents drift, $J$ the field acting on equilibrium and $H_{\rm quad}
         msg='**Separate study.** The printed result comes from `vlasov4d-large/REPORT.md`, registered nonlinear v2. It is limited to the narrow amplitude and wavelength range and short duration above. The earlier near-linear family is outside this comparison.'
     else:
         add('`vlasov4d/physics.py` and `neural.py` agree with the long-horizon [design](../vlasov4d/DESIGN-v2.md). The pilot’s amplitude range and horizon were superseded. The cost-split [adapter](plasma.py) returns fewer times and uses a smaller scoring lattice. The accuracy study’s separate matched-cost benchmark scores only the final field. The current manuscript has no plasma benchmark.'+
-            (' The timing checkpoint and accuracy checkpoint differ in stored arrays. Both are frozen and tested below.' if t=='landau' else ' The two checkpoint files have matching SHA256 digests.'))
-        msg='**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The following controls isolate the effect of step count before changing the tolerance or bank.'
+            (' The largest absolute difference across all Landau checkpoint arrays is '+format(fields[t]['upstream']['checkpoint_max_gap'],'.1e')+'. The weights agree to numerical precision.' if t=='landau' else ' The two-stream checkpoint files are byte-identical.'))
+        msg='**Different accuracy settings.** The [accuracy report](../vlasov4d/REPORT.md) uses all test rows, all nodes and more outputs. The controlled runs below isolate step count and then tolerance. Reloading the accuracy checkpoint only checks consistency. It supplies no independent test of different weights.'
     historic(t,msg)
     if not beam:
         add('#### What changed the answer')
-        labels=['Timed settings','Only increase steps','Then tighten tolerance','Then use accuracy weights']
+        labels=['Timed settings','Only increase steps','Then tighten tolerance']
         rows=[]
-        for label,(arm,idx,n,tol) in zip(labels,r['arms']):
+        for label,(arm,idx,n,tol) in zip(labels,r['arms'][:-1],strict=True):
             rows.append([label,n,math10(tol),*map(lambda v:pct(v,7),o['ablations'][arm])])
         table(['Cumulative change','Steps','Tolerance','Timing score, first four','Full score, first four','Full score, all six'],rows)
-        delta=abs(o['ablations']['accuracy'][0]-o['ablations']['steps'][0])*100
-        add(f"Keeping the timing score definition fixed, the step change alone gives **{corrected(t)}**. The combined further change from tolerance and weights is {pp(delta)} percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.")
+        delta=abs(o['ablations']['tight'][0]-o['ablations']['steps'][0])*100
+        add(f"Keeping the timing score definition fixed, the step change alone gives **{corrected(t)}**. Tightening tolerance then changes the median by {pp(delta)} percentage points. Columns change scoring nodes and times together, then add cases. No timing for a more accurate model is inferred.")
         table(['Case','Wave number','Linear rate','Reference fit','Timed model fit','Accuracy model fit'],[
             [i,f"{r['parameters'][i][1]:.6f}",f"{o['items'][i]['rates']['ref']['theory']:.5f}",
              *[f"{o['items'][i]['rates'][a]['rate']:.5f}" for a in ('ref','timed','accuracy')]] for i in c['gallery']])
         gap=[abs(o['items'][i]['rates']['ref']['rate']/o['items'][i]['rates']['ref']['theory']-1) for i in c['gallery']]
         add(f"The reference rate differs from the linear prediction by {pct(min(gap),3)} to {pct(max(gap),3)} across these cases. "+('The growth window still includes oscillations. The fitted rate describes that finite transient.' if t=='stream' else 'The fit uses the signed wave to avoid fitting logarithms at energy zeros.'))
     add(f"Velocity slice at $v_2={o['items'][0]['v2']:g}$. "+('The detail magnifies the positive beam in addition to the full velocity range.' if beam else 'The extra ripple view subtracts the same equilibrium from both fields. Error curves use all four accuracy outputs on the full grid for both model settings.'))
+    if t=='stream':
+        add("Each ripple row has one common field scale and separate difference scales. Compare the printed limits to see the amplitude growth across time.")
     gallery(t)
+def control_tables():
+    add('### Negative controls by case')
+    add(f"""**Post-run correction A2.** We withdraw the earlier claim that all controls discriminate. The original rule could accept a small change at one time even when the wrong and correct peaks were almost identical. We now require each wrong peak to be at least **{threshold:g}×** the correct peak. This descriptive threshold asks for at least a doubling. It was chosen after seeing the results.
+
+Take the maximum of each error trajectory over the same positive times, then divide the wrong peak by the true peak. For Burgers and the fluids we compare the current model with the next reference and use that reference’s initial norm. For plasma we compare the other model with the current reference. The first four weak-wave cases cycle within the timing cohort. Additional cases use the next case modulo the full cohort. The time control rotates model outputs one frame forward with wraparound.
+
+**{failures} of {checks} paired checks fail** across the archived settings. Both failures are case swaps for the same trajectory, one on each scoring lattice. Every time shift passes. We count the identical cold-beam scoring paths once. The checkpoint replays below repeat the accuracy setting to check reproducibility.""")
+    add(control_note())
+    for t in names:
+        o=A[t]
+        begin(f"{names[t]} · all cases and controls · {o['failed_controls']} failed checks")
+        arms=[(None,None,None,None)]
+        if t in weak:
+            _,_,raw=setup(t)
+            arms=raw['arms']
+            labels={'timed':'Timing','steps':'More steps','tight':'Tighter tolerance','accuracy':'Checkpoint replay'}
+            add(r"Sampled means $16^4$ at $t=8,16$. Full means $64^4$ at $t=4,8,12,16$. The extra cases were re-scored on both lattices. Only the original timing cases enter the sampled headline.")
+        for arm,_,steps_,tol in arms:
+            if t in weak:
+                add(f"**{labels[arm]}** · {steps_:,} steps · tolerance {math10(tol)}")
+            rows=[]
+            for it in o['items']:
+                for g in it['controls']:
+                    if arm and g['arm']!=arm: continue
+                    label={'sample':'Sampled','full':'Full','score':'Scoring nodes'}[g['lattice']]
+                    rows.append([it['case'],g['other'],label,pct(g['peak'],5),
+                                 pct(g['swap_peak'],5),factor(g['swap_ratio']),
+                                 pct(g['shift_peak'],5),factor(g['shift_ratio']),
+                                 'Pass' if g['passed'] else '**FAIL**'])
+            table(['Case','Other ID','Grid','True peak','Swapped peak','Swap ratio','Shifted peak','Shift ratio','Control gate'],rows)
+        end()
+
 def verification():
     add('## Verification')
-    add(f"""All {len(A)} completed jobs passed. The {len(failed)} earlier jobs failed before saving their first case because the field and the iteration counts used the same archive key. Amendment A1 renamed the diagnostics. No scores were retained from the failed jobs. Total allocation was {seconds:,} GPU-seconds ({seconds/3600:.4f} GPU-hours), including {sum(j['seconds'] for j in failed)} failed GPU-seconds.
+    add(f"""All {len(A)} completed jobs reproduced their frame scores. The revised negative controls are assessed separately below. The {len(failed)} earlier jobs failed before saving their first case because the field and the iteration counts used the same archive key. Amendment A1 renamed the diagnostics. No scores were retained from the failed jobs. Total allocation was {seconds:,} GPU-seconds ({seconds/3600:.4f} GPU-hours), including {sum(j['seconds'] for j in failed)} failed GPU-seconds.
 
 Jobs ran on Tufts under `problem-gallery`. All accepted logs show `jax_backend=gpu`, float64 and highest matmul precision. Some nodes logged CPU affinity warnings. This study makes no performance estimate. Manifests and scheduler records accompany each job. All job directories were removed after checksum verification. The checked source is `{A['b2']['commit']}`. The paper comparison uses `{cfg['paper']}`.
 
 **Independent checks.** The spatial jobs read the saved coefficients back, used host evaluations of the coordinate networks or independent Fourier synthesis, and rescored the arrays. A second pass compared both fields to the original cost-split samples. Phase-space jobs reopened the saved coefficients, evaluated the learned factors independently in NumPy and accumulated direct differences over spatial blocks of the full reference. The archive retains block sums, slices and densities in place of entire four-dimensional trajectories. The local pass rechecks each block-based score and both controls. Recreating the entire reference requires the cluster run.
 
-Agreement had to be better than $10^{{-8}}$. A wrong case and a cyclic one-output time shift had to change the error vector by more than $10^{{-7}}$ in at least one entry **for every checked comparison**. All checks passed. Beam sampling uses the full lattice, so its duplicate score paths are one physical comparison. The worst replay discrepancy was {pp(replay)}. The smallest wrong-case and wrong-time discrepancies were {pp(swap)} and {pp(shift)}. These are fractions, without the percentage multiplier.""")
+The worst normalized replay discrepancy was {pp(replay)}, below the $10^{{-8}}$ tolerance. The archive and replay discrepancies are fractions, without the percentage multiplier.""")
     frames={key:sum(x['frames'][key] for x in fields.values()) for key in ('slice','density')}
     gap=max(max(x['maximum_absolute_gap'].values()) for x in fields.values())
     add(f"An [additional offline check](verify_fields.py) reconstructed {frames['slice']} model slices and {frames['density']:,} model density frames across all plasma settings from the saved coefficients and frozen weights. The [largest absolute discrepancy](checks/fields.json) was {pp(gap)} in simulation units.")
-    table(['Family','Job','GPU','Seed','Replay max','Case swap min','Shift min','Archive gap max'],
+    table(['Family','Job','GPU','Seed','Replay max','Swap ratio min','Shift ratio min','Archive gap max'],
           [[names[t],f"[{A[t]['job']}]({Path(A[t]['folder']).parent}/logs/{A[t]['job']}.out)",A[t]['gpu'].removeprefix('NVIDIA '),plan[t]['seed'],
-            *[pp(A[t][k]) for k in ['replay','swap','shift','historical']]] for t in names])
+            pp(A[t]['replay']),factor(A[t]['swap_ratio']),factor(A[t]['shift_ratio']),pp(A[t]['historical'])] for t in names])
+    control_tables()
     begin('Attempts, code and data')
     table(['Attempt','Job','Status','GPU-seconds'],[[j['name'],j['job'],j['state'],j['seconds']] for j in jobs])
     add("""[Plan and checksums of the input scores](plan.json) · [independent score and rate data](checks/audit.json) · [source comparison](checks/context.json) · [collection script](cluster/collect.sh) · [reproduction instructions](README.md)
@@ -500,11 +586,14 @@ Each result JSON gives full precision settings, parameters, case IDs, job, devic
     end()
 def summary():
     add('## One-page summary')
-    add('**All same-setting checks reproduced.** Columns headed “printed” and “replay” use the same cases and score. The separate accuracy column uses each study’s own metric. All percentages are provisional against finite references. No cross-family ranking or matched-time claim follows.')
+    add('**All same-setting error scores reproduced.** Columns headed “printed” and “replay” use the same cases and score. The separate accuracy column uses each study’s own metric. All percentages are provisional against finite references. No cross-family ranking or matched-time claim follows.')
     notes=['Different solver, truth and cohort','Different solver, truth and cohort','Fewer steps and cases','Fewer outputs and steps',
            'Same head, different reference and cases','Shorter march and sampled score','Shorter march and sampled score','Separate nonlinear study']
     table(['Family','Width','Steps','Printed','Replay','Worst','Accuracy study','Why the columns differ'],
       [[names[t],plan[t]['width'],plan[t]['steps'],old(t),med(t),pct(A[t]['maximum']),fact(t),why] for t,why in zip(names,notes)])
+    add(f"At {plan['stream']['steps']} steps, Landau measured **{pct(A['landau']['median'],3)} sampled / {pct(full('landau'),3)} full** and two-stream **{pct(A['stream']['median'],3)} sampled / {pct(full('stream'),3)} full**. Sampled covers the four timed cases at two outputs. Full covers six cases at four outputs.")
+    add(upstream_note())
+    add(control_note())
     add(f"The weak-wave accuracy replays gave {fine('landau')} on Landau and {fine('stream')} on two-stream. The original timing curves cannot be described as time to reach one percent. All primary timed families used different error levels on the two sides. The beam row comes from the large-grid study.")
     add('## Glossary')
     add(r"""- **Case, seed, ID and cohort.** A case is one initial field and parameter set. A seed regenerates a table of inputs. The ID is its zero-based row. A cohort is a group of rows. Held-out means excluded from training.
@@ -522,7 +611,7 @@ def summary():
 - **Vorticity, density and rate.** Vorticity measures local rotation. A streamfunction generates divergence-free velocity. The plasma ripple is departure from the background distribution. A negative amplitude rate means damping and a positive rate means growth. A logarithmic axis gives equal space to equal ratios.
 - **Linear rate and fitted rate.** Linear theory predicts growth or decay of a tiny wave in isolation. A fit estimates that rate from a finite time series. The timed and accuracy fits use the settings of the respective historical studies. In the cumulative comparison, each row keeps the preceding changes. Full scores include every grid point and every accuracy output. Timing scores use the smaller historical sample.
 - **Reference, E0 and Richardson extrapolation.** A reference is a separate numerical approximation. E0 identifies the earlier refined Burgers reference. Richardson extrapolation estimates remaining error from changes as the grid and step shrink.
-- **Job, GPU, commit and gates.** A job is a scheduler allocation on one graphics processor. GPU-seconds measure allocated time. A commit pins code. Replay max is the largest normalized reconstruction or score disagreement. Swap and shift minima are the smallest changes under deliberate wrong pairings. Archive gap is the largest absolute change from source frame errors. A checksum detects altered files.""")
+- **Job, GPU, commit and gates.** A job is a scheduler allocation on one graphics processor. GPU-seconds measure allocated time. A commit pins code. Replay max is the largest normalized reconstruction or score disagreement. Swap and shift minima are the smallest ratios of a deliberately wrong peak to its correct peak. The other ID identifies the substituted reference or model. A failed ratio means the wrong pairing changes the peak too little to identify the mistake reliably. Archive gap is the largest absolute change from source frame errors. A checksum detects altered files.""")
 def entry():
     rows='\n'.join(f"- {names[t]} · {med(t)} median, {pct(A[t]['maximum'])} worst, {A[t]['outliers']} outlier{'s' if A[t]['outliers']!=1 else ''}. Job {A[t]['job']}." for t in names)
     return f"""## 2026-12-19
@@ -535,7 +624,11 @@ Branch `exp/2026-12-19-problem-gallery`, `experiments/problem-gallery/REPORT.md`
 
 {rows}
 
-Largest historical score gap {pp(worst)}, replay discrepancy {pp(replay)}, smallest swapped and shifted score changes {pp(swap)} and {pp(shift)}. Correct the one-percent interpretation of the old timing figure. At fixed cases, weights, tolerance and scoring nodes, increasing steps from {plan['landau']['steps']} to {plan['landau']['accurate_steps']} reduced Landau to {corrected('landau')} and two-stream to {corrected('stream')}. On the original accuracy protocol the replays gave {fine('landau')} and {fine('stream')}. Including the initial fit raises square Burgers to {pct(A['b2']['inclusive'])}. The family B timing uses the head, whereas the manuscript now emphasizes a denser span.
+Largest historical score gap {pp(worst)} and replay discrepancy {pp(replay)}. Correct the one-percent interpretation of the old timing figure. At fixed cases, weights, tolerance and scoring nodes, increasing steps from {plan['landau']['steps']} to {plan['landau']['accurate_steps']} reduced Landau to {corrected('landau')} and two-stream to {corrected('stream')}. On the original accuracy protocol the replays gave {fine('landau')} and {fine('stream')}. Including the initial fit raises square Burgers to {pct(A['b2']['inclusive'])}. The family B timing uses the head, whereas the manuscript now emphasizes a denser span.
+
+**Post-verification correction A2.** The earlier blanket control pass is withdrawn. Requiring both wrong peaks to reach {threshold:g}× the true peak flags {failures} of {checks} comparisons. {control_note()}
+
+At the timed step count, the full six-case scores were {pct(full('landau'),3)} and {pct(full('stream'),3)}. Full 4D references were streamed. Jobs {A['landau']['job']} and {A['stream']['job']} supply block sums. Independent re-scoring against upstream `r2l` and `r2t` checks the sampled fields. The checkpoints agree to numerical precision, so loading them again only tests consistency. The corrections used archived data and no new jobs.
 
 Open work includes cost at matched accuracy, timing the current paper model and longer nonlinear validation. The growth-rate fit is a short transient. No speed claim or numerical score was withdrawn in this replay. The coordinator can append this entry to the canonical log.
 """

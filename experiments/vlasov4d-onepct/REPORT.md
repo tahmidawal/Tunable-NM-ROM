@@ -307,17 +307,26 @@ The refined cold-beam menu adds a Cartesian search after inspecting the first co
 
 | Side | Job | GPU | Candidates | Screen failures | Timed |
 |---|---|---|---|---|---|
+| 32 | 8492068 | NVIDIA A100 80GB PCIe | 477 | 445 | 32 |
+| 48 | 8492068 | NVIDIA A100 80GB PCIe | 477 | 412 | 65 |
+| 64 | 8492068 | NVIDIA A100 80GB PCIe | 477 | 414 | 63 |
 | 160 | 8491840 | NVIDIA H200 | 477 | 404 | 73 |
 
 Cold beams at two tolerances. The shared threshold allows up to 1% for each method. The stricter search also requires the solver to match or improve both the bank median and its worst error. Both limits and the winner are recomputed in each paired bootstrap draw. Errors show median / worst. Times give encode / solve / output / total in ms. Output includes interpolation for transferred solutions and reconstruction for the bank.
 
 | Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 32 | 0.33248% / 0.35212% | 0.1932 / 7.357 / 0.6361 / 8.123 | Delta_64_112_8 | 0.7917% / 0.80727% | 6.498 / 146.1 / 9.843 / 162.6 | 20× [19.6, 20.2] | Delta_80_120_8 | 0.28448% / 0.29262% | 11.7 / 262.6 / 15.83 / 290.1 | 35.7× [35, 36.1] |
+| 48 | 0.24298% / 0.25619% | 0.2053 / 7.372 / 1.649 / 9.226 | Delta_56_108_8 | 0.8721% / 0.89774% | 4.762 / 103.2 / 13.1 / 121.1 | 13.1× [13.1, 13.2] | Delta_80_120_8 | 0.14735% / 0.15227% | 11.66 / 262.4 / 22.14 / 296.1 | 32.1× [32, 32.3] |
+| 64 | 0.20495% / 0.21592% | 0.2102 / 7.31 / 4.208 / 11.7 | Delta_56_108_8 | 0.73892% / 0.75913% | 4.773 / 103.3 / 19.14 / 127.2 | 10.9× [10.8, 11] | Delta_80_120_8 | 0.14918% / 0.15161% | 11.63 / 262.5 / 29.88 / 304 | 26× [25.8, 26.3] |
 | 160 | 0.22761% / 0.23937% | 0.1315 / 7.32 / 61.84 / 69.3 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.514 / 42.7 / 110.9 / 156.1 | 2.25× [2.23, 2.26] | Delta_80_116_8 | 0.17441% / 0.17552% | 5.449 / 117.7 / 128.5 / 251.5 | 3.63× [3.61, 3.63] |
 
 
 | Side | Delta | FD8 | FFT | Real |
 |---|---|---|---|---|
+| 32 | 20× [19.6, 20.2] | 120× [117, 121] | 22.6× [22.2, 22.8] | 116× [114, 118] |
+| 48 | 13.1× [13.1, 13.2] | 107× [107, 108] | 15.9× [15.8, 16] | 52.3× [52, 52.7] |
+| 64 | 10.9× [10.8, 11] | 55× [54.5, 55.7] | 13.2× [13.1, 13.3] | 42.1× [41.7, 42.7] |
 | 160 | 2.25× [2.23, 2.26] | 6.22× [6.19, 6.24] | 2.55× [2.31, 2.56] | 5.98× [5.98, 5.99] |
 
 
@@ -327,8 +336,17 @@ Each column shows the nearest smaller value tested with the other two coordinate
 
 | Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
 |---|---|---|---|---|---|
+| 32 | Threshold | Delta_64_112_8 | 60 · 1.272% · screen | 108 · 1.013% · screen | 4 · 1.1048% · screen |
+| 32 | Strict | Delta_80_120_8 | 76 · 0.54654% · fails | 116 · 0.39897% · fails | 4 · 1.1003% · screen |
+| 48 | Threshold | Delta_56_108_8 | 52 · 4.3537% · screen | 104 · 1.0381% · screen | 4 · 1.3105% · screen |
+| 48 | Strict | Delta_80_120_8 | 76 · 0.32655% · fails | 116 · 0.22005% · passes / 112 · 0.34212% · fails | 4 · 1.302% · screen |
+| 64 | Threshold | Delta_56_108_8 | 52 · 2.9563% · screen | 104 · 0.93856% · passes / 96 · 1.7591% · screen | 4 · 1.4302% · screen |
+| 64 | Strict | Delta_80_120_8 | 76 · 0.27729% · fails | 116 · 0.21259% · fails | 4 · 1.4161% · screen |
 | 160 | Threshold | Delta_56_108_8 | 52 · 2.5003% · screen | 104 · 1.057% · screen | 4 · 1.4141% · screen |
 | 160 | Strict | Delta_80_116_8 | 76 · 0.37259% · fails | 112 · 0.26603% · fails | 4 · 1.4028% · screen |
+
+
+![Refined menu stage times and errors](figures/uN0.png)
 
 
 ![Refined menu stage times and errors](figures/uN3.png)
@@ -345,6 +363,7 @@ The raw checks rescore a fixed sub-lattice without any reference projections. Sp
 | rN3b | 1 | 0.46166% | 4 | 4 |
 | rT0 | 7 | 0.16312% | 28 | 28 |
 | rT1 | 2 | 0.16312% | 8 | 8 |
+| uN0 | 3 | 0.46166% | 12 | 12 |
 | uN3 | 1 | 0.46166% | 4 | 4 |
 
 
@@ -779,11 +798,12 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [rT0](runs/rT0/output/result.json) | 8491546 | NVIDIA A100 80GB PCIe | 5164 | 1361d77ca49a | 5.1e-13 | 7636 | 7636 |
 | [rT1](runs/rT1/output/result.json) | 8491541 | NVIDIA H200 | 2610 | 1361d77ca49a | 2.3e-15 | 2264 | 2264 |
 | [sym](runs/sym/output/result.json) | 8491831 | NVIDIA A100 80GB PCIe | 3630 | 7ee2934ab7b1 | 6.8e-13 | 1908 | 1908 |
+| [uN0](runs/uN0/output/result.json) | 8492068 | NVIDIA A100 80GB PCIe | 5038 | b93bb8e5c26f | 1.6e-14 | 2563 | 2563 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 47,029 swapped-case checks and 47,029 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
+All 49,592 swapped-case checks and 49,592 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 29 jobs used 16.1900 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 30 jobs used 17.5894 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

@@ -1,5 +1,388 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
+## Position sampling on fresh cases
+
+**Interim report.** The largest dimension is still being timed. All rows shown below have passed replay.
+
+**Why there are two four-dimensional cohorts.** In the original cohort the full factor model with 3,584 coefficients reached 1.3047% → 1.2962% → 1.2937% worst dense error at sides 16 → 24 → 32. Sampling gave 1.3051% → 1.3086% → 1.3058%. Both miss the target at every side. The same case has the largest error at the same output in both methods. Removing samples alone cannot explain these failures. The sampled global POD surrogate passed but ran at 0.561× → 0.549× → 0.508× the grid throughput.
+
+**Separate 4D repeat.** After those misses we expanded development from 24 to 72 cases, tightened the factor ceiling to 0.5% and froze 6,400 coefficients. We kept the original grid and POD menu. On another 24 fresh cases the sampled model reached 0.43409% → 0.43271% → 0.43161% worst error and 2.583× → 2.397× → 2.412× the grid throughput. Full-site throughput ratios were 2.410× → 1.677× → 1.245×. This changes the model and cohort together. The repeat does not repair the initial failure or isolate the effect of margin.
+
+At the lower-dimensional sides 16 → 24 → 32, the 2D sampled solver reached 1.837× → 1.825× → 1.916× the grid throughput. The full-site solver reached 1.833× → 1.824× → 1.861×. On these short calls, saving site work has little effect. Many queries are needed for the fit to pay back.
+
+![Speed and position samples](figures/sites.png)
+
+### Complete distribution at every output
+
+R labels the separate replication. MISS gives the fastest observed failing time for context. It receives no matched speedup. The grid row names the fastest qualifying grid by throughput. Its size counts source cells. Reduced sizes give position × velocity ranks or the number of POD modes. Sites count online nonlinear quadrature points over all training positions. Work shows site contractions and then principal matrix products including those contractions, in multiply-accumulates per RK stage. For POD add both basis transformations described below. Errors describe the throughput winner. Clocks are milliseconds per query with batch size in parentheses. Each speed ratio uses the fastest eligible grid in its own column. Above unity favors the row. A dash in payback means no positive savings or no fit.
+
+
+| Dim | Side | Solver | Size | Sites | Site / total work | Median / worst | Latency | Grid / row | Throughput ms | Grid / row | Fit s | Payback |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | Real | 720 | — | — | 0.73053% / 0.77354% | 1.788 (1) | 1.000× [1.000, 1.000] | 0.03378 (64) | 1.000× [1.000, 1.000] | — | — |
+| 2 | 16 | Full | 256 (16 × 16) | 24/24 | 12,288 / 24,576 | 0.27496% / 0.59754% | 0.9138 (1) | 1.957× [1.939, 1.967] | 0.01843 (64) | 1.833× [1.816, 2.226] | 7.503 | 488,612 |
+| 2 | 16 | Sample | 256 (16 × 16) | 16/24 | 8,192 / 20,480 | 0.27788% / 0.62714% | 0.7839 (1) | 2.281× [2.262, 2.295] | 0.01839 (64) | 1.837× [1.830, 2.238] | 7.127 | 462,840 |
+| 2 | 16 | POD | 256 | 16/24 | 30,720 / 130,560 | 0.28897% / 0.51607% | 1.313 (1) | 1.362× [1.356, 1.368] | 0.03373 (64) | 1.002× [0.992, 1.234] | 11.24 | 195,757,017 |
+| 2 | 24 | Real | 864 | — | — | 0.71949% / 0.77163% | 1.79 (1) | 1.000× [1.000, 1.000] | 0.03359 (64) | 1.000× [1.000, 1.000] | — | — |
+| 2 | 24 | Full | 256 (16 × 16) | 36/36 | 18,432 / 30,720 | 0.27322% / 0.53002% | 0.9179 (1) | 1.950× [1.933, 1.962] | 0.01841 (64) | 1.824× [1.776, 2.106] | 8.546 | 563,066 |
+| 2 | 24 | Sample | 256 (16 × 16) | 16/36 | 8,192 / 20,480 | 0.28673% / 0.58454% | 0.7819 (1) | 2.289× [2.264, 2.303] | 0.0184 (64) | 1.825× [1.814, 2.161] | 8.127 | 535,111 |
+| 2 | 24 | POD | 256 | 16/36 | 30,720 / 130,560 | 0.33616% / 0.52847% | 1.302 (1) | 1.374× [1.366, 1.387] | 0.03347 (64) | 1.003× [0.986, 1.198] | 12.58 | 111,359,638 |
+| 2 | 32 | Real | 864 | — | — | 0.71972% / 0.77211% | 1.709 (1) | 1.000× [1.000, 1.000] | 0.03451 (64) | 1.000× [1.000, 1.000] | — | — |
+| 2 | 32 | Full | 256 (16 × 16) | 48/48 | 24,576 / 36,864 | 0.27528% / 0.53709% | 0.9277 (1) | 1.842× [1.805, 1.851] | 0.01854 (64) | 1.861× [1.824, 2.097] | 9.503 | 595,158 |
+| 2 | 32 | Sample | 256 (16 × 16) | 16/48 | 8,192 / 20,480 | 0.28708% / 0.5811% | 0.7976 (1) | 2.142× [2.106, 2.160] | 0.01801 (64) | 1.916× [1.877, 2.186] | 9.046 | 548,332 |
+| 2 | 32 | POD | 256 | 16/48 | 30,720 / 130,560 | 0.33804% / 0.53628% | 1.334 (1) | 1.281× [1.270, 1.288] | 0.03406 (64) | 1.013× [0.993, 1.235] | 13.81 | 30,375,515 |
+| 4 | 16 | FFT | 82,944 | — | — | 0.71356% / 0.80778% | 5.073 (1) | 1.000× [1.000, 1.000] | 0.3232 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4 | 16 | Full MISS | 3,584 (64 × 56) | 256/256 | 3,670,016 / 4,931,584 | 0.39852% / 1.3047% | 1.742 (1) | — | 0.07884 (64) | — | 12.43 | — |
+| 4 | 16 | Sample MISS | 3,584 (64 × 56) | 169/256 | 2,422,784 / 3,684,352 | 0.4003% / 1.3051% | 1.741 (1) | — | 0.07123 (64) | — | 12.21 | — |
+| 4 | 16 | POD | 3,072 | 169/256 | 12,113,920 / 27,596,800 | 0.39482% / 0.80506% | 10.13 (1) | 0.501× [0.500, 0.503] | 0.5765 (64) | 0.561× [0.560, 0.579] | 31.43 | — |
+| 4 | 24 | FFT | 82,944 | — | — | 0.71396% / 0.82843% | 5.088 (1) | 1.000× [1.000, 1.000] | 0.3281 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4 | 24 | Full MISS | 3,584 (64 × 56) | 576/576 | 8,257,536 / 9,519,104 | 0.4006% / 1.2962% | 1.892 (1) | — | 0.1145 (64) | — | 15.29 | — |
+| 4 | 24 | Sample MISS | 3,584 (64 × 56) | 144/576 | 2,064,384 / 3,325,952 | 0.3888% / 1.3086% | 2.149 (1) | — | 0.09231 (64) | — | 14.73 | — |
+| 4 | 24 | POD | 3,072 | 196/576 | 14,049,280 / 29,532,160 | 0.3779% / 0.68746% | 10.3 (1) | 0.494× [0.491, 0.495] | 0.5973 (64) | 0.549× [0.548, 0.575] | 42.46 | — |
+| 4 | 32 | FFT | 82,944 | — | — | 0.71396% / 0.81389% | 5.129 (1) | 1.000× [1.000, 1.000] | 0.3823 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4 | 32 | Full MISS | 3,584 (64 × 56) | 1,024/1,024 | 14,680,064 / 15,941,632 | 0.40057% / 1.2937% | 2.009 (1) | — | 0.169 (64) | — | 14.47 | — |
+| 4 | 32 | Sample MISS | 3,584 (64 × 56) | 144/1,024 | 2,064,384 / 3,325,952 | 0.38722% / 1.3058% | 2.154 (1) | — | 0.1156 (64) | — | 14.18 | — |
+| 4 | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 27,596,800 | 0.39988% / 0.88078% | 12.55 (1) | 0.409× [0.408, 0.410] | 0.7519 (64) | 0.508× [0.507, 0.524] | 52.2 | — |
+| 4R | 16 | FFT | 82,944 | — | — | 0.69228% / 0.76161% | 5.136 (1) | 1.000× [1.000, 1.000] | 0.3225 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4R | 16 | Full | 6,400 (80 × 80) | 256/256 | 6,553,600 / 9,625,600 | 0.14765% / 0.4325% | 2.085 (1) | 2.463× [2.450, 2.477] | 0.1338 (64) | 2.410× [2.382, 2.418] | 11.92 | 63,207 |
+| 4R | 16 | Sample | 6,400 (80 × 80) | 196/256 | 5,017,600 / 8,089,600 | 0.15728% / 0.43409% | 1.969 (1) | 2.608× [2.595, 2.630] | 0.1248 (64) | 2.583× [2.571, 2.593] | 11.66 | 58,981 |
+| 4R | 16 | POD | 3,072 | 169/256 | 12,113,920 / 27,596,800 | 0.38026% / 0.62925% | 10.04 (1) | 0.512× [0.511, 0.513] | 0.5613 (64) | 0.574× [0.565, 0.590] | 30.56 | — |
+| 4R | 24 | FFT | 82,944 | — | — | 0.6922% / 0.7633% | 5.022 (1) | 1.000× [1.000, 1.000] | 0.3299 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4R | 24 | Full | 6,400 (80 × 80) | 576/576 | 14,745,600 / 17,817,600 | 0.14868% / 0.43263% | 2.311 (1) | 2.173× [2.167, 2.181] | 0.1967 (64) | 1.677× [1.670, 1.682] | 14.21 | 106,683 |
+| 4R | 24 | Sample | 6,400 (80 × 80) | 225/576 | 5,760,000 / 8,832,000 | 0.14883% / 0.43271% | 1.995 (1) | 2.517× [2.490, 2.539] | 0.1376 (64) | 2.397× [2.387, 2.406] | 13.75 | 71,491 |
+| 4R | 24 | POD | 3,072 | 196/576 | 14,049,280 / 29,532,160 | 0.37575% / 0.5177% | 10.26 (1) | 0.490× [0.489, 0.492] | 0.5683 (64) | 0.581× [0.572, 0.589] | 41.58 | — |
+| 4R | 32 | FFT | 82,944 | — | — | 0.6922% / 0.75968% | 5.158 (1) | 1.000× [1.000, 1.000] | 0.3805 (64) | 1.000× [1.000, 1.000] | — | — |
+| 4R | 32 | Full | 6,400 (80 × 80) | 1,024/1,024 | 26,214,400 / 29,286,400 | 0.1488% / 0.43161% | 2.436 (1) | 2.118× [2.086, 2.142] | 0.3055 (64) | 1.245× [1.242, 1.251] | 15.25 | 203,340 |
+| 4R | 32 | Sample | 6,400 (80 × 80) | 225/1,024 | 5,760,000 / 8,832,000 | 0.14883% / 0.43161% | 2.046 (1) | 2.521× [2.488, 2.543] | 0.1577 (64) | 2.412× [2.404, 2.434] | 14.63 | 65,674 |
+| 4R | 32 | POD | 3,072 | 169/1,024 | 12,113,920 / 27,596,800 | 0.39325% / 0.83863% | 12.53 (1) | 0.412× [0.411, 0.413] | 0.7542 (64) | 0.505× [0.503, 0.518] | 52.14 | — |
+
+[All settings, missed targets and memory exclusions](SITES-MENU.md)
+
+For a failure the table shows the best observed maximum on the failed step of the study. Early development stops give only a lower bound.
+
+
+| Dim | Side | Model | Stage | Observed miss |
+|---|---|---|---|---|
+| 4 | 16 | Full | Test | 1.3047% |
+| 4 | 16 | Sample | Test | 1.3051% |
+| 4 | 24 | Full | Test | 1.2962% |
+| 4 | 24 | Sample | Test | 1.3086% |
+| 4 | 32 | Full | Test | 1.2936% |
+| 4 | 32 | Sample | Test | 1.3058% |
+
+### Resolution, dimension and the work inside a stage
+
+Read across each row in the order shown. Grid cells count the source grid of the fastest eligible dense solver at its best batch. Requested values per frame count output points, including interpolated values. A changing source can reflect a different method, precision or batch. Only ratios measured inside a job enter the speed trends.
+
+
+| Comparison | Order | Values per frame | Source cells | Unknowns | Full sites | Sampled sites | Sampled work | Grid / full | Grid / sampled | Full / sampled |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Side 16 | 2 → 4 | 256 → 65,536 | 720 → 82,944 | 256 → 3,584 | 24 → 256 | 16 → 169 | 20,480 → 3,684,352 | 1.833× → Miss | 1.837× → Miss | 1.002× → — |
+| Side 24 | 2 → 4 | 576 → 331,776 | 864 → 82,944 | 256 → 3,584 | 36 → 576 | 16 → 144 | 20,480 → 3,325,952 | 1.824× → Miss | 1.825× → Miss | 1.001× → — |
+| Side 32 | 2 → 4 | 1,024 → 1,048,576 | 864 → 82,944 | 256 → 3,584 | 48 → 1,024 | 16 → 144 | 20,480 → 3,325,952 | 1.861× → Miss | 1.916× → Miss | 1.029× → — |
+| 2D | 16 → 24 → 32 | 256 → 576 → 1,024 | 720 → 864 → 864 | 256 → 256 → 256 | 24 → 36 → 48 | 16 → 16 → 16 | 20,480 → 20,480 → 20,480 | 1.833× → 1.824× → 1.861× | 1.837× → 1.825× → 1.916× | 1.002× → 1.001× → 1.029× |
+| 4D | 16 → 24 → 32 | 65,536 → 331,776 → 1,048,576 | 82,944 → 82,944 → 82,944 | 3,584 → 3,584 → 3,584 | 256 → 576 → 1,024 | 169 → 144 → 144 | 3,684,352 → 3,325,952 → 3,325,952 | Miss → Miss → Miss | Miss → Miss → Miss | — → — → — |
+
+Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.
+
+### What was frozen and checked
+
+In the primary study each dimension has 24 fresh cases. The same cases recur at every side. Training and development each used 24 cases for the factor models. We kept the earlier nonlinear beam family and horizon $T=7.2$. We froze ranks, quadrature sides, admissible grids and precision-specific steps before drawing the cohort. Only training data entered the fits. The largest refinement gap in the checked subset was 0.023782%. The refinement checks use the first 2 cases per panel. They are sensitivity checks with no guaranteed error bound.
+
+For the primary study, a case passes development only when every distribution, charge and energy error meets the 0.8% ceiling. The grid search uses the same finite source list for each method, screening until two pass, testing their smaller neighbours and retaining the two smallest passes. Each reduced model takes the first passing rank pair in its registered menu. We scan every smaller quadrature side at that rank, then bisect steps for every method, including both precisions. These are discrete menu minima. Faster untested grids or rank pairs could exist. Each test service requires all cases at or below 1%. A failed service is excluded even if the median passes. Timings use the fastest passing frozen candidate separately for each service, with the same development protocol across services.
+
+The factor state is a matrix with $r$ position and $m$ velocity directions. The position functions $X$ and Poisson response $G$ are interpolated onto $S$ equally spaced sites in all $p$ position dimensions. We integrate the equilibrium forcing with precomputed $X^T G$. Only the nonlinear force needs samples. Its two tall matrix products cost $2pSrm$. Streaming and the velocity projection contribute $prm(r+2m)$ more. These are work proxies, excluding vector operations, projection of initial data and reconstruction. A tensor rule still multiplies its side count across axes.
+
+In the separate 4D repeat, the two factor variants use the stricter margin and expanded development set recorded above. The grid and POD settings carry over unchanged from the primary development freeze and run again on the new cohort.
+The sampled POD surrogate also uses this nonlinear rule. It expands and projects the coefficient vector in the larger support at each stage. Multiply the number of POD modes by twice the support size for the extra work. The earlier failed trajectory and expensive fit motivated the registered exclusion in the highest dimension.
+
+All clocks use NVIDIA H200. Each comparison uses a single allocation. The reference solution uses fourth-order composition in double precision. For the largest 6D side (24), cached transferred perturbations use single precision after a round-trip check. The score accumulates in double. Development timing includes references and search. Offline fit covers data generation, factorization, operators and first construction for that row. Payback divides this cost by the per-query throughput saving in that allocation, excluding selection. It is an estimate for repeat use.
+
+Take the median synchronized time per query across repetitions and then groups. The largest batch cycles through the cohort. Hardware limits and conservative work-buffer allowances exclude some sizes. Intervals give central 95% ranges over 2,000 bootstrap draws with seed 20261211. Resample groups through shared case indices and resample timing repetitions, repeating the minimum over eligible settings and batches. With a single group the interval covers timing noise alone. Neither the accuracy cutoff nor its uncertainty is resampled.
+
+CPU replay reconstructed 216 sets of velocity samples from saved projected rows. The largest absolute discrepancy was 9.25e-08. Full error replay uses archived GPU block sums and energy traces. Each job also tested a passing trajectory on a fixed sub-lattice. All 624 swaps and 624 shifts exceeded the error target. The checks do not recompute the entire reference.
+
+
+| Dim | Side | Train | Reference | Space gap | Time gap | Development s | Fit s | Memory skips |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | 24 × 40 | 24 × 40 | 0.00062639% | 0.0066885% | 135.8 | 6.774 | 0 |
+| 2 | 24 | 36 × 48 | 36 × 48 | 0.00010853% | 0.006693% | 140.4 | 7.763 | 0 |
+| 2 | 32 | 48 × 56 | 48 × 56 | 8.9806e-05% | 0.006693% | 144.4 | 8.644 | 0 |
+| 4 | 16 | 16 × 32 | 16 × 32 | 0.016846% | 0.0060166% | 221.7 | 11.45 | 0 |
+| 4 | 24 | 24 × 36 | 24 × 36 | 0.00094782% | 0.0060535% | 242.4 | 13.84 | 0 |
+| 4 | 32 | 32 × 40 | 32 × 40 | 0.00011509% | 0.0060535% | 249.9 | 13.38 | 0 |
+| 4R | 16 | 16 × 32 | 16 × 32 | 0.01524% | 0.0068284% | 86.24 | 10.91 | 0 |
+| 4R | 24 | 24 × 36 | 24 × 36 | 0.00021043% | 0.0068389% | 93.56 | 12.92 | 0 |
+| 4R | 32 | 32 × 40 | 32 × 40 | 2.0809e-05% | 0.006839% | 97.63 | 13.66 | 0 |
+
+The previous side is the next smaller integer quadrature side at the screening step count. A blank means no smaller site rule was needed for this row. The last column gives the worst across selected precisions and outputs on development.
+
+
+| Dim | Side | Method | Support | Site side | Previous error | Bits and steps per interval | Dev worst |
+|---|---|---|---|---|---|---|---|
+| 2 | 16 | Full | 16 × 16 | 24 | — | 64b 4 / 32b 4 | 0.63265% |
+| 2 | 16 | Sample | 16 × 16 | 16 | 0.82421% | 64b 4 / 32b 4 | 0.65028% |
+| 2 | 16 | POD | 24 × 40 | 16 | 0.86222% | 64b 4 / 32b 4 | 0.70147% |
+| 2 | 24 | Full | 16 × 16 | 36 | — | 64b 4 / 32b 4 | 0.62638% |
+| 2 | 24 | Sample | 16 × 16 | 16 | 0.82297% | 64b 4 / 32b 4 | 0.63919% |
+| 2 | 24 | POD | 24 × 40 | 16 | 0.98989% | 64b 4 / 32b 4 | 0.74565% |
+| 2 | 32 | Full | 16 × 16 | 48 | — | 64b 4 / 32b 4 | 0.61209% |
+| 2 | 32 | Sample | 16 × 16 | 16 | 0.8227% | 64b 4 / 32b 4 | 0.63863% |
+| 2 | 32 | POD | 24 × 40 | 16 | 0.99934% | 64b 4 / 32b 4 | 0.74175% |
+| 4 | 16 | Full | 64 × 56 | 16 | — | 64b 4 / 32b 4 | 0.75503% |
+| 4 | 16 | Sample | 64 × 56 | 13 | 0.88391% | 64b 4 / 32b 4 | 0.7562% |
+| 4 | 16 | POD | 112 × 160 | 13 | 0.8375% | 64b 4 / 32b 4 | 0.75698% |
+| 4 | 24 | Full | 64 × 56 | 24 | — | 64b 4 / 32b 4 | 0.75434% |
+| 4 | 24 | Sample | 64 × 56 | 12 | 1.7558% | 64b 5 / 32b 5 | 0.75611% |
+| 4 | 24 | POD | 112 × 160 | 14 | 0.81018% | 64b 4 / 32b 4 | 0.62929% |
+| 4 | 32 | Full | 64 × 56 | 32 | — | 64b 4 / 32b 4 | 0.7516% |
+| 4 | 32 | Sample | 64 × 56 | 12 | 1.7591% | 64b 5 / 32b 5 | 0.75594% |
+| 4 | 32 | POD | 112 × 160 | 13 | 1.1995% | 64b 5 / 32b 5 | 0.78893% |
+| 4R | 16 | Full | 80 × 80 | 16 | — | 64b 5 / 32b 5 | 0.45995% |
+| 4R | 16 | Sample | 80 × 80 | 14 | 0.64037% | 64b 5 / 32b 5 | 0.48196% |
+| 4R | 16 | POD | 112 × 160 | 13 | 0.8375% | 64b 4 / 32b 4 | 0.75698% |
+| 4R | 24 | Full | 80 × 80 | 24 | — | 64b 5 / 32b 5 | 0.46101% |
+| 4R | 24 | Sample | 80 × 80 | 15 | 0.72171% | 64b 5 / 32b 5 | 0.46031% |
+| 4R | 24 | POD | 112 × 160 | 14 | 0.81018% | 64b 4 / 32b 4 | 0.62929% |
+| 4R | 32 | Full | 80 × 80 | 32 | — | 64b 5 / 32b 5 | 0.46157% |
+| 4R | 32 | Sample | 80 × 80 | 15 | 0.70205% | 64b 5 / 32b 5 | 0.46312% |
+| 4R | 32 | POD | 112 × 160 | 13 | 1.1995% | 64b 5 / 32b 5 | 0.78893% |
+
+### Query cost versus batch size
+
+The best eligible time per query in milliseconds is shown for each batch. Accuracy, throughput ratio and payback refer to the fastest batch. Single ratios use the fastest single-query configuration. Native state latency excludes decoding. Charge and energy and the distribution include output at every requested time.
+
+
+| Dim | Side | Output | Method | 1 | 2 | 8 | 64 | Best batch | Median | Worst | Single ratio | Throughput ratio | Payback |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | Final state | Grid | 1.587 | 0.7931 | 0.2004 | 0.03183 | 64 | 0.55022% | 0.73682% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Final state | Full | 0.8455 | 0.4898 | 0.1229 | 0.01742 | 64 | 0.2473% | 0.59753% | 1.876× [1.862, 1.884] | 1.827× [1.771, 2.146] | 520,970 |
+| 2 | 16 | Final state | Sample | 0.7148 | 0.4829 | 0.1223 | 0.01734 | 64 | 0.25289% | 0.62714% | 2.220× [2.208, 2.230] | 1.836× [1.818, 2.200] | 491,870 |
+| 2 | 16 | Final state | POD | 1.244 | 0.8894 | 0.2054 | 0.03185 | 64 | 0.24695% | 0.51165% | 1.275× [1.271, 1.280] | 0.999× [0.989, 1.214] | — |
+| 2 | 16 | Final state | Real | 1.587 | 0.7931 | 0.2004 | 0.03183 | 64 | 0.55022% | 0.73682% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Final state | FFT | 2.781 | 1.4 | 0.3503 | 0.04357 | 64 | 0.54704% | 0.65126% | 0.571× [0.569, 0.573] | 0.730× [0.725, 0.870] | — |
+| 2 | 16 | Final state | Delta | 2.858 | 1.435 | 0.358 | 0.04475 | 64 | 0.54743% | 0.6511% | 0.555× [0.554, 0.559] | 0.711× [0.704, 0.769] | — |
+| 2 | 16 | Final state | FFT4 | 3.188 | 1.594 | 0.4003 | 0.05005 | 64 | 0.2759% | 0.79766% | 0.498× [0.496, 0.501] | 0.636× [0.629, 0.701] | — |
+| 2 | 16 | Final state | Delta4 | 3.281 | 1.63 | 0.4095 | 0.05113 | 64 | 0.25528% | 0.49283% | 0.484× [0.482, 0.487] | 0.622× [0.616, 0.678] | — |
+| 2 | 16 | Charge + energy | Grid | 1.664 | 0.8389 | 0.21 | 0.03316 | 64 | 0.69635% | 0.71246% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Charge + energy | Full | 0.9385 | 0.5323 | 0.1336 | 0.01881 | 64 | 0.37618% | 0.50778% | 1.773× [1.764, 1.785] | 1.763× [1.763, 2.115] | 522,888 |
+| 2 | 16 | Charge + energy | Sample | 0.8066 | 0.5237 | 0.1335 | 0.01868 | 64 | 0.37632% | 0.58735% | 2.063× [2.048, 2.077] | 1.775× [1.760, 2.083] | 492,142 |
+| 2 | 16 | Charge + energy | POD | 1.332 | 0.9377 | 0.2173 | 0.03331 | 64 | 0.40181% | 0.78137% | 1.249× [1.241, 1.257] | 0.995× [0.984, 1.209] | — |
+| 2 | 16 | Charge + energy | Real | 1.664 | 0.8389 | 0.21 | 0.03316 | 64 | 0.69635% | 0.71246% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Charge + energy | FFT | 2.888 | 1.453 | 0.364 | 0.04566 | 64 | 0.69998% | 0.80119% | 0.576× [0.574, 0.581] | 0.726× [0.725, 0.795] | — |
+| 2 | 16 | Charge + energy | Delta | 2.997 | 1.491 | 0.3704 | 0.04635 | 64 | 0.70059% | 0.80092% | 0.555× [0.553, 0.562] | 0.715× [0.709, 0.775] | — |
+| 2 | 16 | Charge + energy | FFT4 | 3.32 | 1.664 | 0.4172 | 0.05176 | 64 | 0.47134% | 0.6697% | 0.501× [0.499, 0.506] | 0.641× [0.639, 0.708] | — |
+| 2 | 16 | Charge + energy | Delta4 | 3.399 | 1.705 | 0.4258 | 0.05353 | 64 | 0.47151% | 0.65035% | 0.490× [0.487, 0.494] | 0.619× [0.616, 0.692] | — |
+| 2 | 16 | Dense distribution | Grid | 1.788 | 0.9025 | 0.2283 | 0.03378 | 64 | 0.73053% | 0.77354% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Dense distribution | Full | 0.9138 | 0.5191 | 0.1313 | 0.01843 | 64 | 0.27496% | 0.59754% | 1.957× [1.939, 1.967] | 1.833× [1.816, 2.226] | 488,612 |
+| 2 | 16 | Dense distribution | Sample | 0.7839 | 0.5184 | 0.1307 | 0.01839 | 64 | 0.27788% | 0.62714% | 2.281× [2.262, 2.295] | 1.837× [1.830, 2.238] | 462,840 |
+| 2 | 16 | Dense distribution | POD | 1.313 | 0.9207 | 0.2139 | 0.03373 | 64 | 0.28897% | 0.51607% | 1.362× [1.356, 1.368] | 1.002× [0.992, 1.234] | 195,757,017 |
+| 2 | 16 | Dense distribution | Real | 1.788 | 0.9025 | 0.2283 | 0.03378 | 64 | 0.73053% | 0.77354% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 16 | Dense distribution | FFT | 2.923 | 1.459 | 0.3671 | 0.04566 | 64 | 0.72026% | 0.86206% | 0.612× [0.610, 0.616] | 0.740× [0.735, 0.811] | — |
+| 2 | 16 | Dense distribution | Delta | 3.003 | 1.496 | 0.3726 | 0.04669 | 64 | 0.71976% | 0.86055% | 0.595× [0.593, 0.599] | 0.724× [0.719, 0.793] | — |
+| 2 | 16 | Dense distribution | FFT4 | 3.354 | 1.66 | 0.4166 | 0.05199 | 64 | 0.36285% | 0.79786% | 0.533× [0.531, 0.537] | 0.650× [0.644, 0.719] | — |
+| 2 | 16 | Dense distribution | Delta4 | 3.442 | 1.711 | 0.4258 | 0.05399 | 64 | 0.35436% | 0.49754% | 0.520× [0.517, 0.523] | 0.626× [0.620, 0.706] | — |
+| 2 | 24 | Final state | Grid | 1.575 | 0.7961 | 0.1977 | 0.03171 | 64 | 0.55648% | 0.68654% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Final state | Full | 0.848 | 0.49 | 0.1231 | 0.01735 | 64 | 0.24433% | 0.53002% | 1.858× [1.842, 1.867] | 1.827× [1.826, 2.210] | 595,466 |
+| 2 | 24 | Final state | Sample | 0.7189 | 0.4272 | 0.1226 | 0.01737 | 64 | 0.26295% | 0.56899% | 2.191× [2.168, 2.204] | 1.825× [1.823, 2.184] | 567,051 |
+| 2 | 24 | Final state | POD | 1.232 | 0.8878 | 0.207 | 0.0318 | 64 | 0.3201% | 0.52847% | 1.279× [1.273, 1.287] | 0.997× [0.987, 1.212] | — |
+| 2 | 24 | Final state | Real | 1.575 | 0.7961 | 0.1977 | 0.03171 | 64 | 0.55648% | 0.68654% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Final state | FFT | 2.785 | 1.386 | 0.349 | 0.04355 | 64 | 0.56071% | 0.89266% | 0.566× [0.564, 0.569] | 0.728× [0.721, 0.791] | — |
+| 2 | 24 | Final state | Delta | 2.852 | 1.434 | 0.3619 | 0.04534 | 64 | 0.56086% | 0.8986% | 0.552× [0.551, 0.555] | 0.699× [0.699, 0.761] | — |
+| 2 | 24 | Final state | FFT4 | 3.18 | 1.611 | 0.397 | 0.0499 | 64 | 0.25437% | 0.42932% | 0.495× [0.494, 0.498] | 0.635× [0.631, 0.699] | — |
+| 2 | 24 | Final state | Delta4 | 3.312 | 1.626 | 0.4132 | 0.05137 | 64 | 0.25461% | 0.42908% | 0.476× [0.474, 0.478] | 0.617× [0.612, 0.677] | — |
+| 2 | 24 | Charge + energy | Grid | 1.662 | 0.832 | 0.21 | 0.0329 | 64 | 0.69558% | 0.71201% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Charge + energy | Full | 0.9485 | 0.5337 | 0.1442 | 0.01879 | 64 | 0.37634% | 0.50647% | 1.752× [1.746, 1.770] | 1.751× [1.751, 2.057] | 605,835 |
+| 2 | 24 | Charge + energy | Sample | 0.803 | 0.4814 | 0.1337 | 0.01845 | 64 | 0.38065% | 0.52218% | 2.069× [2.030, 2.083] | 1.783× [1.717, 2.129] | 562,410 |
+| 2 | 24 | Charge + energy | POD | 1.315 | 0.9394 | 0.2189 | 0.03333 | 64 | 0.42689% | 0.75784% | 1.264× [1.256, 1.279] | 0.987× [0.974, 1.221] | — |
+| 2 | 24 | Charge + energy | Real | 1.662 | 0.832 | 0.21 | 0.0329 | 64 | 0.69558% | 0.71201% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Charge + energy | FFT | 2.893 | 1.45 | 0.3634 | 0.04553 | 64 | 0.69942% | 0.80172% | 0.574× [0.572, 0.580] | 0.723× [0.723, 0.792] | — |
+| 2 | 24 | Charge + energy | Delta | 2.954 | 1.482 | 0.3674 | 0.04633 | 64 | 0.70058% | 0.80138% | 0.563× [0.561, 0.567] | 0.710× [0.709, 0.773] | — |
+| 2 | 24 | Charge + energy | FFT4 | 3.288 | 1.656 | 0.4112 | 0.05238 | 64 | 0.46826% | 0.56351% | 0.505× [0.503, 0.510] | 0.628× [0.628, 0.706] | — |
+| 2 | 24 | Charge + energy | Delta4 | 3.402 | 1.7 | 0.4225 | 0.05301 | 64 | 0.47152% | 0.65074% | 0.488× [0.487, 0.493] | 0.621× [0.621, 0.687] | — |
+| 2 | 24 | Dense distribution | Grid | 1.79 | 0.9043 | 0.2276 | 0.03359 | 64 | 0.71949% | 0.77163% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Dense distribution | Full | 0.9179 | 0.5214 | 0.1437 | 0.01841 | 64 | 0.27322% | 0.53002% | 1.950× [1.933, 1.962] | 1.824× [1.776, 2.106] | 563,066 |
+| 2 | 24 | Dense distribution | Sample | 0.7819 | 0.4695 | 0.1314 | 0.0184 | 64 | 0.28673% | 0.58454% | 2.289× [2.264, 2.303] | 1.825× [1.814, 2.161] | 535,111 |
+| 2 | 24 | Dense distribution | POD | 1.302 | 0.9232 | 0.2148 | 0.03347 | 64 | 0.33616% | 0.52847% | 1.374× [1.366, 1.387] | 1.003× [0.986, 1.198] | 111,359,638 |
+| 2 | 24 | Dense distribution | Real | 1.79 | 0.9043 | 0.2276 | 0.03359 | 64 | 0.71949% | 0.77163% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 24 | Dense distribution | FFT | 2.893 | 1.461 | 0.3632 | 0.04621 | 64 | 0.72341% | 0.89296% | 0.619× [0.616, 0.622] | 0.727× [0.720, 0.786] | — |
+| 2 | 24 | Dense distribution | Delta | 2.977 | 1.493 | 0.3766 | 0.0474 | 64 | 0.72323% | 0.8986% | 0.601× [0.599, 0.606] | 0.709× [0.707, 0.769] | — |
+| 2 | 24 | Dense distribution | FFT4 | 3.341 | 1.669 | 0.4181 | 0.05205 | 64 | 0.36512% | 0.74527% | 0.536× [0.534, 0.540] | 0.645× [0.639, 0.690] | — |
+| 2 | 24 | Dense distribution | Delta4 | 3.403 | 1.709 | 0.4258 | 0.05363 | 64 | 0.37242% | 0.85713% | 0.526× [0.524, 0.530] | 0.626× [0.620, 0.679] | — |
+| 2 | 32 | Final state | Grid | 1.632 | 0.811 | 0.2031 | 0.03215 | 64 | 0.55602% | 0.66625% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Final state | Full | 0.8523 | 0.4931 | 0.1338 | 0.01758 | 64 | 0.24341% | 0.5371% | 1.915× [1.902, 1.942] | 1.829× [1.793, 2.275] | 652,104 |
+| 2 | 32 | Final state | Sample | 0.7254 | 0.4604 | 0.1251 | 0.01617 | 64 | 0.26288% | 0.57328% | 2.250× [2.220, 2.273] | 1.989× [1.960, 2.339] | 565,849 |
+| 2 | 32 | Final state | POD | 1.263 | 0.9041 | 0.2079 | 0.03233 | 64 | 0.32059% | 0.53628% | 1.292× [1.284, 1.309] | 0.995× [0.975, 1.294] | — |
+| 2 | 32 | Final state | Real | 1.632 | 0.811 | 0.2031 | 0.03215 | 64 | 0.55602% | 0.66625% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Final state | FFT | 2.895 | 1.429 | 0.3591 | 0.0453 | 64 | 0.54947% | 0.61382% | 0.564× [0.561, 0.573] | 0.710× [0.699, 0.839] | — |
+| 2 | 32 | Final state | Delta | 2.943 | 1.45 | 0.3612 | 0.04523 | 64 | 0.54905% | 0.61371% | 0.555× [0.551, 0.562] | 0.711× [0.702, 0.732] | — |
+| 2 | 32 | Final state | FFT4 | 3.247 | 1.608 | 0.4028 | 0.05083 | 64 | 0.25607% | 0.43306% | 0.503× [0.500, 0.510] | 0.633× [0.623, 0.691] | — |
+| 2 | 32 | Final state | Delta4 | 3.327 | 1.676 | 0.419 | 0.05242 | 64 | 0.27951% | 0.81621% | 0.491× [0.488, 0.498] | 0.613× [0.604, 0.688] | — |
+| 2 | 32 | Charge + energy | Grid | 1.718 | 0.8567 | 0.2123 | 0.03381 | 64 | 0.69559% | 0.71202% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Charge + energy | Full | 0.9567 | 0.5404 | 0.1414 | 0.01893 | 64 | 0.37637% | 0.50649% | 1.796× [1.770, 1.809] | 1.786× [1.767, 2.102] | 638,799 |
+| 2 | 32 | Charge + energy | Sample | 0.8182 | 0.5257 | 0.1346 | 0.01896 | 64 | 0.38071% | 0.52132% | 2.100× [2.062, 2.113] | 1.783× [1.770, 2.145] | 609,035 |
+| 2 | 32 | Charge + energy | POD | 1.355 | 0.9501 | 0.2234 | 0.03383 | 64 | 0.42611% | 0.75805% | 1.268× [1.258, 1.278] | 0.999× [0.999, 1.255] | — |
+| 2 | 32 | Charge + energy | Real | 1.718 | 0.8567 | 0.2123 | 0.03381 | 64 | 0.69559% | 0.71202% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Charge + energy | FFT | 2.946 | 1.469 | 0.3752 | 0.04615 | 64 | 0.69415% | 0.71106% | 0.583× [0.580, 0.588] | 0.733× [0.723, 0.823] | — |
+| 2 | 32 | Charge + energy | Delta | 3.065 | 1.547 | 0.3801 | 0.04694 | 64 | 0.69416% | 0.71208% | 0.560× [0.557, 0.566] | 0.720× [0.711, 0.796] | — |
+| 2 | 32 | Charge + energy | FFT4 | 3.338 | 1.669 | 0.4217 | 0.05293 | 64 | 0.47134% | 0.67005% | 0.515× [0.512, 0.519] | 0.639× [0.632, 0.765] | — |
+| 2 | 32 | Charge + energy | Delta4 | 3.418 | 1.728 | 0.4335 | 0.05357 | 64 | 0.46849% | 0.56324% | 0.503× [0.499, 0.506] | 0.631× [0.623, 0.754] | — |
+| 2 | 32 | Dense distribution | Grid | 1.709 | 0.9193 | 0.2309 | 0.03451 | 64 | 0.71972% | 0.77211% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Dense distribution | Full | 0.9277 | 0.526 | 0.1453 | 0.01854 | 64 | 0.27528% | 0.53709% | 1.842× [1.805, 1.851] | 1.861× [1.824, 2.097] | 595,158 |
+| 2 | 32 | Dense distribution | Sample | 0.7976 | 0.5055 | 0.1345 | 0.01801 | 64 | 0.28708% | 0.5811% | 2.142× [2.106, 2.160] | 1.916× [1.877, 2.186] | 548,332 |
+| 2 | 32 | Dense distribution | POD | 1.334 | 0.9425 | 0.2175 | 0.03406 | 64 | 0.33804% | 0.53628% | 1.281× [1.270, 1.288] | 1.013× [0.993, 1.235] | 30,375,515 |
+| 2 | 32 | Dense distribution | Real | 1.709 | 0.9193 | 0.2309 | 0.03451 | 64 | 0.71972% | 0.77211% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 2 | 32 | Dense distribution | FFT | 3.008 | 1.483 | 0.3736 | 0.04689 | 64 | 0.70846% | 0.75449% | 0.568× [0.563, 0.572] | 0.736× [0.727, 0.760] | — |
+| 2 | 32 | Dense distribution | Delta | 3.051 | 1.511 | 0.3827 | 0.04974 | 64 | 0.70814% | 0.75324% | 0.560× [0.556, 0.562] | 0.694× [0.679, 0.718] | — |
+| 2 | 32 | Dense distribution | FFT4 | 3.361 | 1.688 | 0.4209 | 0.05394 | 64 | 0.36416% | 0.76764% | 0.508× [0.507, 0.511] | 0.640× [0.632, 0.718] | — |
+| 2 | 32 | Dense distribution | Delta4 | 3.438 | 1.726 | 0.4315 | 0.05494 | 64 | 0.36806% | 0.81621% | 0.497× [0.494, 0.499] | 0.628× [0.622, 0.664] | — |
+| 4 | 16 | Final state | Grid | 5.057 | 2.662 | 0.801 | 0.3 | 64 | 0.55238% | 0.75299% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Final state | POD | 9.944 | 6.508 | 1.84 | 0.5628 | 64 | 0.33034% | 0.80506% | 0.509× [0.505, 0.510] | 0.533× [0.533, 0.550] | — |
+| 4 | 16 | Final state | Real | 5.141 | 2.944 | 1.677 | 1.491 | 64 | 0.5003% | 0.69038% | 0.984× [0.974, 0.990] | 0.201× [0.201, 0.202] | — |
+| 4 | 16 | Final state | FFT | 5.057 | 2.662 | 0.802 | 0.3 | 64 | 0.55238% | 0.75299% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Final state | Delta | 5.272 | 2.76 | 0.801 | 0.3041 | 64 | 0.55224% | 0.7509% | 0.959× [0.946, 0.963] | 0.986× [0.965, 0.990] | — |
+| 4 | 16 | Final state | FFT4 | 6.008 | 3.388 | 0.9882 | 0.4057 | 64 | 0.27076% | 0.55015% | 0.842× [0.835, 0.844] | 0.739× [0.734, 0.745] | — |
+| 4 | 16 | Final state | Delta4 | 6.297 | 3.364 | 0.9993 | 0.4095 | 64 | 0.27265% | 0.64073% | 0.803× [0.797, 0.805] | 0.733× [0.718, 0.736] | — |
+| 4 | 16 | Charge + energy | Grid | 5.138 | 2.808 | 0.8171 | 0.313 | 64 | 0.68701% | 0.71358% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Charge + energy | POD | 10.1 | 6.61 | 1.879 | 0.5737 | 64 | 0.41965% | 0.77471% | 0.509× [0.507, 0.512] | 0.546× [0.543, 0.564] | — |
+| 4 | 16 | Charge + energy | Real | 5.138 | 2.992 | 1.712 | 1.493 | 64 | 0.60432% | 0.7002% | 1.000× [1.000, 1.000] | 0.210× [0.209, 0.210] | — |
+| 4 | 16 | Charge + energy | FFT | 5.227 | 2.808 | 0.8201 | 0.313 | 64 | 0.68701% | 0.71358% | 0.983× [0.975, 0.990] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Charge + energy | Delta | 5.488 | 2.844 | 0.8171 | 0.3157 | 64 | 0.68591% | 0.71374% | 0.936× [0.930, 0.939] | 0.991× [0.977, 0.995] | — |
+| 4 | 16 | Charge + energy | FFT4 | 6.263 | 3.314 | 1.017 | 0.4153 | 64 | 0.46777% | 0.51194% | 0.820× [0.815, 0.824] | 0.754× [0.752, 0.754] | — |
+| 4 | 16 | Charge + energy | Delta4 | 6.429 | 3.419 | 1.027 | 0.4194 | 64 | 0.47036% | 0.51492% | 0.799× [0.796, 0.803] | 0.746× [0.728, 0.748] | — |
+| 4 | 16 | Dense distribution | Grid | 5.073 | 2.714 | 0.8238 | 0.3232 | 64 | 0.71356% | 0.80778% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Dense distribution | POD | 10.13 | 6.594 | 1.865 | 0.5765 | 64 | 0.39482% | 0.80506% | 0.501× [0.500, 0.503] | 0.561× [0.560, 0.579] | — |
+| 4 | 16 | Dense distribution | Real | 5.25 | 3.039 | 1.717 | 1.511 | 64 | 0.64036% | 0.79718% | 0.966× [0.957, 0.976] | 0.214× [0.213, 0.214] | — |
+| 4 | 16 | Dense distribution | FFT | 5.073 | 2.714 | 0.83 | 0.3232 | 64 | 0.71356% | 0.80778% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 16 | Dense distribution | Delta | 5.379 | 2.918 | 0.8238 | 0.327 | 64 | 0.71338% | 0.81069% | 0.943× [0.939, 0.948] | 0.989× [0.952, 0.992] | — |
+| 4 | 16 | Dense distribution | FFT4 | 6.193 | 3.331 | 1.049 | 0.4353 | 64 | 0.36911% | 0.55015% | 0.819× [0.816, 0.822] | 0.742× [0.735, 0.750] | — |
+| 4 | 16 | Dense distribution | Delta4 | 6.508 | 3.454 | 1.048 | 0.4364 | 64 | 0.37222% | 0.64826% | 0.779× [0.777, 0.783] | 0.741× [0.723, 0.747] | — |
+| 4 | 24 | Final state | Grid | 4.845 | 2.556 | 0.7558 | 0.3002 | 64 | 0.55205% | 0.73366% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Final state | Sample | 2.037 | 1.142 | 0.3607 | 0.08342 | 64 | 0.36147% | 0.99705% | 2.379× [2.372, 2.385] | 3.598× [3.479, 3.602] | 67,970 |
+| 4 | 24 | Final state | POD | 10.11 | 6.513 | 1.856 | 0.5618 | 64 | 0.31267% | 0.52579% | 0.479× [0.478, 0.481] | 0.534× [0.523, 0.547] | — |
+| 4 | 24 | Final state | Real | 5.263 | 3.128 | 1.8 | 1.592 | 64 | 0.45376% | 0.69962% | 0.921× [0.917, 0.928] | 0.189× [0.188, 0.189] | — |
+| 4 | 24 | Final state | FFT | 4.953 | 2.556 | 0.7558 | 0.3002 | 64 | 0.55205% | 0.73366% | 0.978× [0.976, 0.988] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Final state | Delta | 4.845 | 2.596 | 0.7952 | 0.3027 | 64 | 0.55193% | 0.73243% | 1.000× [1.000, 1.000] | 0.992× [0.965, 0.995] | — |
+| 4 | 24 | Final state | FFT4 | 5.801 | 3.091 | 0.9606 | 0.4009 | 64 | 0.2711% | 0.54952% | 0.835× [0.832, 0.837] | 0.749× [0.747, 0.750] | — |
+| 4 | 24 | Final state | Delta4 | 6.07 | 3.234 | 0.9684 | 0.4061 | 64 | 0.26922% | 0.67383% | 0.798× [0.795, 0.801] | 0.739× [0.717, 0.740] | — |
+| 4 | 24 | Charge + energy | Grid | 5.007 | 2.591 | 0.7962 | 0.3092 | 64 | 0.687% | 0.71357% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Charge + energy | POD | 10.27 | 6.61 | 1.888 | 0.5848 | 64 | 0.41415% | 0.71237% | 0.488× [0.487, 0.490] | 0.529× [0.527, 0.552] | — |
+| 4 | 24 | Charge + energy | Real | 5.406 | 3.198 | 1.828 | 1.595 | 64 | 0.52888% | 0.65967% | 0.926× [0.916, 0.945] | 0.194× [0.194, 0.195] | — |
+| 4 | 24 | Charge + energy | FFT | 5.007 | 2.591 | 0.7962 | 0.3092 | 64 | 0.687% | 0.71357% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Charge + energy | Delta | 5.034 | 2.644 | 0.8002 | 0.3134 | 64 | 0.6859% | 0.71373% | 0.995× [0.990, 0.999] | 0.987× [0.960, 0.989] | — |
+| 4 | 24 | Charge + energy | FFT4 | 5.969 | 3.214 | 0.9998 | 0.411 | 64 | 0.46775% | 0.51172% | 0.839× [0.834, 0.843] | 0.752× [0.751, 0.755] | — |
+| 4 | 24 | Charge + energy | Delta4 | 6.189 | 3.313 | 0.9946 | 0.4142 | 64 | 0.47038% | 0.51384% | 0.809× [0.803, 0.812] | 0.747× [0.730, 0.748] | — |
+| 4 | 24 | Dense distribution | Grid | 5.088 | 2.745 | 0.8155 | 0.3281 | 64 | 0.71396% | 0.82843% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Dense distribution | POD | 10.3 | 6.624 | 1.898 | 0.5973 | 64 | 0.3779% | 0.68746% | 0.494× [0.491, 0.495] | 0.549× [0.548, 0.575] | — |
+| 4 | 24 | Dense distribution | Real | 5.27 | 3.248 | 1.889 | 1.642 | 64 | 0.5732% | 0.84562% | 0.965× [0.958, 0.970] | 0.200× [0.199, 0.201] | — |
+| 4 | 24 | Dense distribution | FFT | 5.096 | 2.803 | 0.8155 | 0.3281 | 64 | 0.71396% | 0.82843% | 0.998× [0.993, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 24 | Dense distribution | Delta | 5.088 | 2.745 | 0.8216 | 0.3323 | 64 | 0.71394% | 0.83415% | 1.000× [0.994, 1.000] | 0.987× [0.958, 0.989] | — |
+| 4 | 24 | Dense distribution | FFT4 | 5.955 | 3.213 | 1.059 | 0.4309 | 64 | 0.36693% | 0.54952% | 0.854× [0.850, 0.856] | 0.761× [0.759, 0.764] | — |
+| 4 | 24 | Dense distribution | Delta4 | 6.255 | 3.521 | 1.03 | 0.4361 | 64 | 0.37283% | 0.7664% | 0.813× [0.806, 0.815] | 0.752× [0.741, 0.753] | — |
+| 4 | 32 | Final state | Grid | 4.923 | 2.666 | 0.7965 | 0.2996 | 64 | 0.55205% | 0.74198% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Final state | Sample | 2.054 | 1.113 | 0.36 | 0.08529 | 64 | 0.36073% | 0.9967% | 2.396× [2.386, 2.404] | 3.512× [3.485, 3.519] | 66,176 |
+| 4 | 32 | Final state | POD | 12.32 | 8.076 | 2.281 | 0.6885 | 64 | 0.32995% | 0.79474% | 0.400× [0.398, 0.401] | 0.435× [0.433, 0.448] | — |
+| 4 | 32 | Final state | Real | 5.078 | 2.926 | 1.698 | 1.488 | 64 | 0.49396% | 0.73393% | 0.969× [0.964, 0.975] | 0.201× [0.201, 0.202] | — |
+| 4 | 32 | Final state | FFT | 4.923 | 2.666 | 0.7965 | 0.2996 | 64 | 0.55205% | 0.74198% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Final state | Delta | 5.234 | 2.766 | 0.8097 | 0.3029 | 64 | 0.55194% | 0.74146% | 0.941× [0.936, 0.944] | 0.989× [0.973, 0.992] | — |
+| 4 | 32 | Final state | FFT4 | 6.031 | 3.238 | 0.9801 | 0.4 | 64 | 0.27252% | 0.56013% | 0.816× [0.813, 0.819] | 0.749× [0.747, 0.750] | — |
+| 4 | 32 | Final state | Delta4 | 6.29 | 3.357 | 0.9908 | 0.4046 | 64 | 0.27157% | 0.63693% | 0.783× [0.779, 0.785] | 0.740× [0.729, 0.742] | — |
+| 4 | 32 | Charge + energy | Grid | 5.041 | 2.755 | 0.822 | 0.3108 | 64 | 0.687% | 0.71358% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Charge + energy | POD | 12.52 | 8.176 | 2.318 | 0.6988 | 64 | 0.35053% | 0.84589% | 0.403× [0.402, 0.404] | 0.445× [0.441, 0.464] | — |
+| 4 | 32 | Charge + energy | Real | 5.109 | 2.978 | 1.712 | 1.493 | 64 | 0.60444% | 0.69815% | 0.987× [0.984, 0.989] | 0.208× [0.208, 0.209] | — |
+| 4 | 32 | Charge + energy | FFT | 5.041 | 2.755 | 0.822 | 0.3108 | 64 | 0.687% | 0.71358% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Charge + energy | Delta | 5.428 | 2.821 | 0.8221 | 0.3149 | 64 | 0.6859% | 0.71374% | 0.929× [0.926, 0.932] | 0.987× [0.978, 0.989] | — |
+| 4 | 32 | Charge + energy | FFT4 | 6.166 | 3.327 | 1.013 | 0.4149 | 64 | 0.46774% | 0.51172% | 0.818× [0.815, 0.819] | 0.749× [0.748, 0.752] | — |
+| 4 | 32 | Charge + energy | Delta4 | 6.495 | 3.432 | 1.025 | 0.4187 | 64 | 0.47037% | 0.51372% | 0.776× [0.775, 0.778] | 0.742× [0.735, 0.744] | — |
+| 4 | 32 | Dense distribution | Grid | 5.129 | 2.748 | 0.9107 | 0.3823 | 64 | 0.71396% | 0.81389% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Dense distribution | POD | 12.55 | 8.213 | 2.369 | 0.7519 | 64 | 0.39988% | 0.88078% | 0.409× [0.408, 0.410] | 0.508× [0.507, 0.524] | — |
+| 4 | 32 | Dense distribution | Real | 5.237 | 3.003 | 1.764 | 1.543 | 64 | 0.6516% | 0.89127% | 0.979× [0.976, 0.986] | 0.248× [0.247, 0.248] | — |
+| 4 | 32 | Dense distribution | FFT | 5.129 | 2.748 | 0.9107 | 0.3823 | 64 | 0.71396% | 0.81389% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4 | 32 | Dense distribution | Delta | 5.5 | 2.961 | 0.9145 | 0.3844 | 64 | 0.71394% | 0.81683% | 0.933× [0.931, 0.937] | 0.995× [0.982, 0.996] | — |
+| 4 | 32 | Dense distribution | FFT4 | 6.272 | 3.405 | 1.095 | 0.4823 | 64 | 0.36879% | 0.56013% | 0.818× [0.816, 0.822] | 0.793× [0.792, 0.795] | — |
+| 4 | 32 | Dense distribution | Delta4 | 6.504 | 3.534 | 1.101 | 0.4892 | 64 | 0.37057% | 0.65254% | 0.789× [0.786, 0.792] | 0.782× [0.775, 0.783] | — |
+| 4R | 16 | Final state | Grid | 4.967 | 2.59 | 0.7791 | 0.3008 | 64 | 0.53621% | 0.64495% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Final state | Full | 2.034 | 1.272 | 0.4404 | 0.1295 | 64 | 0.14238% | 0.4325% | 2.442× [2.431, 2.450] | 2.322× [2.315, 2.330] | 69,613 |
+| 4R | 16 | Final state | Sample | 1.888 | 1.191 | 0.441 | 0.1216 | 64 | 0.15323% | 0.43409% | 2.631× [2.615, 2.636] | 2.475× [2.462, 2.480] | 65,029 |
+| 4R | 16 | Final state | POD | 9.858 | 6.457 | 1.83 | 0.553 | 64 | 0.31572% | 0.52839% | 0.504× [0.503, 0.504] | 0.544× [0.543, 0.565] | — |
+| 4R | 16 | Final state | Real | 5.003 | 2.962 | 1.67 | 1.492 | 64 | 0.48483% | 0.61323% | 0.993× [0.991, 0.994] | 0.202× [0.202, 0.202] | — |
+| 4R | 16 | Final state | FFT | 4.967 | 2.59 | 0.7791 | 0.3008 | 64 | 0.53621% | 0.64495% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Final state | Delta | 5.059 | 2.791 | 0.7853 | 0.304 | 64 | 0.53619% | 0.64282% | 0.982× [0.973, 0.984] | 0.990× [0.966, 0.990] | — |
+| 4R | 16 | Final state | FFT4 | 6.02 | 3.229 | 0.9806 | 0.4048 | 64 | 0.26722% | 0.44038% | 0.825× [0.823, 0.826] | 0.743× [0.742, 0.744] | — |
+| 4R | 16 | Final state | Delta4 | 6.277 | 3.345 | 0.9843 | 0.4086 | 64 | 0.26858% | 0.47712% | 0.791× [0.789, 0.792] | 0.736× [0.727, 0.737] | — |
+| 4R | 16 | Charge + energy | Grid | 5.103 | 2.678 | 0.806 | 0.3124 | 64 | 0.67822% | 0.7229% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Charge + energy | Full | 2.142 | 1.324 | 0.4547 | 0.1306 | 64 | 0.16465% | 0.38719% | 2.382× [2.375, 2.387] | 2.392× [2.364, 2.396] | 65,583 |
+| 4R | 16 | Charge + energy | Sample | 1.986 | 1.251 | 0.4716 | 0.1236 | 64 | 0.16704% | 0.38759% | 2.570× [2.561, 2.575] | 2.528× [2.508, 2.530] | 61,739 |
+| 4R | 16 | Charge + energy | POD | 10.05 | 6.563 | 1.861 | 0.5559 | 64 | 0.43468% | 0.58368% | 0.508× [0.507, 0.510] | 0.562× [0.553, 0.572] | — |
+| 4R | 16 | Charge + energy | Real | 5.106 | 3.007 | 1.708 | 1.494 | 64 | 0.597% | 0.7464% | 0.999× [0.996, 1.000] | 0.209× [0.209, 0.210] | — |
+| 4R | 16 | Charge + energy | FFT | 5.103 | 2.678 | 0.806 | 0.3124 | 64 | 0.67822% | 0.7229% | 1.000× [0.998, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Charge + energy | Delta | 5.221 | 2.715 | 0.8197 | 0.3166 | 64 | 0.67735% | 0.72395% | 0.977× [0.975, 0.979] | 0.987× [0.972, 0.988] | — |
+| 4R | 16 | Charge + energy | FFT4 | 6.226 | 3.295 | 1.01 | 0.4161 | 64 | 0.46034% | 0.48592% | 0.820× [0.817, 0.822] | 0.751× [0.743, 0.753] | — |
+| 4R | 16 | Charge + energy | Delta4 | 6.413 | 3.402 | 1.021 | 0.4196 | 64 | 0.4611% | 0.48457% | 0.796× [0.794, 0.798] | 0.744× [0.736, 0.745] | — |
+| 4R | 16 | Dense distribution | Grid | 5.136 | 2.728 | 0.8174 | 0.3225 | 64 | 0.69228% | 0.76161% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Dense distribution | Full | 2.085 | 1.287 | 0.4564 | 0.1338 | 64 | 0.14765% | 0.4325% | 2.463× [2.450, 2.477] | 2.410× [2.382, 2.418] | 63,207 |
+| 4R | 16 | Dense distribution | Sample | 1.969 | 1.242 | 0.4752 | 0.1248 | 64 | 0.15728% | 0.43409% | 2.608× [2.595, 2.630] | 2.583× [2.571, 2.593] | 58,981 |
+| 4R | 16 | Dense distribution | POD | 10.04 | 6.557 | 1.86 | 0.5613 | 64 | 0.38026% | 0.62925% | 0.512× [0.511, 0.513] | 0.574× [0.565, 0.590] | — |
+| 4R | 16 | Dense distribution | Real | 5.136 | 3.028 | 1.713 | 1.512 | 64 | 0.62102% | 0.74276% | 1.000× [1.000, 1.000] | 0.213× [0.213, 0.214] | — |
+| 4R | 16 | Dense distribution | FFT | 5.174 | 2.728 | 0.8174 | 0.3225 | 64 | 0.69228% | 0.76161% | 0.993× [0.991, 0.996] | 1.000× [1.000, 1.000] | — |
+| 4R | 16 | Dense distribution | Delta | 5.188 | 2.774 | 0.8375 | 0.3274 | 64 | 0.69218% | 0.76272% | 0.990× [0.987, 0.992] | 0.985× [0.971, 0.989] | — |
+| 4R | 16 | Dense distribution | FFT4 | 6.182 | 3.319 | 1.025 | 0.4291 | 64 | 0.35031% | 0.45697% | 0.831× [0.829, 0.833] | 0.751× [0.750, 0.753] | — |
+| 4R | 16 | Dense distribution | Delta4 | 6.426 | 3.436 | 1.041 | 0.4312 | 64 | 0.355% | 0.50065% | 0.799× [0.797, 0.801] | 0.748× [0.738, 0.750] | — |
+| 4R | 24 | Final state | Grid | 4.9 | 2.576 | 0.7781 | 0.3007 | 64 | 0.53363% | 0.62649% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Final state | Full | 2.219 | 1.436 | 0.5428 | 0.1849 | 64 | 0.14257% | 0.43263% | 2.208× [2.202, 2.216] | 1.626× [1.620, 1.627] | 122,694 |
+| 4R | 24 | Final state | Sample | 1.885 | 1.2 | 0.4623 | 0.1255 | 64 | 0.14272% | 0.43271% | 2.599× [2.581, 2.608] | 2.396× [2.380, 2.399] | 78,476 |
+| 4R | 24 | Final state | POD | 10.06 | 6.502 | 1.849 | 0.5508 | 64 | 0.30528% | 0.49363% | 0.487× [0.486, 0.488] | 0.546× [0.542, 0.564] | — |
+| 4R | 24 | Final state | Real | 5.358 | 3.15 | 1.806 | 1.595 | 64 | 0.43696% | 0.57722% | 0.914× [0.912, 0.916] | 0.189× [0.188, 0.189] | — |
+| 4R | 24 | Final state | FFT | 4.9 | 2.576 | 0.7915 | 0.3007 | 64 | 0.53363% | 0.62649% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Final state | Delta | 5.122 | 2.745 | 0.7781 | 0.3052 | 64 | 0.53386% | 0.62188% | 0.957× [0.951, 0.961] | 0.985× [0.970, 0.987] | — |
+| 4R | 24 | Final state | FFT4 | 6.028 | 3.214 | 0.9802 | 0.4042 | 64 | 0.25773% | 0.39089% | 0.813× [0.811, 0.814] | 0.744× [0.743, 0.745] | — |
+| 4R | 24 | Final state | Delta4 | 6.259 | 3.328 | 0.9832 | 0.4086 | 64 | 0.25725% | 0.43368% | 0.783× [0.781, 0.784] | 0.736× [0.726, 0.736] | — |
+| 4R | 24 | Charge + energy | Grid | 5.008 | 2.665 | 0.7978 | 0.3125 | 64 | 0.67822% | 0.72287% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Charge + energy | Full | 2.173 | 1.488 | 0.5561 | 0.1878 | 64 | 0.16463% | 0.38878% | 2.305× [2.277, 2.315] | 1.664× [1.664, 1.667] | 113,966 |
+| 4R | 24 | Charge + energy | Sample | 1.981 | 1.272 | 0.4778 | 0.1275 | 64 | 0.1714% | 0.3887% | 2.528× [2.492, 2.537] | 2.450× [2.427, 2.461] | 74,344 |
+| 4R | 24 | Charge + energy | POD | 10.25 | 6.597 | 1.88 | 0.5561 | 64 | 0.43746% | 0.49054% | 0.488× [0.488, 0.490] | 0.562× [0.558, 0.574] | — |
+| 4R | 24 | Charge + energy | Real | 5.444 | 3.172 | 1.828 | 1.598 | 64 | 0.52419% | 0.69901% | 0.920× [0.917, 0.922] | 0.196× [0.195, 0.196] | — |
+| 4R | 24 | Charge + energy | FFT | 5.008 | 2.665 | 0.7978 | 0.3125 | 64 | 0.67822% | 0.72287% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Charge + energy | Delta | 5.387 | 2.75 | 0.807 | 0.3155 | 64 | 0.67736% | 0.72393% | 0.930× [0.927, 0.933] | 0.990× [0.974, 0.995] | — |
+| 4R | 24 | Charge + energy | FFT4 | 6.136 | 3.295 | 1.013 | 0.4142 | 64 | 0.46035% | 0.4858% | 0.816× [0.814, 0.818] | 0.754× [0.753, 0.756] | — |
+| 4R | 24 | Charge + energy | Delta4 | 6.4 | 3.387 | 1.022 | 0.4179 | 64 | 0.4611% | 0.48444% | 0.782× [0.781, 0.784] | 0.748× [0.737, 0.751] | — |
+| 4R | 24 | Dense distribution | Grid | 5.022 | 2.773 | 0.8338 | 0.3299 | 64 | 0.6922% | 0.7633% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Dense distribution | Full | 2.311 | 1.495 | 0.5675 | 0.1967 | 64 | 0.14868% | 0.43263% | 2.173× [2.167, 2.181] | 1.677× [1.670, 1.682] | 106,683 |
+| 4R | 24 | Dense distribution | Sample | 1.995 | 1.264 | 0.4884 | 0.1376 | 64 | 0.14883% | 0.43271% | 2.517× [2.490, 2.539] | 2.397× [2.387, 2.406] | 71,491 |
+| 4R | 24 | Dense distribution | POD | 10.26 | 6.603 | 1.892 | 0.5683 | 64 | 0.37575% | 0.5177% | 0.490× [0.489, 0.492] | 0.581× [0.572, 0.589] | — |
+| 4R | 24 | Dense distribution | Real | 5.566 | 3.34 | 1.892 | 1.648 | 64 | 0.55683% | 0.74887% | 0.902× [0.900, 0.904] | 0.200× [0.200, 0.201] | — |
+| 4R | 24 | Dense distribution | FFT | 5.022 | 2.773 | 0.8497 | 0.3299 | 64 | 0.6922% | 0.7633% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 24 | Dense distribution | Delta | 5.431 | 2.869 | 0.8338 | 0.3344 | 64 | 0.69218% | 0.76578% | 0.925× [0.923, 0.927] | 0.987× [0.971, 0.987] | — |
+| 4R | 24 | Dense distribution | FFT4 | 6.167 | 3.311 | 1.035 | 0.4352 | 64 | 0.3519% | 0.45743% | 0.814× [0.812, 0.816] | 0.758× [0.757, 0.759] | — |
+| 4R | 24 | Dense distribution | Delta4 | 6.455 | 3.452 | 1.042 | 0.4385 | 64 | 0.35346% | 0.56165% | 0.778× [0.776, 0.780] | 0.752× [0.742, 0.754] | — |
+| 4R | 32 | Final state | Grid | 4.95 | 2.552 | 0.7665 | 0.2975 | 64 | 0.53387% | 0.62209% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 32 | Final state | Full | 2.305 | 1.517 | 0.6244 | 0.2764 | 64 | 0.14243% | 0.43161% | 2.148× [2.126, 2.166] | 1.077× [1.070, 1.078] | 720,501 |
+| 4R | 32 | Final state | Sample | 1.925 | 1.196 | 0.4629 | 0.1269 | 64 | 0.14472% | 0.43161% | 2.571× [2.558, 2.581] | 2.344× [2.325, 2.346] | 85,778 |
+| 4R | 32 | Final state | POD | 12.32 | 8.076 | 2.276 | 0.6992 | 64 | 0.33378% | 0.81034% | 0.402× [0.401, 0.403] | 0.426× [0.425, 0.441] | — |
+| 4R | 32 | Final state | Real | 5.033 | 2.938 | 1.677 | 1.489 | 64 | 0.48459% | 0.6245% | 0.983× [0.981, 0.987] | 0.200× [0.199, 0.200] | — |
+| 4R | 32 | Final state | FFT | 4.95 | 2.552 | 0.7665 | 0.2975 | 64 | 0.53387% | 0.62209% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 32 | Final state | Delta | 5.042 | 2.628 | 0.7802 | 0.3012 | 64 | 0.53412% | 0.62106% | 0.982× [0.970, 0.989] | 0.988× [0.955, 0.990] | — |
+| 4R | 32 | Final state | FFT4 | 5.918 | 3.139 | 0.9603 | 0.3971 | 64 | 0.26602% | 0.4327% | 0.836× [0.833, 0.841] | 0.749× [0.747, 0.751] | — |
+| 4R | 32 | Final state | Delta4 | 6.119 | 3.284 | 0.9682 | 0.4026 | 64 | 0.26583% | 0.45701% | 0.809× [0.806, 0.811] | 0.739× [0.721, 0.739] | — |
+| 4R | 32 | Charge + energy | Grid | 5.085 | 2.648 | 0.7854 | 0.3085 | 64 | 0.67822% | 0.72288% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 32 | Charge + energy | Full | 2.457 | 1.576 | 0.6375 | 0.2782 | 64 | 0.16467% | 0.38923% | 2.070× [2.058, 2.098] | 1.109× [1.105, 1.112] | 503,520 |
+| 4R | 32 | Charge + energy | Sample | 2 | 1.249 | 0.486 | 0.1282 | 64 | 0.1724% | 0.3892% | 2.542× [2.500, 2.549] | 2.406× [2.213, 2.411] | 81,152 |
+| 4R | 32 | Charge + energy | POD | 12.52 | 8.18 | 2.312 | 0.6995 | 64 | 0.35829% | 0.83965% | 0.406× [0.404, 0.407] | 0.441× [0.434, 0.457] | — |
+| 4R | 32 | Charge + energy | Real | 5.087 | 3.004 | 1.697 | 1.492 | 64 | 0.59684% | 0.74658% | 1.000× [0.994, 1.000] | 0.207× [0.207, 0.208] | — |
+| 4R | 32 | Charge + energy | FFT | 5.09 | 2.648 | 0.7854 | 0.3085 | 64 | 0.67822% | 0.72288% | 0.999× [0.996, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 32 | Charge + energy | Delta | 5.085 | 2.71 | 0.7944 | 0.3128 | 64 | 0.67736% | 0.72394% | 1.000× [0.995, 1.000] | 0.986× [0.972, 0.991] | — |
+| 4R | 32 | Charge + energy | FFT4 | 6.232 | 3.208 | 0.985 | 0.412 | 64 | 0.46034% | 0.48579% | 0.816× [0.801, 0.824] | 0.749× [0.746, 0.750] | — |
+| 4R | 32 | Charge + energy | Delta4 | 6.298 | 3.333 | 0.999 | 0.4145 | 64 | 0.4611% | 0.48443% | 0.807× [0.802, 0.811] | 0.744× [0.743, 0.745] | — |
+| 4R | 32 | Dense distribution | Grid | 5.158 | 2.775 | 0.8727 | 0.3805 | 64 | 0.6922% | 0.75968% | 1.000× [1.000, 1.000] | 1.000× [1.000, 1.000] | — |
+| 4R | 32 | Dense distribution | Full | 2.436 | 1.619 | 0.6584 | 0.3055 | 64 | 0.1488% | 0.43161% | 2.118× [2.086, 2.142] | 1.245× [1.242, 1.251] | 203,340 |
+| 4R | 32 | Dense distribution | Sample | 2.046 | 1.295 | 0.5164 | 0.1577 | 64 | 0.14883% | 0.43161% | 2.521× [2.488, 2.543] | 2.412× [2.404, 2.434] | 65,674 |
+| 4R | 32 | Dense distribution | POD | 12.53 | 8.207 | 2.362 | 0.7542 | 64 | 0.39325% | 0.83863% | 0.412× [0.411, 0.413] | 0.505× [0.503, 0.518] | — |
+| 4R | 32 | Dense distribution | Real | 5.158 | 2.992 | 1.769 | 1.54 | 64 | 0.62986% | 0.78895% | 1.000× [1.000, 1.000] | 0.247× [0.246, 0.248] | — |
+| 4R | 32 | Dense distribution | FFT | 5.206 | 2.775 | 0.8727 | 0.3805 | 64 | 0.6922% | 0.75968% | 0.991× [0.986, 0.996] | 1.000× [0.999, 1.000] | — |
+| 4R | 32 | Dense distribution | Delta | 5.171 | 2.818 | 0.8971 | 0.3819 | 64 | 0.69219% | 0.76093% | 0.997× [0.993, 1.000] | 0.996× [0.985, 1.000] | — |
+| 4R | 32 | Dense distribution | FFT4 | 6.075 | 3.341 | 1.069 | 0.4797 | 64 | 0.35377% | 0.45931% | 0.849× [0.845, 0.852] | 0.793× [0.790, 0.796] | — |
+| 4R | 32 | Dense distribution | Delta4 | 6.355 | 3.461 | 1.081 | 0.485 | 64 | 0.35581% | 0.49448% | 0.812× [0.809, 0.815] | 0.785× [0.776, 0.787] | — |
+
 ## Tuned comparison on the wider family
 
 **At batch 64, the factor model beats the grid in both lower dimensions.** The pair measurements there are launch-overhead-bound. Nearly constant call time as batch doubles reflects sequential GPU dispatch and cannot establish an arithmetic advantage. Dense grid time rises sharply in the highest dimension, where this earlier study stopped at pairs.
@@ -1810,14 +2193,35 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [xLong3](runs/xLong3/output/result.json) | 8494990 | NVIDIA A100 80GB PCIe | 3427 | 5ccb0f7d1fad | 5.4e-11 | 24 | 24 |
 | [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
 | [xTime](runs/xTime/output/result.json) | 8495299 | NVIDIA H200 | 3228 | ee126bc33af0 | 3.4e-16 | 944 | 654 |
+| [yD116](runs/yD116/output/result.json) | 8496908 | NVIDIA H200 | 146 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD124](runs/yD124/output/result.json) | 8496876 | NVIDIA H200 | 151 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD132](runs/yD132/output/result.json) | 8496875 | NVIDIA H200 | 149 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD216](runs/yD216/output/result.json) | 8496874 | NVIDIA H200 | 227 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD224](runs/yD224/output/result.json) | 8496873 | NVIDIA H200 | 250 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD232](runs/yD232/output/result.json) | 8496872 | NVIDIA H200 | 260 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yD316](runs/yD316/output/result.json) | 8496871 | NVIDIA H200 | 963 | 7c314db3b6cb | 0 | 24 | 24 |
+| [yDstream324](runs/yDstream324/output/result.json) | 8496917 | NVIDIA H200 | 1913 | 3df46b3195a4 | 0 | 24 | 24 |
+| [yRD216](runs/yRD216/output/result.json) | 8497444 | NVIDIA H200 | 91 | ab3e6ac450f0 | 0 | 72 | 72 |
+| [yRD224](runs/yRD224/output/result.json) | 8497443 | NVIDIA H200 | 98 | ab3e6ac450f0 | 0 | 72 | 72 |
+| [yRD232](runs/yRD232/output/result.json) | 8497442 | NVIDIA H200 | 102 | ab3e6ac450f0 | 0 | 72 | 72 |
+| [yRT216](runs/yRT216/output/result.json) | 8497461 | NVIDIA H200 | 860 | dc5b385ae6ab | 1.7e-18 | 24 | 24 |
+| [yRT224](runs/yRT224/output/result.json) | 8497460 | NVIDIA H200 | 878 | dc5b385ae6ab | 3.5e-18 | 24 | 24 |
+| [yRT232](runs/yRT232/output/result.json) | 8497459 | NVIDIA H200 | 912 | dc5b385ae6ab | 3.5e-18 | 24 | 24 |
+| [yT116](runs/yT116/output/result.json) | 8497394 | NVIDIA H200 | 398 | 7f377fefd570 | 1.7e-18 | 24 | 24 |
+| [yT124](runs/yT124/output/result.json) | 8497393 | NVIDIA H200 | 405 | 7f377fefd570 | 2.6e-18 | 24 | 24 |
+| [yT132](runs/yT132/output/result.json) | 8497392 | NVIDIA H200 | 431 | 7f377fefd570 | 1.7e-18 | 24 | 24 |
+| [yT216](runs/yT216/output/result.json) | 8497391 | NVIDIA H200 | 795 | 7f377fefd570 | 3.5e-18 | 24 | 24 |
+| [yT224](runs/yT224/output/result.json) | 8497390 | NVIDIA H200 | 823 | 7f377fefd570 | 3.5e-18 | 24 | 24 |
+| [yT232](runs/yT232/output/result.json) | 8497389 | NVIDIA H200 | 829 | 7f377fefd570 | 6.9e-18 | 24 | 24 |
 
-All 63,773 swapped-case checks and 62,229 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 64,397 swapped-case checks and 62,853 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
+Excluded job 8496870 after 100 seconds because the full training covariance exhausted GPU memory. Training was repeated in two passes.
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 69 jobs used 28.5019 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 90 jobs used 31.4967 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The sampling sweep used 21 jobs and 2.9947 GPU-hours including exclusions. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
@@ -1844,3 +2248,5 @@ The reproducibility script checks the archived content hashes, numerical summari
 - In the wider test, POD means proper orthogonal decomposition. It finds velocity functions explaining the variance of the training fields. A tensor site counts a velocity-product quadrature point. A Sobol visit supplies samples for all marginal integrals.
 - The native state is the final internal representation. Common output is charge density relative to neutrality plus electric-field energy. Dense output contains the full distribution on the requested mesh.
 - A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.
+- Full evaluates the coupling on every training position. Sample uses a smaller position quadrature. Support counts position and joint velocity modes available to the POD surrogate. A stage is one evaluation of the derivative in a time step.
+- Latency times one query. Throughput time is the best measured milliseconds per query over the batch menu. Dim counts all space and velocity dimensions. Fit seconds measure offline model construction.

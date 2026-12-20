@@ -53,7 +53,7 @@ def compute(r):
 
 if __name__=='__main__':
     res={}
-    for f in sorted(Path('runs').glob('y*T*/output/result.json')):
+    for f in sorted(Path('runs').glob('y*T*/output/result.json'),key=lambda f:('yRT' in str(f),str(f))):
         tag=f.parents[1].name
         if not Path('checks',tag+'.json').exists():continue
         r=json.loads(f.read_text())

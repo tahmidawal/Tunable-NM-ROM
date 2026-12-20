@@ -10,7 +10,7 @@ def stage(p,q):
 def clock(q):
     return f"{sec(q['ms'])} ({q['batch']})" if q else '—'
 
-def interval(q):return ratio(q) if q and 'ratio' in q else '—'
+def interval(q):return ratio(dict(q,omitted=0)) if q and 'ratio' in q else '—'
 
 def test_tag(label):
     return 'yRT'+label[1:] if label.startswith('R') else 'yT'+label
@@ -22,7 +22,7 @@ def output(lines,log,proofs,runs):
     intro=['## Position sampling on fresh cases','']
     row=[];details=[];controls=[];sweep=[];failed=[];pod=[];effort=[];trend=[]
     appendix=['# Position sampling records','',
-              'These are the final configuration records for the fresh-cohort experiment. The [report](REPORT.md) defines errors, methods and cost. The tables include settings that miss the ceiling.','']
+              'These are the archived configuration records for the fresh-cohort experiment. The [report](REPORT.md) defines errors, methods and cost. The tables include settings that miss the ceiling.','']
     for label,services in cells.items():
         repeat=label.startswith('R')
         f=read('checks/sites_repeat.json')[label[1:]] if repeat else freeze[label]
@@ -105,7 +105,7 @@ def output(lines,log,proofs,runs):
     table(intro,['Dim','Side','Method','Support','Site side','Previous error','Bits and steps per interval','Dev worst'],sweep)
     intro.extend(['### Query cost versus batch size','',
                   'The best eligible time per query in milliseconds is shown for each batch. Accuracy, throughput ratio and payback refer to the fastest batch. Single ratios use the fastest single-query configuration. Native state latency excludes decoding. Charge and energy and the distribution include output at every requested time.',''])
-    table(intro,['Dim','Side','Output','Method',1,2,8,64,'Best batch','Median','Worst','Single ratio','Throughput ratio','Payback'],details)
+    table(intro,['Dim','Side','Output','Method','1','2','8','64','Best batch','Median','Worst','Single ratio','Throughput ratio','Payback'],details)
     glossary=['- Site means a position used to evaluate the force coupling. Full uses all training sites. Sample uses a uniform off-mesh rule. POD evolves one coefficient per full phase-space function.',
               '- A development identifier lists model, ranks or source sides, sampled side for reduced models, precision in bits and steps per interval. A timed identifier adds service and batch. Slow calls exceed three times the setting median. A memory exclusion records an estimate or compiled allocation size.',
               '- Common returns density and field energy. State returns the native final state. Dense returns the distribution. The error is a relative discrepancy over the output times. A miss is any case exceeding the target.']
@@ -161,7 +161,33 @@ def scaling(cells,runs):
     out+=['Here full / sampled divides the time for the full-site factor method by the sampled time. A value below unity means the extra sampling step saved no elapsed time. Both models still project the equilibrium on the velocity grid, and dense reconstruction must touch every requested output. At fixed error, a larger requested side need not require a larger internal grid. The resolution experiment measures both quantities separately.','']
     return out
 
+
 def answer(cells,runs):
-    q=next(iter(cells))
-    count=len(runs['yT'+q]['params'])
-    return [f"Fresh results here use {count} new inputs per dimension. Slower and failed configurations are included in the linked menu.",'']
+    samples=read('checks/sites_freeze.json')
+    fresh=read('checks/sites_repeat.json')
+    two=sorted(k for k in cells if k[0]=='1')
+    original=sorted(k for k in cells if k[0]=='2')
+    repeat=sorted(k for k in cells if k[0]=='R')
+    high=sorted(k for k in cells if k[0]=='3')
+    count=len(runs[test_tag(two[0])]['params'])
+    def series(keys,field='ratio',method='Sample',batch='0',service='dense',fmt=lambda x:f'{x:.3f}×'):
+        return seq(fmt(cells[k][service][batch][method][field]) if method in cells[k][service][batch] else 'Miss' for k in keys)
+    dev=runs[fresh[original[0]]['tag']]
+    old=runs[samples[original[0]]['tag']]
+    u0,v0=old['picks'][0][0][1:3]
+    u,v=dev['picks'][0][0][1:3]
+    def failures(method):
+        return [min((t for t in runs[test_tag(k)]['times'].values() if t['mode']=='dense' and t['spec'][0]==method),key=lambda a:a['ms']) for k in original]
+    full=failures('Full')
+    sampled=failures('Sample')
+    part=[]
+    if len(high)<2:
+        part+=['**Interim report.** The largest dimension is still being timed. All rows shown below have passed replay.','']
+    else:part+=main_result(cells,runs,high,two,series)
+    part+=[f"**Why there are two four-dimensional cohorts.** In the original cohort the full factor model with {num(u0*v0)} coefficients reached {seq(pct(q['peak']) for q in full)} worst dense error at sides {seq(k[1:] for k in original)}. Sampling gave {seq(pct(q['peak']) for q in sampled)}. Both miss the target at every side. The same case has the largest error at the same output in both methods. Removing samples alone cannot explain these failures. The sampled global POD surrogate passed but ran at {series(original,method='POD')} the grid throughput.",'',
+           f"**Separate 4D repeat.** After those misses we expanded development from {len(old['params'])} to {len(dev['params'])} cases, tightened the factor ceiling to 0.5% and froze {num(u*v)} coefficients. We kept the original grid and POD menu. On another {count} fresh cases the sampled model reached {series(repeat,'peak',fmt=pct)} worst error and {series(repeat)} the grid throughput. Full-site throughput ratios were {series(repeat,method='Full')}. This changes the model and cohort together. The repeat does not repair the initial failure or isolate the effect of margin.",'',
+           f"At the lower-dimensional sides {seq(k[1:] for k in two)}, the 2D sampled solver reached {series(two)} the grid throughput. The full-site solver reached {series(two,method='Full')}. On these short calls, saving site work has little effect. Many queries are needed for the fit to pay back.",'']
+    return part
+
+def main_result(cells,runs,high,two,series):
+    return [f"Highest-dimensional dense throughput ratios were {series(high)}.",'']

@@ -86,6 +86,7 @@ def development(out,r,gate):
     p=r['d']
     n=r['mesh'][0]
     train,dev=[np.random.default_rng(2026122600+p+10*s).random((size,4+4*p)) for s,size in enumerate((24,8))]
+    if 'extension' in r:dev=np.concatenate((dev,np.random.default_rng(2026122630+p).random((16,4+4*p))))
     gate.compare(train,r['train'])
     gate.compare(dev,r['params'])
     table=memory(train,dev)
@@ -122,7 +123,7 @@ def development(out,r,gate):
             for i in range(p):
                 if a[i]:assert tuple(a-np.eye(p,dtype=int)[i]) in seen
             seen.add(tuple(a))
-    trials=dict(np.load(out/'trials.npz'))
+    trials=dict(np.load(out/'trials.npz')) if (out/'trials.npz').exists() else {f.stem[6:]:np.load(f)['a'] for f in out.glob('trial_*.npz')}
     passing={}
     for label,errors in r['trials'].items():
         if errors is None:continue

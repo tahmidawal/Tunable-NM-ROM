@@ -130,6 +130,9 @@ def search(d,dev,refs,obs,ids,r,archive):
 def train(r,d):
     train=w.cases(d,0)
     dev=w.cases(d,1)
+    if r['panel'].startswith('wideL2') and len(r['panel'])>6:
+        dev=np.concatenate((dev,np.random.default_rng(w.seed(d,3)).random((16,4+4*d))))
+        r.update(extension=w.seed(d,3))
     x,v=w.REF[d]
     r.update(d=d,mesh=[N],steps=b.NSTEPS,reference=REF[d],fine=FINE[d],T=w.T,
              train_mesh=[x,v],train=train,params=dev,family='wide',width=b.RANKS[d],
@@ -139,7 +142,7 @@ def train(r,d):
     data=make_data(d,train)
     t1=perf_counter()
     import pod_velocity as pod
-    learned=r['panel'].startswith('wideL1') and len(r['panel'])>6
+    learned=len(r['panel'])>6
     if learned:
         r.update(architecture='pod',width=pod.RANKS)
         ids,stats=pod.learn(data)
@@ -150,6 +153,7 @@ def train(r,d):
     r.update(values=int(data.size),generation=t1-start,fit=t2-t1)
     np.savez_compressed(OUT/'bank.npz',ids=ids,stats=stats)
     refs,obs=[],[]
+    begin=perf_counter()
     lookup=lookup_data(j.asarray(train))
     P=cold.cardinal(x,N)[0]
     for i,z in enumerate(dev):
@@ -166,6 +170,7 @@ def train(r,d):
         r['rows'].append(row)
         np.savez_compressed(OUT/f'c{i}.npz',**save)
         print('dev',i,*(round(max(row[k]),6) for k in ['space','lin',*LOOK]),flush=True)
+    r['validation']=perf_counter()-begin
     del data
     archive={}
     start=perf_counter()
@@ -173,7 +178,7 @@ def train(r,d):
         pod.search(d,dev,refs,obs,ids,r,archive,N)
         r['search']=perf_counter()-start
         print('selected',r['choices'],flush=True)
-        np.savez_compressed(OUT/'trials.npz',**archive)
+        for tag,values in archive.items(): np.savez_compressed(OUT/f'trial_{tag}.npz',a=values)
         return
     search(d,dev,refs,obs,ids,r,archive)
     r['search']=perf_counter()-start

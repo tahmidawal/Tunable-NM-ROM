@@ -72,6 +72,9 @@ def generate():
     table(core,['Run','Steps','Width','Rule','Train side','Decode','Landau sample','Landau full','Stream sample','Stream full'],rows)
     lo=min(v['seen'] for v in before['operators'].values())
     core.append(f"The resolution control kept the old test set. Minimum column coverage fell to {pct(lo)} on Landau. This limits what that retraining comparison can isolate. Neither retrained bank was used for qualification.")
+    lines.append("")
+    lines.append("Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.")
+    table(lines,["Family","Largest case median","Worst single case","Misses"],[[names[k],pct(max(q["median"][0] for q in z["grids"].values())),pct(worst[k]),sum(q["misses"] for q in z["grids"].values())] for k,z in a.items()])
     lines+=core
     lines+=['','![Worst error on each output grid](figures/accuracy.png)']
     lines+=['','## Fresh cases and complete queries','',
@@ -91,6 +94,7 @@ def generate():
         table(lines,['Side','Median','Worst','Full','Field','Misses','Slow','Encode ms','Solve ms','Decode ms','Total ms'],rows)
         top.append([names[k],*rows[-1]])
     table(log,['Family','Side','Median','Worst','Full','Field','Misses','Slow','Encode ms','Solve ms','Decode ms','Total ms'],top)
+    lines.append("Costs exclude training, assembling weak integrals and compiling the code. Encode uses the input amplitude. Decode includes interpolation and full field reconstruction. Each invocation supplies both its error and timing.")
     lines+=['## Physics checks','',
             "Rates are medians per unit simulation time. Landau uses a damped cosine. Two-stream uses a late-window exponential. Both are finite-time fits, so agreement with the nonlinear reference and agreement with the asymptotic linear dispersion root are separate tests. Cold beams use a short-window density slope and a linear initial-value prediction. There is no saturation claim."]
     table(lines,['Family','Bank rate','Reference rate','Linear prediction','Fine gap','Time estimate'],
@@ -116,9 +120,15 @@ def generate():
         evidence.append([f"[{key}](runs/{key}/output/result.json)",job['job'],job['gpu'],job['seconds'],job['commit'][:12],
                          f"{gate['real']['max_gap']:.2g}",gate['swap']['failed'],gate['shift']['failed']])
     table(lines,['Run','Job','GPU','Seconds','Commit','Replay gap','Swaps','Shifts'],evidence)
+    swaps=sum(row[-2] for row in evidence)
+    shifts=sum(row[-1] for row in evidence)
+    msg=f"All {swaps:,} swapped-case checks and {shifts:,} shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was {max(z['gate']['real']['max_gap'] for z in proofs.values()):.3g}."
+    lines.extend([msg,""])
+    log.extend(["",msg])
     hours=sum(int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt'))/3600
     usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
     lines.append(usage)
+    lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
         bad=Path('runs/bN/accounting.txt').read_text().split('|')
         msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
@@ -126,7 +136,7 @@ def generate():
         log.extend(['',msg])
     log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
-          'Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+          'Verified checksums and independent replay. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',
             '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',
             '- A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.',

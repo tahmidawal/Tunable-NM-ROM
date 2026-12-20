@@ -1,0 +1,142 @@
+"""Generate all numerical prose and tables from audited JSON."""
+from pathlib import Path
+import json
+import sys
+import numpy as np
+
+check='--check' in sys.argv
+names=dict(L='Landau',T='Two-stream',N='Cold beams')
+def read(f):
+    return json.loads(Path(f).read_text())
+def emit(path,lines):
+    body='\n'.join(lines).rstrip()+'\n'
+    if check: assert body==Path(path).read_text(),path
+    else: Path(path).write_text(body)
+def pct(x):
+    return f'{100*x:.5g}%'
+def table(lines,headers,rows):
+    lines.extend(['','| '+' | '.join(headers)+' |','|'+'---|'*len(headers)])
+    lines.extend('| '+' | '.join(map(str,row))+' |' for row in rows)
+    lines.append('')
+
+def generate():
+    runs={p.parent.parent.name:read(p) for p in sorted(Path('runs').glob('*/output/result.json'))}
+    proofs={key:read(f'checks/{key}.json') for key in runs if Path(f'checks/{key}.json').exists()}
+    summary={k:v['summary'] for k,v in proofs.items()}
+    a={k:summary['a'+k] for k in names}
+    assert all(z['qualified'] for z in a.values())
+    sides=runs['aL']['mesh']
+    m=len(runs['aL']['rows'])
+    n=sides[-1]
+    target=read('report_config.json')['target']
+    before=runs['dL']
+    count=m*len(sides)*len(a)
+    worst={k:max(row['worst'][0] for row in z['grids'].values()) for k,z in a.items()}
+    lead=(f"All {count} held-out case and grid combinations passed the {target:.0%} perturbation target. "
+          f"The largest errors over the full ladder were "+', '.join(f"{pct(worst[k])} for {names[k]}" for k in a)+'.')
+    lines=['# Accuracy and cost of the trained Vlasov–Poisson bank','',lead,
+           f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
+           "The cold beams cover only a short transient in a narrow parameter range.",'']
+    log=['# Vlasov–Poisson lane','',lead,'']
+    if Path("checks/matched.json").exists():
+        matched=read("checks/matched.json")["panels"]
+        lead_rows=[]
+        for key,panels in matched.items():
+            point=panels[str(n)]
+            win=point["matches"]["Any_all"]
+            if win["winner"] is None: continue
+            lo,hi=win["ci"]
+            bank=point["cells"][point["bank"]]
+            solver=point["cells"][win["winner"]]
+            lead_rows.append([names[key],f"{bank['ms'][0]:.4g}",pct(bank["worst"]),win["winner"],f"{solver['ms'][0]:.4g}",pct(solver["worst"]),f"{win['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"])
+        lines.extend([f"At {n} points per axis the bank was faster only on the cold beams. The linearized method won on Landau. A finite-difference solve with interpolation won on two-stream. Each row compares queries on the same GPU. A ratio above unity favors the bank.", ""])
+        table(lines,["Family","Bank ms","Bank worst","Best solver","Solver ms","Solver worst","Solver / bank and interval"],lead_rows)
+        lines.append("The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.")
+    core=['## What caused the meeting errors?','']
+    old=[summary['d'+k]['original']['median'][0] for k in 'LT']
+    base=before['menu'][0]
+    deploy=next(z for z in before['menu'] if z[0]=='deploy')
+    text=(f"The {base[1]}-step march was the main source of the reported {pct(old[0])} and {pct(old[1])} errors. "
+          f"The archived scores used only {len(before['sample'])-1} selected times on a common grid with {before['sample'][0]} points per axis. "
+          f"Those points coincide with training nodes, so they hide errors between nodes. "
+          f"Taking {deploy[1]} steps with the same width and rule removed most of the error. "
+          "Interpolating the trained values additionally improved the full-grid result. "
+          "The old timing comparison at different errors cannot establish a speedup at a common target.")
+    core.extend([text,''])
+    log.append(text)
+    core.append(f"Open diagnostic cases only. Sample uses times {before['sample'][1:]} and full uses {before['frames']} at {before['mesh']} points per axis. Each error below is a median of case peaks.")
+    rows=[]
+    for name,steps,width,b,v,interp in before['menu']:
+        values=[pct(q) for k in 'LT' for q in summary['d'+k][name]['median']]
+        rows.append([name,steps,width,b,v,'interpolate' if interp else 'direct',*values])
+    table(core,['Run','Steps','Width','Rule','Train side','Decode','Landau sample','Landau full','Stream sample','Stream full'],rows)
+    lo=min(v['seen'] for v in before['operators'].values())
+    core.append(f"The resolution control kept the old test set. Minimum column coverage fell to {pct(lo)} on Landau. This limits what that retraining comparison can isolate. Neither retrained bank was used for qualification.")
+    lines+=core
+    lines+=['','![Worst error on each output grid](figures/accuracy.png)']
+    lines+=['','## Fresh cases and complete queries','',
+            r"Each case uses the largest $\|f-f_{\rm ref}\|_2/\|f_{\rm ref}-F\|_2$ at the requested times. Full uses $\|f_{\rm ref}\|_2$ instead. Field measures the largest absolute difference in electric energy divided by the largest sampled reference energy including initialization.",
+            "Full and field columns show case maxima. The reference is a refined numerical solution. Sampled agreement on coarse grids does not imply that a grid resolves the cold beams. Timings are medians across repetitions and then cases in milliseconds. Stage medians need not add to the median total. Compare clocks only within each family and job."]
+    top=[]
+    for k,z in a.items():
+        r=runs['a'+k]
+        lines+=['',f"### {names[k]}",'',
+                f"Width {r['width']}, {r['steps']} coefficient steps, {r['tests']['m']:,} offline quadrature nodes, {r['tests']['M']:,} tests. Each query returns {r['frames']} complete distributions through $T={r['T']}$. Job {r['job_id']}."]
+        rows=[]
+        for size in sides:
+            item=z['grids'][str(size)]
+            total,enc,solve,decode=item['ms']
+            rows.append([size,pct(item['median'][0]),*map(pct,item['worst']),item['misses'],item['outliers'],
+                         *[f'{x:.5g}' for x in (enc,solve,decode,total)]])
+        table(lines,['Side','Median','Worst','Full','Field','Misses','Slow','Encode ms','Solve ms','Decode ms','Total ms'],rows)
+        top.append([names[k],*rows[-1]])
+    table(log,['Family','Side','Median','Worst','Full','Field','Misses','Slow','Encode ms','Solve ms','Decode ms','Total ms'],top)
+    lines+=['## Physics checks','',
+            "Rates are medians per unit simulation time. Landau uses a damped cosine. Two-stream uses a late-window exponential. Both are finite-time fits, so agreement with the nonlinear reference and agreement with the asymptotic linear dispersion root are separate tests. Cold beams use a short-window density slope and a linear initial-value prediction. There is no saturation claim."]
+    table(lines,['Family','Bank rate','Reference rate','Linear prediction','Fine gap','Time estimate'],
+          [[names[k],*[f'{x:.6g}' for x in z['rate_median']],*map(pct,z['ref_worst'])] for k,z in a.items()])
+    lines.append("The two-stream growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
+    lines.append("Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.")
+    if Path('checks/matched.json').exists():
+        from report_match import section
+        section(lines,log,read('checks/matched.json'))
+    if "cL" in proofs:
+        from report_dim import dimensions
+        dimensions(lines,log)
+    if "longN" in proofs:
+        from report_long import section as longer
+        longer(lines,log)
+    lines+=['','## Evidence and provenance','',
+            "The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected."]
+    evidence=[]
+    for key,z in proofs.items():
+        job=z['job']
+        gate=z['gate']
+        assert all(gate[t]['failed']==gate[t]['count'] for t in ('swap','shift'))
+        evidence.append([f"[{key}](runs/{key}/output/result.json)",job['job'],job['gpu'],job['seconds'],job['commit'][:12],
+                         f"{gate['real']['max_gap']:.2g}",gate['swap']['failed'],gate['shift']['failed']])
+    table(lines,['Run','Job','GPU','Seconds','Commit','Replay gap','Swaps','Shifts'],evidence)
+    hours=sum(int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt'))/3600
+    usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
+    lines.append(usage)
+    if Path('runs/bN/accounting.txt').exists():
+        bad=Path('runs/bN/accounting.txt').read_text().split('|')
+        msg=f"Rejected cold-beam comparison {bad[0]} ({bad[3]} seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design."
+        lines.extend(['',msg])
+        log.extend(['',msg])
+    log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
+    log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
+          'Checksums, independent replay, swapped cases and shifted times passed. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+    lines+=['','## Glossary','',
+            '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',
+            '- A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.',
+            '- A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.',
+            '- Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.',
+            '- A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.']
+    lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 uses centered finite differences. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
+    emit('REPORT.md',lines)
+    emit('LAB-LOG-ENTRY.md',log)
+
+
+if __name__=='__main__':
+    generate()

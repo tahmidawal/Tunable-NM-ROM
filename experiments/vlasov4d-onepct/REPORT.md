@@ -13,6 +13,15 @@ At 160 points per axis the bank was faster only on the cold beams. The linearize
 | Cold beams | 67.73 | 0.23937% | Delta_56_112_8 | 159.9 | 0.88338% | 2.36× [2.34, 2.37] |
 
 The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.
+
+Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
+
+| Family | Largest case median | Worst single case | Misses |
+|---|---|---|---|
+| Landau | 0.27208% | 0.2755% | 0 |
+| Two-stream | 0.15921% | 0.16071% | 0 |
+| Cold beams | 0.33248% | 0.35212% | 0 |
+
 ## What caused the meeting errors?
 
 The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
@@ -92,6 +101,7 @@ Width 16, 48 coefficient steps, 1,358,954,496 offline quadrature nodes, 1,168 te
 | 144 | 0.22761% | 0.23937% | 0.037901% | 0.0034609% | 0 | 0 | 0.11461 | 7.2432 | 39.464 | 46.831 |
 | 160 | 0.22761% | 0.23937% | 0.037901% | 0.0034609% | 0 | 0 | 0.12127 | 7.1558 | 60.916 | 68.235 |
 
+Costs exclude training, assembling weak integrals and compiling the code. Encode uses the input amplitude. Decode includes interpolation and full field reconstruction. Each invocation supplies both its error and timing.
 ## Physics checks
 
 Rates are medians per unit simulation time. Landau uses a damped cosine. Two-stream uses a late-window exponential. Both are finite-time fits, so agreement with the nonlinear reference and agreement with the asymptotic linear dispersion root are separate tests. Cold beams use a short-window density slope and a linear initial-value prediction. There is no saturation claim.
@@ -269,6 +279,27 @@ There is a narrower result for the grid solvers. The bank gains on the finite-di
 
 [All dimension configurations and sweep errors](DIMENSION-MENU.md)
 
+## What happens over a longer cold-beam transient?
+
+The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst.
+
+The original bank was trained through $T=0.3$. A new network saw the same training parameters through $T=0.9$. The largest training reconstruction error at full training width was 1.1423% of the perturbation. Both evaluations used width 16. This test measures accuracy only. It does not establish nonlinear saturation or speed.
+
+Reference checks relative to the full distribution gave a fine-grid gap of 0.0044745% and estimated time error of 0.00033447%. Relative to the perturbation these are 0.014692% and 0.0012757%.
+
+Each window includes all earlier times. Best in span fits each reference frame directly with the bank. It measures the representation limit without any time stepping.
+
+| Training | End time | Full median | Full worst | Best in span worst, full | Ripple median | Ripple worst | Full misses |
+|---|---|---|---|---|---|---|---|
+| frozen | 0.3 | 0.032047% | 0.041255% | 0.041233% | 0.21433% | 0.25416% | 0 |
+| frozen | 0.6 | 0.18037% | 0.23501% | 0.23468% | 0.73824% | 0.88402% | 0 |
+| frozen | 0.9 | 0.59494% | 0.71914% | 0.69981% | 2.1333% | 2.3613% | 0 |
+| extended | 0.3 | 0.037351% | 0.048035% | 0.047961% | 0.2498% | 0.29593% | 0 |
+| extended | 0.6 | 0.13785% | 0.18221% | 0.18175% | 0.56391% | 0.68539% | 0 |
+| extended | 0.9 | 0.26355% | 0.34569% | 0.34433% | 0.94336% | 1.135% | 0 |
+
+The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
+
 ## Evidence and provenance
 
 The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected.
@@ -284,9 +315,15 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [cL](runs/cL/output/result.json) | 8491124 | NVIDIA H200 | 645 | 4d2c8f07212a | 1.1e-12 | 864 | 864 |
 | [dL](runs/dL/output/result.json) | 8490412 | NVIDIA A100 80GB PCIe | 96 | 14cc85e43169 | 1.1e-15 | 44 | 44 |
 | [dT](runs/dT/output/result.json) | 8490413 | NVIDIA A100 80GB PCIe | 97 | 14cc85e43169 | 5.6e-15 | 44 | 44 |
+| [fitN](runs/fitN/output/result.json) | 8491252 | NVIDIA H200 | 102 | c09e5ba5c803 | 9.9e-14 | 8 | 8 |
+| [longN](runs/longN/output/result.json) | 8491255 | NVIDIA H200 | 334 | 5c4ac6ccfd81 | 6.7e-15 | 8 | 8 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-Tufts gpu partition, vlasov4d-onepct namespace. 11 jobs used 3.4297 GPU-hours. Every accepted job used double precision and highest matmul precision.
+All 4,438 swapped-case checks and 4,438 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+
+Tufts gpu partition, vlasov4d-onepct namespace. 13 jobs used 3.5508 GPU-hours. Every accepted job used double precision and highest matmul precision.
+
+The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 

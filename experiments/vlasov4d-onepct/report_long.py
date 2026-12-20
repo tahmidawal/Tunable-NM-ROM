@@ -36,5 +36,8 @@ def section(lines,log):
         details.append("Even a direct fit to the answers exceeds the target for the frozen bank. More coefficient steps alone cannot fix that limitation.")
     elif frozen['worst'][1]>threshold:
         details.append("The frozen bank can represent the answers within the target. Its evolved coefficients lose accuracy outside the training window.")
+    if final["worst"][2]>threshold:
+        details.append(f"The harder perturbation criterion would fail. Even fitting every answer separately gives {pct(final['worst'][2])} worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.")
+        text+=' '+details[-1]
     lines.extend(['',*details])
     log.extend(['',title,'',text])

@@ -24,3 +24,4 @@ The last arguments of stage are GPU type, minutes and host memory in GiB. Submis
 - `schemes.py` implements the uniform solvers. `compare.py` uses the exact same query timer for bank and comparators. `verify_match.py` checks the scores, density and decoded samples. `matched.py` repeats the pass and minimum-time selection on paired case draws.
 - `dimensions.py` implements the separate symmetry experiment. `verify_dim.py` checks the additive-field inner products on the complete grid.
 - `report.py` generates the report and coordinator log entry. `figures.py` regenerates the figures. All accepted summaries and negative-control counts are in `checks/`.
+- The stretch experiment uses `long_fit.py` and `longer.py`. The new checkpoint and training evidence are in `runs/fitN/output/`. The original and retrained models share the same fresh evaluation cases in `runs/longN/`. See `verify_long.py` for the separate best-in-span projection.

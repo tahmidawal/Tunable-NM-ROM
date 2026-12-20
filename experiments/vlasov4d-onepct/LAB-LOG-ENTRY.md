@@ -76,6 +76,11 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491544 | NVIDIA A100 80GB PCIe | 0.35212% | 8.35 | FFT_64_120_8 | 0.66822% | 177.67 | 21.3× [21, 21.6] |
+| 48 | 8491544 | NVIDIA A100 80GB PCIe | 0.25619% | 9.466 | Delta_56_108_8 | 0.89774% | 117.16 | 12.4× [11.9, 12.6] |
+| 64 | 8491544 | NVIDIA A100 80GB PCIe | 0.21592% | 12.049 | Delta_56_108_8 | 0.75913% | 123.33 | 10.2× [10.1, 10.5] |
+| 80 | 8491544 | NVIDIA A100 80GB PCIe | 0.23034% | 17.27 | Delta_56_108_8 | 0.88721% | 146.14 | 8.46× [8.44, 8.51] |
+| 96 | 8491544 | NVIDIA A100 80GB PCIe | 0.23825% | 27.184 | Delta_56_104_8 | 0.98947% | 164.08 | 6.04× [4.36, 6.08] |
 | 112 | 8491545 | NVIDIA A100 80GB PCIe | 0.23933% | 43.636 | FFT_56_112_8 | 0.88205% | 172.84 | 3.96× [3.94, 3.97] |
 | 128 | 8491545 | NVIDIA A100 80GB PCIe | 0.23937% | 67.942 | Delta_56_108_8 | 0.93852% | 237.01 | 3.49× [3.49, 3.49] |
 | 144 | 8491543 | NVIDIA H200 | 0.23937% | 47.462 | Delta_56_108_8 | 0.93851% | 127.24 | 2.68× [2.67, 2.69] |
@@ -171,13 +176,13 @@ The one-pair nonlinear grid beat the bank in 9 of 9 panels at the shared target.
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 37,557 swapped-case checks and 37,557 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
+All 43,537 swapped-case checks and 43,537 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 27 jobs used 12.9794 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 28 jobs used 15.4006 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491546, 8491541, 8491831, 8491840.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8491831, 8491840.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

@@ -225,6 +225,11 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 | Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|
+| 32 | 8491544 | NVIDIA A100 80GB PCIe | 0.35212% | 8.35 | FFT_64_120_8 | 0.66822% | 177.67 | 21.3× [21, 21.6] |
+| 48 | 8491544 | NVIDIA A100 80GB PCIe | 0.25619% | 9.466 | Delta_56_108_8 | 0.89774% | 117.16 | 12.4× [11.9, 12.6] |
+| 64 | 8491544 | NVIDIA A100 80GB PCIe | 0.21592% | 12.049 | Delta_56_108_8 | 0.75913% | 123.33 | 10.2× [10.1, 10.5] |
+| 80 | 8491544 | NVIDIA A100 80GB PCIe | 0.23034% | 17.27 | Delta_56_108_8 | 0.88721% | 146.14 | 8.46× [8.44, 8.51] |
+| 96 | 8491544 | NVIDIA A100 80GB PCIe | 0.23825% | 27.184 | Delta_56_104_8 | 0.98947% | 164.08 | 6.04× [4.36, 6.08] |
 | 112 | 8491545 | NVIDIA A100 80GB PCIe | 0.23933% | 43.636 | FFT_56_112_8 | 0.88205% | 172.84 | 3.96× [3.94, 3.97] |
 | 128 | 8491545 | NVIDIA A100 80GB PCIe | 0.23937% | 67.942 | Delta_56_108_8 | 0.93852% | 237.01 | 3.49× [3.49, 3.49] |
 | 144 | 8491543 | NVIDIA H200 | 0.23937% | 47.462 | Delta_56_108_8 | 0.93851% | 127.24 | 2.68× [2.67, 2.69] |
@@ -233,10 +238,18 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 | Side | Delta | FD8 | FFT | Real |
 |---|---|---|---|---|
+| 32 | 21.4× [21.1, 21.7] | 113× [112, 115] | 21.3× [21, 21.6] | 113× [112, 115] |
+| 48 | 12.4× [11.9, 12.6] | 102× [64.9, 103] | 15.3× [14.8, 15.5] | 51.1× [49.4, 51.8] |
+| 64 | 10.2× [10.1, 10.5] | 52.3× [51.5, 54] | 12.6× [12.4, 13] | 41× [40.3, 42.4] |
+| 80 | 8.46× [8.44, 8.51] | 39.3× [39.1, 39.7] | 10.3× [10.2, 10.4] | 19× [19, 19.2] |
+| 96 | 6.04× [4.36, 6.08] | 24.1× [23.9, 24.2] | 7.3× [7.26, 7.35] | 19× [18.9, 19.2] |
 | 112 | 3.97× [3.96, 3.98] | 17.4× [17.4, 17.5] | 3.96× [3.94, 3.97] | 13.9× [13.9, 14] |
 | 128 | 3.49× [3.49, 3.49] | 12× [11.9, 12] | 4.05× [4.04, 4.06] | 9.72× [9.71, 9.73] |
 | 144 | 2.68× [2.67, 2.69] | 7.38× [7.36, 7.39] | 3.08× [2.77, 3.08] | 7.07× [7.05, 7.08] |
 | 160 | 2.25× [2.24, 2.26] | 6.21× [6.21, 6.22] | 2.55× [2.32, 2.56] | 6.01× [6, 6.03] |
+
+
+![Stage times and eligible solver times with worst errors](figures/rN0.png)
 
 
 ![Stage times and eligible solver times with worst errors](figures/rN1.png)
@@ -251,6 +264,11 @@ Cold beams at two tolerances. The shared threshold allows up to 1% for each meth
 
 | Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 32 | 0.33248% / 0.35212% | 0.2498 / 7.476 / 0.6315 / 8.35 | FFT_64_120_8 | 0.64603% / 0.66822% | 7.13 / 159.1 / 11.36 / 177.7 | 21.3× [21, 21.6] | Delta_80_120_8 | 0.28448% / 0.29262% | 11.53 / 255 / 15.46 / 282 | 33.8× [33.4, 34.3] |
+| 48 | 0.24298% / 0.25619% | 0.2325 / 7.57 / 1.648 / 9.466 | Delta_56_108_8 | 0.8721% / 0.89774% | 4.657 / 99.03 / 13.47 / 117.2 | 12.4× [11.9, 12.6] | Delta_80_120_8 | 0.14735% / 0.15227% | 11.6 / 254.9 / 22.42 / 288.9 | 30.5× [29.4, 31] |
+| 64 | 0.20495% / 0.21592% | 0.2391 / 7.517 / 4.252 / 12.05 | Delta_56_108_8 | 0.73892% / 0.75913% | 4.702 / 99.02 / 19.61 / 123.3 | 10.2× [10.1, 10.5] | Delta_80_120_8 | 0.14918% / 0.15161% | 11.55 / 255.1 / 30.21 / 297 | 24.6× [24.2, 25.5] |
+| 80 | 0.21887% / 0.23034% | 0.224 / 7.529 / 9.484 / 17.27 | Delta_56_108_8 | 0.85503% / 0.88721% | 4.741 / 98.95 / 42.41 / 146.1 | 8.46× [8.44, 8.51] | Delta_80_120_8 | 0.12866% / 0.12905% | 11.44 / 255.2 / 34.49 / 301.1 | 17.4× [17.4, 17.6] |
+| 96 | 0.22651% / 0.23825% | 0.25 / 7.622 / 19.32 / 27.18 | Delta_56_104_8 | 0.95484% / 0.98947% | 4.328 / 101.2 / 58.63 / 164.1 | 6.04× [4.36, 6.08] | Delta_80_120_8 | 0.12501% / 0.12659% | 11.5 / 255.4 / 85.95 / 353.1 | 13× [12.9, 13.1] |
 | 112 | 0.22757% / 0.23933% | 0.2333 / 7.447 / 35.94 / 43.64 | FFT_56_112_8 | 0.84286% / 0.88205% | 5.083 / 111 / 56.69 / 172.8 | 3.96× [3.94, 3.97] | Delta_80_112_8 | 0.14782% / 0.15182% | 10.17 / 231.7 / 71.55 / 313.5 | 7.18× [7.17, 7.2] |
 | 128 | 0.22761% / 0.23937% | 0.2107 / 7.457 / 60.3 / 67.94 | Delta_56_108_8 | 0.90195% / 0.93852% | 4.871 / 103.2 / 129 / 237 | 3.49× [3.49, 3.49] | FFT_80_128_8 | 0.071046% / 0.074082% | 13.28 / 296.6 / 110.7 / 420.7 | 6.19× [6.19, 6.2] |
 | 144 | 0.22761% / 0.23937% | 0.1155 / 7.025 / 40.31 / 47.46 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.468 / 42.67 / 82.07 / 127.2 | 2.68× [2.67, 2.69] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.627 / 115 / 98.04 / 218.7 | 4.61× [4.6, 4.61] |
@@ -263,6 +281,16 @@ Each column shows the nearest smaller value tested with the other two coordinate
 
 | Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
 |---|---|---|---|---|---|
+| 32 | Threshold | FFT_64_120_8 | — | — | 4 · 1.1512% · fails |
+| 32 | Strict | Delta_80_120_8 | 64 · 0.6378% · fails | 112 · 0.58861% · fails | — |
+| 48 | Threshold | Delta_56_108_8 | — | 104 · 1.0381% · fails | — |
+| 48 | Strict | Delta_80_120_8 | 64 · 0.71061% · fails | 112 · 0.34212% · fails | — |
+| 64 | Threshold | Delta_56_108_8 | — | 104 · 0.93856% · passes / 96 · 1.7612% · fails | — |
+| 64 | Strict | Delta_80_120_8 | 64 · 0.30594% · fails | 112 · 0.31495% · fails | — |
+| 80 | Threshold | Delta_56_108_8 | — | 104 · 1.0207% · fails | — |
+| 80 | Strict | Delta_80_120_8 | 64 · 0.76259% · fails | 112 · 0.28058% · fails | — |
+| 96 | Threshold | Delta_56_104_8 | — | 96 · 1.0729% · fails | 4 · 1.4293% · fails |
+| 96 | Strict | Delta_80_120_8 | 64 · 0.82561% · fails | 112 · 0.26178% · fails | — |
 | 112 | Threshold | FFT_56_112_8 | 52 · 2.4831% · fails | 108 · 1.7611% · fails | 4 · 1.4109% · fails |
 | 112 | Strict | Delta_80_112_8 | 72 · 0.81025% · fails | — | — |
 | 128 | Threshold | Delta_56_108_8 | — | 104 · 1.0614% · fails | — |
@@ -311,6 +339,7 @@ The raw checks rescore a fixed sub-lattice without any reference projections. Sp
 |---|---|---|---|---|
 | rL0 | 7 | 0.25672% | 28 | 28 |
 | rL1 | 2 | 0.25672% | 8 | 8 |
+| rN0 | 5 | 0.46166% | 20 | 20 |
 | rN1 | 2 | 0.46166% | 8 | 8 |
 | rN2 | 1 | 0.46166% | 4 | 4 |
 | rN3b | 1 | 0.46166% | 4 | 4 |
@@ -631,6 +660,7 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 | [rL0](runs/rL0/output/result.json) | 8491547 | NVIDIA A100 80GB PCIe | 4549 | 1361d77ca49a | 1.8e-13 | 7636 | 7636 |
 | [rL1](runs/rL1/output/result.json) | 8491542 | NVIDIA H200 | 2156 | 1361d77ca49a | 2.6e-15 | 2264 | 2264 |
+| [rN0](runs/rN0/output/result.json) | 8491544 | NVIDIA A100 80GB PCIe | 8716 | 1361d77ca49a | 1.6e-14 | 5980 | 5980 |
 | [rN1](runs/rN1/output/result.json) | 8491545 | NVIDIA A100 80GB PCIe | 4669 | 1361d77ca49a | 1.2e-14 | 2392 | 2392 |
 | [rN2](runs/rN2/output/result.json) | 8491543 | NVIDIA H200 | 2332 | 1361d77ca49a | 6.6e-15 | 1196 | 1196 |
 | [rN3b](runs/rN3b/output/result.json) | 8491622 | NVIDIA H200 | 2504 | 1d8b93d0eef8 | 9.3e-15 | 1196 | 1196 |
@@ -639,9 +669,9 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [sym](runs/sym/output/result.json) | 8491831 | NVIDIA A100 80GB PCIe | 3630 | 7ee2934ab7b1 | 6.8e-13 | 1908 | 1908 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 37,557 swapped-case checks and 37,557 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
+All 43,537 swapped-case checks and 43,537 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 27 jobs used 12.9794 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 28 jobs used 15.4006 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

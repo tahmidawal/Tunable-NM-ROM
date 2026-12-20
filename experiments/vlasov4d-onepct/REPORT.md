@@ -286,6 +286,99 @@ Job 8491591 on NVIDIA A100-PCIE-40GB generated training snapshots from side 6 in
 The first passing width and then smallest passing rule were chosen on 4 development cases per dimension. The search considered even widths and rule sides [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48]. It stopped at the first joint pass. The [archived sweep](checks/obfit.json) records every evaluated combination and the first pass at each output side. A rejected trial fails the numerical gate.
 The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
 
+### Sealed oblique cases
+
+Job 8491817 on NVIDIA A100 80GB PCIe returned 4 complete fields on each query. Both solver menus and bank choices were frozen before evaluation. Each reported solver cost is the cheapest passing measurement in the fixed menu on this cohort.
+The linearized solver evolves each oblique amplitude on the entire velocity tensor. It does not use the Cartesian marginal extension. The bank and the linearized solver both exploit a restricted spectrum. This excludes a claim about arbitrary high-dimensional distributions.
+
+| Dimensions | Fine gap | Time estimate | Bank worst | Gate |
+|---|---|---|---|---|
+| 2 | 0.0017391% | 0.0018103% | 0.40592% | pass |
+| 4 | 0.00024177% | 0.0017736% | 0.73078% | pass |
+| 6 | 0.00011873% | 0.0017608% | 1.6631% | miss |
+
+
+| Dimensions | Side | Median | Worst | Encode ms | Solve ms | Decode ms | Total ms | Best solver | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 12 | 0.36815% | 0.40592% | 0.05808 | 1.388 | 0.1316 | 1.586 | Lin4_0_24_8 | 0.37897% | 0.9875 | 0.623× [0.473, 0.701] |
+| 2 | 16 | 0.38723% | 0.39964% | 0.05925 | 1.425 | 0.1374 | 1.627 | Lin4_0_24_8 | 0.37727% | 1.022 | 0.628× [0.569, 0.684] |
+| 2 | 24 | 0.38733% | 0.39996% | 0.07776 | 1.52 | 0.1417 | 1.739 | Lin4_0_24_8 | 0.37725% | 1.015 | 0.584× [0.556, 0.654] |
+| 4 | 12 | 0.71352% | 0.72946% | 0.06063 | 1.494 | 0.1591 | 1.709 | Lin4_0_24_8 | 0.35865% | 1.082 | 0.633× [0.559, 0.666] |
+| 4 | 16 | 0.71558% | 0.73078% | 0.05905 | 1.411 | 0.1595 | 1.645 | Lin4_0_24_8 | 0.35851% | 1.044 | 0.635× [0.601, 0.668] |
+| 4 | 24 | 0.71556% | 0.73075% | 0.0563 | 1.438 | 0.165 | 1.669 | Lin4_0_24_8 | 0.3585% | 1.068 | 0.64× [0.581, 0.702] |
+| 6 | 12 | 0.8276% | 1.6603% | 0.06049 | 1.49 | 0.4189 | 1.96 | Lin4_0_12_8 | 0.94326% | 1.264 | — |
+| 6 | 16 | 0.82903% | 1.6631% | 0.06106 | 1.455 | 1.441 | 2.951 | Lin4_0_16_8 | 0.35781% | 2.389 | — |
+| 6 | 24 | 0.82902% | 1.6631% | 0.06248 | 1.536 | 14.99 | 16.52 | Lin4_0_16_8 | 0.77029% | 15.95 | — |
+
+At the largest output, the first diagnostic discards only undriven spatial harmonics. The second chooses the best coefficients in the trained space separately at every time, using the reference projections. Both are lower bounds on the measured bank error.
+
+| Dimensions | Side | Omitted harmonics | Best in span | Measured worst |
+|---|---|---|---|---|
+| 2 | 24 | 0.12833% | 0.18433% | 0.39996% |
+| 4 | 24 | 0.095497% | 0.24207% | 0.73075% |
+| 6 | 24 | 0.10481% | 1.6415% | 1.6631% |
+
+Lin4 was the fastest grid or linear comparator at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
+At side 24 in 6 dimensions, even fitting every snapshot separately in the frozen space leaves 1.6415% error in the worst case. A more accurate time stepper alone cannot reach the target.
+The bank failed qualification in 6 dimensions. Worst held-out error was 1.6631%. Solver times remain visible. There is no matched ratio on failed panels.
+The bank never beat the fastest eligible comparator.
+A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24.
+The figures align each point with its worst error below the axis. A dash means there was no qualifying solver. The bank is shown even when it misses. The time scale is logarithmic above a short linear interval at zero.
+Each solver entry gives the cheapest passing time in milliseconds and its worst error.
+
+| Dimensions | Side | FFT | Delta | FD8 | Real | Lin2 | Lin4 |
+|---|---|---|---|---|---|---|---|
+| 2 | 12 | 1.975 / 0.4624% | 1.947 / 0.47357% | 1.937 / 0.43238% | 1.558 / 0.44762% | 1.175 / 0.48229% | 0.9875 / 0.37897% |
+| 2 | 16 | 1.824 / 0.46539% | 1.909 / 0.46579% | 2.006 / 0.46385% | 1.503 / 0.47882% | 1.175 / 0.48276% | 1.022 / 0.37727% |
+| 2 | 24 | 1.907 / 0.46581% | 2.016 / 0.46581% | 1.95 / 0.46261% | 1.468 / 0.50569% | 1.167 / 0.48321% | 1.015 / 0.37725% |
+| 4 | 12 | 2.815 / 0.99334% | 2.843 / 0.46342% | 3.042 / 0.3509% | 2.045 / 0.39507% | 1.187 / 0.46606% | 1.082 / 0.35865% |
+| 4 | 16 | 2.885 / 0.46371% | 2.917 / 0.46432% | 3.011 / 0.35404% | 2.088 / 0.44621% | 1.112 / 0.46568% | 1.044 / 0.35851% |
+| 4 | 24 | 3.027 / 0.45636% | 3.08 / 0.45636% | 2.993 / 0.35436% | 2.103 / 0.4458% | 1.231 / 0.46627% | 1.068 / 0.3585% |
+| 6 | 12 | 4.354 / 0.94232% | 4.474 / 0.46305% | 24.13 / 0.34985% | 19.92 / 0.39369% | 1.516 / 0.46409% | 1.264 / 0.94326% |
+| 6 | 16 | 6.885 / 0.46303% | 6.95 / 0.46344% | 28.74 / 0.35317% | 24.29 / 0.39418% | 2.488 / 0.46385% | 2.389 / 0.35781% |
+| 6 | 24 | 46.46 / 0.45307% | 31.01 / 0.82078% | 46.45 / 0.35349% | 41.94 / 0.39438% | 16.12 / 0.82271% | 15.95 / 0.77029% |
+
+
+![Time against dimension with case-maximum errors](figures/obtest-dimension.png)
+
+![Time against side with case-maximum errors](figures/obtest-side.png)
+
+**2 dimensions**
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
+|---|---|---|---|---|---|---|
+| 12 | 1.23× [0.907, 1.27] | 1.22× [0.937, 1.32] | 1.25× [0.976, 1.32] | 0.741× [0.553, 0.847] | 0.623× [0.473, 0.701] | 0.982× [0.772, 1.01] |
+| 16 | 1.17× [1, 1.25] | 1.23× [1.07, 1.28] | 1.12× [0.968, 1.22] | 0.722× [0.661, 0.745] | 0.628× [0.569, 0.684] | 0.924× [0.876, 1] |
+| 24 | 1.16× [1.05, 1.36] | 1.12× [1, 1.26] | 1.1× [0.96, 1.26] | 0.671× [0.556, 0.774] | 0.584× [0.582, 0.654] | 0.844× [0.743, 0.995] |
+
+
+**4 dimensions**
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
+|---|---|---|---|---|---|---|
+| 12 | 1.66× [1.63, 1.7] | 1.78× [1.7, 1.88] | 1.65× [1.61, 1.69] | 0.694× [0.653, 0.737] | 0.633× [0.559, 0.666] | 1.2× [1.18, 1.27] |
+| 16 | 1.77× [1.71, 1.85] | 1.83× [1.79, 1.95] | 1.75× [1.67, 1.8] | 0.676× [0.652, 0.706] | 0.635× [0.601, 0.699] | 1.27× [1.23, 1.36] |
+| 24 | 1.85× [1.78, 1.93] | 1.79× [1.74, 1.83] | 1.81× [1.76, 1.89] | 0.738× [0.693, 0.79] | 0.64× [0.581, 0.702] | 1.26× [1.25, 1.28] |
+
+
+**6 dimensions**
+
+| Side | Delta | FD8 | FFT | Lin2 | Lin4 | Real |
+|---|---|---|---|---|---|---|
+| 12 | — | — | — | — | — | — |
+| 16 | — | — | — | — | — | — |
+| 24 | — | — | — | — | — | — |
+
+
+| Dimensions | Solve | Decode | Bank total | FFT total | Real total | Lin2 total | Lin4 total |
+|---|---|---|---|---|---|---|---|
+| 2 | 0.133 | 0.105 | 0.135 | -0.0394 | -0.0836 | -0.0115 | 0.0367 |
+| 4 | -0.0493 | 0.0541 | -0.0301 | 0.106 | 0.0388 | 0.0659 | -0.0129 |
+| 6 | — | — | — | — | — | — | — |
+
+Slopes fit log time against log output side over passing measurements at all sizes. The grid solver can switch source and step count. These slopes describe complete requests and cannot establish asymptotic complexity. A dash denotes incomplete coverage.
+The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+
 [Development sweep and complete dimension timings, including native and transferred matches](COUPLED-MENU.md)
 
 ## Historical comparison with unequal solver menus
@@ -510,6 +603,7 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [fitN](runs/fitN/output/result.json) | 8491252 | NVIDIA H200 | 102 | c09e5ba5c803 | 9.9e-14 | 8 | 8 |
 | [longN](runs/longN/output/result.json) | 8491255 | NVIDIA H200 | 334 | 5c4ac6ccfd81 | 6.7e-15 | 8 | 8 |
 | [obfit](runs/obfit/output/result.json) | 8491591 | NVIDIA A100-PCIE-40GB | 66 | 1d8b93d0eef8 | 2.7e-13 | 1044 | 1044 |
+| [obtest](runs/obtest/output/result.json) | 8491817 | NVIDIA A100 80GB PCIe | 2820 | 7ee2934ab7b1 | 3.2e-14 | 3492 | 3492 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 | [rL0](runs/rL0/output/result.json) | 8491547 | NVIDIA A100 80GB PCIe | 4549 | 1361d77ca49a | 1.8e-13 | 7636 | 7636 |
 | [rL1](runs/rL1/output/result.json) | 8491542 | NVIDIA H200 | 2156 | 1361d77ca49a | 2.6e-15 | 2264 | 2264 |
@@ -518,9 +612,9 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [rN3b](runs/rN3b/output/result.json) | 8491622 | NVIDIA H200 | 2504 | 1d8b93d0eef8 | 9.3e-15 | 1196 | 1196 |
 | [rT1](runs/rT1/output/result.json) | 8491541 | NVIDIA H200 | 2610 | 1361d77ca49a | 2.3e-15 | 2264 | 2264 |
 
-All 22,446 swapped-case checks and 22,446 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 25,938 swapped-case checks and 25,938 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 22 jobs used 8.8744 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 23 jobs used 9.6578 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

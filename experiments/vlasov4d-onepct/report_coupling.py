@@ -91,6 +91,18 @@ def measured(lines,log,tag,menu):
     table(log,headers,[v for v in rows if int(v[1])==max(r['mesh'])])
     wins=' '.join(f"{arm} was the fastest grid or linear comparator at "+', '.join(keys)+'.' for arm,keys in victories.items())
     messages=[wins]
+    if not sym:
+        floors=[]
+        for dim,z in data.items():
+            n=max(z['floors'],key=int)
+            vals=z['floors'][n]
+            floor=max(x['oracle'] for x in vals)
+            missed=max(x['omitted'] for x in vals)
+            floors.append([dim,n,pct(missed),pct(floor),pct(z['grids'][n]['cells'][z['grids'][n]['bank']]['worst'])])
+            if floor>.01:
+                messages.append(f"At side {n} in {dim} dimensions, even fitting every snapshot separately in the frozen space leaves {pct(floor)} error in the worst case. A more accurate time stepper alone cannot reach the target.")
+        lines.append("At the largest output, the first diagnostic discards only undriven spatial harmonics. The second chooses the best coefficients in the trained space separately at every time, using the reference projections. Both are lower bounds on the measured bank error.")
+        table(lines,['Dimensions','Side','Omitted harmonics','Best in span','Measured worst'],floors)
     bank_wins=[]
     lin_wins=[]
     for dim,z in data.items():

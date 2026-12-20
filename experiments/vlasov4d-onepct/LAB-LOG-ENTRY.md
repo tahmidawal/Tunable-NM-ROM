@@ -92,6 +92,22 @@ At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_4
 
 The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
 
+### Sealed oblique cases
+
+
+| Dimensions | Side | Median | Worst | Encode ms | Solve ms | Decode ms | Total ms | Best solver | Its worst | Its ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 24 | 0.38733% | 0.39996% | 0.07776 | 1.52 | 0.1417 | 1.739 | Lin4_0_24_8 | 0.37725% | 1.015 | 0.584× [0.556, 0.654] |
+| 4 | 24 | 0.71556% | 0.73075% | 0.0563 | 1.438 | 0.165 | 1.669 | Lin4_0_24_8 | 0.3585% | 1.068 | 0.64× [0.581, 0.702] |
+| 6 | 24 | 0.82902% | 1.6631% | 0.06248 | 1.536 | 14.99 | 16.52 | Lin4_0_16_8 | 0.77029% | 15.95 | — |
+
+Lin4 was the fastest grid or linear comparator at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
+At side 24 in 6 dimensions, even fitting every snapshot separately in the frozen space leaves 1.6415% error in the worst case. A more accurate time stepper alone cannot reach the target.
+The bank failed qualification in 6 dimensions. Worst held-out error was 1.6631%. Solver times remain visible. There is no matched ratio on failed panels.
+The bank never beat the fastest eligible comparator.
+A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24.
+The experiment does not establish the proposed $N$ versus $N^D$ cost law. At fixed physics and tolerance, output side, velocity quadrature and solver resolution are distinct choices. Returning dense fields alone requires $N^D$ values per frame. A solver can also evolve a smaller grid and transfer the answer. Neither reduced evolution nor those transfers imply a dimension-independent total cost.
+
 ### Landau matched comparison
 
 
@@ -138,13 +154,13 @@ The dimension advantage here belongs to separability. A single marginal is reuse
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 22,446 swapped-case checks and 22,446 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 25,938 swapped-case checks and 25,938 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 22 jobs used 8.8744 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 23 jobs used 9.6578 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491541.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8491817, 8490479, 8491547, 8491542, 8491545, 8491543, 8491622, 8491541.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

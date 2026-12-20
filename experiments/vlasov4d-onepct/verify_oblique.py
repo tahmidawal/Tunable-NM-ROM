@@ -161,6 +161,7 @@ def evaluate(out,r,gate):
                 gaps.append([max(np.array(row['checks']['fine'])[:,0]),max(np.array(row['checks']['half'])[:,0])/3])
             fine,temporal=np.max(gaps,axis=0)
         grids={}
+        floors={}
         for n in r['mesh']:
             items={}
             h=np.sqrt(np.diag(background('L',n)))
@@ -171,6 +172,14 @@ def evaluate(out,r,gate):
                 F=np.prod(h[np.indices((n,)*d)],axis=0)
                 sub=(slice(None),)+(slice(None,None,n//4),)*d
             ds=[dict(np.load(out/f'c{i}d{d}n{n}.npz')) for i in range(4)]
+            if not sym:
+                floors[n]=[]
+                Q=np.linalg.qr(V.T,mode='reduced')[0]
+                for sample0 in ds:
+                    h0=sample0['h'].reshape(4,-1)
+                    pred=(h0@Q)@Q.T
+                    floor=np.sqrt((np.sum((pred-h0)**2,1)+sample0['rem'])/sample0['amp'])
+                    floors[n].append(dict(oracle=max(floor),omitted=np.sqrt(sample0['rem']/sample0['amp']).max()))
             menu=r['menu'][str(n)]
             lists=[[a[1:] for a in menu if a[0]==m] for m in ('Real','FFT','Delta','FD8')]
             assert lists[0] and all(x==lists[0] for x in lists)
@@ -210,6 +219,8 @@ def evaluate(out,r,gate):
                             raw=(xy(d,4)@subY.reshape(4,2*d,-1)).reshape(sm.shape)+F[sub[1:]]
                         gate.compare(raw,sm)
                         gate.compare(e,score[:,0])
+                        if not sym and method=='Bank':
+                            assert floors[n][i]['oracle']<=max(e)+1e-10
                         sm=raw
                     sample_check(sm,y['truth'],ds[(i+1)%4]['truth'],cell,gate,d)
                     times=np.array(cell['times'])*1000
@@ -235,6 +246,6 @@ def evaluate(out,r,gate):
             grid['solo']=solos
             print('checked',d,n,len(items),flush=True)
         worst=max(q['cells'][q['bank']]['worst'] for q in grids.values())
-        results[2*d]=dict(grids=grids,fine=fine,time=temporal,worst=worst,
+        results[2*d]=dict(grids=grids,fine=fine,time=temporal,worst=worst,floors=floors,
             qualified=bool(fine<.0025 and temporal<.001 and worst<=.01))
     return results

@@ -28,11 +28,17 @@ def margin(x):
 
 
 def headline(ps,rule='median',fb=False):
-    counts=Counter(p.pair(k,rule,fb).result for p,k in entries(ps))
-    groups={'model':'favored the model','standard':'favored the standard solver','tie':'fell within timing noise',
-            'model only':'passed only on the model side','standard only':'passed only on the standard side','neither':'failed on both sides'}
-    return (f"Of {len(entries(ps))} problem/model comparisons before the shared output step, "+
-            ', '.join(f"**{counts[k]}** {s}" for k,s in groups.items() if counts[k])+'.')
+    results=[p.pair(k,rule,fb) for p,k in entries(ps)]
+    passed=sum(v.a_ok and v.b_ok for v in results)
+    text=[f"**Both methods qualified in {passed} of {len(results)} comparisons** at the selection grid."]
+    for key,start in [('model','The model was faster before output for '),('standard','The standard solver was faster for '),
+                      ('tie','The timings tied for ')]:
+        names=[v.p.name_for(v.name) for v in results if v.result==key]
+        if names:
+            text.append(start+(', '.join(names[:-1])+' and ' if len(names)>1 else '')+names[-1]+'.')
+    if passed<len(results):
+        text.append('The other comparisons have no speed verdict at the target.')
+    return ' '.join(text)
 
 
 def pairs(ps,rule,fb):
@@ -329,6 +335,17 @@ def reissued(ps):
     return ' '.join(notes)
 
 
+def cube_note(ps):
+    p=next(p for p in ps if p.tag=='b3')
+    blind=p.pair('Model')
+    strict=p.pair('Model','strict')
+    tied=[a.n for a in p.ladder('Model','median',True) if a.result=='tie']
+    assert blind.result=='neither' and strict.result=='standard' and tied==p.sides
+    return (f"In the fresh Burgers cube test, the two blind median choices miss with errors of {pct(blind.a['error'])} and {pct(blind.b['error'])}. "
+            f"Requiring a worst-case pass changes the choices. CC takes {number(strict.times[1])} ms before output and the model takes {number(strict.times[0])} ms. "
+            f"The optimistic median replacements tie at every delivered size ($n={seq(tied)}$).")
+
+
 def extended_flow(ps,wide):
     p=next(p for p in ps if p.tag=='hard')
     def best(a):
@@ -419,8 +436,14 @@ def build(ps,stats,a4,old,prior,nfig,extra):
     wider=('The first development screen reached its cheapest bank width and smallest CC grid. '
            'A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. '
            'This sensitivity is outside the primary comparison. Its times are paired only within its own job.')
-    square,flow=sorted(extra,key=lambda p:p.study)
-    flow_note=extended_flow(ps,flow)
+    square=next(p for p in extra if p.tag=='b2')
+    flow=next((p for p in extra if p.tag=='hard'),None)
+    flow_note=extended_flow(ps,flow) if flow else (
+        f"**Interim report.** The primary jobs and wider square search are verified. "
+        f"The additional flow sensitivity on job {Path('runs/hardq_2/job.id').read_text().strip()} is pending. "
+        "Its time and measurements are excluded.")
+    if not flow:
+        caveat+=' '+flow_note
     audit=h.audits(stats,ps+extra)
     prior_text,old_band,source,withdrawal=h.reassess(a4)
     lines=['# How long does each solver take before returning the requested grid?',
@@ -434,7 +457,7 @@ def build(ps,stats,a4,old,prior,nfig,extra):
            output_verdicts(ps,'median',False),
            '## Blind selection with both median and worst at target',headline(ps,'strict'),
            'Neither flow cube comparison has a qualifying spectral setting on the primary development menu. '
-           'Its displayed time is diagnostic. The separate larger-source check below tests this limit.',
+           'Its displayed time is diagnostic. The separate larger-source check tests this limit.',
            pairs(ps,'strict',False),biggest(ps,'strict',False),h.plot('strict-overview','Blind worst-case selection'),
            output_verdicts(ps,'strict',False),'### Double shear and the bank-only flow',reissued(ps),focus(ps),
            '## What happens when queries are batched?',batch,batch_note(ps)]
@@ -480,14 +503,15 @@ flowchart LR
             'The stage medians need not sum to the median of full calls. The standard solver finishes on its source grid before its conversion is charged.']
     for rule in RULES:
         lines+=['### '+RULE[rule],stage_rows(ps,rule,False)]
-    lines+=['## Optimistic results after evaluation-informed replacement',fallback]
+    lines+=['## Optimistic results after evaluation-informed replacement',fallback,cube_note(ps)]
     for rule in RULES:
         slug='overview' if rule=='median' else 'strict-overview'
         lines+=['### '+RULE[rule]+' · optimistic',headline(ps,rule,True),pairs(ps,rule,True),
                 h.plot(slug+'-fallback',RULE[rule]+' replacements'),output_verdicts(ps,rule,True),
                 stage_rows(ps,rule,True),batch_table(ps,rule,True)]
     lines+=wider_tables(square,'Separate Burgers square menu check',wider)
-    lines+=wider_tables(flow,'Separate three-dimensional flow menu check',flow_note)
+    if flow:
+        lines+=wider_tables(flow,'Separate three-dimensional flow menu check',flow_note)
     lines+=['## Execution and checks',cost,audit,
             'Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, '
             'checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. '
@@ -512,9 +536,9 @@ flowchart LR
            '#### Median and worst reselected',headline(ps,'strict'),pairs(ps,'strict',False),reissued(ps),focus(ps),
            '#### Batched queries',batch,batch_note(ps),batch_table(ps,'median',False),
            '#### Direct float32 diagnostic',precision(ps+extra),
-           '#### Optimistic replacements',fallback,pairs(ps,'median',True),pairs(ps,'strict',True),
+           '#### Optimistic replacements',fallback,cube_note(ps),pairs(ps,'median',True),pairs(ps,'strict',True),
            '#### Separate Burgers square check',wider,pairs([square],'median',False),pairs([square],'strict',False),
-           '#### Separate flow cube check',flow_note,pairs([flow],'median',False),pairs([flow],'strict',False),
+           '#### Separate flow cube check',flow_note,*([pairs([flow],'median',False),pairs([flow],'strict',False)] if flow else []),
            '#### Withdrawals and checks',prior_text,old_band,withdrawal,refnote,kinetic(ps),audit,h.attempts(stats),
            'The Tufts namespace is `max-resolution`. Reproduction files are in `experiments/max-resolution/`. '
            'The main uncertainties are the small sample, finite menus, overhead sensitivity and lack of fine-grid truth. '+references]

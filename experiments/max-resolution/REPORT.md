@@ -1,46 +1,1490 @@
-# Which method delivers a full grid sooner at the 1% sampled error target?
+# How long does each solver take before returning the requested grid?
 
-Of 50 eligible comparisons, the model was faster in **31** and the standard solver in **18**. **1** fell within the timing tie band. 2 of the 52 requested comparisons lacked a qualifying pair.
+At the 1% target every problem uses small working grids. Most of the extra cost at large sizes comes from returning the fields. We count one comparison for each family and model. The two models for the same flow share cases and a comparator.
 
-The primary experiment gives both methods a sampled initial field on their own working grid. Both can generate a coarse trajectory and pay to interpolate it to the requested size. Vlasov–Poisson solvers both start from parameters. Each comparison uses one H200 allocation. Each grid size contributes one comparison per model, including the two models for the same three-dimensional flow.
+**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Vortex pair. The other comparisons have no speed verdict at the target.
 
-**Provisional sampled errors.** The 1% target applies to the median only. Tables show median / worst. A star denotes finite-reference error. A dagger means the output has no finer reference. The 3 evaluation cases were already used in the first study. In 26 eligible comparisons a selected method used a replacement (‡). Fallback choices use evaluation outcomes, so these are optimistic comparisons.
+**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes. **Interim report.** The primary jobs and wider square search are verified. The additional flow sensitivity on job 8494480 is pending. Its time and measurements are excluded.
 
-Ratio equals standard time divided by model time. Above 1.01 favors the model. Within a factor of 1.01 is a timing tie. Margin is the percentage of standard time saved by the model. The times include interpolation. Different errors can both pass. A missing source or a target miss prevents a speed claim.
+## Blind comparison before the shared output step
 
-![Symmetric comparison by size and timing ratio](figures/overview.png)
+Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
 
-| Family and model | Model faster at n | Standard faster at n | Ties | Outside comparison | Decode first exceeds solve |
-| --- | --- | --- | --- | --- | --- |
-| Burgers 2D · Bank | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | — | 32768 |
-| Burgers 3D · Bank | 1024 | 128, 256 | 512 | — | 1024 |
-| Navier–Stokes 2D · vortex pair · Bank | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | 8192 |
-| Navier–Stokes 2D · double shear · Bank | 8192, 16384, 32768 | 512, 1024, 2048, 4096 | — | 256 | 4096 |
-| Navier–Stokes 3D · family B · Span | 128, 256 | 512 | — | — | 128 |
-| Navier–Stokes 3D · family B · Head | — | 128, 256, 512 | — | — | 128 |
-| Vlasov–Poisson 4D · Landau · Bank | 64, 96, 128, 160, 192, 224, 256, 288 | — | — | 32 | 160 |
-| Vlasov–Poisson 4D · two-stream · Bank | 32, 64, 96, 128, 160, 192, 224, 256, 288 | — | — | — | 160 |
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 96 | Bank R128 28/10 | 8.8723 | 5.698% | 1.187% / 2.758% | CC 32/25 | 20.407 | 2.363% | 1.236% / 2.698% | 17.09% | — | neither |
+| Burgers 3D | 48 | Bank R128 16/15 | 17.805 | 2.287% | 1.351% / 3.193% | CC 24/20 | 23.878 | 5.252% | 1.082% / 1.322% | 15.75% | — | neither |
+| Vortex pair | 64 | Bank R12 24/5 | 4.3235 | 8.931% | 0.7683% / 1.142% | Spectral 20/10 | 1.7188 | 16.81% | 0.7774% / 2.385% | 50.44% | 0.39756× | standard |
+| Double shear | 512 | Bank R8 512/3 | 3.1021 | 21.07% | 1.087% / 1.703% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 63.2% | — | standard only |
+| NS 3D span | 80 | Span R64 44/10 | 6.26 | 3.261% | 1.715% / 2.522% | Spectral 60/40 | 10.712 | 2.098% | 2.165% / 6.165% | 9.783% | — | neither |
+| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 60/40 | 10.712 | 2.098% | 2.165% / 6.165% | 6.295% | — | model only |
+| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
+| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/88 | 20.767 | 1.276% | 0.822% / 0.9776% | 11.53% | 1.3742× | model |
 
-**Separate smallest-grid checks.** The unpaired outputs above were screened again at their own size. These jobs scored every node and are outside the primary count.
+**A timing lead at the selection grid does not guarantee accuracy at every output.** On Landau, both sides pass at $n=128$. The same model misses the median target at $n=64, 160, 256, 288$. Strang passes throughout. At $n=64$ the model median is 0.4928% on the original nodes and 1.078% on the displaced nodes. The displaced nodes change with the requested grid. Variation across those samples limits any claim about the entire field.
 
-**Vlasov–Poisson 4D · Landau, $n=32$.** The bank took 20.455 ms at 0.5294% / 0.6668%*. Spectral Strang took 13.045 ms at 0.7278% / 0.7706%*. The standard solver was faster with a ratio of 0.63774× and a model margin of -56.8%. **Navier–Stokes 2D · double shear, $n=256$.** The bank took 3.8856 ms at 0.8405% / 1.23%*. No standard solver qualified. The lowest development median was 1.857%*.
+Before output the blind median choices have 3.626% median repeat spread and 23.34% at the 90th percentile. These summaries count each side of each comparison. The two three-dimensional flow models share the same standard measurements.
 
-## Largest returned grids
+For each case use $(\max t-\min t)/\mathrm{median}(t)$ over repeats. The multiplicative tie band is one plus the larger of 5% and 3 times the higher of the two median spreads. Spreads are computed separately for each clock and size. Tie bands describe repeatability on this GPU. They are not population confidence intervals.
 
-| Family | n | Model ms | Median / worst* | Standard | Standard ms | Median / worst* | Ratio | Margin | Faster |
+## What the common output step costs
+
+At the largest returned grids, the identical final interpolation accounts for 64.36% to 99.48% of measured total time across the blind median choices. Differences in grid conversion before that step remain charged to each method.
+
+Both methods now return the same shape to the final interpolation. Each executes exactly the same operation from that grid to the requested side. Share is median interpolation time divided by median full-query time. Margin is the percentage of standard time saved by the model. A negative margin means the model took longer.
+
+† marks outputs with no finer reference. Above the reference side the aligned nodes repeat. The displaced nodes use the interpolated finite reference. These scores measure consistency with that reference. They cannot establish that all scales on the larger grid are resolved.
+
+| Comparison | n | Model output | Share | Total | Median / worst | Standard output | Share | Total | Median / worst | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 32768† | 45.739 | 82.99% | 55.115 | 1.187% / 2.759% | 45.741 | 67.56% | 67.701 | 1.236% / 2.698% | — | — | neither |
+| Burgers 3D | 1024† | 56.686 | 76.01% | 74.572 | 1.35% / 3.196% | 56.657 | 70.49% | 80.381 | 1.083% / 1.323% | — | — | neither |
+| Vortex pair | 32768† | 161.14 | 97.49% | 165.28 | 0.7683% / 1.142% | 161.79 | 99% | 163.43 | 0.7774% / 2.385% | 0.98883× | -1.129% | tie |
+| Double shear | 32768† | 340.49 | 99.11% | 343.54 | 1.086% / 1.67% | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | — | — | standard only |
+| NS 3D span | 512† | 33.65 | 84.33% | 39.903 | 1.708% / 2.522% | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | — | — | neither |
+| NS 3D head | 512† | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | — | — | model only |
+| Landau | 288† | 127.63 | 85.58% | 149.13 | 1.063% / 1.074% | 128.4 | 76.6% | 167.63 | 0.865% / 0.9142% | — | — | standard only |
+| Two-stream | 288† | 127.87 | 89.63% | 142.67 | 0.7714% / 0.9353% | 128.14 | 86.01% | 148.98 | 0.9423% / 1.167% | 1.0442× | +4.236% | tie |
+
+![Blind comparison before output and full times by size](figures/overview.png)
+
+| Comparison | Model faster | Standard faster | Tie | Model only | Standard only | Neither passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | — | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 |
+| Burgers 3D | — | — | — | — | — | 128, 256, 512, 1024 |
+| Vortex pair | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
+| Double shear | — | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — |
+| NS 3D span | — | — | — | — | — | 128, 256, 512 |
+| NS 3D head | — | — | — | 128, 256, 512 | — | — |
+| Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
+| Two-stream | 32, 64, 96, 128, 160, 192, 224, 256 | — | 288 | — | — | — |
+
+## Blind selection with both median and worst at target
+
+**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Burgers 3D and Vortex pair. The other comparisons have no speed verdict at the target.
+
+Neither flow cube comparison has a qualifying spectral setting on the primary development menu. Its displayed time is diagnostic. The separate larger-source check tests this limit.
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 96 | Bank R192 28/15 | 14.104 | 5.988% | 0.5055% / 1.357% | CC 64/20 | 21.317 | 4.553% | 0.946% / 1.222% | 17.96% | — | neither |
+| Burgers 3D | 48 | Bank R512 16/50 | 238.84 | 0.7234% | 0.2156% / 0.7639% | CC 36/30 | 34.389 | 1.866% | 0.4685% / 0.5788% | 5.599% | 0.14398× | standard |
+| Vortex pair | 64 | Bank R16 32/5 | 4.525 | 3.953% | 0.5093% / 0.6132% | Spectral 24/15 | 1.8131 | 19.79% | 0.3057% / 0.6646% | 59.38% | 0.40069× | standard |
+| Double shear | 512 | Bank R12 336/5 | 4.1657 | 7.901% | 0.4828% / 0.7325% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 43.31% | — | model only |
+| NS 3D span | 80 | Span R96 80/15 | 8.4976 | 2.354% | 0.6548% / 1.148% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 7.063% | — | neither |
+| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
+| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
+| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/96 | 22.479 | 1.067% | 0.736% / 0.895% | 11.53% | 1.4875× | model |
+
+| Comparison | n | Model output | Share | Total | Median / worst | Standard output | Share | Total | Median / worst | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 32768† | 45.748 | 75.76% | 60.386 | 0.5057% / 1.358% | 45.74 | 68.25% | 67.018 | 0.946% / 1.222% | — | — | neither |
+| Burgers 3D | 1024† | 57.042 | 19.33% | 295.09 | 0.2149% / 0.761% | 56.659 | 62.51% | 90.642 | 0.4686% / 0.579% | 0.30717× | -225.6% | standard |
+| Vortex pair | 32768† | 161.15 | 97.25% | 165.71 | 0.5093% / 0.6132% | 161.79 | 98.87% | 163.64 | 0.3057% / 0.6646% | 0.98753× | -1.263% | tie |
+| Double shear | 32768† | 343.55 | 98.8% | 347.71 | 0.4834% / 0.7313% | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | — | — | model only |
+| NS 3D span | 512† | 33.67 | 79.82% | 42.184 | 0.6398% / 1.153% | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | — | — | neither |
+| NS 3D head | 512† | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | — | — | model only |
+| Landau | 288† | 127.63 | 85.58% | 149.13 | 1.063% / 1.074% | 128.4 | 76.6% | 167.63 | 0.865% / 0.9142% | — | — | standard only |
+| Two-stream | 288† | 127.87 | 89.63% | 142.67 | 0.7714% / 0.9353% | 128.06 | 85.06% | 150.56 | 0.8678% / 1.099% | — | — | model only |
+
+![Blind worst-case selection](figures/strict-overview.png)
+
+| Comparison | Model faster | Standard faster | Tie | Model only | Standard only | Neither passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | — | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 |
+| Burgers 3D | — | 128, 256, 512, 1024 | — | — | — | — |
+| Vortex pair | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
+| Double shear | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — |
+| NS 3D span | — | — | — | — | — | 128, 256, 512 |
+| NS 3D head | — | — | — | 128, 256, 512 | — | — |
+| Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
+| Two-stream | 32, 128, 192, 224 | — | — | 64, 96, 160, 256, 288 | — | — |
+
+### Double shear and the bank-only flow
+
+Double shear uses a common grid of side 512. Under the blind median rule, only the standard solver qualifies before output. At $n=32768$, only the standard solver qualifies after output. The same return operation took 340.49 ms for the model and 340.81 ms for the standard solver. The bank-only flow uses a common grid of side 80. Under the blind median rule, both methods miss the target before output. At $n=512$, both methods miss the target after output. The same return operation took 33.65 ms for the model and 33.643 ms for the standard solver.
+
+| Blind comparison | Rule | Before output | n | Model total | Median / worst | Standard total | Median / worst | Band | Margin | Delivered outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Double shear | Median | standard only | 32768† | 343.54 | 1.086% / 1.67% | 342.6 | 0.9487% / 1.372% | 5% | — | standard only |
+| Double shear | Median and worst | model only | 32768† | 347.71 | 0.4834% / 0.7313% | 342.6 | 0.9487% / 1.372% | 5% | — | model only |
+| NS 3D span | Median | neither | 512† | 39.903 | 1.708% / 2.522% | 44.353 | 2.172% / 6.165% | 5% | — | neither |
+| NS 3D span | Median and worst | neither | 512† | 42.184 | 0.6398% / 1.153% | 87.709 | 0.5999% / 1.326% | 5% | — | neither |
+
+## What happens when queries are batched?
+
+Time a vectorized batch of 16 requests containing two copies of the 8 cases. Divide by batch size. The repeated cases add no statistical information. Each returned field is separately interpolated and scored outside this batch clock. An upward arrow marks at least a doubling of throughput, evidence that dispatch overhead or low utilization matters for the single-query latency. It does not measure how much of that time is dispatch. Batching also changes kernel efficiency and iterative work. The choices were selected for single queries.
+
+On the blind median choices, 12 of 15 distinct paths show this sensitivity, counting the shared flow comparator once. The paths below the threshold are Spectral on Navier–Stokes 3D · family B (1.2544×), Spectral Strang on Vlasov–Poisson 4D · Landau (0.96701×), Spectral Strang on Vlasov–Poisson 4D · two-stream (1.5817×).
+
+### Median · blind
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 8.8723 | 2.4596 | 3.6072× ↑ | 1.187% / 2.758% | 20.407 | 1.9455 | 10.49× ↑ | 1.236% / 2.698% | 49.59% | — | neither |
+| Burgers 3D | 17.805 | 5.5446 | 3.2112× ↑ | 1.351% / 3.193% | 23.878 | 4.0142 | 5.9485× ↑ | 1.082% / 1.322% | 21.91% | — | neither |
+| Vortex pair | 4.3235 | 0.50592 | 8.5457× ↑ | 0.7683% / 1.142% | 1.7188 | 0.16455 | 10.445× ↑ | 0.7774% / 2.385% | 63.85% | 0.32525× | standard |
+| Double shear | 3.1021 | 0.43268 | 7.1695× ↑ | 1.087% / 1.703% | 1.5875 | 0.26014 | 6.1026× ↑ | 0.9493% / 1.372% | 32.35% | — | standard only |
+| NS 3D span | 6.26 | 1.6806 | 3.725× ↑ | 1.715% / 2.522% | 10.712 | 8.5395 | 1.2544× | 2.165% / 6.165% | 8.65% | — | neither |
+| NS 3D head | 18.697 | 6.7725 | 2.7607× ↑ | 0.4413% / 0.6307% | 10.712 | 8.5395 | 1.2544× | 2.165% / 6.165% | 5% | — | model only |
+| Landau | 21.48 | 2.6538 | 8.0941× ↑ | 0.8818% / 0.9304% | 39.342 | 40.684 | 0.96701× | 0.8418% / 0.918% | 5.681% | 15.33× | model |
+| Two-stream | 15.111 | 2.7313 | 5.5326× ↑ | 0.7714% / 0.8969% | 20.767 | 13.13 | 1.5817× | 0.822% / 0.9776% | 6.695% | 4.8071× | model |
+
+### Median and worst · blind
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 14.104 | 5.3978 | 2.613× ↑ | 0.5055% / 1.357% | 21.317 | 2.4596 | 8.6667× ↑ | 0.946% / 1.222% | 51.59% | — | neither |
+| Burgers 3D | 238.84 | 238.15 | 1.0029× | 0.2156% / 0.7639% | 34.389 | 9.2965 | 3.6991× ↑ | 0.4685% / 0.5788% | 9.345% | 0.039036× | standard |
+| Vortex pair | 4.525 | 0.5202 | 8.6986× ↑ | 0.5093% / 0.6132% | 1.8131 | 0.17903 | 10.128× ↑ | 0.3057% / 0.6646% | 54.58% | 0.34416× | standard |
+| Double shear | 4.1657 | 0.63529 | 6.5572× ↑ | 0.4828% / 0.7325% | 1.5875 | 0.26014 | 6.1026× ↑ | 0.9493% / 1.372% | 33.3% | — | model only |
+| NS 3D span | 8.4976 | 2.3128 | 3.6741× ↑ | 0.6548% / 1.148% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 8.564% | — | neither |
+| NS 3D head | 18.697 | 6.7725 | 2.7607× ↑ | 0.4413% / 0.6307% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 5% | — | model only |
+| Landau | 21.48 | 2.6538 | 8.0941× ↑ | 0.8818% / 0.9304% | 39.342 | 40.684 | 0.96701× | 0.8418% / 0.918% | 5.681% | 15.33× | model |
+| Two-stream | 15.111 | 2.7313 | 5.5326× ↑ | 0.7714% / 0.8969% | 22.479 | 14.132 | 1.5906× | 0.736% / 0.895% | 6.695% | 5.1742× | model |
+
+## What changed from the preceding report
+
+The retired A4 headline counted 31 model wins, 18 standard wins and 1 tie across 50 deliveries. Those deliveries repeat the same problems. 26 used evaluation outcomes. Restricting the old count to pairs with neither side replaced leaves 13 model wins, 10 standard wins and 1 tie in 24 under the old timing rule. The standard exceeded the worst-case target in 34 pairs, including 18 of its wins. The model exceeded it in 8 pairs.
+
+The original repeated totals had median spread 1.363% and 90th percentile 10.72%. Using the registered retrospective band of 32.16%, the old Burgers cube comparison ties at every side. The table gives the old standard/model ratios. Fresh results use their own paired spreads.
+
+| n | Bank ms | Median / worst | CC ms | Median / worst | Ratio | Revised A4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 128 | 23.292 | 0.8114% / 1.03% | 21.919 | 0.8351% / 1.042% | 0.94106× | tie |
+| 256 | 24.014 | 0.8114% / 1.034% | 22.89 | 0.8351% / 1.041% | 0.95322× | tie |
+| 512 | 28.799 | 0.8114% / 1.032% | 28.826 | 0.8351% / 1.042% | 1.0009× | tie |
+| 1024 | 73.279 | 0.8114% / 1.033% | 74.149 | 0.8351% / 1.041% | 1.0119× | tie |
+
+A4 multiplied dense matrices whose size depended on the source. In shear the difference in interpolation cost exceeded the entire lead. The bank-only flow used a larger source than its comparator. The new common-grid conversion prevents either side from hiding that work in the final return.
+
+| A4 family | n | Model source | Standard source | Model output ms | Standard output ms | Model total | Median / worst | Standard total | Median / worst |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D · Bank | 32768† | 66.982 | 0.4446% / 0.5602% | CC | 76.661 | 0.2885% / 1.63% | 1.1445× | +12.63% | model |
-| Burgers 3D · Bank | 1024† | 73.279 | 0.8114% / 1.033% | CC | 74.149 | 0.8351% / 1.041% | 1.0119× | +1.173% | model |
-| Navier–Stokes 2D · vortex pair · Bank | 32768† | 143.18 | 0.7616% / 0.7744% | Spectral | 140.45 | 0.8984% / 1.085% | 0.98094× | -1.943% | standard |
-| Navier–Stokes 2D · double shear · Bank | 32768† | 236.16 | 0.7378% / 0.7561% | Strip | 287.16 | 0.9448% / 1.14% | 1.216× | +17.76% | model |
-| Navier–Stokes 3D · family B · Span | 512† | 47.682 | 0.9407% / 1.037% | Spectral | 42.555 | 0.9908% / 1.255% | 0.89249× | -12.05% | standard |
-| Navier–Stokes 3D · family B · Head | 512† | 49.168 | 0.6935% / 0.9902% | Spectral | 42.555 | 0.9908% / 1.255% | 0.86551× | -15.54% | standard |
-| Vlasov–Poisson 4D · Landau · Bank | 288† | 118.42 | 0.5334% / 0.6712% | Spectral Strang | 123.68 | 0.7289% / 0.7717% | 1.0444× | +4.254% | model |
-| Vlasov–Poisson 4D · two-stream · Bank | 288† | 71.467 | 0.805% / 0.8127% | Spectral Strang | 79.724 | 0.8861% / 0.9374% | 1.1155× | +10.36% | model |
+| Navier–Stokes 2D · double shear · Bank | 32768 | 256 | 384 | 232 | 285.93 | 236.16 | 0.7378% / 0.7561% | 287.16 | 0.9448% / 1.14% |
+| Navier–Stokes 3D · family B · Span | 512 | 128 | 56 | 39.642 | 31.991 | 47.682 | 0.9407% / 1.037% | 42.555 | 0.9908% / 1.255% |
 
-The revision used 10 H200 jobs and 9.8028 GPU-hours. Including the first study and all excluded attempts, 22 jobs used 21.1539 of 60 GPU-hours. There are 69 figures.
+**Withdrawal.** The first study's aligned-only coarse-source Vlasov errors are withdrawn as measures of the delivered field. Sampling only original nodes can entirely miss interpolation error. A4 added shifted nodes but used an interpolated side-64 reference. At $n=256$ the Landau bank decoded at side 64 scored 0.5386%, versus 1.284% when evaluated directly. A4 cannot reliably discriminate at 1% above side 64. Its earlier fine-grid Landau verdicts are superseded.
 
-These are the largest grids returned on the registered ladders. The next output is a memory projection where shown. The native limits come from the original aligned scores and include the tiled extensions. A dash means no qualifying run or no larger size on the ladder. Detailed memory estimates and omitted runs appear with the original data.
+## Accuracy on the finer kinetic references
+
+The kinetic reference uses 128 points per axis, checked against 96 at the same step count. The discrepancy is the largest over evaluation cases, lattices and times, relative to the finer perturbation norm. The largest observed difference is 0.0001116%. An exclamation mark flags disagreement above 0.25%. The gate uses the finer reference. Neither reference checks time-step bias independently.
+
+| Family | Output n | Reference n | Check n | Max disagreement | Model median / worst | Standard median / worst | Sensitivity |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vlasov–Poisson 4D · Landau | 32 | 128 | 96 | 1.57e-06% | 0.4928% / 0.5734% | 0.8371% / 0.9129% | below warning |
+| Vlasov–Poisson 4D · Landau | 64 | 128 | 96 | 9.782e-05% | 1.078% / 1.087% | 0.8638% / 0.9129% | below warning |
+| Vlasov–Poisson 4D · Landau | 96 | 128 | 96 | 6.503e-05% | 0.968% / 0.9823% | 0.8589% / 0.9129% | below warning |
+| Vlasov–Poisson 4D · Landau | 128† | 128 | 96 | 5.641e-05% | 0.8818% / 0.9304% | 0.8418% / 0.918% | below warning |
+| Vlasov–Poisson 4D · Landau | 160† | 128 | 96 | 9.78e-05% | 1.038% / 1.057% | 0.8659% / 0.9151% | below warning |
+| Vlasov–Poisson 4D · Landau | 192† | 128 | 96 | 0.0001107% | 0.7609% / 0.828% | 0.8429% / 0.9191% | below warning |
+| Vlasov–Poisson 4D · Landau | 224† | 128 | 96 | 1.896e-05% | 0.9276% / 0.9686% | 0.8425% / 0.9174% | below warning |
+| Vlasov–Poisson 4D · Landau | 256† | 128 | 96 | 8.059e-05% | 1.02% / 1.043% | 0.8623% / 0.9157% | below warning |
+| Vlasov–Poisson 4D · Landau | 288† | 128 | 96 | 0.0001116% | 1.063% / 1.074% | 0.865% / 0.9142% | below warning |
+| Vlasov–Poisson 4D · two-stream | 32 | 128 | 96 | 5.185e-07% | 0.7714% / 0.8969% | 0.6741% / 0.7303% | below warning |
+| Vlasov–Poisson 4D · two-stream | 64 | 128 | 96 | 1.365e-05% | 0.7737% / 0.9499% | 0.9498% / 1.179% | below warning |
+| Vlasov–Poisson 4D · two-stream | 96 | 128 | 96 | 9.645e-06% | 0.7903% / 0.9202% | 0.8904% / 1.088% | below warning |
+| Vlasov–Poisson 4D · two-stream | 128† | 128 | 96 | 7.559e-06% | 0.7714% / 0.8969% | 0.822% / 0.9776% | below warning |
+| Vlasov–Poisson 4D · two-stream | 160† | 128 | 96 | 1.402e-05% | 0.7714% / 0.9042% | 0.9263% / 1.142% | below warning |
+| Vlasov–Poisson 4D · two-stream | 192† | 128 | 96 | 1.543e-05% | 0.7714% / 0.8969% | 0.7506% / 0.8612% | below warning |
+| Vlasov–Poisson 4D · two-stream | 224† | 128 | 96 | 2.031e-06% | 0.7714% / 0.8969% | 0.8519% / 1.025% | below warning |
+| Vlasov–Poisson 4D · two-stream | 256† | 128 | 96 | 1.159e-05% | 0.7714% / 0.8969% | 0.9138% / 1.123% | below warning |
+| Vlasov–Poisson 4D · two-stream | 288† | 128 | 96 | 1.593e-05% | 0.7714% / 0.9353% | 0.9423% / 1.167% | below warning |
+
+## Burgers direct float32 diagnostic
+
+The earlier float32 direct runs were at highest matmul precision. This probe changes the precision setting only inside the float32 coordinate decoder. The casts and float64 output are timed. Each pair uses identical settings on the same device. Default requests the backend default and makes no assumption about the exact hardware instruction. Results with a failed replay are shown as rejected diagnostics and cannot support a latency claim.
+
+| Family | Job | n | Width | Steps | Float32 matmul | Total ms | Spread | Median / worst | Replay gap | Gate | Highest / default |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A7 · Burgers 2D | 8494256 | 1024 | 128 | 10 | highest | 76.435 | 1.163% | 1.22% / 2.93% | 1.753e-06 | above | — |
+| A7 · Burgers 2D | 8494256 | 1024 | 128 | 10 | default | 25.752 | 2.103% | 1.23% / 2.934% | 0.001897 | audit failed | — |
+| A7 · Burgers 3D | 8494258 | 128 | 128 | 15 | highest | 830.97 | 0.093% | 1.339% / 3.085% | 1.109e-06 | above | — |
+| A7 · Burgers 3D | 8494258 | 128 | 128 | 15 | default | 161.77 | 0.9661% | 1.339% / 3.083% | 0.0006691 | audit failed | — |
+| A8 · Burgers 2D | 8494295 | 1024 | 128 | 10 | highest | 75.201 | 1.011% | 1.22% / 2.93% | 1.753e-06 | above | — |
+| A8 · Burgers 2D | 8494295 | 1024 | 128 | 10 | default | 25.025 | 1.99% | 1.23% / 2.934% | 0.001897 | audit failed | — |
+
+## How the blind comparison works
+
+Generate 4 development and 8 evaluation cases from each new seed, with no rejection. Regenerate the training draws and check seed and parameter overlap. Both sides receive their initial condition on their own working grid. Kinetic methods receive parameters. Keep the learned banks frozen. Evaluate every registered combination. For each accuracy rule separately, pick the fastest passing median time to the common grid on development. Rank the standards across both grids and methods. Lock choices before any evaluation query. The evaluation cases are shared across methods.
+
+The [amendment](DESIGN.md) and [exact menus](delivery7.json) define the search. These finite menus focus on standard methods that were competitive in the previous study. The upwind, iterative finite-difference and centered Strang measurements remain historical. A pass is specific to this menu and cohort.
+
+The earlier grid-first rule could skip a faster passing schedule. Here are the two disputed Burgers square schedules and the new development choices, all timed in the primary square job.
+
+| CC grid / steps | Time through K (ms) | Development median / worst | Median gate | Strict gate | Selected for |
+| --- | --- | --- | --- | --- | --- |
+| CC 32/25 | 22.513 | 0.9309% / 1.951% | met | miss | Median |
+| CC 64/20 | 22.701 | 0.6628% / 0.9316% | met | met | Median and worst |
+| CC 56/25 | 26.522 | 0.553% / 0.6812% | met | met | — |
+| CC 48/35 | 32.398 | 0.4448% / 0.8035% | met | met | — |
+
+For each case take the peak over all positive output times $j$ and both sampled lattices $\ell$,
+$$e=\max_{j,\ell}\frac{\|y_{j,\ell}-r_{j,\ell}\|_2}{D_{j,\ell}}.$$
+For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. For Vlasov–Poisson $D_{j,\ell}=\|r_{j,\ell}-F_\ell\|_2$ uses analytic equilibrium $F$. The displaced lattice has half the aligned side. Its first index is coprime to the output size, near one third of the stride. A fully scored grid needs only one lattice.
+
+Use cubic interpolation with one-sided wall stencils on Burgers and periodic Fourier interpolation with split Nyquist mode elsewhere. If the requested grid is smaller than K, the final step reduces its size. Identity operations cost zero. Short planar schedules pay for linear interpolation to the requested times.
+
+```mermaid
+flowchart LR
+    A[Bank encode and solve] --> B[Evaluate bank on source]
+    B --> C[Convert to common grid]
+    S[Standard solve on source] --> D[Convert to common grid]
+    C --> E[Timed common output operator]
+    D --> E
+    E --> F[Score aligned and shifted values]
+    classDef model fill:#d9efec,stroke:#006f73
+    classDef standard fill:#fbead9,stroke:#b35020
+    classDef shared fill:#deeaf5,stroke:#255da0
+    class A,B,C model
+    class S,D standard
+    class E,F shared
+```
+
+Warm up and burn for 0.2 seconds before timing. Run in float64 with highest matmul precision except for the stated decoder probe. Use 3 synchronized repetitions per case and 5 for single evaluation queries on the selection grid. Take the median over repetitions then over cases. Full calls synchronize the native result, conversion and dense output. Separate calls at the anchor synchronize model encoding, coefficient evolution and bank evaluation. Omit stage bars if the component sum differs from the independent total by more than 20%. Compilation, fixed geometry, validation and host copies are outside the clock. Iterations are per actual advance.
+
+For $N=n^d$ fit $\log t=a+\alpha\log N$ over at least three numerically accepted sizes, including accuracy misses. Case intervals use 2000 paired resamples of the 8 cases and the central 95% of the slopes. Kinetic fits split at the switch to slab output. The native clock includes bank evaluation or the standard solve. Core adds conversion. Only the anchor separates model stages.
+
+## Blind stage breakdown
+
+The stage medians need not sum to the median of full calls. The standard solver finishes on its source grid before its conversion is charged.
+
+### Median
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.12182 | 8.4304 | 0.20774 | 8.7523 | 0.12318 | 0.0797% | model 2.55 | 20.262 | 0.14207 | newton 2.07, bicgstab 6.94 |
+| Burgers 3D | 128 | 0.21104 | 15.769 | 1.7984 | 17.649 | 0.14399 | 0.7024% | model 2.43 | 23.707 | 0.17372 | newton 2.05, bicgstab 7.55 |
+| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 0.18646 | 1.245% | model 3.6 | 1.5173 | 0.19494 | direct |
+| Double shear | 1024 | 0.09959 | 2.9453 | 0.18328 | 3.1021 | 0 | 3.388% | model 4.33 | 1.5875 | 0 | direct |
+| NS 3D span | 128 | 1.0973 | 3.2255 | 1.7879 | 5.7584 | 0.49554 | 4.598% | model 3 | 10.168 | 0.54086 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 10.168 | 0.54086 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.2154 | direct |
+
+### Median and worst
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.14737 | 13.691 | 0.21389 | 13.979 | 0.12531 | 0.5135% | model 1.8 | 21.157 | 0.15965 | newton 2.23, bicgstab 8.11 |
+| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.1566 | 0.2039% | model 1.39 | 34.223 | 0.1716 | newton 2, bicgstab 6.77 |
+| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 0.18104 | 1.448% | model 3.8 | 1.6172 | 0.19894 | direct |
+| Double shear | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 0.31577 | 1.218% | model 3.5 | 1.5875 | 0 | direct |
+| NS 3D span | 128 | 1.1457 | 5.3986 | 2.3378 | 8.4976 | 0 | 3.908% | model 3 | 54.083 | 0 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.221 | direct |
+
+## Optimistic results after evaluation-informed replacement
+
+After an evaluation miss at the anchor, try up to the next 3 fastest development passes, followed by the lowest-error pass. Stop at the first evaluation success. Reuse that choice for the ladder. A double dagger (‡) marks a change. Without a successful replacement the original choice remains visible. If development had no pass, display the minimum-error diagnostic and deny it eligibility. These optimistic results reuse evaluation outcomes. Unchanged plots are shown only once.
+
+In the fresh Burgers cube test, the two blind median choices miss with errors of 1.351% and 1.082%. Requiring a worst-case pass changes the choices. CC takes 34.389 ms before output and the model takes 238.84 ms. The optimistic median replacements tie at every delivered size ($n=128, 256, 512, 1024$).
+
+### Median · optimistic
+
+**Both methods qualified in 8 of 8 comparisons** at the selection grid. The model was faster before output for NS 3D span, NS 3D head, Landau and Two-stream. The standard solver was faster for Burgers 2D, Vortex pair and Double shear. The timings tied for Burgers 3D.
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.61 | 1.482% | 0.05955% / 0.3848% | CC 64/20 ‡ | 21.317 | 4.553% | 0.946% / 1.222% | 13.66% | 0.3576× | standard |
+| Burgers 3D ‡ | 48 | Bank R192 12/15 ‡ | 23.071 | 2.575% | 0.9136% / 2.604% | CC 28/20 ‡ | 24.355 | 6.129% | 0.8732% / 1.149% | 18.39% | 1.0557× | tie |
+| Vortex pair | 64 | Bank R12 24/5 | 4.3235 | 8.931% | 0.7683% / 1.142% | Spectral 20/10 | 1.7188 | 16.81% | 0.7774% / 2.385% | 50.44% | 0.39756× | standard |
+| Double shear ‡ | 512 | Bank R32 512/20 ‡ | 8.6139 | 3.217% | 0.107% / 0.1333% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 43.31% | 0.1843× | standard |
+| NS 3D span ‡ | 80 | Span R112 80/20 ‡ | 12.299 | 1.293% | 0.4932% / 0.8715% | Spectral 80/120 ‡ | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | 4.3974× | model |
+| NS 3D head ‡ | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 ‡ | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | 2.8926× | model |
+| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
+| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/88 | 20.767 | 1.276% | 0.822% / 0.9776% | 11.53% | 1.3742× | model |
+
+![Median replacements](figures/overview-fallback.png)
+
+| Comparison | Model faster | Standard faster | Tie | Model only | Standard only | Neither passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | — | — |
+| Burgers 3D ‡ | — | — | 128, 256, 512, 1024 | — | — | — |
+| Vortex pair | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
+| Double shear ‡ | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
+| NS 3D span ‡ | 128, 256, 512 | — | — | — | — | — |
+| NS 3D head ‡ | 128, 256, 512 | — | — | — | — | — |
+| Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
+| Two-stream | 32, 64, 96, 128, 160, 192, 224, 256 | — | 288 | — | — | — |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 0.12804 | 0.2376% | model 1.04 | 21.157 | 0.15965 | newton 2.23, bicgstab 8.11 |
+| Burgers 3D ‡ | 128 | 0.2555 | 21.993 | 0.93451 | 22.935 | 0.14316 | 1.131% | model 2.43 | 24.181 | 0.17075 | newton 2.05, bicgstab 7.66 |
+| Vortex pair | 256 | 0.94515 | 3.1049 | 0.14535 | 4.1376 | 0.18646 | 1.245% | model 3.6 | 1.5173 | 0.19494 | direct |
+| Double shear ‡ | 1024 | 0.13824 | 8.3403 | 0.19259 | 8.6139 | 0 | 0.6078% | model 2 | 1.5875 | 0 | direct |
+| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 0 | 2.662% | model 3 | 54.083 | 0 | direct |
+| NS 3D head ‡ | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 19.555 | 1.2154 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 59.61 | 27.898 | 2.1368× ↑ | 0.05955% / 0.3848% | 21.317 | 2.4596 | 8.6667× ↑ | 0.946% / 1.222% | 35.48% | 0.088167× | standard |
+| Burgers 3D ‡ | 23.071 | 8.828 | 2.6133× ↑ | 0.9136% / 2.604% | 24.355 | 5.3928 | 4.5161× ↑ | 0.8732% / 1.149% | 16.54% | 0.61088× | standard |
+| Vortex pair | 4.3235 | 0.50592 | 8.5457× ↑ | 0.7683% / 1.142% | 1.7188 | 0.16455 | 10.445× ↑ | 0.7774% / 2.385% | 63.85% | 0.32525× | standard |
+| Double shear ‡ | 8.6139 | 0.82629 | 10.425× ↑ | 0.107% / 0.1333% | 1.5875 | 0.26014 | 6.1026× ↑ | 0.9493% / 1.372% | 28.71% | 0.31482× | standard |
+| NS 3D span ‡ | 12.299 | 2.8085 | 4.3792× ↑ | 0.4932% / 0.8715% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 5% | 19.63× | model |
+| NS 3D head ‡ | 18.697 | 6.7725 | 2.7607× ↑ | 0.4413% / 0.6307% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 5% | 8.1403× | model |
+| Landau | 21.48 | 2.6538 | 8.0941× ↑ | 0.8818% / 0.9304% | 39.342 | 40.684 | 0.96701× | 0.8418% / 0.918% | 5.681% | 15.33× | model |
+| Two-stream | 15.111 | 2.7313 | 5.5326× ↑ | 0.7714% / 0.8969% | 20.767 | 13.13 | 1.5817× | 0.822% / 0.9776% | 6.695% | 4.8071× | model |
+
+### Median and worst · optimistic
+
+**Both methods qualified in 6 of 8 comparisons** at the selection grid. The model was faster before output for Landau and Two-stream. The standard solver was faster for Burgers 2D, Burgers 3D, Vortex pair and Double shear. The other comparisons have no speed verdict at the target.
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.61 | 1.482% | 0.05955% / 0.3848% | CC 96/50 ‡ | 36.913 | 2.983% | 0.2059% / 0.3394% | 8.95% | 0.61923× | standard |
+| Burgers 3D | 48 | Bank R512 16/50 | 238.84 | 0.7234% | 0.2156% / 0.7639% | CC 36/30 | 34.389 | 1.866% | 0.4685% / 0.5788% | 5.599% | 0.14398× | standard |
+| Vortex pair | 64 | Bank R16 32/5 | 4.525 | 3.953% | 0.5093% / 0.6132% | Spectral 24/15 | 1.8131 | 19.79% | 0.3057% / 0.6646% | 59.38% | 0.40069× | standard |
+| Double shear ‡ | 512 | Bank R12 336/5 | 4.1657 | 7.901% | 0.4828% / 0.7325% | Strip 512/20 ‡ | 2.0106 | 8.862% | 0.2834% / 0.4036% | 26.59% | 0.48267× | standard |
+| NS 3D span ‡ | 80 | Span R112 80/20 ‡ | 12.299 | 1.293% | 0.4932% / 0.8715% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
+| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
+| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
+| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/96 | 22.479 | 1.067% | 0.736% / 0.895% | 11.53% | 1.4875× | model |
+
+![Median and worst replacements](figures/strict-overview-fallback.png)
+
+| Comparison | Model faster | Standard faster | Tie | Model only | Standard only | Neither passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | — | — |
+| Burgers 3D | — | 128, 256, 512, 1024 | — | — | — | — |
+| Vortex pair | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
+| Double shear ‡ | — | 256, 512, 1024, 2048, 4096, 8192 | 16384, 32768 | — | — | — |
+| NS 3D span ‡ | — | — | — | 128, 256, 512 | — | — |
+| NS 3D head | — | — | — | 128, 256, 512 | — | — |
+| Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
+| Two-stream | 32, 128, 192, 224 | — | — | 64, 96, 160, 256, 288 | — | — |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.16499 | 59.031 | 0.42746 | 59.482 | 0.12804 | 0.2376% | model 1.04 | 36.913 | 0 | newton 2, bicgstab 5.63 |
+| Burgers 3D | 128 | 0.45969 | 236.86 | 1.8509 | 238.69 | 0.1566 | 0.2039% | model 1.39 | 34.223 | 0.1716 | newton 2, bicgstab 6.77 |
+| Vortex pair | 256 | 0.91946 | 3.3442 | 0.14572 | 4.3407 | 0.18104 | 1.448% | model 3.8 | 1.6172 | 0.19894 | direct |
+| Double shear ‡ | 1024 | 0.097978 | 3.6269 | 0.18323 | 3.8494 | 0.31577 | 1.218% | model 3.5 | 2.0106 | 0 | direct |
+| NS 3D span ‡ | 128 | 1.1889 | 9.0046 | 2.4699 | 12.299 | 0 | 2.662% | model 3 | 54.083 | 0 | direct |
+| NS 3D head | 128 | 3.3465 | 3.7056 | 12.022 | 18.697 | 0 | 1.86% | model 3 | 54.083 | 0 | direct |
+| Landau | 128 | 0.065556 | 19.558 | 1.9294 | 21.48 | 0 | 0.2221% | model 2 | 37.779 | 1.5643 | direct |
+| Two-stream | 128 | 0.065133 | 13.286 | 0.51949 | 13.907 | 1.2033 | 0.1681% | model 2.98 | 21.263 | 1.221 | direct |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 59.61 | 27.898 | 2.1368× ↑ | 0.05955% / 0.3848% | 36.913 | 4.0099 | 9.2055× ↑ | 0.2059% / 0.3394% | 29.16% | 0.14374× | standard |
+| Burgers 3D | 238.84 | 238.15 | 1.0029× | 0.2156% / 0.7639% | 34.389 | 9.2965 | 3.6991× ↑ | 0.4685% / 0.5788% | 9.345% | 0.039036× | standard |
+| Vortex pair | 4.525 | 0.5202 | 8.6986× ↑ | 0.5093% / 0.6132% | 1.8131 | 0.17903 | 10.128× ↑ | 0.3057% / 0.6646% | 54.58% | 0.34416× | standard |
+| Double shear ‡ | 4.1657 | 0.63529 | 6.5572× ↑ | 0.4828% / 0.7325% | 2.0106 | 0.31749 | 6.333× ↑ | 0.2834% / 0.4036% | 33.3% | 0.49975× | standard |
+| NS 3D span ‡ | 12.299 | 2.8085 | 4.3792× ↑ | 0.4932% / 0.8715% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 5% | — | model only |
+| NS 3D head | 18.697 | 6.7725 | 2.7607× ↑ | 0.4413% / 0.6307% | 54.083 | 55.13 | 0.98101× | 0.5999% / 1.348% | 5% | — | model only |
+| Landau | 21.48 | 2.6538 | 8.0941× ↑ | 0.8818% / 0.9304% | 39.342 | 40.684 | 0.96701× | 0.8418% / 0.918% | 5.681% | 15.33× | model |
+| Two-stream | 15.111 | 2.7313 | 5.5326× ↑ | 0.7714% / 0.8969% | 22.479 | 14.132 | 1.5906× | 0.736% / 0.895% | 6.695% | 5.1742× | model |
+
+## Separate Burgers square menu check
+
+The first development screen reached its cheapest bank width and smallest CC grid. A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. This sensitivity is outside the primary comparison. Its times are paired only within its own job.
+
+Job [8494295](runs/b2q_2/archive/output/result.json) uses K = 96.
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 47 | cell0024 | Bank R128 24/10 | 256 | fib4181 | 9.4017 | 0.8101% / 1.367% | 8.5856 | 1.174% / 2.742% | blind | miss |
+| Model | Median | 47 | cell0028 | Bank R128 48/10 | 256 | fib4181 | 9.7979 | 0.833% / 1.414% | 8.7248 | 1.21% / 2.747% | attempt | miss |
+| Model | Median | 47 | cell0025 | Bank R128 28/10 | 256 | fib4181 | 9.8408 | 0.8041% / 1.383% | 8.5904 | 1.187% / 2.758% | attempt | miss |
+| Model | Median | 47 | cell0023 | Bank R128 20/10 | 256 | fib4181 | 9.9253 | 0.8306% / 1.331% | 8.5843 | 1.163% / 2.679% | attempt | miss |
+| Model | Median | 47 | cell0079 | Bank R384 64/50 | 256 | gauss96 | 61.692 | 0.04585% / 0.09029% | 59.37 | 0.05955% / 0.3848% | replacement ‡ | pass |
+| Model | Median and worst | 40 | cell0033 | Bank R192 20/15 | 256 | gauss96 | 14.708 | 0.4675% / 0.555% | 13.922 | 0.5889% / 1.666% | blind | miss |
+| Model | Median and worst | 40 | cell0039 | Bank R192 64/15 | 256 | gauss96 | 15.16 | 0.3895% / 0.5815% | 14.159 | 0.5167% / 1.352% | attempt | miss |
+| Model | Median and worst | 40 | cell0032 | Bank R192 16/15 | 256 | gauss96 | 15.183 | 0.5684% / 0.9219% | 13.916 | 0.8936% / 2.843% | attempt | miss |
+| Model | Median and worst | 40 | cell0034 | Bank R192 24/15 | 256 | gauss96 | 15.212 | 0.4331% / 0.5492% | 13.56 | 0.5092% / 1.422% | attempt | miss |
+| Model | Median and worst | 40 | cell0079 | Bank R384 64/50 | 256 | gauss96 | 61.692 | 0.04585% / 0.09029% | 59.37 | 0.05955% / 0.3848% | replacement ‡ | pass |
+| Standard | Median | 81 | cell0144 | CC 32/25 | 32 | — | 22.152 | 0.9309% / 1.951% | 20.374 | 1.236% / 2.698% | blind | miss |
+| Standard | Median | 81 | cell0223 | CC 72/20 | 72 | — | 22.374 | 0.6455% / 0.9057% | 21.3 | 0.9087% / 1.175% | replacement ‡ | pass |
+| Standard | Median and worst | 55 | cell0223 | CC 72/20 | 72 | — | 22.374 | 0.6455% / 0.9057% | 21.3 | 0.9087% / 1.175% | blind | miss |
+| Standard | Median and worst | 55 | cell0213 | CC 64/20 | 64 | — | 23.173 | 0.6628% / 0.9316% | 20.638 | 0.946% / 1.222% | attempt | miss |
+| Standard | Median and worst | 55 | cell0203 | CC 60/20 | 60 | — | 23.644 | 0.6741% / 0.9486% | 21.564 | 0.9685% / 1.256% | attempt | miss |
+| Standard | Median and worst | 55 | cell0193 | CC 56/20 | 56 | — | 23.667 | 0.688% / 0.9695% | 21.238 | 0.9963% / 1.3% | attempt | miss |
+| Standard | Median and worst | 55 | cell0248 | CC 96/50 | 96 | — | 40.929 | 0.163% / 0.1905% | 37.195 | 0.2059% / 0.3394% | replacement ‡ | pass |
+
+### Median · wider search · blind
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 96 | Bank R128 24/10 | 8.5856 | 2.6% | 1.174% / 2.742% | CC 32/25 | 20.374 | 1.923% | 1.236% / 2.698% | 7.799% | — | neither |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.11375 | 8.2445 | 0.18315 | 8.4674 | 0.11744 | 0.821% | model 2.55 | 20.246 | 0.13031 | newton 2.07, bicgstab 6.94 |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 8.5856 | 2.4418 | 3.5161× ↑ | 1.174% / 2.742% | 20.374 | 1.9071 | 10.683× ↑ | 1.236% / 2.698% | 46.54% | — | neither |
+
+#### Burgers 2D
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 8.5856 | 0.10469 | 1.204% | 8.6938 | 1.174% / 2.742% | 20.374 | 0.10818 | 0.5281% | 20.483 | 1.236% / 2.698% | 7.533% | — | — | neither |
+| 512 | 8.7101 | 0.13035 | 1.474% | 8.8448 | 1.175% / 2.743% | 20.464 | 0.13606 | 0.6603% | 20.607 | 1.236% / 2.698% | 6.801% | — | — | neither |
+| 1024 | 8.3178 | 0.15494 | 1.828% | 8.4782 | 1.175% / 2.743% | 20.412 | 0.16099 | 0.7825% | 20.573 | 1.236% / 2.698% | 14.73% | — | — | neither |
+| 2048† | 8.5178 | 0.31263 | 3.54% | 8.8306 | 1.175% / 2.743% | 20.303 | 0.31659 | 1.536% | 20.618 | 1.236% / 2.698% | 7.243% | — | — | neither |
+| 4096† | 8.5619 | 0.85798 | 9.11% | 9.4183 | 1.175% / 2.743% | 20.408 | 0.85989 | 4.043% | 21.269 | 1.236% / 2.698% | 26.92% | — | — | neither |
+| 8192† | 8.5649 | 3.0282 | 26.14% | 11.586 | 1.175% / 2.743% | 20.958 | 3.0299 | 12.64% | 23.98 | 1.236% / 2.698% | 19.55% | — | — | neither |
+| 16384† | 8.6593 | 11.58 | 57.23% | 20.235 | 1.175% / 2.743% | 20.752 | 11.585 | 35.83% | 32.335 | 1.236% / 2.698% | 5% | — | — | neither |
+| 32768† | 8.5604 | 45.729 | 84.24% | 54.286 | 1.175% / 2.743% | 20.099 | 45.737 | 69.47% | 65.836 | 1.236% / 2.698% | 5% | — | — | neither |
+
+### Median and worst · wider search · blind
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 96 | Bank R192 20/15 | 13.922 | 2.618% | 0.5889% / 1.666% | CC 72/20 | 21.3 | 1.914% | 0.9087% / 1.175% | 7.854% | — | neither |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 256 | 0.14331 | 13.551 | 0.16868 | 13.803 | 0.11878 | 0.364% | model 1.8 | 21.169 | 0.13054 | newton 2.23, bicgstab 8.18 |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | 13.922 | 5.2491 | 2.6522× ↑ | 0.5889% / 1.666% | 21.3 | 2.5428 | 8.3763× ↑ | 0.9087% / 1.175% | 76.71% | — | neither |
+
+#### Burgers 2D
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 13.922 | 0.10392 | 0.7404% | 14.036 | 0.5889% / 1.666% | 21.3 | 0.10867 | 0.5076% | 21.407 | 0.9087% / 1.175% | 7.977% | — | — | neither |
+| 512 | 13.829 | 0.12741 | 0.913% | 13.955 | 0.5889% / 1.666% | 21.227 | 0.13479 | 0.6309% | 21.364 | 0.9087% / 1.175% | 9.732% | — | — | neither |
+| 1024 | 13.965 | 0.15656 | 1.108% | 14.131 | 0.5889% / 1.667% | 20.816 | 0.16081 | 0.7666% | 20.976 | 0.9087% / 1.175% | 8.418% | — | — | neither |
+| 2048† | 13.977 | 0.31907 | 2.234% | 14.282 | 0.5889% / 1.667% | 20.644 | 0.31725 | 1.513% | 20.965 | 0.9087% / 1.175% | 8.778% | — | — | neither |
+| 4096† | 13.895 | 0.85739 | 5.81% | 14.757 | 0.5889% / 1.667% | 21.082 | 0.86424 | 3.938% | 21.947 | 0.9087% / 1.175% | 11.95% | — | — | neither |
+| 8192† | 13.923 | 3.0296 | 17.88% | 16.942 | 0.5889% / 1.667% | 21.07 | 3.0311 | 12.58% | 24.095 | 0.9087% / 1.175% | 5% | — | — | neither |
+| 16384† | 13.9 | 11.58 | 45.45% | 25.48 | 0.5889% / 1.667% | 21.724 | 11.585 | 34.78% | 33.313 | 0.9087% / 1.175% | 8.596% | — | — | neither |
+| 32768† | 13.828 | 45.729 | 76.78% | 59.559 | 0.5889% / 1.667% | 21.317 | 45.736 | 68.21% | 67.054 | 0.9087% / 1.175% | 5% | — | — | neither |
+
+### Median · wider search · optimistic
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.37 | 0.628% | 0.05955% / 0.3848% | CC 72/20 ‡ | 21.3 | 1.914% | 0.9087% / 1.175% | 5.741% | 0.35876× | standard |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.11897 | 0.09835% | model 1.04 | 21.169 | 0.13054 | newton 2.23, bicgstab 8.18 |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 59.37 | 27.552 | 2.1548× ↑ | 0.05955% / 0.3848% | 21.3 | 2.5428 | 8.3763× ↑ | 0.9087% / 1.175% | 76.71% | 0.092292× | standard |
+
+#### Burgers 2D
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 59.37 | 0.10412 | 0.1751% | 59.474 | 0.05955% / 0.3848% | 21.3 | 0.10867 | 0.5076% | 21.407 | 0.9087% / 1.175% | 5.689% | 0.35994× | -177.8% | standard |
+| 512 | 59.256 | 0.1303 | 0.2194% | 59.385 | 0.05953% / 0.3848% | 21.227 | 0.13479 | 0.6309% | 21.364 | 0.9087% / 1.175% | 5% | 0.35975× | -178% | standard |
+| 1024 | 59.265 | 0.15548 | 0.2617% | 59.419 | 0.05952% / 0.3848% | 20.816 | 0.16081 | 0.7666% | 20.976 | 0.9087% / 1.175% | 5% | 0.35302× | -183.3% | standard |
+| 2048† | 59.334 | 0.31361 | 0.5258% | 59.644 | 0.05952% / 0.3848% | 20.644 | 0.31725 | 1.513% | 20.965 | 0.9087% / 1.175% | 5% | 0.3515× | -184.5% | standard |
+| 4096† | 59.255 | 0.85734 | 1.426% | 60.114 | 0.05951% / 0.3848% | 21.082 | 0.86424 | 3.938% | 21.947 | 0.9087% / 1.175% | 5% | 0.36509× | -173.9% | standard |
+| 8192† | 59.324 | 3.0279 | 4.856% | 62.348 | 0.05951% / 0.3848% | 21.07 | 3.0311 | 12.58% | 24.095 | 0.9087% / 1.175% | 5% | 0.38647× | -158.8% | standard |
+| 16384† | 58.729 | 11.582 | 16.47% | 70.309 | 0.05951% / 0.3848% | 21.724 | 11.585 | 34.78% | 33.313 | 0.9087% / 1.175% | 5.803% | 0.47381× | -111.1% | standard |
+| 32768† | 59.394 | 45.724 | 43.5% | 105.12 | 0.05951% / 0.3848% | 21.317 | 45.736 | 68.21% | 67.054 | 0.9087% / 1.175% | 5% | 0.63789× | -56.77% | standard |
+
+### Median and worst · wider search · optimistic
+
+| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.37 | 0.628% | 0.05955% / 0.3848% | CC 96/50 ‡ | 37.195 | 7.063% | 0.2059% / 0.3394% | 21.19% | 0.62649× | standard |
+
+| Comparison | Anchor | Encode | Solve | Bank | Model native | Convert | Split gap | Iterations/step | Standard solve | Convert | Iterations/step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 256 | 0.15599 | 58.745 | 0.40764 | 59.252 | 0.11897 | 0.09835% | model 1.04 | 37.195 | 0 | newton 2, bicgstab 5.63 |
+
+| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D ‡ | 59.37 | 27.552 | 2.1548× ↑ | 0.05955% / 0.3848% | 37.195 | 3.9097 | 9.5135× ↑ | 0.2059% / 0.3394% | 22.22% | 0.1419× | standard |
+
+#### Burgers 2D
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 59.37 | 0.10412 | 0.1751% | 59.474 | 0.05955% / 0.3848% | 37.195 | 0.13214 | 0.354% | 37.329 | 0.2059% / 0.3394% | 21.17% | 0.62764× | -59.33% | standard |
+| 512 | 59.256 | 0.1303 | 0.2194% | 59.385 | 0.05953% / 0.3848% | 37.037 | 0.15452 | 0.4155% | 37.19 | 0.2059% / 0.3394% | 5% | 0.62625× | -59.68% | standard |
+| 1024 | 59.265 | 0.15548 | 0.2617% | 59.419 | 0.05952% / 0.3848% | 37.092 | 0.18284 | 0.4905% | 37.274 | 0.206% / 0.3394% | 5% | 0.6273× | -59.41% | standard |
+| 2048† | 59.334 | 0.31361 | 0.5258% | 59.644 | 0.05952% / 0.3848% | 37.003 | 0.33756 | 0.904% | 37.341 | 0.206% / 0.3394% | 10.64% | 0.62606× | -59.73% | standard |
+| 4096† | 59.255 | 0.85734 | 1.426% | 60.114 | 0.05951% / 0.3848% | 37.044 | 0.8807 | 2.322% | 37.925 | 0.206% / 0.3394% | 5% | 0.63088× | -58.51% | standard |
+| 8192† | 59.324 | 3.0279 | 4.856% | 62.348 | 0.05951% / 0.3848% | 36.713 | 3.0486 | 7.667% | 39.764 | 0.206% / 0.3394% | 5% | 0.63778× | -56.79% | standard |
+| 16384† | 58.729 | 11.582 | 16.47% | 70.309 | 0.05951% / 0.3848% | 36.884 | 11.605 | 23.93% | 48.486 | 0.206% / 0.3394% | 5.803% | 0.68961× | -45.01% | standard |
+| 32768† | 59.394 | 45.724 | 43.5% | 105.12 | 0.05951% / 0.3848% | 36.897 | 45.757 | 55.36% | 82.649 | 0.206% / 0.3394% | 5% | 0.78625× | -27.19% | standard |
+
+## Execution and checks
+
+The new study used 8 H200 jobs and 4.8222 GPU-hours. Together with all previous attempts, 30 jobs used 25.9761 of 60 GPU-hours. The report links 71 figures.
+
+Across the new jobs, 1,822 cells passed the numerical checks and 16 failed, counting development screens. For 8,608 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.342%.
+
+Saved bank states were reconstructed independently. The local verifier reopens the output samples and references, recomputes scores and controls, checks all repetitions, selections and bounds, compares staged files with Git, and checks scheduler accounting, backend and removal receipts. The double replay bound is 1e-08, the diagnostic bound is 3e-05 and both deliberate misassignments must change a score by more than 1e-07. The numerical gate also rejects nonfinite fields, errors above unity and solver failures.
+
+| Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| [b2q_1](runs/b2q_1/verified.json) | 8494256 | COMPLETED | 1847 | used | [bc5712e95c](runs/b2q_1/archive/MANIFEST.sha256) | [logs](runs/b2q_1/archive/logs) |
+| [b2q_2](runs/b2q_2/verified.json) | 8494295 | COMPLETED | 2336 | used | [25b26c5bcb](runs/b2q_2/archive/MANIFEST.sha256) | [logs](runs/b2q_2/archive/logs) |
+| [b3q_1](runs/b3q_1/verified.json) | 8494258 | COMPLETED | 2088 | used | [bc5712e95c](runs/b3q_1/archive/MANIFEST.sha256) | [logs](runs/b3q_1/archive/logs) |
+| [easyq_1](runs/easyq_1/verified.json) | 8494259 | COMPLETED | 1204 | used | [bc5712e95c](runs/easyq_1/archive/MANIFEST.sha256) | [logs](runs/easyq_1/archive/logs) |
+| [hardq_1](runs/hardq_1/verified.json) | 8494254 | COMPLETED | 4023 | used | [bc5712e95c](runs/hardq_1/archive/MANIFEST.sha256) | [logs](runs/hardq_1/archive/logs) |
+| [landauq_1](runs/landauq_1/verified.json) | 8494253 | COMPLETED | 1766 | used | [bc5712e95c](runs/landauq_1/archive/MANIFEST.sha256) | [logs](runs/landauq_1/archive/logs) |
+| [shearq_1](runs/shearq_1/verified.json) | 8494257 | COMPLETED | 2299 | used | [bc5712e95c](runs/shearq_1/archive/MANIFEST.sha256) | [logs](runs/shearq_1/archive/logs) |
+| [streamq_1](runs/streamq_1/verified.json) | 8494255 | COMPLETED | 1797 | used | [bc5712e95c](runs/streamq_1/archive/MANIFEST.sha256) | [logs](runs/streamq_1/archive/logs) |
+
+| Attempt | Admitted | Rejected | Samples | Double replay maximum | Local maximum | Swap minimum | Shift minimum | Affinity warnings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| b2q_1 | 192 | 1 | 1024 | 6.69e-15 | 1.39e-17 | 0.326 | 0.371 | 0 |
+| b2q_2 | 314 | 1 | 1512 | 6.69e-15 | 2.78e-17 | 0.25 | 0.301 | 0 |
+| b3q_1 | 145 | 1 | 712 | 2.77e-15 | 2.78e-17 | 0.66 | 0.321 | 0 |
+| easyq_1 | 208 | 0 | 976 | 2.91e-15 | 5.55e-17 | 1.16 | 0.172 | 0 |
+| hardq_1 | 226 | 13 | 1032 | 4e-14 | 1.11e-16 | 1.26 | 0.588 | 0 |
+| landauq_1 | 171 | 0 | 764 | 2.69e-11 | 4.16e-17 | 0.0761 | 1.39 | 0 |
+| shearq_1 | 383 | 0 | 1736 | 4.25e-14 | 1.39e-17 | 0.226 | 0.0682 | 0 |
+| streamq_1 | 183 | 0 | 852 | 1.3e-11 | 2.08e-17 | 0.0729 | 9.45 | 0 |
+
+| Family | Dev cells | Evaluation cells | Numerical rejects | Reasons | Excluded stage splits |
+| --- | --- | --- | --- | --- | --- |
+| A7 · Burgers 2D | 128 | 65 | 1 | audit failed (1) | — |
+| A7 · Burgers 3D | 112 | 34 | 1 | audit failed (1) | — |
+| A7 · Navier–Stokes 2D · vortex pair | 172 | 36 | 0 | — | — |
+| A7 · Navier–Stokes 2D · double shear | 332 | 51 | 0 | — | — |
+| A7 · Navier–Stokes 3D · family B | 206 | 33 | 13 | error above unity (6), nonfinite (7) | — |
+| A7 · Vlasov–Poisson 4D · Landau | 151 | 20 | 0 | — | — |
+| A7 · Vlasov–Poisson 4D · two-stream | 153 | 30 | 0 | — | — |
+| A8 · Burgers 2D | 250 | 65 | 1 | audit failed (1) | — |
+
+### Training and evaluation draws
+
+No evaluation seed matches a listed training seed. Regenerated parameter rows had no matches. Distance is the smallest maximum absolute coordinate difference across training and new rows, including development. The flow cube includes the sibling training seeds checked previously.
+
+| Family | Case seed | Training seeds checked | Rows per seed | Smallest parameter distance |
+| --- | --- | --- | --- | --- |
+| Burgers 2D | 20261220701 | 0, 1000 | 576, 4032 | 0.01766 |
+| Burgers 3D | 20261220702 | 923701 | 1536 | 0.1492 |
+| Navier–Stokes 2D · vortex pair | 20261220703 | 2026121801 | 512 | 0.04345 |
+| Navier–Stokes 2D · double shear | 20261220704 | 2026121901 | 512 | 0.01018 |
+| Navier–Stokes 3D · family B | 20261220705 | 2026111111, 2026111131, 2026111141 | 1024, 1024, 1024 | 0.04161 |
+| Vlasov–Poisson 4D · Landau | 20261220706 | 2026121801 | 10 | 5.266e-05 |
+| Vlasov–Poisson 4D · two-stream | 20261220707 | 2026121811 | 10 | 6.786e-05 |
+
+[All timed configurations](points.csv) · [All paired clocks, errors and margins](comparisons.csv) · [Evidence fingerprints](LARGE_FILES.sha256) · [Rebuild](README.md). CSV errors, spreads and margins are fractions. Batch rows give per-query time through K. Per-family tables below give the model and standard times on both sides of the shared output call.
+
+## Burgers 2D
+
+Job [8494256](runs/b2q_1/archive/output/result.json) uses side 96 for the common grid and side 256 for selection. The CC reference uses side 2048 and 200 nominal steps. All 5 positive times through $T=0.25$ count. At $n=32768$ the two sample sides are 129, 64, covering 0.001931% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 47 | cell0003 | Bank R128 28/10 | 256 | fib4181 | 9.6042 | 0.8041% / 1.383% | 8.8723 | 1.187% / 2.758% | blind | miss |
+| Model | Median | 47 | cell0004 | Bank R128 32/10 | 256 | fib4181 | 9.612 | 0.7984% / 1.395% | 8.9779 | 1.198% / 2.755% | attempt | miss |
+| Model | Median | 47 | cell0001 | Bank R128 20/10 | 256 | fib4181 | 9.9067 | 0.8306% / 1.331% | 8.9528 | 1.163% / 2.679% | attempt | miss |
+| Model | Median | 47 | cell0005 | Bank R128 40/10 | 256 | fib4181 | 10.295 | 0.8079% / 1.405% | 9.1949 | 1.204% / 2.737% | attempt | miss |
+| Model | Median | 47 | cell0047 | Bank R384 64/50 | 256 | gauss96 | 62.752 | 0.04585% / 0.09029% | 59.61 | 0.05955% / 0.3848% | replacement ‡ | pass |
+| Model | Median and worst | 40 | cell0011 | Bank R192 28/15 | 256 | gauss96 | 14.637 | 0.4144% / 0.5577% | 14.104 | 0.5055% / 1.357% | blind | miss |
+| Model | Median and worst | 40 | cell0008 | Bank R192 16/15 | 256 | gauss96 | 14.693 | 0.5684% / 0.9219% | 14.084 | 0.8936% / 2.843% | attempt | miss |
+| Model | Median and worst | 40 | cell0009 | Bank R192 20/15 | 256 | gauss96 | 15.009 | 0.4675% / 0.555% | 14.302 | 0.5889% / 1.666% | attempt | miss |
+| Model | Median and worst | 40 | cell0015 | Bank R192 64/15 | 256 | gauss96 | 15.026 | 0.3895% / 0.5815% | 14.321 | 0.5167% / 1.352% | attempt | miss |
+| Model | Median and worst | 40 | cell0047 | Bank R384 64/50 | 256 | gauss96 | 62.752 | 0.04585% / 0.09029% | 59.61 | 0.05955% / 0.3848% | replacement ‡ | pass |
+| Standard | Median | 68 | cell0050 | CC 32/25 | 32 | — | 22.513 | 0.9309% / 1.951% | 20.407 | 1.236% / 2.698% | blind | miss |
+| Standard | Median | 68 | cell0097 | CC 64/20 | 64 | — | 22.701 | 0.6628% / 0.9316% | 21.317 | 0.946% / 1.222% | replacement ‡ | pass |
+| Standard | Median and worst | 55 | cell0097 | CC 64/20 | 64 | — | 22.701 | 0.6628% / 0.9316% | 21.317 | 0.946% / 1.222% | blind | miss |
+| Standard | Median and worst | 55 | cell0089 | CC 60/20 | 60 | — | 23.984 | 0.6741% / 0.9486% | 22.051 | 0.9685% / 1.256% | attempt | miss |
+| Standard | Median and worst | 55 | cell0105 | CC 72/20 | 72 | — | 24.032 | 0.6455% / 0.9057% | 20.94 | 0.9087% / 1.175% | attempt | miss |
+| Standard | Median and worst | 55 | cell0113 | CC 80/20 | 80 | — | 24.061 | 0.6332% / 0.8872% | 21.608 | 0.8795% / 1.143% | attempt | miss |
+| Standard | Median and worst | 55 | cell0126 | CC 96/50 | 96 | — | 40.642 | 0.163% / 0.1905% | 36.913 | 0.2059% / 0.3394% | replacement ‡ | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0003 | Bank R128 28/10 | 512 | 1.187% | 1.187% | 1.187% / 2.758% |
+| cell0004 | Bank R128 32/10 | 256 | 1.198% | 1.198% | 1.198% / 2.755% |
+| cell0001 | Bank R128 20/10 | 256 | 1.163% | 1.162% | 1.163% / 2.679% |
+| cell0005 | Bank R128 40/10 | 256 | 1.204% | 1.204% | 1.204% / 2.737% |
+| cell0047 | Bank R384 64/50 | 256 | 0.05938% | 0.05955% | 0.05955% / 0.3848% |
+| cell0011 | Bank R192 28/15 | 512 | 0.5055% | 0.5054% | 0.5057% / 1.358% |
+| cell0008 | Bank R192 16/15 | 256 | 0.8915% | 0.8936% | 0.8936% / 2.843% |
+| cell0009 | Bank R192 20/15 | 256 | 0.5889% | 0.5865% | 0.5889% / 1.666% |
+| cell0015 | Bank R192 64/15 | 256 | 0.5167% | 0.5167% | 0.5167% / 1.352% |
+| cell0050 | CC 32/25 | 256 | 1.236% | 1.234% | 1.236% / 2.698% |
+| cell0097 | CC 64/20 | 256 | 0.946% | 0.9459% | 0.946% / 1.222% |
+| cell0089 | CC 60/20 | 256 | 0.9685% | 0.9685% | 0.9685% / 1.256% |
+| cell0105 | CC 72/20 | 256 | 0.9087% | 0.9086% | 0.9087% / 1.175% |
+| cell0113 | CC 80/20 | 256 | 0.8795% | 0.8795% | 0.8795% / 1.143% |
+| cell0126 | CC 96/50 | 32768† | 0.2059% | 0.206% | 0.206% / 0.3394% |
+
+![Burgers 2D · blind fixed-size returns](figures/b2-snapshots.png)
+
+### Burgers 2D · Median · blind
+
+Bank R128 28/10 versus CC 32/25. The common return first costs more than the entire model computation at $n=16384$.
+
+![Burgers 2D · Median · blind](figures/b2-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 8.8723 | 0.11136 | 1.239% | 8.9849 | 1.187% / 2.758% | 20.407 | 0.11831 | 0.5761% | 20.537 | 1.236% / 2.698% | 17.13% | — | — | neither |
+| 512 | 9.2574 | 0.14683 | 1.561% | 9.4049 | 1.187% / 2.758% | 21.122 | 0.15349 | 0.7214% | 21.276 | 1.236% / 2.698% | 11.67% | — | — | neither |
+| 1024 | 9.3955 | 0.16837 | 1.76% | 9.5642 | 1.187% / 2.759% | 21.328 | 0.17977 | 0.8359% | 21.504 | 1.236% / 2.698% | 30.92% | — | — | neither |
+| 2048† | 9.7667 | 0.32628 | 3.233% | 10.091 | 1.187% / 2.759% | 20.775 | 0.30346 | 1.44% | 21.075 | 1.236% / 2.698% | 16.67% | — | — | neither |
+| 4096† | 9.4864 | 0.86974 | 8.401% | 10.353 | 1.187% / 2.759% | 21.005 | 0.87734 | 4.01% | 21.881 | 1.236% / 2.698% | 13.64% | — | — | neither |
+| 8192† | 9.7388 | 3.0404 | 23.78% | 12.785 | 1.187% / 2.759% | 20.927 | 3.0494 | 12.72% | 23.964 | 1.236% / 2.698% | 21.85% | — | — | neither |
+| 16384† | 9.9281 | 11.592 | 53.86% | 21.523 | 1.187% / 2.759% | 20.748 | 11.597 | 35.86% | 32.34 | 1.236% / 2.698% | 18.52% | — | — | neither |
+| 32768† | 9.3736 | 45.739 | 82.99% | 55.115 | 1.187% / 2.759% | 21.961 | 45.741 | 67.56% | 67.701 | 1.236% / 2.698% | 13.46% | — | — | neither |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0068 | -0.0009 to 0.0084 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0070 | -0.0007 to 0.0085 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6323 | 0.6300 to 0.6349 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.1523 | 0.1315 to 0.1625 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0032 | -0.0002 to 0.0118 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0032 | -0.0001 to 0.0118 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6259 | 0.6244 to 0.6271 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0928 | 0.0831 to 0.1001 |
+
+### Burgers 2D · Median and worst · blind
+
+Bank R192 28/15 versus CC 64/20. The common return first costs more than the entire model computation at $n=32768$.
+
+![Burgers 2D · Median and worst · blind](figures/b2-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 14.104 | 0.11176 | 0.7862% | 14.216 | 0.5055% / 1.357% | 21.317 | 0.1233 | 0.5749% | 21.448 | 0.946% / 1.222% | 17.94% | — | — | neither |
+| 512 | 14.749 | 0.14998 | 1.006% | 14.902 | 0.5057% / 1.358% | 21.209 | 0.15865 | 0.7426% | 21.366 | 0.946% / 1.222% | 17.29% | — | — | neither |
+| 1024 | 15.063 | 0.17011 | 1.117% | 15.234 | 0.5056% / 1.358% | 21.427 | 0.17253 | 0.7987% | 21.601 | 0.946% / 1.222% | 20.7% | — | — | neither |
+| 2048† | 14.303 | 0.31728 | 2.17% | 14.623 | 0.5057% / 1.358% | 21.028 | 0.30491 | 1.428% | 21.355 | 0.946% / 1.222% | 18.88% | — | — | neither |
+| 4096† | 13.989 | 0.86788 | 5.84% | 14.861 | 0.5057% / 1.358% | 22.114 | 0.8725 | 3.794% | 22.994 | 0.946% / 1.222% | 19.08% | — | — | neither |
+| 8192† | 14.648 | 3.0422 | 17.2% | 17.685 | 0.5057% / 1.358% | 21.605 | 3.0374 | 12.33% | 24.643 | 0.946% / 1.222% | 17.47% | — | — | neither |
+| 16384† | 13.984 | 11.594 | 45.34% | 25.572 | 0.5057% / 1.358% | 21.076 | 11.594 | 35.49% | 32.672 | 0.946% / 1.222% | 11.93% | — | — | neither |
+| 32768† | 14.639 | 45.748 | 75.76% | 60.386 | 0.5057% / 1.358% | 21.278 | 45.74 | 68.25% | 67.018 | 0.946% / 1.222% | 6.633% | — | — | neither |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0010 | -0.0045 to 0.0041 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0010 | -0.0044 to 0.0041 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6312 | 0.6289 to 0.6335 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.1141 | 0.1048 to 0.1240 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0003 | -0.0034 to 0.0027 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0003 | -0.0034 to 0.0026 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6228 | 0.6216 to 0.6240 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0908 | 0.0758 to 0.0993 |
+
+### Burgers 2D ‡ · Median · optimistic
+
+Bank R384 64/50 versus CC 64/20. The common return never overtakes the model computation on this ladder.
+
+![Burgers 2D ‡ · Median · optimistic](figures/b2-model-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 59.61 | 0.10967 | 0.1836% | 59.721 | 0.05955% / 0.3848% | 21.317 | 0.1233 | 0.5749% | 21.448 | 0.946% / 1.222% | 13.61% | 0.35914× | -178.4% | standard |
+| 512 | 60.098 | 0.14908 | 0.2474% | 60.249 | 0.05953% / 0.3848% | 21.209 | 0.15865 | 0.7426% | 21.366 | 0.946% / 1.222% | 17.29% | 0.35463× | -182% | standard |
+| 1024 | 60.083 | 0.16844 | 0.2796% | 60.253 | 0.05952% / 0.3848% | 21.427 | 0.17253 | 0.7987% | 21.601 | 0.946% / 1.222% | 20.7% | 0.35851× | -178.9% | standard |
+| 2048† | 60.133 | 0.30437 | 0.5037% | 60.429 | 0.05952% / 0.3848% | 21.028 | 0.30491 | 1.428% | 21.355 | 0.946% / 1.222% | 16.01% | 0.35338× | -183% | standard |
+| 4096† | 59.918 | 0.86893 | 1.43% | 60.785 | 0.05951% / 0.3848% | 22.114 | 0.8725 | 3.794% | 22.994 | 0.946% / 1.222% | 5.914% | 0.37829× | -164.3% | standard |
+| 8192† | 59.672 | 3.0397 | 4.847% | 62.707 | 0.05951% / 0.3848% | 21.605 | 3.0374 | 12.33% | 24.643 | 0.946% / 1.222% | 17.47% | 0.39298× | -154.5% | standard |
+| 16384† | 60.231 | 11.593 | 16.14% | 71.817 | 0.05951% / 0.3848% | 21.076 | 11.594 | 35.49% | 32.672 | 0.946% / 1.222% | 11.93% | 0.45494× | -119.8% | standard |
+| 32768† | 60.407 | 45.748 | 43.1% | 106.15 | 0.05951% / 0.3848% | 21.278 | 45.74 | 68.25% | 67.018 | 0.946% / 1.222% | 6.633% | 0.63133× | -58.4% | standard |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0007 | 0.0006 to 0.0012 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0007 | 0.0006 to 0.0012 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6332 | 0.6322 to 0.6338 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0432 | 0.0426 to 0.0436 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0003 | -0.0034 to 0.0027 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0003 | -0.0034 to 0.0026 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6228 | 0.6216 to 0.6240 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0908 | 0.0758 to 0.0993 |
+
+### Burgers 2D ‡ · Median and worst · optimistic
+
+Bank R384 64/50 versus CC 96/50. The common return never overtakes the model computation on this ladder.
+
+![Burgers 2D ‡ · Median and worst · optimistic](figures/b2-model-strict-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 59.61 | 0.10967 | 0.1836% | 59.721 | 0.05955% / 0.3848% | 36.913 | 0.14471 | 0.3906% | 37.048 | 0.2059% / 0.3394% | 9.025% | 0.62035× | -61.2% | standard |
+| 512 | 60.098 | 0.14908 | 0.2474% | 60.249 | 0.05953% / 0.3848% | 40.286 | 0.18811 | 0.4648% | 40.469 | 0.2059% / 0.3394% | 7.381% | 0.6717× | -48.88% | standard |
+| 1024 | 60.083 | 0.16844 | 0.2796% | 60.253 | 0.05952% / 0.3848% | 37.608 | 0.209 | 0.5527% | 37.812 | 0.206% / 0.3394% | 11.09% | 0.62755× | -59.35% | standard |
+| 2048† | 60.133 | 0.30437 | 0.5037% | 60.429 | 0.05952% / 0.3848% | 37.492 | 0.35723 | 0.9436% | 37.857 | 0.206% / 0.3394% | 15.38% | 0.62647× | -59.62% | standard |
+| 4096† | 59.918 | 0.86893 | 1.43% | 60.785 | 0.05951% / 0.3848% | 37.412 | 0.90695 | 2.367% | 38.31 | 0.206% / 0.3394% | 5% | 0.63026× | -58.67% | standard |
+| 8192† | 59.672 | 3.0397 | 4.847% | 62.707 | 0.05951% / 0.3848% | 38.748 | 3.081 | 7.366% | 41.828 | 0.206% / 0.3394% | 7.514% | 0.66704× | -49.92% | standard |
+| 16384† | 60.231 | 11.593 | 16.14% | 71.817 | 0.05951% / 0.3848% | 37.515 | 11.639 | 23.67% | 49.168 | 0.206% / 0.3394% | 5.574% | 0.68463× | -46.06% | standard |
+| 32768† | 60.407 | 45.748 | 43.1% | 106.15 | 0.05951% / 0.3848% | 37.545 | 45.792 | 54.95% | 83.329 | 0.206% / 0.3394% | 5% | 0.78499× | -27.39% | standard |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0007 | 0.0006 to 0.0012 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0007 | 0.0006 to 0.0012 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6332 | 0.6322 to 0.6338 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0432 | 0.0426 to 0.0436 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0013 | -0.0029 to 0.0022 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0013 | -0.0029 to 0.0022 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6005 | 0.5981 to 0.6025 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0598 | 0.0550 to 0.0640 |
+
+## Burgers 3D
+
+Job [8494258](runs/b3q_1/archive/output/result.json) uses side 48 for the common grid and side 128 for selection. The CC reference uses side 256 and 100 nominal steps. All 5 positive times through $T=0.25$ count. At $n=1024$ the two sample sides are 65, 32, covering 0.02854% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 47 | cell0009 | Bank R128 16/15 | 128 | gl24 | 18.163 | 0.9248% / 4.248% | 17.805 | 1.351% / 3.193% | blind | miss |
+| Model | Median | 47 | cell0010 | Bank R128 20/15 | 128 | gl24 | 18.854 | 0.911% / 4.22% | 19 | 1.338% / 3.115% | attempt | miss |
+| Model | Median | 47 | cell0011 | Bank R128 24/15 | 128 | gl24 | 21.452 | 0.9138% / 4.212% | 21.298 | 1.337% / 3.101% | attempt | miss |
+| Model | Median | 47 | cell0016 | Bank R192 12/15 | 128 | gl24 | 23.319 | 0.8112% / 3.143% | 23.071 | 0.9136% / 2.604% | replacement ‡ | pass |
+| Model | Median and worst | 7 | cell0049 | Bank R512 16/50 | 128 | lat32768 | 248.46 | 0.2183% / 0.9093% | 238.84 | 0.2156% / 0.7639% | blind | pass |
+| Standard | Median | 40 | cell0066 | CC 24/20 | 24 | — | 26.358 | 0.9995% / 2.131% | 23.878 | 1.082% / 1.322% | blind | miss |
+| Standard | Median | 40 | cell0074 | CC 28/20 | 28 | — | 27.378 | 0.8737% / 1.764% | 24.355 | 0.8732% / 1.149% | replacement ‡ | pass |
+| Standard | Median and worst | 13 | cell0092 | CC 36/30 | 36 | — | 37.072 | 0.44% / 0.9494% | 34.389 | 0.4685% / 0.5788% | blind | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0009 | Bank R128 16/15 | 128 | 1.35% | 1.35% | 1.351% / 3.193% |
+| cell0010 | Bank R128 20/15 | 128 | 1.337% | 1.337% | 1.338% / 3.115% |
+| cell0011 | Bank R128 24/15 | 128 | 1.336% | 1.336% | 1.337% / 3.101% |
+| cell0016 | Bank R192 12/15 | 512† | 0.9135% | 0.9135% | 0.9137% / 2.618% |
+| cell0049 | Bank R512 16/50 | 128 | 0.2118% | 0.2156% | 0.2156% / 0.7639% |
+| cell0066 | CC 24/20 | 1024† | 1.082% | 1.083% | 1.083% / 1.323% |
+| cell0074 | CC 28/20 | 1024† | 0.8732% | 0.8734% | 0.8735% / 1.149% |
+| cell0092 | CC 36/30 | 1024† | 0.4682% | 0.4686% | 0.4686% / 0.579% |
+
+![Burgers 3D · blind fixed-size returns](figures/b3-snapshots.png)
+
+### Burgers 3D · Median · blind
+
+Bank R128 16/15 versus CC 24/20. The common return first costs more than the entire model computation at $n=1024$.
+
+![Burgers 3D · Median · blind](figures/b3-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 17.805 | 0.36808 | 2.026% | 18.173 | 1.351% / 3.193% | 23.878 | 0.38015 | 1.567% | 24.258 | 1.082% / 1.322% | 15.49% | — | — | neither |
+| 256† | 17.782 | 1.4124 | 7.36% | 19.19 | 1.35% / 3.195% | 23.923 | 1.4118 | 5.574% | 25.328 | 1.083% / 1.322% | 15.43% | — | — | neither |
+| 512† | 18.037 | 8.1556 | 31.14% | 26.192 | 1.35% / 3.195% | 23.908 | 8.1402 | 25.4% | 32.044 | 1.083% / 1.323% | 6.837% | — | — | neither |
+| 1024† | 17.893 | 56.686 | 76.01% | 74.572 | 1.35% / 3.196% | 23.723 | 56.657 | 70.49% | 80.381 | 1.083% / 1.323% | 5% | — | — | neither |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 128, 256, 512, 1024 | 0.0014 | -0.0013 to 0.0053 |
+| Bank core · all | 128, 256, 512, 1024 | 0.0014 | -0.0014 to 0.0054 |
+| Bank output · all | 128, 256, 512, 1024 | 0.8110 | 0.8099 to 0.8118 |
+| Bank total · all | 128, 256, 512, 1024 | 0.2186 | 0.2124 to 0.2274 |
+| Standard native · all | 128, 256, 512, 1024 | -0.0009 | -0.0027 to 0.0039 |
+| Standard core · all | 128, 256, 512, 1024 | -0.0010 | -0.0028 to 0.0039 |
+| Standard output · all | 128, 256, 512, 1024 | 0.8062 | 0.8055 to 0.8069 |
+| Standard total · all | 128, 256, 512, 1024 | 0.1842 | 0.1747 to 0.1992 |
+
+### Burgers 3D · Median and worst · blind
+
+Bank R512 16/50 versus CC 36/30. The common return never overtakes the model computation on this ladder.
+
+![Burgers 3D · Median and worst · blind](figures/b3-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 238.84 | 0.37877 | 0.1583% | 239.22 | 0.2156% / 0.7639% | 34.389 | 0.38076 | 1.095% | 34.773 | 0.4685% / 0.5788% | 5.494% | 0.14536× | -588% | standard |
+| 256† | 238.22 | 1.4162 | 0.591% | 239.64 | 0.2135% / 0.7586% | 34.322 | 1.41 | 3.946% | 35.728 | 0.4685% / 0.5788% | 5% | 0.14909× | -570.7% | standard |
+| 512† | 237.46 | 8.198 | 3.337% | 245.65 | 0.2155% / 0.7629% | 34.35 | 8.1396 | 19.15% | 42.497 | 0.4686% / 0.5789% | 5% | 0.173× | -478% | standard |
+| 1024† | 238.08 | 57.042 | 19.33% | 295.09 | 0.2149% / 0.761% | 33.992 | 56.659 | 62.51% | 90.642 | 0.4686% / 0.579% | 5% | 0.30717× | -225.6% | standard |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 128, 256, 512, 1024 | -0.0006 | -0.0011 to -0.0001 |
+| Bank core · all | 128, 256, 512, 1024 | -0.0006 | -0.0011 to -0.0001 |
+| Bank output · all | 128, 256, 512, 1024 | 0.8079 | 0.8071 to 0.8084 |
+| Bank total · all | 128, 256, 512, 1024 | 0.0315 | 0.0309 to 0.0360 |
+| Standard native · all | 128, 256, 512, 1024 | -0.0016 | -0.0025 to -0.0007 |
+| Standard core · all | 128, 256, 512, 1024 | -0.0016 | -0.0025 to -0.0007 |
+| Standard output · all | 128, 256, 512, 1024 | 0.8060 | 0.8054 to 0.8066 |
+| Standard total · all | 128, 256, 512, 1024 | 0.1466 | 0.1358 to 0.1613 |
+
+### Burgers 3D ‡ · Median · optimistic
+
+Bank R192 12/15 versus CC 28/20. The common return first costs more than the entire model computation at $n=1024$.
+
+![Burgers 3D ‡ · Median · optimistic](figures/b3-model-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 23.071 | 0.36985 | 1.578% | 23.435 | 0.9136% / 2.604% | 24.355 | 0.38025 | 1.537% | 24.737 | 0.8732% / 1.149% | 18.01% | 1.0556× | +5.263% | tie |
+| 256† | 23.514 | 1.4159 | 5.67% | 24.969 | 0.9135% / 2.621% | 24.239 | 1.4084 | 5.49% | 25.654 | 0.8733% / 1.149% | 11.3% | 1.0274× | +2.668% | tie |
+| 512† | 22.831 | 8.1607 | 26.33% | 30.991 | 0.9137% / 2.618% | 24.502 | 8.1391 | 24.94% | 32.639 | 0.8734% / 1.149% | 7.21% | 1.0532× | +5.05% | tie |
+| 1024† | 23.257 | 56.611 | 70.88% | 79.867 | 0.9136% / 2.622% | 24.447 | 56.654 | 69.85% | 81.109 | 0.8735% / 1.149% | 5% | 1.0155× | +1.531% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 128, 256, 512, 1024 | -0.0003 | -0.0024 to 0.0038 |
+| Bank core · all | 128, 256, 512, 1024 | -0.0003 | -0.0025 to 0.0039 |
+| Bank output · all | 128, 256, 512, 1024 | 0.8100 | 0.8091 to 0.8119 |
+| Bank total · all | 128, 256, 512, 1024 | 0.1873 | 0.1803 to 0.1988 |
+| Standard native · all | 128, 256, 512, 1024 | 0.0011 | -0.0010 to 0.0031 |
+| Standard core · all | 128, 256, 512, 1024 | 0.0011 | -0.0009 to 0.0030 |
+| Standard output · all | 128, 256, 512, 1024 | 0.8063 | 0.8052 to 0.8068 |
+| Standard total · all | 128, 256, 512, 1024 | 0.1829 | 0.1721 to 0.1965 |
+
+## Navier–Stokes 2D · vortex pair
+
+Job [8494259](runs/easyq_1/archive/output/result.json) uses side 64 for the common grid and side 256 for selection. The spectral CN/AB2 reference uses side 128 and 1600 nominal steps. All 5 positive times through $T=0.2$ count. At $n=32768$ the two sample sides are 128, 64, covering 0.001907% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 59 | cell0012 | Bank R12 24/5 | 64 | 96 | 3.6495 | 0.8169% / 1.479% | 4.3235 | 0.7683% / 1.142% | blind | pass |
+| Model | Median and worst | 39 | cell0020 | Bank R16 32/5 | 64 | 96 | 3.9239 | 0.5744% / 0.9446% | 4.525 | 0.5093% / 0.6132% | blind | pass |
+| Standard | Median | 22 | cell0119 | Spectral 20/10 | 20 | — | 1.5148 | 0.813% / 2.867% | 1.7188 | 0.7774% / 2.385% | blind | pass |
+| Standard | Median and worst | 6 | cell0129 | Spectral 24/15 | 24 | — | 1.728 | 0.3137% / 0.9759% | 1.8131 | 0.3057% / 0.6646% | blind | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0012 | Bank R12 24/5 | 256† | 0.7683% | 0.7683% | 0.7683% / 1.142% |
+| cell0020 | Bank R16 32/5 | 32768† | 0.5093% | 0.5093% | 0.5093% / 0.6132% |
+| cell0119 | Spectral 20/10 | 32768† | 0.7774% | 0.7774% | 0.7774% / 2.385% |
+| cell0129 | Spectral 24/15 | 32768† | 0.3057% | 0.3057% | 0.3057% / 0.6646% |
+
+![Navier–Stokes 2D · vortex pair · blind fixed-size returns](figures/easy-snapshots.png)
+
+### Vortex pair · Median · blind
+
+Bank R12 24/5 versus Spectral 20/10. The common return first costs more than the entire model computation at $n=8192$.
+
+![Vortex pair · Median · blind](figures/easy-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256† | 4.3235 | 0.19336 | 4.28% | 4.5183 | 0.7683% / 1.142% | 1.7188 | 0.19322 | 10.03% | 1.926 | 0.7774% / 2.385% | 45.11% | 0.42626× | -134.6% | standard |
+| 512† | 4.2826 | 0.22047 | 4.897% | 4.5019 | 0.7683% / 1.142% | 1.7238 | 0.22518 | 11.5% | 1.9585 | 0.7774% / 2.385% | 47.71% | 0.43504× | -129.9% | standard |
+| 1024† | 4.3432 | 0.32811 | 7.026% | 4.6698 | 0.7683% / 1.142% | 1.7624 | 0.3303 | 15.73% | 2.1004 | 0.7774% / 2.385% | 36.6% | 0.44979× | -122.3% | standard |
+| 2048† | 4.3397 | 0.72531 | 14.32% | 5.0647 | 0.7683% / 1.142% | 1.8079 | 0.73188 | 28.81% | 2.5402 | 0.7774% / 2.385% | 22.4% | 0.50155× | -99.38% | standard |
+| 4096† | 4.2292 | 2.2228 | 34.43% | 6.4557 | 0.7683% / 1.142% | 1.7134 | 2.2348 | 56.64% | 3.9456 | 0.7774% / 2.385% | 41.25% | 0.61119× | -63.62% | standard |
+| 8192† | 4.2544 | 9.7477 | 69.64% | 13.998 | 0.7683% / 1.142% | 1.9061 | 9.8071 | 83.67% | 11.721 | 0.7774% / 2.385% | 10% | 0.83735× | -19.42% | standard |
+| 16384† | 4.2889 | 38.587 | 90% | 42.876 | 0.7683% / 1.142% | 1.9288 | 38.759 | 95.28% | 40.678 | 0.7774% / 2.385% | 5% | 0.94874× | -5.403% | standard |
+| 32768† | 4.1405 | 161.14 | 97.49% | 165.28 | 0.7683% / 1.142% | 1.6551 | 161.79 | 99% | 163.43 | 0.7774% / 2.385% | 5% | 0.98883× | -1.129% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0097 to -0.0005 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0033 | -0.0093 to -0.0005 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7230 | 0.7215 to 0.7235 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3435 | 0.3381 to 0.3461 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0040 | -0.0025 to 0.0088 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0041 | -0.0009 to 0.0088 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7226 | 0.7210 to 0.7234 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4453 | 0.4449 to 0.4470 |
+
+### Vortex pair · Median and worst · blind
+
+Bank R16 32/5 versus Spectral 24/15. The common return first costs more than the entire model computation at $n=8192$.
+
+![Vortex pair · Median and worst · blind](figures/easy-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256† | 4.525 | 0.19188 | 4.067% | 4.7176 | 0.5093% / 0.6132% | 1.8131 | 0.19268 | 9.613% | 2.0043 | 0.3057% / 0.6646% | 53.35% | 0.42486× | -135.4% | standard |
+| 512† | 4.6956 | 0.2211 | 4.499% | 4.9148 | 0.5093% / 0.6132% | 1.8123 | 0.22106 | 10.88% | 2.0321 | 0.3057% / 0.6646% | 43.67% | 0.41346× | -141.9% | standard |
+| 1024† | 4.4102 | 0.32974 | 6.951% | 4.7435 | 0.5093% / 0.6132% | 2.0258 | 0.3305 | 13.97% | 2.3662 | 0.3057% / 0.6646% | 23.36% | 0.49883× | -100.5% | standard |
+| 2048† | 4.492 | 0.72862 | 13.94% | 5.2254 | 0.5093% / 0.6132% | 1.8668 | 0.73494 | 28.26% | 2.6007 | 0.3057% / 0.6646% | 27.18% | 0.4977× | -100.9% | standard |
+| 4096† | 4.5314 | 2.2257 | 32.93% | 6.758 | 0.5093% / 0.6132% | 1.8712 | 2.2332 | 54.35% | 4.1092 | 0.3057% / 0.6646% | 21.5% | 0.60806× | -64.46% | standard |
+| 8192† | 4.4203 | 9.7461 | 68.78% | 14.169 | 0.5093% / 0.6132% | 1.9998 | 9.7939 | 83.08% | 11.788 | 0.3057% / 0.6646% | 13.85% | 0.83196× | -20.2% | standard |
+| 16384† | 4.527 | 38.652 | 89.49% | 43.19 | 0.5093% / 0.6132% | 1.94 | 38.758 | 95.23% | 40.698 | 0.3057% / 0.6646% | 5% | 0.9423× | -6.124% | standard |
+| 32768† | 4.576 | 161.15 | 97.25% | 165.71 | 0.5093% / 0.6132% | 1.8458 | 161.79 | 98.87% | 163.64 | 0.3057% / 0.6646% | 5% | 0.98753× | -1.263% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0008 | -0.0044 to -0.0001 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0008 | -0.0042 to -0.0001 |
+| Bank output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7233 | 0.7222 to 0.7236 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3377 | 0.3339 to 0.3408 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0043 | -0.0031 to 0.0077 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0037 | -0.0033 to 0.0064 |
+| Standard output · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7234 | 0.7228 to 0.7237 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4386 | 0.4342 to 0.4407 |
+
+## Navier–Stokes 2D · double shear
+
+Job [8494257](runs/shearq_1/archive/output/result.json) uses side 512 for the common grid and side 1024 for selection. The spectral strip reference uses side 2048 and 1600 nominal steps. All 5 positive times through $T=0.04$ count. At $n=32768$ the two sample sides are 256, 128, covering 0.007629% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 108 | cell0021 | Bank R8 512/3 | 1024 | 1024 | 2.5781 | 0.8028% / 1.309% | 3.1021 | 1.087% / 1.703% | blind | miss |
+| Model | Median | 108 | cell0014 | Bank R8 288/3 | 1024 | 1024 | 2.8685 | 0.8357% / 1.328% | 3.5196 | 1.133% / 1.654% | attempt | miss |
+| Model | Median | 108 | cell0016 | Bank R8 336/3 | 1024 | 1024 | 2.9311 | 0.8089% / 1.311% | 3.5856 | 1.105% / 1.675% | attempt | miss |
+| Model | Median | 108 | cell0018 | Bank R8 368/3 | 1024 | 1024 | 3.0053 | 0.8033% / 1.308% | 3.5852 | 1.097% / 1.686% | attempt | miss |
+| Model | Median | 108 | cell0142 | Bank R32 512/20 | 1024 | 1024 | 8.576 | 0.1016% / 0.1326% | 8.6139 | 0.107% / 0.1333% | replacement ‡ | pass |
+| Model | Median and worst | 81 | cell0049 | Bank R12 336/5 | 1024 | 1024 | 3.473 | 0.4151% / 0.5737% | 4.1657 | 0.4828% / 0.7325% | blind | pass |
+| Standard | Median | 50 | cell0265 | Strip 512/9 | 512 | — | 1.5377 | 0.7414% / 0.8492% | 1.5875 | 0.9493% / 1.372% | blind | pass |
+| Standard | Median and worst | 39 | cell0265 | Strip 512/9 | 512 | — | 1.5377 | 0.7414% / 0.8492% | 1.5875 | 0.9493% / 1.372% | blind | miss |
+| Standard | Median and worst | 39 | cell0266 | Strip 512/10 | 512 | — | 1.8165 | 0.6075% / 0.7007% | 1.6046 | 0.7706% / 1.147% | attempt | miss |
+| Standard | Median and worst | 39 | cell0238 | Strip 384/9 | 384 | — | 1.8613 | 0.8875% / 0.9811% | 1.7675 | 1.059% / 1.491% | attempt | miss |
+| Standard | Median and worst | 39 | cell0256 | Strip 448/9 | 448 | — | 1.9186 | 0.8076% / 0.9279% | 1.8412 | 0.9915% / 1.379% | attempt | miss |
+| Standard | Median and worst | 39 | cell0268 | Strip 512/20 | 512 | — | 2.1337 | 0.2655% / 0.3088% | 2.0106 | 0.2834% / 0.4036% | replacement ‡ | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0021 | Bank R8 512/3 | 512 | 1.086% | 1.099% | 1.117% / 1.641% |
+| cell0014 | Bank R8 288/3 | 1024 | 1.133% | 1.106% | 1.133% / 1.654% |
+| cell0016 | Bank R8 336/3 | 1024 | 1.105% | 1.083% | 1.105% / 1.675% |
+| cell0018 | Bank R8 368/3 | 1024 | 1.097% | 1.076% | 1.097% / 1.686% |
+| cell0142 | Bank R32 512/20 | 512 | 0.107% | 0.1053% | 0.1076% / 0.1324% |
+| cell0049 | Bank R12 336/5 | 512 | 0.4812% | 0.4807% | 0.4868% / 0.7142% |
+| cell0265 | Strip 512/9 | 512 | 0.9476% | 0.9447% | 0.9476% / 1.372% |
+| cell0266 | Strip 512/10 | 1024 | 0.7706% | 0.7648% | 0.7706% / 1.147% |
+| cell0238 | Strip 384/9 | 1024 | 1.052% | 1.056% | 1.059% / 1.491% |
+| cell0256 | Strip 448/9 | 1024 | 0.9745% | 0.963% | 0.9915% / 1.379% |
+| cell0268 | Strip 512/20 | 4096† | 0.2799% | 0.2808% | 0.2845% / 0.4058% |
+
+![Navier–Stokes 2D · double shear · blind fixed-size returns](figures/shear-snapshots.png)
+
+### Double shear · Median · blind
+
+Bank R8 512/3 versus Strip 512/9. The common return first costs more than the entire model computation at $n=4096$.
+
+![Double shear · Median · blind](figures/shear-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 3.2637 | 0.31617 | 8.835% | 3.5786 | 1.086% / 1.641% | 1.6189 | 0.31812 | 16.44% | 1.9345 | 0.9476% / 1.372% | 38.39% | — | — | standard only |
+| 512 | 3.3724 | 0 | 0% | 3.3724 | 1.117% / 1.641% | 1.5846 | 0 | 0% | 1.5846 | 0.9476% / 1.372% | 34.56% | — | — | standard only |
+| 1024 | 3.1021 | 0.6566 | 17.47% | 3.7585 | 1.087% / 1.703% | 1.5875 | 0.65814 | 29.31% | 2.2455 | 0.9493% / 1.372% | 52.59% | — | — | standard only |
+| 2048† | 3.2111 | 1.6893 | 34.52% | 4.8939 | 1.092% / 1.648% | 1.5376 | 1.6891 | 52.37% | 3.2251 | 0.948% / 1.372% | 21.52% | — | — | standard only |
+| 4096† | 3.1524 | 5.494 | 63.54% | 8.6469 | 1.086% / 1.681% | 1.5473 | 5.4944 | 78.03% | 7.0418 | 0.949% / 1.372% | 25.4% | — | — | standard only |
+| 8192† | 3.2737 | 21.516 | 86.81% | 24.785 | 1.086% / 1.666% | 1.5452 | 21.525 | 93.23% | 23.088 | 0.9486% / 1.372% | 6.569% | — | — | standard only |
+| 16384† | 3.1354 | 84.516 | 96.43% | 87.643 | 1.086% / 1.673% | 1.5756 | 84.402 | 98.16% | 85.98 | 0.9488% / 1.372% | 5% | — | — | standard only |
+| 32768† | 3.1645 | 340.49 | 99.11% | 343.54 | 1.086% / 1.67% | 1.5511 | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | 5% | — | — | standard only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0038 | -0.0057 to 0.0008 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0038 | -0.0057 to 0.0008 |
+| Bank output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7524 | 0.7520 to 0.7528 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4677 | 0.4663 to 0.4710 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7518 | 0.7509 to 0.7521 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5494 | 0.5483 to 0.5506 |
+
+### Double shear · Median and worst · blind
+
+Bank R12 336/5 versus Strip 512/9. The common return first costs more than the entire model computation at $n=4096$.
+
+![Double shear · Median and worst · blind](figures/shear-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 4.4082 | 0.303 | 6.43% | 4.7124 | 0.4812% / 0.713% | 1.6189 | 0.31812 | 16.44% | 1.9345 | 0.9476% / 1.372% | 32.26% | — | — | model only |
+| 512 | 4.1403 | 0 | 0% | 4.1403 | 0.4868% / 0.7142% | 1.5846 | 0 | 0% | 1.5846 | 0.9476% / 1.372% | 19.96% | — | — | model only |
+| 1024 | 4.1657 | 0.649 | 13.48% | 4.8157 | 0.4828% / 0.7325% | 1.5875 | 0.65814 | 29.31% | 2.2455 | 0.9493% / 1.372% | 34.65% | — | — | model only |
+| 2048† | 4.1129 | 1.6863 | 29.07% | 5.8006 | 0.484% / 0.7288% | 1.5376 | 1.6891 | 52.37% | 3.2251 | 0.948% / 1.372% | 21.52% | — | — | model only |
+| 4096† | 4.0673 | 5.5033 | 57.43% | 9.5827 | 0.4831% / 0.7323% | 1.5473 | 5.4944 | 78.03% | 7.0418 | 0.949% / 1.372% | 23.33% | — | — | model only |
+| 8192† | 4.1258 | 21.593 | 84% | 25.707 | 0.4835% / 0.7309% | 1.5452 | 21.525 | 93.23% | 23.088 | 0.9486% / 1.372% | 5.838% | — | — | model only |
+| 16384† | 3.9652 | 84.676 | 95.49% | 88.672 | 0.4833% / 0.7317% | 1.5756 | 84.402 | 98.16% | 85.98 | 0.9488% / 1.372% | 5% | — | — | model only |
+| 32768† | 3.9971 | 343.55 | 98.8% | 347.71 | 0.4834% / 0.7313% | 1.5511 | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | 5% | — | — | model only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0087 | -0.0117 to -0.0014 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0081 | -0.0112 to -0.0013 |
+| Bank output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7570 | 0.7556 to 0.7575 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4376 | 0.4341 to 0.4450 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7518 | 0.7509 to 0.7521 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5494 | 0.5483 to 0.5506 |
+
+### Double shear ‡ · Median · optimistic
+
+Bank R32 512/20 versus Strip 512/9. The common return first costs more than the entire model computation at $n=8192$.
+
+![Double shear ‡ · Median · optimistic](figures/shear-model-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 8.6182 | 0.32006 | 3.579% | 8.9425 | 0.107% / 0.1278% | 1.6189 | 0.31812 | 16.44% | 1.9345 | 0.9476% / 1.372% | 32.26% | 0.21632× | -362.3% | standard |
+| 512 | 8.549 | 0 | 0% | 8.549 | 0.1076% / 0.1324% | 1.5846 | 0 | 0% | 1.5846 | 0.9476% / 1.372% | 15.77% | 0.18535× | -439.5% | standard |
+| 1024 | 8.6139 | 0.65724 | 7.089% | 9.2716 | 0.107% / 0.1333% | 1.5875 | 0.65814 | 29.31% | 2.2455 | 0.9493% / 1.372% | 34.65% | 0.24219× | -312.9% | standard |
+| 2048† | 8.5785 | 1.6904 | 16.46% | 10.271 | 0.107% / 0.1278% | 1.5376 | 1.6891 | 52.37% | 3.2251 | 0.948% / 1.372% | 21.52% | 0.31399× | -218.5% | standard |
+| 4096† | 8.554 | 5.492 | 39.09% | 14.049 | 0.107% / 0.1306% | 1.5473 | 5.4944 | 78.03% | 7.0418 | 0.949% / 1.372% | 8.618% | 0.50123× | -99.51% | standard |
+| 8192† | 8.5594 | 21.514 | 71.51% | 30.084 | 0.107% / 0.1289% | 1.5452 | 21.525 | 93.23% | 23.088 | 0.9486% / 1.372% | 5% | 0.76745× | -30.3% | standard |
+| 16384† | 8.6105 | 84.246 | 90.63% | 92.953 | 0.107% / 0.1297% | 1.5756 | 84.402 | 98.16% | 85.98 | 0.9488% / 1.372% | 5% | 0.92498× | -8.11% | standard |
+| 32768† | 8.5035 | 341.05 | 97.57% | 349.54 | 0.107% / 0.1293% | 1.5511 | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | 5% | 0.98017× | -2.023% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0007 | -0.0013 to 0.0009 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0007 | -0.0013 to 0.0009 |
+| Bank output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7513 | 0.7509 to 0.7524 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3558 | 0.3541 to 0.3565 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0035 | -0.0050 to 0.0096 |
+| Standard output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7518 | 0.7509 to 0.7521 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5494 | 0.5483 to 0.5506 |
+
+### Double shear ‡ · Median and worst · optimistic
+
+Bank R12 336/5 versus Strip 512/20. The common return first costs more than the entire model computation at $n=4096$.
+
+![Double shear ‡ · Median and worst · optimistic](figures/shear-model-strict-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 256 | 4.4082 | 0.303 | 6.43% | 4.7124 | 0.4812% / 0.713% | 1.9732 | 0.32637 | 14.2% | 2.299 | 0.2799% / 0.3833% | 29.32% | 0.48786× | -105% | standard |
+| 512 | 4.1403 | 0 | 0% | 4.1403 | 0.4868% / 0.7142% | 1.9856 | 0 | 0% | 1.9856 | 0.2869% / 0.3943% | 19.96% | 0.47958× | -108.5% | standard |
+| 1024 | 4.1657 | 0.649 | 13.48% | 4.8157 | 0.4828% / 0.7325% | 2.0106 | 0.66768 | 24.9% | 2.6816 | 0.2834% / 0.4036% | 23.93% | 0.55685× | -79.58% | standard |
+| 2048† | 4.1129 | 1.6863 | 29.07% | 5.8006 | 0.484% / 0.7288% | 1.9195 | 1.7008 | 46.84% | 3.6314 | 0.2857% / 0.4048% | 16.11% | 0.62603× | -59.74% | standard |
+| 4096† | 4.0673 | 5.5033 | 57.43% | 9.5827 | 0.4831% / 0.7323% | 1.9029 | 5.5046 | 74.14% | 7.4249 | 0.2845% / 0.4058% | 23.33% | 0.77483× | -29.06% | standard |
+| 8192† | 4.1258 | 21.593 | 84% | 25.707 | 0.4835% / 0.7309% | 2.0107 | 21.551 | 91.5% | 23.553 | 0.2851% / 0.4057% | 5.838% | 0.91622× | -9.144% | standard |
+| 16384† | 3.9652 | 84.676 | 95.49% | 88.672 | 0.4833% / 0.7317% | 1.8413 | 84.53 | 97.84% | 86.394 | 0.2848% / 0.4059% | 5% | 0.9743× | -2.638% | tie |
+| 32768† | 3.9971 | 343.55 | 98.8% | 347.71 | 0.4834% / 0.7313% | 1.9104 | 341.25 | 99.47% | 343.06 | 0.2849% / 0.4058% | 5% | 0.98663× | -1.355% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0087 | -0.0117 to -0.0014 |
+| Bank core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0081 | -0.0112 to -0.0013 |
+| Bank output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7570 | 0.7556 to 0.7575 |
+| Bank total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4376 | 0.4341 to 0.4450 |
+| Standard native · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0053 | -0.0076 to -0.0016 |
+| Standard core · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0053 | -0.0076 to -0.0016 |
+| Standard output · all | 256, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7493 | 0.7490 to 0.7498 |
+| Standard total · all | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5250 | 0.5230 to 0.5275 |
+
+## Navier–Stokes 3D · family B
+
+Job [8494254](runs/hardq_1/archive/output/result.json) uses side 80 for the common grid and side 128 for selection. The spectral CN/AB2 reference uses side 256 and 800 nominal steps. All 5 positive times through $T=0.2$ count. At $n=512$ the two sample sides are 32, 16, covering 0.02747% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Span | Median | 53 | cell0014 | Span R64 44/10 | 64 | 0.98 | 5.6329 | 0.8714% / 2.208% | 6.26 | 1.715% / 2.522% | blind | miss |
+| Span | Median | 53 | cell0019 | Span R64 64/10 | 64 | 0.98 | 5.6511 | 0.7461% / 1.36% | 5.9591 | 1.214% / 2.136% | attempt | miss |
+| Span | Median | 53 | cell0015 | Span R64 48/10 | 64 | 0.98 | 5.6769 | 0.7948% / 1.823% | 6.2841 | 1.493% / 2.383% | attempt | miss |
+| Span | Median | 53 | cell0017 | Span R64 56/10 | 64 | 0.98 | 5.8283 | 0.7483% / 1.495% | 6.3614 | 1.288% / 2.217% | attempt | miss |
+| Span | Median | 53 | cell0087 | Span R112 80/20 | 64 | 0.98 | 11.588 | 0.3062% / 0.694% | 12.299 | 0.4932% / 0.8715% | replacement ‡ | pass |
+| Span | Median and worst | 14 | cell0065 | Span R96 80/15 | 64 | 0.98 | 8.4943 | 0.3676% / 0.8543% | 8.4976 | 0.6548% / 1.148% | blind | miss |
+| Span | Median and worst | 14 | cell0063 | Span R96 64/15 | 64 | 0.98 | 8.5211 | 0.3676% / 0.8543% | 8.3585 | 0.6548% / 1.148% | attempt | miss |
+| Span | Median and worst | 14 | cell0064 | Span R96 72/15 | 64 | 0.98 | 8.9146 | 0.3676% / 0.8543% | 8.9487 | 0.6548% / 1.148% | attempt | miss |
+| Span | Median and worst | 14 | cell0062 | Span R96 60/15 | 64 | 0.98 | 8.9956 | 0.3711% / 0.9183% | 8.8223 | 0.6736% / 1.257% | attempt | miss |
+| Span | Median and worst | 14 | cell0087 | Span R112 80/20 | 64 | 0.98 | 11.588 | 0.3062% / 0.694% | 12.299 | 0.4932% / 0.8715% | replacement ‡ | pass |
+| Head | Median | 36 | cell0109 | Head R96 80/10 | 128 | 584 | 18.702 | 0.3351% / 0.4583% | 18.697 | 0.4413% / 0.6307% | blind | pass |
+| Head | Median and worst | 20 | cell0109 | Head R96 80/10 | 128 | 584 | 18.702 | 0.3351% / 0.4583% | 18.697 | 0.4413% / 0.6307% | blind | pass |
+| Standard | Median | 22 | cell0173 | Spectral 60/40 | 60 | — | 10.698 | 0.9498% / 3.87% | 10.712 | 2.165% / 6.165% | blind | miss |
+| Standard | Median | 22 | cell0182 | Spectral 64/40 | 64 | — | 11.394 | 0.782% / 3.316% | 11.386 | 5.702% / 2.197e+67% | attempt | miss |
+| Standard | Median | 22 | cell0174 | Spectral 60/45 | 60 | — | 11.748 | 0.8699% / 3.818% | 11.712 | 1.999% / 3.766% | attempt | miss |
+| Standard | Median | 22 | cell0183 | Spectral 64/45 | 64 | — | 12.527 | 0.6749% / 2.898% | 12.606 | 1.614% / 7.3% | attempt | miss |
+| Standard | Median | 22 | cell0205 | Spectral 80/120 | 80 | — | 53.876 | 0.1866% / 1.288% | 54.083 | 0.5999% / 1.348% | replacement ‡ | pass |
+| Standard | Median and worst | 0 | cell0205 | Spectral 80/120 | 80 | — | 53.876 | 0.1866% / 1.288% | 54.083 | 0.5999% / 1.348% | diagnostic | miss |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0014 | Span R64 44/10 | 128 | 1.521% | 1.662% | 1.715% / 2.522% |
+| cell0019 | Span R64 64/10 | 128 | 1.162% | 1.214% | 1.214% / 2.136% |
+| cell0015 | Span R64 48/10 | 128 | 1.376% | 1.454% | 1.493% / 2.383% |
+| cell0017 | Span R64 56/10 | 128 | 1.227% | 1.271% | 1.288% / 2.217% |
+| cell0087 | Span R112 80/20 | 256† | 0.4932% | 0.4868% | 0.4997% / 0.8924% |
+| cell0065 | Span R96 80/15 | 128 | 0.6073% | 0.6247% | 0.6548% / 1.148% |
+| cell0063 | Span R96 64/15 | 128 | 0.6073% | 0.6247% | 0.6548% / 1.148% |
+| cell0064 | Span R96 72/15 | 128 | 0.6073% | 0.6247% | 0.6548% / 1.148% |
+| cell0062 | Span R96 60/15 | 128 | 0.6517% | 0.6361% | 0.6736% / 1.257% |
+| cell0109 | Head R96 80/10 | 128 | 0.4375% | 0.4246% | 0.4413% / 0.6307% |
+| cell0173 | Spectral 60/40 | 256† | 2.102% | 2.172% | 2.175% / 6.165% |
+| cell0174 | Spectral 60/45 | 128 | 1.98% | 1.955% | 1.999% / 3.766% |
+| cell0183 | Spectral 64/45 | 128 | 1.596% | 1.472% | 1.614% / 7.3% |
+| cell0205 | Spectral 80/120 | 256† | 0.5785% | 0.5577% | 0.5999% / 1.268% |
+
+![Navier–Stokes 3D · family B · blind fixed-size returns](figures/hard-snapshots.png)
+
+### NS 3D span · Median · blind
+
+Span R64 44/10 versus Spectral 60/40. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D span · Median · blind](figures/hard-span-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 6.26 | 0.92607 | 12.89% | 7.187 | 1.715% / 2.522% | 10.712 | 0.92143 | 7.917% | 11.639 | 2.165% / 6.165% | 8.659% | — | — | neither |
+| 256† | 6.2398 | 4.2029 | 40.25% | 10.441 | 1.699% / 2.522% | 10.693 | 4.2029 | 28.21% | 14.899 | 2.175% / 6.165% | 7.012% | — | — | neither |
+| 512† | 6.2549 | 33.65 | 84.33% | 39.903 | 1.708% / 2.522% | 10.685 | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | 5% | — | — | neither |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Span native · all | 128, 256, 512 | -0.0009 | -0.0019 to 0.0005 |
+| Span core · all | 128, 256, 512 | -0.0002 | -0.0010 to 0.0011 |
+| Span output · all | 128, 256, 512 | 0.8639 | 0.8637 to 0.8642 |
+| Span total · all | 128, 256, 512 | 0.4122 | 0.4119 to 0.4128 |
+| Standard native · all | 128, 256, 512 | -0.0006 | -0.0011 to 0.0005 |
+| Standard core · all | 128, 256, 512 | -0.0006 | -0.0017 to 0.0007 |
+| Standard output · all | 128, 256, 512 | 0.8650 | 0.8649 to 0.8652 |
+| Standard total · all | 128, 256, 512 | 0.3217 | 0.3209 to 0.3224 |
+
+### NS 3D head · Median · blind
+
+Head R96 80/10 versus Spectral 60/40. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D head · Median · blind](figures/hard-head-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 18.697 | 0.93536 | 4.764% | 19.634 | 0.4413% / 0.6307% | 10.712 | 0.92143 | 7.917% | 11.639 | 2.165% / 6.165% | 5.7% | — | — | model only |
+| 256† | 18.69 | 4.2236 | 18.43% | 22.921 | 0.4375% / 0.6497% | 10.693 | 4.2029 | 28.21% | 14.899 | 2.175% / 6.165% | 5% | — | — | model only |
+| 512† | 18.649 | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 10.685 | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | 5% | — | — | model only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Head native · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head core · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head output · all | 128, 256, 512 | 0.8617 | 0.8608 to 0.8626 |
+| Head total · all | 128, 256, 512 | 0.2357 | 0.2353 to 0.2361 |
+| Standard native · all | 128, 256, 512 | -0.0006 | -0.0011 to 0.0005 |
+| Standard core · all | 128, 256, 512 | -0.0006 | -0.0017 to 0.0007 |
+| Standard output · all | 128, 256, 512 | 0.8650 | 0.8649 to 0.8652 |
+| Standard total · all | 128, 256, 512 | 0.3217 | 0.3209 to 0.3224 |
+
+### NS 3D span · Median and worst · blind
+
+Span R96 80/15 versus Spectral 80/120. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D span · Median and worst · blind](figures/hard-span-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 8.4976 | 0.94157 | 9.971% | 9.4432 | 0.6548% / 1.148% | 54.083 | 0.93893 | 1.706% | 55.027 | 0.5999% / 1.348% | 7.371% | — | — | neither |
+| 256† | 8.5012 | 4.2199 | 33.17% | 12.721 | 0.6252% / 1.161% | 54.03 | 4.2234 | 7.25% | 58.252 | 0.5999% / 1.268% | 5% | — | — | neither |
+| 512† | 8.5095 | 33.67 | 79.82% | 42.184 | 0.6398% / 1.153% | 54.01 | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | 5% | — | — | neither |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Span native · all | 128, 256, 512 | 0.0003 | -0.0014 to 0.0015 |
+| Span core · all | 128, 256, 512 | 0.0003 | -0.0014 to 0.0015 |
+| Span output · all | 128, 256, 512 | 0.8600 | 0.8593 to 0.8614 |
+| Span total · all | 128, 256, 512 | 0.3599 | 0.3587 to 0.3607 |
+| Standard native · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard core · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard output · all | 128, 256, 512 | 0.8608 | 0.8605 to 0.8613 |
+| Standard total · all | 128, 256, 512 | 0.1121 | 0.1120 to 0.1124 |
+
+### NS 3D head · Median and worst · blind
+
+Head R96 80/10 versus Spectral 80/120. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D head · Median and worst · blind](figures/hard-head-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 18.697 | 0.93536 | 4.764% | 19.634 | 0.4413% / 0.6307% | 54.083 | 0.93893 | 1.706% | 55.027 | 0.5999% / 1.348% | 5% | — | — | model only |
+| 256† | 18.69 | 4.2236 | 18.43% | 22.921 | 0.4375% / 0.6497% | 54.03 | 4.2234 | 7.25% | 58.252 | 0.5999% / 1.268% | 5% | — | — | model only |
+| 512† | 18.649 | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 54.01 | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | 5% | — | — | model only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Head native · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head core · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head output · all | 128, 256, 512 | 0.8617 | 0.8608 to 0.8626 |
+| Head total · all | 128, 256, 512 | 0.2357 | 0.2353 to 0.2361 |
+| Standard native · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard core · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard output · all | 128, 256, 512 | 0.8608 | 0.8605 to 0.8613 |
+| Standard total · all | 128, 256, 512 | 0.1121 | 0.1120 to 0.1124 |
+
+### NS 3D span ‡ · Median · optimistic
+
+Span R112 80/20 versus Spectral 80/120. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D span ‡ · Median · optimistic](figures/hard-span-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 12.299 | 0.94216 | 7.116% | 13.239 | 0.4932% / 0.8715% | 54.083 | 0.93893 | 1.706% | 55.027 | 0.5999% / 1.348% | 5% | 4.1562× | +75.94% | model |
+| 256† | 12.284 | 4.2189 | 25.57% | 16.499 | 0.4997% / 0.8924% | 54.03 | 4.2234 | 7.25% | 58.252 | 0.5999% / 1.268% | 5% | 3.5306× | +71.68% | model |
+| 512† | 12.279 | 33.672 | 73.27% | 45.955 | 0.4949% / 0.8777% | 54.01 | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | 5% | 1.9086× | +47.6% | model |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Span native · all | 128, 256, 512 | -0.0004 | -0.0016 to 0.0008 |
+| Span core · all | 128, 256, 512 | -0.0004 | -0.0016 to 0.0008 |
+| Span output · all | 128, 256, 512 | 0.8599 | 0.8596 to 0.8616 |
+| Span total · all | 128, 256, 512 | 0.2992 | 0.2985 to 0.3001 |
+| Standard native · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard core · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard output · all | 128, 256, 512 | 0.8608 | 0.8605 to 0.8613 |
+| Standard total · all | 128, 256, 512 | 0.1121 | 0.1120 to 0.1124 |
+
+### NS 3D head ‡ · Median · optimistic
+
+Head R96 80/10 versus Spectral 80/120. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D head ‡ · Median · optimistic](figures/hard-head-median-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 18.697 | 0.93536 | 4.764% | 19.634 | 0.4413% / 0.6307% | 54.083 | 0.93893 | 1.706% | 55.027 | 0.5999% / 1.348% | 5% | 2.8026× | +64.32% | model |
+| 256† | 18.69 | 4.2236 | 18.43% | 22.921 | 0.4375% / 0.6497% | 54.03 | 4.2234 | 7.25% | 58.252 | 0.5999% / 1.268% | 5% | 2.5414× | +60.65% | model |
+| 512† | 18.649 | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 54.01 | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | 5% | 1.6759× | +40.33% | model |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Head native · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head core · all | 128, 256, 512 | -0.0006 | -0.0015 to 0.0000 |
+| Head output · all | 128, 256, 512 | 0.8617 | 0.8608 to 0.8626 |
+| Head total · all | 128, 256, 512 | 0.2357 | 0.2353 to 0.2361 |
+| Standard native · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard core · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard output · all | 128, 256, 512 | 0.8608 | 0.8605 to 0.8613 |
+| Standard total · all | 128, 256, 512 | 0.1121 | 0.1120 to 0.1124 |
+
+### NS 3D span ‡ · Median and worst · optimistic
+
+Span R112 80/20 versus Spectral 80/120. The common return first costs more than the entire model computation at $n=512$.
+
+![NS 3D span ‡ · Median and worst · optimistic](figures/hard-span-strict-fallback.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 12.299 | 0.94216 | 7.116% | 13.239 | 0.4932% / 0.8715% | 54.083 | 0.93893 | 1.706% | 55.027 | 0.5999% / 1.348% | 5% | — | — | model only |
+| 256† | 12.284 | 4.2189 | 25.57% | 16.499 | 0.4997% / 0.8924% | 54.03 | 4.2234 | 7.25% | 58.252 | 0.5999% / 1.268% | 5% | — | — | model only |
+| 512† | 12.279 | 33.672 | 73.27% | 45.955 | 0.4949% / 0.8777% | 54.01 | 33.681 | 38.4% | 87.709 | 0.5999% / 1.326% | 5% | — | — | model only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Span native · all | 128, 256, 512 | -0.0004 | -0.0016 to 0.0008 |
+| Span core · all | 128, 256, 512 | -0.0004 | -0.0016 to 0.0008 |
+| Span output · all | 128, 256, 512 | 0.8599 | 0.8596 to 0.8616 |
+| Span total · all | 128, 256, 512 | 0.2992 | 0.2985 to 0.3001 |
+| Standard native · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard core · all | 128, 256, 512 | -0.0003 | -0.0006 to -0.0000 |
+| Standard output · all | 128, 256, 512 | 0.8608 | 0.8605 to 0.8613 |
+| Standard total · all | 128, 256, 512 | 0.1121 | 0.1120 to 0.1124 |
+
+## Vlasov–Poisson 4D · Landau
+
+Job [8494253](runs/landauq_1/archive/output/result.json) uses side 80 for the common grid and side 128 for selection. The spectral Strang reference uses side 128 and 1024 nominal steps. All 2 positive times through $T=16$ count. At $n=288$ the two sample sides are 32, 16, covering 0.01619% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 30 | cell0043 | Bank R16 80/256 | parameters | 96 | 20.658 | 0.8813% / 0.9756% | 21.48 | 0.8818% / 0.9304% | blind | pass |
+| Model | Median and worst | 26 | cell0043 | Bank R16 80/256 | parameters | 96 | 20.658 | 0.8813% / 0.9756% | 21.48 | 0.8818% / 0.9304% | blind | pass |
+| Standard | Median | 40 | cell0097 | Spectral Strang 44/56 | 44 | — | 39.31 | 0.8642% / 0.9634% | 39.342 | 0.8418% / 0.918% | blind | pass |
+| Standard | Median and worst | 40 | cell0097 | Spectral Strang 44/56 | 44 | — | 39.31 | 0.8642% / 0.9634% | 39.342 | 0.8418% / 0.918% | blind | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0043 | Bank R16 80/256 | 64 | 0.4928% | 1.078% | 1.078% / 1.087% |
+| cell0097 | Spectral Strang 44/56 | 160† | 0.8371% | 0.8659% | 0.8659% / 0.9151% |
+
+![Vlasov–Poisson 4D · Landau · blind fixed-size returns](figures/landau-snapshots.png)
+
+### Landau · Median · blind
+
+Bank R16 80/256 versus Spectral Strang 44/56. The common return first costs more than the entire model computation at $n=192$.
+
+![Landau · Median · blind](figures/landau-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | 21.412 | 0.86511 | 3.883% | 22.278 | 0.4928% / 0.5734% | 39.308 | 0.84817 | 2.112% | 40.16 | 0.8371% / 0.9129% | 5% | 1.8027× | +44.53% | model |
+| 64 | 21.553 | 1.5857 | 6.854% | 23.135 | 1.078% / 1.087% | 39.326 | 1.5785 | 3.86% | 40.896 | 0.8638% / 0.9129% | 5.135% | — | — | standard only |
+| 96 | 21.464 | 4.2237 | 16.45% | 25.684 | 0.968% / 0.9823% | 39.363 | 4.2382 | 9.721% | 43.597 | 0.8589% / 0.9129% | 5% | 1.6975× | +41.09% | model |
+| 128† | 21.48 | 10.131 | 32.05% | 31.611 | 0.8818% / 0.9304% | 39.342 | 10.195 | 20.58% | 49.541 | 0.8418% / 0.918% | 5% | 1.5672× | +36.19% | model |
+| 160† | 21.52 | 21.458 | 49.93% | 42.973 | 1.038% / 1.057% | 39.351 | 21.671 | 35.51% | 61.02 | 0.8659% / 0.9151% | 5% | — | — | standard only |
+| 192† | 21.417 | 35.269 | 62.2% | 56.7 | 0.7609% / 0.828% | 39.388 | 35.221 | 47.21% | 74.606 | 0.8429% / 0.9191% | 5% | 1.3158× | +24% | model |
+| 224† | 21.355 | 53.768 | 71.56% | 75.141 | 0.9276% / 0.9686% | 39.439 | 53.727 | 57.69% | 93.129 | 0.8425% / 0.9174% | 5% | 1.2394× | +19.32% | model |
+| 256† | 21.657 | 75.718 | 77.76% | 97.369 | 1.02% / 1.043% | 39.351 | 75.572 | 65.77% | 114.91 | 0.8623% / 0.9157% | 5% | — | — | standard only |
+| 288† | 21.33 | 127.63 | 85.58% | 149.13 | 1.063% / 1.074% | 39.343 | 128.4 | 76.6% | 167.63 | 0.865% / 0.9142% | 5% | — | — | standard only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · below 192 | 32, 64, 96, 128, 160 | 0.0005 | -0.0009 to 0.0013 |
+| Bank core · below 192 | 32, 64, 96, 128, 160 | 0.0005 | -0.0009 to 0.0013 |
+| Bank output · below 192 | 32, 64, 96, 128, 160 | 0.4971 | 0.4957 to 0.4985 |
+| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.0911 | 0.0901 to 0.0919 |
+| Bank native · 192 and up | 192, 224, 256, 288 | 0.0006 | -0.0031 to 0.0032 |
+| Bank core · 192 and up | 192, 224, 256, 288 | 0.0006 | -0.0031 to 0.0032 |
+| Bank output · 192 and up | 192, 224, 256, 288 | 0.7728 | 0.7703 to 0.7747 |
+| Bank total · 192 and up | 192, 224, 256, 288 | 0.5797 | 0.5788 to 0.5805 |
+| Standard native · below 192 | 32, 64, 96, 128, 160 | 0.0002 | -0.0000 to 0.0003 |
+| Standard core · below 192 | 32, 64, 96, 128, 160 | 0.0002 | 0.0000 to 0.0003 |
+| Standard output · below 192 | 32, 64, 96, 128, 160 | 0.5017 | 0.5007 to 0.5022 |
+| Standard total · below 192 | 32, 64, 96, 128, 160 | 0.0572 | 0.0570 to 0.0573 |
+| Standard native · 192 and up | 192, 224, 256, 288 | -0.0011 | -0.0016 to 0.0000 |
+| Standard core · 192 and up | 192, 224, 256, 288 | -0.0010 | -0.0014 to 0.0000 |
+| Standard output · 192 and up | 192, 224, 256, 288 | 0.7765 | 0.7715 to 0.7787 |
+| Standard total · 192 and up | 192, 224, 256, 288 | 0.4832 | 0.4799 to 0.4854 |
+
+### Landau · Median and worst · blind
+
+Bank R16 80/256 versus Spectral Strang 44/56. The common return first costs more than the entire model computation at $n=192$.
+
+![Landau · Median and worst · blind](figures/landau-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | 21.412 | 0.86511 | 3.883% | 22.278 | 0.4928% / 0.5734% | 39.308 | 0.84817 | 2.112% | 40.16 | 0.8371% / 0.9129% | 5% | 1.8027× | +44.53% | model |
+| 64 | 21.553 | 1.5857 | 6.854% | 23.135 | 1.078% / 1.087% | 39.326 | 1.5785 | 3.86% | 40.896 | 0.8638% / 0.9129% | 5.135% | — | — | standard only |
+| 96 | 21.464 | 4.2237 | 16.45% | 25.684 | 0.968% / 0.9823% | 39.363 | 4.2382 | 9.721% | 43.597 | 0.8589% / 0.9129% | 5% | 1.6975× | +41.09% | model |
+| 128† | 21.48 | 10.131 | 32.05% | 31.611 | 0.8818% / 0.9304% | 39.342 | 10.195 | 20.58% | 49.541 | 0.8418% / 0.918% | 5% | 1.5672× | +36.19% | model |
+| 160† | 21.52 | 21.458 | 49.93% | 42.973 | 1.038% / 1.057% | 39.351 | 21.671 | 35.51% | 61.02 | 0.8659% / 0.9151% | 5% | — | — | standard only |
+| 192† | 21.417 | 35.269 | 62.2% | 56.7 | 0.7609% / 0.828% | 39.388 | 35.221 | 47.21% | 74.606 | 0.8429% / 0.9191% | 5% | 1.3158× | +24% | model |
+| 224† | 21.355 | 53.768 | 71.56% | 75.141 | 0.9276% / 0.9686% | 39.439 | 53.727 | 57.69% | 93.129 | 0.8425% / 0.9174% | 5% | 1.2394× | +19.32% | model |
+| 256† | 21.657 | 75.718 | 77.76% | 97.369 | 1.02% / 1.043% | 39.351 | 75.572 | 65.77% | 114.91 | 0.8623% / 0.9157% | 5% | — | — | standard only |
+| 288† | 21.33 | 127.63 | 85.58% | 149.13 | 1.063% / 1.074% | 39.343 | 128.4 | 76.6% | 167.63 | 0.865% / 0.9142% | 5% | — | — | standard only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · below 192 | 32, 64, 96, 128, 160 | 0.0005 | -0.0009 to 0.0013 |
+| Bank core · below 192 | 32, 64, 96, 128, 160 | 0.0005 | -0.0009 to 0.0013 |
+| Bank output · below 192 | 32, 64, 96, 128, 160 | 0.4971 | 0.4957 to 0.4985 |
+| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.0911 | 0.0901 to 0.0919 |
+| Bank native · 192 and up | 192, 224, 256, 288 | 0.0006 | -0.0031 to 0.0032 |
+| Bank core · 192 and up | 192, 224, 256, 288 | 0.0006 | -0.0031 to 0.0032 |
+| Bank output · 192 and up | 192, 224, 256, 288 | 0.7728 | 0.7703 to 0.7747 |
+| Bank total · 192 and up | 192, 224, 256, 288 | 0.5797 | 0.5788 to 0.5805 |
+| Standard native · below 192 | 32, 64, 96, 128, 160 | 0.0002 | -0.0000 to 0.0003 |
+| Standard core · below 192 | 32, 64, 96, 128, 160 | 0.0002 | 0.0000 to 0.0003 |
+| Standard output · below 192 | 32, 64, 96, 128, 160 | 0.5017 | 0.5007 to 0.5022 |
+| Standard total · below 192 | 32, 64, 96, 128, 160 | 0.0572 | 0.0570 to 0.0573 |
+| Standard native · 192 and up | 192, 224, 256, 288 | -0.0011 | -0.0016 to 0.0000 |
+| Standard core · 192 and up | 192, 224, 256, 288 | -0.0010 | -0.0014 to 0.0000 |
+| Standard output · 192 and up | 192, 224, 256, 288 | 0.7765 | 0.7715 to 0.7787 |
+| Standard total · 192 and up | 192, 224, 256, 288 | 0.4832 | 0.4799 to 0.4854 |
+
+## Vlasov–Poisson 4D · two-stream
+
+Job [8494255](runs/streamq_1/archive/output/result.json) uses side 80 for the common grid and side 128 for selection. The spectral Strang reference uses side 128 and 1024 nominal steps. All 2 positive times through $T=16$ count. At $n=288$ the two sample sides are 32, 16, covering 0.01619% of the nodes.
+
+### Selections and attempted replacements
+
+| Side | Rule | Dev passes | ID | Setting | Input n | Quadrature | Dev ms | Dev median / worst | Evaluation ms | Evaluation median / worst | Use | Evaluation |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | Median | 28 | cell0047 | Bank R16 32/128 | parameters | 96 | 14.623 | 0.8451% / 0.9706% | 15.111 | 0.7714% / 0.8969% | blind | pass |
+| Model | Median and worst | 25 | cell0047 | Bank R16 32/128 | parameters | 96 | 14.623 | 0.8451% / 0.9706% | 15.111 | 0.7714% / 0.8969% | blind | pass |
+| Standard | Median | 29 | cell0104 | Spectral Strang 32/88 | 32 | — | 20.818 | 0.9115% / 1.064% | 20.767 | 0.822% / 0.9776% | blind | pass |
+| Standard | Median and worst | 28 | cell0105 | Spectral Strang 32/96 | 32 | — | 22.483 | 0.8274% / 0.9827% | 22.479 | 0.736% / 0.895% | blind | pass |
+
+### Where the shifted sample changed the score most
+
+For each evaluated setting, this shows the largest shifted minus aligned median across the tested sizes. The combined error takes the worse sample within each case before aggregating.
+
+| Dev ID | Setting | n | Aligned median | Shifted median | Combined median / worst |
+| --- | --- | --- | --- | --- | --- |
+| cell0047 | Bank R16 32/128 | 96 | 0.7714% | 0.7903% | 0.7903% / 0.9202% |
+| cell0104 | Spectral Strang 32/88 | 64 | 0.6741% | 0.9498% | 0.9498% / 1.179% |
+| cell0105 | Spectral Strang 32/96 | 64 | 0.5655% | 0.8759% | 0.8759% / 1.111% |
+
+![Vlasov–Poisson 4D · two-stream · blind fixed-size returns](figures/stream-snapshots.png)
+
+### Two-stream · Median · blind
+
+Bank R16 32/128 versus Spectral Strang 32/88. The common return first costs more than the entire model computation at $n=160$.
+
+![Two-stream · Median · blind](figures/stream-model-median-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | 15.048 | 0.85745 | 5.39% | 15.907 | 0.7714% / 0.8969% | 20.774 | 0.85795 | 3.966% | 21.63 | 0.6741% / 0.7303% | 5.419% | 1.3598× | +26.46% | model |
+| 64 | 14.868 | 1.5673 | 9.536% | 16.436 | 0.7737% / 0.9499% | 20.878 | 1.576 | 7.019% | 22.453 | 0.9498% / 1.179% | 5% | 1.366× | +26.8% | model |
+| 96 | 14.97 | 4.257 | 22.15% | 19.221 | 0.7903% / 0.9202% | 20.743 | 4.2507 | 17.01% | 24.993 | 0.8904% / 1.088% | 6.577% | 1.3003× | +23.09% | model |
+| 128† | 15.111 | 10.26 | 40.44% | 25.372 | 0.7714% / 0.8969% | 20.767 | 10.26 | 33.06% | 31.031 | 0.822% / 0.9776% | 7.04% | 1.2231× | +18.24% | model |
+| 160† | 15.083 | 21.739 | 59.03% | 36.828 | 0.7714% / 0.9042% | 20.864 | 21.744 | 51.02% | 42.619 | 0.9263% / 1.142% | 5% | 1.1572× | +13.59% | model |
+| 192† | 15.003 | 35.351 | 70.19% | 50.363 | 0.7714% / 0.8969% | 20.88 | 35.359 | 62.86% | 56.246 | 0.7506% / 0.8612% | 5% | 1.1168× | +10.46% | model |
+| 224† | 14.982 | 53.925 | 78.16% | 68.989 | 0.7714% / 0.8969% | 20.855 | 53.896 | 72.09% | 74.761 | 0.8519% / 1.025% | 5% | 1.0837× | +7.721% | model |
+| 256† | 15.064 | 75.908 | 83.52% | 90.882 | 0.7714% / 0.8969% | 20.888 | 75.932 | 78.44% | 96.797 | 0.9138% / 1.123% | 5% | 1.0651× | +6.111% | model |
+| 288† | 14.979 | 127.87 | 89.63% | 142.67 | 0.7714% / 0.9353% | 20.848 | 128.14 | 86.01% | 148.98 | 0.9423% / 1.167% | 5% | 1.0442× | +4.236% | tie |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · below 192 | 32, 64, 96, 128, 160 | 0.0008 | -0.0000 to 0.0015 |
+| Bank core · below 192 | 32, 64, 96, 128, 160 | 0.0009 | -0.0000 to 0.0014 |
+| Bank output · below 192 | 32, 64, 96, 128, 160 | 0.5012 | 0.5008 to 0.5013 |
+| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.1185 | 0.1173 to 0.1194 |
+| Bank native · 192 and up | 192, 224, 256, 288 | 0.0001 | -0.0058 to 0.0048 |
+| Bank core · 192 and up | 192, 224, 256, 288 | 0.0002 | -0.0052 to 0.0046 |
+| Bank output · 192 and up | 192, 224, 256, 288 | 0.7725 | 0.7702 to 0.7747 |
+| Bank total · 192 and up | 192, 224, 256, 288 | 0.6240 | 0.6216 to 0.6272 |
+| Standard native · below 192 | 32, 64, 96, 128, 160 | 0.0002 | -0.0002 to 0.0009 |
+| Standard core · below 192 | 32, 64, 96, 128, 160 | 0.0002 | -0.0003 to 0.0007 |
+| Standard output · below 192 | 32, 64, 96, 128, 160 | 0.5009 | 0.5005 to 0.5010 |
+| Standard total · below 192 | 32, 64, 96, 128, 160 | 0.0940 | 0.0937 to 0.0945 |
+| Standard native · 192 and up | 192, 224, 256, 288 | -0.0008 | -0.0018 to 0.0016 |
+| Standard core · 192 and up | 192, 224, 256, 288 | -0.0005 | -0.0017 to 0.0018 |
+| Standard output · 192 and up | 192, 224, 256, 288 | 0.7736 | 0.7726 to 0.7768 |
+| Standard total · 192 and up | 192, 224, 256, 288 | 0.5834 | 0.5819 to 0.5868 |
+
+### Two-stream · Median and worst · blind
+
+Bank R16 32/128 versus Spectral Strang 32/96. The common return first costs more than the entire model computation at $n=160$.
+
+![Two-stream · Median and worst · blind](figures/stream-model-strict-blind.png)
+
+| n | Model before | Output | Share | Total | Median / worst | Standard before | Output | Share | Total | Median / worst | Band | Ratio | Margin | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 32 | 15.048 | 0.85745 | 5.39% | 15.907 | 0.7714% / 0.8969% | 22.535 | 0.86406 | 3.693% | 23.396 | 0.5655% / 0.614% | 5.419% | 1.4708× | +32.01% | model |
+| 64 | 14.868 | 1.5673 | 9.536% | 16.436 | 0.7737% / 0.9499% | 22.491 | 1.5717 | 6.534% | 24.056 | 0.8759% / 1.111% | 5% | — | — | model only |
+| 96 | 14.97 | 4.257 | 22.15% | 19.221 | 0.7903% / 0.9202% | 22.539 | 4.252 | 15.87% | 26.795 | 0.8108% / 1.013% | 6.577% | — | — | model only |
+| 128† | 15.111 | 10.26 | 40.44% | 25.372 | 0.7714% / 0.8969% | 22.479 | 10.263 | 31.35% | 32.741 | 0.736% / 0.895% | 7.04% | 1.2905× | +22.51% | model |
+| 160† | 15.083 | 21.739 | 59.03% | 36.828 | 0.7714% / 0.9042% | 22.446 | 21.75 | 49.2% | 44.204 | 0.8506% / 1.072% | 5% | — | — | model only |
+| 192† | 15.003 | 35.351 | 70.19% | 50.363 | 0.7714% / 0.8969% | 22.486 | 35.347 | 61.13% | 57.822 | 0.6555% / 0.7664% | 5% | 1.1481× | +12.9% | model |
+| 224† | 14.982 | 53.925 | 78.16% | 68.989 | 0.7714% / 0.8969% | 22.518 | 53.954 | 70.54% | 76.483 | 0.7692% / 0.9468% | 5% | 1.1086× | +9.798% | model |
+| 256† | 15.064 | 75.908 | 83.52% | 90.882 | 0.7714% / 0.8969% | 22.513 | 75.984 | 77.13% | 98.509 | 0.8369% / 1.051% | 5% | — | — | model only |
+| 288† | 14.979 | 127.87 | 89.63% | 142.67 | 0.7714% / 0.9353% | 22.491 | 128.06 | 85.06% | 150.56 | 0.8678% / 1.099% | 5% | — | — | model only |
+
+| Clock | Fitted n | $\alpha$ | Case interval |
+| --- | --- | --- | --- |
+| Bank native · below 192 | 32, 64, 96, 128, 160 | 0.0008 | -0.0000 to 0.0015 |
+| Bank core · below 192 | 32, 64, 96, 128, 160 | 0.0009 | -0.0000 to 0.0014 |
+| Bank output · below 192 | 32, 64, 96, 128, 160 | 0.5012 | 0.5008 to 0.5013 |
+| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.1185 | 0.1173 to 0.1194 |
+| Bank native · 192 and up | 192, 224, 256, 288 | 0.0001 | -0.0058 to 0.0048 |
+| Bank core · 192 and up | 192, 224, 256, 288 | 0.0002 | -0.0052 to 0.0046 |
+| Bank output · 192 and up | 192, 224, 256, 288 | 0.7725 | 0.7702 to 0.7747 |
+| Bank total · 192 and up | 192, 224, 256, 288 | 0.6240 | 0.6216 to 0.6272 |
+| Standard native · below 192 | 32, 64, 96, 128, 160 | -0.0005 | -0.0008 to 0.0001 |
+| Standard core · below 192 | 32, 64, 96, 128, 160 | -0.0005 | -0.0008 to 0.0001 |
+| Standard output · below 192 | 32, 64, 96, 128, 160 | 0.5000 | 0.4998 to 0.5002 |
+| Standard total · below 192 | 32, 64, 96, 128, 160 | 0.0883 | 0.0881 to 0.0887 |
+| Standard native · 192 and up | 192, 224, 256, 288 | 0.0000 | -0.0027 to 0.0020 |
+| Standard core · 192 and up | 192, 224, 256, 288 | 0.0001 | -0.0025 to 0.0025 |
+| Standard output · 192 and up | 192, 224, 256, 288 | 0.7735 | 0.7723 to 0.7738 |
+| Standard total · 192 and up | 192, 224, 256, 288 | 0.5730 | 0.5714 to 0.5738 |
+
+## Historical native and fixed-schedule measurements
+
+These historical runs use the original aligned references, steps and cases. They are separate from the blind comparison. The original reference sides and step counts are in [the plan](plan.json). Projected memory stops are estimates. The previous full direct ladders and paired tiling experiment remain at Git revision `09381df4f3`. Its rankings and Landau claims above the old reference are superseded.
 
 | Family | Returned n | Largest native n meeting the original median target | Next n | Output alone GB | Stop |
 | --- | --- | --- | --- | --- | --- |
@@ -51,1505 +1495,6 @@ These are the largest grids returned on the registered ladders. The next output 
 | Navier–Stokes 3D · family B | 512† | Spectral 256†, FD-FFT 512†, FD MG-PCG —, FD CG — | 1024 | 154.62 | projected memory |
 | Vlasov–Poisson 4D · Landau | 288† | Spectral Strang 192†, Centered Strang 192† | 320 | 167.77 | projected memory |
 | Vlasov–Poisson 4D · two-stream | 288† | Spectral Strang 192†, Centered Strang 192† | 320 | 167.77 | projected memory |
-
-## What changed from the first report
-
-The original 10 of 45 count is retired. It charged the model for evaluating every point, gave the comparator a coarse output option and treated small differences as wins. The revised comparison also changes working inputs, grids, schedules and sampled nodes. Its change in win count cannot be assigned to a single modification.
-
-Burgers in three dimensions was a **loss for full bank evaluation**. Originally CC on side 32 scored 1.185%* on evaluation, so the no-fallback rule left the comparison unclassified. Native CC beat the direct model wherever both qualified. On fresh cases at $n$ = 128, 256, 512, 1024 the direct model took 31.06× to 5,187.43× as long as coarse CC. With coarse output on both sides at $n=1024$, the bank margin is +1.173% (ratio 1.0119×). Charging both sides for input conversion changes that margin to +0.4768% (ratio 1.0048×). The narrow advantage depends on input staging.
-
-In a paired check on job 8491904, the tiled vortex decoder was 8.366× to 13.709× faster on the largest three common sizes. At $n=4096$ decode fell from 54.311 to 3.9616 ms. The old implementation scattered modes into a full complex grid for a two-dimensional inverse transform. The replacement uses a one-dimensional inverse transform and evaluates the other coordinate by matrix multiplication. Large fields are returned in strips. The change also reduces workspace. The old flat vortex decode fit is withdrawn.
-
-| n | Old decode ms | Tiled decode ms | Speed factor | Old total ms | Tiled total ms | Old median / worst* | Tiled median / worst* |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 53.472 | 0.18265 | 292.751× | 60.86 | 7.5191 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 512 | 52.46 | 0.21264 | 246.712× | 60.017 | 7.367 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 1024 | 52.909 | 0.28447 | 185.992× | 60.46 | 7.6656 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 2048 | 52.759 | 3.7933 | 13.908× | 60.356 | 10.38 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 4096 | 54.311 | 3.9616 | 13.709× | 61.11 | 11.515 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 8192 | 81.921 | 8.6124 | 9.512× | 88.835 | 15.32 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-| 16384 | 224.65 | 26.852 | 8.366× | 231.67 | 34.216 | 0.09171% / 0.09583% | 0.09171% / 0.09583% |
-
-## Which side was faster at each size?
-
-Each row compares the bank with the fastest standard solver meeting the sampled median target. Bank n and source n are the two sides before interpolation. A double dagger marks a replacement after a miss or a source too large for the requested output.
-
-### Burgers 2D · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 24 | 20.91 | 0.4428% / 0.5531% | CC | 48 | 30.408 | 0.2885% / 1.624% | 1.4542× | +31.24% | model |
-| 512 | 24 | 21.024 | 0.4445% / 0.5611% | CC | 48 | 30.378 | 0.2881% / 1.63% | 1.4449× | +30.79% | model |
-| 1024 | 24 | 21.112 | 0.4444% / 0.5586% | CC | 48 | 30.404 | 0.2885% / 1.629% | 1.4401× | +30.56% | model |
-| 2048† | 24 | 21.186 | 0.4446% / 0.5605% | CC | 48 | 31.001 | 0.2884% / 1.63% | 1.4633× | +31.66% | model |
-| 4096† | 24 | 21.862 | 0.4446% / 0.5598% | CC | 48 | 31.126 | 0.2885% / 1.63% | 1.4238× | +29.76% | model |
-| 8192† | 24 | 23.913 | 0.4446% / 0.5602% | CC | 48 | 33.978 | 0.2885% / 1.63% | 1.4209× | +29.62% | model |
-| 16384† | 24 | 32.651 | 0.4446% / 0.5601% | CC | 48 | 41.945 | 0.2885% / 1.63% | 1.2847× | +22.16% | model |
-| 32768† | 24 | 66.982 | 0.4446% / 0.5602% | CC | 48 | 76.661 | 0.2885% / 1.63% | 1.1445× | +12.63% | model |
-
-### Burgers 3D · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 16 | 23.292 | 0.8114% / 1.03% | CC | 28 | 21.919 | 0.8351% / 1.042% | 0.94106× | -6.263% | standard |
-| 256† | 16 | 24.014 | 0.8114% / 1.034% | CC | 28 | 22.89 | 0.8351% / 1.041% | 0.95322× | -4.907% | standard |
-| 512† | 16 | 28.799 | 0.8114% / 1.032% | CC | 28 | 28.826 | 0.8351% / 1.042% | 1.0009× | +0.09133% | tie |
-| 1024† | 16 | 73.279 | 0.8114% / 1.033% | CC | 28 | 74.149 | 0.8351% / 1.041% | 1.0119× | +1.173% | model |
-
-### Navier–Stokes 2D · vortex pair · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256† | 12 | 4.6484 | 0.7616% / 0.7744% | Spectral | 16 | 1.492 | 0.8984% / 1.085% | 0.32097× | -211.6% | standard |
-| 512† | 12 | 4.6099 | 0.7616% / 0.7744% | Spectral | 16 | 1.6784 | 0.8984% / 1.085% | 0.36408× | -174.7% | standard |
-| 1024† | 12 | 4.7144 | 0.7616% / 0.7744% | Spectral | 16 | 1.7438 | 0.8984% / 1.085% | 0.36988× | -170.4% | standard |
-| 2048† | 12 | 5.29 | 0.7616% / 0.7744% | Spectral | 16 | 2.0281 | 0.8984% / 1.085% | 0.38338× | -160.8% | standard |
-| 4096† | 12 | 6.5284 | 0.7616% / 0.7744% | Spectral | 16 | 3.3333 | 0.8984% / 1.085% | 0.51059× | -95.85% | standard |
-| 8192† | 12 | 13.485 | 0.7616% / 0.7744% | Spectral | 16 | 10.266 | 0.8984% / 1.085% | 0.76126× | -31.36% | standard |
-| 16384† | 12 | 38.938 | 0.7616% / 0.7744% | Spectral | 16 | 35.774 | 0.8984% / 1.085% | 0.91873× | -8.845% | standard |
-| 32768† | 12 | 143.18 | 0.7616% / 0.7744% | Spectral | 16 | 140.45 | 0.8984% / 1.085% | 0.98094× | -1.943% | standard |
-
-### Navier–Stokes 2D · double shear · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 4.4203 | 0.6893% / 0.7378% | — | — | — | — | — | — | standard miss |
-| 512 | 256‡ | 4.3866 | 0.7378% / 0.7392% | Strip | 384 | 1.9305 | 0.9611% / 1.131% | 0.4401× | -127.2% | standard |
-| 1024 | 256‡ | 4.6605 | 0.7378% / 0.7443% | Strip | 384 | 2.0241 | 0.9303% / 1.144% | 0.4343× | -130.3% | standard |
-| 2048† | 256‡ | 4.9262 | 0.7378% / 0.7553% | Strip | 384 | 2.9309 | 0.9506% / 1.137% | 0.59496× | -68.08% | standard |
-| 4096† | 256‡ | 7.4746 | 0.7378% / 0.7548% | Strip | 384 | 5.9086 | 0.941% / 1.142% | 0.79048× | -26.5% | standard |
-| 8192† | 256‡ | 18.616 | 0.7378% / 0.7562% | Strip | 384 | 19.615 | 0.946% / 1.14% | 1.0537× | +5.096% | model |
-| 16384† | 256‡ | 61.821 | 0.7378% / 0.7558% | Strip | 384 | 72.384 | 0.9435% / 1.141% | 1.1709× | +14.59% | model |
-| 32768† | 256‡ | 236.16 | 0.7378% / 0.7561% | Strip | 384 | 287.16 | 0.9448% / 1.14% | 1.216× | +17.76% | model |
-
-### Navier–Stokes 3D · family B · Span
-
-| Output n | Bank n | Span ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128‡ | 8.0287 | 0.9407% / 1.037% | Spectral‡ | 56 | 11.56 | 0.9908% / 1.255% | 1.4399× | +30.55% | model |
-| 256† | 128‡ | 13.492 | 0.9484% / 1.037% | Spectral‡ | 56 | 14.416 | 0.9908% / 1.255% | 1.0685× | +6.407% | model |
-| 512† | 128‡ | 47.682 | 0.9407% / 1.037% | Spectral‡ | 56 | 42.555 | 0.9908% / 1.255% | 0.89249× | -12.05% | standard |
-
-### Navier–Stokes 3D · family B · Head
-
-| Output n | Bank n | Head ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 40 | 19.627 | 0.7013% / 1.015% | Spectral‡ | 56 | 11.56 | 0.9908% / 1.255% | 0.589× | -69.78% | standard |
-| 256† | 40 | 22.721 | 0.7052% / 0.962% | Spectral‡ | 56 | 14.416 | 0.9908% / 1.255% | 0.63446× | -57.61% | standard |
-| 512† | 40 | 49.168 | 0.6935% / 0.9902% | Spectral‡ | 56 | 42.555 | 0.9908% / 1.255% | 0.86551× | -15.54% | standard |
-
-### Vlasov–Poisson 4D · Landau · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | — | — | — | — | — | — | — | — | — | unavailable |
-| 64† | 64‡ | 20.928 | 0.5294% / 0.6668% | Spectral Strang | 48 | 48.523 | 0.7278% / 0.7706% | 2.3185× | +56.87% | model |
-| 96† | 64‡ | 24.287 | 0.5294% / 0.6668% | Spectral Strang | 48 | 50.124 | 0.7278% / 0.7706% | 2.0638× | +51.55% | model |
-| 128† | 64‡ | 29.727 | 0.5483% / 0.6899% | Spectral Strang | 48 | 55.901 | 0.732% / 0.775% | 1.8805× | +46.82% | model |
-| 160† | 64‡ | 39.561 | 0.5367% / 0.6752% | Spectral Strang | 48 | 63.982 | 0.7297% / 0.7725% | 1.6173× | +38.17% | model |
-| 192† | 64‡ | 45.936 | 0.5543% / 0.6977% | Spectral Strang | 48 | 65.623 | 0.7329% / 0.776% | 1.4286× | +30% | model |
-| 224† | 64‡ | 61.796 | 0.5456% / 0.6863% | Spectral Strang | 48 | 79.474 | 0.7315% / 0.7744% | 1.2861× | +22.24% | model |
-| 256† | 64‡ | 80.049 | 0.5386% / 0.6775% | Spectral Strang | 48 | 94.733 | 0.7301% / 0.7729% | 1.1834× | +15.5% | model |
-| 288† | 64‡ | 118.42 | 0.5334% / 0.6712% | Spectral Strang | 48 | 123.68 | 0.7289% / 0.7717% | 1.0444× | +4.254% | model |
-
-### Vlasov–Poisson 4D · two-stream · Bank
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | 32 | 12.56 | 0.7484% / 0.8073% | Spectral Strang | 32 | 17.866 | 0.8242% / 0.8391% | 1.4224× | +29.7% | model |
-| 64† | 32 | 12.653 | 0.8168% / 0.8263% | Spectral Strang‡ | 32 | 21.695 | 0.8945% / 0.9469% | 1.7145× | +41.68% | model |
-| 96† | 32 | 14.346 | 0.768% / 0.8283% | Spectral Strang‡ | 32 | 23.239 | 0.8269% / 0.8717% | 1.6199× | +38.27% | model |
-| 128† | 32 | 19.485 | 0.7484% / 0.8073% | Spectral Strang | 32 | 24.817 | 0.9548% / 0.9887% | 1.2737× | +21.49% | model |
-| 160† | 32 | 26.224 | 0.7832% / 0.8073% | Spectral Strang‡ | 32 | 34.974 | 0.8681% / 0.9174% | 1.3337× | +25.02% | model |
-| 192† | 32 | 24.083 | 0.7484% / 0.8073% | Spectral Strang | 32 | 29.43 | 0.8902% / 0.9151% | 1.222× | +18.17% | model |
-| 224† | 32 | 36.273 | 0.7484% / 0.8073% | Spectral Strang | 32 | 41.668 | 0.9823% / 1.02% | 1.1487× | +12.95% | model |
-| 256† | 32 | 45.242 | 0.7663% / 0.8073% | Spectral Strang‡ | 32 | 53.87 | 0.854% / 0.9016% | 1.1907× | +16.02% | model |
-| 288† | 32 | 71.467 | 0.805% / 0.8127% | Spectral Strang‡ | 32 | 79.724 | 0.8861% / 0.9374% | 1.1155× | +10.36% | model |
-
-### Charging both methods for input conversion
-
-| Family | Model | n | Own-grid inputs | Charged conversion |
-| --- | --- | --- | --- | --- |
-| Burgers 3D | Bank | 1024 | model | tie |
-| Navier–Stokes 2D · double shear | Bank | 512, 1024 | standard | standard miss |
-
-### When the bank is evaluated at every output point
-
-Of 47 eligible comparisons, the model was faster in **18** and the standard solver in **29**. **0** fell within the timing tie band. 5 of the 52 requested comparisons lacked a qualifying pair.
-
-![Full direct bank evaluation against the coarse comparator](figures/direct-overview.png)
-
-| Family and model | Model faster at n | Standard faster at n | Ties | Outside comparison | Decode first exceeds solve |
-| --- | --- | --- | --- | --- | --- |
-| Burgers 2D · Bank | 256 | 512, 1024, 2048, 4096, 8192, 16384, 32768 | — | — | 1024 |
-| Burgers 3D · Bank | — | 128, 256, 512, 1024 | — | — | 128 |
-| Navier–Stokes 2D · vortex pair · Bank | 16384, 32768 | 256, 512, 1024, 2048, 4096, 8192 | — | — | 2048 |
-| Navier–Stokes 2D · double shear · Bank | 8192, 16384, 32768 | 512, 1024, 2048, 4096 | — | 256 | 2048 |
-| Navier–Stokes 3D · family B · Span | 128 | 256, 512 | — | — | 128 |
-| Navier–Stokes 3D · family B · Head | — | 128, 256, 512 | — | — | 128 |
-| Vlasov–Poisson 4D · Landau · Bank | 64, 96, 128, 224, 288 | — | — | 32, 160, 192, 256 | 224 |
-| Vlasov–Poisson 4D · two-stream · Bank | 32, 64, 96, 128, 160, 192 | 224, 256, 288 | — | — | 160 |
-
-### Cost of each output method on the largest grid
-
-| Family | n | Output method | Bank n | Decode ms | Total ms | Median / worst* | Ratio | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D · Bank | 32768† | Coarse + lift | 24 | 45.935 | 66.982 | 0.4446% / 0.5602% | 1.1445× | model |
-| Burgers 2D · Bank | 32768† | Direct float64 | 32768 | 68124 | 68136 | 0.1187% / 0.2963% | 0.0011251× | standard |
-| Burgers 2D · Bank | 32768† | Direct float32 | 32768 | 65558 | 65584 | 0.1187% / 0.2963% | 0.0011689× | standard |
-| Burgers 3D · Bank | 1024† | Coarse + lift | 16 | 52.195 | 73.279 | 0.8114% / 1.033% | 1.0119× | model |
-| Burgers 3D · Bank | 1024† | Direct float64 | 1024 | 408,871 | 408,888 | 0.8397% / 0.9324% | 0.00018134× | standard |
-| Burgers 3D · Bank | 1024† | Direct float32 | 1024 | 409,951 | 410,228 | 0.8397% / 0.9324% | 0.00018075× | standard |
-| Navier–Stokes 2D · vortex pair · Bank | 32768† | Coarse + lift | 12 | 138.87 | 143.18 | 0.7616% / 0.7744% | 0.98094× | standard |
-| Navier–Stokes 2D · vortex pair · Bank | 32768† | Direct float64 | 32768 | 96.61 | 100.86 | 0.4014% / 0.7191% | 1.3925× | model |
-| Navier–Stokes 2D · double shear · Bank | 32768† | Coarse + lift | 256 | 232.15 | 236.16 | 0.7378% / 0.7561% | 1.216× | model |
-| Navier–Stokes 2D · double shear · Bank | 32768† | Direct float64 | 32768 | 94.673 | 98.246 | 0.4742% / 0.6423% | 2.9229× | model |
-| Navier–Stokes 3D · family B · Span | 512† | Coarse + lift | 128 | 43.196 | 47.682 | 0.9407% / 1.037% | 0.89249× | standard |
-| Navier–Stokes 3D · family B · Span | 512† | Direct float64 | 512 | 110.3 | 114.58 | 0.9407% / 1.037% | 0.37139× | standard |
-| Navier–Stokes 3D · family B · Head | 512† | Coarse + lift | 40 | 42.009 | 49.168 | 0.6935% / 0.9902% | 0.86551× | standard |
-| Navier–Stokes 3D · family B · Head | 512† | Direct float64 | 512 | 119.42 | 126.83 | 0.3797% / 0.4997% | 0.33553× | standard |
-| Vlasov–Poisson 4D · Landau · Bank | 288† | Coarse + lift | 64 | 98.661 | 118.42 | 0.5334% / 0.6712% | 1.0444× | model |
-| Vlasov–Poisson 4D · Landau · Bank | 288† | Direct float64 | 288 | 83.051 | 102.54 | 0.953% / 1.042% | 1.2062× | model |
-| Vlasov–Poisson 4D · two-stream · Bank | 288† | Coarse + lift | 32 | 59.226 | 71.467 | 0.805% / 0.8127% | 1.1155× | model |
-| Vlasov–Poisson 4D · two-stream · Bank | 288† | Direct float64 | 288 | 83.017 | 94.56 | 0.8017% / 0.8565% | 0.8431× | standard |
-
-The direct results use the same bank and schedule choices as the transfer comparison where they are available. Float32 changes only the Burgers decoder. Both precision conversions are inside the measurement. At the largest Burgers sizes changing precision alone saves little or no time. The earlier near-linear decode observation was specific to direct evaluation of the Burgers coordinate network.
-
-## Accuracy and scope
-
-The median-only rule matters even for native spectral solves. Navier–Stokes 2D · vortex pair at $n=2048$ took 16.404 ms with median / worst 0.5915% / 2.269%*. Navier–Stokes 3D · family B at $n=128$ took 131.34 ms with median / worst 0.1262% / 3.783%*.
-
-For each case score every returned positive time on each sampled lattice. Take the maximum over both time and lattice, $e=\max_{j,\ell}\|y_{j,\ell}-r_{j,\ell}\|_2/D_{j,\ell}$. For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. For Vlasov–Poisson use $D_{j,\ell}=\|r_{j,\ell}-F_{\ell}\|_2$ with analytic equilibrium $F$. The two lattice columns give separate medians. The target column takes each case maximum before the median.
-
-Above the reference resolution the aligned nodes repeat. They check consistency with the anchor. The second lattice has half as many points per axis and starts near one third of its stride, at an output index coprime to the side. This tests interpolated values, including between the source nodes. At a fully scored output there is no second lattice. The reference at displaced nodes is itself interpolated using wall-aware cubic or periodic Fourier interpolation. **Neither check establishes that the large grids resolve additional physics.**
-
-## Choosing settings and measuring time
-
-The [design and amendments](DESIGN.md) and [expanded menus](symmetric.json) define 2 development cases. For each bank setting screen a high source first, then search ascending sources through the first pass. Compare those coarsest choices by complete query time. For each classical method screen at a cheap step count and a more resolved one, then a midpoint on failure. Search passing sources from fewer to more steps and try a larger source. The primary classical choice is the smallest passing side and then the fewest passing advances there.
-
-In the main development searches the chosen settings for the bank and the fastest qualifying standard solver have tested alternatives on both sides of the source grid and step count. Each adjustable bank width is also interior. For the model these checks concern the menu of width and schedule combinations. The learned head has a fixed width. The slower upwind method in the Burgers cube reaches the source cap. Plain conjugate gradients in the flow cube had no qualifying development setting. Some evaluation replacements use the highest bank grid tested. They are upper witnesses, with no search of every intermediate grid after an evaluation miss.
-
-| Family | Model | Upper bank n | Output n using this replacement |
-| --- | --- | --- | --- |
-| Navier–Stokes 3D · family B | Span | 128 | 128, 256, 512 |
-| Vlasov–Poisson 4D · Landau | Bank | 64 | 64, 96, 128, 160, 192, 224, 256, 288 |
-
-After a miss or an oversized source, try remaining development passes in increasing development time. Keep the first passing evaluation choice. Use the fastest eligible standard method per output. These are finite searches. A bracket refers to sampled menu entries, with no guarantee of a global minimum. Short planar schedules pay for linear time interpolation to the requested frames. Both sides pay for the same final spatial transfer. The shared spatial transfer uses four-point cubic interpolation at walls and Fourier interpolation with the Nyquist mode split on periodic domains. The charged-input comparison starts from the same output-grid field and includes subsampling or cubic conversion to the working grid, holding choices fixed.
-
-Run in float64 at highest matmul precision except for the labelled decoder. Warm up and burn for 0.2 seconds before each timed block. Synchronize the results and report medians across 3 repetitions per evaluation case, then across cases. The model stages and the whole query are separate calls. Standard times include synchronized solve and transfer. Compilation, reusable geometric tables, validation and host copies are outside the clock. Iterations are per advance. Step counts in the new tables are nominal. The historical native and continuity tables give actual counts.
-
-Fit $\log t=a+\alpha\log N$ against $N=n^d$ over at least three numerically admitted sizes. The 95% intervals use 2,000 paired resamples of only 3 cases. They condition on the chosen settings. A change of source or schedule also changes the slope. Kinetic fits split where slab delivery begins. The crossover is the first measured size at which decode exceeds solve. An earlier crossing is possible. Times in the tables are milliseconds throughout.
-
-## Training and evaluation draws
-
-| Family | Case seed | Training seeds checked | Rows per seed | Smallest parameter distance |
-| --- | --- | --- | --- | --- |
-| Burgers 2D | 20261219201 | 0, 1000 | 576, 4032 | 0.02956 |
-| Burgers 3D | 20261219202 | 923701 | 1536 | 0.2308 |
-| Navier–Stokes 2D · vortex pair | 20261219203 | 2026121801 | 512 | 0.01206 |
-| Navier–Stokes 2D · double shear | 20261219204 | 2026121901 | 512 | 0.01019 |
-| Navier–Stokes 3D · family B | 20261219205 | 2026111111, 2026111131, 2026111141 | 1024, 1024, 1024 | 0.05792 |
-| Vlasov–Poisson 4D · Landau | 20261219206 | 2026121801 | 10 | 0.0009299 |
-| Vlasov–Poisson 4D · two-stream | 20261219207 | 2026121811 | 10 | 0.0001419 |
-
-No listed training seed equals its evaluation seed. The regenerated parameter rows had no matches. Distance is the smallest maximum absolute coordinate difference over comparisons against the draw, including development. Burgers uses the canonical and extra planar draws and the cube training manifest. Flow seeds are from the frozen studies. The hard case includes the sibling training seeds from the prior audit. The kinetic seeds are the training draws in the physics module.
-
-## Execution and checks
-
-Across the new jobs, 1,750 cells passed the numerical checks and 283 failed, counting development screens. For 3,940 saved returns the largest double-precision reconstruction discrepancy was 5.06e-12. The largest float32 discrepancy was 1.28e-06. The largest independent score difference was 3.33e-16. Swapping the case or shifting the time changed scores by at least 0.000448 and 6.68e-06, respectively. The largest stage-sum gap in the comparison was 23.12%.
-
-Stage sums must be within 20% of the independent total. When this fails, only the total counts. The component bars and the corresponding stage fit observations are omitted. Excluded splits include Navier–Stokes 2D · double shear · Bank · Charged input conversion · $n=256$ (23.12%).
-
-Every admitted timing has its own measured error. Saved state replay reconstructs model values independently. The local verifier checks samples, both lattice scores, every timing repetition, selection order, manifests, Git content, GPU preflight and Slurm receipts. Replay limits were 1e-08 in double precision and 3e-05 for the single-precision diagnostic. Both negative controls had to change scores by more than 1e-07. Nonfinite values, solver failures and any case above unit relative error veto the setting. Persistence is a deliberate negative control and cannot pass a shifted-time check.
-
-| Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| [b2s_1](runs/b2s_1/verified.json) | 8491876 | COMPLETED | 4386 | used | [c7190f9938](runs/b2s_1/archive/MANIFEST.sha256) | [logs](runs/b2s_1/archive/logs) |
-| [b3s_1](runs/b3s_1/verified.json) | 8491874 | COMPLETED | 20703 | used | [c7190f9938](runs/b3s_1/archive/MANIFEST.sha256) | [logs](runs/b3s_1/archive/logs) |
-| [easys_1](runs/easys_1/verified.json) | 8491878 | COMPLETED | 1024 | used | [c7190f9938](runs/easys_1/archive/MANIFEST.sha256) | [logs](runs/easys_1/archive/logs) |
-| [hards_1](runs/hards_1/verified.json) | 8491875 | COMPLETED | 4728 | used | [c7190f9938](runs/hards_1/archive/MANIFEST.sha256) | [logs](runs/hards_1/archive/logs) |
-| [landaus_1](runs/landaus_1/verified.json) | 8491880 | COMPLETED | 792 | used | [c7190f9938](runs/landaus_1/archive/MANIFEST.sha256) | [logs](runs/landaus_1/archive/logs) |
-| [shears_1](runs/shears_1/verified.json) | 8491877 | COMPLETED | 1863 | used | [c7190f9938](runs/shears_1/archive/MANIFEST.sha256) | [logs](runs/shears_1/archive/logs) |
-| [streams_1](runs/streams_1/verified.json) | 8491879 | COMPLETED | 913 | used | [c7190f9938](runs/streams_1/archive/MANIFEST.sha256) | [logs](runs/streams_1/archive/logs) |
-| [cal_1](runs/cal_1/verified.json) | 8491904 | COMPLETED | 112 | used | [3532ab199d](runs/cal_1/archive/MANIFEST.sha256) | [logs](runs/cal_1/archive/logs) |
-| [landauz_1](runs/landauz_1/verified.json) | 8492404 | COMPLETED | 307 | used | [452fab9121](runs/landauz_1/archive/MANIFEST.sha256) | [logs](runs/landauz_1/archive/logs) |
-| [shearz_1](runs/shearz_1/verified.json) | 8492407 | COMPLETED | 462 | used | [452fab9121](runs/shearz_1/archive/MANIFEST.sha256) | [logs](runs/shearz_1/archive/logs) |
-
-| Attempt | Admitted | Rejected | Samples | Double replay maximum | Local maximum | Swap minimum | Shift minimum | Affinity warnings |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| b2s_1 | 205 | 0 | 472 | 1.26e-14 | 2.22e-16 | 0.04 | 0.0134 | 0 |
-| b3s_1 | 143 | 0 | 314 | 2.59e-15 | 1.11e-16 | 0.444 | 0.0355 | 0 |
-| easys_1 | 343 | 1 | 774 | 1.89e-15 | 3.33e-16 | 0.251 | 0.00131 | 0 |
-| hards_1 | 233 | 82 | 510 | 2.91e-14 | 2.22e-16 | 0.575 | 0.0767 | 0 |
-| landaus_1 | 116 | 84 | 272 | 5.06e-12 | 3.33e-16 | 0.000448 | 6.68e-06 | 0 |
-| shears_1 | 394 | 1 | 907 | 3.23e-14 | 5.55e-17 | 0.272 | 0.000868 | 0 |
-| streams_1 | 147 | 56 | 332 | 1.19e-12 | 1.67e-16 | 0.0189 | 0.779 | 0 |
-| cal_1 | 14 | 0 | 42 | 7.96e-16 | 2.17e-19 | 1.2 | 0.167 | 0 |
-| landauz_1 | 36 | 58 | 75 | 1.15e-12 | 2.22e-16 | 0.000448 | 6.68e-06 | 0 |
-| shearz_1 | 119 | 1 | 242 | 1.31e-14 | 5.55e-17 | 0.271 | 0.000805 | 0 |
-
-| Family | Cases | Rejected | Nonfinite | Error above unity | Solver failed | Audit failed | Methods affected |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Navier–Stokes 2D · vortex pair | development | 1 | 0 | 0 | 0 | 1 | No advance |
-| Navier–Stokes 2D · double shear | development | 1 | 0 | 0 | 0 | 1 | No advance |
-| Navier–Stokes 3D · family B | development | 82 | 14 | 68 | 0 | 0 | FD CG, FD MG-PCG, FD-FFT, Spectral |
-| Vlasov–Poisson 4D · Landau | development | 84 | 0 | 84 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
-| Vlasov–Poisson 4D · two-stream | development | 56 | 0 | 56 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
-| Vlasov–Poisson 4D · Landau · endpoint | development | 58 | 0 | 58 | 0 | 0 | Bank, Centered Strang, Spectral Strang |
-| Navier–Stokes 2D · double shear · endpoint | development | 1 | 0 | 0 | 0 | 1 | No advance |
-
-The [point table](points.csv) includes development screens, attempt IDs, settings, solver iterations, both lattice errors and the chosen comparisons. CSV errors are fractions. The [raw archive hashes](LARGE_FILES.sha256) and [verification instructions](README.md) accompany the table.
-
-## What the offset sample caught
-
-For each affected method this table shows the development setting with the smallest aligned median among those that exceeded the target on the shifted sample. The physical distribution, including equilibrium, is interpolated in the kinetic experiments. The error denominator is the smaller perturbation norm. This can make interpolation error large even when source-node error is small.
-
-| Family | Method | Cell | Source n | Output n | Steps | Aligned* | Shifted* | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Navier–Stokes 2D · double shear | Bank | cell0007 | 256 | 1024 | 3 | 0.9864% | 1.029% | above |
-| Navier–Stokes 3D · family B | Spectral | cell0103 | 56 | 128 | 35 | 0.9559% | 1.028% | above |
-| Vlasov–Poisson 4D · Landau | Bank | cell0047 | 32 | 64 | 512 | 0.2643% | 158.6% | error above unity |
-| Vlasov–Poisson 4D · Landau | Spectral Strang | cell0074 | 32 | 64 | 128 | 0.161% | 158.8% | error above unity |
-
-## Checks at the two smallest unpaired grids
-
-The larger development grid left no eligible pair here. These separate jobs repeated selection at the requested output and scored every returned node. Each source had to fit that output, so an identity transfer can sit at the upper grid limit. These checks do not enter the main count or fits.
-
-### Vlasov–Poisson 4D · Landau · job 8492404
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0012 | 16 | 96 | 256 | 30 / 32 / — | 0.4399% / 0.4635% | 20.028 | source edge |
-| Spectral Strang | cell0065 | — | — | 56 | 30 / 32 / — | 0.8626% / 0.93% | 13.13 | source edge |
-| Centered Strang | cell0090 | — | — | 64 | 32 | 8.358% / 8.398% | 14.912 | best miss, excluded |
-
-All available first choices passed on evaluation.
-
-#### Own-grid inputs
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | 32 | 20.455 | 0.5294% / 0.6668% | Spectral Strang | 32 | 13.045 | 0.7278% / 0.7706% | 0.63774× | -56.8% | standard |
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 32 | 16 | 256 | 32 | 0.076384 | 19.941 | 0.54652 | 0 | 0.55416 | 20.455 | 0.5683% | model 2 | 0.5294% | — | 0.5294% | 0.6668% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | Spectral Strang | 32 | 56 | direct | 13.045 | 0 | 13.045 | 0.7278% | — | 0.7278% | 0.7706% | 0 | 0 | met |
-
-#### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | 32 | 20.489 | 0.5294% / 0.6668% | Spectral Strang | 32 | 13.045 | 0.7278% / 0.7706% | 0.63669× | -57.06% | standard |
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 32 | 16 | 256 | 32 | 0.072089 | 19.976 | 0.53561 | 0 | 0.54443 | 20.489 | 0.5047% | model 2 | 0.5294% | — | 0.5294% | 0.6668% | 0 | 0 | met |
-
-### Navier–Stokes 2D · double shear · job 8492407
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0003 | 8 | 1024 | 3 | 192 / 256 / — | 0.9864% / 1.262% | 3.2624 | source edge |
-| Spectral | cell0066 | — | — | 20 | 256 | 1.857% / 1.997% | 3.4217 | best miss, excluded |
-| Strip | cell0078 | — | — | 20 | 256 | 1.857% / 1.997% | 1.9131 | best miss, excluded |
-| FD-FFT | cell0090 | — | — | 20 | 256 | 4.646% / 4.9% | 2.9631 | best miss, excluded |
-| FD MG-PCG | cell0102 | — | — | 20 | 256 | 4.646% / 4.9% | 18.856 | best miss, excluded |
-| FD CG | cell0114 | — | — | 20 | 256 | 4.646% / 4.9% | 66.816 | best miss, excluded |
-
-The no-advance control scored 11.62% / 11.69%* (median / worst). It cannot pass the time-shift test.
-
-| n | Solver | Dev cell | Source | Steps | ms | Median / worst* | Gate | Decision |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | Bank | cell0003 | 256 | 3 | 3.4933 | 1.062% / 1.716% | above | skipped |
-| 256 | Bank | cell0007 | 256 | 5 | 3.8856 | 0.8405% / 1.23% | met | used |
-
-#### Own-grid inputs
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 3.8856 | 0.8405% / 1.23% | — | — | — | — | — | — | standard miss |
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 8 | 5 | 256 | 0.10987 | 3.5831 | 0.1591 | 0 | 0.1694 | 3.8856 | 0.5961% | model 3.6 | 0.8405% | — | 0.8405% | 1.23% | 1 | 0 | met |
-
-No eligible source.
-
-#### Charged input conversion
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 3.8471 | 0.7871% / 1.641% | — | — | — | — | — | — | standard miss |
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 8 | 5 | 256 | 0.85671 | 2.7298 | 0.17145 | 0 | 0.18568 | 3.8471 | 1.949% | model 3.6 | 0.7871% | — | 0.7871% | 1.641% | 1 | 0 | met |
-
-No eligible source.
-
-#### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 3.8758 | 0.8405% / 1.23% | — | — | — | — | — | — | standard miss |
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 8 | 5 | 256 | 0.10845 | 3.6669 | 0.16869 | 0 | 0.17827 | 3.8758 | 2.006% | model 3.6 | 0.8405% | — | 0.8405% | 1.23% | 1 | 0 | met |
-
-## Burgers 2D
-
-The CC reference uses side 2048 and 200 nominal steps. The anchor is 256. At the largest output the two sampled lattices have sides 129, 64 and together cover 0.001931% of the nodes. The aligned sample alone covers 0.00155%. All 5 positive output times through $T=0.25$ count. Source, input and output settings are in [the job record](runs/b2s_1/archive/output/result.json).
-
-The initial field is ready on each model's working grid (Bank on side 256). Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0013 | 256 | gauss96 | 25 | 20 / 24 / 128 | 0.7193% / 1.352% | 22.6 | interior |
-| CC | cell0061 | — | — | 35 | 40 / 48 / 56 | 0.8631% / 1.628% | 29.6 | interior |
-| UB | cell0132 | — | — | 150 | 256 / 384 / 512 | 0.9247% / 1.675% | 139.06 | interior |
-
-### Evaluation and replacements
-
-All available first choices passed on evaluation.
-
-### Own-grid inputs
-
-![Burgers 2D · Bank · Own-grid inputs](figures/b2-transfer.png)
-
-![Burgers 2D time and error at fixed resolutions](figures/b2-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 256 | 25 | 24 | 0.15488 | 20.501 | 0.19148 | 0.11967 | 0.31013 | 20.91 | 0.2711% | model 1.2 | 0.4314% | 0.4428% | 0.4428% | 0.5531% | 0 | 0 | met |
-| Bank | 512 | 256 | 25 | 24 | 0.15202 | 20.637 | 0.19547 | 0.12344 | 0.3157 | 21.024 | 0.3847% | model 1.2 | 0.4314% | 0.4445% | 0.4445% | 0.5611% | 0 | 0 | met |
-| Bank | 1024 | 256 | 25 | 24 | 0.15373 | 20.662 | 0.1934 | 0.17154 | 0.36478 | 21.112 | 0.3247% | model 1.2 | 0.4314% | 0.4444% | 0.4444% | 0.5586% | 0 | 0 | met |
-| Bank | 2048† | 256 | 25 | 24 | 0.14842 | 20.61 | 0.19253 | 0.31678 | 0.50854 | 21.186 | 0.3847% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5605% | 0 | 0 | met |
-| Bank | 4096† | 256 | 25 | 24 | 0.15499 | 20.632 | 0.19456 | 0.85715 | 1.0517 | 21.862 | 0.1071% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5598% | 0 | 0 | met |
-| Bank | 8192† | 256 | 25 | 24 | 0.15716 | 20.631 | 0.19291 | 2.9956 | 3.1886 | 23.913 | 0.2656% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5602% | 0 | 0 | met |
-| Bank | 16384† | 256 | 25 | 24 | 0.17095 | 20.602 | 0.21093 | 11.544 | 11.755 | 32.651 | 0.3765% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5601% | 0 | 0 | met |
-| Bank | 32768† | 256 | 25 | 24 | 0.16613 | 20.889 | 0.22059 | 45.716 | 45.935 | 66.982 | 0.01184% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5602% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.265 | 0.13124 | 30.408 | 0.2881% | 0.2885% | 0.2885% | 1.624% | 1 | 1 | met |
-| 512 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.227 | 0.14838 | 30.378 | 0.2881% | 0.2881% | 0.2881% | 1.63% | 1 | 1 | met |
-| 512 | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.47 | 0.13996 | 140.61 | 0.5403% | 0.5393% | 0.5403% | 1.801% | 1 | 1 | met |
-| 1024 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.22 | 0.17752 | 30.404 | 0.2881% | 0.2885% | 0.2885% | 1.629% | 1 | 1 | met |
-| 1024 | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 138.81 | 0.19487 | 139 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 2048† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.671 | 0.33376 | 31.001 | 0.2881% | 0.2884% | 0.2884% | 1.63% | 1 | 1 | met |
-| 2048† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 139.29 | 0.35748 | 139.64 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 4096† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.254 | 0.87991 | 31.126 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 4096† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.44 | 0.92185 | 141.38 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 8192† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.956 | 3.019 | 33.978 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 8192† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 139.93 | 3.1142 | 143.04 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 16384† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.378 | 11.567 | 41.945 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 16384† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 139.26 | 11.74 | 150.98 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 32768† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.913 | 45.752 | 76.661 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 32768† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 139.94 | 46.059 | 186 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0010 | 0.0010 to 0.0019 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5178 | 0.5151 to 0.5179 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0924 | 0.0792 to 0.0931 |
-| CC total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0723 | 0.0593 to 0.0780 |
-| UB total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0265 | 0.0218 to 0.0291 |
-
-### Charged input conversion
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 24 | 20.97 | 0.4428% / 0.5531% | CC | 48 | 30.471 | 0.2885% / 1.624% | 1.4531× | +31.18% | model |
-| 512 | 24 | 21.158 | 0.4445% / 0.5611% | CC | 48 | 30.469 | 0.2881% / 1.63% | 1.4401× | +30.56% | model |
-| 1024 | 24 | 21.024 | 0.4444% / 0.5586% | CC | 48 | 30.568 | 0.2885% / 1.629% | 1.454× | +31.22% | model |
-| 2048† | 24 | 21.165 | 0.4446% / 0.5605% | CC | 48 | 30.68 | 0.2884% / 1.63% | 1.4496× | +31.02% | model |
-| 4096† | 24 | 21.803 | 0.4446% / 0.5598% | CC | 48 | 31.271 | 0.2885% / 1.63% | 1.4342× | +30.28% | model |
-| 8192† | 24 | 23.843 | 0.4446% / 0.5602% | CC | 48 | 33.262 | 0.2885% / 1.63% | 1.3951× | +28.32% | model |
-| 16384† | 24 | 32.363 | 0.4446% / 0.5601% | CC | 48 | 42.172 | 0.2885% / 1.63% | 1.3031× | +23.26% | model |
-| 32768† | 24 | 66.676 | 0.4446% / 0.5602% | CC | 48 | 76.697 | 0.2885% / 1.63% | 1.1503× | +13.07% | model |
-
-![Burgers 2D · Bank · Charged input conversion](figures/b2-restriction.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 256 | 25 | 24 | 0.18307 | 20.652 | 0.18727 | 0.11798 | 0.30141 | 20.97 | 0.7969% | model 1.2 | 0.4314% | 0.4428% | 0.4428% | 0.5531% | 0 | 0 | met |
-| Bank | 512 | 256 | 25 | 24 | 0.18391 | 20.729 | 0.19632 | 0.11882 | 0.31437 | 21.158 | 0.3269% | model 1.2 | 0.4314% | 0.4445% | 0.4445% | 0.5611% | 0 | 0 | met |
-| Bank | 1024 | 256 | 25 | 24 | 0.18627 | 20.526 | 0.18699 | 0.16964 | 0.35586 | 21.024 | 0.2074% | model 1.2 | 0.4314% | 0.4444% | 0.4444% | 0.5586% | 0 | 0 | met |
-| Bank | 2048† | 256 | 25 | 24 | 0.18379 | 20.652 | 0.18966 | 0.31773 | 0.50671 | 21.165 | 0.8394% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5605% | 0 | 0 | met |
-| Bank | 4096† | 256 | 25 | 24 | 0.18809 | 20.583 | 0.19538 | 0.86106 | 1.0549 | 21.803 | 0.1058% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5598% | 0 | 0 | met |
-| Bank | 8192† | 256 | 25 | 24 | 0.18909 | 20.528 | 0.19723 | 2.9973 | 3.1947 | 23.843 | 0.2895% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5602% | 0 | 0 | met |
-| Bank | 16384† | 256 | 25 | 24 | 0.18439 | 20.609 | 0.19211 | 11.536 | 11.729 | 32.363 | 0.4929% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5601% | 0 | 0 | met |
-| Bank | 32768† | 256 | 25 | 24 | 0.21164 | 20.683 | 0.20618 | 45.708 | 45.92 | 66.676 | 0.2086% | model 1.2 | 0.4314% | 0.4446% | 0.4446% | 0.5602% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.336 | 0.13296 | 30.471 | 0.2881% | 0.2885% | 0.2885% | 1.624% | 1 | 1 | met |
-| 512 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.319 | 0.15168 | 30.469 | 0.2881% | 0.2881% | 0.2881% | 1.63% | 1 | 1 | met |
-| 512 | UB | 384 | 150 | newton 2.01, bicgstab 5.67 | 140.38 | 0.14506 | 140.53 | 0.5401% | 0.5391% | 0.5401% | 1.801% | 1 | 1 | met |
-| 1024 | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.387 | 0.18162 | 30.568 | 0.2881% | 0.2885% | 0.2885% | 1.629% | 1 | 1 | met |
-| 1024 | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.45 | 0.19827 | 140.66 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 2048† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.342 | 0.33712 | 30.68 | 0.2881% | 0.2884% | 0.2884% | 1.63% | 1 | 1 | met |
-| 2048† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 141.5 | 0.356 | 141.86 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 4096† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.399 | 0.88017 | 31.271 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 4096† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.56 | 0.92071 | 141.48 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 8192† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.239 | 3.026 | 33.262 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 8192† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.78 | 3.109 | 143.88 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 16384† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.597 | 11.572 | 42.172 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 16384† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 140.86 | 11.73 | 152.58 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-| 32768† | CC | 48 | 35 | newton 2, bicgstab 6.84 | 30.964 | 45.746 | 76.697 | 0.2881% | 0.2885% | 0.2885% | 1.63% | 1 | 1 | met |
-| 32768† | UB | 384 | 150 | newton 2.01, bicgstab 5.68 | 141.37 | 46.103 | 187.42 | 0.5403% | 0.5392% | 0.5403% | 1.802% | 1 | 1 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0002 | -0.0003 to 0.0005 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5204 | 0.5198 to 0.5214 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0913 | 0.0786 to 0.0927 |
-| CC total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0718 | 0.0589 to 0.0777 |
-| UB total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0268 | 0.0220 to 0.0290 |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256 | 26.32 | 0.1206% / 0.2963% | CC | 48 | 30.408 | 0.2885% / 1.624% | 1.1553× | +13.44% | model |
-| 512 | 512 | 37.169 | 0.1159% / 0.2972% | CC | 48 | 30.378 | 0.2881% / 1.63% | 0.81729× | -22.36% | standard |
-| 1024 | 1024 | 81.727 | 0.1197% / 0.2963% | CC | 48 | 30.404 | 0.2885% / 1.629% | 0.37202× | -168.8% | standard |
-| 2048† | 2048 | 272.11 | 0.1182% / 0.2963% | CC | 48 | 31.001 | 0.2884% / 1.63% | 0.11393× | -777.7% | standard |
-| 4096† | 4096 | 1081.2 | 0.119% / 0.2963% | CC | 48 | 31.126 | 0.2885% / 1.63% | 0.028788× | -3374% | standard |
-| 8192† | 8192 | 4266.4 | 0.1186% / 0.2963% | CC | 48 | 33.978 | 0.2885% / 1.63% | 0.0079641× | -1.246e+04% | standard |
-| 16384† | 16384 | 17038 | 0.1188% / 0.2963% | CC | 48 | 41.945 | 0.2885% / 1.63% | 0.0024618× | -4.052e+04% | standard |
-| 32768† | 32768 | 68136 | 0.1187% / 0.2963% | CC | 48 | 76.661 | 0.2885% / 1.63% | 0.0011251× | -8.878e+04% | standard |
-
-![Burgers 2D · Bank · Bank evaluated at every output point](figures/b2-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 256 | 25 | 256 | 0.15138 | 20.876 | 5.578 | 0 | 5.5857 | 26.32 | 1.113% | model 1.2 | 0.1087% | 0.1206% | 0.1206% | 0.2963% | 0 | 0 | met |
-| Bank | 512 | 256 | 25 | 512 | 0.1555 | 20.789 | 16.459 | 0 | 16.467 | 37.169 | 0.6536% | model 1.2 | 0.1087% | 0.1159% | 0.1159% | 0.2972% | 0 | 0 | met |
-| Bank | 1024 | 256 | 25 | 1024 | 0.15464 | 20.693 | 61.324 | 0 | 61.331 | 81.727 | 0.5523% | model 1.2 | 0.1087% | 0.1197% | 0.1197% | 0.2963% | 0 | 0 | met |
-| Bank | 2048† | 256 | 25 | 2048 | 0.16392 | 20.694 | 250.55 | 0 | 250.56 | 272.11 | 0.2512% | model 1.2 | 0.1087% | 0.1182% | 0.1182% | 0.2963% | 0 | 0 | met |
-| Bank | 4096† | 256 | 25 | 4096 | 0.16546 | 20.66 | 1061.8 | 0 | 1061.8 | 1081.2 | 0.1308% | model 1.2 | 0.1087% | 0.119% | 0.119% | 0.2963% | 0 | 0 | met |
-| Bank | 8192† | 256 | 25 | 8192 | 0.17838 | 20.73 | 4249 | 0 | 4249 | 4266.4 | 0.08198% | model 1.2 | 0.1087% | 0.1186% | 0.1186% | 0.2963% | 0 | 0 | met |
-| Bank | 16384† | 256 | 25 | 16384 | 0.20357 | 21.528 | 17005 | 0 | 17005 | 17038 | 0.06552% | model 1.2 | 0.1087% | 0.1188% | 0.1188% | 0.2963% | 0 | 0 | met |
-| Bank | 32768† | 256 | 25 | 32768 | 0.30596 | 22.34 | 68124 | 0 | 68124 | 68136 | 0.01535% | model 1.2 | 0.1087% | 0.1187% | 0.1187% | 0.2963% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0056 | 0.0044 to 0.0080 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.9852 | 0.9851 to 0.9852 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.8493 | 0.8301 to 0.8510 |
-
-### Direct float32 decoder
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256 | 27.668 | 0.1206% / 0.2963% | CC | 48 | 30.408 | 0.2885% / 1.624% | 1.099× | +9.012% | model |
-| 512 | 512 | 39.785 | 0.1159% / 0.2973% | CC | 48 | 30.378 | 0.2881% / 1.63% | 0.76355× | -30.97% | standard |
-| 1024 | 1024 | 87.46 | 0.1197% / 0.2963% | CC | 48 | 30.404 | 0.2885% / 1.629% | 0.34763× | -187.7% | standard |
-| 2048† | 2048 | 279.3 | 0.1182% / 0.2963% | CC | 48 | 31.001 | 0.2884% / 1.63% | 0.11099× | -800.9% | standard |
-| 4096† | 4096 | 1049 | 0.119% / 0.2963% | CC | 48 | 31.126 | 0.2885% / 1.63% | 0.029672× | -3270% | standard |
-| 8192† | 8192 | 4117.2 | 0.1186% / 0.2963% | CC | 48 | 33.978 | 0.2885% / 1.63% | 0.0082528× | -1.202e+04% | standard |
-| 16384† | 16384 | 16418 | 0.1188% / 0.2963% | CC | 48 | 41.945 | 0.2885% / 1.63% | 0.0025548× | -3.904e+04% | standard |
-| 32768† | 32768 | 65584 | 0.1187% / 0.2963% | CC | 48 | 76.661 | 0.2885% / 1.63% | 0.0011689× | -8.545e+04% | standard |
-
-![Burgers 2D · Bank · Direct float32 decoder](figures/b2-float32.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 256 | 25 | 256 | 0.15043 | 20.509 | 7.0971 | 0 | 7.108 | 27.668 | 0.3596% | model 1.2 | 0.1087% | 0.1206% | 0.1206% | 0.2963% | 0 | 0 | met |
-| Bank | 512 | 256 | 25 | 512 | 0.15198 | 20.476 | 19.088 | 0 | 19.1 | 39.785 | 0.146% | model 1.2 | 0.1087% | 0.1159% | 0.1159% | 0.2973% | 0 | 0 | met |
-| Bank | 1024 | 256 | 25 | 1024 | 0.1578 | 20.478 | 67.013 | 0 | 67.025 | 87.46 | 0.2287% | model 1.2 | 0.1087% | 0.1197% | 0.1197% | 0.2963% | 0 | 0 | met |
-| Bank | 2048† | 256 | 25 | 2048 | 0.15987 | 20.298 | 258.73 | 0 | 258.74 | 279.3 | 0.03775% | model 1.2 | 0.1087% | 0.1182% | 0.1182% | 0.2963% | 0 | 0 | met |
-| Bank | 4096† | 256 | 25 | 4096 | 0.15348 | 20.664 | 1027.7 | 0 | 1027.7 | 1049 | 0.04863% | model 1.2 | 0.1087% | 0.119% | 0.119% | 0.2963% | 0 | 0 | met |
-| Bank | 8192† | 256 | 25 | 8192 | 0.15368 | 20.706 | 4099.4 | 0 | 4099.4 | 4117.2 | 0.07535% | model 1.2 | 0.1087% | 0.1186% | 0.1186% | 0.2963% | 0 | 0 | met |
-| Bank | 16384† | 256 | 25 | 16384 | 0.35462 | 21.705 | 16385 | 0 | 16385 | 16418 | 0.0643% | model 1.2 | 0.1087% | 0.1188% | 0.1188% | 0.2963% | 0 | 0 | met |
-| Bank | 32768† | 256 | 25 | 32768 | 0.43373 | 22.182 | 65558 | 0 | 65558 | 65584 | 0.004616% | model 1.2 | 0.1087% | 0.1187% | 0.1187% | 0.2963% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0077 | 0.0065 to 0.0077 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.9566 | 0.9564 to 0.9567 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.8363 | 0.8172 to 0.8369 |
-
-## Burgers 3D
-
-The CC reference uses side 256 and 100 nominal steps. The anchor is 128. At the largest output the two sampled lattices have sides 65, 32 and together cover 0.02854% of the nodes. The aligned sample alone covers 0.0255%. All 5 positive output times through $T=0.25$ count. Source, input and output settings are in [the job record](runs/b3s_1/archive/output/result.json).
-
-The initial field is ready on each model's working grid (Bank on side 128). Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0008 | 256 | gl24 | 10 | 12 / 16 / 64 | 0.8631% / 0.9788% | 21.529 | interior |
-| CC | cell0046 | — | — | 20 | 24 / 28 / 32 | 0.9238% / 1.019% | 26.774 | interior |
-| UB | cell0113 | — | — | 50 | 256 / 512 / — | 0.9409% / 1.095% | 20233 | source edge |
-
-### Evaluation and replacements
-
-All available first choices passed on evaluation.
-
-### Own-grid inputs
-
-![Burgers 3D · Bank · Own-grid inputs](figures/b3-transfer.png)
-
-![Burgers 3D time and error at fixed resolutions](figures/b3-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 128 | 256 | 10 | 16 | 0.28736 | 20.541 | 1.8295 | 0.23736 | 2.074 | 23.292 | 1.67% | model 2.6 | 0.8114% | 0.8094% | 0.8114% | 1.03% | 1 | 0 | met |
-| Bank | 256† | 256 | 10 | 16 | 0.28671 | 20.435 | 1.8248 | 1.0036 | 2.8296 | 24.014 | 1.926% | model 2.6 | 0.8114% | 0.8063% | 0.8114% | 1.034% | 1 | 0 | met |
-| Bank | 512† | 256 | 10 | 16 | 0.28532 | 20.428 | 1.8131 | 6.5379 | 8.3503 | 28.799 | 0.9188% | model 2.6 | 0.8114% | 0.8077% | 0.8114% | 1.032% | 1 | 0 | met |
-| Bank | 1024† | 256 | 10 | 16 | 0.31275 | 22.118 | 1.8527 | 50.341 | 52.195 | 73.279 | 1.838% | model 2.6 | 0.8114% | 0.8069% | 0.8114% | 1.033% | 1 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.579 | 0.3394 | 21.919 | 0.8351% | 0.8346% | 0.8351% | 1.042% | 1 | 0 | met |
-| 256† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.705 | 1.1783 | 22.89 | 0.8351% | 0.8348% | 0.8351% | 1.041% | 1 | 0 | met |
-| 512† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.511 | 7.3131 | 28.826 | 0.8351% | 0.8347% | 0.8351% | 1.042% | 1 | 0 | met |
-| 512† | UB | 512 | 50 | newton 2, bicgstab 6.54 | 14903 | 0 | 14903 | 0.9108% | 0.9108% | 0.9108% | 1.01% | 1 | 0 | met |
-| 1024† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.29 | 52.858 | 74.149 | 0.8351% | 0.8347% | 0.8351% | 1.041% | 1 | 0 | met |
-| 1024† | UB | 512 | 50 | newton 2, bicgstab 6.54 | 14880 | 292.26 | 15171 | 0.9108% | 0.9108% | 0.9108% | 1.01% | 1 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 128, 256, 512, 1024 | 0.0107 | 0.0018 to 0.0107 |
-| Bank decode | 128, 256, 512, 1024 | 0.5174 | 0.5172 to 0.5179 |
-| Bank total | 128, 256, 512, 1024 | 0.1741 | 0.1556 to 0.1794 |
-| CC total | 128, 256, 512, 1024 | 0.1869 | 0.1714 to 0.1994 |
-| UB total | — | — | too few sizes |
-
-### Charged input conversion
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 16 | 22.633 | 0.8114% / 1.03% | CC | 28 | 21.915 | 0.8351% / 1.042% | 0.96827× | -3.277% | standard |
-| 256† | 16 | 23.284 | 0.8114% / 1.034% | CC | 28 | 22.768 | 0.8351% / 1.041% | 0.97783× | -2.268% | standard |
-| 512† | 16 | 28.795 | 0.8114% / 1.032% | CC | 28 | 28.846 | 0.8351% / 1.042% | 1.0018× | +0.1756% | tie |
-| 1024† | 16 | 74.087 | 0.8114% / 1.033% | CC | 28 | 74.442 | 0.8351% / 1.041% | 1.0048× | +0.4768% | tie |
-
-![Burgers 3D · Bank · Charged input conversion](figures/b3-restriction.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 128 | 256 | 10 | 16 | 0.32718 | 20.432 | 1.8128 | 0.2355 | 2.0505 | 22.633 | 0.7792% | model 2.6 | 0.8114% | 0.8094% | 0.8114% | 1.03% | 1 | 0 | met |
-| Bank | 256† | 256 | 10 | 16 | 0.31301 | 21.082 | 1.8163 | 0.99171 | 2.8094 | 23.284 | 3.954% | model 2.6 | 0.8114% | 0.8063% | 0.8114% | 1.034% | 1 | 0 | met |
-| Bank | 512† | 256 | 10 | 16 | 0.31476 | 20.269 | 1.8126 | 6.5253 | 8.3378 | 28.795 | 0.4381% | model 2.6 | 0.8114% | 0.8077% | 0.8114% | 1.032% | 1 | 0 | met |
-| Bank | 1024† | 256 | 10 | 16 | 0.35525 | 20.765 | 1.8598 | 50.554 | 52.403 | 74.087 | 0.7597% | model 2.6 | 0.8114% | 0.8069% | 0.8114% | 1.033% | 1 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.576 | 0.33965 | 21.915 | 0.8351% | 0.8346% | 0.8351% | 1.042% | 1 | 0 | met |
-| 256† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.593 | 1.1819 | 22.768 | 0.8351% | 0.8348% | 0.8351% | 1.041% | 1 | 0 | met |
-| 512† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.522 | 7.32 | 28.846 | 0.8351% | 0.8347% | 0.8351% | 1.042% | 1 | 0 | met |
-| 512† | UB | 512 | 50 | newton 2, bicgstab 6.54 | 14945 | 0 | 14945 | 0.9108% | 0.9108% | 0.9108% | 1.01% | 1 | 0 | met |
-| 1024† | CC | 28 | 20 | newton 2.05, bicgstab 6.82 | 21.381 | 53.065 | 74.442 | 0.8351% | 0.8347% | 0.8351% | 1.041% | 1 | 0 | met |
-| 1024† | UB | 512 | 50 | newton 2, bicgstab 6.54 | 14933 | 292.33 | 15226 | 0.9108% | 0.9108% | 0.9108% | 1.01% | 1 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 128, 256, 512, 1024 | 0.0004 | 0.0004 to 0.0057 |
-| Bank decode | 128, 256, 512, 1024 | 0.5199 | 0.5180 to 0.5199 |
-| Bank total | 128, 256, 512, 1024 | 0.1813 | 0.1589 to 0.1821 |
-| CC total | 128, 256, 512, 1024 | 0.1878 | 0.1730 to 0.1997 |
-| UB total | — | — | too few sizes |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128 | 798.44 | 0.8397% / 0.9324% | CC | 28 | 21.919 | 0.8351% / 1.042% | 0.027452× | -3543% | standard |
-| 256† | 256 | 6467.1 | 0.8397% / 0.9324% | CC | 28 | 22.89 | 0.8351% / 1.041% | 0.0035395× | -2.815e+04% | standard |
-| 512† | 512 | 51274 | 0.8397% / 0.9324% | CC | 28 | 28.826 | 0.8351% / 1.042% | 0.00056219× | -1.778e+05% | standard |
-| 1024† | 1024 | 408,888 | 0.8397% / 0.9324% | CC | 28 | 74.149 | 0.8351% / 1.041% | 0.00018134× | -5.513e+05% | standard |
-
-![Burgers 3D · Bank · Bank evaluated at every output point](figures/b3-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 128 | 256 | 10 | 128 | 0.29701 | 20.44 | 776.6 | 0 | 776.61 | 798.44 | 0.1373% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 256† | 256 | 10 | 256 | 0.30064 | 20.418 | 6444.7 | 0 | 6444.7 | 6467.1 | 0.02602% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 512† | 256 | 10 | 512 | 0.35227 | 21.506 | 51249 | 0 | 51249 | 51274 | 0.005926% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 1024† | 256 | 10 | 1024 | 0.41067 | 22.099 | 408,871 | 0 | 408,871 | 408,888 | 0.001292% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 128, 256, 512, 1024 | 0.0138 | 0.0093 to 0.0149 |
-| Bank decode | 128, 256, 512, 1024 | 1.0037 | 1.0032 to 1.0038 |
-| Bank total | 128, 256, 512, 1024 | 0.9996 | 0.9987 to 1.0000 |
-
-### Direct float32 decoder
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128 | 835.47 | 0.8397% / 0.9324% | CC | 28 | 21.919 | 0.8351% / 1.042% | 0.026235× | -3712% | standard |
-| 256† | 256 | 6523.3 | 0.8397% / 0.9324% | CC | 28 | 22.89 | 0.8351% / 1.041% | 0.003509× | -2.84e+04% | standard |
-| 512† | 512 | 51567 | 0.8397% / 0.9324% | CC | 28 | 28.826 | 0.8351% / 1.042% | 0.00055899× | -1.788e+05% | standard |
-| 1024† | 1024 | 410,228 | 0.8397% / 0.9324% | CC | 28 | 74.149 | 0.8351% / 1.041% | 0.00018075× | -5.531e+05% | standard |
-
-![Burgers 3D · Bank · Direct float32 decoder](figures/b3-float32.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 128 | 256 | 10 | 128 | 0.29836 | 20.602 | 814.77 | 0 | 814.78 | 835.47 | 0.02589% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 256† | 256 | 10 | 256 | 0.30253 | 20.397 | 6502 | 0 | 6502 | 6523.3 | 0.01023% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 512† | 256 | 10 | 512 | 0.40095 | 21.439 | 51549 | 0 | 51549 | 51567 | 0.007273% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-| Bank | 1024† | 256 | 10 | 1024 | 0.40285 | 21.223 | 409,951 | 0 | 409,951 | 410,228 | 0.06222% | model 2.6 | 0.8397% | 0.8397% | 0.8397% | 0.9324% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 128, 256, 512, 1024 | 0.0067 | 0.0060 to 0.0084 |
-| Bank decode | 128, 256, 512, 1024 | 0.9970 | 0.9969 to 0.9971 |
-| Bank total | 128, 256, 512, 1024 | 0.9934 | 0.9925 to 0.9936 |
-
-## Navier–Stokes 2D · vortex pair
-
-The spectral CN/AB2 reference uses side 128 and 1600 nominal steps. The anchor is 256. At the largest output the two sampled lattices have sides 128, 64 and together cover 0.001907% of the nodes. The aligned sample alone covers 0.001526%. All 5 positive output times through $T=0.2$ count. Source, input and output settings are in [the job record](runs/easys_1/archive/output/result.json).
-
-The initial field is ready on each model's working grid (Bank on side 64). Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0016 | 16 | 96 | 5 | 10 / 12 / 64 | 0.618% / 0.6448% | 3.798 | interior |
-| Spectral | cell0084 | — | — | 10 | 14 / 16 / 18 | 0.8057% / 0.8769% | 1.4119 | interior |
-| FD-FFT | cell0139 | — | — | 10 | 40 / 48 / 56 | 0.686% / 0.7025% | 2.9702 | interior |
-| FD MG-PCG | cell0191 | — | — | 10 | 40 / 48 / 56 | 0.686% / 0.7025% | 8.2326 | interior |
-| FD CG | cell0246 | — | — | 10 | 40 / 48 / 56 | 0.686% / 0.7025% | 13.548 | interior |
-
-The no-advance control scored 29.62% / 30.01%* (median / worst). It cannot pass the time-shift test.
-
-### Evaluation and replacements
-
-All available first choices passed on evaluation.
-
-### Own-grid inputs
-
-![Navier–Stokes 2D · vortex pair · Bank · Own-grid inputs](figures/easy-transfer.png)
-
-![Navier–Stokes 2D · vortex pair time and error at fixed resolutions](figures/easy-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256† | 16 | 5 | 12 | 1.0141 | 3.3878 | 0.14933 | 0.18306 | 0.33242 | 4.6484 | 1.847% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 512† | 16 | 5 | 12 | 0.97065 | 3.3767 | 0.15128 | 0.19817 | 0.34945 | 4.6099 | 1.886% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 1024† | 16 | 5 | 12 | 1.0089 | 3.385 | 0.15109 | 0.27313 | 0.42353 | 4.7144 | 2.186% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 2048† | 16 | 5 | 12 | 1.0461 | 3.4281 | 0.14609 | 0.62771 | 0.7738 | 5.29 | 0.7935% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 4096† | 16 | 5 | 12 | 1.1628 | 3.3961 | 0.14751 | 1.9681 | 2.119 | 6.5284 | 2.289% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 8192† | 16 | 5 | 12 | 1.0785 | 3.4055 | 0.15272 | 8.8399 | 8.9951 | 13.485 | 0.04745% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 16384† | 16 | 5 | 12 | 1.0831 | 3.3967 | 0.16243 | 34.421 | 34.589 | 38.938 | 0.3352% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 32768† | 16 | 5 | 12 | 0.99611 | 3.3997 | 0.14698 | 138.73 | 138.87 | 143.18 | 0.06499% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256† | Spectral | 16 | 10 | direct | 1.3025 | 0.19241 | 1.492 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 256† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.6163 | 0.20942 | 1.8317 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 256† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.7377 | 0.2136 | 7.9544 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 256† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.047 | 0.21297 | 13.255 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | Spectral | 16 | 10 | direct | 1.4651 | 0.21359 | 1.6784 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 512† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7534 | 0.23683 | 1.9875 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.7207 | 0.2398 | 7.9631 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.08 | 0.2436 | 13.312 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | Spectral | 16 | 10 | direct | 1.4563 | 0.28576 | 1.7438 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 1024† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.5297 | 0.34222 | 1.8719 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9706 | 0.34715 | 8.3166 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.128 | 0.3459 | 13.469 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | Spectral | 16 | 10 | direct | 1.3931 | 0.63641 | 2.0281 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 2048† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.6281 | 0.72966 | 2.3591 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.8345 | 0.73192 | 8.5776 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.09 | 0.73321 | 13.822 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | Spectral | 16 | 10 | direct | 1.3687 | 1.9688 | 3.3333 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 4096† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7878 | 2.2408 | 4.0286 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9825 | 2.2417 | 10.227 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.108 | 2.2324 | 15.338 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | Spectral | 16 | 10 | direct | 1.4134 | 8.8454 | 10.266 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 8192† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7354 | 9.671 | 11.4 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9352 | 9.6728 | 17.622 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 12.996 | 9.688 | 22.692 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | Spectral | 16 | 10 | direct | 1.2265 | 34.547 | 35.774 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 16384† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.5266 | 37.805 | 39.345 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.8674 | 37.814 | 45.682 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.117 | 37.805 | 50.898 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | Spectral | 16 | 10 | direct | 1.3423 | 139.11 | 140.45 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 32768† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.5926 | 151.97 | 153.55 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 8.046 | 151.94 | 159.99 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.144 | 151.95 | 165.1 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0005 | -0.0001 to 0.0027 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6474 | 0.6461 to 0.6475 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3265 | 0.3205 to 0.3277 |
-| Spectral total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4545 | 0.4497 to 0.4552 |
-| FD-FFT total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4456 | 0.4434 to 0.4471 |
-| FD MG-PCG total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2763 | 0.2754 to 0.2772 |
-| FD CG total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2235 | 0.2210 to 0.2246 |
-
-### Charged input conversion
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256† | 12 | 4.7386 | 0.7616% / 0.7744% | Spectral | 16 | 1.5927 | 0.8984% / 1.085% | 0.3361× | -197.5% | standard |
-| 512† | 12 | 4.671 | 0.7616% / 0.7744% | Spectral | 16 | 1.6338 | 0.8984% / 1.085% | 0.34977× | -185.9% | standard |
-| 1024† | 12 | 4.8381 | 0.7616% / 0.7744% | Spectral | 16 | 1.5664 | 0.8984% / 1.085% | 0.32376× | -208.9% | standard |
-| 2048† | 12 | 5.2627 | 0.7616% / 0.7744% | Spectral | 16 | 1.9625 | 0.8984% / 1.085% | 0.37291× | -168.2% | standard |
-| 4096† | 12 | 6.5234 | 0.7616% / 0.7744% | Spectral | 16 | 3.3097 | 0.8984% / 1.085% | 0.50736× | -97.1% | standard |
-| 8192† | 12 | 13.502 | 0.7616% / 0.7744% | Spectral | 16 | 10.444 | 0.8984% / 1.085% | 0.77352× | -29.28% | standard |
-| 16384† | 12 | 39.003 | 0.7616% / 0.7744% | Spectral | 16 | 35.879 | 0.8984% / 1.085% | 0.91989× | -8.709% | standard |
-| 32768† | 12 | 143.27 | 0.7616% / 0.7744% | Spectral | 16 | 140.53 | 0.8984% / 1.085% | 0.98089× | -1.948% | standard |
-
-![Navier–Stokes 2D · vortex pair · Bank · Charged input conversion](figures/easy-restriction.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256† | 16 | 5 | 12 | 1.1061 | 3.3664 | 0.14704 | 0.18292 | 0.32868 | 4.7386 | 1.32% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 512† | 16 | 5 | 12 | 0.90093 | 3.4179 | 0.14617 | 0.19998 | 0.34631 | 4.671 | 0.1264% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 1024† | 16 | 5 | 12 | 0.94732 | 3.3885 | 0.14975 | 0.27398 | 0.42373 | 4.8381 | 1.624% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 2048† | 16 | 5 | 12 | 1.0637 | 3.4207 | 0.14569 | 0.62578 | 0.77146 | 5.2627 | 0.1295% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 4096† | 16 | 5 | 12 | 1.0667 | 3.4704 | 0.14773 | 1.9675 | 2.1213 | 6.5234 | 2.07% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 8192† | 16 | 5 | 12 | 1.1662 | 3.3804 | 0.14656 | 8.839 | 8.9873 | 13.502 | 0.2333% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 16384† | 16 | 5 | 12 | 0.99356 | 3.4953 | 0.15062 | 34.413 | 34.561 | 39.003 | 0.119% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-| Bank | 32768† | 16 | 5 | 12 | 1.0693 | 3.5017 | 0.15378 | 138.74 | 138.9 | 143.27 | 0.1446% | model 3.8 | 0.7616% | 0.7616% | 0.7616% | 0.7744% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256† | Spectral | 16 | 10 | direct | 1.4043 | 0.19391 | 1.5927 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 256† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.659 | 0.20759 | 1.8666 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 256† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.7785 | 0.21848 | 7.9987 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 256† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.222 | 0.21639 | 13.44 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | Spectral | 16 | 10 | direct | 1.4239 | 0.20987 | 1.6338 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 512† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7725 | 0.23909 | 2.0098 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9059 | 0.24237 | 8.1503 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 512† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.068 | 0.24202 | 13.309 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | Spectral | 16 | 10 | direct | 1.2832 | 0.28737 | 1.5664 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 1024† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7482 | 0.34851 | 2.0925 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9748 | 0.35723 | 8.3442 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 1024† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.331 | 0.36698 | 13.698 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | Spectral | 16 | 10 | direct | 1.3228 | 0.6397 | 1.9625 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 2048† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7557 | 0.72569 | 2.4807 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 8.0173 | 0.73712 | 8.7499 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 2048† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.287 | 0.73649 | 14.015 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | Spectral | 16 | 10 | direct | 1.3327 | 1.9694 | 3.3097 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 4096† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7724 | 2.2294 | 4.0077 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 8.0447 | 2.2436 | 10.299 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 4096† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.053 | 2.2303 | 15.282 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | Spectral | 16 | 10 | direct | 1.6037 | 8.8435 | 10.444 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 8192† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7578 | 9.6706 | 11.454 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.9571 | 9.6723 | 17.629 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 8192† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.115 | 9.6714 | 22.776 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | Spectral | 16 | 10 | direct | 1.3146 | 34.547 | 35.879 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 16384† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.6738 | 37.795 | 39.469 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.943 | 37.786 | 45.73 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 16384† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.053 | 37.798 | 50.866 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | Spectral | 16 | 10 | direct | 1.4176 | 139.11 | 140.53 | 0.8984% | 0.8984% | 0.8984% | 1.085% | 1 | 0 | met |
-| 32768† | FD-FFT | 48 | 10 | pressure 0, viscous 0 | 1.7853 | 151.93 | 153.71 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | FD MG-PCG | 48 | 10 | pressure 6.2, viscous 4 | 7.871 | 151.92 | 159.83 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-| 32768† | FD CG | 48 | 10 | pressure 46.1, viscous 5.9 | 13.131 | 151.92 | 165.06 | 0.7198% | 0.7198% | 0.7198% | 0.8159% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0034 | 0.0015 to 0.0034 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6485 | 0.6476 to 0.6491 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3243 | 0.3203 to 0.3264 |
-| Spectral total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4553 | 0.4529 to 0.4581 |
-| FD-FFT total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.4409 | 0.4389 to 0.4413 |
-| FD MG-PCG total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2748 | 0.2739 to 0.2750 |
-| FD CG total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2222 | 0.2200 to 0.2233 |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256† | 256 | 4.5808 | 0.4014% / 0.7191% | Spectral | 16 | 1.492 | 0.8984% / 1.085% | 0.3257× | -207% | standard |
-| 512† | 512 | 4.6109 | 0.4014% / 0.7191% | Spectral | 16 | 1.6784 | 0.8984% / 1.085% | 0.364× | -174.7% | standard |
-| 1024† | 1024 | 4.6112 | 0.4014% / 0.7191% | Spectral | 16 | 1.7438 | 0.8984% / 1.085% | 0.37817× | -164.4% | standard |
-| 2048† | 2048 | 8.0205 | 0.4014% / 0.7191% | Spectral | 16 | 2.0281 | 0.8984% / 1.085% | 0.25286× | -295.5% | standard |
-| 4096† | 4096 | 8.2471 | 0.4014% / 0.7191% | Spectral | 16 | 3.3333 | 0.8984% / 1.085% | 0.40418× | -147.4% | standard |
-| 8192† | 8192 | 12.986 | 0.4014% / 0.7191% | Spectral | 16 | 10.266 | 0.8984% / 1.085% | 0.79056× | -26.49% | standard |
-| 16384† | 16384 | 30.945 | 0.4014% / 0.7191% | Spectral | 16 | 35.774 | 0.8984% / 1.085% | 1.156× | +13.5% | model |
-| 32768† | 32768 | 100.86 | 0.4014% / 0.7191% | Spectral | 16 | 140.45 | 0.8984% / 1.085% | 1.3925× | +28.19% | model |
-
-![Navier–Stokes 2D · vortex pair · Bank · Bank evaluated at every output point](figures/easy-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256† | 16 | 5 | 256 | 1.0929 | 3.6048 | 0.15921 | 0 | 0.1687 | 4.5808 | 6.233% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 512† | 16 | 5 | 512 | 0.91439 | 3.3578 | 0.19397 | 0 | 0.20315 | 4.6109 | 2.94% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 1024† | 16 | 5 | 1024 | 0.88448 | 3.4039 | 0.29136 | 0 | 0.30157 | 4.6112 | 0.46% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 2048† | 16 | 5 | 2048 | 0.9625 | 3.4204 | 3.7903 | 0 | 3.8172 | 8.0205 | 2.24% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 4096† | 16 | 5 | 4096 | 1.0507 | 3.4171 | 3.887 | 0 | 3.9168 | 8.2471 | 1.669% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 8192† | 16 | 5 | 8192 | 1.0868 | 3.4872 | 8.3845 | 0 | 8.5943 | 12.986 | 1.406% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 16384† | 16 | 5 | 16384 | 0.82829 | 3.4548 | 26.608 | 0 | 26.82 | 30.945 | 0.5102% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-| Bank | 32768† | 16 | 5 | 32768 | 0.86383 | 3.4399 | 96.429 | 0 | 96.61 | 100.86 | 0.05551% | model 3.8 | 0.4014% | 0.4014% | 0.4014% | 0.7191% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0010 | -0.0016 to 0.0023 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6779 | 0.6704 to 0.6794 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2945 | 0.2927 to 0.2956 |
-
-## Navier–Stokes 2D · double shear
-
-The spectral strip reference uses side 2048 and 1600 nominal steps. The anchor is 1024. At the largest output the two sampled lattices have sides 256, 128 and together cover 0.007629% of the nodes. The aligned sample alone covers 0.006104%. All 5 positive output times through $T=0.04$ count. Source, input and output settings are in [the job record](runs/shears_1/archive/output/result.json).
-
-The initial field is ready on each model's working grid (Bank on side 1024). Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0008 | 8 | 1024 | 3 | 256 / 320 / 1024 | 0.9097% / 1.237% | 3.3498 | interior |
-| Spectral | cell0091 | — | — | 10 | 320 / 384 / 448 | 0.8645% / 0.9905% | 2.2929 | interior |
-| Strip | cell0122 | — | — | 10 | 320 / 384 / 448 | 0.8645% / 0.9905% | 2.1151 | interior |
-| FD-FFT | cell0166 | — | — | 20 | 640 / 768 / 896 | 0.9924% / 1.063% | 7.8562 | interior |
-| FD MG-PCG | cell0210 | — | — | 20 | 640 / 768 / 896 | 0.9924% / 1.063% | 37.153 | interior |
-| FD CG | cell0260 | — | — | 20 | 640 / 768 / 896 | 0.9924% / 1.063% | 235.5 | interior |
-
-The no-advance control scored 11.84% / 11.91%* (median / worst). It cannot pass the time-shift test.
-
-### Evaluation and replacements
-
-| n | Solver | Dev cell | Source | Steps | ms | Median / worst* | Gate | Decision |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | Bank | cell0023 | 256 | 5 | 4.4203 | 0.6893% / 0.7378% | met | used |
-| 512 | Bank | cell0008 | 320 | 3 | 4.0101 | 1.142% / 1.696% | above | skipped |
-| 512 | Bank | cell0023 | 256 | 5 | 4.3866 | 0.7378% / 0.7392% | met | used |
-| 1024 | Bank | cell0008 | 320 | 3 | 4.4012 | 1.113% / 1.696% | above | skipped |
-| 1024 | Bank | cell0003 | 1024 | 3 | 3.7329 | 1.119% / 1.695% | above | skipped |
-| 1024 | Bank | cell0023 | 256 | 5 | 4.6605 | 0.7378% / 0.7443% | met | used |
-| 1024 | FD-FFT | cell0166 | 768 | 20 | 7.8956 | 1.156% / 1.273% | above | skipped |
-| 1024 | FD-FFT | cell0181 | 896 | 15 | 7.6928 | 0.9334% / 0.9912% | met | used |
-| 1024 | FD MG-PCG | cell0210 | 768 | 20 | 37.583 | 1.156% / 1.273% | above | skipped |
-| 1024 | FD MG-PCG | cell0225 | 896 | 15 | 32.274 | 0.9334% / 0.9911% | met | used |
-| 1024 | FD CG | cell0260 | 768 | 20 | 258.3 | 1.156% / 1.273% | above | skipped |
-| 1024 | FD CG | cell0275 | 896 | 15 | 229.5 | 0.9335% / 0.9912% | met | used |
-| 2048† | Bank | cell0008 | 320 | 3 | 4.8601 | 1.135% / 1.696% | above | skipped |
-| 2048† | Bank | cell0003 | 1024 | 3 | 6.7639 | 1.12% / 1.695% | above | skipped |
-| 2048† | Bank | cell0023 | 256 | 5 | 4.9262 | 0.7378% / 0.7553% | met | used |
-| 2048† | FD-FFT | cell0166 | 768 | 20 | 9.0891 | 1.223% / 1.246% | above | skipped |
-| 2048† | FD-FFT | cell0181 | 896 | 15 | 9.2354 | 0.9542% / 0.9946% | met | used |
-| 2048† | FD MG-PCG | cell0210 | 768 | 20 | 38.604 | 1.223% / 1.246% | above | skipped |
-| 2048† | FD MG-PCG | cell0225 | 896 | 15 | 33.774 | 0.9542% / 0.9946% | met | used |
-| 2048† | FD CG | cell0260 | 768 | 20 | 259.27 | 1.223% / 1.246% | above | skipped |
-| 2048† | FD CG | cell0275 | 896 | 15 | 232.42 | 0.9542% / 0.9947% | met | used |
-| 4096† | Bank | cell0008 | 320 | 3 | 7.3771 | 1.125% / 1.696% | above | skipped |
-| 4096† | Bank | cell0003 | 1024 | 3 | 13.582 | 1.121% / 1.695% | above | skipped |
-| 4096† | Bank | cell0023 | 256 | 5 | 7.4746 | 0.7378% / 0.7548% | met | used |
-| 4096† | FD-FFT | cell0166 | 768 | 20 | 14.442 | 1.196% / 1.262% | above | skipped |
-| 4096† | FD-FFT | cell0181 | 896 | 15 | 15.298 | 0.9476% / 0.9915% | met | used |
-| 4096† | FD MG-PCG | cell0210 | 768 | 20 | 44.044 | 1.196% / 1.262% | above | skipped |
-| 4096† | FD MG-PCG | cell0225 | 896 | 15 | 40.011 | 0.9476% / 0.9915% | met | used |
-| 4096† | FD CG | cell0260 | 768 | 20 | 264.82 | 1.196% / 1.262% | above | skipped |
-| 4096† | FD CG | cell0275 | 896 | 15 | 237.53 | 0.9477% / 0.9916% | met | used |
-| 8192† | Bank | cell0008 | 320 | 3 | 19.795 | 1.13% / 1.696% | above | skipped |
-| 8192† | Bank | cell0003 | 1024 | 3 | 40.753 | 1.121% / 1.695% | above | skipped |
-| 8192† | Bank | cell0023 | 256 | 5 | 18.616 | 0.7378% / 0.7562% | met | used |
-| 8192† | FD-FFT | cell0166 | 768 | 20 | 36.117 | 1.211% / 1.255% | above | skipped |
-| 8192† | FD-FFT | cell0181 | 896 | 15 | 39.743 | 0.9515% / 0.9929% | met | used |
-| 8192† | FD MG-PCG | cell0210 | 768 | 20 | 65.248 | 1.211% / 1.255% | above | skipped |
-| 8192† | FD MG-PCG | cell0225 | 896 | 15 | 64.616 | 0.9515% / 0.9928% | met | used |
-| 8192† | FD CG | cell0260 | 768 | 20 | 286.29 | 1.211% / 1.255% | above | skipped |
-| 8192† | FD CG | cell0275 | 896 | 15 | 260.47 | 0.9516% / 0.9929% | met | used |
-| 16384† | Bank | cell0008 | 320 | 3 | 67.904 | 1.128% / 1.696% | above | skipped |
-| 16384† | Bank | cell0003 | 1024 | 3 | 149.63 | 1.121% / 1.695% | above | skipped |
-| 16384† | Bank | cell0023 | 256 | 5 | 61.821 | 0.7378% / 0.7558% | met | used |
-| 16384† | FD-FFT | cell0166 | 768 | 20 | 119.73 | 1.204% / 1.259% | above | skipped |
-| 16384† | FD-FFT | cell0181 | 896 | 15 | 135.78 | 0.9497% / 0.9921% | met | used |
-| 16384† | FD MG-PCG | cell0210 | 768 | 20 | 148.88 | 1.204% / 1.259% | above | skipped |
-| 16384† | FD MG-PCG | cell0225 | 896 | 15 | 160.62 | 0.9497% / 0.9921% | met | used |
-| 16384† | FD CG | cell0260 | 768 | 20 | 369.52 | 1.204% / 1.259% | above | skipped |
-| 16384† | FD CG | cell0275 | 896 | 15 | 366.21 | 0.9498% / 0.9922% | met | used |
-| 32768† | Bank | cell0008 | 320 | 3 | 261.92 | 1.129% / 1.696% | above | skipped |
-| 32768† | Bank | cell0003 | 1024 | 3 | 583.48 | 1.121% / 1.695% | above | skipped |
-| 32768† | Bank | cell0023 | 256 | 5 | 236.16 | 0.7378% / 0.7561% | met | used |
-| 32768† | FD-FFT | cell0166 | 768 | 20 | 466.88 | 1.207% / 1.257% | above | skipped |
-| 32768† | FD-FFT | cell0181 | 896 | 15 | 522.88 | 0.9507% / 0.9925% | met | used |
-| 32768† | FD MG-PCG | cell0210 | 768 | 20 | 495.66 | 1.207% / 1.257% | above | skipped |
-| 32768† | FD MG-PCG | cell0225 | 896 | 15 | 549.38 | 0.9507% / 0.9925% | met | used |
-| 32768† | FD CG | cell0260 | 768 | 20 | 715.24 | 1.207% / 1.257% | above | skipped |
-| 32768† | FD CG | cell0275 | 896 | 15 | 751.65 | 0.9508% / 0.9925% | met | used |
-
-### Own-grid inputs
-
-![Navier–Stokes 2D · double shear · Bank · Own-grid inputs](figures/shear-transfer.png)
-
-![Navier–Stokes 2D · double shear time and error at fixed resolutions](figures/shear-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 12 | 5 | 256 | 0.1064 | 4.1311 | 0.17357 | 0 | 0.18293 | 4.4203 | 0.003058% | model 3.6 | 0.6893% | — | 0.6893% | 0.7378% | 0 | 0 | met |
-| Bank | 512 | 12 | 5 | 256 | 0.10103 | 3.8316 | 0.15801 | 0.28848 | 0.44435 | 4.3866 | 0.219% | model 3.6 | 0.6893% | 0.7143% | 0.7378% | 0.7392% | 0 | 0 | met |
-| Bank | 1024 | 12 | 5 | 256 | 0.11077 | 3.8455 | 0.16126 | 0.43493 | 0.59373 | 4.6605 | 2.371% | model 3.6 | 0.6893% | 0.7215% | 0.7378% | 0.7443% | 0 | 0 | met |
-| Bank | 2048† | 12 | 5 | 256 | 0.098874 | 3.5478 | 0.15139 | 1.1081 | 1.2583 | 4.9262 | 0.4298% | model 3.6 | 0.6893% | 0.7197% | 0.7378% | 0.7553% | 0 | 0 | met |
-| Bank | 4096† | 12 | 5 | 256 | 0.10248 | 3.6483 | 0.14575 | 3.5659 | 3.7167 | 7.4746 | 0.09462% | model 3.6 | 0.6893% | 0.7214% | 0.7378% | 0.7548% | 0 | 0 | met |
-| Bank | 8192† | 12 | 5 | 256 | 0.097515 | 3.6187 | 0.14785 | 14.769 | 14.917 | 18.616 | 0.09514% | model 3.6 | 0.6893% | 0.7207% | 0.7378% | 0.7562% | 0 | 0 | met |
-| Bank | 16384† | 12 | 5 | 256 | 0.10491 | 3.8846 | 0.17446 | 57.695 | 57.858 | 61.821 | 0.04283% | model 3.6 | 0.6893% | 0.7211% | 0.7378% | 0.7558% | 0 | 0 | met |
-| Bank | 32768† | 12 | 5 | 256 | 0.10855 | 3.6703 | 0.14349 | 232 | 232.15 | 236.16 | 0.09797% | model 3.6 | 0.6893% | 0.7209% | 0.7378% | 0.7561% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 512 | Spectral | 384 | 10 | direct | 1.9779 | 0.33434 | 2.3093 | 0.8992% | 0.9611% | 0.9611% | 1.131% | 1 | 0 | met |
-| 512 | Strip | 384 | 10 | direct | 1.586 | 0.3445 | 1.9305 | 0.8992% | 0.9611% | 0.9611% | 1.131% | 1 | 0 | met |
-| 1024 | Spectral | 384 | 10 | direct | 1.9907 | 0.5661 | 2.563 | 0.8992% | 0.9303% | 0.9303% | 1.144% | 1 | 0 | met |
-| 1024 | Strip | 384 | 10 | direct | 1.4506 | 0.56195 | 2.0241 | 0.8992% | 0.9303% | 0.9303% | 1.144% | 1 | 0 | met |
-| 1024 | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.5692 | 1.1206 | 7.6928 | 0.8427% | 0.9334% | 0.9334% | 0.9912% | 0 | 0 | met |
-| 1024 | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 31.131 | 1.1448 | 32.274 | 0.8427% | 0.9334% | 0.9334% | 0.9911% | 0 | 0 | met |
-| 1024 | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 228.35 | 1.1453 | 229.5 | 0.8426% | 0.9335% | 0.9335% | 0.9912% | 0 | 0 | met |
-| 2048† | Spectral | 384 | 10 | direct | 1.7669 | 1.3823 | 3.1474 | 0.8992% | 0.9506% | 0.9506% | 1.137% | 1 | 0 | met |
-| 2048† | Strip | 384 | 10 | direct | 1.5433 | 1.3826 | 2.9309 | 0.8992% | 0.9506% | 0.9506% | 1.137% | 1 | 0 | met |
-| 2048† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4213 | 2.8155 | 9.2354 | 0.8427% | 0.9542% | 0.9542% | 0.9946% | 0 | 0 | met |
-| 2048† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 30.947 | 2.8228 | 33.774 | 0.8427% | 0.9542% | 0.9542% | 0.9946% | 0 | 0 | met |
-| 2048† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 229.57 | 2.8428 | 232.42 | 0.8426% | 0.9542% | 0.9542% | 0.9947% | 0 | 0 | met |
-| 4096† | Spectral | 384 | 10 | direct | 1.7016 | 4.5111 | 6.2176 | 0.8992% | 0.941% | 0.941% | 1.142% | 1 | 0 | met |
-| 4096† | Strip | 384 | 10 | direct | 1.3806 | 4.527 | 5.9086 | 0.8992% | 0.941% | 0.941% | 1.142% | 1 | 0 | met |
-| 4096† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.3102 | 8.9898 | 15.298 | 0.8427% | 0.9476% | 0.9476% | 0.9915% | 0 | 0 | met |
-| 4096† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 30.999 | 9.0108 | 40.011 | 0.8427% | 0.9476% | 0.9476% | 0.9915% | 0 | 0 | met |
-| 4096† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 228.5 | 9.0347 | 237.53 | 0.8426% | 0.9477% | 0.9477% | 0.9916% | 0 | 0 | met |
-| 8192† | Spectral | 384 | 10 | direct | 1.6372 | 18.328 | 19.96 | 0.8992% | 0.946% | 0.946% | 1.14% | 1 | 0 | met |
-| 8192† | Strip | 384 | 10 | direct | 1.2947 | 18.325 | 19.615 | 0.8992% | 0.946% | 0.946% | 1.14% | 1 | 0 | met |
-| 8192† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.5499 | 33.188 | 39.743 | 0.8427% | 0.9515% | 0.9515% | 0.9929% | 0 | 0 | met |
-| 8192† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 31.38 | 33.224 | 64.616 | 0.8427% | 0.9515% | 0.9515% | 0.9928% | 0 | 0 | met |
-| 8192† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 227.31 | 33.16 | 260.47 | 0.8426% | 0.9516% | 0.9516% | 0.9929% | 0 | 0 | met |
-| 16384† | Spectral | 384 | 10 | direct | 1.7922 | 71.009 | 72.746 | 0.8992% | 0.9435% | 0.9435% | 1.141% | 1 | 0 | met |
-| 16384† | Strip | 384 | 10 | direct | 1.3708 | 70.952 | 72.384 | 0.8992% | 0.9435% | 0.9435% | 1.141% | 1 | 0 | met |
-| 16384† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4647 | 129.39 | 135.78 | 0.8427% | 0.9497% | 0.9497% | 0.9921% | 0 | 0 | met |
-| 16384† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 30.995 | 129.65 | 160.62 | 0.8427% | 0.9497% | 0.9497% | 0.9921% | 0 | 0 | met |
-| 16384† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 236.16 | 129.63 | 366.21 | 0.8426% | 0.9498% | 0.9498% | 0.9922% | 0 | 0 | met |
-| 32768† | Spectral | 384 | 10 | direct | 1.6902 | 286.15 | 287.78 | 0.8992% | 0.9448% | 0.9448% | 1.14% | 1 | 0 | met |
-| 32768† | Strip | 384 | 10 | direct | 1.3628 | 285.93 | 287.16 | 0.8992% | 0.9448% | 0.9448% | 1.14% | 1 | 0 | met |
-| 32768† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4148 | 516.56 | 522.88 | 0.8427% | 0.9507% | 0.9507% | 0.9925% | 0 | 0 | met |
-| 32768† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 31.119 | 518.27 | 549.38 | 0.8427% | 0.9507% | 0.9507% | 0.9925% | 0 | 0 | met |
-| 32768† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 233.02 | 520.62 | 751.65 | 0.8426% | 0.9508% | 0.9508% | 0.9925% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0078 | -0.0098 to -0.0078 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7310 | 0.7273 to 0.7332 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3920 | 0.3916 to 0.3920 |
-| Spectral total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5929 | 0.5916 to 0.5939 |
-| Strip total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6199 | 0.6126 to 0.6434 |
-| FD-FFT total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.6207 | 0.6198 to 0.6218 |
-| FD MG-PCG total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.3984 | 0.3982 to 0.3986 |
-| FD CG total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.1523 | 0.1516 to 0.1536 |
-
-### Charged input conversion
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 4.4714 | 0.7863% / 1.479% | — | — | — | — | — | — | standard miss |
-| 512 | 256‡ | 4.467 | 0.7223% / 0.7608% | — | — | — | — | — | — | standard miss |
-| 1024 | 256‡ | 4.5429 | 0.7378% / 0.7443% | — | — | — | — | — | — | standard miss |
-| 2048† | 256‡ | 4.982 | 0.7378% / 0.7553% | Strip | 384 | 2.8747 | 0.9392% / 1.135% | 0.57701× | -73.31% | standard |
-| 4096† | 256‡ | 7.3787 | 0.7378% / 0.7548% | Strip | 384 | 5.9149 | 0.9397% / 1.14% | 0.80162× | -24.75% | standard |
-| 8192† | 256‡ | 18.633 | 0.7378% / 0.7562% | Strip | 384 | 19.701 | 0.946% / 1.14% | 1.0573× | +5.421% | model |
-| 16384† | 256‡ | 61.893 | 0.7378% / 0.7558% | Strip | 384 | 72.23 | 0.9435% / 1.141% | 1.167× | +14.31% | model |
-| 32768† | 256‡ | 235.29 | 0.7378% / 0.7561% | Strip | 384 | 286.31 | 0.9448% / 1.14% | 1.2169× | +17.82% | model |
-
-![Navier–Stokes 2D · double shear · Bank · Charged input conversion](figures/shear-restriction.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 12 | 5 | 256 | 1.1831 | 4.1342 | 0.17864 | 0 | 0.18787 | 4.4714 | 23.12% | model 3.6 | 0.7863% | — | 0.7863% | 1.479% | 1 | 0 | met |
-| Bank | 512 | 12 | 5 | 256 | 0.15531 | 3.7766 | 0.1628 | 0.28951 | 0.44759 | 4.467 | 1.958% | model 3.6 | 0.7063% | 0.7223% | 0.7223% | 0.7608% | 0 | 0 | met |
-| Bank | 1024 | 12 | 5 | 256 | 0.15071 | 3.7309 | 0.16421 | 0.43457 | 0.59707 | 4.5429 | 1.414% | model 3.6 | 0.6893% | 0.7215% | 0.7378% | 0.7443% | 0 | 0 | met |
-| Bank | 2048† | 12 | 5 | 256 | 0.15262 | 3.7204 | 0.15212 | 1.1053 | 1.2638 | 4.982 | 3.108% | model 3.6 | 0.6893% | 0.7197% | 0.7378% | 0.7553% | 0 | 0 | met |
-| Bank | 4096† | 12 | 5 | 256 | 0.12616 | 3.603 | 0.14743 | 3.5725 | 3.7161 | 7.3787 | 0.902% | model 3.6 | 0.6893% | 0.7214% | 0.7378% | 0.7548% | 0 | 0 | met |
-| Bank | 8192† | 12 | 5 | 256 | 0.13329 | 3.6464 | 0.15977 | 14.778 | 14.937 | 18.633 | 0.4501% | model 3.6 | 0.6893% | 0.7207% | 0.7378% | 0.7562% | 0 | 0 | met |
-| Bank | 16384† | 12 | 5 | 256 | 0.14959 | 3.8728 | 0.17108 | 57.666 | 57.858 | 61.893 | 0.02108% | model 3.6 | 0.6893% | 0.7211% | 0.7378% | 0.7558% | 0 | 0 | met |
-| Bank | 32768† | 12 | 5 | 256 | 0.15147 | 3.7447 | 0.16856 | 231.4 | 231.57 | 235.29 | 0.07365% | model 3.6 | 0.6893% | 0.7209% | 0.7378% | 0.7561% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 512 | Spectral | 384 | 10 | direct | 2.0074 | 0.33954 | 2.3496 | 18.66% | 18.72% | 18.72% | 25.13% | 3 | 0 | above |
-| 512 | Strip | 384 | 10 | direct | 1.6684 | 0.3376 | 2.0155 | 18.66% | 18.72% | 18.72% | 25.13% | 3 | 0 | above |
-| 1024 | Spectral | 384 | 10 | direct | 1.9733 | 0.56339 | 2.534 | 1.418% | 1.15% | 1.418% | 1.857% | 2 | 0 | above |
-| 1024 | Strip | 384 | 10 | direct | 1.6504 | 0.56136 | 2.217 | 1.418% | 1.15% | 1.418% | 1.857% | 2 | 0 | above |
-| 1024 | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.0387 | 1.1221 | 7.1929 | 12.61% | 11.84% | 12.61% | 17.01% | 3 | 0 | above |
-| 1024 | FD MG-PCG | 896 | 15 | pressure 6.2, viscous 3.07 | 32.9 | 1.1336 | 34.031 | 12.61% | 11.84% | 12.61% | 17.01% | 3 | 0 | above |
-| 1024 | FD CG | 896 | 15 | pressure 388, viscous 4.2 | 267.03 | 1.1407 | 268.17 | 12.61% | 11.84% | 12.61% | 17.01% | 3 | 0 | above |
-| 2048† | Spectral | 384 | 10 | direct | 1.8425 | 1.3833 | 3.2239 | 0.902% | 0.9392% | 0.9392% | 1.135% | 1 | 0 | met |
-| 2048† | Strip | 384 | 10 | direct | 1.4983 | 1.379 | 2.8747 | 0.902% | 0.9392% | 0.9392% | 1.135% | 1 | 0 | met |
-| 2048† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4906 | 2.8157 | 9.3025 | 2.656% | 3.026% | 3.026% | 3.856% | 3 | 0 | above |
-| 2048† | FD MG-PCG | 896 | 15 | pressure 6.13, viscous 3 | 32.291 | 2.8263 | 35.114 | 2.656% | 3.026% | 3.026% | 3.856% | 3 | 0 | above |
-| 2048† | FD CG | 896 | 15 | pressure 388, viscous 4.2 | 257.74 | 2.8387 | 260.58 | 2.656% | 3.026% | 3.026% | 3.856% | 3 | 0 | above |
-| 4096† | Spectral | 384 | 10 | direct | 1.8638 | 4.5125 | 6.3798 | 0.8992% | 0.9397% | 0.9397% | 1.14% | 1 | 0 | met |
-| 4096† | Strip | 384 | 10 | direct | 1.4264 | 4.505 | 5.9149 | 0.8992% | 0.9397% | 0.9397% | 1.14% | 1 | 0 | met |
-| 4096† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.722 | 8.9912 | 15.714 | 0.844% | 0.9474% | 0.9474% | 0.9916% | 0 | 0 | met |
-| 4096† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 32.322 | 9.0112 | 41.337 | 0.844% | 0.9474% | 0.9474% | 0.9916% | 0 | 0 | met |
-| 4096† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 259 | 9.0374 | 268.03 | 0.8441% | 0.9474% | 0.9474% | 0.9915% | 0 | 0 | met |
-| 8192† | Spectral | 384 | 10 | direct | 1.7915 | 18.329 | 20.126 | 0.8992% | 0.946% | 0.946% | 1.14% | 1 | 0 | met |
-| 8192† | Strip | 384 | 10 | direct | 1.377 | 18.328 | 19.701 | 0.8992% | 0.946% | 0.946% | 1.14% | 1 | 0 | met |
-| 8192† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.6311 | 33.148 | 39.779 | 0.8428% | 0.9515% | 0.9515% | 0.9928% | 0 | 0 | met |
-| 8192† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 32.333 | 33.144 | 65.47 | 0.8428% | 0.9514% | 0.9514% | 0.9928% | 0 | 0 | met |
-| 8192† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 258.65 | 33.184 | 291.86 | 0.8427% | 0.9515% | 0.9515% | 0.9929% | 0 | 0 | met |
-| 16384† | Spectral | 384 | 10 | direct | 1.8951 | 70.813 | 72.708 | 0.8992% | 0.9435% | 0.9435% | 1.141% | 1 | 0 | met |
-| 16384† | Strip | 384 | 10 | direct | 1.4131 | 70.79 | 72.23 | 0.8992% | 0.9435% | 0.9435% | 1.141% | 1 | 0 | met |
-| 16384† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4002 | 129.18 | 135.92 | 0.8427% | 0.9497% | 0.9497% | 0.9921% | 0 | 0 | met |
-| 16384† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 32.152 | 128.66 | 160.75 | 0.8427% | 0.9497% | 0.9497% | 0.992% | 0 | 0 | met |
-| 16384† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 265.01 | 129.43 | 394.59 | 0.8428% | 0.9497% | 0.9497% | 0.9921% | 0 | 0 | met |
-| 32768† | Spectral | 384 | 10 | direct | 1.8032 | 286.11 | 287.89 | 0.8992% | 0.9448% | 0.9448% | 1.14% | 1 | 0 | met |
-| 32768† | Strip | 384 | 10 | direct | 1.5164 | 284.88 | 286.31 | 0.8992% | 0.9448% | 0.9448% | 1.14% | 1 | 0 | met |
-| 32768† | FD-FFT | 896 | 15 | pressure 0, viscous 0 | 6.4594 | 516.73 | 523.18 | 0.8427% | 0.9507% | 0.9507% | 0.9925% | 0 | 0 | met |
-| 32768† | FD MG-PCG | 896 | 15 | pressure 6.07, viscous 3 | 32.46 | 518.4 | 551.18 | 0.8427% | 0.9507% | 0.9507% | 0.9925% | 0 | 0 | met |
-| 32768† | FD CG | 896 | 15 | pressure 387, viscous 4.13 | 262.51 | 516.7 | 778.67 | 0.8427% | 0.9506% | 0.9506% | 0.9925% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.0007 | -0.0015 to 0.0199 |
-| Bank decode | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.7822 | 0.7794 to 0.7835 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.3908 | 0.3886 to 0.3927 |
-| Spectral total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.5918 | 0.5876 to 0.5954 |
-| Strip total | 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6121 | 0.6092 to 0.6149 |
-| FD-FFT total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.6267 | 0.6213 to 0.6305 |
-| FD MG-PCG total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.3905 | 0.3899 to 0.3923 |
-| FD CG total | 1024, 2048, 4096, 8192, 16384, 32768 | 0.1373 | 0.1370 to 0.1384 |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 256 | 256‡ | 4.461 | 0.6893% / 0.7378% | — | — | — | — | — | — | standard miss |
-| 512 | 512‡ | 4.3432 | 0.4747% / 0.6473% | Strip | 384 | 1.9305 | 0.9611% / 1.131% | 0.4445× | -125% | standard |
-| 1024 | 1024‡ | 4.3635 | 0.4742% / 0.6423% | Strip | 384 | 2.0241 | 0.9303% / 1.144% | 0.46386× | -115.6% | standard |
-| 2048† | 2048‡ | 7.4116 | 0.4742% / 0.6423% | Strip | 384 | 2.9309 | 0.9506% / 1.137% | 0.39544× | -152.9% | standard |
-| 4096† | 4096‡ | 7.4506 | 0.4742% / 0.6423% | Strip | 384 | 5.9086 | 0.941% / 1.142% | 0.79303× | -26.1% | standard |
-| 8192† | 8192‡ | 11.87 | 0.4742% / 0.6423% | Strip | 384 | 19.615 | 0.946% / 1.14% | 1.6525× | +39.49% | model |
-| 16384† | 16384‡ | 30.108 | 0.4742% / 0.6423% | Strip | 384 | 72.384 | 0.9435% / 1.141% | 2.4041× | +58.41% | model |
-| 32768† | 32768‡ | 98.246 | 0.4742% / 0.6423% | Strip | 384 | 287.16 | 0.9448% / 1.14% | 2.9229× | +65.79% | model |
-
-![Navier–Stokes 2D · double shear · Bank · Bank evaluated at every output point](figures/shear-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 256 | 12 | 5 | 256 | 0.11199 | 4.049 | 0.1664 | 0 | 0.17444 | 4.461 | 2.815% | model 3.6 | 0.6893% | — | 0.6893% | 0.7378% | 0 | 0 | met |
-| Bank | 512 | 12 | 5 | 512 | 0.12452 | 4.0321 | 0.21932 | 0 | 0.22883 | 4.3432 | 0.9725% | model 3.6 | 0.4747% | 0.456% | 0.4747% | 0.6473% | 0 | 0 | met |
-| Bank | 1024 | 12 | 5 | 1024 | 0.11026 | 3.9322 | 0.28636 | 0 | 0.29646 | 4.3635 | 0.5636% | model 3.6 | 0.4742% | 0.473% | 0.4742% | 0.6423% | 0 | 0 | met |
-| Bank | 2048† | 12 | 5 | 2048 | 0.098681 | 3.678 | 3.7018 | 0 | 3.7258 | 7.4116 | 1.225% | model 3.6 | 0.4742% | 0.4667% | 0.4742% | 0.6423% | 0 | 0 | met |
-| Bank | 4096† | 12 | 5 | 4096 | 0.096311 | 3.5022 | 3.839 | 0 | 3.8635 | 7.4506 | 0.1529% | model 3.6 | 0.4742% | 0.4701% | 0.4742% | 0.6423% | 0 | 0 | met |
-| Bank | 8192† | 12 | 5 | 8192 | 0.09673 | 3.6103 | 8.1918 | 0 | 8.3855 | 11.87 | 1.876% | model 3.6 | 0.4742% | 0.4684% | 0.4742% | 0.6423% | 0 | 0 | met |
-| Bank | 16384† | 12 | 5 | 16384 | 0.10993 | 3.8605 | 26.157 | 0 | 26.35 | 30.108 | 0.7045% | model 3.6 | 0.4742% | 0.4692% | 0.4742% | 0.6423% | 0 | 0 | met |
-| Bank | 32768† | 12 | 5 | 32768 | 0.10183 | 3.6976 | 94.473 | 0 | 94.673 | 98.246 | 0.2299% | model 3.6 | 0.4742% | 0.4688% | 0.4742% | 0.6423% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | -0.0099 | -0.0114 to -0.0075 |
-| Bank decode | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.6687 | 0.6615 to 0.6694 |
-| Bank total | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | 0.2948 | 0.2905 to 0.2958 |
-
-## Navier–Stokes 3D · family B
-
-The spectral CN/AB2 reference uses side 256 and 800 nominal steps. The anchor is 128. At the largest output the two sampled lattices have sides 32, 16 and together cover 0.02747% of the nodes. The aligned sample alone covers 0.02441%. All 5 positive output times through $T=0.2$ count. Source, input and output settings are in [the job record](runs/hards_1/archive/output/result.json).
-
-The span uses the bank on side 64. The head uses the larger bank. The span's first direct setting used 147,688 tests, compressed to 320 rows. The least-covered column retained 72.23% of its full energy. The test threshold is relative to the available test space. The models also differ in how they initialize and advance coefficients.
-
-The initial field is ready on each model's working grid (Span on side 64, Head on side 128). Each standard solver receives its own source grid. In the charged comparison both begin at the requested output size.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Head | cell0007 | 96 | 584 | 10 | 32 / 40 / 128 | 0.4876% / 0.575% | 18.574 | fixed width |
-| Span | cell0044 | 80 | 0.98 | 10 | 32 / 40 / 128 | 0.8747% / 0.9929% | 6.1413 | interior |
-| Spectral | cell0104 | — | — | 40 | 48 / 56 / 64 | 0.8716% / 0.9489% | 9.4371 | interior |
-| FD-FFT | cell0162 | — | — | 60 | 128 / 160 / 192 | 0.6296% / 0.672% | 137.39 | interior |
-| FD MG-PCG | cell0220 | — | — | 60 | 128 / 160 / 192 | 0.6296% / 0.672% | 591.78 | interior |
-| FD CG | cell0270 | — | — | 80 | 128 | 1.043% / 1.133% | 1234.7 | best miss, excluded |
-
-### Evaluation and replacements
-
-| n | Solver | Dev cell | Source | Steps | ms | Median / worst* | Gate | Decision |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | Span | cell0044 | 40 | 10 | 7.2317 | 1.146% / 1.236% | above | skipped |
-| 128 | Span | cell0037 | 40 | 10 | 7.1233 | 1.267% / 1.397% | above | skipped |
-| 128 | Span | cell0052 | 40 | 10 | 7.6671 | 1.107% / 1.204% | above | skipped |
-| 128 | Span | cell0031 | 128 | 10 | 8.0287 | 0.9407% / 1.037% | met | used |
-| 128 | Spectral | cell0104 | 56 | 40 | 9.4941 | 1.052% / 1.265% | above | skipped |
-| 128 | Spectral | cell0105 | 56 | 50 | 11.56 | 0.9908% / 1.255% | met | used |
-| 256† | Span | cell0044 | 40 | 10 | 10.045 | 1.092% / 1.153% | above | skipped |
-| 256† | Span | cell0037 | 40 | 10 | 9.5704 | 1.175% / 1.319% | above | skipped |
-| 256† | Span | cell0052 | 40 | 10 | 10.404 | 1.055% / 1.126% | above | skipped |
-| 256† | Span | cell0031 | 128 | 10 | 13.492 | 0.9484% / 1.037% | met | used |
-| 256† | Spectral | cell0104 | 56 | 40 | 12.543 | 1.059% / 1.265% | above | skipped |
-| 256† | Spectral | cell0105 | 56 | 50 | 14.416 | 0.9908% / 1.255% | met | used |
-| 512† | Span | cell0044 | 40 | 10 | 36.896 | 1.106% / 1.197% | above | skipped |
-| 512† | Span | cell0037 | 40 | 10 | 36.813 | 1.223% / 1.334% | above | skipped |
-| 512† | Span | cell0052 | 40 | 10 | 37.377 | 1.085% / 1.167% | above | skipped |
-| 512† | Span | cell0031 | 128 | 10 | 47.682 | 0.9407% / 1.037% | met | used |
-| 512† | Spectral | cell0104 | 56 | 40 | 40.61 | 1.052% / 1.265% | above | skipped |
-| 512† | Spectral | cell0105 | 56 | 50 | 42.555 | 0.9908% / 1.255% | met | used |
-
-### Own-grid inputs
-
-![Navier–Stokes 3D · family B · Span · Own-grid inputs](figures/hard-transfer-span.png)
-
-![Navier–Stokes 3D · family B · Head · Own-grid inputs](figures/hard-transfer-head.png)
-
-![Navier–Stokes 3D · family B time and error at fixed resolutions](figures/hard-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Span | 128 | 64 | 10 | 128 | 1.4538 | 3.3417 | 3.5391 | 0 | 3.5506 | 8.0287 | 3.952% | model 3 | 0.9407% | 0.9234% | 0.9407% | 1.037% | 1 | 0 | met |
-| Span | 256† | 64 | 10 | 128 | 1.3737 | 3.3325 | 3.5483 | 5.6418 | 9.1906 | 13.492 | 2.998% | model 3 | 0.9407% | 0.9484% | 0.9484% | 1.037% | 1 | 0 | met |
-| Span | 512† | 64 | 10 | 128 | 1.6683 | 3.3344 | 3.5537 | 39.642 | 43.196 | 47.682 | 1.085% | model 3 | 0.9407% | 0.9355% | 0.9407% | 1.037% | 1 | 0 | met |
-| Head | 128 | 96 | 10 | 40 | 3.7893 | 3.7931 | 11.718 | 0.7919 | 12.503 | 19.627 | 2.335% | model 3 | 0.6793% | 0.7013% | 0.7013% | 1.015% | 1 | 0 | met |
-| Head | 256† | 96 | 10 | 40 | 4.1167 | 3.7753 | 11.726 | 3.5983 | 15.324 | 22.721 | 2.177% | model 3 | 0.6793% | 0.7052% | 0.7052% | 0.962% | 0 | 0 | met |
-| Head | 512† | 96 | 10 | 40 | 4.0325 | 3.8266 | 11.73 | 30.288 | 42.009 | 49.168 | 1.424% | model 3 | 0.6793% | 0.6935% | 0.6935% | 0.9902% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | Spectral | 56 | 50 | direct | 10.674 | 0.891 | 11.56 | 0.9908% | 0.9455% | 0.9908% | 1.255% | 1 | 0 | met |
-| 256† | Spectral | 56 | 50 | direct | 10.485 | 3.9309 | 14.416 | 0.9908% | 0.9733% | 0.9908% | 1.255% | 1 | 0 | met |
-| 256† | FD-FFT | 160 | 60 | pressure 0, viscous 0 | 130.59 | 6.9621 | 137.55 | 0.7569% | 0.7381% | 0.7569% | 3.092% | 1 | 1 | met |
-| 256† | FD MG-PCG | 160 | 60 | pressure 8.02, viscous 3.68 | 563.68 | 7.0136 | 570.72 | 0.7569% | 0.7381% | 0.7569% | 3.092% | 1 | 1 | met |
-| 512† | Spectral | 56 | 50 | direct | 10.556 | 31.991 | 42.555 | 0.9908% | 0.964% | 0.9908% | 1.255% | 1 | 0 | met |
-| 512† | FD-FFT | 160 | 60 | pressure 0, viscous 0 | 130.53 | 44.439 | 174.95 | 0.7569% | 0.7434% | 0.7569% | 3.092% | 1 | 1 | met |
-| 512† | FD MG-PCG | 160 | 60 | pressure 8.02, viscous 3.68 | 563.78 | 44.507 | 608.27 | 0.7569% | 0.7434% | 0.7569% | 3.092% | 1 | 1 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Span solve | 128, 256, 512 | -0.0005 | -0.0007 to 0.0019 |
-| Span decode | 128, 256, 512 | 0.6008 | 0.6002 to 0.6008 |
-| Span total | 128, 256, 512 | 0.4284 | 0.4273 to 0.4346 |
-| Head solve | 128, 256, 512 | 0.0021 | -0.0058 to 0.0053 |
-| Head decode | 128, 256, 512 | 0.2914 | 0.2906 to 0.2914 |
-| Head total | 128, 256, 512 | 0.2208 | 0.2204 to 0.2229 |
-| Spectral total | 128, 256, 512 | 0.3134 | 0.3091 to 0.3135 |
-| FD-FFT total | — | — | too few sizes |
-| FD MG-PCG total | — | — | too few sizes |
-| FD CG total | — | — | too few sizes |
-
-### Charged input conversion
-
-| Output n | Bank n | Span ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128‡ | 8.3987 | 0.9407% / 1.037% | Spectral‡ | 56 | 11.488 | 0.991% / 1.255% | 1.3678× | +26.89% | model |
-| 256† | 128‡ | 13.618 | 0.9484% / 1.037% | Spectral‡ | 56 | 15.164 | 0.9908% / 1.255% | 1.1135× | +10.2% | model |
-| 512† | 128‡ | 47.347 | 0.9407% / 1.037% | Spectral‡ | 56 | 42.833 | 0.9908% / 1.255% | 0.90468× | -10.54% | standard |
-
-![Navier–Stokes 3D · family B · Span · Charged input conversion](figures/hard-restriction-span.png)
-
-| Output n | Bank n | Head ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 40 | 19.465 | 0.7013% / 1.015% | Spectral‡ | 56 | 11.488 | 0.991% / 1.255% | 0.59017× | -69.44% | standard |
-| 256† | 40 | 22.641 | 0.7052% / 0.962% | Spectral‡ | 56 | 15.164 | 0.9908% / 1.255% | 0.66975× | -49.31% | standard |
-| 512† | 40 | 49.825 | 0.6935% / 0.9902% | Spectral‡ | 56 | 42.833 | 0.9908% / 1.255% | 0.85969× | -16.32% | standard |
-
-![Navier–Stokes 3D · family B · Head · Charged input conversion](figures/hard-restriction-head.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Span | 128 | 64 | 10 | 128 | 1.7834 | 3.331 | 3.553 | 0 | 3.5649 | 8.3987 | 3.342% | model 3 | 0.9407% | 0.9234% | 0.9407% | 1.037% | 1 | 0 | met |
-| Span | 256† | 64 | 10 | 128 | 1.6401 | 3.3408 | 3.5498 | 5.6438 | 9.1924 | 13.618 | 4.08% | model 3 | 0.9407% | 0.9484% | 0.9484% | 1.037% | 1 | 0 | met |
-| Span | 512† | 64 | 10 | 128 | 1.3632 | 3.553 | 3.703 | 39.629 | 43.332 | 47.347 | 1.904% | model 3 | 0.9407% | 0.9355% | 0.9407% | 1.037% | 1 | 0 | met |
-| Head | 128 | 96 | 10 | 40 | 3.8182 | 3.7697 | 11.717 | 0.77942 | 12.494 | 19.465 | 3.168% | model 3 | 0.6793% | 0.7013% | 0.7013% | 1.015% | 1 | 0 | met |
-| Head | 256† | 96 | 10 | 40 | 4.3126 | 3.806 | 11.736 | 3.6001 | 15.336 | 22.641 | 3.595% | model 3 | 0.6793% | 0.7052% | 0.7052% | 0.962% | 0 | 0 | met |
-| Head | 512† | 96 | 10 | 40 | 4.2076 | 3.7881 | 11.736 | 30.266 | 41.995 | 49.825 | 0.3339% | model 3 | 0.6793% | 0.6935% | 0.6935% | 0.9902% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | Spectral | 56 | 50 | direct | 10.608 | 0.87858 | 11.488 | 0.991% | 0.9449% | 0.991% | 1.255% | 1 | 0 | met |
-| 256† | Spectral | 56 | 50 | direct | 11.251 | 3.9174 | 15.164 | 0.9908% | 0.9733% | 0.9908% | 1.255% | 1 | 0 | met |
-| 256† | FD-FFT | 160 | 60 | pressure 0, viscous 0 | 131.34 | 6.962 | 138.28 | 0.757% | 0.7379% | 0.757% | 3.031% | 1 | 1 | met |
-| 256† | FD MG-PCG | 160 | 60 | pressure 8.02, viscous 3.68 | 565.49 | 7.0293 | 572.49 | 0.757% | 0.7379% | 0.757% | 3.031% | 1 | 1 | met |
-| 512† | Spectral | 56 | 50 | direct | 10.736 | 32.073 | 42.833 | 0.9908% | 0.964% | 0.9908% | 1.255% | 1 | 0 | met |
-| 512† | FD-FFT | 160 | 60 | pressure 0, viscous 0 | 139.91 | 44.463 | 184.35 | 0.7569% | 0.7434% | 0.7569% | 3.081% | 1 | 1 | met |
-| 512† | FD MG-PCG | 160 | 60 | pressure 8.02, viscous 3.68 | 572.76 | 44.558 | 617.34 | 0.7569% | 0.7434% | 0.7569% | 3.081% | 1 | 1 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Span solve | 128, 256, 512 | 0.0155 | 0.0029 to 0.0194 |
-| Span decode | 128, 256, 512 | 0.6006 | 0.6006 to 0.6009 |
-| Span total | 128, 256, 512 | 0.4158 | 0.4150 to 0.4160 |
-| Head solve | 128, 256, 512 | 0.0012 | -0.0001 to 0.0029 |
-| Head decode | 128, 256, 512 | 0.2915 | 0.2910 to 0.2917 |
-| Head total | 128, 256, 512 | 0.2260 | 0.2234 to 0.2275 |
-| Spectral total | 128, 256, 512 | 0.3164 | 0.3160 to 0.3168 |
-| FD-FFT total | — | — | too few sizes |
-| FD MG-PCG total | — | — | too few sizes |
-| FD CG total | — | — | too few sizes |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Span ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128‡ | 8.2379 | 0.9407% / 1.037% | Spectral‡ | 56 | 11.56 | 0.9908% / 1.255% | 1.4033× | +28.74% | model |
-| 256† | 256‡ | 19.852 | 0.9484% / 1.037% | Spectral‡ | 56 | 14.416 | 0.9908% / 1.255% | 0.72616× | -37.71% | standard |
-| 512† | 512‡ | 114.58 | 0.9407% / 1.037% | Spectral‡ | 56 | 42.555 | 0.9908% / 1.255% | 0.37139× | -169.3% | standard |
-
-![Navier–Stokes 3D · family B · Span · Bank evaluated at every output point](figures/hard-direct-span.png)
-
-| Output n | Bank n | Head ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 128 | 128 | 17.51 | 0.3797% / 0.4997% | Spectral‡ | 56 | 11.56 | 0.9908% / 1.255% | 0.66021× | -51.47% | standard |
-| 256† | 256 | 32.615 | 0.3797% / 0.4997% | Spectral‡ | 56 | 14.416 | 0.9908% / 1.255% | 0.442× | -126.2% | standard |
-| 512† | 512 | 126.83 | 0.3797% / 0.4997% | Spectral‡ | 56 | 42.555 | 0.9908% / 1.255% | 0.33553× | -198% | standard |
-
-![Navier–Stokes 3D · family B · Head · Bank evaluated at every output point](figures/hard-direct-head.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Span | 128 | 64 | 10 | 128 | 1.6237 | 3.3395 | 3.5482 | 0 | 3.5598 | 8.2379 | 3.461% | model 3 | 0.9407% | 0.9234% | 0.9407% | 1.037% | 1 | 0 | met |
-| Span | 256† | 64 | 10 | 256 | 1.6936 | 3.3337 | 15.277 | 0 | 15.288 | 19.852 | 2.331% | model 3 | 0.9407% | 0.9484% | 0.9484% | 1.037% | 1 | 0 | met |
-| Span | 512† | 64 | 10 | 512 | 1.3133 | 3.3424 | 110.29 | 0 | 110.3 | 114.58 | 0.3299% | model 3 | 0.9407% | 0.9355% | 0.9407% | 1.037% | 1 | 0 | met |
-| Head | 128 | 96 | 10 | 128 | 3.8497 | 3.8117 | 10.273 | 0 | 10.285 | 17.51 | 2.494% | model 3 | 0.3797% | 0.3664% | 0.3797% | 0.4997% | 0 | 0 | met |
-| Head | 256† | 96 | 10 | 256 | 4.0449 | 3.8065 | 25.325 | 0 | 25.338 | 32.615 | 1.76% | model 3 | 0.3797% | 0.3756% | 0.3797% | 0.4997% | 0 | 0 | met |
-| Head | 512† | 96 | 10 | 512 | 4.2409 | 3.8159 | 119.4 | 0 | 119.42 | 126.83 | 0.5079% | model 3 | 0.3797% | 0.3709% | 0.3797% | 0.4997% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Span solve | 128, 256, 512 | 0.0002 | -0.0098 to 0.0051 |
-| Span decode | 128, 256, 512 | 0.8256 | 0.8251 to 0.8260 |
-| Span total | 128, 256, 512 | 0.6330 | 0.6313 to 0.6354 |
-| Head solve | 128, 256, 512 | 0.0003 | -0.0010 to 0.0010 |
-| Head decode | 128, 256, 512 | 0.5896 | 0.5894 to 0.5897 |
-| Head total | 128, 256, 512 | 0.4761 | 0.4739 to 0.4769 |
-
-## Vlasov–Poisson 4D · Landau
-
-The spectral Strang reference uses side 64 and 1024 nominal steps. The anchor is 64. At the largest output the two sampled lattices have sides 32, 16 and together cover 0.01619% of the nodes. The aligned sample alone covers 0.01524%. All 2 positive output times through $T=16$ count. Source, input and output settings are in [the job record](runs/landaus_1/archive/output/result.json).
-
-Both methods start from parameters. The stage costs switch to slab delivery at the registered boundary. Error is relative to the perturbation about equilibrium.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0024 | 16 | 96 | 256 | 48 / 56 / 64 | 0.9892% / 1.023% | 20.84 | interior |
-| Spectral Strang | cell0089 | — | — | 56 | 40 / 48 / 56 | 0.8626% / 0.93% | 48.684 | interior |
-| Centered Strang | cell0149 | — | — | 56 | 80 / 96 / 112 | 0.9909% / 1.037% | 688.99 | interior |
-
-### Evaluation and replacements
-
-| n | Solver | Dev cell | Source | Steps | ms | Median / worst* | Gate | Decision |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 64† | Bank | cell0024 | 56 | 256 | 21.973 | 1.078% / 1.163% | above | skipped |
-| 64† | Bank | cell0012 | 64 | 256 | 20.928 | 0.5294% / 0.6668% | met | used |
-| 96† | Bank | cell0024 | 56 | 256 | 23.772 | 1.078% / 1.163% | above | skipped |
-| 96† | Bank | cell0012 | 64 | 256 | 24.287 | 0.5294% / 0.6668% | met | used |
-| 128† | Bank | cell0024 | 56 | 256 | 29.119 | 1.15% / 1.261% | above | skipped |
-| 128† | Bank | cell0012 | 64 | 256 | 29.727 | 0.5483% / 0.6899% | met | used |
-| 160† | Bank | cell0024 | 56 | 256 | 38.413 | 1.078% / 1.163% | above | skipped |
-| 160† | Bank | cell0012 | 64 | 256 | 39.561 | 0.5367% / 0.6752% | met | used |
-| 192† | Bank | cell0024 | 56 | 256 | 46.327 | 1.248% / 1.346% | above | skipped |
-| 192† | Bank | cell0012 | 64 | 256 | 45.936 | 0.5543% / 0.6977% | met | used |
-| 224† | Bank | cell0024 | 56 | 256 | 63.125 | 1.106% / 1.222% | above | skipped |
-| 224† | Bank | cell0012 | 64 | 256 | 61.796 | 0.5456% / 0.6863% | met | used |
-| 256† | Bank | cell0024 | 56 | 256 | 80.059 | 1.078% / 1.163% | above | skipped |
-| 256† | Bank | cell0012 | 64 | 256 | 80.049 | 0.5386% / 0.6775% | met | used |
-| 288† | Bank | cell0024 | 56 | 256 | 114.72 | 1.078% / 1.163% | above | skipped |
-| 288† | Bank | cell0012 | 64 | 256 | 118.42 | 0.5334% / 0.6712% | met | used |
-
-### Own-grid inputs
-
-![Vlasov–Poisson 4D · Landau · Bank · Own-grid inputs](figures/landau-transfer.png)
-
-![Vlasov–Poisson 4D · Landau time and error at fixed resolutions](figures/landau-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 64† | 16 | 256 | 64 | 0.066523 | 19.527 | 1.3332 | 0 | 1.3416 | 20.928 | 0.03049% | model 2 | 0.5294% | 0.5293% | 0.5294% | 0.6668% | 0 | 0 | met |
-| Bank | 96† | 16 | 256 | 64 | 0.068084 | 19.63 | 1.3333 | 3.2877 | 4.6201 | 24.287 | 0.1302% | model 2 | 0.5294% | 0.5158% | 0.5294% | 0.6668% | 0 | 0 | met |
-| Bank | 128† | 16 | 256 | 64 | 0.075121 | 19.762 | 1.3497 | 8.8571 | 10.203 | 29.727 | 1.053% | model 2 | 0.5294% | 0.5483% | 0.5483% | 0.6899% | 0 | 0 | met |
-| Bank | 160† | 16 | 256 | 64 | 0.074891 | 19.575 | 1.3445 | 18.438 | 19.786 | 39.561 | 0.3166% | model 2 | 0.5294% | 0.5367% | 0.5367% | 0.6752% | 0 | 0 | met |
-| Bank | 192† | 16 | 256 | 64 | 0.064285 | 19.572 | 1.3225 | 25.116 | 26.453 | 45.936 | 0.3342% | model 2 | 0.5294% | 0.5543% | 0.5543% | 0.6977% | 0 | 0 | met |
-| Bank | 224† | 16 | 256 | 64 | 0.065361 | 19.635 | 1.3242 | 40.857 | 42.181 | 61.796 | 0.1386% | model 2 | 0.5294% | 0.5456% | 0.5456% | 0.6863% | 0 | 0 | met |
-| Bank | 256† | 16 | 256 | 64 | 0.066296 | 19.266 | 1.3329 | 59.441 | 60.796 | 80.049 | 0.09954% | model 2 | 0.5294% | 0.5386% | 0.5386% | 0.6775% | 0 | 0 | met |
-| Bank | 288† | 16 | 256 | 64 | 0.066225 | 19.599 | 1.3182 | 97.348 | 98.661 | 118.42 | 0.08272% | model 2 | 0.5294% | 0.5334% | 0.5334% | 0.6712% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 64† | Spectral Strang | 48 | 56 | direct | 47.762 | 0.75636 | 48.523 | 0.7278% | 0.7278% | 0.7278% | 0.7706% | 0 | 0 | met |
-| 96† | Spectral Strang | 48 | 56 | direct | 47.435 | 2.6796 | 50.124 | 0.7278% | 0.725% | 0.7278% | 0.7706% | 0 | 0 | met |
-| 96† | Centered Strang | 96 | 56 | direct | 688.58 | 0 | 688.58 | 0.837% | 0.8916% | 0.8916% | 0.9243% | 0 | 0 | met |
-| 128† | Spectral Strang | 48 | 56 | direct | 48.076 | 7.8324 | 55.901 | 0.7278% | 0.732% | 0.732% | 0.775% | 0 | 0 | met |
-| 128† | Centered Strang | 96 | 56 | direct | 696.22 | 12.393 | 708.63 | 0.837% | 0.7629% | 0.837% | 0.851% | 0 | 0 | met |
-| 160† | Spectral Strang | 48 | 56 | direct | 47.813 | 16.17 | 63.982 | 0.7278% | 0.7297% | 0.7297% | 0.7725% | 0 | 0 | met |
-| 160† | Centered Strang | 96 | 56 | direct | 695.84 | 25.644 | 721.48 | 0.837% | 0.8052% | 0.837% | 0.851% | 0 | 0 | met |
-| 192† | Spectral Strang | 48 | 56 | direct | 47.423 | 18.251 | 65.623 | 0.7278% | 0.7329% | 0.7329% | 0.776% | 0 | 0 | met |
-| 192† | Centered Strang | 96 | 56 | direct | 695.73 | 47.831 | 743.61 | 0.837% | 0.7443% | 0.837% | 0.851% | 0 | 0 | met |
-| 224† | Spectral Strang | 48 | 56 | direct | 47.759 | 31.763 | 79.474 | 0.7278% | 0.7315% | 0.7315% | 0.7744% | 0 | 0 | met |
-| 224† | Centered Strang | 96 | 56 | direct | 696.17 | 71.911 | 768.21 | 0.837% | 0.772% | 0.837% | 0.851% | 0 | 0 | met |
-| 256† | Spectral Strang | 48 | 56 | direct | 47.846 | 46.887 | 94.733 | 0.7278% | 0.7301% | 0.7301% | 0.7729% | 0 | 0 | met |
-| 256† | Centered Strang | 96 | 56 | direct | 695.79 | 98.84 | 794.65 | 0.837% | 0.7972% | 0.837% | 0.851% | 0 | 0 | met |
-| 288† | Spectral Strang | 48 | 56 | direct | 47.794 | 75.816 | 123.68 | 0.7278% | 0.7289% | 0.7289% | 0.7717% | 0 | 0 | met |
-| 288† | Centered Strang | 96 | 56 | direct | 696.28 | 174.52 | 870.8 | 0.837% | 0.8187% | 0.837% | 0.851% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve · below 192 | 64, 96, 128, 160 | 0.0015 | 0.0006 to 0.0020 |
-| Bank solve · 192 and up | 192, 224, 256, 288 | -0.0031 | -0.0083 to 0.0013 |
-| Bank decode · below 192 | 64, 96, 128, 160 | 0.7311 | 0.7311 to 0.7321 |
-| Bank decode · 192 and up | 192, 224, 256, 288 | 0.7958 | 0.7958 to 0.7966 |
-| Bank total · below 192 | 64, 96, 128, 160 | 0.1675 | 0.1669 to 0.1688 |
-| Bank total · 192 and up | 192, 224, 256, 288 | 0.5697 | 0.5674 to 0.5699 |
-| Spectral Strang total · below 192 | 64, 96, 128, 160 | 0.0733 | 0.0721 to 0.0737 |
-| Spectral Strang total · 192 and up | 192, 224, 256, 288 | 0.3815 | 0.3796 to 0.3815 |
-| Centered Strang total · below 192 | 96, 128, 160 | 0.0229 | 0.0221 to 0.0230 |
-| Centered Strang total · 192 and up | 192, 224, 256, 288 | 0.0922 | 0.0921 to 0.0926 |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | 32 | 20.074 | 0.5294% / 0.6668% | — | — | — | — | — | — | standard miss |
-| 64† | 64‡ | 20.951 | 0.5294% / 0.6668% | Spectral Strang | 48 | 48.523 | 0.7278% / 0.7706% | 2.316× | +56.82% | model |
-| 96† | 96‡ | 22.445 | 0.9772% / 1.077% | Spectral Strang | 48 | 50.124 | 0.7278% / 0.7706% | 2.2332× | +55.22% | model |
-| 128† | 128‡ | 26.806 | 0.6342% / 0.7574% | Spectral Strang | 48 | 55.901 | 0.732% / 0.775% | 2.0854× | +52.05% | model |
-| 160† | 160‡ | 34.946 | 1.242% / 1.319% | Spectral Strang | 48 | 63.982 | 0.7297% / 0.7725% | — | — | model miss |
-| 192† | 192‡ | 37.007 | 1.079% / 1.157% | Spectral Strang | 48 | 65.623 | 0.7329% / 0.776% | — | — | model miss |
-| 224† | 224‡ | 51.026 | 0.7884% / 0.8963% | Spectral Strang | 48 | 79.474 | 0.7315% / 0.7744% | 1.5575× | +35.8% | model |
-| 256† | 256‡ | 76.759 | 1.284% / 1.361% | Spectral Strang | 48 | 94.733 | 0.7301% / 0.7729% | — | — | model miss |
-| 288† | 288‡ | 102.54 | 0.953% / 1.042% | Spectral Strang | 48 | 123.68 | 0.7289% / 0.7717% | 1.2062× | +17.09% | model |
-
-![Vlasov–Poisson 4D · Landau · Bank · Bank evaluated at every output point](figures/landau-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 32 | 16 | 256 | 32 | 0.065738 | 19.503 | 0.52958 | 0 | 0.53803 | 20.074 | 0.1603% | model 2 | 0.5294% | — | 0.5294% | 0.6668% | 0 | 0 | met |
-| Bank | 64† | 16 | 256 | 64 | 0.065557 | 19.675 | 1.3321 | 0 | 1.3402 | 20.951 | 0.6198% | model 2 | 0.5294% | 0.5293% | 0.5294% | 0.6668% | 0 | 0 | met |
-| Bank | 96† | 16 | 256 | 96 | 0.071341 | 19.474 | 3.0435 | 0 | 3.052 | 22.445 | 0.6812% | model 2 | 0.5294% | 0.9772% | 0.9772% | 1.077% | 1 | 0 | met |
-| Bank | 128† | 16 | 256 | 128 | 0.068205 | 19.673 | 7.0154 | 0 | 7.0244 | 26.806 | 0.1525% | model 2 | 0.5294% | 0.6342% | 0.6342% | 0.7574% | 0 | 0 | met |
-| Bank | 160† | 16 | 256 | 160 | 0.066292 | 19.531 | 15.49 | 0 | 15.498 | 34.946 | 0.4279% | model 2 | 0.5294% | 1.242% | 1.242% | 1.319% | 3 | 0 | above |
-| Bank | 192† | 16 | 256 | 192 | 0.064637 | 19.663 | 17.332 | 0 | 17.498 | 37.007 | 0.5919% | model 2 | 0.5294% | 1.079% | 1.079% | 1.157% | 3 | 0 | above |
-| Bank | 224† | 16 | 256 | 224 | 0.06586 | 19.727 | 31.287 | 0 | 31.446 | 51.026 | 0.417% | model 2 | 0.5294% | 0.7884% | 0.7884% | 0.8963% | 0 | 0 | met |
-| Bank | 256† | 16 | 256 | 256 | 0.063491 | 19.548 | 57.221 | 0 | 57.395 | 76.759 | 0.323% | model 2 | 0.5294% | 1.284% | 1.284% | 1.361% | 3 | 0 | above |
-| Bank | 288† | 16 | 256 | 288 | 0.063473 | 19.604 | 82.886 | 0 | 83.051 | 102.54 | 0.173% | model 2 | 0.5294% | 0.953% | 0.953% | 1.042% | 1 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve · below 192 | 32, 64, 96, 128, 160 | 0.0003 | -0.0009 to 0.0008 |
-| Bank solve · 192 and up | 192, 224, 256, 288 | -0.0033 | -0.0065 to -0.0025 |
-| Bank decode · below 192 | 32, 64, 96, 128, 160 | 0.5101 | 0.5097 to 0.5105 |
-| Bank decode · 192 and up | 192, 224, 256, 288 | 0.9784 | 0.9780 to 0.9785 |
-| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.0758 | 0.0750 to 0.0760 |
-| Bank total · 192 and up | 192, 224, 256, 288 | 0.6402 | 0.6386 to 0.6412 |
-
-## Vlasov–Poisson 4D · two-stream
-
-The spectral Strang reference uses side 64 and 1024 nominal steps. The anchor is 64. At the largest output the two sampled lattices have sides 32, 16 and together cover 0.01619% of the nodes. The aligned sample alone covers 0.01524%. All 2 positive output times through $T=16$ count. Source, input and output settings are in [the job record](runs/streams_1/archive/output/result.json).
-
-Both methods start from parameters. The stage costs switch to slab delivery at the registered boundary. Error is relative to the perturbation about equilibrium.
-
-### Development choices
-
-| Solver | First choice | Width | Rule | Nominal steps | Lower / source / higher n | Dev median / worst* | Dev ms | Menu position |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | cell0015 | 12 | 96 | 128 | 30 / 32 / 64 | 0.7271% / 0.8378% | 12.142 | interior |
-| Spectral Strang | cell0086 | — | — | 80 | 30 / 32 / 36 | 0.9807% / 1.092% | 18.185 | interior |
-| Centered Strang | cell0154 | — | — | 48 | 112 / 128 / 144 | 0.6951% / 0.7561% | 1717.8 | interior |
-
-### Evaluation and replacements
-
-| n | Solver | Dev cell | Source | Steps | ms | Median / worst* | Gate | Decision |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 64† | Spectral Strang | cell0086 | 32 | 80 | 18.269 | 1.074% / 1.124% | above | skipped |
-| 64† | Spectral Strang | cell0087 | 32 | 96 | 21.695 | 0.8945% / 0.9469% | met | used |
-| 96† | Spectral Strang | cell0086 | 32 | 80 | 19.802 | 1.019% / 1.062% | above | skipped |
-| 96† | Spectral Strang | cell0087 | 32 | 96 | 23.239 | 0.8269% / 0.8717% | met | used |
-| 160† | Spectral Strang | cell0086 | 32 | 80 | 31.724 | 1.052% / 1.098% | above | skipped |
-| 160† | Spectral Strang | cell0087 | 32 | 96 | 34.974 | 0.8681% / 0.9174% | met | used |
-| 256† | Spectral Strang | cell0086 | 32 | 80 | 50.765 | 1.04% / 1.085% | above | skipped |
-| 256† | Spectral Strang | cell0087 | 32 | 96 | 53.87 | 0.854% / 0.9016% | met | used |
-| 288† | Spectral Strang | cell0086 | 32 | 80 | 76.481 | 1.067% / 1.115% | above | skipped |
-| 288† | Spectral Strang | cell0087 | 32 | 96 | 79.724 | 0.8861% / 0.9374% | met | used |
-
-### Own-grid inputs
-
-![Vlasov–Poisson 4D · two-stream · Bank · Own-grid inputs](figures/stream-transfer.png)
-
-![Vlasov–Poisson 4D · two-stream time and error at fixed resolutions](figures/stream-transfer-snapshots.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 32 | 12 | 128 | 32 | 0.066194 | 11.812 | 0.51623 | 0 | 0.52434 | 12.56 | 1.257% | model 2.93 | 0.7484% | — | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 64† | 12 | 128 | 32 | 0.065418 | 11.589 | 0.52093 | 0.56589 | 1.0899 | 12.653 | 0.7225% | model 2.93 | 0.7484% | 0.8168% | 0.8168% | 0.8263% | 0 | 0 | met |
-| Bank | 96† | 12 | 128 | 32 | 0.067363 | 11.902 | 0.53049 | 2.1039 | 2.6335 | 14.346 | 1.788% | model 2.93 | 0.7484% | 0.768% | 0.768% | 0.8283% | 0 | 0 | met |
-| Bank | 128† | 12 | 128 | 32 | 0.063499 | 11.781 | 0.51232 | 6.9658 | 7.4806 | 19.485 | 0.8205% | model 2.93 | 0.7484% | 0.7254% | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 160† | 12 | 128 | 32 | 0.066648 | 11.887 | 0.51544 | 13.856 | 14.369 | 26.224 | 0.3751% | model 2.93 | 0.7484% | 0.7832% | 0.7832% | 0.8073% | 0 | 0 | met |
-| Bank | 192† | 12 | 128 | 32 | 0.063994 | 11.896 | 0.5212 | 11.699 | 12.218 | 24.083 | 0.3901% | model 2.93 | 0.7484% | 0.7196% | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 224† | 12 | 128 | 32 | 0.063641 | 11.943 | 0.51413 | 23.927 | 24.435 | 36.273 | 0.4642% | model 2.93 | 0.7484% | 0.7284% | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 256† | 12 | 128 | 32 | 0.067994 | 11.935 | 0.52392 | 32.731 | 33.256 | 45.242 | 0.03705% | model 2.93 | 0.7484% | 0.7663% | 0.7663% | 0.8073% | 0 | 0 | met |
-| Bank | 288† | 12 | 128 | 32 | 0.071054 | 12.366 | 0.53637 | 58.68 | 59.226 | 71.467 | 0.2748% | model 2.93 | 0.7484% | 0.805% | 0.805% | 0.8127% | 0 | 0 | met |
-
-| n | Standard | Source n | Steps | Iterations/step | Solve | Lift | Total | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | Spectral Strang | 32 | 80 | direct | 17.866 | 0 | 17.866 | 0.8242% | — | 0.8242% | 0.8391% | 0 | 0 | met |
-| 64† | Spectral Strang | 32 | 96 | direct | 21.11 | 0.58804 | 21.695 | 0.5711% | 0.8945% | 0.8945% | 0.9469% | 0 | 0 | met |
-| 96† | Spectral Strang | 32 | 96 | direct | 21.103 | 2.1208 | 23.239 | 0.5711% | 0.8269% | 0.8269% | 0.8717% | 0 | 0 | met |
-| 128† | Spectral Strang | 32 | 80 | direct | 17.817 | 7.0003 | 24.817 | 0.8242% | 0.9548% | 0.9548% | 0.9887% | 0 | 0 | met |
-| 128† | Centered Strang | 128 | 48 | direct | 1718.1 | 0 | 1718.1 | 0.7458% | 0.7349% | 0.7458% | 0.7729% | 0 | 0 | met |
-| 160† | Spectral Strang | 32 | 96 | direct | 20.991 | 13.983 | 34.974 | 0.5711% | 0.8681% | 0.8681% | 0.9174% | 0 | 0 | met |
-| 160† | Centered Strang | 128 | 48 | direct | 1707.5 | 38.913 | 1746.3 | 0.7458% | 0.741% | 0.7458% | 0.7729% | 0 | 0 | met |
-| 192† | Spectral Strang | 32 | 80 | direct | 17.762 | 11.681 | 29.43 | 0.8242% | 0.8902% | 0.8902% | 0.9151% | 0 | 0 | met |
-| 192† | Centered Strang | 128 | 48 | direct | 1707.6 | 84.14 | 1791.7 | 0.7458% | 0.7324% | 0.7458% | 0.7729% | 0 | 0 | met |
-| 224† | Spectral Strang | 32 | 80 | direct | 17.725 | 23.936 | 41.668 | 0.8242% | 0.9823% | 0.9823% | 1.02% | 1 | 0 | met |
-| 224† | Centered Strang | 128 | 48 | direct | 1707.5 | 118.3 | 1825.5 | 0.7458% | 0.7362% | 0.7458% | 0.7729% | 0 | 0 | met |
-| 256† | Spectral Strang | 32 | 96 | direct | 21.148 | 32.743 | 53.87 | 0.5711% | 0.854% | 0.854% | 0.9016% | 0 | 0 | met |
-| 256† | Centered Strang | 128 | 48 | direct | 1707.4 | 156.57 | 1864 | 0.7458% | 0.7399% | 0.7458% | 0.7729% | 0 | 0 | met |
-| 288† | Spectral Strang | 32 | 96 | direct | 21.078 | 58.596 | 79.724 | 0.5711% | 0.8861% | 0.8861% | 0.9374% | 0 | 0 | met |
-| 288† | Centered Strang | 128 | 48 | direct | 1707.5 | 240.58 | 1948.1 | 0.7458% | 0.7431% | 0.7458% | 0.7729% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve · below 192 | 32, 64, 96, 128, 160 | 0.0014 | -0.0028 to 0.0035 |
-| Bank solve · 192 and up | 192, 224, 256, 288 | 0.0206 | 0.0119 to 0.0385 |
-| Bank decode · below 192 | 32, 64, 96, 128, 160 | 0.5157 | 0.5155 to 0.5166 |
-| Bank decode · 192 and up | 192, 224, 256, 288 | 0.9340 | 0.9337 to 0.9346 |
-| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.1060 | 0.1054 to 0.1064 |
-| Bank total · 192 and up | 192, 224, 256, 288 | 0.6420 | 0.6377 to 0.6462 |
-| Spectral Strang total · below 192 | 32, 64, 96, 128, 160 | 0.0874 | 0.0871 to 0.0877 |
-| Spectral Strang total · 192 and up | 192, 224, 256, 288 | 0.5981 | 0.5973 to 0.5993 |
-| Centered Strang total · below 192 | — | — | too few sizes |
-| Centered Strang total · 192 and up | 192, 224, 256, 288 | 0.0495 | 0.0494 to 0.0498 |
-
-### Bank evaluated at every output point
-
-| Output n | Bank n | Bank ms | Model median / worst* | Standard | Source n | Standard ms | Standard median / worst* | Ratio | Margin | Faster |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 32 | 32 | 12.604 | 0.7484% / 0.8073% | Spectral Strang | 32 | 17.866 | 0.8242% / 0.8391% | 1.4175× | +29.45% | model |
-| 64† | 64 | 12.815 | 0.7484% / 0.8073% | Spectral Strang‡ | 32 | 21.695 | 0.8945% / 0.9469% | 1.693× | +40.93% | model |
-| 96† | 96 | 14.583 | 0.8385% / 0.8986% | Spectral Strang‡ | 32 | 23.239 | 0.8269% / 0.8717% | 1.5936× | +37.25% | model |
-| 128† | 128 | 18.557 | 0.7678% / 0.8239% | Spectral Strang | 32 | 24.817 | 0.9548% / 0.9887% | 1.3373× | +25.22% | model |
-| 160† | 160 | 27.01 | 0.8487% / 0.9008% | Spectral Strang‡ | 32 | 34.974 | 0.8681% / 0.9174% | 1.2949× | +22.77% | model |
-| 192† | 192 | 28.971 | 0.7547% / 0.8098% | Spectral Strang | 32 | 29.43 | 0.8902% / 0.9151% | 1.0159× | +1.561% | model |
-| 224† | 224 | 42.761 | 0.798% / 0.8528% | Spectral Strang | 32 | 41.668 | 0.9823% / 1.02% | 0.97445× | -2.622% | standard |
-| 256† | 256 | 68.498 | 0.8591% / 0.9107% | Spectral Strang‡ | 32 | 53.87 | 0.854% / 0.9016% | 0.78646× | -27.15% | standard |
-| 288† | 288 | 94.56 | 0.8017% / 0.8565% | Spectral Strang‡ | 32 | 79.724 | 0.8861% / 0.9374% | 0.8431× | -18.61% | standard |
-
-![Vlasov–Poisson 4D · two-stream · Bank · Bank evaluated at every output point](figures/stream-direct.png)
-
-| Model | n | Width | Steps | Bank n | Encode | Solve | Source decode | Lift | Decode | Total | Gap | Iterations/step | Aligned* | Shifted* | Median* | Worst* | Over | Outliers | Gate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Bank | 32 | 12 | 128 | 32 | 0.06475 | 11.984 | 0.50785 | 0 | 0.51532 | 12.604 | 0.3118% | model 2.93 | 0.7484% | — | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 64† | 12 | 128 | 64 | 0.066851 | 11.552 | 1.3315 | 0 | 1.3396 | 12.815 | 1.12% | model 2.93 | 0.7484% | 0.7481% | 0.7484% | 0.8073% | 0 | 0 | met |
-| Bank | 96† | 12 | 128 | 96 | 0.065676 | 11.475 | 3.0355 | 0 | 3.0435 | 14.583 | 0.007776% | model 2.93 | 0.7484% | 0.8385% | 0.8385% | 0.8986% | 0 | 0 | met |
-| Bank | 128† | 12 | 128 | 128 | 0.065756 | 11.632 | 6.926 | 0 | 6.9345 | 18.557 | 0.4056% | model 2.93 | 0.7484% | 0.7678% | 0.7678% | 0.8239% | 0 | 0 | met |
-| Bank | 160† | 12 | 128 | 160 | 0.06741 | 11.524 | 15.427 | 0 | 15.435 | 27.01 | 0.0642% | model 2.93 | 0.7484% | 0.8487% | 0.8487% | 0.9008% | 0 | 0 | met |
-| Bank | 192† | 12 | 128 | 192 | 0.064005 | 11.57 | 17.305 | 0 | 17.481 | 28.971 | 0.4959% | model 2.93 | 0.7484% | 0.7547% | 0.7547% | 0.8098% | 0 | 0 | met |
-| Bank | 224† | 12 | 128 | 224 | 0.063748 | 11.418 | 31.246 | 0 | 31.412 | 42.761 | 0.3102% | model 2.93 | 0.7484% | 0.798% | 0.798% | 0.8528% | 0 | 0 | met |
-| Bank | 256† | 12 | 128 | 256 | 0.067759 | 11.694 | 56.714 | 0 | 56.884 | 68.498 | 0.2153% | model 2.93 | 0.7484% | 0.8591% | 0.8591% | 0.9107% | 0 | 0 | met |
-| Bank | 288† | 12 | 128 | 288 | 0.070656 | 11.574 | 82.863 | 0 | 83.017 | 94.56 | 0.1065% | model 2.93 | 0.7484% | 0.8017% | 0.8017% | 0.8565% | 0 | 0 | met |
-
-| Series | Fitted n | $\alpha$ | Case interval |
-| --- | --- | --- | --- |
-| Bank solve · below 192 | 32, 64, 96, 128, 160 | -0.0054 | -0.0100 to -0.0019 |
-| Bank solve · 192 and up | 192, 224, 256, 288 | 0.0045 | -0.0021 to 0.0095 |
-| Bank decode · below 192 | 32, 64, 96, 128, 160 | 0.5152 | 0.5130 to 0.5158 |
-| Bank decode · 192 and up | 192, 224, 256, 288 | 0.9770 | 0.9765 to 0.9779 |
-| Bank total · below 192 | 32, 64, 96, 128, 160 | 0.1051 | 0.1038 to 0.1056 |
-| Bank total · 192 and up | 192, 224, 256, 288 | 0.7433 | 0.7370 to 0.7489 |
-
-## Original native and fixed-step evidence
-
-These are the original single-lattice measurements. They retain each original reference, implementation and schedule. All errors remain provisional, including every native worst case. The median-only target can allow a worst case above target. The revised verdicts use the new paired jobs. The native and fixed-step plots show the historical standard curves separately. Projected memory is an estimated reservation. A cap reflects the allocated search or timing budget.
 
 Job 8490465 (landau_1) is excluded in full. At $n=256$ the coarse Strang transfer logged repeated requests for 68.72 GB, the size of the contiguous two-frame field. The allocator did not identify the buffer by name. The replacement returns dense slabs.
 
@@ -1569,6 +1514,16 @@ Job 8490466 (stream_1) is excluded in full. At $n=256$ the coarse Strang transfe
 | [shearx_1](runs/shearx_1/verified.json) | 8490625 | COMPLETED | 2032 | used | [e7b5c82d5d](runs/shearx_1/archive/MANIFEST.sha256) | [logs](runs/shearx_1/archive/logs) |
 | [stream_1](runs/stream_1/verified.json) | 8490466 | COMPLETED | 1506 | A1 | [6ff3d6b360](runs/stream_1/archive/MANIFEST.sha256) | [logs](runs/stream_1/archive/logs) |
 | [stream_2](runs/stream_2/verified.json) | 8490566 | COMPLETED | 1462 | used | [922d6dc894](runs/stream_2/archive/MANIFEST.sha256) | [logs](runs/stream_2/archive/logs) |
+| [b2s_1](runs/b2s_1/verified.json) | 8491876 | COMPLETED | 4386 | used | [c7190f9938](runs/b2s_1/archive/MANIFEST.sha256) | [logs](runs/b2s_1/archive/logs) |
+| [b3s_1](runs/b3s_1/verified.json) | 8491874 | COMPLETED | 20703 | used | [c7190f9938](runs/b3s_1/archive/MANIFEST.sha256) | [logs](runs/b3s_1/archive/logs) |
+| [easys_1](runs/easys_1/verified.json) | 8491878 | COMPLETED | 1024 | used | [c7190f9938](runs/easys_1/archive/MANIFEST.sha256) | [logs](runs/easys_1/archive/logs) |
+| [hards_1](runs/hards_1/verified.json) | 8491875 | COMPLETED | 4728 | used | [c7190f9938](runs/hards_1/archive/MANIFEST.sha256) | [logs](runs/hards_1/archive/logs) |
+| [landaus_1](runs/landaus_1/verified.json) | 8491880 | COMPLETED | 792 | used | [c7190f9938](runs/landaus_1/archive/MANIFEST.sha256) | [logs](runs/landaus_1/archive/logs) |
+| [shears_1](runs/shears_1/verified.json) | 8491877 | COMPLETED | 1863 | used | [c7190f9938](runs/shears_1/archive/MANIFEST.sha256) | [logs](runs/shears_1/archive/logs) |
+| [streams_1](runs/streams_1/verified.json) | 8491879 | COMPLETED | 913 | used | [c7190f9938](runs/streams_1/archive/MANIFEST.sha256) | [logs](runs/streams_1/archive/logs) |
+| [cal_1](runs/cal_1/verified.json) | 8491904 | COMPLETED | 112 | used | [3532ab199d](runs/cal_1/archive/MANIFEST.sha256) | [logs](runs/cal_1/archive/logs) |
+| [landauz_1](runs/landauz_1/verified.json) | 8492404 | COMPLETED | 307 | used | [452fab9121](runs/landauz_1/archive/MANIFEST.sha256) | [logs](runs/landauz_1/archive/logs) |
+| [shearz_1](runs/shearz_1/verified.json) | 8492407 | COMPLETED | 462 | used | [452fab9121](runs/shearz_1/archive/MANIFEST.sha256) | [logs](runs/shearz_1/archive/logs) |
 
 | Attempt | Admitted | Rejected | Samples | Double replay maximum | Local maximum | Swap minimum | Shift minimum | Affinity warnings |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1582,15 +1537,16 @@ Job 8490466 (stream_1) is excluded in full. At $n=256$ the coarse Strang transfe
 | shear_1 | 198 | 2 | 470 | 8.77e-16 | 2.78e-17 | 0.235 | 0.043 | 0 |
 | shearx_1 | 156 | 4 | 348 | 5.67e-16 | 2.78e-17 | 0.278 | 0.043 | 0 |
 | stream_2 | 95 | 12 | 231 | 8.76e-15 | 5.55e-17 | 0.0107 | 7.35 | 0 |
-
-| Family | Cases | Rejected | Nonfinite | Error above unity | Solver failed | Audit failed | Methods affected |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Navier–Stokes 2D · double shear | held-out | 2 | 2 | 0 | 0 | 0 | Spectral, Strip |
-| Navier–Stokes 3D · family B | development | 45 | 21 | 24 | 0 | 0 | FD CG, FD MG-PCG, FD-FFT, Spectral |
-| Navier–Stokes 3D · family B | held-out | 5 | 3 | 2 | 0 | 0 | FD MG-PCG, FD-FFT, Spectral |
-| Vlasov–Poisson 4D · Landau | development | 12 | 0 | 12 | 0 | 0 | Centered Strang, Spectral Strang |
-| Vlasov–Poisson 4D · two-stream | development | 12 | 0 | 12 | 0 | 0 | Centered Strang, Spectral Strang |
-| Navier–Stokes 2D · double shear · tiled | held-out | 4 | 4 | 0 | 0 | 0 | FD-FFT, Spectral, Strip |
+| b2s_1 | 205 | 0 | 472 | 1.26e-14 | 2.22e-16 | 0.04 | 0.0134 | 0 |
+| b3s_1 | 143 | 0 | 314 | 2.59e-15 | 1.11e-16 | 0.444 | 0.0355 | 0 |
+| easys_1 | 343 | 1 | 774 | 1.89e-15 | 3.33e-16 | 0.251 | 0.00131 | 0 |
+| hards_1 | 233 | 82 | 510 | 2.91e-14 | 2.22e-16 | 0.575 | 0.0767 | 0 |
+| landaus_1 | 116 | 84 | 272 | 5.06e-12 | 3.33e-16 | 0.000448 | 6.68e-06 | 0 |
+| shears_1 | 394 | 1 | 907 | 3.23e-14 | 5.55e-17 | 0.272 | 0.000868 | 0 |
+| streams_1 | 147 | 56 | 332 | 1.19e-12 | 1.67e-16 | 0.0189 | 0.779 | 0 |
+| cal_1 | 14 | 0 | 42 | 7.96e-16 | 2.17e-19 | 1.2 | 0.167 | 0 |
+| landauz_1 | 36 | 58 | 75 | 1.15e-12 | 2.22e-16 | 0.000448 | 6.68e-06 | 0 |
+| shearz_1 | 119 | 1 | 242 | 1.31e-14 | 5.55e-17 | 0.271 | 0.000805 | 0 |
 
 ### Burgers 2D
 
@@ -2287,12 +2243,20 @@ Separate fresh-case replication after the original Burgers miss. It used the ori
 - **Steps, iterations, source solve and interpolation** count actual time advances, solver updates per advance, time on the source grid and time to evaluate the answer on the requested grid. The nominal count precedes any startup subdivision. An identity transfer costs zero. Median stage times need not sum to the median total.
 - **ms, total and gap** are milliseconds, independently measured complete latency and relative difference between the stage sum and that total. A missing group of bars indicates a failed timing check. The log axis places equal factors equally far apart.
 - **Median, worst, over, outliers and gate** give the middle peak error, largest peak error, count over target, count above three times the median and whether the cell passed validation and accuracy. Starred errors are sampled against a finite reference. Dev denotes development. A solver gate checks residuals, iteration status and replay. A dash means unavailable. Nonfinite means a value was undefined or infinite.
-- **Native, coarse and continuity** mean solving directly on the output grid, solving on the coarsest qualifying development grid with interpolation charged, and using the earlier nominal step count. The fastest eligible solver is chosen among coarse paths meeting the held-out target.
+- **Historical native, coarse and continuity** mean solving directly on the output grid, solving on the coarsest qualifying development grid with interpolation charged, and using the earlier nominal step count. The new comparison ranks all admissible schedules by time to the common grid.
 - **Exponent $\alpha$ and case interval** describe a power fit against total grid count and the range of estimates when whole cases are resampled. These intervals cannot resolve hardware variation or represent the whole population.
 - **Attempt, job, state, commit and GPU seconds** identify one isolated run, its scheduler ID, how it ended, the exact source revision and the time for which the graphics processor was allocated. GB uses decimal bytes. An estimated workspace includes temporary arrays. A projected stop is a planning limit.
 - **Admitted, rejected, samples, maxima and minima** count validated cells, excluded cells and distinct archived returns used in verification. Maxima bound score or reconstruction differences. Minima measure the smallest score change after deliberately misassigning the case or output time. An affinity warning concerns CPU thread placement.
-- **Transfer and direct** distinguish evaluating the bank on a smaller source with interpolation from evaluating it at the requested output size. Source decode is the time before the lift, or transfer to a new grid. Decode includes both. A tile or slab is a strip of the output array.
+- **Transfer and direct** distinguish evaluating the bank on a smaller source with interpolation from evaluating it at the requested output size. In A4, decode included both bank evaluation and interpolation. In A7 these are timed separately. A tile or slab is a strip of the output array.
 - **Own grid and charged input** mean the initial field is already on the solver's working grid or it has to be converted from the requested grid inside the clock. A persistence control returns the initial field at all times.
 - **Aligned and shifted** refer to a regular subset of grid nodes and another subset displaced from the first. An anchor is the grid used to select settings. A source witness is a higher-resolution or longer-schedule development check. A bracket requires tested alternatives on both sides of the selected setting.
 - **Fallback, ratio, margin and tie** mean switching to a replacement after an evaluation miss, standard time divided by model time, the percentage of standard time saved, and a difference inside the timing band. A negative margin means extra time spent. A case interval resamples the same evaluation cases across sizes.
 - **Float64 and float32** denote double and single precision. Highest refers to the matrix multiplication setting. SHA256 is a file fingerprint. A cell ID locates the matching raw evidence within one job.
+
+- **Before output, core or non-shared time** covers the work specific to one method, ending on the agreed grid of side $K$. Native time in the new split ends at that method's own source $m$. Convert changes $m$ to $K$. Shared output changes $K$ to the requested $n$. Both methods execute that last operation separately.
+- **Setting** lists the method, optional bank width prefixed by R, then source side / nominal steps. Bank is a linear span of learned fields. Span uses no learned coefficient map. Head uses the learned map. Strip exploits a repeating piece of the shear layer.
+- **Blind and optimistic** distinguish a choice locked before evaluation from one that can be replaced after seeing an evaluation miss. A double dagger marks a replacement. A diagnostic is the minimum-error development miss and cannot win.
+- **Spread and band** give the typical range of repeated measurements relative to their median and the tolerance for calling two timings a tie. A verdict of “only” means only that method met the error rule. A timing ratio then has no interpretation at the target.
+- **Batch, gain and ↑** describe simultaneous requests, single latency divided by per-request batch time, and sensitivity to overhead or low device utilization. “Same” in a stage chart means an identity conversion.
+- **Reference disagreement and !** mean maximum relative difference from a second reference, and a warning where this exceeds the registered threshold. A shifted sample includes nodes displaced in each coordinate. Combined error takes a maximum across the two sample sets.
+- **A4, A7, A8 and A9** identify the previous protocol, primary fresh comparison, wider Burgers square search and larger three-dimensional flow search. Their clocks stay separate. **Kinetic** refers to the Vlasov–Poisson problems. **Nyquist** is the highest frequency represented on an even grid.

@@ -51,3 +51,27 @@ Use synchronized stage boundaries with the entire latency measured from input pr
 Re-decode saved coefficients from checkpoint factors independently in NumPy. Use orthogonal reference projections with residual norms or a second complete reconstruction and block reductions. Independently recompute reported errors from block sums. Require agreement within $10^{-8}\max(1,|x|)$ and require cyclic swaps of cases and shifts by one time on real outputs to fail that check. Check signatures of output samples or moments where errors alone can be small. Reject nonfinite, unconverged, incomplete or contaminated timings. Verify job, source, checksums, logs, GPU preflight, x64, highest matmul and terminal accounting before acceptance. Archive failed attempts and report amendments.
 
 Use only Tufts gpu partition with private v1_ jobs, namespace vlasov4d-onepct, at most eight concurrent. Reserve 10 GPU-hours for A, 32 for B, 12 for C and 6 for recovery or D, reallocatable within 60 total including failures. Use A100/H100 for diagnostics and H200 for large arrays. Stop before exceeding the budget.
+
+## Registration B1 · Comparator details fixed before comparator measurements
+
+The first A trajectories were visible at registration. A's thresholds and cases remain unchanged. The diagnostic requests initially specified H100. While pending they were updated to one available A100 each, with the same IDs and inputs recorded in checks/queue.txt. No timings are taken from those jobs.
+
+Compare on the complete A ladder, retiming the frozen bank on the same H200 in the same job as its competitors. Use the same four paired cases. Use real FFTs for nonlinear Strang (FFT), real FFTs for the perturbation with the analytic translated background source (Delta), and an eighth-order centered finite-difference stencil (FD8) in both position and velocity. FD8 uses the same split time stepper. The exponential of the periodic stencil is applied by diagonalization, so this is a finite-difference spatial discretization with an FFT implementation. The positive-offset weights of the first derivative are $(4/5,-1/5,4/105,-1/280)$ divided by the spacing. For Poisson use the centered second derivative with positive-offset weights $(8/5,-1/5,8/315,-1/560)$ divided by squared spacing, zero row sum, and the centered first derivative for the field. Remove mean charge in every case. Use the unmodified Fourier symbols for FFT and Delta. Apply complete cardinal interpolation in the query for a change of grid, including the sampled background for FFT and FD8, with analytic background for Delta. For downsampling evaluate all source modes. Equal grids skip interpolation.
+
+Validate the second-order joint limit with sides 32, 64, 128 and 16, 32, 64 time steps on the first two open Landau cases over $T=2$ with four outputs against $(16,96)$ spectral with 2048 steps. Compare at all output nodes. Require the final observed median order in [1.7,2.3]. Check first and second stencil symbols separately on a unit sinusoid at sides 8, 16, 32 for order in [7.4,8.6] on the final pair.
+
+The finite menu below restricts expensive native tests while including intermediate time steps near the previous accuracy thresholds. No continuous optimum is inferred. Grids give the number of position and velocity nodes per axis. At every output size test all listed grids, including transfer from a finer source for coarse output. Distinguish this last operation from genuine coarse interpolation. Keep only one copy of identical configurations.
+
+|Family|Method|Native steps|Other grids and steps|
+|---|---|---|---|
+|L|FFT, Delta|48, 64|$(4,32),(6,40),(8,48)$ each at 48, 64|
+|T|FFT, Delta|72, 88|$(4,32),(6,40),(8,48)$ each at 72, 88|
+|L, T|FD8|same as FFT|$(10,32),(12,48),(16,64)$ at the larger native step count and 112|
+|N|FFT, Delta|8, 16|$(56,112),(64,120),(64,128),(80,128)$ at 8|
+|N|FD8|8, 16|$(80,128),(96,144),(112,160)$ at 8|
+|L, T|linear Strang|48, 88|velocity sides 32, 48 at 48, 88|
+|L, T|linear fourth order|12, 24|velocity sides 32, 48 at 12, 24|
+
+The linear mode solver uses the separable initial condition. Evolve a single complex amplitude on one velocity axis, integrate density by periodic trapezoids, recover the partner wave by symmetry and add $F$. Use spectral differentiation of the marginal equilibrium. The fourth-order step composes three second-order steps with weights $w,1-2w,w$ where $w=1/(2-2^{1/3})$. Time interpolation of the amplitude, assembly of the velocity factors and reconstruction. Its native label means native velocity side. There is no spatial evolution grid. The linear prediction for N is limited to the A physics diagnostic given the previous linearization failure.
+
+Report the least-time joint pass for each method by native, strict coarse (both sides at most destination and at least one smaller), and all sources. Also report the smallest passing strict coarse source by point count then time. Include every timed configuration and accuracy in the report or its generated supplement. Store synchronized repetitions with per-case block scores and physical signatures. Repeat eligibility and selection in every paired resample. No speed claim for a nonqualifying method or a ratio interval containing one. Defer C until A and B are committed and audited.

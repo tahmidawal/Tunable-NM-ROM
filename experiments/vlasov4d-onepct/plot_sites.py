@@ -6,15 +6,17 @@ from matplotlib.ticker import FuncFormatter
 
 def plot():
     cells=read('checks/sites_stats.json')['cells']
-    fig,(left,mid,right)=plt.subplots(1,3,figsize=(16.2,8.4),gridspec_kw={'width_ratios':[1,1.25,1.25]})
+    fig,(left,mid,right)=plt.subplots(1,3,figsize=(16.2,10.3),gridspec_kw={'width_ratios':[1,1.25,1.25]})
     fig.subplots_adjust(left=.112,right=.98,wspace=.14,top=.815,bottom=.18)
     fig.suptitle('Does sampling fewer positions speed up dense output?',fontsize=23,y=.976,fontweight='bold')
     fig.text(.51,.896,'H200   •   Ratios compare passing solvers in the same job   •   Above 1× favors the factor model',ha='center',fontsize=15)
     labels=[]
     for i,(k,z) in enumerate(cells.items()):
+        fresh=k.startswith('R')
+        k=k[-3:]
         p=int(k[0])
-        labels.append(f"{2*p}D   n={k[1:]}")
-        r=read('runs/yT'+k+'/output/result.json')
+        labels.append(f"{2*p}"+("R" if fresh else "D")+f"   n={k[1:]}")
+        r=read(('runs/yRT' if fresh else 'runs/yT')+k+'/output/result.json')
         src=r['mesh'][0]**p
         d=z['dense']
         sampled=next((q[0][3]**p for q in r['freeze']['picks'] if q[0][0]=='Sample'),None)
@@ -25,7 +27,8 @@ def plot():
         for ax,g in ((mid,d['1']),(right,d['0'])):
             for kind,c,dy in [('Full','#315685',-.17),('Sample','#007268',.17)]:
                 if kind not in g or 'ratio' not in g[kind]:
-                    ax.text(.05,i+dy,'Miss',transform=ax.get_yaxis_transform(),color=c,va='center',fontsize=11)
+                    miss=min((q['peak'] for q in r['times'].values() if q['spec'][0]==kind and q['mode']=='dense'),default=None)
+                    ax.text(.05,i+dy,f'Miss · {miss:.2%}' if miss else 'Miss',transform=ax.get_yaxis_transform(),color=c,va='center',fontsize=11)
                     continue
                 q=g[kind];y=i+dy;x=q['ratio']
                 ax.plot(q['ci'],[y,y],lw=2.6,c=c)
@@ -54,7 +57,7 @@ def plot():
             ax.grid(axis='x',alpha=.12)
     fig.text(.18,.066,'●  All sites',color='#315685',weight='bold')
     fig.text(.305,.066,'◆  Sampled',color='#007268',weight='bold')
-    fig.text(.45,.066,'Labels include worst test error. Lines show 95% intervals.',fontsize=13)
+    fig.text(.45,.066,'Worst error and 95% intervals   •   R = separate repeat',fontsize=13)
     save(fig,'sites')
 
 if __name__=='__main__':plot()

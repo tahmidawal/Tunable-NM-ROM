@@ -33,6 +33,44 @@ Real applies a conservative finite difference stencil directly to each position 
 
 The linearized solver was fastest at sides 144, 160.
 
+### Two-stream on the common menu
+
+
+| Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|
+| 144 | 8491541 | NVIDIA H200 | 0.16071% | 64.768 | Real_10_32_88 | 0.92863% | 29.164 | 0.45× [0.44, 0.458] |
+| 160 | 8491541 | NVIDIA H200 | 0.16071% | 73.184 | Real_10_32_88 | 0.92863% | 38.258 | 0.523× [0.518, 0.53] |
+
+The linearized solver never won this menu.
+At side 160 the old job gave 38.9 ms for FD8_10_32_88 versus 41.1 ms for FFT_6_40_88. Here are the new times within a single job at the former stencil winner’s grid and step count. The time differences are small.
+
+| Run | Median | Worst | Total ms |
+|---|---|---|---|
+| FFT_10_32_88 | 0.76157% | 0.831% | 38.689 |
+| Delta_10_32_88 | 0.76157% | 0.831% | 39.119 |
+| FD8_10_32_88 | 0.85207% | 0.92258% | 38.642 |
+| Real_10_32_88 | 0.85807% | 0.92863% | 38.258 |
+
+
+### Cold beams on the common menu
+
+
+| Side | Job | GPU | Bank worst | Bank ms | Cheapest | Solver worst | Solver ms | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|
+| 144 | 8491543 | NVIDIA H200 | 0.23937% | 47.462 | Delta_56_108_8 | 0.93851% | 127.24 | 2.68× [2.67, 2.69] |
+
+
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 144 | 0.22761% / 0.23937% | 0.1155 / 7.025 / 40.31 / 47.46 | Delta_56_108_8 | 0.90194% / 0.93851% | 2.468 / 42.67 / 82.07 / 127.2 | 2.68× [2.67, 2.69] | Delta_80_120_8 | 0.12181% / 0.12346% | 5.627 / 115 / 98.04 / 218.7 | 4.61× [4.6, 4.61] |
+
+
+| Side | Match | Winner | Smaller position | Smaller velocity | Fewer steps |
+|---|---|---|---|---|---|
+| 144 | Threshold | Delta_56_108_8 | — | 104 · 1.0613% · fails | — |
+| 144 | Strict | Delta_80_120_8 | 64 · 0.83331% · fails | 112 · 0.26603% · fails | — |
+
+
 ## Coupled dimension test
 
 
@@ -90,13 +128,13 @@ The dimension advantage here belongs to separability. A single marginal is reuse
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 7,762 swapped-case checks and 7,762 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 11,222 swapped-case checks and 11,222 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
 Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failures. Its clocks and errors are excluded. The replacement keeps the reference on the host and adds the background during the last drift. See the memory amendment in the design.
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 17 jobs used 4.2456 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 19 jobs used 5.6183 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8490479, 8491542.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8491591, 8490479, 8491542, 8491543, 8491541.
 Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

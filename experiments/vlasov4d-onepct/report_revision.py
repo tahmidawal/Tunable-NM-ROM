@@ -151,6 +151,23 @@ def common(lines,log):
             log.append(msg)
             if k=='T':
                 lines.append("The old two-stream FFT and FFT-stencil ranking cannot establish a stencil advantage. The two methods previously received different sources.")
+                old=read('checks/matched.json')['panels']['T']
+                side=max(old,key=int)
+                if side in sizes:
+                    m=old[side]
+                    u=sizes[side]
+                    stencil=m['matches']['FD8_all']['winner']
+                    spec=m['matches']['FFT_all']['winner']
+                    msg=(f"At side {side} the old job gave {m['cells'][stencil]['ms'][0]:.3g} ms for {stencil} versus {m['cells'][spec]['ms'][0]:.3g} ms for {spec}. "
+                         "Here are the new times within a single job at the former stencil winner’s grid and step count. The time differences are small.")
+                    lines.append(msg)
+                    log.append(msg)
+                    comparison=[]
+                    for method in ('FFT','Delta','FD8','Real'):
+                        label=stencil.replace('FD8',method)
+                        cell=u['cells'][label]
+                        comparison.append([label,pct(cell['median']),pct(cell['worst']),f"{cell['ms'][0]:.5g}"])
+                    for dest in (lines,log): table(dest,['Run','Median','Worst','Total ms'],comparison)
         else:
             items={n:read(f"checks/{p['tag']}.json")['summary'][n] for n,p in sizes.items()}
             cold(lines,log,items)

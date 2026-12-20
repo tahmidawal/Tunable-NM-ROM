@@ -63,8 +63,8 @@ Ask & Status & Plan \\
 3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \running & Agent~2. \\
 4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \running & Agent~2. \\
 5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
-6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Dimension scaling: first attempt does not test the idea; rerun in progress. \\
-7. High-dimensional comparators: uniform-grid finite differences only & \running & Agent~3: a plain real-space finite-difference solver is being added. \\
+6. 4D Vlasov--Poisson results; cost against dimension & \partly & Accuracy \done\ ($\le0.35\%$ on unseen cases, Sec.~\ref{sec:onepct}). Nonlinear speedup $2.25\times$ at $1\%$ (checked). Dimension scaling: two tests done, neither settles it; a nonlinear test is running. \\
+7. High-dimensional comparators: uniform-grid finite differences only & \done & \done\ Real-space order-8 stencil solver added to every Vlasov comparison (Sec.~\ref{sec:onepct}). \\
 \bottomrule
 \end{tabularx}
 
@@ -353,26 +353,52 @@ independent check that also re-ran the reference with its own solver.
 \toprule
 Family & Our model & Fastest standard solver meeting 1\% & Solver time / our time \\
 \midrule
-Landau & $68.7$ ms & linearized solver, $26.1$ ms & $0.38\times$ \\
-Two-stream & $73.9$ ms & coarse grid + interpolation, $38.9$ ms & $0.53\times$ \\
-Nonlinear cold beams & $67.7$ ms & coarse grid + interpolation, $159.9$ ms & $2.36\times$ \\
+Landau & $68.3$ ms & linearized solver, $25.1$ ms & $0.37\times$ \\
+Two-stream & $73.2$ ms & coarse grid + interpolation, $38.3$ ms & $0.52\times$ \\
+Nonlinear cold beams & $69.3$ ms & coarse grid + interpolation, $156.1$ ms & $2.25\times$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item The standard solvers here are held to the $1\%$ threshold, not to our model's error (ours $0.16$--$0.27\%$, theirs $0.44$--$0.92\%$).
-\item \textbf{Nonlinear case, what to quote:} about $2\times$ at $1\%$ on $160^4$ (about $4\times$ if the solver must match our accuracy). It depends on output size: $10.7\times$ at $32^4$, $3.4\times$ at $112^4$, $2.4\times$ at $160^4$. Most of both times is writing the output (ours: 7 ms solve + 61 ms decode; theirs: 46 ms solve + 111 ms interpolation).
-\item The earlier $7.4\times$ required the solver to match our $0.22\%$ on a smaller output. It is not wrong, but it is a stricter match than ``time to $1\%$''.
-\item For the two weak-wave families the model is slower than a standard solver.
-\item Still to do (follow-up running): a plain real-space finite-difference solver as Hari asked (the one used so far applies its stencil through FFTs), and cheaper settings for the nonlinear comparator.
+\item \textbf{Nonlinear case (checked, standard solver's cheapest setting found):} $2.25\times$ faster than the cheapest solver that reaches $1\%$; $3.63\times$ faster than the cheapest solver that matches our own accuracy. Same GPU, same job, encode and full decode included.
+\item It depends on output size. Ratio at $1\%$ / at our accuracy: side 32: $20$/$36$; 64: $11$/$26$; 96: $6.1$/$13$; 128: $3.5$/$6.2$; 160: $2.25$/$3.63$.
+\item Where it comes from at side 160: our solve is $5.8\times$ faster (7.3 against 42.7 ms); writing the output is $1.8\times$ faster (61.8 against 110.9 ms) and is most of both times.
+\item Limits: four unseen cases, narrow parameter range, short transient; the ratio shifts about $13\%$ between GPU types.
+\item The earlier $7.4\times$ required the solver to match our $0.22\%$ on a smaller output; superseded by the numbers above.
+\item For the two weak-wave families the model is slower. Two-stream: spectral, FFT-stencil and real-space solvers tie at about 38 ms.
+\item \textbf{Plain real-space finite-difference solver, as Hari asked: added.} 9-point stencil, order 8 in space and 2 in time (measured $7.97$ and $2.01$), FFT used only for the Poisson solve. It is in every comparison.
 \end{itemize}
 
-\subsection{Cost against dimension: not answered yet}
-The first attempt reused one 2D (one space, one velocity) bank in 4D and 6D by symmetry of the problem, with the
-same width and quadrature in every dimension, against full 4D and 6D grid solvers. So it does not test whether
-our samples grow like $N$ rather than $N^d$: a 2D grid solve with the same symmetry trick would do as well. A
-linearized solver was faster in every dimension. \textbf{Rerun in progress} on a family that couples the
-directions, with a bank trained per dimension and width and quadrature chosen per dimension.
+\subsection{Cost against dimension: still open}
+Two tests so far, both checked. Neither settles Hari's hypothesis (our cost grows like $N$, a grid solver's like $N^d$).
+\begin{enumerate}
+\item \textbf{Separable family} (the same wave on each position--velocity pair): a 2D grid solve with the same symmetry trick beats our bank in 9 of 9 comparisons (about 5 ms against 43 ms). The dimension advantage there belongs to the symmetry, not to the bank.
+\item \textbf{Oblique waves} (directions coupled), one bank trained per dimension, Fig.~\ref{fig:dim}:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Dimensions & Bank width & Quadrature points & Worst error \\
+\midrule
+2 & 10 & 14 & $0.40\%$ \\
+4 & 20 & 144 & $0.72\%$ \\
+6 & 30 & 1728 & $0.49\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Our solve is flat in dimension, about 1.6 ms.
+\item Against the full grid solvers our edge grows with dimension: $0.93\times$ in 2D, $1.17\times$ in 4D, $1.9$--$2.2\times$ in 6D.
+\item But a linearized solver wins all 9 comparisons, because this family is effectively linear (each wave is a rotated 2D problem), so it cannot test the hypothesis.
+\item Our quadrature here is a tensor rule ($14$, $12^2$, $12^3$ points): it grows like a grid with dimension. A sparse rule has not been tried.
+\item At 24 points per axis in 6D, writing the output (15.5 ms) is most of our time.
+\item The first 6D attempt failed at $1.66\%$ (width 28); the pre-registered rerun with more development cases chose width 30 and passed.
+\end{itemize}
+\end{enumerate}
+\textbf{Now running:} a strongly nonlinear family with coupled modes at 2D, 4D and 6D, with solve-only cost reported apart from dense output, and a quadrature rule that does not grow like a grid.
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{vlasov/dimension-oblique.png}
+\caption{Oblique waves: complete time against dimension at 12, 16 and 24 points per axis. Bars: our bank (stages stacked; the axis is logarithmic, so the bottom stage looks larger than it is). Lines: standard solvers.}\label{fig:dim}
+\end{figure}
 
 \subsection{Longer nonlinear run (to $T=0.9$, retrained bank)}
 $0.35\%$ worst error relative to $f$; $1.14\%$ relative to the ripple, just above the target. The limit ($1.13\%$) is
@@ -473,6 +499,7 @@ error, shear-layer width study and large-grid Vlasov finished and verified. Pseu
 \item[19 Dec, later] Problem gallery finished and checked (Sec.~\ref{sec:gallery}). Cause of the $4.89\%$ Vlasov timing error found: too few time steps.
 \item[20 Dec] 4D Vlasov--Poisson reaches $0.16$--$0.35\%$ on unseen cases (checked). Nonlinear speedup at $1\%$ is about $2\times$, not $7.4\times$. First dimension study does not test the hypothesis; follow-up launched.
 \item[20 Dec] Maximum-resolution ladders run ($32768^2$, $1024^3$, $288^4$); solve flat throughout. Comparison rules found uneven by the check; rerun launched.
+\item[20 Dec] Vlasov follow-up checked: nonlinear speedup $2.25\times$ at $1\%$ ($3.63\times$ at our accuracy); real-space solver added; dimension question still open; nonlinear dimension test launched.
 \end{description}
 
 \end{document}

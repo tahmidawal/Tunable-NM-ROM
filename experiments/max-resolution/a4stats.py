@@ -140,7 +140,7 @@ def point_csv(panels,old):
     for p in panels+old:
         new=isinstance(p,Panel)
         for r,item in zip(p.data['rows'],tables.records(p),strict=True):
-            extra=dict(study='A4' if new else 'historical',input_side=r.get('work'),
+            extra=dict(study='A4' if new else 'A5' if p.tag=='cal' else 'historical',input_side=r.get('work'),
                        source_choice=r.get('source'),chosen='',fallback='',ratio='',margin_pct='',verdict='',
                        aligned_error=r['error'],shifted_error=None,decode_at_source_ms=None,
                        decode_precision='float32' if r.get('mode')=='float32' else 'float64')

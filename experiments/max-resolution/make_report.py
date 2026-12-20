@@ -33,7 +33,7 @@ def summary(panels):
 
 
 def decision(panels):
-    matches=[a for p in panels if not p.cfg.get("tiled") for k in p.models for a in p.pairs[k]]
+    matches=[a for p in panels if not p.tag.endswith("x") for k in p.models for a in p.pairs[k]]
     fast=sum(a['verdict']=='faster' for a in matches)
     slow=sum(a['verdict']=='slower' for a in matches)
     ties=sum(a['verdict']=='tie' for a in matches)
@@ -61,6 +61,8 @@ def failed(stats):
 
 
 def model_note(p):
+    if p.cfg.get("replication"):
+        return f"Post-data A3 replication. Use the original {p.cfg['dev']} cases for selection and the next {PLAN['cases']} for independent evaluation. This tests the coarse comparison separately after the primary choice missed on evaluation."
     if p.cfg.get("tiled"):
         return "Post-data A2 extension. This separate job rebuilds the same bank output in strips. Its times and fits stand alone. The overlapping sides are repeated measurements, excluded from the primary win count."
     if p.tag=='hard':
@@ -98,6 +100,8 @@ def detail(p):
     out.append('The coarsest qualifying development settings were '+', '.join(items)+'.' if items else 'No coarse solver qualified on development.')
     out.extend(['### Model stages',model_table(p)])
     for role,title in ROLES.items():
+        if c.get("replication") and role!="coarse":
+            continue
         label=p.tag+'-'+role
         out.extend([f'### {title}',f'![{p.name} stages and {title.lower()} timings](figures/{label}.png)',
                     f'![{p.name} error-labelled time snapshots for {title.lower()}](figures/{label}-snapshots.png)',

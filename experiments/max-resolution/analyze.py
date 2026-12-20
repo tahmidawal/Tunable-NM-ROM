@@ -79,6 +79,8 @@ class Panel:
                 self.fit[name+' '+key]=fit(good if key=='total' else stages,key,self.d,draws)
             self.pairs[name]=[self.compare(name,n) for n in self.sides]
         for role in ROLES:
+            if c.get("replication") and role!="coarse":
+                continue
             for name in self.methods:
                 rows=self.rows(role,name,True)
                 self.fit[role+' '+name]=fit(rows,'total',self.d,draws)
@@ -129,7 +131,7 @@ def load():
         assert data['panel'] not in panels and 'H200' in data['gpu']
         selection(data)
         panels[data['panel']]=Panel(data)
-    order=[*PLAN['panels'],'easyx','shearx']
+    order=[*PLAN['panels'],'easyx','shearx','b3x']
     assert set(panels)==set(order)
     assert sum(s['seconds'] for s in stats)<=PLAN['budget']
     return [panels[k] for k in order],stats

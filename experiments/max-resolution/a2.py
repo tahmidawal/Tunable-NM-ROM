@@ -6,6 +6,8 @@ import numpy as np
 def config(tag,plan):
     core=tag.removesuffix('x')
     c=dict(plan['panels'][core],count=plan['dev']+plan['cases'])
+    if tag=="b3x":
+        return dict(c,name=c["name"]+" · fresh cases",count=8,dev=5,hours=5,replication=True)
     if core!=tag:
         assert core in ('easy','shear')
         c.update(name=c['name']+' · tiled',tiled=True,hours=4,

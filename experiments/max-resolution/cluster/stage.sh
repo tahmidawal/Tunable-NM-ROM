@@ -22,7 +22,7 @@ echo "$rev" > "$stage/COMMIT.txt"
   lane=experiments/max-resolution
   files=("$lane"/{plan.json,DESIGN.md,measure.py,a2.py,dense.py,initial.py,footprint.py,cluster/stage.sh,cluster/template})
   case "$TAG" in
-  b2|b3)
+  b2|b3|b3x)
     p=experiments/jcp-combined
     files+=("$lane"/{burgers,dirichlet}.py "$p"/{c2common,c3common,t2core,fs3}.py
             "$p"/vendor/quad2d/{qcore,qstudy}.py "$p"/vendor/quad2d/vendor/{arms,hops,hfast,bkfast,hari_quadrature}.py

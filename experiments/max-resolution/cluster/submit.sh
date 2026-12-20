@@ -7,7 +7,8 @@ test -f "$L/stage/run.sbatch" && test ! -e "$L/submit.log"
 test -s checks/smoke.log && grep -q '^SMOKE PASSED$' checks/smoke.log
 grep -qx "SMOKE PASSED" checks/kernels.log
 grep -qx "SMOKE PASSED" checks/query.log
-if [[ $TAG == *x ]]; then grep -qx "SMOKE PASSED" checks/planar.log; fi
+if [[ $TAG == b3x ]]; then grep -qx "SMOKE PASSED" checks/prefix.log; fi
+if [[ $TAG == easyx || $TAG == shearx ]]; then grep -qx "SMOKE PASSED" checks/planar.log; fi
 if [[ $TAG =~ ^(landau|stream)$ ]]; then grep -qx "SMOKE PASSED" checks/slabs.log; fi
 (cd "$L/stage" && sha256sum -c MANIFEST.sha256 --quiet)
 test "$(cat "$L/stage/COMMIT.txt")" = "$(git rev-parse HEAD)"

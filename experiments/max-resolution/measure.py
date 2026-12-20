@@ -195,8 +195,8 @@ class Study:
     def __init__(self,tag,cfg,root,deadline,out=OUT):
         self.tag,self.cfg,self.data,self.end,self.out=tag,cfg,root,deadline,out
         self.rng=np.random.default_rng(PLAN['seed'])
-        self.dev=list(range(PLAN['dev']))
-        self.test=list(range(PLAN['dev'],cfg['count']))
+        self.dev=list(range(cfg.get('dev',PLAN['dev'])))
+        self.test=list(range(len(self.dev),cfg['count']))
         self.module=importlib.import_module('burgers' if tag.startswith('b') else
                                            'plasma' if cfg['d']==4 else 'fluids')
         self.selected={}
@@ -388,7 +388,7 @@ class Study:
                     self.skip('source larger than output',method=name,mesh=m,side=n)
             jax.clear_caches()
             gc.collect()
-        for n in cfg['sizes']:
+        for n in ([] if cfg.get("replication") else cfg["sizes"]):
             for name,cap in cfg['cap'].items():
                 if n>cap:
                     self.skip('native and continuity budget cap',method=name,side=n)

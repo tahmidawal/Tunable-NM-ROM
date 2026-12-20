@@ -90,7 +90,7 @@ def evidence(folder,data):
         assert hashlib.sha256(raw).hexdigest()==hashes[name]
         return np.load(io.BytesIO(raw),allow_pickle=False)
     cfg,plan=data['config'],data['plan']
-    dev=list(range(plan['dev']))
+    dev=list(range(cfg.get('dev',plan['dev'])))
     held=list(range(len(dev),cfg['count']))
     refs={i:load(f'ref_{i}.npy') for i in dev+held}
     eq=load('equilibrium.npy') if cfg['d']==4 else None

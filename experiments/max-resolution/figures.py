@@ -170,6 +170,8 @@ def render(panels,folder):
     folder.mkdir(parents=True,exist_ok=True)
     for p in panels:
         for role in ROLES:
+            if p.cfg.get("replication") and role!="coarse":
+                continue
             scale(p,role,folder)
             snapshots(p,role,folder)
     overview(panels,folder)

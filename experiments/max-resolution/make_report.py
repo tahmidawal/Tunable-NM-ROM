@@ -134,6 +134,54 @@ def summary(panels,mode='transfer'):
                   'Decode first exceeds solve'],lines)
 
 
+def primary_tables(panels):
+    lines=['## Which side was faster at each size?',
+           'Each row compares the bank with the fastest standard solver meeting the sampled median target. '
+           'Bank n and source n are the two sides before interpolation. A double dagger marks a replacement after a miss or a source too large for the requested output.']
+    for p in panels:
+        for k in p.models:
+            lines.extend(['### '+p.name+' · '+LABEL[k],pairs(p,k,'transfer')])
+    return '\n\n'.join(lines)
+
+
+def limits(panels):
+    """Distinguish the development search from the boundary used on fallback."""
+    lines=[]
+    for p in panels:
+        winners={b['method'] for k in p.models for n in p.sides for a,b,q,v in [p.pair(k,n)] if q}
+        for name in set(p.models)|winners:
+            choice=p.by_id[p.data['rank'][name][0]]
+            tests=[r for r in p.data['rows'] if r['dev'] and r['method']==name]
+            same=[r for r in tests if all(r[v]==choice[v] for v in ('width','rule','steps'))]
+            sides=[r['mesh'] for r in (same if choice['model'] else tests)]
+            steps=[r['steps'] for r in tests if choice['model'] or r['mesh']==choice['mesh']]
+            assert min(sides)<choice['mesh']<max(sides)
+            assert min(steps)<choice['steps']<max(steps)
+            if choice['model'] and name!='Head':
+                widths=[r['width'] for r in tests]
+                assert min(widths)<choice['width']<max(widths)
+        for k in p.models:
+            choices=[r for r in p.rows('transfer',k) if r['qualifies'] and p.fallback(r)]
+            at_end=[r for r in choices if r['mesh']==max(p.cfg['decode'])]
+            if at_end:
+                lines.append([p.name,LABEL[k],at_end[0]['mesh'],seq(r['side'] for r in at_end)])
+    message=('In the main development searches the chosen settings for the bank and the fastest qualifying standard solver '
+             'have tested alternatives on both sides of the source grid and step count. Each adjustable bank width is also interior. '
+             'For the model these checks concern the menu of width and schedule combinations. The learned head has a fixed width. '
+             'The slower upwind method in the Burgers cube reaches the source cap. Plain conjugate gradients in the flow cube had no qualifying development setting. '
+             'Some evaluation replacements use the highest bank grid tested. They are upper witnesses, with no search of every intermediate grid after an evaluation miss.')
+    return message+'\n\n'+table(['Family','Model','Upper bank n','Output n using this replacement'],lines)
+
+
+def native_worst(raw):
+    examples=[]
+    for tag in ('easy','hard'):
+        p=raw[tag]
+        r=max((r for r in p.rows('native','CNAB2',True) if r['qualifies']),key=lambda r:max(r['peaks']))
+        examples.append(f"{p.name} at $n={r['side']}$ took {number(ms(r))} ms with median / worst {score(r)}*")
+    return 'The median-only rule matters even for native spectral solves. '+'. '.join(examples)+'.'
+
+
 def headline(panels,mode='transfer'):
     matches=[p.pair(k,n,mode) for p in panels for k in p.models for n in p.sides]
     c=Counter(v for a,b,q,v in matches if q)
@@ -342,7 +390,9 @@ def detail(p):
     for mode in p.modes:
         out.append('### '+MODES[mode])
         for k in p.models:
-            out.extend([pairs(p,k,mode),plot(key(p,mode,k),p.name+' · '+LABEL[k]+' · '+MODES[mode])])
+            if mode!='transfer':
+                out.append(pairs(p,k,mode))
+            out.append(plot(key(p,mode,k),p.name+' · '+LABEL[k]+' · '+MODES[mode]))
         if mode=='transfer':
             out.append(plot(p.tag+'-transfer-snapshots',p.name+' time and error at fixed resolutions'))
         out.append(stages(p,mode))
@@ -519,7 +569,7 @@ def build(panels,stats,old,prior,charts):
           f"the direct model took {min(losses_factor):.2f}× to {max(losses_factor):,.2f}× as long as coarse CC. "
           f"The new symmetric outcome at $n={cube.sides[-1]}$ is **{latest[3]}** "
           f"with a standard/model ratio of {ratios(latest[2])[0]}.")
-    lines+=['## What changed from the first report',change,burg,note,tbl,
+    lines+=['## What changed from the first report',change,burg,note,tbl,primary_tables(panels),
             '### Charging both methods for input conversion',sensitivity(panels),
             '### When the bank is evaluated at every output point',headline(panels,'direct'),
             plot('direct-overview','Full direct bank evaluation against the coarse comparator'),
@@ -527,7 +577,7 @@ def build(panels,stats,old,prior,charts):
             'The direct results use the same frozen coefficients and schedule choices as the transfer comparison where they are available. '
             'Float32 changes only the Burgers decoder. Both precision conversions are inside the measurement. '
             'The earlier near-linear decode observation was specific to direct evaluation of the Burgers coordinate network.',
-            '## Accuracy and scope',
+            '## Accuracy and scope',native_worst(raw),
             r'For each case score every returned positive time on each sampled lattice. Take the maximum over both time and lattice, '
             r'$e=\max_{j,\ell}\|y_{j,\ell}-r_{j,\ell}\|_2/D_{j,\ell}$. For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. '
             r'For Vlasov–Poisson use $D_{j,\ell}=\|r_{j,\ell}-F_{\ell}\|_2$ with analytic equilibrium $F$. '
@@ -543,6 +593,7 @@ def build(panels,stats,old,prior,charts):
             "Compare those coarsest choices by complete query time. For each classical method screen at a cheap step count and a more resolved one, "
             "then a midpoint on failure. Search passing sources from fewer to more steps and try a larger source. "
             "The primary classical choice is the smallest passing side and then the fewest passing advances there.",
+            limits(panels),
             'After a miss or an oversized source, try remaining development passes in increasing development time. Keep the first passing evaluation choice. '
             'Use the fastest eligible standard method per output. These are finite searches. A bracket refers to sampled menu entries, with no guarantee of a global minimum. '
             'Short planar schedules pay for linear time interpolation to the requested frames. Both sides pay for the same final spatial transfer. '
@@ -587,7 +638,7 @@ def build(panels,stats,old,prior,charts):
     lines.extend(historical(p) for p in old)
     lines.append(GLOSSARY)
     entry=['## '+A4['date'],'### Symmetric maximum resolution · '+META['branch'],headline(panels),count,summary_text,
-           caveat,summary(panels),maxima(panels),sensitivity(panels),change,burg,note,training(panels),
+           caveat,summary(panels),maxima(panels),sensitivity(panels),change,burg,note,limits(panels),training(panels),
            'Independent smallest-output checks',summary(extra_panels),
            audits(jobs,panels),split_notes(panels+extra_panels),exclusions(panels+extra_panels),failed(all_jobs),attempts(jobs),
            'Results are under `experiments/max-resolution/`. The Tufts namespace is `max-resolution`. '

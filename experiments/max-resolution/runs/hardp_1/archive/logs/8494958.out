@@ -1,0 +1,419 @@
+host=pax010 source_commit=96e32c030da938edb36258ba5ee4ce4f4f71cadf job=8494958
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA H200, GPU-967d02be-9454-8cc1-4ee1-429c270b0eca, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0000 ('Span', 64, 0.98, 10, 44) 256 single dev
+end cell0000 single 1
+begin cell0001 ('Span', 64, 0.98, 10, 64) 256 single dev
+end cell0001 single 1
+begin cell0002 ('Span', 80, 0.98, 10, 56) 256 single dev
+end cell0002 single 1
+begin cell0003 ('Span', 80, 0.98, 10, 64) 256 single dev
+end cell0003 single 1
+begin cell0004 ('Span', 96, 0.98, 10, 56) 256 single dev
+end cell0004 single 1
+begin cell0005 ('Span', 96, 0.98, 10, 64) 256 single dev
+end cell0005 single 1
+begin cell0006 ('Span', 96, 0.98, 10, 80) 256 single dev
+end cell0006 single 1
+begin cell0007 ('Span', 96, 0.98, 15, 56) 256 single dev
+end cell0007 single 1
+begin cell0008 ('Span', 96, 0.98, 15, 64) 256 single dev
+end cell0008 single 1
+begin cell0009 ('Span', 96, 0.98, 15, 80) 256 single dev
+end cell0009 single 1
+begin cell0010 ('Span', 96, 0.98, 15, 96) 256 single dev
+end cell0010 single 1
+begin cell0011 ('Span', 96, 0.98, 20, 64) 256 single dev
+end cell0011 single 1
+begin cell0012 ('Span', 96, 0.98, 20, 80) 256 single dev
+end cell0012 single 1
+begin cell0013 ('Span', 104, 0.98, 15, 64) 256 single dev
+end cell0013 single 1
+begin cell0014 ('Span', 104, 0.98, 15, 80) 256 single dev
+end cell0014 single 1
+begin cell0015 ('Span', 112, 0.98, 10, 64) 256 single dev
+end cell0015 single 1
+begin cell0016 ('Span', 112, 0.98, 10, 80) 256 single dev
+end cell0016 single 1
+begin cell0017 ('Span', 112, 0.98, 15, 64) 256 single dev
+end cell0017 single 1
+begin cell0018 ('Span', 112, 0.98, 15, 80) 256 single dev
+end cell0018 single 1
+begin cell0019 ('Span', 112, 0.98, 20, 64) 256 single dev
+end cell0019 single 1
+begin cell0020 ('Span', 112, 0.98, 20, 80) 256 single dev
+end cell0020 single 1
+begin cell0021 ('Span', 112, 0.98, 20, 96) 256 single dev
+end cell0021 single 1
+begin cell0022 ('Span', 120, 0.98, 20, 64) 256 single dev
+end cell0022 single 1
+begin cell0023 ('Span', 120, 0.98, 20, 80) 256 single dev
+end cell0023 single 1
+begin cell0024 ('Span', 128, 0.98, 20, 64) 256 single dev
+end cell0024 single 1
+begin cell0025 ('Span', 128, 0.98, 20, 96) 256 single dev
+end cell0025 single 1
+begin cell0026 ('Span', 128, 0.98, 30, 96) 256 single dev
+end cell0026 single 1
+begin cell0027 ('Span', 128, 0.98, 30, 128) 256 single dev
+end cell0027 single 1
+begin cell0028 ('Head', 96, 584, 5, 64) 256 single dev
+end cell0028 single 1
+begin cell0029 ('Head', 96, 584, 10, 56) 256 single dev
+end cell0029 single 1
+begin cell0030 ('Head', 96, 584, 10, 64) 256 single dev
+end cell0030 single 1
+begin cell0031 ('Head', 96, 584, 10, 72) 256 single dev
+end cell0031 single 1
+begin cell0032 ('Head', 96, 584, 10, 80) 256 single dev
+end cell0032 single 1
+begin cell0033 ('Head', 96, 584, 10, 88) 256 single dev
+end cell0033 single 1
+begin cell0034 ('Head', 96, 584, 10, 96) 256 single dev
+end cell0034 single 1
+begin cell0035 ('Head', 96, 584, 10, 112) 256 single dev
+end cell0035 single 1
+begin cell0036 ('Head', 96, 584, 10, 128) 256 single dev
+end cell0036 single 1
+begin cell0037 ('Head', 96, 584, 15, 64) 256 single dev
+end cell0037 single 1
+begin cell0038 ('Head', 96, 584, 15, 80) 256 single dev
+end cell0038 single 1
+begin cell0039 ('Head', 96, 584, 15, 128) 256 single dev
+end cell0039 single 1
+begin cell0040 ('Head', 96, 584, 20, 80) 256 single dev
+end cell0040 single 1
+begin cell0041 ('Head', 96, 584, 20, 128) 256 single dev
+end cell0041 single 1
+begin cell0042 ('Head', 96, 584, 30, 128) 256 single dev
+end cell0042 single 1
+begin cell0043 ('CNAB2', None, None, 40, 56) 256 single dev
+end cell0043 single 1
+begin cell0044 ('CNAB2', None, None, 45, 56) 256 single dev
+end cell0044 single 1
+begin cell0045 ('CNAB2', None, None, 50, 56) 256 single dev
+end cell0045 single 1
+begin cell0046 ('CNAB2', None, None, 60, 56) 256 single dev
+end cell0046 single 1
+begin cell0047 ('CNAB2', None, None, 80, 56) 256 single dev
+end cell0047 single 1
+begin cell0048 ('CNAB2', None, None, 40, 60) 256 single dev
+end cell0048 single 1
+begin cell0049 ('CNAB2', None, None, 45, 60) 256 single dev
+end cell0049 single 1
+begin cell0050 ('CNAB2', None, None, 50, 60) 256 single dev
+end cell0050 single 1
+begin cell0051 ('CNAB2', None, None, 60, 60) 256 single dev
+end cell0051 single 1
+begin cell0052 ('CNAB2', None, None, 80, 60) 256 single dev
+end cell0052 single 1
+begin cell0053 ('CNAB2', None, None, 45, 64) 256 single dev
+end cell0053 single 1
+begin cell0054 ('CNAB2', None, None, 50, 64) 256 single dev
+end cell0054 single 1
+begin cell0055 ('CNAB2', None, None, 55, 64) 256 single dev
+end cell0055 single 1
+begin cell0056 ('CNAB2', None, None, 60, 64) 256 single dev
+end cell0056 single 1
+begin cell0057 ('CNAB2', None, None, 65, 64) 256 single dev
+end cell0057 single 1
+begin cell0058 ('CNAB2', None, None, 70, 64) 256 single dev
+end cell0058 single 1
+begin cell0059 ('CNAB2', None, None, 75, 64) 256 single dev
+end cell0059 single 1
+begin cell0060 ('CNAB2', None, None, 80, 64) 256 single dev
+end cell0060 single 1
+begin cell0061 ('CNAB2', None, None, 85, 64) 256 single dev
+end cell0061 single 1
+begin cell0062 ('CNAB2', None, None, 90, 64) 256 single dev
+end cell0062 single 1
+begin cell0063 ('CNAB2', None, None, 95, 64) 256 single dev
+end cell0063 single 1
+begin cell0064 ('CNAB2', None, None, 100, 64) 256 single dev
+end cell0064 single 1
+begin cell0065 ('CNAB2', None, None, 105, 64) 256 single dev
+end cell0065 single 1
+begin cell0066 ('CNAB2', None, None, 110, 64) 256 single dev
+end cell0066 single 1
+begin cell0067 ('CNAB2', None, None, 115, 64) 256 single dev
+end cell0067 single 1
+begin cell0068 ('CNAB2', None, None, 120, 64) 256 single dev
+end cell0068 single 1
+begin cell0069 ('CNAB2', None, None, 45, 72) 256 single dev
+end cell0069 single 1
+begin cell0070 ('CNAB2', None, None, 50, 72) 256 single dev
+end cell0070 single 1
+begin cell0071 ('CNAB2', None, None, 55, 72) 256 single dev
+end cell0071 single 1
+begin cell0072 ('CNAB2', None, None, 60, 72) 256 single dev
+end cell0072 single 1
+begin cell0073 ('CNAB2', None, None, 65, 72) 256 single dev
+end cell0073 single 1
+begin cell0074 ('CNAB2', None, None, 70, 72) 256 single dev
+end cell0074 single 1
+begin cell0075 ('CNAB2', None, None, 75, 72) 256 single dev
+end cell0075 single 1
+begin cell0076 ('CNAB2', None, None, 80, 72) 256 single dev
+end cell0076 single 1
+begin cell0077 ('CNAB2', None, None, 85, 72) 256 single dev
+end cell0077 single 1
+begin cell0078 ('CNAB2', None, None, 90, 72) 256 single dev
+end cell0078 single 1
+begin cell0079 ('CNAB2', None, None, 95, 72) 256 single dev
+end cell0079 single 1
+begin cell0080 ('CNAB2', None, None, 100, 72) 256 single dev
+end cell0080 single 1
+begin cell0081 ('CNAB2', None, None, 105, 72) 256 single dev
+end cell0081 single 1
+begin cell0082 ('CNAB2', None, None, 110, 72) 256 single dev
+end cell0082 single 1
+begin cell0083 ('CNAB2', None, None, 115, 72) 256 single dev
+end cell0083 single 1
+begin cell0084 ('CNAB2', None, None, 120, 72) 256 single dev
+end cell0084 single 1
+begin cell0085 ('CNAB2', None, None, 45, 80) 256 single dev
+end cell0085 single 1
+begin cell0086 ('CNAB2', None, None, 50, 80) 256 single dev
+end cell0086 single 1
+begin cell0087 ('CNAB2', None, None, 55, 80) 256 single dev
+end cell0087 single 1
+begin cell0088 ('CNAB2', None, None, 60, 80) 256 single dev
+end cell0088 single 1
+begin cell0089 ('CNAB2', None, None, 65, 80) 256 single dev
+end cell0089 single 1
+begin cell0090 ('CNAB2', None, None, 70, 80) 256 single dev
+end cell0090 single 1
+begin cell0091 ('CNAB2', None, None, 75, 80) 256 single dev
+end cell0091 single 1
+begin cell0092 ('CNAB2', None, None, 80, 80) 256 single dev
+end cell0092 single 1
+begin cell0093 ('CNAB2', None, None, 85, 80) 256 single dev
+end cell0093 single 1
+begin cell0094 ('CNAB2', None, None, 90, 80) 256 single dev
+end cell0094 single 1
+begin cell0095 ('CNAB2', None, None, 95, 80) 256 single dev
+end cell0095 single 1
+begin cell0096 ('CNAB2', None, None, 100, 80) 256 single dev
+end cell0096 single 1
+begin cell0097 ('CNAB2', None, None, 105, 80) 256 single dev
+end cell0097 single 1
+begin cell0098 ('CNAB2', None, None, 110, 80) 256 single dev
+end cell0098 single 1
+begin cell0099 ('CNAB2', None, None, 115, 80) 256 single dev
+end cell0099 single 1
+begin cell0100 ('CNAB2', None, None, 120, 80) 256 single dev
+end cell0100 single 1
+begin cell0101 ('CNAB2', None, None, 45, 88) 256 single dev
+end cell0101 single 1
+begin cell0102 ('CNAB2', None, None, 50, 88) 256 single dev
+end cell0102 single 1
+begin cell0103 ('CNAB2', None, None, 55, 88) 256 single dev
+end cell0103 single 1
+begin cell0104 ('CNAB2', None, None, 60, 88) 256 single dev
+end cell0104 single 1
+begin cell0105 ('CNAB2', None, None, 65, 88) 256 single dev
+end cell0105 single 1
+begin cell0106 ('CNAB2', None, None, 70, 88) 256 single dev
+end cell0106 single 1
+begin cell0107 ('CNAB2', None, None, 75, 88) 256 single dev
+end cell0107 single 1
+begin cell0108 ('CNAB2', None, None, 80, 88) 256 single dev
+end cell0108 single 1
+begin cell0109 ('CNAB2', None, None, 85, 88) 256 single dev
+end cell0109 single 1
+begin cell0110 ('CNAB2', None, None, 90, 88) 256 single dev
+end cell0110 single 1
+begin cell0111 ('CNAB2', None, None, 95, 88) 256 single dev
+end cell0111 single 1
+begin cell0112 ('CNAB2', None, None, 100, 88) 256 single dev
+end cell0112 single 1
+begin cell0113 ('CNAB2', None, None, 105, 88) 256 single dev
+end cell0113 single 1
+begin cell0114 ('CNAB2', None, None, 110, 88) 256 single dev
+end cell0114 single 1
+begin cell0115 ('CNAB2', None, None, 115, 88) 256 single dev
+end cell0115 single 1
+begin cell0116 ('CNAB2', None, None, 120, 88) 256 single dev
+end cell0116 single 1
+begin cell0117 ('CNAB2', None, None, 64, 88) 256 single dev
+end cell0117 single 1
+begin cell0118 ('CNAB2', None, None, 66, 88) 256 single dev
+end cell0118 single 1
+begin cell0119 ('CNAB2', None, None, 67, 88) 256 single dev
+end cell0119 single 1
+begin cell0120 ('CNAB2', None, None, 68, 88) 256 single dev
+end cell0120 single 1
+begin cell0121 ('CNAB2', None, None, 69, 88) 256 single dev
+end cell0121 single 1
+begin cell0122 ('CNAB2', None, None, 71, 88) 256 single dev
+end cell0122 single 1
+begin cell0123 ('CNAB2', None, None, 72, 88) 256 single dev
+end cell0123 single 1
+begin cell0124 ('CNAB2', None, None, 60, 96) 256 single dev
+end cell0124 single 1
+begin cell0125 ('CNAB2', None, None, 65, 96) 256 single dev
+end cell0125 single 1
+begin cell0126 ('CNAB2', None, None, 70, 96) 256 single dev
+end cell0126 single 1
+begin cell0127 ('CNAB2', None, None, 75, 96) 256 single dev
+end cell0127 single 1
+begin cell0128 ('CNAB2', None, None, 80, 96) 256 single dev
+end cell0128 single 1
+begin cell0129 ('CNAB2', None, None, 90, 96) 256 single dev
+end cell0129 single 1
+begin cell0130 ('CNAB2', None, None, 100, 96) 256 single dev
+end cell0130 single 1
+begin cell0131 ('CNAB2', None, None, 120, 96) 256 single dev
+end cell0131 single 1
+begin cell0132 ('CNAB2', None, None, 160, 96) 256 single dev
+end cell0132 single 1
+begin cell0133 ('CNAB2', None, None, 60, 104) 256 single dev
+end cell0133 single 1
+begin cell0134 ('CNAB2', None, None, 65, 104) 256 single dev
+end cell0134 single 1
+begin cell0135 ('CNAB2', None, None, 70, 104) 256 single dev
+end cell0135 single 1
+begin cell0136 ('CNAB2', None, None, 75, 104) 256 single dev
+end cell0136 single 1
+begin cell0137 ('CNAB2', None, None, 80, 104) 256 single dev
+end cell0137 single 1
+begin cell0138 ('CNAB2', None, None, 90, 104) 256 single dev
+end cell0138 single 1
+begin cell0139 ('CNAB2', None, None, 100, 104) 256 single dev
+end cell0139 single 1
+begin cell0140 ('CNAB2', None, None, 120, 104) 256 single dev
+end cell0140 single 1
+begin cell0141 ('CNAB2', None, None, 160, 104) 256 single dev
+end cell0141 single 1
+begin cell0142 ('CNAB2', None, None, 60, 112) 256 single dev
+end cell0142 single 1
+begin cell0143 ('CNAB2', None, None, 65, 112) 256 single dev
+end cell0143 single 1
+begin cell0144 ('CNAB2', None, None, 70, 112) 256 single dev
+end cell0144 single 1
+begin cell0145 ('CNAB2', None, None, 75, 112) 256 single dev
+end cell0145 single 1
+begin cell0146 ('CNAB2', None, None, 80, 112) 256 single dev
+end cell0146 single 1
+begin cell0147 ('CNAB2', None, None, 90, 112) 256 single dev
+end cell0147 single 1
+begin cell0148 ('CNAB2', None, None, 100, 112) 256 single dev
+end cell0148 single 1
+begin cell0149 ('CNAB2', None, None, 120, 112) 256 single dev
+end cell0149 single 1
+begin cell0150 ('CNAB2', None, None, 160, 112) 256 single dev
+end cell0150 single 1
+begin cell0151 ('CNAB2', None, None, 60, 128) 256 single dev
+end cell0151 single 1
+begin cell0152 ('CNAB2', None, None, 65, 128) 256 single dev
+end cell0152 single 1
+begin cell0153 ('CNAB2', None, None, 70, 128) 256 single dev
+end cell0153 single 1
+begin cell0154 ('CNAB2', None, None, 75, 128) 256 single dev
+end cell0154 single 1
+begin cell0155 ('CNAB2', None, None, 80, 128) 256 single dev
+end cell0155 single 1
+begin cell0156 ('CNAB2', None, None, 90, 128) 256 single dev
+end cell0156 single 1
+begin cell0157 ('CNAB2', None, None, 100, 128) 256 single dev
+end cell0157 single 1
+begin cell0158 ('CNAB2', None, None, 120, 128) 256 single dev
+end cell0158 single 1
+begin cell0159 ('CNAB2', None, None, 160, 128) 256 single dev
+end cell0159 single 1
+FROZEN dcaaebafd8d8b77c8e7bbd83d78c6ea25dc5b49418b8caf2cd139356bfd432b7
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0160 ('Span', 112, 0.98, 20, 64) 256 single test
+end cell0160 single 1
+begin cell0161 ('Span', 120, 0.98, 20, 64) 256 single test
+end cell0161 single 1
+begin cell0162 ('Span', 112, 0.98, 20, 80) 256 single test
+end cell0162 single 1
+begin cell0163 ('Span', 120, 0.98, 20, 80) 256 single test
+end cell0163 single 1
+begin cell0164 ('Span', 112, 0.98, 20, 96) 256 single test
+end cell0164 single 1
+begin cell0165 ('Span', 128, 0.98, 20, 64) 256 single test
+end cell0165 single 1
+begin cell0166 ('Span', 128, 0.98, 20, 96) 256 single test
+end cell0166 single 1
+begin cell0167 ('Span', 128, 0.98, 30, 128) 256 single test
+end cell0167 single 1
+begin cell0168 ('Span', 128, 0.98, 30, 96) 256 single test
+end cell0168 single 1
+begin cell0169 ('Head', 96, 584, 30, 128) 256 single test
+end cell0169 single 1
+begin cell0170 ('CNAB2', None, None, 90, 96) 256 single test
+end cell0170 single 1
+begin cell0171 ('CNAB2', None, None, 100, 96) 256 single test
+end cell0171 single 1
+begin cell0172 ('CNAB2', None, None, 120, 96) 256 single test
+end cell0172 single 1
+begin cell0173 ('CNAB2', None, None, 100, 104) 256 single test
+end cell0173 single 1
+begin cell0174 ('CNAB2', None, None, 100, 112) 256 single test
+end cell0174 single 1
+begin cell0175 ('CNAB2', None, None, 160, 96) 256 single test
+end cell0175 single 1
+begin cell0176 ('CNAB2', None, None, 120, 104) 256 single test
+end cell0176 single 1
+begin cell0177 ('CNAB2', None, None, 120, 112) 256 single test
+end cell0177 single 1
+begin cell0178 ('CNAB2', None, None, 160, 104) 256 single test
+end cell0178 single 1
+begin cell0179 ('CNAB2', None, None, 160, 112) 256 single test
+end cell0179 single 1
+begin cell0180 ('CNAB2', None, None, 120, 128) 256 single test
+end cell0180 single 1
+begin cell0181 ('CNAB2', None, None, 160, 128) 256 single test
+end cell0181 single 1
+begin cell0182 ('Span', 112, 0.98, 20, 64) 256 batch test
+end cell0182 batch16 16
+begin cell0183 ('Span', 112, 0.98, 20, 64) 256 batch test
+end cell0183 batch64 64
+begin cell0184 ('Head', 96, 584, 30, 128) 256 batch test
+end cell0184 batch16 16
+begin cell0185 ('Head', 96, 584, 30, 128) 256 batch test
+end cell0185 batch64 64
+begin cell0186 ('CNAB2', None, None, 90, 96) 256 batch test
+end cell0186 batch16 16
+begin cell0187 ('CNAB2', None, None, 90, 96) 256 batch test
+end cell0187 batch64 64
+begin cell0188 ('CNAB2', None, None, 100, 104) 256 batch test
+end cell0188 batch16 16
+begin cell0189 ('CNAB2', None, None, 100, 104) 256 batch test
+end cell0189 batch64 64
+ALL-DONE

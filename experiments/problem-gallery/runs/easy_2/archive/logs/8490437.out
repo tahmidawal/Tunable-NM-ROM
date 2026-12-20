@@ -1,0 +1,23 @@
+host=pax051 source_commit=7116436276277e71d563e8f193dd891cffe7afd7 job=8490437
+10.235.106.25:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA A100-PCIE-40GB, GPU-252a8b83-ecfa-e674-c841-f5cf05569f0f, 40960 MiB
+jax_backend=gpu
+x64=True precision=highest easy NVIDIA A100-PCIE-40GB, GPU-252a8b83-ecfa-e674-c841-f5cf05569f0f
+generated 0 [4.15939096e-05 5.59946106e-05 7.19281666e-05 8.95501652e-05
+ 8.69050575e-05 1.65967128e-04]
+generated 1 [4.42307599e-05 5.39377084e-05 6.29528181e-05 7.08681452e-05
+ 7.38816104e-05 8.40786428e-05]
+generated 2 [4.29572482e-05 4.34307334e-05 6.06926006e-05 6.20894254e-05
+ 6.39232078e-05 9.05448215e-05]
+generated 3 [4.29603512e-05 6.06360951e-05 7.86457562e-05 9.89341785e-05
+ 1.13285767e-04 1.42893986e-04]
+checked 0 {'case': 0, 'scores': Array([5.59946106e-05, 7.19281666e-05, 8.95501652e-05, 8.69050575e-05,
+       1.65967128e-04], dtype=float64), 'ic': Array(4.15939096e-05, dtype=float64), 'replay': np.float64(3.133214893520925e-16), 'swap': np.float64(1.7304722019707452), 'shift': np.float64(0.2062983120506966), 'historical': np.float64(2.539743589047294e-17)}
+checked 1 {'case': 1, 'scores': Array([5.39377084e-05, 6.29528181e-05, 7.08681452e-05, 7.38816104e-05,
+       8.40786428e-05], dtype=float64), 'ic': Array(4.42307599e-05, dtype=float64), 'replay': np.float64(3.0844657263461397e-16), 'swap': np.float64(1.409189609589414), 'shift': np.float64(0.2186279928284854), 'historical': np.float64(3.244475001162872e-17)}
+checked 2 {'case': 2, 'scores': Array([4.34307334e-05, 6.06926006e-05, 6.20894254e-05, 6.39232078e-05,
+       9.05448215e-05], dtype=float64), 'ic': Array(4.29572482e-05, dtype=float64), 'replay': np.float64(3.387283499183055e-16), 'swap': np.float64(1.3001071695131121), 'shift': np.float64(0.2623759384447129), 'historical': np.float64(2.290377089375628e-17)}
+checked 3 {'case': 3, 'scores': Array([6.06360951e-05, 7.86457562e-05, 9.89341785e-05, 1.13285767e-04,
+       1.42893986e-04], dtype=float64), 'ic': Array(4.29603512e-05, dtype=float64), 'replay': np.float64(3.2585166400859423e-16), 'swap': np.float64(1.3552813277077098), 'shift': np.float64(0.28024997075647856), 'historical': np.float64(1.4094628242311558e-17)}
+REPLAY PASSED
+ALL-DONE

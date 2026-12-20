@@ -276,7 +276,12 @@ def menus(p):
     for name,rank in p.data['rank'].items():
         xs=[r for r in p.data['rows'] if r['dev'] and r['method']==name]
         if not rank:
-            lines.append([LABEL[name],'—','—','—','—','—','—','—','no qualifying choice'])
+            r=min((r for r in xs if r['accepted']),key=lambda r:r['error'],default=None)
+            if r:
+                lines.append([LABEL[name],r['id'],r['width'] or '—',r['rule'] or '—',r['steps'],r['mesh'],
+                              score(r),number(ms(r)),'best miss, excluded'])
+            else:
+                lines.append([LABEL[name],'—','—','—','—','—','—','—','no qualifying choice'])
             continue
         r=p.by_id[rank[0]]
         same=[x for x in xs if (x['width'],x['rule'],x['steps'])==(r['width'],r['rule'],r['steps'])] if r['model'] else xs
@@ -522,6 +527,23 @@ def endpoint_text(extra):
     return '\n\n'.join(output)
 
 
+def endpoint_findings(extra):
+    result=[]
+    for p in extra:
+        n=p.sides[0]
+        a,b,q,v=p.pair('Model',n)
+        result.append(f"**{p.name}, $n={n}$.** The bank took {number(ms(a))} ms at {score(a)}*.")
+        if q:
+            winner={'standard':'The standard solver was faster','model':'The bank was faster','tie':'The methods tied'}[v]
+            result.append(f"{LABEL[b['method']]} took {number(ms(b))} ms at {score(b)}*. "
+                          f"{winner} with a ratio of {ratios(q)[0]} and a model margin of {ratios(q)[1]}.")
+        else:
+            best=min((r for r in p.data['rows'] if r['dev'] and r['method'] in p.methods and r['accepted']),
+                     key=lambda r:r['error'])
+            result.append(f"No standard solver qualified. The lowest development median was {pct(best['error'])}*.")
+    return ' '.join(result)
+
+
 def build(panels,stats,old,prior,charts):
     raw={p.tag:p for p in old}
     cal,note,tbl,d,f=calibration(raw['easy'])
@@ -547,9 +569,11 @@ def build(panels,stats,old,prior,charts):
     rules=(f"Ratio equals standard time divided by model time. Above {1+A4['tie']:g} favors the model. "
            f"Within a factor of {1+A4['tie']:g} is a timing tie. Margin is the percentage of standard time saved by the model. "
            "The times include interpolation. Different errors can both pass. A missing source or a target miss prevents a speed claim.")
-    lines=['# Which method delivers a full grid sooner at the sampled error target?',
+    lines=[f"# Which method delivers a full grid sooner at the {pct(PLAN['target'])} sampled error target?",
            headline(panels),summary_text,caveat,rules,plot('overview','Symmetric comparison by size and timing ratio'),
-           summary(panels),'## Largest returned grids',maxima(panels),count]
+           summary(panels),'**Separate smallest-grid checks.** The unpaired outputs above were screened again at their own size. '
+           'These jobs scored every node and are outside the primary count.',endpoint_findings(extra_panels),
+           '## Largest returned grids',maxima(panels),count]
     original=[pair for p in old if not p.tag.endswith('x') for k in p.models for pair in p.pairs[k]]
     initial=sum(t['verdict']=='faster' for t in original)
     eligible=sum(t['verdict'] in ('faster','slower','tie') for t in original)
@@ -639,7 +663,7 @@ def build(panels,stats,old,prior,charts):
     lines.append(GLOSSARY)
     entry=['## '+A4['date'],'### Symmetric maximum resolution · '+META['branch'],headline(panels),count,summary_text,
            caveat,summary(panels),maxima(panels),sensitivity(panels),change,burg,note,limits(panels),training(panels),
-           'Independent smallest-output checks',summary(extra_panels),
+           'Independent smallest-output checks',endpoint_findings(extra_panels),
            audits(jobs,panels),split_notes(panels+extra_panels),exclusions(panels+extra_panels),failed(all_jobs),attempts(jobs),
            'Results are under `experiments/max-resolution/`. The Tufts namespace is `max-resolution`. '
            'Remaining limits include the small case count, evaluation fallback, finite menu and absence of fine-grid truth. '

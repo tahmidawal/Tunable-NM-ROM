@@ -1,97 +1,147 @@
-"""Rebuild delivery comparisons without importing the analysis or plotting code."""
+"""Standalone replication of the paired CSV. No imports from the reporting path."""
 import csv
+from collections import defaultdict,Counter
 import json
-from collections import Counter, defaultdict
-from math import isclose
 from pathlib import Path
+from math import isclose
 from statistics import median
 import re
 import struct
 
 
-def read(path):
-    return json.loads(Path(path).read_text())
+def read(f):
+    return json.loads(Path(f).read_text())
 
 
-def measurements(cell,plan):
-    totals=defaultdict(list)
+def close(x,y):
+    if x is None:
+        assert not y,y
+    else:
+        assert isclose(x,float(y),rel_tol=1e-10,abs_tol=1e-12),(x,y)
+
+
+def stats(row):
+    clocks=defaultdict(lambda:defaultdict(list))
     errors=defaultdict(list)
-    for run in cell['runs']:
-        if run['part']!='total':
+    for r in row['runs']:
+        if r['part']=='split':
+            for k in ('encode','solve','bank'):
+                clocks[k][r['case']].append(r['seconds'][k])
             continue
-        c=run['case']
-        totals[c].append(run['seconds']['total'])
-        if run['lattices'] is not None:
-            errors[c].append([max(e[-cell['outputs']:]) for e in run['lattices']])
-    cases=range(plan['dev'],plan['dev']+plan['cases'])
-    assert set(totals)==set(cases) and all(len(totals[c])==plan['reps'] for c in cases)
-    t=1000*median(median(rep) for rep in totals.values())
-    if any(len(errors[c])!=plan['reps'] for c in cases):
-        assert not cell['accepted']
-        return t,None,None,[],False
-    peaks=[[max(rep) for rep in zip(*errors[c],strict=True)] for c in cases]
-    e=median(max(vals) for vals in peaks)
-    worst=max(max(vals) for vals in peaks)
-    lattices=list(map(median,zip(*peaks,strict=True)))
-    valid=cell['accepted'] and e<=plan['target']
-    return t,e,worst,lattices,valid
+        if r['part']!='total':
+            continue
+        for k,v in r['seconds'].items():
+            clocks[k][r['case']].append(v)
+        if r['lattices'] is not None:
+            errors[r['case']].append([max(lat[-row['outputs']:]) for lat in r['lattices']])
+    times={k:1000*median(map(median,g.values())) for k,g in clocks.items()}
+    spread={k:median((max(x)-min(x))/median(x) for x in clocks[k].values()) for k in ('core','total')}
+    finite=all(len(errors[c])==len(x) for c,x in clocks['total'].items())
+    if not finite:
+        assert not row['accepted']
+        return times,spread,None,None,[]
+    bycase=[[max(rep) for rep in zip(*values,strict=True)] for values in errors.values()]
+    peaks=[max(r) for r in bycase]
+    return times,spread,median(peaks),max(peaks),list(map(median,zip(*bycase,strict=True)))
 
 
-def check(rows):
-    d=read(rows[0]['evidence'])
-    plan=d['plan']
-    assert 'H200' in d['gpu'] and d['jax_backend']=='gpu' and d['precision']=='highest'
-    assert len(rows)==len(d['rows'])
-    records={r['cell']:r for r in rows}
-    assert len(records)==len(rows)
-    models=d['config']['models']
-    result=defaultdict(Counter)
-    times={}
-    standard=defaultdict(list)
-    for cell in d['rows']:
-        key=cell['id']
-        r=records[key]
-        assert r['job']==d['job'] and r['gpu']==d['gpu'] and r['commit']==d['commit']
-        assert (int(r['n']),r['method'],r['role'])==(cell['side'],cell['method'],cell['mode'])
-        if cell['dev']:
-            continue
-        t,e,worst,lats,passes=measurements(cell,plan)
-        times[key]=t
-        assert isclose(t,float(r['total_ms']),rel_tol=1e-12)
-        assert passes==(r['gate']=='met')
-        if e is not None:
-            assert isclose(float(r['median_error']),e) and isclose(float(r['worst_error']),worst)
-            assert isclose(float(r['aligned_error']),lats[0])
-            if int(r['n'])>int(r['score']):
-                assert len(lats)==2 and isclose(float(r['shifted_error']),lats[1])
-            else:
-                assert len(lats)==1 and not r['shifted_error']
-        if cell['mode']=='transfer':
-            selected=d['selected'][r['n']][r['method']]==key
-            assert selected==(r['chosen']=='True')
-        if cell['method'] not in models and passes:
-            # Earlier fallback attempts cannot be valid, even before filtering the CSV.
-            assert r['chosen']=='True'
-            standard[r['n'],r['role']].append(key)
-    for r in rows:
-        if r['chosen']!='True' or r['method'] not in models:
-            continue
-        mode=r['role']
-        candidates=standard[r['n'],'restriction' if mode=='restriction' else 'transfer']
-        best=min(candidates,key=times.get,default='')
-        assert r['comparator_cell']==best
-        if not best or r['gate']!='met' or not d['rank'][r['method']]:
-            assert not r['ratio'] and not r['margin_pct']
-            continue
-        a,b=times[r['cell']],times[best]
-        assert isclose(b/a,float(r['ratio']))
-        assert isclose((b-a)/b*100,float(r['margin_pct']),abs_tol=1e-10)
-        tie=d['overlay']['tie']
-        v='tie' if abs(b-a)<=tie*min(a,b) else ('model' if b>a else 'standard')
+def check(points,pairs):
+    jobs={}
+    values={}
+    lookup={}
+    for r in points:
+        job=r['job']
+        if job not in jobs:
+            data=read(r['evidence'])
+            assert data['job']==job and data['commit']==r['commit'] and 'H200' in data['gpu']
+            jobs[job]=data,{x['id']:x for x in data['rows']}
+        data,idx=jobs[job]
+        row=idx[r['cell']]
+        assert data['gpu']==r['gpu'] and data['precision']==r['precision']
+        assert (row['method'],row['mesh'],row['steps'],row['side'])==(r['method'],int(r['mesh']),int(r['steps']),int(r['n']))
+        assert r['study']==('A8' if data['config'].get('extended') else 'A7')
+        times,sp,e,w,lats=stats(row)
+        assert (job,r['cell']) not in values
+        values[job,r['cell']]=times,sp,e,w
+        assert row['series']==r['series'] and r['choice']==(row['source'] or '')
+        assert r['jax_backend']==data['jax_backend']=='gpu'
+        assert r['strict']==str(row['strict'])
+        for field in ('native','convert','core','output','total','encode','solve','bank'):
+            batch=row['mode']=='batch'
+            close(None if batch and field in ('output','total') else times.get(field),r[field+'_ms'])
+        close(sp['core'],r['core_spread'])
+        close(None if batch else sp['total'],r['total_spread'])
+        close(times['output']/times['total'] if row['series']=='single' else None,r['share'])
+        close(e,r['median'])
+        close(w,r['worst'])
+        if lats:
+            close(lats[0],r['aligned'])
+            close(lats[1] if len(lats)==2 else None,r['shifted'])
+        if not row['dev']:
+            key=job,row['source'],row['series'],row['side']
+            assert key not in lookup
+            lookup[key]=row
+    assert sum(len(d['rows']) for d,_ in jobs.values())==len(points)
+    expected=set()
+    assert len(jobs)==len({d['panel'] for d,_ in jobs.values()})+sum(bool(d['config'].get('extended')) for d,_ in jobs.values())
+    for j,(data,idx) in jobs.items():
+        c=data['config']
+        for k in c['models']:
+            for rule in ['median','strict']:
+                for sel in ['blind','optimistic']:
+                    for series,part,ns in [('single','total',c['sizes']),('single','core',[c['anchor']]),('batch','core',[c['anchor']])]:
+                        expected.update((j,k,rule,sel,series,part,n) for n in ns)
+    verdicts=defaultdict(Counter)
+    for r in pairs:
+        job=r['job']
+        data,idx=jobs[job]
+        a=data['delivery']
+        n=int(r['n'])
+        choice=r['selection']
+        rule=r['rule']
+        series,part=r['series'],r['part']
+        expected.remove((job,r['model'],rule,choice,series,part,n))
+        assert int(r['K'])==data['config']['interface']
+        times=[]
+        ok=[]
+        noise=[]
+        for side,name in [('model',r['model']),('standard','Standard')]:
+            order=data['rank'][name][rule]
+            k=order['blind'] if choice=='blind' else order['fallback'] or order['blind']
+            assert (k or '')==r[side+'_selection']
+            assert str(k!=order['blind'])==r[side+'_replaced']
+            if not k:
+                assert not r[side+'_cell']
+                ok.append(False)
+                continue
+            row=lookup[job,k,series,n]
+            assert row['id']==r[side+'_cell']
+            t,s,e,w=values[job,row['id']]
+            close(t[part],r[side+'_time_ms'])
+            close(s[part],r[side+'_spread'])
+            close(e,r[side+'_median'])
+            close(w,r[side+'_worst'])
+            if series=='single':
+                close(t['output']/t['total'],r[side+'_share'])
+                close(t['output'],r[side+'_output_ms'])
+            times.append(t[part])
+            noise.append(s[part])
+            ok.append(bool(order['n'] and row['accepted'] and e<=a['target'] and (rule=='median' or w<=a['target'])))
+        band=max(a['floor'],a['spread_factor']*max(noise)) if len(noise)==2 else None
+        close(band,r['band'])
+        if all(ok):
+            x,y=times
+            close(y/x,r['ratio'])
+            close((y-x)/y,r['margin'])
+            v='tie' if abs(y-x)<=band*min(x,y) else 'model' if x<y else 'standard'
+        else:
+            assert not r['ratio'] and not r['margin']
+            v='model only' if ok[0] else 'standard only' if ok[1] else 'neither'
         assert v==r['verdict']
-        result[mode][v]+=1
-    return result
-
+        if part=='core' and series=='single':
+            verdicts[r['study'],rule,choice][v]+=1
+    assert not expected
+    return verdicts
 
 def figures(report):
     names=set(re.findall(r'!\[.*?\]\((figures/[^)]+\.png)\)',report))
@@ -105,23 +155,21 @@ def figures(report):
 
 
 def main():
-    groups=defaultdict(list)
-    with open('points.csv',newline='') as f:
-        for r in csv.DictReader(f):
-            if r['study'] in ('A4','A6'):
-                groups[r['study'],r['job']].append(r)
-    counts=defaultdict(Counter)
-    for (study,job),rows in groups.items():
-        for mode,result in check(rows).items():
-            counts[study,mode].update(result)
+    with open('points.csv',newline='') as f,open('comparisons.csv',newline='') as g:
+        points=list(csv.DictReader(f))
+        pairs=list(csv.DictReader(g))
+    results=check(points,pairs)
+    assert sum(results['A7','median','blind'].values())==8
+    assert sum(results['A8','median','blind'].values())==1
+    print(len(points),'timed cells,',len(pairs),'paired rows')
+    for group,v in sorted(results.items()):
+        print(*group,dict(v))
     report=Path('REPORT.md').read_text()
-    for key,c in sorted(counts.items()):
-        print(*key,'pairs',sum(c.values()),dict(c))
-        if key in [('A4','transfer'),('A4','direct')]:
-            assert (f"Of {sum(c.values())} eligible comparisons, the model was faster in **{c['model']}** "
-                    f"and the standard solver in **{c['standard']}**. **{c['tie']}** fell within the timing tie band.") in report
-    assert all(counts['A4',mode] for mode in ['transfer','direct','float32','restriction'])
     figures(report)
+    for f in re.findall(r'\]\(([^)]+)\)',report):
+        if not f.startswith('http') and not f.startswith('#'):
+            assert Path(f).exists(),f
+    assert '31 of 50' not in report.split('## What changed')[0]
 
 
 if __name__=='__main__':

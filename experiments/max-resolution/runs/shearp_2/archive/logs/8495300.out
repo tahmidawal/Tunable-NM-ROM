@@ -1,0 +1,365 @@
+host=pax010 source_commit=7099771a60d2616c27bdf9f35f1c4f8dfd461772 job=8495300
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  63% /cluster/tufts/paralab
+NVIDIA H200, GPU-60396734-91c3-c42c-e348-c8852c7fab18, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0000 ('Model', 12, 1024, 5, 256) 1024 single dev
+end cell0000 single 1
+begin cell0001 ('Model', 12, 1024, 5, 320) 1024 single dev
+end cell0001 single 1
+begin cell0002 ('Model', 12, 1024, 5, 336) 1024 single dev
+end cell0002 single 1
+begin cell0003 ('Model', 12, 1024, 5, 368) 1024 single dev
+end cell0003 single 1
+begin cell0004 ('Model', 12, 1024, 5, 384) 1024 single dev
+end cell0004 single 1
+begin cell0005 ('Model', 12, 1024, 5, 448) 1024 single dev
+end cell0005 single 1
+begin cell0006 ('Model', 12, 1024, 5, 512) 1024 single dev
+end cell0006 single 1
+begin cell0007 ('Model', 12, 1024, 5, 640) 1024 single dev
+end cell0007 single 1
+begin cell0008 ('Model', 12, 1024, 5, 704) 1024 single dev
+end cell0008 single 1
+begin cell0009 ('Model', 12, 1024, 5, 768) 1024 single dev
+end cell0009 single 1
+begin cell0010 ('Model', 16, 1024, 5, 336) 1024 single dev
+end cell0010 single 1
+begin cell0011 ('Model', 16, 1024, 5, 384) 1024 single dev
+end cell0011 single 1
+begin cell0012 ('Model', 16, 1024, 5, 512) 1024 single dev
+end cell0012 single 1
+begin cell0013 ('Model', 16, 1024, 6, 384) 1024 single dev
+end cell0013 single 1
+begin cell0014 ('Model', 16, 1024, 8, 384) 1024 single dev
+end cell0014 single 1
+begin cell0015 ('Model', 16, 1024, 10, 384) 1024 single dev
+end cell0015 single 1
+begin cell0016 ('Model', 16, 1024, 10, 512) 1024 single dev
+end cell0016 single 1
+begin cell0017 ('Model', 24, 1024, 10, 448) 1024 single dev
+end cell0017 single 1
+begin cell0018 ('Model', 24, 1024, 10, 512) 1024 single dev
+end cell0018 single 1
+begin cell0019 ('Model', 32, 1024, 20, 512) 1024 single dev
+end cell0019 single 1
+begin cell0020 ('Model', 48, 1024, 40, 640) 1024 single dev
+end cell0020 single 1
+begin cell0021 ('CNAB2', None, None, 12, 448) 1024 single dev
+end cell0021 single 1
+begin cell0022 ('CNAB2', None, None, 15, 448) 1024 single dev
+end cell0022 single 1
+begin cell0023 ('CNAB2', None, None, 12, 512) 1024 single dev
+end cell0023 single 1
+begin cell0024 ('CNAB2', None, None, 15, 512) 1024 single dev
+end cell0024 single 1
+begin cell0025 ('CNAB2', None, None, 12, 640) 1024 single dev
+end cell0025 single 1
+begin cell0026 ('CNAB2', None, None, 15, 640) 1024 single dev
+end cell0026 single 1
+begin cell0027 ('CNAB2', None, None, 12, 704) 1024 single dev
+end cell0027 single 1
+begin cell0028 ('CNAB2', None, None, 15, 704) 1024 single dev
+end cell0028 single 1
+begin cell0029 ('CNAB2', None, None, 12, 768) 1024 single dev
+end cell0029 single 1
+begin cell0030 ('CNAB2', None, None, 15, 768) 1024 single dev
+end cell0030 single 1
+begin cell0031 ('CNAB2', None, None, 12, 832) 1024 single dev
+end cell0031 single 1
+begin cell0032 ('CNAB2', None, None, 15, 832) 1024 single dev
+end cell0032 single 1
+begin cell0033 ('Strip', None, None, 12, 448) 1024 single dev
+end cell0033 single 1
+begin cell0034 ('Strip', None, None, 15, 448) 1024 single dev
+end cell0034 single 1
+begin cell0035 ('Strip', None, None, 12, 480) 1024 single dev
+end cell0035 single 1
+begin cell0036 ('Strip', None, None, 15, 480) 1024 single dev
+end cell0036 single 1
+begin cell0037 ('Strip', None, None, 12, 512) 1024 single dev
+end cell0037 single 1
+begin cell0038 ('Strip', None, None, 15, 512) 1024 single dev
+end cell0038 single 1
+begin cell0039 ('Strip', None, None, 10, 576) 1024 single dev
+end cell0039 single 1
+begin cell0040 ('Strip', None, None, 11, 576) 1024 single dev
+end cell0040 single 1
+begin cell0041 ('Strip', None, None, 12, 576) 1024 single dev
+end cell0041 single 1
+begin cell0042 ('Strip', None, None, 13, 576) 1024 single dev
+end cell0042 single 1
+begin cell0043 ('Strip', None, None, 14, 576) 1024 single dev
+end cell0043 single 1
+begin cell0044 ('Strip', None, None, 15, 576) 1024 single dev
+end cell0044 single 1
+begin cell0045 ('Strip', None, None, 20, 576) 1024 single dev
+end cell0045 single 1
+begin cell0046 ('Strip', None, None, 30, 576) 1024 single dev
+end cell0046 single 1
+begin cell0047 ('Strip', None, None, 10, 640) 1024 single dev
+end cell0047 single 1
+begin cell0048 ('Strip', None, None, 11, 640) 1024 single dev
+end cell0048 single 1
+begin cell0049 ('Strip', None, None, 12, 640) 1024 single dev
+end cell0049 single 1
+begin cell0050 ('Strip', None, None, 13, 640) 1024 single dev
+end cell0050 single 1
+begin cell0051 ('Strip', None, None, 14, 640) 1024 single dev
+end cell0051 single 1
+begin cell0052 ('Strip', None, None, 15, 640) 1024 single dev
+end cell0052 single 1
+begin cell0053 ('Strip', None, None, 20, 640) 1024 single dev
+end cell0053 single 1
+begin cell0054 ('Strip', None, None, 30, 640) 1024 single dev
+end cell0054 single 1
+begin cell0055 ('Strip', None, None, 10, 608) 1024 single dev
+end cell0055 single 1
+begin cell0056 ('Strip', None, None, 11, 608) 1024 single dev
+end cell0056 single 1
+begin cell0057 ('Strip', None, None, 12, 608) 1024 single dev
+end cell0057 single 1
+begin cell0058 ('Strip', None, None, 13, 608) 1024 single dev
+end cell0058 single 1
+begin cell0059 ('Strip', None, None, 15, 608) 1024 single dev
+end cell0059 single 1
+begin cell0060 ('Strip', None, None, 10, 672) 1024 single dev
+end cell0060 single 1
+begin cell0061 ('Strip', None, None, 11, 672) 1024 single dev
+end cell0061 single 1
+begin cell0062 ('Strip', None, None, 12, 672) 1024 single dev
+end cell0062 single 1
+begin cell0063 ('Strip', None, None, 13, 672) 1024 single dev
+end cell0063 single 1
+begin cell0064 ('Strip', None, None, 15, 672) 1024 single dev
+end cell0064 single 1
+begin cell0065 ('Strip', None, None, 10, 704) 1024 single dev
+end cell0065 single 1
+begin cell0066 ('Strip', None, None, 11, 704) 1024 single dev
+end cell0066 single 1
+begin cell0067 ('Strip', None, None, 12, 704) 1024 single dev
+end cell0067 single 1
+begin cell0068 ('Strip', None, None, 13, 704) 1024 single dev
+end cell0068 single 1
+begin cell0069 ('Strip', None, None, 15, 704) 1024 single dev
+end cell0069 single 1
+begin cell0070 ('Strip', None, None, 10, 736) 1024 single dev
+end cell0070 single 1
+begin cell0071 ('Strip', None, None, 11, 736) 1024 single dev
+end cell0071 single 1
+begin cell0072 ('Strip', None, None, 12, 736) 1024 single dev
+end cell0072 single 1
+begin cell0073 ('Strip', None, None, 13, 736) 1024 single dev
+end cell0073 single 1
+begin cell0074 ('Strip', None, None, 15, 736) 1024 single dev
+end cell0074 single 1
+begin cell0075 ('Strip', None, None, 10, 768) 1024 single dev
+end cell0075 single 1
+begin cell0076 ('Strip', None, None, 11, 768) 1024 single dev
+end cell0076 single 1
+begin cell0077 ('Strip', None, None, 12, 768) 1024 single dev
+end cell0077 single 1
+begin cell0078 ('Strip', None, None, 13, 768) 1024 single dev
+end cell0078 single 1
+begin cell0079 ('Strip', None, None, 15, 768) 1024 single dev
+end cell0079 single 1
+begin cell0080 ('Strip', None, None, 10, 800) 1024 single dev
+end cell0080 single 1
+begin cell0081 ('Strip', None, None, 11, 800) 1024 single dev
+end cell0081 single 1
+begin cell0082 ('Strip', None, None, 12, 800) 1024 single dev
+end cell0082 single 1
+begin cell0083 ('Strip', None, None, 13, 800) 1024 single dev
+end cell0083 single 1
+begin cell0084 ('Strip', None, None, 15, 800) 1024 single dev
+end cell0084 single 1
+begin cell0085 ('Strip', None, None, 10, 832) 1024 single dev
+end cell0085 single 1
+begin cell0086 ('Strip', None, None, 11, 832) 1024 single dev
+end cell0086 single 1
+begin cell0087 ('Strip', None, None, 12, 832) 1024 single dev
+end cell0087 single 1
+begin cell0088 ('Strip', None, None, 13, 832) 1024 single dev
+end cell0088 single 1
+begin cell0089 ('Strip', None, None, 15, 832) 1024 single dev
+end cell0089 single 1
+FROZEN 517177fbdda450064cb2ff4bc9609e2792cf5e86985e155d5771dbe3781e3ce7
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0090 ('Strip', None, None, 12, 448) 1024 single test
+end cell0090 single 1
+begin cell0091 ('Strip', None, None, 12, 480) 1024 single test
+end cell0091 single 1
+begin cell0092 ('Strip', None, None, 12, 512) 1024 single test
+end cell0092 single 1
+begin cell0093 ('Strip', None, None, 15, 448) 1024 single test
+end cell0093 single 1
+begin cell0094 ('Strip', None, None, 15, 480) 1024 single test
+end cell0094 single 1
+begin cell0095 ('Strip', None, None, 12, 576) 1024 single test
+end cell0095 single 1
+begin cell0096 ('Strip', None, None, 15, 512) 1024 single test
+end cell0096 single 1
+begin cell0097 ('Strip', None, None, 15, 576) 1024 single test
+end cell0097 single 1
+begin cell0098 ('Strip', None, None, 14, 576) 1024 single test
+end cell0098 single 1
+begin cell0099 ('Strip', None, None, 12, 640) 1024 single test
+end cell0099 single 1
+begin cell0100 ('Strip', None, None, 13, 576) 1024 single test
+end cell0100 single 1
+begin cell0101 ('Strip', None, None, 12, 672) 1024 single test
+end cell0101 single 1
+begin cell0102 ('Strip', None, None, 13, 672) 1024 single test
+end cell0102 single 1
+begin cell0103 ('Strip', None, None, 13, 640) 1024 single test
+end cell0103 single 1
+begin cell0104 ('Strip', None, None, 12, 704) 1024 single test
+end cell0104 single 1
+begin cell0105 ('Strip', None, None, 15, 640) 1024 single test
+end cell0105 single 1
+begin cell0106 ('Strip', None, None, 14, 640) 1024 single test
+end cell0106 single 1
+begin cell0107 ('Strip', None, None, 13, 704) 1024 single test
+end cell0107 single 1
+begin cell0108 ('Strip', None, None, 15, 672) 1024 single test
+end cell0108 single 1
+begin cell0109 ('Strip', None, None, 15, 704) 1024 single test
+end cell0109 single 1
+begin cell0110 ('Strip', None, None, 20, 576) 1024 single test
+end cell0110 single 1
+begin cell0111 ('Strip', None, None, 15, 768) 1024 single test
+end cell0111 single 1
+begin cell0112 ('Strip', None, None, 15, 800) 1024 single test
+end cell0112 single 1
+begin cell0113 ('Strip', None, None, 13, 768) 1024 single test
+end cell0113 single 1
+begin cell0114 ('Strip', None, None, 20, 640) 1024 single test
+end cell0114 single 1
+begin cell0115 ('Strip', None, None, 13, 800) 1024 single test
+end cell0115 single 1
+begin cell0116 ('Strip', None, None, 12, 608) 1024 single test
+end cell0116 single 1
+begin cell0117 ('Strip', None, None, 13, 608) 1024 single test
+end cell0117 single 1
+begin cell0118 ('Strip', None, None, 12, 736) 1024 single test
+end cell0118 single 1
+begin cell0119 ('Strip', None, None, 15, 608) 1024 single test
+end cell0119 single 1
+begin cell0120 ('CNAB2', None, None, 15, 448) 1024 single test
+end cell0120 single 1
+begin cell0121 ('Strip', None, None, 13, 736) 1024 single test
+end cell0121 single 1
+begin cell0122 ('CNAB2', None, None, 12, 448) 1024 single test
+end cell0122 single 1
+begin cell0123 ('Strip', None, None, 15, 736) 1024 single test
+end cell0123 single 1
+begin cell0124 ('Strip', None, None, 30, 576) 1024 single test
+end cell0124 single 1
+begin cell0125 ('CNAB2', None, None, 12, 512) 1024 single test
+end cell0125 single 1
+begin cell0126 ('Strip', None, None, 13, 832) 1024 single test
+end cell0126 single 1
+begin cell0127 ('Strip', None, None, 15, 832) 1024 single test
+end cell0127 single 1
+begin cell0128 ('Strip', None, None, 30, 640) 1024 single test
+end cell0128 single 1
+begin cell0129 ('CNAB2', None, None, 15, 512) 1024 single test
+end cell0129 single 1
+begin cell0130 ('Model', 16, 1024, 5, 384) 1024 single test
+end cell0130 single 1
+begin cell0131 ('Model', 12, 1024, 5, 256) 1024 single test
+end cell0131 single 1
+begin cell0132 ('Model', 12, 1024, 5, 320) 1024 single test
+end cell0132 single 1
+begin cell0133 ('Model', 12, 1024, 5, 368) 1024 single test
+end cell0133 single 1
+begin cell0134 ('Model', 12, 1024, 5, 384) 1024 single test
+end cell0134 single 1
+begin cell0135 ('Model', 12, 1024, 5, 336) 1024 single test
+end cell0135 single 1
+begin cell0136 ('Model', 12, 1024, 5, 448) 1024 single test
+end cell0136 single 1
+begin cell0137 ('Model', 16, 1024, 5, 512) 1024 single test
+end cell0137 single 1
+begin cell0138 ('Model', 16, 1024, 5, 336) 1024 single test
+end cell0138 single 1
+begin cell0139 ('Model', 12, 1024, 5, 512) 1024 single test
+end cell0139 single 1
+begin cell0140 ('CNAB2', None, None, 12, 640) 1024 single test
+end cell0140 single 1
+begin cell0141 ('Model', 12, 1024, 5, 640) 1024 single test
+end cell0141 single 1
+begin cell0142 ('Model', 12, 1024, 5, 704) 1024 single test
+end cell0142 single 1
+begin cell0143 ('Model', 12, 1024, 5, 768) 1024 single test
+end cell0143 single 1
+begin cell0144 ('Model', 16, 1024, 6, 384) 1024 single test
+end cell0144 single 1
+begin cell0145 ('CNAB2', None, None, 15, 640) 1024 single test
+end cell0145 single 1
+begin cell0146 ('CNAB2', None, None, 12, 704) 1024 single test
+end cell0146 single 1
+begin cell0147 ('CNAB2', None, None, 15, 704) 1024 single test
+end cell0147 single 1
+begin cell0148 ('Model', 16, 1024, 8, 384) 1024 single test
+end cell0148 single 1
+begin cell0149 ('CNAB2', None, None, 15, 768) 1024 single test
+end cell0149 single 1
+begin cell0150 ('Model', 16, 1024, 10, 384) 1024 single test
+end cell0150 single 1
+begin cell0151 ('Model', 16, 1024, 10, 512) 1024 single test
+end cell0151 single 1
+begin cell0152 ('Model', 24, 1024, 10, 448) 1024 single test
+end cell0152 single 1
+begin cell0153 ('CNAB2', None, None, 15, 832) 1024 single test
+end cell0153 single 1
+begin cell0154 ('Model', 24, 1024, 10, 512) 1024 single test
+end cell0154 single 1
+begin cell0155 ('Model', 32, 1024, 20, 512) 1024 single test
+end cell0155 single 1
+begin cell0156 ('Model', 48, 1024, 40, 640) 1024 single test
+end cell0156 single 1
+begin cell0157 ('Model', 16, 1024, 5, 384) 1024 batch test
+end cell0157 batch16 16
+begin cell0158 ('Model', 16, 1024, 5, 384) 1024 batch test
+end cell0158 batch64 64
+begin cell0159 ('Model', 12, 1024, 5, 336) 1024 batch test
+end cell0159 batch16 16
+begin cell0160 ('Model', 12, 1024, 5, 336) 1024 batch test
+end cell0160 batch64 64
+begin cell0161 ('Strip', None, None, 12, 448) 1024 batch test
+end cell0161 batch16 16
+begin cell0162 ('Strip', None, None, 12, 448) 1024 batch test
+end cell0162 batch64 64
+ALL-DONE

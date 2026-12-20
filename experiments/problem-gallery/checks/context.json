@@ -1,0 +1,1071 @@
+{
+  "config": {
+    "cube": {
+      "family": "B",
+      "seed": 0,
+      "development": 2026111112,
+      "published": 2026111151,
+      "fresh": 2026121703,
+      "train": [
+        2026111111,
+        2026111131,
+        2026111141
+      ],
+      "bootstrap": 2000,
+      "random": 20261211,
+      "N": [
+        64,
+        96,
+        128
+      ],
+      "R": [
+        64,
+        96,
+        128,
+        192
+      ],
+      "steps": [
+        20,
+        40,
+        80,
+        160,
+        320
+      ],
+      "outputs": [
+        32,
+        64,
+        128,
+        256
+      ],
+      "space": [
+        32,
+        40,
+        48,
+        64,
+        80,
+        96,
+        128,
+        192
+      ],
+      "quad": [
+        20,
+        24,
+        28,
+        32,
+        40,
+        48,
+        56,
+        72
+      ],
+      "rule_seed": 0,
+      "tols": {
+        "tight": 1e-09,
+        "check": 1e-10
+      },
+      "budget": 250,
+      "solverN": [
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        100,
+        104,
+        108,
+        112,
+        120,
+        128
+      ],
+      "cnab2": [
+        5,
+        10,
+        15,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        120,
+        140,
+        160,
+        200,
+        240,
+        320
+      ],
+      "rk4": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        40,
+        50,
+        60,
+        80,
+        100,
+        120
+      ],
+      "refsteps": 3200,
+      "T": 0.2,
+      "devcount": 8,
+      "heldcount": 16,
+      "oldcount": 128,
+      "hours": {
+        "replay": 6,
+        "dev": 8,
+        "pair64": 8,
+        "pair96": 8,
+        "pair128": 8
+      }
+    },
+    "dense": 0.007414707466865502,
+    "pair": {
+      "family": "periodic diagonal vortex pair, co-rotating",
+      "train_seed": 2026121801,
+      "train_count": 512,
+      "net_seed": 2026121802,
+      "seed": 2026121803,
+      "cases": 16,
+      "timing_seed": 2026121804,
+      "amplitude": 0.2,
+      "distance": [
+        0.12,
+        0.24
+      ],
+      "strength": [
+        0.6,
+        1.4
+      ],
+      "nu": [
+        0.002,
+        0.01
+      ],
+      "T": 0.2,
+      "outputs": 5,
+      "reference": 1600,
+      "ref_grid": 128,
+      "check_grid": 192,
+      "spectral": [
+        16,
+        24,
+        32,
+        48,
+        64,
+        96
+      ],
+      "fd": [
+        16,
+        32,
+        64,
+        128
+      ],
+      "fd_reference": 640,
+      "newton": 1e-11,
+      "krylov": 1e-10,
+      "fom_time": [
+        80,
+        160,
+        320,
+        640
+      ],
+      "fd_time": [
+        20,
+        40,
+        80,
+        160
+      ],
+      "meshes": [
+        64,
+        128,
+        256,
+        512
+      ],
+      "coarse": 32,
+      "train_grid": 48,
+      "simulation_grid": 64,
+      "train_outputs": 20,
+      "components": 512,
+      "tail": 10,
+      "orth": 0.01,
+      "lbfgs": [
+        500,
+        500
+      ],
+      "train_steps": 200,
+      "feature_band": 4,
+      "band": 15,
+      "hidden": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "adam": 1000,
+      "lr": 1e-09,
+      "widths": [
+        32,
+        64,
+        96,
+        128
+      ],
+      "energy": 0.98,
+      "quadrature": [
+        24,
+        28,
+        32,
+        36,
+        40,
+        48,
+        64,
+        96,
+        128
+      ],
+      "rule": 96,
+      "methods": [
+        "LSPG",
+        "GAL"
+      ],
+      "steps": [
+        20,
+        40,
+        80,
+        160,
+        320
+      ],
+      "prod": 1e-07,
+      "tight": 1e-09,
+      "tighter": 1e-11,
+      "maxiter": 250,
+      "mesh_steps": 40,
+      "quad_steps": 80,
+      "cost_width": 64,
+      "cost_steps": [
+        160,
+        320,
+        640,
+        1280
+      ],
+      "cost_grid": 128,
+      "cost_fixed": 640,
+      "scale": [
+        512,
+        1024,
+        1536,
+        2048,
+        2560,
+        3072,
+        3584,
+        4096
+      ],
+      "plateau": 0.7,
+      "cost_cases": 4,
+      "reps": 3,
+      "burn": 0.2,
+      "match_grids": [
+        16,
+        20,
+        24,
+        28,
+        32,
+        40,
+        48,
+        64,
+        96,
+        128
+      ],
+      "match_steps": [
+        20,
+        40,
+        60,
+        80,
+        120,
+        160,
+        240,
+        320
+      ],
+      "match_fd": [
+        32,
+        64,
+        128
+      ],
+      "match_fd_steps": [
+        20,
+        40,
+        80
+      ],
+      "match_reps": 5,
+      "bootstrap": 2000,
+      "boot_seed": 20261211,
+      "qual": 10,
+      "flat": 0.1,
+      "floor": 0.01,
+      "gate_atol": 1e-12,
+      "gate_rtol": 1e-10,
+      "control": 1e-06,
+      "ref_limit": 1e-05,
+      "outlier": 3,
+      "gpu_hours": 40
+    },
+    "shear": {
+      "family": "periodic thin double shear, harmonics 8 and 16",
+      "delta": 0.00225,
+      "a": [
+        0.06,
+        0.1
+      ],
+      "b": [
+        -0.035,
+        0.035
+      ],
+      "nu": [
+        1.6e-05,
+        3.2e-05
+      ],
+      "T": 0.04,
+      "outputs": 20,
+      "pilot_seed": 2026121900,
+      "pilot_cases": 6,
+      "spectral": [
+        128,
+        256,
+        384,
+        448,
+        504,
+        512,
+        640,
+        768,
+        896,
+        1024
+      ],
+      "reference": 1600,
+      "ref_grid": 2048,
+      "check_grid": 3072,
+      "input_grid": 4096,
+      "target": 0.001,
+      "ref_limit": 1e-05,
+      "gate_atol": 1e-12,
+      "gate_rtol": 1e-10,
+      "control": 1e-06,
+      "newton": 1e-11,
+      "krylov": 1e-10,
+      "bootstrap": 2000,
+      "boot_seed": 20261211,
+      "train_seed": 2026121901,
+      "net_seed": 2026121902,
+      "seed": 2026121903,
+      "timing_seed": 2026121904,
+      "train_count": 512,
+      "cases": 12,
+      "train_grid": 1024,
+      "train_steps": 320,
+      "band": [
+        12,
+        320
+      ],
+      "network_grid": [
+        40,
+        960
+      ],
+      "hidden": 512,
+      "layers": 4,
+      "components": 512,
+      "adam": 1000,
+      "lr": 1e-06,
+      "lbfgs": 100,
+      "tail": 304,
+      "orth": 0.01,
+      "widths": [
+        32,
+        64,
+        96,
+        128
+      ],
+      "energy": 0.98,
+      "quadrature": [
+        384,
+        448,
+        512,
+        576,
+        640,
+        768,
+        896,
+        1024
+      ],
+      "rule": 1024,
+      "methods": [
+        "GAL",
+        "LSPG"
+      ],
+      "prod": 1e-07,
+      "tight": 1e-09,
+      "tighter": 1e-11,
+      "maxiter": 250,
+      "steps": [
+        20,
+        40,
+        80,
+        160,
+        320,
+        640
+      ],
+      "mesh_steps": 80,
+      "quad_steps": 80,
+      "meshes": [
+        512,
+        1024,
+        2048,
+        4096
+      ],
+      "fd": [
+        128,
+        256,
+        512,
+        1024
+      ],
+      "fom_time": [
+        160,
+        320,
+        640,
+        1280
+      ],
+      "fd_time": [
+        80,
+        160,
+        320,
+        640
+      ],
+      "fd_reference": 1280,
+      "newton_grid": 128,
+      "output": 1024,
+      "match_steps": [
+        80,
+        160,
+        320,
+        640
+      ],
+      "match_grids": [
+        128,
+        256,
+        384,
+        512,
+        640,
+        768,
+        896,
+        1024
+      ],
+      "match_fd": [
+        128,
+        256,
+        512,
+        768,
+        1024
+      ],
+      "match_square": [
+        256,
+        512,
+        768,
+        1024
+      ],
+      "match_reps": 3,
+      "scale": [
+        512,
+        1024,
+        1536,
+        2048,
+        2560,
+        3072,
+        3584,
+        4096
+      ],
+      "cost_fixed": 800,
+      "cost_width": 64,
+      "cost_grid": 1024,
+      "cost_steps": [
+        160,
+        320,
+        640,
+        1280
+      ],
+      "cost_cases": 4,
+      "burn": 0.2,
+      "reps": 3,
+      "plateau": 0.7,
+      "qual": 10,
+      "flat": 0.1,
+      "floor": 0.01,
+      "outlier": 3,
+      "gpu_hours": 40
+    },
+    "pad": 144,
+    "pod": "0.011299%",
+    "paper": "0987569bbfb42f5b0100ef158670aa08a5fc7280",
+    "landau": {
+      "lo": [
+        0.0008,
+        0.48
+      ],
+      "hi": [
+        0.0012,
+        0.52
+      ],
+      "train": [
+        [
+          0.0010862980338463958,
+          0.49035551884133055
+        ],
+        [
+          0.0009083290354711572,
+          0.514855479421982
+        ],
+        [
+          0.0008918192909556364,
+          0.5038915421961637
+        ],
+        [
+          0.0009454706975264978,
+          0.5119604512795619
+        ],
+        [
+          0.0008644562729521957,
+          0.5025264476031638
+        ],
+        [
+          0.0009518078265980388,
+          0.5104257103071995
+        ],
+        [
+          0.0008606762253908671,
+          0.48415755715947256
+        ],
+        [
+          0.000868718780881035,
+          0.4839538546529568
+        ],
+        [
+          0.001079509408462239,
+          0.4888567612716316
+        ],
+        [
+          0.0011300605248501649,
+          0.4857377079915245
+        ]
+      ],
+      "seeds": {
+        "train": 2026121801,
+        "test": 2026121802,
+        "network": 20261218
+      },
+      "tolerances": [
+        1e-10,
+        1e-13
+      ]
+    },
+    "stream": {
+      "lo": [
+        0.0003,
+        0.3
+      ],
+      "hi": [
+        0.0006,
+        0.33
+      ],
+      "train": [
+        [
+          0.000370629941545685,
+          0.3254976128970984
+        ],
+        [
+          0.00030600597633277665,
+          0.3173828585760285
+        ],
+        [
+          0.00034633875850973545,
+          0.328720425748577
+        ],
+        [
+          0.0005994386782510364,
+          0.3266483072822833
+        ],
+        [
+          0.00039422127431775226,
+          0.3097174492407153
+        ],
+        [
+          0.000540468306210587,
+          0.3177612176235048
+        ],
+        [
+          0.0003160469108718542,
+          0.30018681313695617
+        ],
+        [
+          0.0005050893316375653,
+          0.3115047416684175
+        ],
+        [
+          0.0004194502529044532,
+          0.30051666777295516
+        ],
+        [
+          0.0004892457395957574,
+          0.3164477190051211
+        ]
+      ],
+      "seeds": {
+        "train": 2026121811,
+        "test": 2026121812,
+        "network": 20261218
+      },
+      "tolerances": [
+        1e-10,
+        1e-13
+      ]
+    },
+    "beam": {
+      "modes": [
+        [
+          12,
+          1
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          13,
+          -2
+        ],
+        [
+          -2,
+          13
+        ]
+      ],
+      "sigma": 0.128,
+      "box": [
+        [
+          0.03,
+          0.49
+        ],
+        [
+          0.034,
+          0.51
+        ]
+      ],
+      "seeds": {
+        "pilot": 2026121850,
+        "train": 2026121851,
+        "test": 2026121852,
+        "net": 2026121853,
+        "shuffle": 2026121854,
+        "bootstrap": 20261211
+      },
+      "tolerance": 1e-10
+    },
+    "pod_steps": 2560
+  },
+  "citations": {
+    "b2": {
+      "printed": "0.4356%",
+      "accuracy": "0.414%",
+      "ladder": {
+        "256": {
+          "Model": 0.004356202370211841,
+          "UB": 0.02082867682957797,
+          "CC": 0.0031665189829986375
+        },
+        "512": {
+          "Model": 0.004294654742241291,
+          "CC": 0.003131533238338473,
+          "UB": 0.019274123723800968
+        },
+        "1024": {
+          "CC": 0.003122851113534079,
+          "Model": 0.004284521100963271,
+          "UB": 0.018620474868956266
+        },
+        "2048": {
+          "Model": 0.004273763318637065,
+          "CC": 0.0031206846203433803,
+          "UB": 0.018140035811991577
+        },
+        "3072": {
+          "UB": 0.01797817387557813,
+          "Model": 0.004273777007746944,
+          "CC": 0.003120283595351871
+        },
+        "4096": {
+          "CC": 0.003120143249710646,
+          "UB": 0.01790080256568945,
+          "Model": 0.004273780457728494
+        },
+        "5120": {
+          "CC": 0.003120078292029053,
+          "Model": 0.0042737829407668805,
+          "UB": 0.017855542792904355
+        }
+      }
+    },
+    "b3": {
+      "printed": "0.3666%",
+      "accuracy": "0.566%",
+      "ladder": {
+        "64": {
+          "UB": 0.047920062603805845,
+          "CC": 0.003121880308193402,
+          "Model": 0.0036656241382722124
+        },
+        "128": {
+          "UB": 0.030163206937974814,
+          "CC": 0.002714813083821102,
+          "Model": 0.0036656241382722124
+        },
+        "192": {
+          "CC": 0.0027004232400467294,
+          "UB": 0.02438481233435786,
+          "Model": 0.0036656241382722124
+        },
+        "256": {
+          "CC": 0.002696359555706114,
+          "UB": 0.022286363960731418,
+          "Model": 0.0036656241382722124
+        },
+        "320": {
+          "CC": 0.0026946495703044663,
+          "UB": 0.021436765038282252,
+          "Model": 0.0036656241382722124
+        },
+        "384": {
+          "CC": 0.002693766019213563,
+          "UB": 0.02089917567043601,
+          "Model": 0.0036656241382722124
+        }
+      }
+    },
+    "easy": {
+      "printed": "0.01167%",
+      "accuracy": "0.01308%",
+      "ladder": {
+        "256": {
+          "CG": 0.0002272444662094175,
+          "MGPCG": 0.00022724950941133677,
+          "CNAB2": 7.234352897446198e-07,
+          "FD-FFT": 0.00022723408526435502,
+          "Model": 0.0001167194037289657
+        },
+        "512": {
+          "CG": 5.661720306159723e-05,
+          "CNAB2": 7.234352897442633e-07,
+          "Model": 0.00011671940372897043,
+          "FD-FFT": 5.660869688552549e-05,
+          "MGPCG": 5.6617430714950044e-05
+        },
+        "1024": {
+          "CNAB2": 7.234352897449558e-07,
+          "CG": 1.4001669630094159e-05,
+          "Model": 0.00011671940372895285,
+          "MGPCG": 1.4001032519236402e-05,
+          "FD-FFT": 1.39944841962751e-05
+        },
+        "1536": {
+          "CNAB2": 7.234352897108912e-07,
+          "FD-FFT": 6.11206597159387e-06,
+          "Model": 0.00011671940372895916
+        },
+        "2048": {
+          "MGPCG": 3.366459108181542e-06,
+          "FD-FFT": 3.3625567821907577e-06,
+          "CNAB2": 7.234352897356214e-07,
+          "Model": 0.00011671940372896524
+        },
+        "3072": {
+          "CNAB2": 7.234352897135156e-07,
+          "Model": 0.00011671940372896177,
+          "FD-FFT": 1.4404181806263759e-06
+        },
+        "4096": {
+          "Model": 0.00011671940372899039,
+          "FD-FFT": 8.155560920298936e-07,
+          "CNAB2": 7.234352897892756e-07
+        },
+        "5120": {
+          "CNAB2": 7.234352897760767e-07,
+          "FD-FFT": 6.677980921586508e-07,
+          "Model": 0.0001167194037289666
+        }
+      }
+    },
+    "shear": {
+      "printed": "0.1765%",
+      "accuracy": "0.1773%",
+      "ladder": {
+        "256": {
+          "MGPCG": 0.053657450230222975,
+          "Model": 0.10676062158843709,
+          "FD-FFT": 0.05365734062705775,
+          "Strip": 0.020284490027595657,
+          "CNAB2": 0.02028449002759565,
+          "CG": 0.05365734064420227
+        },
+        "512": {
+          "MGPCG": 0.02270587476259848,
+          "CG": 0.02270583470025169,
+          "Strip": 0.0029195995793154118,
+          "CNAB2": 0.0029195995793154152,
+          "FD-FFT": 0.022705834048275704,
+          "Model": 0.0019190399394366311
+        },
+        "1024": {
+          "Strip": 5.3961928874224276e-05,
+          "CG": 0.007312889655479723,
+          "CNAB2": 5.396192887422528e-05,
+          "Model": 0.001765404235720645,
+          "MGPCG": 0.007313367465007966,
+          "FD-FFT": 0.007312886802498016
+        },
+        "1536": {
+          "CNAB2": 1.7265134373023449e-06,
+          "FD-FFT": 0.0033821791946139802,
+          "Model": 0.0017654060173167702,
+          "Strip": 1.7265134372823583e-06
+        },
+        "2048": {
+          "FD-FFT": 0.0019424562909520768,
+          "Strip": 1.0855720134138794e-06,
+          "MGPCG": 0.001942613063194795,
+          "Model": 0.0017654060173168634,
+          "CNAB2": 1.0855720134028648e-06
+        },
+        "3072": {
+          "FD-FFT": 0.0008764623666861937,
+          "CNAB2": 1.090162805817118e-06,
+          "Strip": 1.0901628057913115e-06,
+          "Model": 0.0017654060173168406
+        },
+        "4096": {
+          "FD-FFT": 0.0004955406233012748,
+          "Strip": 1.0901577767971388e-06,
+          "Model": 0.001765406017316859,
+          "CNAB2": 1.090157776801186e-06
+        },
+        "5120": {
+          "Strip": 1.090157778442905e-06,
+          "Model": 0.001765406017316834,
+          "FD-FFT": 0.0003178564419411602,
+          "CNAB2": 1.0901577784446784e-06
+        }
+      }
+    },
+    "hard": {
+      "printed": "0.1812%",
+      "accuracy": "0.17%",
+      "ladder": {
+        "32": {
+          "CG": 0.23908094119916196,
+          "MGPCG": 0.23908091896512879,
+          "CNAB2": 0.10102388324935777,
+          "FD-FFT": 0.23908091873805432,
+          "Model": 0.025398597850725083
+        },
+        "64": {
+          "CG": 0.06861847415402095,
+          "CNAB2": 0.01133495950614207,
+          "Model": 0.002602284757382373,
+          "FD-FFT": 0.06861846824750832,
+          "MGPCG": 0.068618464631504
+        },
+        "96": {
+          "Model": 0.0018119135177221573,
+          "CNAB2": 0.0021518422551106585,
+          "FD-FFT": 0.03035459621395202
+        },
+        "128": {
+          "MGPCG": 0.016774458368450818,
+          "FD-FFT": 0.016774462672539153,
+          "CG": 0.01677447387842506,
+          "CNAB2": 0.0005797417716201281,
+          "Model": 0.001812183436502286
+        },
+        "192": {
+          "Model": 0.0018121834365022842,
+          "FD-FFT": 0.0073281979557866,
+          "CNAB2": 0.0003752470903261206
+        },
+        "256": {
+          "Model": 0.0018121834365018184,
+          "MGPCG": 0.004060072238960866,
+          "CNAB2": null,
+          "FD-FFT": 0.004060079691404964
+        },
+        "320": {
+          "Model": 0.0018121834365021003,
+          "FD-FFT": 0.0025556318723811717,
+          "CNAB2": null
+        }
+      }
+    },
+    "landau": {
+      "printed": "4.892%",
+      "accuracy": "0.23546%",
+      "ladder": {
+        "32": {
+          "Model": 0.048920721981954005,
+          "Centered": 0.09528124016130744,
+          "Strang": 0.0064163558722994795
+        },
+        "48": {
+          "Model": 0.048920721981953984,
+          "Strang": 0.006415607365088503,
+          "Centered": 0.042397509934275754
+        },
+        "64": {
+          "Strang": 0.006415603277316854,
+          "Model": 0.04892072198195397,
+          "Centered": 0.023749365418343528
+        },
+        "80": {
+          "Model": 0.04892072198195395,
+          "Strang": 0.006415605760896479,
+          "Centered": 0.015163158752671619
+        },
+        "96": {
+          "Centered": 0.010577458184579655,
+          "Model": 0.048920721981953984,
+          "Strang": 0.006415603215517965
+        },
+        "112": {
+          "Strang": 0.006415605099748589,
+          "Centered": 0.007900043410399404,
+          "Model": 0.04892072198195396
+        },
+        "128": {
+          "Strang": 0.006415603250609815,
+          "Model": 0.04892072198195397,
+          "Centered": 0.006250516734339457
+        },
+        "144": {
+          "Centered": 0.005401063647397127,
+          "Strang": 0.0064156047425711375,
+          "Model": 0.04892072198195396
+        }
+      }
+    },
+    "stream": {
+      "printed": "3.328%",
+      "accuracy": "0.14878%",
+      "ladder": {
+        "32": {
+          "Model": 0.033277516898164355,
+          "Centered": 0.23714980968917931,
+          "Strang": 0.013461737508776198
+        },
+        "48": {
+          "Model": 0.03327751689816438,
+          "Strang": 0.013449211097776692,
+          "Centered": 0.10702765519661722
+        },
+        "64": {
+          "Strang": 0.013449128493400419,
+          "Model": 0.03327751689816436,
+          "Centered": 0.05645781601117349
+        },
+        "80": {
+          "Model": 0.03327751689816433,
+          "Strang": 0.013449127336486115,
+          "Centered": 0.03214119740999111
+        },
+        "96": {
+          "Centered": 0.018757862110819867,
+          "Model": 0.03327751689816438,
+          "Strang": 0.013449126628277167
+        },
+        "112": {
+          "Strang": 0.013449126206332346,
+          "Centered": 0.010819308242431018,
+          "Model": 0.033277516898164355
+        },
+        "128": {
+          "Strang": 0.013449125867595963,
+          "Model": 0.03327751689816436,
+          "Centered": 0.0070599049037102434
+        },
+        "144": {
+          "Centered": 0.004775001636676248,
+          "Strang": 0.013449125659465072,
+          "Model": 0.03327751689816433
+        }
+      }
+    },
+    "beam": {
+      "printed": "0.22103%",
+      "accuracy": "0.22103%"
+    }
+  },
+  "source_hashes": {
+    "2026-12-19-problem-gallery/experiments/cost-split/REPORT.md": "8efe2923f0b513c34d1c9be7dcf1d435413cec5c9171aebd021a47b398bef78c",
+    "2026-12-19-problem-gallery/experiments/cost-split/DESIGN.md": "2190018611b0341bbe985b5e02cfce951176de7aa4a0b7c0f6feb8fa27f155fc",
+    "2026-12-19-problem-gallery/experiments/conv-complexity/DESIGN.md": "8100c6be80bb462572e3bdfe36c1b96f3bee1dc47977318af514780af4f66457",
+    "2026-12-19-problem-gallery/experiments/conv-complexity/REPORT.md": "cb1317b6b5111722331b33d47e6d14d3ecd74f3cd2415c459ad87e6062e4aada",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/DESIGN-v2.md": "82c5bcc61a86e8abc90cb4e79564647f2774b2b1454b0155461c3ca6a7bad49a",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/DESIGN-v3.md": "e79092e0e88d4768faec586eab10a1852db0265c1b2f7727807ae7180c95b866",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/DESIGN.md": "fde7d6bde5fb683868dd62e76690078616b78ca05d203f3b677803f799ded298",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/REPORT-v1.md": "de7ba164a0633a2f2ffdd0d8b111a9b501f9e20feaf0fecf9ee90ec70ef33db0",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/REPORT-v2.md": "1c2285db0e2418a9bbab1fc16d9c78823288a3df3b8ed0097c1092ad14dcfe27",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/REPORT.md": "c4f19472e24c063b0f1f207ea0907d270b29e87676734b6d42f10a2710c4f0ed",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/DESIGN-v2.md": "38aafc948eff78abfaef85bbcfffa62bfabf9387875a6eed3735555bc59ecc25",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/DESIGN.md": "80065d5ac55d6ec7b850830ce3467f7fe62d6c3290edf7df30f8e736f0078620",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/REPORT-v1.md": "274b2da8793f9a47432d4edc4f42b7220f69f38a7e6cfafdff17087581e76377",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/REPORT.md": "c5f417fd99854aa6f44535ec7b730a48e0b55083496637d9f48c3d1c15cef025",
+    "2026-12-19-problem-gallery/experiments/vlasov4d/DESIGN-v2.md": "af1edb7447a903fc5e5a9d17aea2371d8e0c9c5ae64db75d9b6e1af2e1d6ae53",
+    "2026-12-19-problem-gallery/experiments/vlasov4d/DESIGN.md": "35216dc3518670cff6e5d2b0cda2b3c8de139239fe543adbf399d8a918b465d9",
+    "2026-12-19-problem-gallery/experiments/vlasov4d/REPORT.md": "ee787e59bb2da1be350d4feb0178f1375405543c004cb79e58ce6a497e25ed1f",
+    "2026-12-19-problem-gallery/experiments/jcp-references/DESIGN.md": "ee321e21a59e4c7e26074aafcbcfc6e67679560b28e9a369f17a5c62bc874513",
+    "2026-12-18-vlasov4d-large/experiments/vlasov4d-large/DESIGN-v2.md": "642413242abefe3ce7cfc08fdd5814e65f5a069702570c025c08675609746ac9",
+    "2026-12-18-vlasov4d-large/experiments/vlasov4d-large/DESIGN.md": "33453ec38f008b48475324cf78bde537dec405ee8e49e3aabb6df8127a51ea55",
+    "2026-12-18-vlasov4d-large/experiments/vlasov4d-large/REPORT.md": "e2b0d64665af38f9761d5f987329e2ed5fbff6f42e4fc249c141b4c8e6154b5e",
+    "2026-12-18-joint-refinement/experiments/joint-refinement/DESIGN.md": "d166106464566727b5282d0226d9b799a67da994627de1360ec49cab5f435215",
+    "2026-12-18-joint-refinement/experiments/joint-refinement/REPORT.md": "54f2413b2b7b1700b22f36045be1162c28c455b22b93c6769e076a6e23a898c2",
+    "2026-12-18-ns2d-width/experiments/ns2d-width/DESIGN.md": "31f6fb930a31df46afc4665ef710edf0f67fccaf8001f94567636df4f2190c44",
+    "2026-12-18-ns2d-width/experiments/ns2d-width/REPORT.md": "1d8cedab24287bfe88db50c00088640c315b03d29acb9358bfa820b050e28271",
+    "2026-11-30-jcp-paper/paper_jcp/sections/01-introduction.tex": "b34bc9f0949cf8860b8eafee1a6b91fcb997dd06a0ee844321ed0ba3931cd6a5",
+    "2026-11-30-jcp-paper/paper_jcp/sections/02-method-additions.tex": "eecdcec451f7df88c9ea3509b64f3e4fe918781301929d84f6d6e9fa109a70fe",
+    "2026-11-30-jcp-paper/paper_jcp/sections/03-analysis.tex": "bb977334eece0e929ec74ad0f308d36c9e088eb7f9d98c50bd738ced91a5c380",
+    "2026-11-30-jcp-paper/paper_jcp/sections/03a-mesh.tex": "2997a981ac0f34d155782a119ec9736a9eb4d3b8f057a447e3d6247520bec985",
+    "2026-11-30-jcp-paper/paper_jcp/sections/04-navier-stokes.tex": "d7d877c9b1eb17c944938c07d399ce316646497b5ca3745b7a98536b7f2be613",
+    "2026-11-30-jcp-paper/paper_jcp/sections/05-burgers.tex": "a2e9a41b02e7c88008e75cfc2ee406773155ce600560cc592962157fcc25cbf6",
+    "2026-11-30-jcp-paper/paper_jcp/sections/06-quadrature.tex": "298b0bed5f4b16970ee6a546b830760eafebe7eeb2c09c1d8e0563c6a02117b6",
+    "2026-11-30-jcp-paper/paper_jcp/sections/07-cost.tex": "2ebeda97f52b0010ec28b17d7c984b18e4d1d5b071f61572a85cb1cd43509bbc",
+    "2026-11-30-jcp-paper/paper_jcp/sections/08-conclusions.tex": "df6b4907f0ab2e1e61d322100ebc6bbcc15f3ad71a3eda0751dfd6c6392204c0",
+    "2026-11-30-jcp-paper/paper_jcp/sections/appendices.tex": "71c5c2975596cbd8ec298387dfc32cadae01e8f4437845c2d88a8b94b4d07f38",
+    "2026-11-30-jcp-paper/paper_jcp/sections/imp-appendix.tex": "ec49f61587dd8a346c489b93484fb07b6a63bbaba7f534541c727370d10e71da",
+    "2026-11-30-jcp-paper/paper_jcp/sections/imp-benchmarks.tex": "d4f64fc4861da29ee2e2de31c172542083ef6aa1ad4a5ef14fc9c7485c683e17",
+    "2026-11-30-jcp-paper/paper_jcp/sections/imp-method.tex": "f04104b7bab6557cd81162d344156a17c440c6e9a0236a47d41c159d08f3b0af",
+    "2026-11-30-jcp-paper/paper_jcp/sections/imp-supplement.tex": "061e1fd053cbbdc70580f6f4c31b7b7783d90e1240de27978a2e5ef6337395b2",
+    "reports/2026-12-19-convergence-cost-notes/main.tex": "b500bd608d11487c5f746f09b863e1f486fa28ca374e5f6745e72d33624d82fc",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/v2/MATCHES.md": "41f759bc58bf8697b6e691d120ded4dc5a7036f3f5e019f4414ca00154f4c78f",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/v2/checks/pair128.json": "a765386d65aef6fe5805e57ee9a05ab761bcde53b3afc575863c4233ad2eb25a",
+    "2026-12-19-problem-gallery/experiments/conv-ns3d/v2/plan.json": "584d5214d7c216a390e15ab305e7796954886378aa9a19fd5dbd5284d1b37191",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/v2/study.json": "805034550a1d4e832e22b5f0edeaa932188ca7df9f13ee2c3ba194f8a6547c64",
+    "2026-12-19-problem-gallery/experiments/conv-ns2d/v3/study.json": "d9c5812e4c6e4ae4a71a0e6582a3937c560be6768861af2a61bf6b0cdc228d28",
+    "2026-12-19-problem-gallery/experiments/problem-gallery/checks/bankB.json": "798c4412ee5dd9ba5c4641bed63264223c95dbe32891b6c89a6171b4f8005d1c",
+    "2026-12-19-problem-gallery/experiments/vlasov4d/runs/n2lb/output/result.json": "b8713207dd2939469f13cfc96d9a265c06d811dab16c99c513453f475b6a49da",
+    "2026-12-19-problem-gallery/experiments/vlasov4d/runs/n2t/output/result.json": "3d523b37402babf2993aa3b0c6fb3dbd3343c57bcde23f68d86eeaef0e7579bf",
+    "2026-12-18-vlasov4d-large/experiments/vlasov4d-large/v2/runs/v2ma/output/result.json": "952078bf1b2d9e1cb9e44f3757142dba8f8cc93857f7bcd249f2c127749958a0",
+    "2026-12-18-ns2d-width/experiments/ns2d-width/checks/fits.json": "646789fabdf9e8d0a9111eceb543786fd990cec052e184a0bb2d5762412cd12f",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/b2_1/archive/output/result.json": "ed83d448a9fec0e392e2276b4e6220d35f7f91c740a4cf04b0ea388929fccde6",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/b3_1/archive/output/result.json": "09954dc5b7c0ec52a58683a8a5d530ffc91eeb4f0ef4ed0846e425412a83e531",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/easy_1/archive/output/result.json": "3c973cab6f6f951c14169eb47cbda23912226c4a2e6cd5c486beb265316096cf",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/shear_1/archive/output/result.json": "b7276d83fd41bdff6545ab777ef16592ea495b6d3c33fbdc30562d53f9f9561d",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/hard_1/archive/output/result.json": "31adb014139f328390bd69d742cc12c172c848b0fcbf4522196a04b58474ac97",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/landau_1/archive/output/result.json": "3e6315550b780cf10e34704067f9f7fe7769ed17bd0750119b9934e35e80684b",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/stream_1/archive/output/result.json": "200f2c67017e94199345811309bce78b38ffbf2021e5ac89fdcbb62ae973e1ce"
+  }
+}

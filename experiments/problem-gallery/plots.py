@@ -39,10 +39,10 @@ def scale(a,positive=False):
 def key(fig,sm,x,y,w,title,size=13):
     ax=fig.add_axes([x,y,w,.014])
     v=sm.norm.vmax
-    ticks=[sm.norm.vmin,0,v] if sm.norm.vmin<0 else [0,v/2,v]
+    ticks=[sm.norm.vmin,0,v] if sm.norm.vmin<0 else [sm.norm.vmin,(sm.norm.vmin+v)/2,v]
     cb=fig.colorbar(sm,cax=ax,orientation='horizontal',ticks=ticks)
     cb.outline.set_visible(False)
-    cb.ax.set_xticklabels([f'{a:.2g}' for a in ticks],fontsize=size)
+    cb.ax.set_xticklabels([f'{a:.5g}' if sm.norm.vmin>0 else f'{a:.2g}' for a in ticks],fontsize=size)
     ax.tick_params(length=2,pad=3)
     ax.set_title(title,fontsize=size+1,pad=7)
 def tile(fig,box,Z,sm,domain,xlabels,ylabels,labels=False):
@@ -106,12 +106,16 @@ def spatial(tag,c,obj,i,z,mode=''):
 
 def phase(tag,c,obj,i,z,view):
     beam=tag=='beam'
-    rho=view=='charge'
+    rho=view in ('charge','density')
     arms=['accuracy'] if beam else ['timed','accuracy']
     if rho:
         u=1-z['density']
         vv=[1-z[a+'_rho'] for a in arms]
         title='Net charge density'
+        if view=='density':
+            u=z['density']
+            vv=[z[a+'_rho'] for a in arms]
+            title='Electron density'
         span=(0,1)
         ylab=['0','1']
         detail='Position x₁ right, x₂ up, each as a fraction of its period'
@@ -135,6 +139,9 @@ def phase(tag,c,obj,i,z,view):
         ylab=[f'{v:g}' for v in span]
         detail=f'x₁ / period right, velocity v₁ up   ·   x₂ = 0, v₂ = {obj["items"][i]["v2"]:g}'
     h=scale(np.concatenate([u,*vv]),view in ('field','zoom'))
+    if view=='density':
+        delta=np.max(abs(np.concatenate([u,*vv])-1))
+        h=mpl.cm.ScalarMappable(norm=Normalize(1-delta,1+delta),cmap=div)
     errs=[v-u[1:] for v in vv]
     ds=[scale(f) for f in errs]
     fig=plt.figure(figsize=(16,12.5))
@@ -230,7 +237,7 @@ def draw(tag,c,obj):
     for i in c['gallery']:
         with np.load(D/obj['folder']/f'case{i}.npz') as z:
             if c['d']==4:
-                for view in ['field','charge','zoom' if tag=='beam' else 'ripple']:phase(tag,c,obj,i,z,view)
+                for view in ['field','charge','density','zoom' if tag=='beam' else 'ripple']:phase(tag,c,obj,i,z,view)
             else:
                 spatial(tag,c,obj,i,z)
                 if tag=='hard':spatial(tag,c,obj,i,z,'core')

@@ -51,3 +51,14 @@ def ranks(rows,name,model):
     else:
         first=min(passes,key=lambda a:(a['mesh'],a['steps']))
     return [first['id']]+[r['id'] for r in sorted(passes,key=lambda a:a['ms']) if r!=first]
+
+
+def endpoint(tag,plan):
+    c=config(tag,plan)
+    assert tag in ('landau','shear')
+    n=c['score']
+    c.update(endpoint=True,hours=2,sizes=[n],anchor=n)
+    for key in ('sources','decode'):
+        c[key]=[m for m in c[key] if m<=n]
+        assert c[key][-1]==n
+    return c

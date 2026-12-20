@@ -296,12 +296,15 @@ class Sym(M.Study):
 
 
 def main(tag):
-    cfg=config(tag,PLAN)
+    from menu import endpoint
+    short=tag.endswith("z")
+    tag=tag.removesuffix("z")
+    cfg=endpoint(tag,PLAN) if short else config(tag,PLAN)
     assert jax.default_backend()=='gpu' and jax.config.x64_enabled
     assert jax.config.jax_default_matmul_precision=='highest'
     print('x64=True precision=highest',flush=True)
     job=os.environ['SLURM_JOB_ID']
-    assert os.environ['SLURM_JOB_NAME'].startswith('mr_'+tag+'s_')
+    assert os.environ['SLURM_JOB_NAME'].startswith('mr_'+tag+("z_" if short else "s_"))
     gpu=subprocess.check_output(['nvidia-smi','--query-gpu=name,uuid','--format=csv,noheader'],text=True).strip()
     assert 'H200' in gpu and len(jax.devices())==1
     OUT.mkdir()

@@ -15,6 +15,9 @@ print(jax.devices(),'x64=True precision=highest')
 rng=np.random.default_rng(934)
 tag=sys.argv[1]
 cfg=config(tag,PLAN)
+if len(sys.argv)>2:
+    from menu import endpoint
+    cfg=endpoint(tag,PLAN)
 d=cfg['d']
 s=8
 cfg.update(score=s,count=5)

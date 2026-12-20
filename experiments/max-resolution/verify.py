@@ -69,6 +69,8 @@ def provenance(folder):
         assert data["overlay"]==A4
     else:
         from a2 import config
+    if data["config"].get("endpoint"):
+        from menu import endpoint as config
     if data["panel"]=="cal":
         c=config("easy",data["plan"])
         c.update(hours=1,sizes=c["sizes"][:-1],calibration=True,models={"Model":[[32,96,10]]})

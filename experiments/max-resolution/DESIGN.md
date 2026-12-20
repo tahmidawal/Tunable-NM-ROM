@@ -101,3 +101,9 @@ For classical methods, search source grids in increasing order. To bound compila
 ### A5 · 2026-12-20 · isolate the vortex implementation change
 
 The old comparison across jobs cannot estimate a paired implementation speedup. Add one H200 hour within the existing budget to compare only the planar vortex decoder implementations in one job. [calibrate.py](calibrate.py) fixes both paths to the original width 32, rule 96 and ten steps. Use identical work-side 64 initial data, primary held-out cases, A4 reference and offset samples, independent replay, validation and timings. Alternate the implementation order at each size, 256 through 16384. Require equal saved states and sampled fields to absolute tolerance $10^{-10}$. Report old decode time divided by tiled decode time. Exclude this control from the winner counts and all growth fits.
+
+### A6 · 2026-12-20 · fully scored lower endpoints
+
+The symmetric screen on a larger anchor found no permissible source at the smallest requested output for Landau (side 32) and no classical source for shear (side 256). Check these endpoints separately, one H200 and at most two hours each, inside the existing budget. Do not assume a solver that misses between source nodes also misses when returning only its own nodes.
+
+In [menu.py](menu.py), restrict each A4 grid menu to sides at or below that output and set its anchor to the output itself. Repeat the complete width and step searches, input conventions, fallback, references, measurements and verification with the same draws. Score every output node, including interpolated nodes whenever the source is smaller. An identity source at the endpoint is a physical upper limit. Keep these supplemental comparisons separate from the primary count, intervals and timing figures. Never substitute the score or time of an endpoint job for one from a larger ladder.

@@ -6,6 +6,7 @@ GPU=${2:-h200}
 [[ $TAG != b3 || $GPU == h200 ]]
 core=${TAG%s}
 driver=measure
+if [[ $TAG == *z ]]; then driver=sym; core=${TAG%z}; set -- "$A" "$GPU" 2; fi
 if [[ $TAG == cal ]]; then driver=calibrate; core=easy; set -- "$A" "$GPU" 1; fi
 if [[ $TAG == *s ]]; then driver=sym; set -- "$A" "$GPU" "$(jq -er ".panels.$core.hours" symmetric.json)"; fi
 hours=${3:-$(jq -er ".panels.${core%x}.hours" plan.json)}
@@ -60,7 +61,8 @@ echo "$rev" > "$stage/COMMIT.txt"
     cmp "$f" "$stage/$f"
   done
 )
+arg=$core; if [[ $TAG == *z ]]; then arg=$TAG; fi
 mem=$(jq -er ".panels.${core%x}.mem" plan.json)
-sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$core/g; s/@DRIVER@/$driver/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
+sed -e "s|@DIR@|$R|g" -e "s/@NAME@/$A/g" -e "s/@TAG@/$arg/g; s/@DRIVER@/$driver/g" -e "s/@GPU@/$GPU/g" -e "s/@MEM@/$mem/g" -e "s/@HOURS@/$hours/g" cluster/template > "$stage/run.sbatch"
 (cd "$stage"; find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > MANIFEST.sha256)
 echo "$A $rev $GPU $hours"

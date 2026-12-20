@@ -1,0 +1,211 @@
+host=pax010 source_commit=96e32c030da938edb36258ba5ee4ce4f4f71cadf job=8494963
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  63% /cluster/tufts/paralab
+NVIDIA H200, GPU-60396734-91c3-c42c-e348-c8852c7fab18, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+begin cell0000 ('Model', 96, 'fib4181', 10, 16) 256 single dev
+end cell0000 single 1
+begin cell0001 ('Model', 128, 'fib4181', 10, 16) 256 single dev
+end cell0001 single 1
+begin cell0002 ('Model', 128, 'fib4181', 10, 24) 256 single dev
+end cell0002 single 1
+begin cell0003 ('Model', 128, 'fib4181', 15, 20) 256 single dev
+end cell0003 single 1
+begin cell0004 ('Model', 128, 'fib4181', 15, 28) 256 single dev
+end cell0004 single 1
+begin cell0005 ('Model', 192, 'gauss96', 15, 12) 256 single dev
+end cell0005 single 1
+begin cell0006 ('Model', 192, 'gauss96', 15, 16) 256 single dev
+end cell0006 single 1
+begin cell0007 ('Model', 192, 'gauss96', 15, 20) 256 single dev
+end cell0007 single 1
+begin cell0008 ('Model', 192, 'gauss96', 15, 24) 256 single dev
+end cell0008 single 1
+begin cell0009 ('Model', 192, 'gauss96', 15, 32) 256 single dev
+end cell0009 single 1
+begin cell0010 ('Model', 192, 'gauss96', 20, 20) 256 single dev
+end cell0010 single 1
+begin cell0011 ('Model', 192, 'gauss96', 20, 28) 256 single dev
+end cell0011 single 1
+begin cell0012 ('Model', 192, 'gauss96', 25, 20) 256 single dev
+end cell0012 single 1
+begin cell0013 ('Model', 192, 'gauss96', 25, 28) 256 single dev
+end cell0013 single 1
+begin cell0014 ('Model', 256, 'gauss96', 15, 16) 256 single dev
+end cell0014 single 1
+begin cell0015 ('Model', 256, 'gauss96', 15, 24) 256 single dev
+end cell0015 single 1
+begin cell0016 ('Model', 256, 'gauss96', 20, 20) 256 single dev
+end cell0016 single 1
+begin cell0017 ('Model', 256, 'gauss96', 20, 28) 256 single dev
+end cell0017 single 1
+begin cell0018 ('Model', 256, 'gauss96', 25, 20) 256 single dev
+end cell0018 single 1
+begin cell0019 ('Model', 256, 'gauss96', 25, 28) 256 single dev
+end cell0019 single 1
+begin cell0020 ('Model', 256, 'gauss96', 25, 40) 256 single dev
+end cell0020 single 1
+begin cell0021 ('Model', 256, 'gauss96', 35, 32) 256 single dev
+end cell0021 single 1
+begin cell0022 ('Model', 256, 'gauss96', 50, 32) 256 single dev
+end cell0022 single 1
+begin cell0023 ('Model', 256, 'gauss96', 50, 64) 256 single dev
+end cell0023 single 1
+begin cell0024 ('Model', 384, 'gauss96', 50, 64) 256 single dev
+end cell0024 single 1
+begin cell0025 ('CC', None, None, 20, 24) 256 single dev
+end cell0025 single 1
+begin cell0026 ('CC', None, None, 25, 24) 256 single dev
+end cell0026 single 1
+begin cell0027 ('CC', None, None, 30, 24) 256 single dev
+end cell0027 single 1
+begin cell0028 ('CC', None, None, 40, 24) 256 single dev
+end cell0028 single 1
+begin cell0029 ('CC', None, None, 20, 32) 256 single dev
+end cell0029 single 1
+begin cell0030 ('CC', None, None, 25, 32) 256 single dev
+end cell0030 single 1
+begin cell0031 ('CC', None, None, 30, 32) 256 single dev
+end cell0031 single 1
+begin cell0032 ('CC', None, None, 40, 32) 256 single dev
+end cell0032 single 1
+begin cell0033 ('CC', None, None, 20, 40) 256 single dev
+end cell0033 single 1
+begin cell0034 ('CC', None, None, 25, 40) 256 single dev
+end cell0034 single 1
+begin cell0035 ('CC', None, None, 30, 40) 256 single dev
+end cell0035 single 1
+begin cell0036 ('CC', None, None, 40, 40) 256 single dev
+end cell0036 single 1
+begin cell0037 ('CC', None, None, 15, 48) 256 single dev
+end cell0037 single 1
+begin cell0038 ('CC', None, None, 20, 48) 256 single dev
+end cell0038 single 1
+begin cell0039 ('CC', None, None, 25, 48) 256 single dev
+end cell0039 single 1
+begin cell0040 ('CC', None, None, 30, 48) 256 single dev
+end cell0040 single 1
+begin cell0041 ('CC', None, None, 35, 48) 256 single dev
+end cell0041 single 1
+begin cell0042 ('CC', None, None, 15, 52) 256 single dev
+end cell0042 single 1
+begin cell0043 ('CC', None, None, 20, 52) 256 single dev
+end cell0043 single 1
+begin cell0044 ('CC', None, None, 25, 52) 256 single dev
+end cell0044 single 1
+begin cell0045 ('CC', None, None, 30, 52) 256 single dev
+end cell0045 single 1
+begin cell0046 ('CC', None, None, 35, 52) 256 single dev
+end cell0046 single 1
+begin cell0047 ('CC', None, None, 15, 56) 256 single dev
+end cell0047 single 1
+begin cell0048 ('CC', None, None, 20, 56) 256 single dev
+end cell0048 single 1
+begin cell0049 ('CC', None, None, 25, 56) 256 single dev
+end cell0049 single 1
+begin cell0050 ('CC', None, None, 30, 56) 256 single dev
+end cell0050 single 1
+begin cell0051 ('CC', None, None, 35, 56) 256 single dev
+end cell0051 single 1
+begin cell0052 ('CC', None, None, 15, 60) 256 single dev
+end cell0052 single 1
+begin cell0053 ('CC', None, None, 20, 60) 256 single dev
+end cell0053 single 1
+begin cell0054 ('CC', None, None, 25, 60) 256 single dev
+end cell0054 single 1
+begin cell0055 ('CC', None, None, 30, 60) 256 single dev
+end cell0055 single 1
+begin cell0056 ('CC', None, None, 35, 60) 256 single dev
+end cell0056 single 1
+begin cell0057 ('CC', None, None, 15, 64) 256 single dev
+end cell0057 single 1
+begin cell0058 ('CC', None, None, 20, 64) 256 single dev
+end cell0058 single 1
+begin cell0059 ('CC', None, None, 25, 64) 256 single dev
+end cell0059 single 1
+begin cell0060 ('CC', None, None, 30, 64) 256 single dev
+end cell0060 single 1
+begin cell0061 ('CC', None, None, 35, 64) 256 single dev
+end cell0061 single 1
+begin cell0062 ('CC', None, None, 15, 72) 256 single dev
+end cell0062 single 1
+begin cell0063 ('CC', None, None, 20, 72) 256 single dev
+end cell0063 single 1
+begin cell0064 ('CC', None, None, 25, 72) 256 single dev
+end cell0064 single 1
+begin cell0065 ('CC', None, None, 30, 72) 256 single dev
+end cell0065 single 1
+begin cell0066 ('CC', None, None, 35, 72) 256 single dev
+end cell0066 single 1
+begin cell0067 ('CC', None, None, 15, 80) 256 single dev
+end cell0067 single 1
+begin cell0068 ('CC', None, None, 20, 80) 256 single dev
+end cell0068 single 1
+begin cell0069 ('CC', None, None, 25, 80) 256 single dev
+end cell0069 single 1
+begin cell0070 ('CC', None, None, 30, 80) 256 single dev
+end cell0070 single 1
+begin cell0071 ('CC', None, None, 35, 80) 256 single dev
+end cell0071 single 1
+begin cell0072 ('CC', None, None, 20, 88) 256 single dev
+end cell0072 single 1
+begin cell0073 ('CC', None, None, 25, 88) 256 single dev
+end cell0073 single 1
+begin cell0074 ('CC', None, None, 30, 88) 256 single dev
+end cell0074 single 1
+begin cell0075 ('CC', None, None, 40, 88) 256 single dev
+end cell0075 single 1
+begin cell0076 ('CC', None, None, 50, 88) 256 single dev
+end cell0076 single 1
+begin cell0077 ('CC', None, None, 75, 88) 256 single dev
+end cell0077 single 1
+begin cell0078 ('CC', None, None, 100, 88) 256 single dev
+end cell0078 single 1
+begin cell0079 ('CC', None, None, 20, 96) 256 single dev
+end cell0079 single 1
+begin cell0080 ('CC', None, None, 25, 96) 256 single dev
+end cell0080 single 1
+begin cell0081 ('CC', None, None, 30, 96) 256 single dev
+end cell0081 single 1
+begin cell0082 ('CC', None, None, 40, 96) 256 single dev
+end cell0082 single 1
+begin cell0083 ('CC', None, None, 50, 96) 256 single dev
+end cell0083 single 1
+begin cell0084 ('CC', None, None, 75, 96) 256 single dev
+end cell0084 single 1
+begin cell0085 ('CC', None, None, 100, 96) 256 single dev
+end cell0085 single 1
+FROZEN 0f8817633e57913313193d84835d3c312ca3608b055def3bffae7a6c57a6fc72
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+reference 5
+reference 6
+reference 7
+reference 8
+reference 9
+reference 10
+reference 11
+reference 12
+reference 13
+reference 14
+reference 15
+ALL-DONE

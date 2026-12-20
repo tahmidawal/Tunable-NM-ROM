@@ -59,7 +59,7 @@ Mesh independence, claimed carefully & \done & True for the solve (iterations 1-
 Ask & Status & Plan \\
 \midrule
 1. Why Navier--Stokes needs a larger bank at small grids (flat decode at first) & \todo & Run progressively harder variants (extra terms, anisotropy) and see whether the minimum bank size moves. \\
-2. Grids chosen by 1D size $n$: 2D at $n^2$, 3D at $n^3$ (128, 256, 512, 1024 cubed if it fits); 2D up to $4096^2$ & \running & Agent~2 (Sec.~\ref{sec:next}). \\
+2. Grids chosen by 1D size $n$: 2D at $n^2$, 3D at $n^3$ (128, 256, 512, 1024 cubed if it fits); 2D up to $4096^2$ & \partly & Run to $32768^2$, $1024^3$, $288^4$ (Sec.~\ref{sec:maxres}); comparison being redone with even rules. \\
 3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \running & Agent~2. \\
 4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \running & Agent~2. \\
 5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
@@ -379,6 +379,38 @@ $0.35\%$ worst error relative to $f$; $1.14\%$ relative to the ripple, just abov
 what the trained bank can represent, not the width or the time step.
 
 %======================================================================
+\section{Maximum resolution (19--20 December): first pass, being redone}\label{sec:maxres}
+Agent~2, branch \texttt{exp/2026-12-19-max-resolution}; 12 H200 jobs. An independent check confirmed the
+measurements but found the comparison rules uneven, so the win/loss count below is \emph{not} to be quoted yet.
+
+\subsection{What is solid}
+\begin{itemize}
+\item Largest grids run: Burgers 2D $32768^2$, Burgers 3D $1024^3$, Navier--Stokes 2D $32768^2$, Navier--Stokes 3D $512^3$, Vlasov $288^4$.
+\item \textbf{The solve stays flat all the way up}: 4--39 ms, growth exponent about $0.002$ (Burgers 3D at $1024^3$: 27 ms).
+\item At large grids both our model and the standard solver spend most of their time writing the output.
+\item Timing is clean: one H200 per figure, repeatable to about $1\%$.
+\end{itemize}
+
+\subsection{What must not be quoted as it stands}
+\begin{itemize}
+\item \textbf{``Burgers decode takes 400 s at $1024^3$ (68 s at $32768^2$)''.} That is our bank's neural network
+evaluated at every one of a billion output points in double precision, while the standard solver was allowed to
+solve on a coarse grid and interpolate (54 ms). Our model was not allowed the same shortcut. Rerun: let the
+model decode coarse and interpolate too.
+\item \textbf{``The model wins 10 of 45 comparisons at 1\%''.} The count leaves out Burgers 3D, where the model
+loses clearly; several verdicts turn on 2--13\% margins and on how each side receives its input and writes its
+output.
+\item \textbf{Errors at the largest sizes} are measured on a fixed sample of points against a coarser reference.
+They show the output is consistent with the $1\%$ result at moderate size, not that the huge grids are resolved.
+\end{itemize}
+
+\subsection{Safe statement for now}
+At a $1\%$ target, the model is about level with a coarse standard solver plus interpolation on Vlasov
+two-stream, the 2D shear layer and Navier--Stokes 3D, and slower on Burgers when the full network decode is
+required. The rerun with even rules for both sides, side-by-side bars for encode/solve/decode, and the time
+ratio printed per grid size is in progress.
+
+%======================================================================
 \section{Things that are easy to misread}\label{sec:caveats}
 \begin{enumerate}
 \item \textbf{The total-time plot is not at 1\% error.} Each side runs at its own accuracy. At the largest grid the
@@ -398,7 +430,7 @@ The rerun by Agent~2 times both sides at a stated error.
 \item[Agent 1: problems and solutions, shown. \done] For each problem: the equations, regenerated reference data, our
 model's output, and the difference between them, as field plots. Finished and independently checked on 19 December
 (Sec.~\ref{sec:gallery}). Branch \texttt{exp/2026-12-19-problem-gallery}.
-\item[Agent 2: maximum resolution.] Extend every current problem to the largest grids that fit
+\item[Agent 2: maximum resolution. \partly] First pass done and checked; rerun with even rules in progress (Sec.~\ref{sec:maxres}). Extend every current problem to the largest grids that fit
 (2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
 our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
 \item[Agent 3: 4D Vlasov--Poisson to 1\%. \partly] Accuracy done and checked; speed at $1\%$ measured; dimension study being redone (Sec.~\ref{sec:onepct}). Bring the linear (Landau, two-stream) and nonlinear cases to at most
@@ -440,6 +472,7 @@ error, shear-layer width study and large-grid Vlasov finished and verified. Pseu
 \item[19 Dec] Results presented. Seven new asks (Sec.~\ref{sec:status}). This document started; three agents launched (Sec.~\ref{sec:next}).
 \item[19 Dec, later] Problem gallery finished and checked (Sec.~\ref{sec:gallery}). Cause of the $4.89\%$ Vlasov timing error found: too few time steps.
 \item[20 Dec] 4D Vlasov--Poisson reaches $0.16$--$0.35\%$ on unseen cases (checked). Nonlinear speedup at $1\%$ is about $2\times$, not $7.4\times$. First dimension study does not test the hypothesis; follow-up launched.
+\item[20 Dec] Maximum-resolution ladders run ($32768^2$, $1024^3$, $288^4$); solve flat throughout. Comparison rules found uneven by the check; rerun launched.
 \end{description}
 
 \end{document}

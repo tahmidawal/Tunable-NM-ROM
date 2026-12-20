@@ -24535,3 +24535,24 @@ Coordinator verification scripts archived in each lane under `coordination/verif
 - Lane total: ~3.3 GPU-h.
 
 **Overall (all four 12-18 lanes done and verified):** the reduced solve is mesh-independent in every family (march α ≈ 0, flat iterations); decode grows and dominates at large n; halving error costs the model more than the standard solvers (6/6 shared targets favour the standard solver); accuracy-matched speedups exist only on the NS 3D hard family at output times (~2.4–2.9×) and on the nonlinear 4D Vlasov transient (~7.4×; fair range 5.5–7.4×). Doc "Convergence and cost study" Simple tab updated (cost-split figures, joint-refinement figure, NS 2D width figure, section 6 chart with the new rows, status line). Open: user review of the pseudo-spectral paragraph; email to Hari (draft ready); merge decision; paper framing (narrow speedup claims; POD bank beats the learned bank on the 2D shear layer).
+
+## 2026-12-19
+
+### Deck for Hari, meeting of 2026-12-19, notes project on Overleaf, three agents launched — Claude Code
+
+**Slides.** Deck `https://claude.ai/artifact/Usj9pmediYDZvm6NHGiZA6` (11 slides: solve/decode time vs grid, total time vs standard solvers, error vs bank width, convergence order marked "still working", solve error vs quadrature, Vlasov 4D cost split, then method and problem-definition slides). Plot scripts and figures are now in `reports/2026-12-19-convergence-cost-notes/` on `main` (commit `71ef4e0845`).
+
+**Meeting 2026-12-19 (Hari, Aditya, Chenji).** New asks: (1) explain why NS needs a larger minimum bank (flat decode at small n) by testing harder variants; (2) ladders by 1D size n, 2D at n^2, 3D at n^3 up to 1024^3 on H200, 2D to 4096^2; (3) scaling plot plus fixed-size snapshots of all solvers; (4) our time as stacked bars (encode/solve/decode), standard solvers as lines; (5) width study as a "comb" over training-data resolution 128/256/512; (6) 4D Vlasov-Poisson approved, wants accurate results and cost against dimension, then a 7D phonon BTE; (7) uniform-grid FD/FV comparators only for high-dimensional cases.
+
+**Wrong statements made in the meeting, to correct with Hari (not yet done).** The total-time plot was described as "time to reach 1% error, all on A100s". It is not: each side runs at its own accuracy (cost-split report: standard solver more accurate in 6 of 7 families, ROM error 1.36x-1619x the classical error, "no accuracy-matched speedup"), and the panels ran on different GPU types. The 4.89% Vlasov error quoted is the cost-split timing configuration (Landau, width 40, 64 steps, 144 per axis); the accuracy study gives 0.15-0.44%.
+
+**Slide decisions by the user.** The 2D shear-layer POD bank "doesn't qualify" (it is POD of the training data, not our learned bank) and was removed from the width slide; Burgers 2D width 512 removed ("needs to be tuned"). Solve error vs quadrature exists only for Burgers 2D and Vlasov 4D; NS 2D/3D recorded only change vs the finest rule, Burgers 3D has no quadrature panel (gap, open).
+
+**Overleaf.** New project "Convergence and cost study - working notes", id `6b273bc77b9ea764e147258d`, created by zip upload over CDP (Chrome port 9333; helper `reports/2026-12-19-convergence-cost-notes/scripts/overleaf_cdp.py`); compiles (`success`), 12 pages. It is a checklist of every ask by meeting with status, the problems and equations, results with figures, caveats, and the work now running. Not git-linked: re-upload after edits.
+
+**Launched (Codex `gpt-6.3-astra`, detached, user request).** Briefs in each lane's `BRIEF.md`.
+- `exp/2026-12-19-problem-gallery` (worktree `worktrees/2026-12-19-problem-gallery`, fork `exp/2026-12-18-cost-split` @`50230fd84f`, namespace `problem-gallery`, session `01a2914a-aea7-7e02-9116-bbdebbbb13d5`): equations as implemented, regenerated reference and model fields with difference plots, reported-vs-regenerated-vs-timed error table. 15 GPU-h.
+- `exp/2026-12-19-max-resolution` (same fork, namespace `max-resolution`, session `01a2914a-aea8-7be2-be06-f60b6fa7b4d2`): ladders to the largest grids, every timed point at a stated 1% error (native and coarse-plus-interpolation comparators kept apart), stacked bars, fixed-size snapshots. 60 GPU-h.
+- `exp/2026-12-19-vlasov4d-onepct` (fork `exp/2026-12-18-vlasov4d-large` @`3c16dbd21c`, namespace `vlasov4d-onepct`, session `01a2914a-aea8-7890-93ad-5025d2b554d7`): cause of the 4.89%/3.33%, <=1% at every grid for Landau, two-stream and nonlinear, FD comparators, cost against dimension (1D1V/2D2V/3D3V), stretch nonlinear case. 60 GPU-h; retraining allowed.
+
+**Open.** Results of the three lanes (verify each independently before use); asks 1 and 5; quadrature solve-error panels for Burgers 3D and NS; NS 3D timing with the bank-only model; correction to Hari; pseudo-spectral paragraph review; SETUP-FOR-HARI email; merge decision for the 2026-12-18 lanes (asked, unanswered).

@@ -1,0 +1,209 @@
+"""R1–R2. Write answers and full development and timing records from checked results."""
+from pathlib import Path
+import numpy as np
+from report import emit, table, pct, read
+from stats_three import MODES,ARMS
+
+L=dict(zip(MODES,('Final state','Charge + energy','Dense distribution')))
+def num(x): return f'{x:,}'
+def sec(x):return f'{x:.4g}'
+def seq(xs):return ' → '.join(map(str,xs))
+def ratio(r):
+    if not r:return '—'
+    lo,hi=r['ci']
+    return f"{r['ratio']:.3f}× [{lo:.3f}, {hi:.3f}]"
+def short(r):
+    return f"{r['ratio']:.3f}×" if r else '—'
+
+
+def joint(lines,log,proofs,runs,frozen):
+    levels=[]
+    scores=[]
+    grow=[]
+    trials=[]
+    evidence=['# Development and timing records for the three architectures','',
+              'Final results on the unchanged wider test. The main report defines the three services, estimators and reference checks.','',
+              '## Global phase-space functions','',
+              'Projection permits an exact best coefficient vector for each reference snapshot. The rollout solves the reduced equations. Each error is the worst over development cases and applicable outputs. The common error is the larger of the charge and electric energy errors.']
+    picks=read('three_config.json')['diagnostic']
+    for d,meta in frozen.items():
+        p=int(d)
+        tag=meta['tag']
+        raw=runs[tag]
+        s=proofs[tag]['summary']
+        basis=s['floors']
+        f=s['choices'].get('Factor')
+        label='Factor_'+picks[d]
+        extra=' × '.join(picks[d].split('_'))
+        levels.append([2*p,tag,len(raw['train'][0]),pct(s['span']),extra,pct(basis[label]),' × '.join(f.split('_')[1:]),num(np.prod(list(map(int,f.split('_')[1:])))),pct(basis[f]),pct(s['roll'][f+'_64']['worst'])])
+        cohort=sorted({int(k.split('_')[1]) for k in basis if k.startswith('Global')})
+        for n in cohort:
+            z=f'Global_{n}'
+            models=sorted([k for k in basis if k.startswith(z+'_')],key=lambda k:int(k.split('_')[2]))
+            passed=[k for k in models if basis[k]<=.01]
+            reach=s['choices'].get(z)
+            last=models[-1]
+            score=s['roll'][last+'_64']
+            grow.append([2*p,n,num(4*n),num(int(last.split('_')[-1])),pct(basis[last]),pct(score['dense']),pct(score['common']),
+                         passed[0].split('_')[-1] if passed else '—',reach.split('_')[-1] if reach else '—',sec(s['timing'][z])])
+            for key in models:
+                m=s['roll'][key+'_64']
+                trials.append([2*p,n,key.split('_')[-1],pct(basis[key]),pct(m['dense']),pct(m['common']),pct(m['worst']),m['cases']])
+        for model in ('Product',f,*[s['choices'][k] for k in s['choices'] if k.startswith('Global')]):
+            for bits in (32,64):
+                k=f'{model}_{bits}'
+                steps=[s['tuned'][k+'_'+m] for m in MODES]
+                scores.append([2*p,model,bits,*[t or '—' for t in steps],raw['trials'][k]['steps'] or '—',pct(s['roll'][k]['worst'])])
+    table(evidence,['Dimensions','Training cases','R','Projection','Dense rollout','Common rollout','Worst','Cases scored'],trials)
+    r=runs[frozen['1']['tag']]
+    n=len(r['params'])
+    base=len(runs['wMore1']['train'])
+    steps=max(map(int,r['trials']['Product_64']['attempts']))
+    note=(f"We regenerated the full training fields and measured the span on {n} development cases per dimension. With {base} runs and all {base*4} training snapshots the best possible global errors were {seq(a[3] for a in levels)}. "
+          'The fit uses the target-grid norm and permits independent coefficients at each output time. The diagnostic factor ranks test a different space. They combine any retained position mode with any retained joint velocity mode.')
+    lines.extend(['### Representation and evolution','',note,''])
+    log.extend(['',note,''])
+    cols=['Dimensions','Job tag','Inputs','Global span floor','Diagnostic ranks','Factor floor','Selected ranks','Unknowns','Selected floor','Worst rollout']
+    table(lines,cols,levels)
+    table(log,cols,levels)
+    lines.extend([f"Floors refer to the distribution at the requested side. Rollout also checks both observables at {4*steps} total steps in double precision. We selected the smallest passing number of factor coefficients on the registered rank menu. We skipped ranks whose projection alone failed. The velocity basis contains the constant for charge conservation.",'',
+                  '### How many global functions suffice?','',
+                  'For each training size the first two rollout columns describe the largest available rank. The next columns give the first tested rank meeting the projection target alone and the first passing all rollout targets. A dash means no pass. The complete rank curves are in the [development record](THREE-MENU.md).',''])
+    cols=['Dimensions','Runs','Snapshots','Rank cap','Floor at cap','Dense at cap','Common at cap','First floor pass','First rollout pass','Setup s']
+    table(lines,cols,grow)
+    table(log,cols,grow)
+    lines.extend(['The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.','',
+                  r'$$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global bank}.$$','',
+                  'Here the departure from equilibrium is $h$, the learned position and velocity modes are $X$ and $V$, and the fixed matrices $C_i$ represent entire phase-space functions. A global update can still be expensive even for a short vector. The compact factor model evolves every entry of $A$ independently. The product method instead has a spatial grid and separate per-axis velocity modes.','',
+                  '### Development step choices','',
+                  f"The final-state column counts total RK4 steps. The other columns count steps per output interval. Joint requires the full trajectories and both observables at the same step count. The last column checks the original {steps*4} total steps before bisection. Each service uses its own integer bisection down to an adjacent miss. In both precisions we used the representation selected by the double-precision sweep.",''])
+    table(lines,['Dimensions','Model','Bits','Final','Common','Dense','Joint','Original worst'],scores)
+    return evidence
+
+
+def development_details(items,runs,proofs,frozen):
+    items+=['## Factor ranks','',
+            'Ranks are position and joint velocity counts. We evaluate every floor. A blank rollout means the floor already failed or a smaller passing model had already been found. The worst rollout includes charge and energy.']
+    rows=[]
+    for d,z in frozen.items():
+        r=proofs[z['tag']]['summary']
+        for k,b in r['floors'].items():
+            if not k.startswith('Factor'):continue
+            _,x,v=k.split('_')
+            a=r['roll'].get(k+'_64')
+            rows.append([2*int(d),int(x)*int(v),x,v,pct(b),pct(a['worst']) if a else '—'])
+    table(items,['Dimensions','Unknowns','Position','Velocity','Projection','Worst rollout'],sorted(rows))
+    items+=['## Step brackets','',
+            'Each setting must pass all development cases. The lower count is rejected as soon as a case fails. Its reported error can be a lower bound. Steps count full steps to final state or steps per requested interval.']
+    rows=[]
+    for d,z in frozen.items():
+        r=runs[z['tag']]
+        for k,t in r['tuning'].items():
+            num0=t['steps']
+            a=t['attempts']
+            passed=pct(np.max(a[str(num0)])) if num0 else '—'
+            lower=str(num0-1) if num0 else max(a,key=int)
+            bad=pct(np.max(a[lower])) if a.get(lower) else '—'
+            rows.append([2*int(d),k,num0 or '—',passed,lower,bad])
+    table(items,['Dimensions','Model_bits_service','Pass','Worst','Lower','Observed miss'],rows)
+
+
+def setup(frozen,proofs,d,config):
+    costs=proofs[frozen[d]['tag']]['summary']['timing']
+    method=config['method']
+    if method=='Global':return costs[method+'_'+str(config['trains'])]
+    return costs[method] if method in ARMS else 0.
+
+
+def selected(item):
+    return item['key'].rsplit('_',2)[0]
+
+
+def all_times(evidence,doc,proof):
+    evidence+=['## Timed settings','',
+               'Identifiers give method, source sizes, bits, steps, service and batch. For Product use position side and per-axis velocity rank. Factor gives joint ranks. Global gives rank and training runs. Grid identifiers give position and velocity sides. State counts total steps. Common and dense count steps per interval. Slow counts clocks over three times the within-group median.','']
+    for d,s in proof['summary'].items():
+        evidence.append(f"### {2*int(d)} dimensions")
+        rows=[]
+        for k,c in sorted(s['entries'].items()):
+            q=c['errors']
+            rows.append([k,sec(c['ms']),pct(np.median(q)),pct(max(q)),sum(v>.01 for v in q),c['slow'],
+                         ' / '.join(map(pct,c['parts'])) if c['mode']=='common' else '—'])
+        table(evidence,['Identifier','ms per query','Median','Worst','Misses','Slow','Charge / energy'],rows)
+    evidence+=['## Matched results by method and global-bank training size','',
+               'Rows with a missing ratio failed on at least one test case. We report the observed error of the setting minimizing the worst error among failures. Grid32 and Grid64 constrain the grid precision. Conservative applies a diagnostic reference margin. The other rows use the original threshold.']
+    for d,panels in doc['panels'].items():
+        rows=[]
+        for b,sets in panels.items():
+            for m,choices in sets.items():
+                for method,r in choices.items():
+                    rows.append([b,L[m],method,selected(r),num(r['unknowns']),sec(r['ms']),pct(r['peak']),ratio(r['ratio'])])
+        evidence.append(f'### {2*int(d)} dimensions')
+        table(evidence,['Batch','Output','Group','Setting','Unknowns','ms','Worst','Grid / setting'],rows)
+
+
+def compare(lines,log,doc,proofs,frozen):
+    panels=doc['panels']
+    results=[]
+    for d,sets in panels.items():
+        s=proofs[frozen[d]['tag']]['summary']
+        rows=[]
+        for m in MODES:
+            for model in (*ARMS,'Grid'):
+                if model not in sets['2'][m]:
+                    rr=max((k for k in s['floors'] if k.startswith('Global')),key=lambda k:tuple(map(int,k.split('_')[1:])))
+                    _,n,R=rr.split('_')
+                    rows.append([L[m],model,n,num(int(R)),'Dev miss','—','—','—','—','—'])
+                    continue
+                r=sets['2'][m][model]
+                one=sets['1'][m][model]
+                rows.append([L[m],model,r['trains'],num(r['unknowns']),selected(r),pct(r['peak']),sec(r['ms']),ratio(r['ratio']),sec(one['ms']),pct(one['peak'])])
+        caption=f"### {2*int(d)} dimensions"
+        lines.extend([caption,'',f"![Per-query cost at equal batch size](figures/three_{2*int(d)}d.png)",''])
+        header=['Output','Method','Runs','Unknowns','Pair setting','Worst','Pair ms','Grid / method','Single ms','Single worst']
+        table(lines,header,rows)
+        log.append(caption)
+        table(log,header,rows)
+        if '64' in sets:
+            results.extend([[2*int(d),L[m],method,num(r['unknowns']),sec(r['ms']),pct(r['peak']),ratio(r['ratio'])]
+                            for m in MODES for method in (*ARMS,'Grid') if (r:=sets['64'][m].get(method))])
+    lines+=['### Larger equal batches','',
+            'Every solver fits the larger batch in the first two dimensions tested. The largest six-dimensional source limits the common batch under the memory rule. Each batch repeats the same cases.']
+    table(lines,['Dimensions','Output','Method','Unknowns','ms per query','Worst','Grid / method'],results)
+
+
+def growth(lines,log,doc,proofs,frozen):
+    lines+=['### What grows with dimension','',
+            'Each sequence goes from lowest to highest dimension. Equal pairs determine the selected settings. Setup is the measured cost of data generation and fitting, including operator construction and first-use compilation where incurred. Global setup includes the initial joint support plus the indicated training prefix and final global fit. It excludes discarded smaller global fits. Setup times are budgets from the development jobs. Grid methods need no training. We exclude static solver setup and JIT compilation from online clocks on both sides.','']
+    rows=[]
+    for m in MODES:
+        for name in (*ARMS,'Grid'):
+            q=[z['2'][m].get(name) for z in doc['panels'].values()]
+            def series(f):
+                return seq('—' if r is None or not r['ok'] else f(str(i+1),r) for i,r in enumerate(q))
+            rows.append([L[m],name,series(lambda d,r:num(r['unknowns'])),series(lambda d,r:sec(r['ms'])),
+                         series(lambda d,r:num(r['trains'])),series(lambda d,r:sec(setup(frozen,proofs,d,r))) if name!='Grid' else 'No training'])
+    header=['Output','Method','Unknowns','ms per query','Training runs','Setup s']
+    table(lines,header,rows)
+    table(log,header,rows)
+
+
+def build(lines,log,proofs,runs):
+    frozen=read('checks/three_freeze.json')
+    section=['','## Three reduced models on the same wide family','',
+             'We retained the earlier family, four output times and all reference meshes. The same test inputs had already been measured in the preceding study. Their earlier results and the verifier’s estimates were known. All model fitting, rank selection and step bisection in this follow-up used training and development only. We froze the resulting settings and hashes before rerunning the test cohort. This is a controlled repeat on known cases.','']
+    log.extend(['','## Three reduced models on the same wide family',''])
+    evidence=joint(section,log,proofs,runs,frozen)
+    development_details(evidence,runs,proofs,frozen)
+    if 'xTime' in proofs:
+        doc=read('checks/three_matched.json')
+        final(section,lines,log,doc,proofs,runs,frozen)
+        all_times(evidence,doc,proofs['xTime'])
+    evidence+=['## Glossary','',
+               '- R counts global basis functions. The projection floor allows exact coefficients. Rollout uses the computed coefficients. A rank counts independent basis directions.',
+               '- Common returns charge density and mean electric-field energy. Dense returns distributions. State stops at the native final state.',
+               '- Product means a position grid and per-axis velocity factors. Factor uses separate position and joint velocity POD spaces. Global advances one coefficient per complete phase-space function.',
+               '- Batches group queries in one compiled call. Brackets are paired bootstrap intervals. A ratio above one favors the listed reduced method. Time in ms means milliseconds per query.',
+               '- FFT and Delta advance the full distribution and perturbation by spectral splitting. A suffix 4 denotes fourth-order composition. Rank4 adds a rank cap. Real uses a local stencil and Lin evolves independent linear waves.']
+    emit('THREE-MENU.md',evidence)
+    lines.extend(section)

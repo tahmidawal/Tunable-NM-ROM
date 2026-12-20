@@ -270,7 +270,7 @@ def search(r,refs,key,args,kind,bits,full=False):
 
 def run(r,_):
     p=int(r['panel'][-1])
-    extra=r['panel']=='trioL42'
+    extra=r['panel'] in ('trioL42','trioL43')
     grid=GRID+(768,1536) if extra else GRID
     levels=LEVEL+(2048,2560,3072,4096,5120,6144) if extra else LEVEL
     train=training(p,max(grid))

@@ -139,6 +139,9 @@ def generate():
     if "wMore3" in proofs:
         from report_wide import build
         build(lines,log,proofs,runs)
+    if Path('checks/three_freeze.json').exists():
+        from report_three import build as compare_models
+        compare_models(lines,log,proofs,runs)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -162,6 +165,15 @@ def generate():
     records={p.parent.name:int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt')}
     extra={k:v for k,v in records.items() if k.startswith(('uN','rN','rL','rT','more','ob')) or k in ('sym','fOrder')}
     warm={k:v for k,v in records.items() if k[0]=='s' and k[1].isupper()}
+    three={k:v for k,v in records.items() if k.startswith('x')}
+    if three:
+        usage+=f" The three-model follow-up used {len(three)} jobs and {sum(three.values())/3600:.4f} GPU-hours, including exclusions."
+        for k in sorted(three):
+            if k not in proofs:
+                rec=Path(f'runs/{k}/accounting.txt').read_text().split('|')
+                msg=f"Excluded job {rec[0]} ({k}) after {three[k]} seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks."
+                lines.extend(['',msg])
+                log.extend(['',msg])
     wide={k:v for k,v in records.items() if k[0]=="w" and k[1].isupper()}
     usage+=f" The wider one-period study used {len(wide)} jobs and {sum(wide.values())/3600:.4f} GPU-hours, including all exploratory runs."
     for k,v in wide.items():
@@ -177,7 +189,7 @@ def generate():
             failed=f"Excluded {k}, job {job} ({v} seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison."
             log+=['',failed]
             lines+=['',failed]
-    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values()))/3600:.4f} GPU-hours."
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)-len(three)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values())-sum(three.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
@@ -191,7 +203,7 @@ def generate():
         note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
         lines.append(note)
         log.append(note)
-    log.append("Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The wider comparison fixes the bank time step and precision. A lower-cost bank would need fresh test data after retuning. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include nonlinear saturation, transfer to larger output grids, and whether the product basis can be compressed further. The original wider comparison fixed the product time step and precision. The follow-up reuses its test inputs. A fresh external cohort remains open. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")

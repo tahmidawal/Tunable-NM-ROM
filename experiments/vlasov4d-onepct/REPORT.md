@@ -1473,12 +1473,17 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [wScan23](runs/wScan23/output/result.json) | 8494109 | NVIDIA H200 | 378 | c38c9f814bfb | 1.1e-16 | 256 | 138 |
 | [wScan33](runs/wScan33/output/result.json) | 8494110 | NVIDIA H200 | 649 | c38c9f814bfb | 5.6e-17 | 182 | 110 |
 | [wScan43](runs/wScan43/output/result.json) | 8494111 | NVIDIA H200 | 433 | c38c9f814bfb | 1.1e-16 | 114 | 62 |
+| [xFit1](runs/xFit1/output/result.json) | 8494935 | NVIDIA H200 | 123 | 689531f8b0e8 | 2e-14 | 24 | 24 |
+| [xFit2](runs/xFit2/output/result.json) | 8494934 | NVIDIA H200 | 150 | 689531f8b0e8 | 7.7e-15 | 24 | 24 |
+| [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
 
-All 62,444 swapped-case checks and 61,371 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 62,516 swapped-case checks and 61,443 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 4.02e-11.
 
+
+Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 60 jobs used 25.1189 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 64 jobs used 25.4986 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 4 jobs and 0.3797 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

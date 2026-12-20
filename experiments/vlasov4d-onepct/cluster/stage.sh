@@ -64,7 +64,7 @@ fi
 duration=$(printf '%02d:%02d:00' "$((minutes/60))" "$((minutes%60))")
 (cd "$D"
  sed "s@JOBDIR@$NS/$A@g;s/ATTEMPT/$A/g;s/GPU_TYPE/$gpu/g;s/MEMORY/$mem/;s/DURATION/$duration/;s/PANEL/$panel/" job.in > run.sbatch
- if [[ $panel == symL || $panel == obtestL || $panel == moretestL || $panel == focus* || $panel == pilot* || $panel == learn* || $panel == race* ]] && [[ $gpu == a100 ]]; then
+ if [[ $panel == trioL43 || $panel == symL || $panel == obtestL || $panel == moretestL || $panel == focus* || $panel == pilot* || $panel == learn* || $panel == race* ]] && [[ $gpu == a100 ]]; then
   sed -i "/^#SBATCH --gres=/a #SBATCH --constraint=a100-80G" run.sbatch
  fi
  bash -n run.sbatch

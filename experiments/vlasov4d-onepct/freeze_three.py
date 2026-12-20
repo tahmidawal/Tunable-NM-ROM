@@ -5,7 +5,7 @@ from audit import write,sha
 
 
 def select():
-    return ['xFit1','xPlus2','xFit3']
+    return ['xFit1','xPlus2','xChunk3']
 
 
 def freeze(check):

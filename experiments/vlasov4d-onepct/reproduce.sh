@@ -20,7 +20,9 @@ for a in bL bT bNr cL fitN longN fOrder obfit sym obtest morefit moretest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
 for a in runs/[ru][NLT][0-9]* runs/s[A-Z]* runs/w[A-Z]* runs/x[A-Z]*; do
-  if test -f "$a/output/COMPLETE"; then
+  if [[ "$a" == runs/xFit3 ]]; then
+    (cd "$a"; sha256sum -c MANIFEST.sha256 LOGS.sha256 PULL.sha256 --quiet; grep -qi 'out of memory' logs/*.err)
+  elif test -f "$a/output/COMPLETE"; then
     "$PY" audit.py "${a#runs/}" "${args[@]}"
   elif test -f "$a/accounting.txt"; then
     (cd "$a"; sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256; if test -s PULL.sha256; then sha256sum --quiet -c PULL.sha256; fi)

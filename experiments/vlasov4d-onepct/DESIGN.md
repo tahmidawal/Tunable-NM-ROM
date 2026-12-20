@@ -309,3 +309,7 @@ Representation eligibility requires all 24 development cases to pass the W stand
 ## R1a · 4D development extension before test
 
 The 4D global bank passed projection at the first cap but missed evolution. Check whether a larger training set makes it pass in this dimension before timing. Retain the first job. In a separate H200 allocation (limit two hours) use the identical protocol and support, regenerate all three original training prefixes as a replication, then continue the same stream to 768 and 1,536 runs. Add global ranks 2,048, 2,560, 3,072, 4,096, 5,120 and 6,144 up to the data rank, retaining the numerical cap. Use this extended job for the 4D selection regardless of outcome. The original 2D and 6D menus remain as registered. No timing job or new test draw has occurred.
+
+## R1b · Memory recovery in six dimensions
+
+Reject the entire first 6D fit (xFit3, job 8494933). The GPU allocator twice reported running out of memory requesting another 17.09 GiB buffer after the product search. A continued run is still excluded. Regenerate the identical training stream and references in a new allocation, xChunk3. Keep the first 24 runs in six blocks of four. Apply normalization, projections and the Gram products blockwise, retaining the same covariance, architecture, rank menus, precision and step selection. Charge both allocations. Allow up to another six hours within the remaining budget.

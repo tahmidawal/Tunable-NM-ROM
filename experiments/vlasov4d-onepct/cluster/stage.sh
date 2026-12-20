@@ -31,7 +31,7 @@ if [[ $panel == obtestL || $panel == morefitL || $panel == moretestL ]]; then
 fi
 if [[ $panel == timetrioL ]]; then
  for pair in "checks/wide_shortlist.json shortlist.json" "checks/three_freeze.json freeze.json" \
-          "runs/xFit1/output/learned.npz learned1.npz" "runs/xPlus2/output/learned.npz learned2.npz" "runs/xFit3/output/learned.npz learned3.npz"; do
+          "runs/xFit1/output/learned.npz learned1.npz" "runs/xPlus2/output/learned.npz learned2.npz" "runs/xChunk3/output/learned.npz learned3.npz"; do
    read -r from to <<< "$pair"
    git show "$commit:experiments/vlasov4d-onepct/$from" > "$D/$to"
    cmp "$from" "$D/$to"

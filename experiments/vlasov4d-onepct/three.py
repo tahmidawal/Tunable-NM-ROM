@@ -139,15 +139,16 @@ def normalized(y):
 def factors(p,y):
     r,m=max(RANKS[p][0]),max(RANKS[p][1])
     x,v=w.REF[p]
-    u=y.reshape(-1,x**p,v**p)
+    blocks=y if isinstance(y,list) else [y]
+    u=[a.reshape(-1,x**p,v**p) for group in blocks for a in group]
     def cov(a):
         a=normalized(a)
         return (a@a.transpose(0,2,1)).sum(0)
     A=jax.jit(cov)
-    gram=sum(A(block) for block in j.split(u,len(u)//4))
+    gram=sum(A(block) for block in u)
     X=j.linalg.eigh(gram)[1][:,::-1][:,:r]
     # Joint velocity POD from spatial scores. The constant is always retained.
-    Z=(X.T@normalized(u)).reshape(-1,v**p)
+    Z=j.concatenate([(X.T@normalized(a)).reshape(-1,v**p) for a in u])
     Z=Z-Z.mean(1,keepdims=True)
     if p==3:
         O=j.asarray(np.random.default_rng(2026122810+p).normal(size=(len(Z.T),m+64)))
@@ -202,9 +203,10 @@ def exact_span(y,refs,p):
     x,v=w.REF[p]
     P=j.asarray(cold.cardinal(x,N)[0])
     H=j.asarray(cold.cardinal(v,N)[0])
-    M=j.concatenate([w.dm.project(a,P,H,0.,0.).reshape(4,-1) for a in y])
-    G=M@M.T
-    T=j.stack([h.reshape(4,-1)@M.T for h,_ in refs])
+    blocks=y if isinstance(y,list) else [y]
+    M=[j.concatenate([w.dm.project(a,P,H,0.,0.).reshape(4,-1) for a in block]) for block in blocks]
+    G=j.block([[u@v.T for v in M] for u in M])
+    T=j.stack([j.concatenate([h.reshape(4,-1)@v.T for v in M],1) for h,_ in refs])
     return G,T
 
 
@@ -288,9 +290,9 @@ def run(r,_):
     jax.clear_caches()
     study.burn()
     start=now()
-    y=t.make_data(p,train[:24])
+    y=[t.make_data(p,train[i:i+4]) for i in range(0,24,4)]
     end=now()
-    Q,_=pod.learn(y)
+    Q,_=pod.learn([a for block in y for a in block])
     product_ops=jax.block_until_ready(cast(product(p,Q),64))
     r['timing']['Product']=now()-start
     for bits in (64,32):
@@ -302,7 +304,7 @@ def run(r,_):
     begin=now()
     X,V=jax.block_until_ready(factors(p,y))
     ops=jax.block_until_ready(operators(p,X,V))
-    data=compress(y,X,V).block_until_ready()
+    data=j.concatenate([compress(block,X,V) for block in y]).block_until_ready()
     r['timing']['Factor']=end-start+now()-begin
     r['timing']['train24']=end-start
     np.savez_compressed(OUT/'learned.npz',X=np.asarray(X),V=np.asarray(V),Q=Q)

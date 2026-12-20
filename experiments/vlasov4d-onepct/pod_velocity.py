@@ -26,7 +26,7 @@ def covariance(y):
 
 
 def learn(y):
-    v=y.shape[-1]
+    v=y[0].shape[-1]
     C=np.mean([np.asarray(covariance(h)) for h in y],0)
     U=np.linalg.qr(np.column_stack([np.ones(v),np.eye(v)[:,1:]]))[0][:,1:]
     lam,V=np.linalg.eigh(U.T@C@U)

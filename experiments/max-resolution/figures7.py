@@ -48,7 +48,7 @@ def overview(panels,rule,fb,folder):
     title='Which method reaches the common grid sooner?'
     fig.text(.04,.93,title,weight='bold',size=24)
     prefix='Optimistic replacements' if fb else 'Blind evaluation'
-    fig.text(.04,.871,f"{prefix}   /   {RULE[rule]} ≤ {100*A7['target']:g}%   /   standard time divided by model time   /   one H200 per comparison",color=GREY,size=16)
+    fig.text(.04,.871,f"{prefix}   /   Target {RULE[rule].lower()} ≤ {100*A7['target']:g}%   /   standard time divided by model time   /   one H200 per comparison",color=GREY,size=16)
     for i,(p,k) in enumerate(items):
         a=p.pair(k,rule,fb)
         ax.text(-.12,i+.5,a.label,ha='right',va='center',size=15,weight='bold')
@@ -82,8 +82,8 @@ def scale(p,k,rule,fb,folder):
     ax=fig.add_axes([.079,.41,.258,.365])
     bx=fig.add_axes([.427,.41,.55,.365])
     state='Optimistic replacement' if fb else 'Blind evaluation'
-    fig.text(.05,.932,base.label+'   /   '+state+'   /   '+RULE[rule]+f" ≤ {100*A7['target']:g}%",size=24,weight='bold')
-    fig.text(.05,.878,f"One H200   ·   median milliseconds per query   ·   both output operators start on side {p.K}   ·   the common operation is timed separately on each side",size=15,color=GREY)
+    fig.text(.05,.932,base.label+'   /   '+state+'   /   Target '+RULE[rule].lower()+f" ≤ {100*A7['target']:g}%",size=24,weight='bold')
+    fig.text(.05,.878,f"One H200   ·   median milliseconds per query   ·   both methods start the same output operation on side {p.K}   ·   each pays its own measured time",size=15,color=GREY)
     fig.text(.055,.824,'Work before output',size=17,weight='bold')
     fig.text(.40,.824,'How much time goes to returning the requested grid?',size=17,weight='bold')
     a,b=base.a,base.b

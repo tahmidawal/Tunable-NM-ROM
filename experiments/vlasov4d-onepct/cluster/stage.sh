@@ -1,7 +1,7 @@
 #!/bin/bash
 source "$(dirname "$0")/common.sh"
 panel=$2 gpu=$3 minutes=$4 mem=$5
-[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|fields)[LTN][0-9]*$ ]]
+[[ $panel =~ ^(diag|model|match|order|dim|train|long|common|fields|obfit|obtest|sym)[LTN][0-9]*$ ]]
 [[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
 test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
 D=stage/$A
@@ -21,6 +21,12 @@ case "$panel" in
 esac
 git show "$commit:experiments/$model/weights.npz" > "$D/weights.npz"
 cmp "../$model/weights.npz" "$D/weights.npz"
+if [[ $panel == obtestL ]]; then
+ for d in 1 2 3; do
+  git show "$commit:experiments/vlasov4d-onepct/runs/obfit/output/bank$d.npz" > "$D/bank$d.npz"
+  cmp "runs/obfit/output/bank$d.npz" "$D/bank$d.npz"
+ done
+fi
 if [[ $panel == longN ]]; then
  git show "$commit:experiments/vlasov4d-onepct/runs/fitN/output/weights.npz" > "$D/extended.npz"
  cmp runs/fitN/output/weights.npz "$D/extended.npz"

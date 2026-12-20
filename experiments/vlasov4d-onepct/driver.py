@@ -19,7 +19,9 @@ def main(attempt, panel):
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', rows=[])
-    if panel.startswith(('common','fields')):
+    if panel in ('obfitL','obtestL','symL'):
+        import oblique as study
+    elif panel.startswith(('common','fields')):
         import revision as study
     elif panel.startswith('diag'):
         import diagnose as study

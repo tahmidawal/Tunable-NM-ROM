@@ -56,7 +56,7 @@ def generate():
     if Path('checks/warm.json').exists():
         from report_warm import answer
         nonlinear=answer(read('checks/warm.json'))
-        lines.extend(['',nonlinear,''])
+        lines.extend(["", "**[Nonlinear dimension study](#coupled-nonlinear-counterstreams)**", "", nonlinear, "The final-state advantage grows with dimension. The dense-output advantage peaks in the middle dimension on the largest grid. The online timings exclude training and quadrature assembly.", ""])
         log.extend(['',nonlinear,''])
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']

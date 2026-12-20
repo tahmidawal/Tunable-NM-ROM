@@ -1,5 +1,5 @@
 #!/bin/bash
-# CPU analysis only. All input paths are read-only in check mode.
+# CPU analysis only. Restore missing large archives from verified mirror copies.
 set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:---check}
@@ -27,6 +27,7 @@ for a in runs/[ru][NLT][0-9]* runs/s[A-Z]*; do
   fi
 done
 "$PY" match_warm.py "${args[@]}"
+"$PY" verify_selection.py "${args[@]}"
 "$PY" revise.py "${args[@]}"
 if test -s checks/bL.json && test -s checks/bT.json && test -s checks/bNr.json; then
   "$PY" matched.py "${args[@]}"

@@ -16,7 +16,10 @@ At side 160, cold beams gave 2.253× [2.233, 2.260] at 1% and 3.629× [3.611, 3.
 On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The oblique family reduces to linear waves and cannot test the proposed dimension law.
 
 
-**Provisional until the largest side is replayed.** On the nonlinear counterstreams, the worst test errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 24 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.82× → 22.6× the tensor bank time for the final state and 1.25× → 1.8× → 2.87× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
+**[Nonlinear dimension study](#coupled-nonlinear-counterstreams)**
+
+For the 12 fresh nonlinear counterstream cases, each at 3 output sizes, worst errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 32 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.92× → 24.1× the tensor bank time for the final state and 1.16× → 1.67× → 1.43× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
+The final-state advantage grows with dimension. The dense-output advantage peaks in the middle dimension on the largest grid. The online timings exclude training and quadrature assembly.
 
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
@@ -805,15 +808,15 @@ Slopes fit log time against log output side over passing measurements at all siz
 
 ## Coupled nonlinear counterstreams
 
-The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The weights, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.
+The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The wave amplitudes $A_q$, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.
 
-$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q c_q e^{i q\cdot x}\right]. $$
+$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q A_q e^{i q\cdot x}\right]. $$
 
 The amplitude range is [0.862, 0.899], the wave number range is [0.353, 0.37] and the horizon is 1.2. The doubled wave has a different magnitude. Adjacent sums point across coordinates. The electric field acts on the evolving perturbation in the bank as well as the grid solvers. We retain the full quadratic term. Each dimension gets its own position and velocity factors, trained on fields from that dimension.
 
 $$ \dot c = (K L + J/K)c + H_{\rm quad}(c,c)/K . $$
 
-Here the new $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.
+Here $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.
 
 ### What had to grow
 
@@ -827,7 +830,7 @@ Here the new $c$ denotes the time-dependent coefficients, $K$ the wave number, $
 Each fit used 8 cases and 72 full fields. Data counts the original scalar values before compression. Data and fit times measure generation and learning in separate A100 jobs per dimension. Search seconds include assembling and testing the candidate equations, excluding development reference generation. These are individual training costs. We make no speed comparison across those allocations.
 At each architecture, choose the smallest passing even width and then the smallest passing rule at that width on 8 development cases. The tensor rule integrates all position and velocity axes by products. Sobol visits count repeated draws, with importance weighting in velocity. The Sobol cap is 4,194,304 visits at every dimension. The auxiliary field and velocity tables still have 32 points per axis. Sparse sampling of the integrals does not remove the exponential support tables, training fields or dense output.
 
-The first 6D model failed on development. Its best possible projection at width 24 missed by 1.1949%, and its best tensor rollout gave 1.1951%. Spatial compression discarded 0.0027666% of normalized training energy versus 0.00015662% in subsequent velocity compression. Increasing spatial directions from 96 to 192 at fixed velocity rank 128 brought the selected tensor rollout to 0.83128% at width 8. The larger alternative with velocity rank 192 also passed development with width 6 and 262,144 Sobol visits. The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.
+The first 6D model failed on development. Its minimum projection error at width 24 was 1.1949%, and its best tensor rollout gave 1.1951%. Spatial compression discarded 0.0027666% of normalized training energy versus 0.00015662% in subsequent velocity compression. Increasing spatial directions from 96 to 192 at fixed velocity rank 128 brought the selected tensor rollout to 0.83128% at width 8. The larger alternative with velocity rank 192 also passed development with width 6 and 262,144 Sobol visits. The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.
 
 The development sweep and each measured solver setting are in the [nonlinear menu](WARM-MENU.md).
 
@@ -844,13 +847,13 @@ Use the sum of squared perturbations over all positions and velocities. At final
 | 4 | 20 × 32 | 24 × 40 | 0.014395% | 0.0054383% | 7.3368%–8.0121% | 8.5427%–9.3571% | 1.2272%–1.3173% | 53.072% |
 | 6 | 16 × 24 | 20 × 32 | 0.018358% | 0.0051518% | 6.09%–6.6515% | 5.4004%–5.9276% | 0.29171%–0.3156% | 41.903% |
 
-The table uses the side-24 allocation. All allocations regenerate the same references. The space gap compares the reference with a finer solve. The time estimate uses the difference at half the step count divided by three. All checks were below 0.25% in space and 0.1% in time. The target is relative to the registered numerical reference. The uncertainty in that reference matters near the threshold.
+The table uses the side-32 allocation. All allocations regenerate the same references. The space gap compares the reference with a finer solve. The time estimate uses the difference at half the step count divided by three. All checks were below 0.25% in space and 0.1% in time. The target is relative to the registered numerical reference. The uncertainty in that reference matters near the threshold.
 
 ### Final state and dense output
 
-Each panel pairs 4 fresh cases with all methods on one H200 at fixed requested side. Sides reuse the cases. Choose the lowest median time subject to every case meeting 1% at each of the 4 positive times. Final-state error must also pass. Each method gets the same applicable source grids and step counts [4, 8, 16]. The grid winner can differ across the two services. Output sides smaller than a source still count the transfer. All matches are within the measured menu. The raw clocks in different allocations are unsuitable for direct comparison.
+Each panel pairs 4 fresh cases with all methods on one H200 at fixed requested side. Sides reuse the cases. Choose the lowest median time subject to every case meeting 1% at each of the 4 positive times. Final-state error must also pass. Each method gets the same applicable source grids and step counts [4, 8, 16]. The grid winner can differ across the two services. Output sides smaller than a source still count the transfer. All matches are within the measured menu. The raw clocks in different allocations are unsuitable for direct comparison. The target is a common ceiling. The achieved errors differ.
 
-Final state includes initialization and evolution. It stops before any reconstruction. That invocation is decoded outside the timer to check accuracy. The dense service initializes and advances again, delivering all fields. The bank uses cached basis factors on the requested grid. Grid methods use cached transfer matrices. These are synchronized warm device timings. Separate stage medians can differ slightly in sum from the total median.
+Final state includes initialization and evolution. It stops before any reconstruction. That invocation is decoded outside the timer to check accuracy. The dense service initializes and advances again, delivering all fields. The bank uses cached basis factors on the requested grid. Grid methods use cached transfer matrices. These are synchronized warm device timings. Init, Step and Decode or Transfer split the dense service in milliseconds. Separate stage medians can differ slightly in sum from the total median.
 
 The primary ratio divides grid time by the tensor bank time. Brackets give paired case-bootstrap percentile intervals with reselection, 2,000 draws and seed 20261211. These small samples do not capture hardware variability. The [full menu](WARM-MENU.md) includes both rules, all source and step choices, native and coarse matches, missed draws, full-distribution errors and outliers.
 
@@ -869,6 +872,12 @@ The primary ratio divides grid time by the tensor bank time. Brackets give paire
 | 24 | 4 | Tensor | 0.68343% | 0.76779% | 0.4842 | 0.1151 | 0.3618 | 0.1423 | 0.615 | 1.82× [1.62, 1.88] | 1.8× [1.67, 1.83] |
 | 24 | 6 | Sparse | 0.81103% | 0.86369% | 0.5555 | 0.1249 | 0.402 | 9.507 | 10.05 | 20.9× [19.3, 23.9] | 2.87× [2.86, 2.88] |
 | 24 | 6 | Tensor | 0.80732% | 0.85961% | 0.5146 | 0.1296 | 0.4145 | 9.512 | 10.06 | 22.6× [19.8, 23.9] | 2.87× [2.84, 2.89] |
+| 32 | 2 | Sparse | 0.57222% | 0.68394% | 0.4514 | 0.1085 | 0.3577 | 0.1122 | 0.5733 | 1.12× [1.08, 1.14] | 1.14× [1.08, 1.2] |
+| 32 | 2 | Tensor | 0.70603% | 0.75685% | 0.4319 | 0.1077 | 0.3438 | 0.1122 | 0.5618 | 1.17× [1.1, 1.17] | 1.16× [1.16, 1.19] |
+| 32 | 4 | Sparse | 0.7108% | 0.72707% | 0.4358 | 0.1154 | 0.3587 | 0.1703 | 0.6414 | 1.98× [1.95, 2.07] | 1.76× [1.71, 1.77] |
+| 32 | 4 | Tensor | 0.68341% | 0.76779% | 0.4481 | 0.1114 | 0.3518 | 0.1749 | 0.6761 | 1.92× [1.49, 2] | 1.67× [1.41, 1.82] |
+| 32 | 6 | Sparse | 0.81102% | 0.86368% | 0.5133 | 0.1217 | 0.3968 | 52.12 | 52.69 | 22.4× [21.6, 23] | 1.44× [1.43, 1.44] |
+| 32 | 6 | Tensor | 0.80731% | 0.8596% | 0.4773 | 0.114 | 0.3897 | 52.08 | 52.98 | 24.1× [20.3, 24.6] | 1.428× [1.426, 1.43] |
 
 
 | Side | Dimensions | Final winner | Final ms | Worst | Dense winner | Dense ms | Worst | Init | Step | Transfer |
@@ -879,8 +888,37 @@ The primary ratio divides grid time by the tensor bank time. Brackets give paire
 | 24 | 2 | Real_40_48_8 | 0.5362 | 0.36076% | Real_40_48_8 | 0.7459 | 0.36076% | 0.1904 | 0.438 | 0.1285 |
 | 24 | 4 | Real_16_24_8 | 0.8806 | 0.94971% | Real_16_24_8 | 1.108 | 0.94971% | 0.1784 | 0.8007 | 0.1481 |
 | 24 | 6 | FFT_10_20_8 | 11.63 | 0.73776% | FFT_10_20_8 | 28.82 | 0.73776% | 0.8566 | 13.03 | 14.93 |
+| 32 | 2 | Real_40_48_8 | 0.5035 | 0.36003% | Real_32_32_8 | 0.651 | 0.42718% | 0.1483 | 0.4962 | 0.009869 |
+| 32 | 4 | Real_16_24_8 | 0.8611 | 0.94973% | Real_16_24_8 | 1.126 | 0.94973% | 0.1617 | 0.7927 | 0.1798 |
+| 32 | 6 | FFT_10_20_8 | 11.5 | 0.73772% | FFT_10_20_8 | 75.66 | 0.73772% | 0.8144 | 12.91 | 61.9 |
 
 Each key gives the method, position side, velocity side and number of steps. FFT is spectral Strang splitting, Delta evolves the perturbation with the equilibrium shift, and Real moves the distribution by a direct stencil. Rank projects the perturbation onto a separated position and velocity representation after each step. It uses rank capped at 48, with RankHi capped at 128 on the largest dimension. Both reconstruct before each update. Their costs include dense transport and recompression. An optimized dynamical low-rank solver remains untested.
+
+#### 32 points per axis
+
+![Paired times and worst errors at side 32](figures/warm-32.png)
+
+
+| Dimensions | Solver | Final choice | ms | Worst | Final ratio | Dense choice | ms | Worst | Dense ratio |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | Delta | Delta_20_24_8 | 0.7179 | 0.78361% | 1.66× [1.57, 1.73] | Delta_20_24_8 | 0.9716 | 0.78361% | 1.73× [1.68, 1.74] |
+| 2 | FFT | FFT_20_24_8 | 0.7027 | 0.7836% | 1.63× [1.52, 1.71] | FFT_32_32_8 | 0.8702 | 0.35822% | 1.55× [1.48, 1.57] |
+| 2 | Lin | miss | — | 76.446% | — | miss | — | 76.446% | — |
+| 2 | Rank | Rank_20_24_8 | 2.568 | 0.7836% | 5.95× [5.67, 6.35] | Rank_20_24_8 | 2.763 | 0.7836% | 4.92× [4.82, 5.01] |
+| 2 | Real | Real_40_48_8 | 0.5035 | 0.36003% | 1.17× [1.1, 1.17] | Real_32_32_8 | 0.651 | 0.42718% | 1.16× [1.16, 1.19] |
+| 4 | Delta | Delta_16_24_8 | 1.135 | 0.35056% | 2.53× [1.94, 2.64] | Delta_12_24_8 | 1.499 | 0.96021% | 2.22× [1.87, 2.42] |
+| 4 | FFT | FFT_12_24_8 | 1.113 | 0.9602% | 2.48× [1.9, 2.6] | FFT_12_20_8 | 1.473 | 0.99238% | 2.18× [1.91, 2.34] |
+| 4 | Lin | miss | — | 53.072% | — | miss | — | 53.072% | — |
+| 4 | Rank | Rank_20_24_16 | 12.67 | 0.99739% | 28.3× [19.5, 28.9] | Rank_20_24_16 | 13.06 | 0.99739% | 19.3× [14.8, 20.5] |
+| 4 | Real | Real_16_24_8 | 0.8611 | 0.94973% | 1.92× [1.49, 2] | Real_16_24_8 | 1.126 | 0.94973% | 1.67× [1.41, 1.82] |
+| 6 | Delta | Delta_10_20_8 | 11.58 | 0.73776% | 24.3× [20.5, 24.8] | Delta_10_20_8 | 75.73 | 0.73776% | 1.429× [1.427, 1.431] |
+| 6 | FFT | FFT_10_20_8 | 11.5 | 0.73772% | 24.1× [20.3, 24.6] | FFT_10_20_8 | 75.66 | 0.73772% | 1.428× [1.426, 1.43] |
+| 6 | Lin | miss | — | 41.903% | — | miss | — | 41.903% | — |
+| 6 | Rank | miss | — | 4.237% | — | miss | — | 4.237% | — |
+| 6 | RankHi | RankHi_12_20_8 | 46.48 | 0.80922% | 97.4× [66.1, 99.8] | RankHi_12_20_8 | 112.8 | 0.80922% | 2.13× [1.91, 2.13] |
+| 6 | Real | Real_12_24_8 | 38.03 | 0.95715% | 79.7× [67.3, 81.7] | Real_12_24_8 | 111.9 | 0.95715% | 2.11× [2.11, 2.12] |
+
+For a miss, the error column gives the smallest observed worst error. There is no equal-accuracy ratio for that arm.
 
 #### 24 points per axis
 
@@ -942,14 +980,39 @@ At side 16, final-state ratios were 1.12× → 1.99× → 24.2× and dense ratio
 
 At side 24, final-state ratios were 1.17× → 1.82× → 22.6× and dense ratios were 1.25× → 1.8× → 2.87×.
 
-At side 24 the fastest passing results in milliseconds were as follows. Errors for every entry appear in the paired tables above.
+At side 32, final-state ratios were 1.17× → 1.92× → 24.1× and dense ratios were 1.16× → 1.67× → 1.43×.
+
+At side 32 the primary tensor bank and the fastest qualifying grid took the following times in milliseconds. Errors for every entry appear in the paired tables above.
 
 | Dimensions | Bank final | Bank decode | Bank dense | Grid final | Grid dense |
 |---|---|---|---|---|---|
-| 2 | 0.4596 | 0.1214 | 0.5975 | 0.5362 | 0.7459 |
-| 4 | 0.4842 | 0.1423 | 0.615 | 0.8806 | 1.108 |
-| 6 | 0.5146 | 9.512 | 10.06 | 11.63 | 28.82 |
+| 2 | 0.4319 | 0.1122 | 0.5618 | 0.5035 | 0.651 |
+| 4 | 0.4481 | 0.1749 | 0.6761 | 0.8611 | 1.126 |
+| 6 | 0.4773 | 52.08 | 52.98 | 11.5 | 75.66 |
 
+
+#### How sensitive is the trend to case selection?
+
+A second, descriptive check recomputed 840 ratio and interval records from raw repetitions using scalar medians. It enumerated 256 ordered resamples (35 distinct case multisets) in each panel. The table shows the entire observed range over those draws for the primary ratio. It can flag sensitivity to individual cases. It cannot predict how new parameters or GPU allocations would behave.
+
+
+| Side | Service | 2D | 4D | 6D | Medians rise throughout | Ordered even at extremes |
+|---|---|---|---|---|---|---|
+| 16 | Final state | 1.08–1.13× | 1.91–2.03× | 15.3–25.2× | yes | yes |
+| 16 | Four dense outputs | 1.16–1.3× | 1.69–1.82× | 10.7–11.5× | yes | yes |
+| 24 | Final state | 1.05–1.27× | 1.62–1.88× | 19.8–23.9× | yes | yes |
+| 24 | Four dense outputs | 1.1–1.33× | 1.67–1.83× | 2.84–2.89× | yes | yes |
+| 32 | Final state | 1.1–1.18× | 1.49–2× | 20.3–24.6× | yes | yes |
+| 32 | Four dense outputs | 1.16–1.19× | 1.41–1.82× | 1.43–1.43× | no | no |
+
+
+With the shared 1% ceiling, the median grid-to-bank ratio rose at both dimension increases for the final state at every side and for dense output at sides 16, 24. At 32 points per axis in 6D, the bank spent 52.08 of 52.98 ms on decoding. The dense grid winner spent 61.9 of 75.66 ms transferring fields. A final-state comparison answers a different question from the cost to return every grid value.
+
+At the largest side the dense median fell from 1.67× to 1.43× between the last two dimensions. Resampling ranges overlap. The final-state ratio in the largest dimension was 24.1× [20.3, 24.6], compared with 1.428× [1.426, 1.43] for dense output. The grid evolved 8,000,000 source values to deliver 1,073,741,824 values per field. Spectral and Delta times were effectively tied there. The lower-dimensional final-state differences are fractions of a millisecond and include dispatch overhead.
+
+Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 16,777,216 tensor sites or 65,536 → 65,536 → 1,048,576 Sobol visits. Training used 92,160 → 29,491,200 → 4,076,863,488 scalar values. The timing trend supports an advantage for advancing this small coefficient vector as dimension grows. It does not establish linear sample growth. Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. These short runs with fixed phases cannot determine an asymptotic law.
+
+Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.
 
 ## What happens over a longer cold-beam transient?
 
@@ -1011,6 +1074,7 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [sPilot](runs/sPilot/output/result.json) | 8493422 | NVIDIA A100 80GB PCIe | 62 | cb4ccebb16e7 | 5.6e-17 | 24 | 24 |
 | [sRace16](runs/sRace16/output/result.json) | 8493551 | NVIDIA H200 | 1544 | 5d746961b3eb | 2.2e-15 | 1740 | 1740 |
 | [sRace24](runs/sRace24/output/result.json) | 8493550 | NVIDIA H200 | 1709 | 5d746961b3eb | 2.6e-15 | 1680 | 1680 |
+| [sRace32](runs/sRace32/output/result.json) | 8493549 | NVIDIA H200 | 2568 | 5d746961b3eb | 8.5e-15 | 1680 | 1680 |
 | [sWide3](runs/sWide3/output/result.json) | 8493481 | NVIDIA A100 80GB PCIe | 183 | b16075978889 | 3.2e-12 | 2 | 2 |
 | [sym](runs/sym/output/result.json) | 8491831 | NVIDIA A100 80GB PCIe | 3630 | 7ee2934ab7b1 | 6.8e-13 | 1908 | 1908 |
 | [uN0](runs/uN0/output/result.json) | 8492068 | NVIDIA A100 80GB PCIe | 5038 | b93bb8e5c26f | 1.6e-14 | 2563 | 2563 |
@@ -1018,11 +1082,11 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [uN2](runs/uN2/output/result.json) | 8492067 | NVIDIA A100 80GB PCIe | 5665 | b93bb8e5c26f | 1.2e-14 | 1914 | 1914 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 57,855 swapped-case checks and 57,855 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 59,535 swapped-case checks and 59,535 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 42 jobs used 22.1258 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 10 jobs and 1.1494 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 43 jobs used 22.8392 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

@@ -7,7 +7,7 @@ At side 160, cold beams gave 2.253× [2.233, 2.260] at 1% and 3.629× [3.611, 3.
 On additive waves, a one-pair grid with the same extension beat the bank in 9 of 9 comparisons. On oblique waves, the initial bank missed in 6 dimensions with 1.6631% worst error. The separate replication reached 0.39882% worst in 2 dimensions, 0.72371% worst in 4 dimensions, 0.48786% worst in 6 dimensions. The linearized solver was fastest in 9 of 9 panels. The oblique family reduces to linear waves and cannot test the proposed dimension law.
 
 
-**Provisional until the largest side is replayed.** On the nonlinear counterstreams, the worst test errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 24 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.82× → 22.6× the tensor bank time for the final state and 1.25× → 1.8× → 2.87× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
+For the 12 fresh nonlinear counterstream cases, each at 3 output sizes, worst errors were 0.85961% with tensor quadrature and 0.86369% with Sobol sampling. At 32 points per axis, moving through 2 → 4 → 6 dimensions, the cheapest qualifying grid solver took 1.17× → 1.92× → 24.1× the tensor bank time for the final state and 1.16× → 1.67× → 1.43× for dense output. The minimum final share in new nonzero modes was 6.09%. Even the most accurate linearized configuration had at least 41.897% worst-case error.
 
 The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
@@ -199,7 +199,7 @@ The bank never beat the fastest eligible comparator.
 A linearized solver beat the bank at 2D/12, 2D/16, 2D/24, 4D/12, 4D/16, 4D/24, 6D/12, 6D/16, 6D/24.
 The one-pair nonlinear grid beat the bank in 9 of 9 panels at the shared target.
 
-The first 6D model failed on development. Its best possible projection at width 24 missed by 1.1949%, and its best tensor rollout gave 1.1951%. Spatial compression discarded 0.0027666% of normalized training energy versus 0.00015662% in subsequent velocity compression. Increasing spatial directions from 96 to 192 at fixed velocity rank 128 brought the selected tensor rollout to 0.83128% at width 8. The larger alternative with velocity rank 192 also passed development with width 6 and 262,144 Sobol visits. The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.
+The first 6D model failed on development. Its minimum projection error at width 24 was 1.1949%, and its best tensor rollout gave 1.1951%. Spatial compression discarded 0.0027666% of normalized training energy versus 0.00015662% in subsequent velocity compression. Increasing spatial directions from 96 to 192 at fixed velocity rank 128 brought the selected tensor rollout to 0.83128% at width 8. The larger alternative with velocity rank 192 also passed development with width 6 and 262,144 Sobol visits. The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.
 
 On the H200 the largest common even side was 32. The four-frame protocol budgeted 128.14 GB after reserving workspace. XLA estimated 122.48 GB at side 32 and 176.01 GB at 34. All native planning arms ran at 32 on open cases. Streaming individual frames could change this limit.
 
@@ -207,20 +207,30 @@ At side 16, final-state ratios were 1.12× → 1.99× → 24.2× and dense ratio
 
 At side 24, final-state ratios were 1.17× → 1.82× → 22.6× and dense ratios were 1.25× → 1.8× → 2.87×.
 
-Side 24, tensor bank and fastest qualifying grid, in ms.
+At side 32, final-state ratios were 1.17× → 1.92× → 24.1× and dense ratios were 1.16× → 1.67× → 1.43×.
+
+Side 32, tensor bank and fastest qualifying grid, in ms.
 
 | Dimensions | Bank final | Bank decode | Bank dense | Grid final | Grid dense |
 |---|---|---|---|---|---|
-| 2 | 0.4596 | 0.1214 | 0.5975 | 0.5362 | 0.7459 |
-| 4 | 0.4842 | 0.1423 | 0.615 | 0.8806 | 1.108 |
-| 6 | 0.5146 | 9.512 | 10.06 | 11.63 | 28.82 |
+| 2 | 0.4319 | 0.1122 | 0.5618 | 0.5035 | 0.651 |
+| 4 | 0.4481 | 0.1749 | 0.6761 | 0.8611 | 1.126 |
+| 6 | 0.4773 | 52.08 | 52.98 | 11.5 | 75.66 |
 
+
+With the shared 1% ceiling, the median grid-to-bank ratio rose at both dimension increases for the final state at every side and for dense output at sides 16, 24. At 32 points per axis in 6D, the bank spent 52.08 of 52.98 ms on decoding. The dense grid winner spent 61.9 of 75.66 ms transferring fields. A final-state comparison answers a different question from the cost to return every grid value.
+
+At the largest side the dense median fell from 1.67× to 1.43× between the last two dimensions. Resampling ranges overlap. The final-state ratio in the largest dimension was 24.1× [20.3, 24.6], compared with 1.428× [1.426, 1.43] for dense output. The grid evolved 8,000,000 source values to deliver 1,073,741,824 values per field. Spectral and Delta times were effectively tied there. The lower-dimensional final-state differences are fractions of a millisecond and include dispatch overhead.
+
+Selected widths were 6 → 6 → 8. Offline integration used 576 → 65,536 → 16,777,216 tensor sites or 65,536 → 65,536 → 1,048,576 Sobol visits. Training used 92,160 → 29,491,200 → 4,076,863,488 scalar values. The timing trend supports an advantage for advancing this small coefficient vector as dimension grows. It does not establish linear sample growth. Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. These short runs with fixed phases cannot determine an asymptotic law.
+
+Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.
 
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst. The harder perturbation criterion would fail. Even fitting every answer separately gives 1.1306% worst error relative to the perturbation. Increasing only the number of time steps cannot fix that representation limit.
 
-All 57,855 swapped-case checks and 57,855 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
+All 59,535 swapped-case checks and 59,535 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
 
@@ -228,7 +238,7 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search.
 Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, generalization of sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 42 jobs used 22.1258 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 10 jobs and 1.1494 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 43 jobs used 22.8392 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
-Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840.
+Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491585, 8491252, 8491255, 8492109, 8492340, 8491591, 8491817, 8490479, 8491547, 8491542, 8491544, 8491545, 8491543, 8491622, 8491546, 8491541, 8493517, 8493482, 8493449, 8493450, 8493451, 8493422, 8493551, 8493550, 8493549, 8493481, 8491831, 8492068, 8492083, 8492067, 8491840.
 Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

@@ -19,6 +19,8 @@ def interval(match,bank='Tensor'):
     z=match[bank]
     if z['ratio'] is None: return '—'
     lo,hi=z['ci']
+    if f'{lo:.3g}'==f'{hi:.3g}':
+        return f"{z['ratio']:.4g}× [{lo:.4g}, {hi:.4g}]"
     return f"{z['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"
 
 
@@ -37,7 +39,7 @@ def answer(doc):
     all_panels=[p for panel in panels.values() for p in panel.values()]
     assert all(p['quality']['pass'] for p in all_panels)
     peak={name:max(p['cells'][p['banks'][name]]['worst'] for p in all_panels) for name in BANKS}
-    return (('**Provisional until the largest side is replayed.** ' if int(n)<read('checks/sCap.json')['summary']['side'] else '')+f"On the nonlinear counterstreams, the worst test errors were {pct(peak['Tensor'])} with tensor quadrature and {pct(peak['Sparse'])} with Sobol sampling. "
+    return (('**Provisional until the largest side is replayed.** ' if int(n)<read('checks/sCap.json')['summary']['side'] else '')+f"For the {sum(p['cases'] for p in groups.values())} fresh nonlinear counterstream cases, each at {len(panels)} output sizes, worst errors were {pct(peak['Tensor'])} with tensor quadrature and {pct(peak['Sparse'])} with Sobol sampling. "
             f"At {n} points per axis, moving through {ds} dimensions, the cheapest qualifying grid solver took "
             f"{trajectory(panels,n,'solve')} the tensor bank time for the final state and {trajectory(panels,n,'dense')} for dense output. "
             f"The minimum final share in new nonzero modes was {pct(min(p['quality']['coupling'] for p in all_panels))}. "
@@ -55,12 +57,12 @@ def training(lines,log,proofs,runs):
     eq=runs['sPilot']
     box=read('report_config.json')['warm']
     lines+=['','## Coupled nonlinear counterstreams','',
-            'The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The weights, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.','',
-            r'$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q c_q e^{i q\cdot x}\right]. $$','',
+            'The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The wave amplitudes $A_q$, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.','',
+            r'$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q A_q e^{i q\cdot x}\right]. $$','',
             f"The amplitude range is {box['a']}, the wave number range is {box['k']} and the horizon is {eq['T']}. "
             "The doubled wave has a different magnitude. Adjacent sums point across coordinates. The electric field acts on the evolving perturbation in the bank as well as the grid solvers. We retain the full quadratic term. Each dimension gets its own position and velocity factors, trained on fields from that dimension.",'',
             r'$$ \dot c = (K L + J/K)c + H_{\rm quad}(c,c)/K . $$','',
-            'Here the new $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.','',
+            'Here $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.','',
             '### What had to grow','']
     rows=[]
     for d,name in FITS.items():
@@ -80,7 +82,7 @@ def training(lines,log,proofs,runs):
                   f"The Sobol cap is {max(r['sparse']):,} visits at every dimension. The auxiliary field and velocity tables still have {box['support']} points per axis. "
                   "Sparse sampling of the integrals does not remove the exponential support tables, training fields or dense output."])
     s=proofs['sWide3']['summary']
-    text=(f"The first {a['d']*2}D model failed on development. Its best possible projection at width {max(a['width'])} missed by {pct(initial['floors'][str(max(a['width']))])}, "
+    text=(f"The first {a['d']*2}D model failed on development. Its minimum projection error at width {max(a['width'])} was {pct(initial['floors'][str(max(a['width']))])}, "
           f"and its best tensor rollout gave {pct(q['peak'])}. Spatial compression discarded {pct(initial['spatial_loss'])} of normalized training energy versus "
           f"{pct(initial['velocity_loss'])} in subsequent velocity compression. Increasing spatial directions from {box['initial_cap']} to {runs['sWide3']['caps'][0]} "
           f"at fixed velocity rank {runs['sWide3']['caps'][1]} brought the selected tensor rollout to {pct(s['choice']['Tensor']['peak'])} at width {s['choice']['Tensor']['width']}. "
@@ -180,8 +182,8 @@ def detail(doc,lines,log,runs):
             '', '### Final state and dense output','',
             f"Each panel pairs {first['cases']} fresh cases with all methods on one H200 at fixed requested side. Sides reuse the cases. Choose the lowest median time subject to every case meeting {pct(doc['target'])} at each of the {cfg['frames']} positive times. Final-state error must also pass. "
             f"Each method gets the same applicable source grids and step counts {cfg['steps']}. The grid winner can differ across the two services. Output sides smaller than a source still count the transfer. "
-            "All matches are within the measured menu. The raw clocks in different allocations are unsuitable for direct comparison.",
-            '', 'Final state includes initialization and evolution. It stops before any reconstruction. That invocation is decoded outside the timer to check accuracy. The dense service initializes and advances again, delivering all fields. The bank uses cached basis factors on the requested grid. Grid methods use cached transfer matrices. These are synchronized warm device timings. Separate stage medians can differ slightly in sum from the total median.',
+            "All matches are within the measured menu. The raw clocks in different allocations are unsuitable for direct comparison. The target is a common ceiling. The achieved errors differ.",
+            '', 'Final state includes initialization and evolution. It stops before any reconstruction. That invocation is decoded outside the timer to check accuracy. The dense service initializes and advances again, delivering all fields. The bank uses cached basis factors on the requested grid. Grid methods use cached transfer matrices. These are synchronized warm device timings. Init, Step and Decode or Transfer split the dense service in milliseconds. Separate stage medians can differ slightly in sum from the total median.',
             '', f"The primary ratio divides grid time by the tensor bank time. Brackets give paired case-bootstrap percentile intervals with reselection, {doc['B']:,} draws and seed {doc['seed']}. These small samples do not capture hardware variability. The [full menu](WARM-MENU.md) includes both rules, all source and step choices, native and coarse matches, missed draws, full-distribution errors and outliers.",'']
     rows=[]
     for n,panel in panels.items():
@@ -232,7 +234,7 @@ def detail(doc,lines,log,runs):
         ff=z['cells'][z['matches']['solve']['Any_all']['key']]
         gg=z['cells'][z['matches']['dense']['Any_all']['key']]
         rows.append([d,ms(c['solve'][0]),ms(c['dense'][3]),ms(c['dense'][0]),ms(ff['solve'][0]),ms(gg['dense'][0])])
-    lines+=['',f"At side {nmax} the fastest passing results in milliseconds were as follows. Errors for every entry appear in the paired tables above."]
+    lines+=['',f"At side {nmax} the primary tensor bank and the fastest qualifying grid took the following times in milliseconds. Errors for every entry appear in the paired tables above."]
     table(lines,['Dimensions','Bank final','Bank decode','Bank dense','Grid final','Grid dense'],rows)
     log+=['',f"Side {nmax}, tensor bank and fastest qualifying grid, in ms."]
     table(log,['Dimensions','Bank final','Bank decode','Bank dense','Grid final','Grid dense'],rows)
@@ -244,6 +246,63 @@ def section(lines,log,proofs,runs):
         doc=read('checks/warm.json')
         menu(doc,proofs,runs)
         detail(doc,lines,log,runs)
+        inference(doc,lines,log,proofs)
     else:
         menu(dict(panels={},target=read('report_config.json')['target']),proofs,runs)
         lines+=['','**Provisional.** Training and development are complete. Paired test measurements are pending.']
+
+
+def inference(doc,lines,log,proofs):
+    panels=doc['panels']
+    n=max(panels,key=int)
+    groups=panels[n]
+    last=groups[max(groups,key=int)]
+    census=read('checks/warm_selection.json')
+    info=census[n][max(groups,key=int)]
+    verified=sum(z['checks'] for q in census.values() for z in q.values())
+    lines+=['','#### How sensitive is the trend to case selection?','',
+            f"A second, descriptive check recomputed {verified:,} ratio and interval records from raw repetitions using scalar medians. "
+            f"It enumerated {info['ordered']} ordered resamples ({info['multisets']} distinct case multisets) in each panel. "
+            "The table shows the entire observed range over those draws for the primary ratio. It can flag sensitivity to individual cases. It cannot predict how new parameters or GPU allocations would behave.",'']
+    rows=[]
+    for side,series in census.items():
+        for service in COSTS:
+            bounds=[r['bounds'][service+'Tensor'] for r in series.values()]
+            clear=all(a[1]<b[0] for a,b in zip(bounds,bounds[1:]))
+            rr=[p['matches'][service]['Any_all']['Tensor']['ratio'] for p in panels[side].values()]
+            rise=all(a<b for a,b in zip(rr,rr[1:]))
+            rows.append([side,TITLES[service],*[f'{a:.3g}–{b:.3g}×' for a,b in bounds],
+                         'yes' if rise else 'no','yes' if clear else 'no'])
+    table(lines,['Side','Service',*[d+'D' for d in groups],'Medians rise throughout','Ordered even at extremes'],rows)
+    def pattern(service):
+        good=[row[0] for row in rows if row[1]==TITLES[service] and row[-2]=='yes']
+        return 'every side' if len(good)==len(panels) else 'sides '+', '.join(good) if good else 'no side'
+    b=last['cells'][last['banks']['Tensor']]
+    q=last['matches']['dense']['Any_all']
+    g=last['cells'][q['key']]
+    claim=(f"With the shared {pct(doc['target'])} ceiling, the median grid-to-bank ratio rose at both dimension increases for the final state at {pattern('solve')} and for dense output at {pattern('dense')}. "
+           f"At {n} points per axis in {max(groups,key=int)}D, the bank spent {ms(b['dense'][3])} of {ms(b['dense'][0])} ms on decoding. "
+           f"The dense grid winner spent {ms(g['dense'][3])} of {ms(g['dense'][0])} ms transferring fields. "
+           "A final-state comparison answers a different question from the cost to return every grid value.")
+    prev=groups[sorted(groups,key=int)[-2]]
+    dense4=prev['matches']['dense']['Any_all']['Tensor']
+    dense6=q['Tensor']
+    split=(f"At the largest side the dense median fell from {dense4['ratio']:.3g}× to {dense6['ratio']:.3g}× between the last two dimensions. "
+           f"Resampling ranges overlap. The final-state ratio in the largest dimension was {interval(last['matches']['solve']['Any_all'])}, "
+           f"compared with {interval(q)} for dense output. The grid evolved {g['points']:,} source values to deliver {int(n)**int(max(groups,key=int)):,} values per field. "
+           "Spectral and Delta times were effectively tied there. The lower-dimensional final-state differences are fractions of a millisecond and include dispatch overhead.")
+    trained=[proofs[tag]['summary'] for tag in FITS.values()]
+    seq=lambda key:join(f"{v['choice'][key]['nodes']:,}" for v in trained)
+    law=(f"Selected widths were {join(v['choice']['Tensor']['width'] for v in trained)}. "
+         f"Offline integration used {seq('Tensor')} tensor sites or {seq('Sparse')} Sobol visits. "
+         f"Training used {join(format(v['training']['values'],',') for v in trained)} scalar values. "
+         "The timing trend supports an advantage for advancing this small coefficient vector as dimension grows. It does not establish linear sample growth. "
+         "Each rule was chosen once per dimension and reused at every output side. No sample count versus output resolution was fitted. "
+         "The auxiliary tables and full training grids still grow by products. A native grid and a dense output each contain $n^d$ entries, but the winning grid may evolve many fewer entries. "
+         "These short runs with fixed phases cannot determine an asymptotic law.")
+    replay=(f"Each sealed job passed the reference and coupling gates. The replay rebuilt the nonlinear coefficient trajectory with NumPy, reconstructed raw samples, rescored the full fields using saved reference projections and norm blocks, checked the separate final-state invocations and rejected time shifts and case swaps. "
+            "Grid transfer checks use a second sample of the timed source state produced on the job. The replay does not recompute the reference solution. "
+            "Large archives have SHA256 entries and lossless XZ copies. The reproduction script verifies those copies and restores missing originals before checking the runs.")
+    for text in (claim,split,law,replay):
+        lines.extend(['',text])
+        log.extend(['',text])

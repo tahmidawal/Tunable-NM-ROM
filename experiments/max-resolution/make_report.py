@@ -119,6 +119,23 @@ def verification(stats):
                   for s in stats if 'replays' in s])
 
 
+def check_summary(panels,stats):
+    jobs=[s for s in stats if 'replays' in s]
+    admitted=sum(s['accepted'] for s in jobs)
+    rejected=sum(s['rejected'] for s in jobs)
+    assert sum(len(p.data['rows']) for p in panels)==admitted+rejected
+    samples=sum(s['replays'] for s in jobs)
+    gaps=[r['gap'] for p in panels for r in p.test if r['accepted'] and r['model']]
+    charts=1+sum(2*(1 if p.cfg.get('replication') else len(ROLES)) for p in panels)
+    return (f"The {len(jobs)} retained jobs contributed {admitted+rejected:,} measured settings. "
+            f"We admitted {admitted:,} and rejected {rejected}, including development screens. "
+            f"Across {samples:,} saved returns the largest job replay discrepancy was {max(s['job_max'] for s in jobs):.3g}. "
+            f"The largest independent local score difference was {max(s['local_max'] for s in jobs):.3g}. "
+            f"The smallest score changes for the wrong case and wrong time were {min(s['swap_min'] for s in jobs):.3g} and {min(s['shift_min'] for s in jobs):.3g}. "
+            f"The largest gap between the stage sum and the separately timed total was {pct(max(gaps))}. "
+            f"The report contains {charts} figures.")
+
+
 def exclusions(panels):
     rows=[]
     for p in panels:
@@ -256,11 +273,11 @@ def build(panels,stats):
         'A single case with peak relative error above unity also rejects the entire setting, even when the median looks good. '
         'Finite errors above the target can still be plotted when they pass these broader checks.',
         'The previous total-time graphic used different accuracy levels and GPU types. It cannot support a common-target speed claim. Here every speed comparison stays within one allocation. Neither native times nor earlier configurations imply that both methods attained equal error.',
-        '## Execution and verification',provenance,attempts(stats),gate,verification(stats)]
+        '## Execution and verification',check_summary(panels,stats),provenance,attempts(stats),gate,verification(stats)]
     report=['# How far can the solvers go on one H200?',*lead,*methodology,*[detail(p) for p in panels],GLOSSARY]
     log=['## '+META['date'],f"### Maximum resolution on H200 · {META['branch']}",
          extent(panels),decision(panels),cost_driver(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
-         attempts(stats),caveat,summary(panels),gate,verification(stats),failed(stats),exclusions(panels),
+         attempts(stats),caveat,summary(panels),check_summary(panels,stats),gate,verification(stats),failed(stats),exclusions(panels),
          'The primary count includes both family B models and excludes the post-data extensions. The primary Burgers cube comparator missed on held-out cases. The fresh-case replication is a separate sensitivity check. '
          'The earlier mixed-accuracy total plot cannot substantiate a common-target speedup. The new Burgers decoder pays for on-demand feature evaluation. '
          'Open questions include denser scoring, larger held-out cohorts, and extending the native methods past their time and memory reservations. '
@@ -281,6 +298,9 @@ def main():
         for name,contents in artifacts.items():
             (dest/name).write_text(contents)
         files=sorted(p.relative_to(dest) for p in dest.rglob('*') if p.is_file())
+        assert {p for p in files if p.suffix=='.png'}=={
+            Path(s.split('](',1)[1][:-1]) for s in artifacts['REPORT.md'].splitlines() if s.startswith('![')}
+        assert len(artifacts['points.csv'].splitlines())==1+sum(len(p.data['rows']) for p in panels)
         for p in files:
             if args.check:
                 assert p.read_bytes()==(dest/p).read_bytes(),p

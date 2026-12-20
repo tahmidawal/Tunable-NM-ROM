@@ -153,7 +153,7 @@ def load():
     panels={}
     for path in sorted(Path('runs').glob('*/job.id')):
         folder=path.parent
-        if folder.name.split("_")[0].endswith(("s","z","q")) or folder.name.startswith("cal_"):
+        if folder.name.split("_")[0].endswith(("s","z","q","p")) or folder.name.startswith("cal_"):
             continue
         stat=json.loads((folder/'verified.json').read_text())
         stats.append(stat)

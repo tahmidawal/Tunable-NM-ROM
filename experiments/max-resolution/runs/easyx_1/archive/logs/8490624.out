@@ -1,0 +1,249 @@
+host=pax011 source_commit=e7b5c82d5d94c1236a1cbe3bf812c350d2c44394 job=8490624
+10.235.106.28:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA H200, GPU-d946c08a-d430-8330-dba3-53137277b17c, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+begin cell0000 Model 256 256 10 model dev
+end cell0000 True 0.0007948095284438037 10.952777520287782
+begin cell0001 Model 256 256 20 model dev
+end cell0001 True 0.0005340967568234144 15.041092061437666
+begin cell0002 Model 256 256 40 model dev
+end cell0002 True 7.807199945421837e-05 40.609745075926185
+begin cell0003 CNAB2 16 128 5 search dev
+end cell0003 True 0.029279270421921653 1.0773309622891247
+begin cell0004 CNAB2 16 128 10 search dev
+end cell0004 True 0.008056513368506114 1.1206694762222469
+begin cell0005 FD-FFT 16 128 5 search dev
+end cell0005 True 0.09843685285481024 1.7221765010617673
+begin cell0006 FD-FFT 16 128 10 search dev
+end cell0006 True 0.09177579442098052 3.059318463783711
+begin cell0007 FD-FFT 16 128 20 search dev
+end cell0007 True 0.09160859914288222 2.380446530878544
+begin cell0008 FD-FFT 16 128 40 search dev
+end cell0008 True 0.09159271167681711 3.5192155046388507
+begin cell0009 FD-FFT 16 128 80 search dev
+end cell0009 True 0.0915914934104471 5.322605022229254
+begin cell0010 FD-FFT 16 128 160 search dev
+end cell0010 True 0.09159153102456696 8.99229699280113
+begin cell0011 FD-FFT 16 128 320 search dev
+end cell0011 True 0.09159158367929207 17.300395062193274
+begin cell0012 FD-FFT 16 128 640 search dev
+end cell0012 True 0.09159160229656735 31.154799973592162
+begin cell0013 FD-FFT 16 128 1280 search dev
+end cell0013 True 0.09159160763606071 60.75107597280294
+begin cell0014 FD-FFT 32 128 5 search dev
+end cell0014 True 0.02631272196434218 1.8659980269148946
+begin cell0015 FD-FFT 32 128 10 search dev
+end cell0015 True 0.017294501447315157 3.2237855484709144
+begin cell0016 FD-FFT 32 128 20 search dev
+end cell0016 True 0.018160249886912817 2.5423294864594936
+begin cell0017 FD-FFT 32 128 40 search dev
+end cell0017 True 0.01840612153083368 3.7929179961793125
+begin cell0018 FD-FFT 32 128 80 search dev
+end cell0018 True 0.018468290482151845 6.1505024787038565
+begin cell0019 FD-FFT 32 128 160 search dev
+end cell0019 True 0.018483873970514788 10.77177602564916
+begin cell0020 FD-FFT 32 128 320 search dev
+end cell0020 True 0.018487772213828465 19.730125030037016
+begin cell0021 FD-FFT 32 128 640 search dev
+end cell0021 True 0.01848874689775091 37.739788996987045
+begin cell0022 FD-FFT 32 128 1280 search dev
+end cell0022 True 0.01848899057325684 74.27682401612401
+begin cell0023 FD-FFT 64 128 5 search dev
+end cell0023 True 0.02821458493380879 1.7730665858834982
+begin cell0024 FD-FFT 64 128 10 search dev
+end cell0024 True 0.004353774839966356 2.044678956735879
+begin cell0025 MGPCG 16 128 5 search dev
+end cell0025 True 0.09843685282223355 3.058030502870679
+begin cell0026 MGPCG 16 128 10 search dev
+end cell0026 True 0.09177579710018863 4.159601521678269
+begin cell0027 MGPCG 16 128 20 search dev
+end cell0027 True 0.09160860134334836 7.347978476900607
+begin cell0028 MGPCG 16 128 40 search dev
+end cell0028 True 0.09159271341095426 11.127642937935889
+begin cell0029 MGPCG 16 128 80 search dev
+end cell0029 True 0.09159149483613456 20.596340007614344
+begin cell0030 MGPCG 16 128 160 search dev
+end cell0030 True 0.0915915322746195 39.84110796591267
+begin cell0031 MGPCG 16 128 320 search dev
+end cell0031 True 0.0915915848358472 78.10384297044948
+begin cell0032 MGPCG 16 128 640 search dev
+end cell0032 True 0.09159160340491357 151.84080303879455
+begin cell0033 MGPCG 16 128 1280 search dev
+end cell0033 True 0.09159160871992825 304.97447098605335
+begin cell0034 MGPCG 32 128 5 search dev
+end cell0034 True 0.026312721997364293 4.7910280409269035
+begin cell0035 MGPCG 32 128 10 search dev
+end cell0035 True 0.017294501430465903 7.124657975509763
+begin cell0036 MGPCG 32 128 20 search dev
+end cell0036 True 0.018160249471118217 11.547372560016811
+begin cell0037 MGPCG 32 128 40 search dev
+end cell0037 True 0.018406121090589908 21.40952297486365
+begin cell0038 MGPCG 32 128 80 search dev
+end cell0038 True 0.01846829007509599 37.409486540127546
+begin cell0039 MGPCG 32 128 160 search dev
+end cell0039 True 0.01848387358118523 73.03580804727972
+begin cell0040 MGPCG 32 128 320 search dev
+end cell0040 True 0.018487771835012837 142.79456197982654
+begin cell0041 MGPCG 32 128 640 search dev
+end cell0041 True 0.018488746524555302 285.5679369531572
+begin cell0042 MGPCG 32 128 1280 search dev
+end cell0042 True 0.01848908026094198 503.56137193739414
+begin cell0043 MGPCG 64 128 5 search dev
+end cell0043 True 0.028214584957945155 6.151566456537694
+begin cell0044 MGPCG 64 128 10 search dev
+end cell0044 True 0.004353774741967951 8.0092444550246
+begin cell0045 CG 16 128 5 search dev
+end cell0045 True 0.09843685255990291 5.0011579296551645
+begin cell0046 CG 16 128 10 search dev
+end cell0046 True 0.09177579435180527 5.90012245811522
+begin cell0047 CG 16 128 20 search dev
+end cell0047 True 0.09160859905884783 9.789205505512655
+begin cell0048 CG 16 128 40 search dev
+end cell0048 True 0.09159271242867636 16.731655516196042
+begin cell0049 CG 16 128 80 search dev
+end cell0049 True 0.09159149350509753 32.81028848141432
+begin cell0050 CG 16 128 160 search dev
+end cell0050 True 0.09159153103646137 62.15611600782722
+begin cell0051 CG 16 128 320 search dev
+end cell0051 True 0.09159158820308141 115.84112700074911
+begin cell0052 CG 16 128 640 search dev
+end cell0052 True 0.09159160342859449 228.45085605513304
+begin cell0053 CG 16 128 1280 search dev
+end cell0053 True 0.09159160791919888 456.7733305157162
+begin cell0054 CG 32 128 5 search dev
+end cell0054 True 0.026312721688183886 6.359759077895433
+begin cell0055 CG 32 128 10 search dev
+end cell0055 True 0.017294501191818728 10.112195508554578
+begin cell0056 CG 32 128 20 search dev
+end cell0056 True 0.01816024951339195 17.435115994885564
+begin cell0057 CG 32 128 40 search dev
+end cell0057 True 0.018406121629449664 31.911980535369366
+begin cell0058 CG 32 128 80 search dev
+end cell0058 True 0.018468291804559278 59.72108896821737
+begin cell0059 CG 32 128 160 search dev
+end cell0059 True 0.01848387413600347 115.23683200357482
+begin cell0060 CG 32 128 320 search dev
+end cell0060 True 0.0184877872253622 215.43239045422524
+begin cell0061 CG 32 128 640 search dev
+end cell0061 True 0.01848875065744099 415.6600584392436
+begin cell0062 CG 32 128 1280 search dev
+end cell0062 True 0.018488991514049202 802.9524559970014
+begin cell0063 CG 64 128 5 search dev
+end cell0063 True 0.02821458494494545 10.21221757400781
+begin cell0064 CG 64 128 10 search dev
+end cell0064 True 0.004353774771725419 16.637930530123413
+begin cell0065 Model 4096 4096 10 model test
+end cell0065 True 0.0009170524204878392 11.358877993188798
+begin cell0066 CNAB2 16 4096 10 coarse test
+end cell0066 True 0.00898361250002819 3.1697460217401385
+begin cell0067 FD-FFT 64 4096 10 coarse test
+end cell0067 True 0.005584882323663905 3.904817975126207
+begin cell0068 MGPCG 64 4096 10 coarse test
+end cell0068 True 0.005584882296205267 10.493475012481213
+begin cell0069 CG 64 4096 10 coarse test
+end cell0069 True 0.005584882186605991 18.45272199716419
+begin cell0070 Model 8192 8192 10 model test
+end cell0070 True 0.0009170524204877949 19.2668930394575
+begin cell0071 CNAB2 16 8192 10 coarse test
+end cell0071 True 0.00898361250002819 10.134359006769955
+begin cell0072 FD-FFT 64 8192 10 coarse test
+end cell0072 True 0.005584882323663905 11.647811043076217
+begin cell0073 MGPCG 64 8192 10 coarse test
+end cell0073 True 0.005584882296205267 18.164144945330918
+begin cell0074 CG 64 8192 10 coarse test
+end cell0074 True 0.005584882186605991 26.1237999657169
+begin cell0075 Model 16384 16384 10 model test
+end cell0075 True 0.000917052420487816 53.930272930301726
+begin cell0076 CNAB2 16 16384 10 coarse test
+end cell0076 True 0.00898361250002819 35.61354603152722
+begin cell0077 FD-FFT 64 16384 10 coarse test
+end cell0077 True 0.005584882323663905 40.63599195796996
+begin cell0078 MGPCG 64 16384 10 coarse test
+end cell0078 True 0.005584882296205267 47.22275701351464
+begin cell0079 CG 64 16384 10 coarse test
+end cell0079 True 0.005584882186605991 55.309923947788775
+begin cell0080 Model 32768 32768 10 model test
+end cell0080 True 0.0009170524204877574 188.04055091459304
+begin cell0081 CNAB2 16 32768 10 coarse test
+end cell0081 True 0.00898361250002819 139.31351399514824
+begin cell0082 FD-FFT 64 32768 10 coarse test
+end cell0082 True 0.005584882323663905 163.47071900963783
+begin cell0083 MGPCG 64 32768 10 coarse test
+end cell0083 True 0.005584882296205267 170.3372949268669
+begin cell0084 CG 64 32768 10 coarse test
+end cell0084 True 0.005584882186605991 178.39178000576794
+skip projected memory {'method': 'Model', 'mesh': 65536, 'side': 65536, 'steps': 10, 'dev': False, 'role': 'model', 'memory': {'bytes': {'dense output': 412316860416, 'initial field': 68719476736, 'slabs and Fourier coefficients': 4294967296}, 'total': 485331304448, 'limit': 133000000000}}
+skip projected memory {'method': 'CNAB2', 'mesh': 16, 'side': 65536, 'steps': 10, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 412316860416, 'initial field': 4096, 'coarse fields': 24576, 'scalar-frame transfer scratch': 68719476736, 'solver workspace estimate': 65536}, 'total': 481036431360, 'limit': 133000000000}}
+skip projected memory {'method': 'FD-FFT', 'mesh': 64, 'side': 65536, 'steps': 10, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 412316860416, 'initial field': 65536, 'coarse fields': 393216, 'scalar-frame transfer scratch': 68719476736, 'solver workspace estimate': 1048576}, 'total': 481037844480, 'limit': 133000000000}}
+skip projected memory {'method': 'MGPCG', 'mesh': 64, 'side': 65536, 'steps': 10, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 412316860416, 'initial field': 65536, 'coarse fields': 393216, 'scalar-frame transfer scratch': 68719476736, 'solver workspace estimate': 1048576}, 'total': 481037844480, 'limit': 133000000000}}
+skip projected memory {'method': 'CG', 'mesh': 64, 'side': 65536, 'steps': 10, 'dev': False, 'role': 'coarse', 'memory': {'bytes': {'dense output': 412316860416, 'initial field': 65536, 'coarse fields': 393216, 'scalar-frame transfer scratch': 68719476736, 'solver workspace estimate': 1048576}, 'total': 481037844480, 'limit': 133000000000}}
+begin cell0085 CNAB2 4096 4096 5 search dev
+end cell0085 True 0.03998095719829584 39.55720702651888
+begin cell0086 CNAB2 4096 4096 10 search dev
+end cell0086 True 0.004417762027110027 61.33997003780678
+begin cell0087 CNAB2 4096 4096 10 native test
+end cell0087 True 0.005914712753340101 61.34129699785262
+begin cell0088 CNAB2 4096 4096 640 continuity test
+end cell0088 True 7.219868834477214e-07 2807.6155530288815
+begin cell0089 FD-FFT 4096 4096 5 search dev
+end cell0089 True 0.039977197763542804 34.01756344828755
+begin cell0090 FD-FFT 4096 4096 10 search dev
+end cell0090 True 0.004417592290796931 63.03621950792149
+begin cell0091 FD-FFT 4096 4096 10 native test
+end cell0091 True 0.005914499538120951 63.21399100124836
+begin cell0092 FD-FFT 4096 4096 640 continuity test
+end cell0092 True 9.038113023597338e-07 3709.298442932777
+skip native and continuity budget cap {'method': 'MGPCG', 'side': 4096}
+skip native and continuity budget cap {'method': 'CG', 'side': 4096}
+begin cell0093 CNAB2 8192 8192 5 search dev
+end cell0093 True 0.03998095719829554 166.99477145448327
+begin cell0094 CNAB2 8192 8192 10 search dev
+end cell0094 True 0.004417762027109964 260.48675004858524
+begin cell0095 CNAB2 8192 8192 10 native test
+end cell0095 True 0.005914712753340047 259.8938790615648
+begin cell0096 CNAB2 8192 8192 640 continuity test
+end cell0096 True 7.219868834207631e-07 11919.740365003236
+begin cell0097 FD-FFT 8192 8192 5 search dev
+end cell0097 True 0.03998001729740121 143.27026752289385
+begin cell0098 FD-FFT 8192 8192 10 search dev
+end cell0098 True 0.004417719586553549 266.3193689659238
+begin cell0099 FD-FFT 8192 8192 10 native test
+end cell0099 True 0.00591465944403861 266.3079969352111
+begin cell0100 FD-FFT 8192 8192 640 continuity test
+end cell0100 True 6.527198647102017e-07 15816.938300034963
+skip native and continuity budget cap {'method': 'MGPCG', 'side': 8192}
+skip native and continuity budget cap {'method': 'CG', 'side': 8192}
+begin cell0101 CNAB2 16384 16384 5 search dev
+skip compiled memory {'method': 'CNAB2', 'mesh': 16384, 'side': 16384, 'steps': 5, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 25769803776, 'initial field': 4294967296, 'solver workspace estimate': 68719476736}, 'total': 98784247808, 'limit': 133000000000, 'compiler_bytes': 133143987208}}
+skip no eligible native schedule {'method': 'CNAB2', 'side': 16384}
+begin cell0101 CNAB2 16384 16384 640 continuity test
+skip compiled memory {'method': 'CNAB2', 'mesh': 16384, 'side': 16384, 'steps': 640, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 25769803776, 'initial field': 4294967296, 'solver workspace estimate': 68719476736}, 'total': 98784247808, 'limit': 133000000000, 'compiler_bytes': 133143987280}}
+begin cell0101 FD-FFT 16384 16384 5 search dev
+end cell0101 True 0.039980722220408944 595.2042749850079
+begin cell0102 FD-FFT 16384 16384 10 search dev
+end cell0102 True 0.004417751416564459 1122.5011100177653
+begin cell0103 FD-FFT 16384 16384 10 native test
+end cell0103 True 0.0059146994256698395 1122.2186610102654
+begin cell0104 FD-FFT 16384 16384 640 continuity test
+end cell0104 True 6.958651241444805e-07 67342.43650303688
+skip native and continuity budget cap {'method': 'MGPCG', 'side': 16384}
+skip native and continuity budget cap {'method': 'CG', 'side': 16384}
+skip projected memory {'method': 'CNAB2', 'mesh': 32768, 'side': 32768, 'steps': 5, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 103079215104, 'initial field': 17179869184, 'solver workspace estimate': 274877906944}, 'total': 395136991232, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'CNAB2', 'side': 32768}
+skip projected memory {'method': 'CNAB2', 'mesh': 32768, 'side': 32768, 'steps': 640, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 103079215104, 'initial field': 17179869184, 'solver workspace estimate': 274877906944}, 'total': 395136991232, 'limit': 133000000000}}
+skip projected memory {'method': 'FD-FFT', 'mesh': 32768, 'side': 32768, 'steps': 5, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 103079215104, 'initial field': 17179869184, 'solver workspace estimate': 274877906944}, 'total': 395136991232, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'FD-FFT', 'side': 32768}
+skip projected memory {'method': 'FD-FFT', 'mesh': 32768, 'side': 32768, 'steps': 640, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 103079215104, 'initial field': 17179869184, 'solver workspace estimate': 274877906944}, 'total': 395136991232, 'limit': 133000000000}}
+skip native and continuity budget cap {'method': 'MGPCG', 'side': 32768}
+skip native and continuity budget cap {'method': 'CG', 'side': 32768}
+skip native and continuity budget cap {'method': 'CNAB2', 'side': 65536}
+skip native and continuity budget cap {'method': 'FD-FFT', 'side': 65536}
+skip native and continuity budget cap {'method': 'MGPCG', 'side': 65536}
+skip native and continuity budget cap {'method': 'CG', 'side': 65536}
+ALL-DONE

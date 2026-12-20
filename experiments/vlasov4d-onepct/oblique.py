@@ -190,7 +190,7 @@ def forecast(op,params):
     return np.stack(result)
 
 
-def sweep(d,bank,params,dev,quick=False):
+def sweep(d,bank,params,dev,quick=False,archive=None):
     begin=perf_counter()
     outbasis={n:basis(bank,d,n) for n in dev}
     parts={}
@@ -210,6 +210,7 @@ def sweep(d,bank,params,dev,quick=False):
                 trials[key]=None
                 continue
             trial={}
+            if archive is not None: archive[key]=C
             for n,(h,amp,rem) in dev.items():
                 V=outbasis[n][:w]
                 pred=(C@V.reshape(w,-1)).reshape(h.shape)
@@ -243,7 +244,9 @@ def development(r):
         print(d,meta,flush=True)
         params=cases(d,'dev')
         dev=projections(d,params,SIDES)
-        study,C=sweep(d,bank,params,dev)
+        archive={}
+        study,C=sweep(d,bank,params,dev,archive=archive)
+        np.savez_compressed(p.OUT/f'sweep{d}.npz',**archive)
         print('selected',d,study['choice'],flush=True)
         np.savez_compressed(p.OUT/f'bank{d}.npz',**bank)
         np.savez_compressed(p.OUT/f'fit{d}.npz',**training)

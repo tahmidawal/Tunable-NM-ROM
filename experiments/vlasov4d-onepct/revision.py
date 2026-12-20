@@ -47,6 +47,9 @@ def dense(y,f,frames):
 
 def query(spec,kind,n,r,a,k):
     arm,x,v,t=spec
+    if kind=='N' and x==v==n:
+        import framewise
+        return framewise.query(spec,kind,n,r,a,k)
     frames=r['frames']
     if arm!='Real' and t>=frames: return g.query(spec,kind,n,r,a,k)
     steps=min(t,frames)
@@ -89,7 +92,7 @@ def measure(invoke,kind,y,n,k,d,archive):
     for rep in range(3):
         s.burn()
         times,f,C,info=invoke()
-        assert f.dtype==j.float64
+        assert f[0].dtype==j.float64
         per.append(times)
         obs=[]
         for ti in range(len(f)):

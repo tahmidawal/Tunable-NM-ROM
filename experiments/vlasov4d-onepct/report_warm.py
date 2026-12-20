@@ -1,0 +1,249 @@
+"""Generated, paired nonlinear dimension comparison. All measurements from audited records."""
+from pathlib import Path
+from report import pct,table,read,emit
+from match_warm import BANKS,COSTS,SCOPES
+
+FITS={2:'sFit1',4:'sFit2',6:'sWide3'}
+LABELS=dict(FFT='Spectral',Delta='Delta',Real='Real',Rank='Rank',RankHi='Higher rank',Lin='Linear')
+TITLES=dict(solve='Final state',dense='Four dense outputs')
+
+
+def join(values):
+    return ' → '.join(map(str,values))
+
+
+def ms(x): return f'{x:.4g}'
+
+
+def interval(match,bank='Tensor'):
+    z=match[bank]
+    if z['ratio'] is None: return '—'
+    lo,hi=z['ci']
+    return f"{z['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"
+
+
+def trajectory(panels,n,cost):
+    rows=panels[n].values()
+    ratio=[p['matches'][cost]['Any_all']['Tensor']['ratio'] for p in rows]
+    if None in ratio: return 'an incomplete match'
+    return join(f'{x:.3g}×' for x in ratio)
+
+
+def answer(doc):
+    panels=doc['panels']
+    n=max(panels,key=int)
+    groups=panels[n]
+    ds=join(groups)
+    all_panels=[p for panel in panels.values() for p in panel.values()]
+    assert all(p['quality']['pass'] for p in all_panels)
+    peak={name:max(p['cells'][p['banks'][name]]['worst'] for p in all_panels) for name in BANKS}
+    return (f"On the nonlinear counterstreams, the worst test errors were {pct(peak['Tensor'])} with tensor quadrature and {pct(peak['Sparse'])} with Sobol sampling. "
+            f"At {n} points per axis, moving through {ds} dimensions, the cheapest qualifying grid solver took "
+            f"{trajectory(panels,n,'solve')} the tensor bank time for the final state and {trajectory(panels,n,'dense')} for dense output. "
+            f"The minimum final share in new nonzero modes was {pct(min(p['quality']['coupling'] for p in all_panels))}. "
+            f"Even the most accurate linearized configuration had at least {pct(min(p['quality']['lin'] for p in all_panels))} worst-case error.")
+
+
+def training(lines,log,proofs,runs):
+    initial=proofs['sFit3']['summary']
+    larger=proofs['sDeep3']['summary']
+    a=runs['sFit3']
+    q=initial['choice']['Tensor']
+    cap=proofs['sCap']['summary']
+    n=cap['side']
+    next_n=min(int(i) for i in cap['peaks'] if int(i)>n)
+    eq=runs['sPilot']
+    box=read('report_config.json')['warm']
+    lines+=['','## Coupled nonlinear counterstreams','',
+            'The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The weights, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.','',
+            r'$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q c_q e^{i q\cdot x}\right]. $$','',
+            f"The amplitude range is {box['a']}, the wave number range is {box['k']} and the horizon is {eq['T']}. "
+            "The doubled wave has a different magnitude. Adjacent sums point across coordinates. The electric field acts on the evolving perturbation in the bank as well as the grid solvers. We retain the full quadratic term. Each dimension gets its own position and velocity factors, trained on fields from that dimension.",'',
+            r'$$ \dot c = (K L + J/K)c + H_{\rm quad}(c,c)/K . $$','',
+            'Here the new $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.','',
+            '### What had to grow','']
+    rows=[]
+    for d,name in FITS.items():
+        z=proofs[name]['summary']
+        info=z['training']
+        r=runs[name]
+        B,S=[z['choice'][k] for k in BANKS]
+        rows.append([d,' × '.join(map(str,r['mesh'])),f"{info['values']:,}",f"{info['values']*8/1e9:.5g}",
+            f"{info['codes']:,}",ms(info['data_seconds']),ms(info['fit_seconds']),ms(r['search_seconds']),
+            f"{B['width']} / {S['width']}",f"{B['nodes']:,}",f"{S['nodes']:,}",f"{box['support']**(d//2):,}"])
+    table(lines,['Dimensions','Train sides x, v','Training values','GB f64','Stored codes','Data s','Fit s','Search s','Widths tensor / Sobol','Tensor sites','Sobol visits','Field sites'],rows)
+    r=runs['sFit1']
+    lines.extend([f"Each fit used {len(r['train'])} cases and {r['training']['frames']} full fields. Data counts the original scalar values before compression. "
+                  "Data and fit times measure generation and learning in separate A100 jobs per dimension. Search seconds include assembling and testing the candidate equations, excluding development reference generation. These are individual training costs. We make no speed comparison across those allocations.",
+                  f"At each architecture, choose the smallest passing even width and then the smallest passing rule at that width on {len(r['params'])} development cases. "
+                  "The tensor rule integrates all position and velocity axes by products. Sobol visits count repeated draws, with importance weighting in velocity. "
+                  f"The Sobol cap is {max(r['sparse']):,} visits at every dimension. The auxiliary field and velocity tables still have {box['support']} points per axis. "
+                  "Sparse sampling of the integrals does not remove the exponential support tables, training fields or dense output."])
+    s=proofs['sWide3']['summary']
+    text=(f"The first {a['d']*2}D model failed on development. Its best possible projection at width {max(a['width'])} missed by {pct(initial['floors'][str(max(a['width']))])}, "
+          f"and its best tensor rollout gave {pct(q['peak'])}. Spatial compression discarded {pct(initial['spatial_loss'])} of normalized training energy versus "
+          f"{pct(initial['velocity_loss'])} in subsequent velocity compression. Increasing spatial directions from {box['initial_cap']} to {runs['sWide3']['caps'][0]} "
+          f"at fixed velocity rank {runs['sWide3']['caps'][1]} brought the selected tensor rollout to {pct(s['choice']['Tensor']['peak'])} at width {s['choice']['Tensor']['width']}. "
+          f"The larger alternative with velocity rank {runs['sDeep3']['caps'][1]} also passed development with width {larger['choice']['Sparse']['width']} and {larger['choice']['Sparse']['nodes']:,} Sobol visits. "
+          "The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.")
+    log+=['',text]
+    lines.extend(['',text,'','The development sweep and each measured solver setting are in the [nonlinear menu](WARM-MENU.md).',''])
+    memory=(f"On the H200 the largest common even side was {n}. The four-frame protocol budgeted {cap['limit']/1e9:.2f} GB after reserving workspace. "
+            f"XLA estimated {cap['peaks'][str(n)]/1e9:.2f} GB at side {n} and {cap['peaks'][str(next_n)]/1e9:.2f} GB at {next_n}. "
+            f"All native planning arms ran at {n} on open cases. Streaming individual frames could change this limit.")
+    lines.append(memory)
+    log+=['',memory]
+
+
+def menu(doc,proofs,runs):
+    text=['# Nonlinear solver and development menus','',
+          'All rows come from checked archived data. The training and development sweeps precede the sealed test runs. Blank selections mean that the tested menu has no passing configuration for this service.','',
+          '## Architecture and node sensitivity','']
+    rows=[]
+    fits=['sFit1','sFit2','sFit3','sWide3','sDeep3']
+    for tag in fits:
+        r=runs[tag]
+        z=proofs[tag]['summary']
+        train=z['training']
+        for arm in BANKS:
+            best=z['choice'][arm]
+            width=best['width']
+            rows.append([tag,r['job_id'],r['d']*2,arm,ms(train['data_seconds']+train['fit_seconds']),ms(r['search_seconds']),
+                         pct(z['floors'][str(max(r['width']))]),width,pct(z['floors'][str(width)]),f"{best['nodes']:,}",pct(best['peak']),
+                         'selected' if tag in FITS.values() else 'superseded' if best['passed'] else 'failed'])
+    table(text,['Run','Job','Dimensions','Rule','Data + fit s','Search s','Largest-width floor','Width','Floor','Sites','Dev worst','Status'],rows)
+    text+=['Data generation, fit and search were shared across the rules in each row pair. The floor is the best possible projection within the learned basis at that width. The following rows give the best development error at each quadrature budget over the width menu. Width selection is lexicographic, first width then count.','']
+    for tag in fits:
+        r=runs[tag]
+        z=proofs[tag]['summary']
+        rows=[]
+        for method,budgets in z['table'].items():
+            for entry in budgets:
+                b=entry['b']
+                nodes=b**(2*r['d']) if method=='Tensor' else b
+                scores=[(max(map(max,v)),int(k.split('_')[1])) for k,v in r['trials'].items()
+                        if k.startswith(method+'_') and k.endswith('_'+str(b)) and v is not None]
+                e,w=min(scores,default=(None,None))
+                assert e is None or abs(e-entry['best'])<=1e-8*max(1,e)
+                passing=[q for err,q in scores if err<=doc['target']]
+                rows.append([method,b,f'{nodes:,}',w if w else '—',pct(e) if e else '—',min(passing,default='—')])
+        text+=['### '+tag,'']
+        table(text,['Rule','Side or visits','Sites','Best width','Best worst error','First passing width'],rows)
+    text+=['## Sealed test comparisons','',
+           'The key gives the method, position side, velocity side and steps. The linear method stores only driven spatial modes. Zero sides denote dimensions without a state mesh. Each method gets the same applicable step and grid choices. The main report defines eligibility, stage clocks and intervals.','']
+    for n,panel in doc['panels'].items():
+        for d,z in panel.items():
+            text+=[f'### {d} dimensions at side {n}','']
+            rows=[]
+            for cost in COSTS:
+                for arm in ['Any']+z['methods']:
+                    for scope in SCOPES:
+                        m=z['matches'][cost].get(arm+'_'+scope)
+                        if m is None: continue
+                        best=m['key']
+                        c=z['cells'][best or m['least_error']]
+                        rows.append([cost,arm,scope,best or '—',ms(c[cost][0]) if best else '—',pct(c['worst']),
+                                    *[interval(m,k) for k in BANKS],*[(m[k]['misses']) for k in BANKS]])
+            table(text,['Service','Arm','Scope','Winner','ms','Worst or lowest miss','Ratio vs tensor','Ratio vs Sobol','Invalid draws tensor','Invalid draws Sobol'],rows)
+            rows=[]
+            for key,c in z['cells'].items():
+                rows.append([key,c['source'],pct(c['median']),pct(c['worst']),pct(c['full']),c['misses'],
+                             *list(map(ms,c['solve'][:3])),*list(map(ms,c['dense'])),c['solveslow'],c['denseslow']])
+            table(text,['Configuration','Source','Median','Worst','Full','Misses','Final ms','Init','Step','Dense ms','Init','Step','Output','Slow final','Slow dense'],rows)
+    text+=['## Glossary','',
+           'Final ends at the last coefficient vector or source state. Dense includes all requested output fields. Init, Step and Output are component medians in milliseconds. Slow counts repetitions over three times the case median. Full uses the full distribution as denominator. Misses count cases above threshold.',
+           'Scope is all source grids, native only, coarse only, or the smallest passing coarse source with ties broken by time. A transfer source exceeds the requested side in at least one coordinate. Invalid draws count bootstrap samples without a match. See the [report](REPORT.md) for method names.']
+    emit('WARM-MENU.md',text)
+
+
+def detail(doc,lines,log,runs):
+    panels=doc['panels']
+    nmax=max(panels,key=int)
+    first=next(iter(panels[nmax].values()))
+    cfg=runs['sRace'+nmax]
+    reg=read('report_config.json')['warm']
+    lines+=['','### Is the dynamics nonlinear?','',
+            r'Use the sum of squared perturbations over all positions and velocities. At final time subtract the energy at both signs of every driven spatial wavevector and the spatial mean. Divide the remainder by the total perturbation energy. The gate is '
+            f"{pct(reg['min_coupling'])} in every case. Mixed tracks the sum of the first and last driven waves. "
+            'The spatial mean is a separate nonlinear response. The linearized solver evolves the full velocity profile for each driven mode. It cannot generate the new frequencies.','']
+    def bounds(vals):
+        return f'{pct(min(vals))}–{pct(max(vals))}'
+    rows=[]
+    for d,z in panels[nmax].items():
+        q=z['quality']
+        ref=cfg['reference'][str(int(d)//2)]
+        fine=cfg['fine'][str(int(d)//2)]
+        rows.append([d,' × '.join(map(str,ref[:2])),' × '.join(map(str,fine)),pct(q['fine']),pct(q['time']),
+                     *[bounds([x[i] for x in z['modes']]) for i in [2,1,3]],pct(q['lin'])])
+    table(lines,['Dimensions','Reference x, v','Fine x, v','Space gap','Time estimate','New nonzero modes','Mean','Mixed','Best linear worst'],rows)
+    lines+=[f"The table uses the side-{nmax} allocation. All allocations regenerate the same references. The space gap compares the reference with a finer solve. The time estimate uses the difference at half the step count divided by three. All checks were below {pct(reg['max_spatial'])} in space and {pct(reg['max_temporal'])} in time. The target is relative to the registered numerical reference. The uncertainty in that reference matters near the threshold.",
+            '', '### Final state and dense output','',
+            f"Each panel pairs {first['cases']} fresh cases with all methods on one H200 at fixed requested side. Sides reuse the cases. Choose the lowest median time subject to every case meeting {pct(doc['target'])} at each of the {cfg['frames']} positive times. Final-state error must also pass. "
+            f"Each method gets the same applicable source grids and step counts {cfg['steps']}. The grid winner can differ across the two services. Output sides smaller than a source still count the transfer. "
+            "All matches are within the measured menu. The raw clocks in different allocations are unsuitable for direct comparison.",
+            '', 'Final state includes initialization and evolution. It stops before any reconstruction. That invocation is decoded outside the timer to check accuracy. The dense service initializes and advances again, delivering all fields. The bank uses cached basis factors on the requested grid. Grid methods use cached transfer matrices. These are synchronized warm device timings. Separate stage medians can differ slightly in sum from the total median.',
+            '', f"The primary ratio divides grid time by the tensor bank time. Brackets give paired case-bootstrap percentile intervals with reselection, {doc['B']:,} draws and seed {doc['seed']}. These small samples do not capture hardware variability. The [full menu](WARM-MENU.md) includes both rules, all source and step choices, native and coarse matches, missed draws, full-distribution errors and outliers.",'']
+    rows=[]
+    for n,panel in panels.items():
+        for d,z in panel.items():
+            for rule,key in z['banks'].items():
+                c=z['cells'][key]
+                rows.append([n,d,rule,pct(c['median']),pct(c['worst']),ms(c['solve'][0]),
+                             *[ms(x) for x in c['dense'][1:]],ms(c['dense'][0]),
+                             *[interval(z['matches'][cost]['Any_all'],rule) for cost in COSTS]])
+    table(lines,['Side','Dimensions','Bank','Median','Worst','Final ms','Init','Step','Decode','Dense ms','Final ratio','Dense ratio'],rows)
+    rows=[]
+    for n,panel in panels.items():
+        for d,z in panel.items():
+            outputs=[n,d]
+            for cost in COSTS:
+                m=z['matches'][cost]['Any_all']
+                k=m['key']
+                c=z['cells'][k]
+                outputs+=[k,ms(c[cost][0]),pct(c['worst'])]
+                if cost=='dense': outputs+=[ms(x) for x in c[cost][1:]]
+            rows.append(outputs)
+    table(lines,['Side','Dimensions','Final winner','Final ms','Worst','Dense winner','Dense ms','Worst','Init','Step','Transfer'],rows)
+    lines+=['Each key gives the method, position side, velocity side and number of steps. FFT is spectral Strang splitting, Delta evolves the perturbation with the equilibrium shift, and Real moves the distribution by a direct stencil. Rank projects the perturbation onto a separated position and velocity representation after each step. '
+            f"It uses rank capped at {cfg['rank']}, with RankHi capped at {cfg['rank_hi']} on the largest dimension. Both reconstruct before each update. Their costs include dense transport and recompression. An optimized dynamical low-rank solver remains untested.",'']
+    for n,panel in reversed(list(panels.items())):
+        lines+=[f'#### {n} points per axis','',f'![Paired times and worst errors at side {n}](figures/warm-{n}.png)','']
+        rows=[]
+        for d,z in panel.items():
+            for method in z['methods']:
+                def cell(cost):
+                    m=z['matches'][cost][method+'_all']
+                    k=m['key']
+                    c=z['cells'][k or m['least_error']]
+                    return [k or 'miss',ms(c[cost][0]) if k else '—',pct(c['worst']),interval(m)]
+                rows.append([d,method,*cell('solve'),*cell('dense')])
+        table(lines,['Dimensions','Solver','Final choice','ms','Worst','Final ratio','Dense choice','ms','Worst','Dense ratio'],rows)
+        lines+=['For a miss, the error column gives the smallest observed worst error. There is no equal-accuracy ratio for that arm.','']
+    lines+=['### Does the ratio grow?','']
+    lines+=['The following sequences hold the output side fixed and increase phase-space dimension. Each solver is allowed to use its own cheapest passing mesh.']
+    for n,panel in panels.items():
+        statement=f"At side {n}, final-state ratios were {trajectory(panels,n,'solve')} and dense ratios were {trajectory(panels,n,'dense')}."
+        lines.extend(['',statement])
+        log.extend(['',statement])
+    g=panels[nmax]
+    rows=[]
+    for d,z in g.items():
+        c=z['cells'][z['banks']['Tensor']]
+        ff=z['cells'][z['matches']['solve']['Any_all']['key']]
+        gg=z['cells'][z['matches']['dense']['Any_all']['key']]
+        rows.append([d,ms(c['solve'][0]),ms(c['dense'][3]),ms(c['dense'][0]),ms(ff['solve'][0]),ms(gg['dense'][0])])
+    lines+=['',f"At side {nmax} the fastest passing results in milliseconds were as follows. Errors for every entry appear in the paired tables above."]
+    table(lines,['Dimensions','Bank final','Bank decode','Bank dense','Grid final','Grid dense'],rows)
+    log+=['',f"Side {nmax}, tensor bank and fastest qualifying grid, in ms."]
+    table(log,['Dimensions','Bank final','Bank decode','Bank dense','Grid final','Grid dense'],rows)
+
+
+def section(lines,log,proofs,runs):
+    training(lines,log,proofs,runs)
+    if Path('checks/warm.json').exists():
+        doc=read('checks/warm.json')
+        menu(doc,proofs,runs)
+        detail(doc,lines,log,runs)
+    else:
+        menu(dict(panels={},target=read('report_config.json')['target']),proofs,runs)
+        lines+=['','**Provisional.** Training and development are complete. Paired test measurements are pending.']

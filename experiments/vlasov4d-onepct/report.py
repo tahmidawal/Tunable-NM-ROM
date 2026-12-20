@@ -53,6 +53,11 @@ def generate():
             log.append(statement)
     from report_coupling import lead as dimensions_lead
     dimensions_lead(lines,log,proofs)
+    if Path('checks/warm.json').exists():
+        from report_warm import answer
+        nonlinear=answer(read('checks/warm.json'))
+        lines.extend(['',nonlinear,''])
+        log.extend(['',nonlinear,''])
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']
     base=before['menu'][0]
@@ -128,6 +133,9 @@ def generate():
     if 'obfit' in proofs:
         from report_coupling import section as coupling
         coupling(lines,log,proofs)
+    if 'sCap' in proofs:
+        from report_warm import section as nonlinear_results
+        nonlinear_results(lines,log,proofs,runs)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -150,7 +158,15 @@ def generate():
     usage=f"Tufts gpu partition, vlasov4d-onepct namespace. {len(list(Path('runs').glob('*/accounting.txt')))} jobs used {hours:.4f} GPU-hours. Every accepted job used double precision and highest matmul precision."
     records={p.parent.name:int(p.read_text().split('|')[3]) for p in Path('runs').glob('*/accounting.txt')}
     extra={k:v for k,v in records.items() if k.startswith(('uN','rN','rL','rT','more','ob')) or k in ('sym','fOrder')}
-    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)} jobs and {(sum(records.values())-sum(extra.values()))/3600:.4f} GPU-hours."
+    warm={k:v for k,v in records.items() if k[0]=='s' and k[1].isupper()}
+    usage+=f" The coupled nonlinear study used {len(warm)} jobs and {sum(warm.values())/3600:.4f} GPU-hours."
+    for k,v in warm.items():
+        if k not in proofs:
+            job=Path(f'runs/{k}/accounting.txt').read_text().split('|')[0]
+            failed=f"Excluded {k}, job {job} ({v} seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison."
+            log+=['',failed]
+            lines+=['',failed]
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
@@ -164,7 +180,7 @@ def generate():
         note=f"Rejected {path.parent.name} in job {z[0]} after {z[3]} seconds. Native cold-beam storage exhausted GPU memory. No partial scores or clocks enter the search."
         lines.append(note)
         log.append(note)
-    log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
+    log.append("Open questions include late-time nonlinear saturation, broader phase and amplitude distributions, generalization of sparse quadrature and amortization of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
           'Full-grid replay reuses job-computed reference projections and block sums. Raw-sample replay checks the reconstruction without those projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines.append("The reproducibility script checks the archived content hashes, numerical summaries, generated Markdown and PNG files. Each chart is generated from the checked summaries and uses one GPU type.")
@@ -178,6 +194,9 @@ def generate():
     lines.extend(['- Real uses direct finite differences for advection. Marg solves one nonlinear grid and extends it across coordinate pairs. Strict requires the solver to meet the bank median and maximum. A threshold match only imposes the shared ceiling.',
                   '- Oblique waves vary along multiple coordinates at once. A phase shifts a wave. A mode is one spatial frequency. A snapshot is one field at one time. Codes are coordinates of training snapshots in a learned basis.',
                   '- A moment is an integral against a test function. A node is a numerical integration site. Development cases choose the configuration before the separate test cases are generated. A slope describes how the logarithm of time changes with the logarithm of size.'])
+    lines.extend(['- Tensor counts every product site in phase space. Sobol uses a scrambled low-discrepancy sequence. A visit is one draw, possibly repeated. Field sites count the separate auxiliary grid in position.',
+                  '- A projection floor is the smallest error possible in the chosen space, even with exact coefficients. A rank limits the number of separated products of a position function and a velocity function.',
+                  '- New modes measure the fraction of perturbation energy outside the driven position frequencies and their mean. Warm beams have a finite velocity spread. Final time stops at the source state. Dense time includes reconstruction on the requested grid.'])
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

@@ -18,18 +18,20 @@ fi
 for a in bL bT bNr cL fitN longN fOrder obfit sym obtest morefit moretest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
-for a in runs/[ru][NLT][0-9]*; do
+for a in runs/[ru][NLT][0-9]* runs/s[A-Z]*; do
   if test -f "$a/output/COMPLETE"; then
     "$PY" audit.py "${a#runs/}" "${args[@]}"
   elif test -f "$a/accounting.txt"; then
     (cd "$a"; sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256; if test -s PULL.sha256; then sha256sum --quiet -c PULL.sha256; fi)
   fi
 done
+"$PY" match_warm.py "${args[@]}"
 "$PY" revise.py "${args[@]}"
 if test -s checks/bL.json && test -s checks/bT.json && test -s checks/bNr.json; then
   "$PY" matched.py "${args[@]}"
 fi
 "$PY" figures.py "${args[@]}"
 "$PY" plots_revision.py "${args[@]}"
+"$PY" plot_warm.py "${args[@]}"
 "$PY" report.py "${args[@]}"
 "$PY" report.py --check

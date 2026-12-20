@@ -800,6 +800,38 @@ Slopes fit log time against log output side over passing measurements at all siz
 
 [Development sweep and complete dimension timings, including native and transferred matches](COUPLED-MENU.md)
 
+## Coupled nonlinear counterstreams
+
+The initial distribution has two warm beams along each velocity axis. The modulation contains each coordinate wave, a doubled first wave and sums of adjacent waves. The weights, phases and time horizon follow the same rule in each dimension. Adding directions spreads the fixed amplitude over more modes. Each test varies only amplitude and wave number. This is a narrow transient, with no claim about late saturation.
+
+$$ F(v)=\prod_i H(v_i),\qquad f(0,x,v)=F(v)\left[1+a\,\Re\sum_q c_q e^{i q\cdot x}\right]. $$
+
+The amplitude range is [0.862, 0.899], the wave number range is [0.353, 0.37] and the horizon is 1.2. The doubled wave has a different magnitude. Adjacent sums point across coordinates. The electric field acts on the evolving perturbation in the bank as well as the grid solvers. We retain the full quadratic term. Each dimension gets its own position and velocity factors, trained on fields from that dimension.
+
+$$ \dot c = (K L + J/K)c + H_{\rm quad}(c,c)/K . $$
+
+Here the new $c$ denotes the time-dependent coefficients, $K$ the wave number, $L$ streaming and $J$ the field force on the equilibrium. Tests integrate the equation against smooth learned products. All integration is offline. The forward solve evaluates the stored linear and quadratic coefficients.
+
+### What had to grow
+
+
+| Dimensions | Train sides x, v | Training values | GB f64 | Stored codes | Data s | Fit s | Search s | Widths tensor / Sobol | Tensor sites | Sobol visits | Field sites |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 32 × 40 | 92,160 | 0.00073728 | 46,080 | 1.669 | 9.633 | 21.73 | 6 / 6 | 576 | 65,536 | 32 |
+| 4 | 20 × 32 | 29,491,200 | 0.23593 | 884,736 | 2.238 | 10.03 | 36.55 | 6 / 6 | 65,536 | 65,536 | 1,024 |
+| 6 | 16 × 24 | 4,076,863,488 | 32.615 | 1,769,472 | 15.5 | 37.03 | 96.56 | 8 / 8 | 16,777,216 | 1,048,576 | 32,768 |
+
+Each fit used 8 cases and 72 full fields. Data counts the original scalar values before compression. Data and fit times measure generation and learning in separate A100 jobs per dimension. Search seconds include assembling and testing the candidate equations, excluding development reference generation. These are individual training costs. We make no speed comparison across those allocations.
+At each architecture, choose the smallest passing even width and then the smallest passing rule at that width on 8 development cases. The tensor rule integrates all position and velocity axes by products. Sobol visits count repeated draws, with importance weighting in velocity. The Sobol cap is 4,194,304 visits at every dimension. The auxiliary field and velocity tables still have 32 points per axis. Sparse sampling of the integrals does not remove the exponential support tables, training fields or dense output.
+
+The first 6D model failed on development. Its best possible projection at width 24 missed by 1.1949%, and its best tensor rollout gave 1.1951%. Spatial compression discarded 0.0027666% of normalized training energy versus 0.00015662% in subsequent velocity compression. Increasing spatial directions from 96 to 192 at fixed velocity rank 128 brought the selected tensor rollout to 0.83128% at width 8. The larger alternative with velocity rank 192 also passed development with width 6 and 262,144 Sobol visits. The preregistered rule kept the smaller passing factor space. The width and site choices are conditional on this architecture.
+
+The development sweep and each measured solver setting are in the [nonlinear menu](WARM-MENU.md).
+
+On the H200 the largest common even side was 32. The four-frame protocol budgeted 128.14 GB after reserving workspace. XLA estimated 122.48 GB at side 32 and 176.01 GB at 34. All native planning arms ran at 32 on open cases. Streaming individual frames could change this limit.
+
+**Provisional.** Training and development are complete. Paired test measurements are pending.
+
 ## What happens over a longer cold-beam transient?
 
 The extended bank met the 1% full-distribution target through $T=0.9$. The worst full-distribution errors were 0.71914% with the original bank and 0.34569% after retraining. The latter corresponds to 1.135% of the perturbation at its worst.
@@ -852,15 +884,24 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [rN3b](runs/rN3b/output/result.json) | 8491622 | NVIDIA H200 | 2504 | 1d8b93d0eef8 | 9.3e-15 | 1196 | 1196 |
 | [rT0](runs/rT0/output/result.json) | 8491546 | NVIDIA A100 80GB PCIe | 5164 | 1361d77ca49a | 5.1e-13 | 7636 | 7636 |
 | [rT1](runs/rT1/output/result.json) | 8491541 | NVIDIA H200 | 2610 | 1361d77ca49a | 2.3e-15 | 2264 | 2264 |
+| [sCap](runs/sCap/output/result.json) | 8493517 | NVIDIA H200 | 56 | e33b77f53886 | 0 | 10 | 10 |
+| [sDeep3](runs/sDeep3/output/result.json) | 8493482 | NVIDIA A100 80GB PCIe | 196 | b16075978889 | 4.7e-12 | 2 | 2 |
+| [sFit1](runs/sFit1/output/result.json) | 8493449 | NVIDIA A100 80GB PCIe | 44 | 8e66746700c8 | 2.4e-11 | 2 | 2 |
+| [sFit2](runs/sFit2/output/result.json) | 8493450 | NVIDIA A100 80GB PCIe | 60 | 8e66746700c8 | 8e-12 | 2 | 2 |
+| [sFit3](runs/sFit3/output/result.json) | 8493451 | NVIDIA A100 80GB PCIe | 159 | 8e66746700c8 | 8e-13 | 2 | 2 |
+| [sPilot](runs/sPilot/output/result.json) | 8493422 | NVIDIA A100 80GB PCIe | 62 | cb4ccebb16e7 | 5.6e-17 | 24 | 24 |
+| [sWide3](runs/sWide3/output/result.json) | 8493481 | NVIDIA A100 80GB PCIe | 183 | b16075978889 | 3.2e-12 | 2 | 2 |
 | [sym](runs/sym/output/result.json) | 8491831 | NVIDIA A100 80GB PCIe | 3630 | 7ee2934ab7b1 | 6.8e-13 | 1908 | 1908 |
 | [uN0](runs/uN0/output/result.json) | 8492068 | NVIDIA A100 80GB PCIe | 5038 | b93bb8e5c26f | 1.6e-14 | 2563 | 2563 |
 | [uN1](runs/uN1/output/result.json) | 8492083 | NVIDIA A100 80GB PCIe | 6528 | b93bb8e5c26f | 1e-14 | 2885 | 2885 |
 | [uN2](runs/uN2/output/result.json) | 8492067 | NVIDIA A100 80GB PCIe | 5665 | b93bb8e5c26f | 1.2e-14 | 1914 | 1914 |
 | [uN3](runs/uN3/output/result.json) | 8491840 | NVIDIA H200 | 2989 | b93bb8e5c26f | 9.3e-15 | 992 | 992 |
 
-All 54,391 swapped-case checks and 54,391 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.32e-12.
+All 54,435 swapped-case checks and 54,435 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 2.4e-11.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 32 jobs used 20.9764 GPU-hours. Every accepted job used double precision and highest matmul precision. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+
+Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
+Tufts gpu partition, vlasov4d-onepct namespace. 40 jobs used 21.2222 GPU-hours. Every accepted job used double precision and highest matmul precision. The coupled nonlinear study used 8 jobs and 0.2458 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
@@ -881,3 +922,6 @@ The reproducibility script checks the archived content hashes, numerical summari
 - Real uses direct finite differences for advection. Marg solves one nonlinear grid and extends it across coordinate pairs. Strict requires the solver to meet the bank median and maximum. A threshold match only imposes the shared ceiling.
 - Oblique waves vary along multiple coordinates at once. A phase shifts a wave. A mode is one spatial frequency. A snapshot is one field at one time. Codes are coordinates of training snapshots in a learned basis.
 - A moment is an integral against a test function. A node is a numerical integration site. Development cases choose the configuration before the separate test cases are generated. A slope describes how the logarithm of time changes with the logarithm of size.
+- Tensor counts every product site in phase space. Sobol uses a scrambled low-discrepancy sequence. A visit is one draw, possibly repeated. Field sites count the separate auxiliary grid in position.
+- A projection floor is the smallest error possible in the chosen space, even with exact coefficients. A rank limits the number of separated products of a position function and a velocity function.
+- New modes measure the fraction of perturbation energy outside the driven position frequencies and their mean. Warm beams have a finite velocity spread. Final time stops at the source state. Dense time includes reconstruction on the requested grid.

@@ -83,7 +83,7 @@ def check(points,pairs):
             lookup[key]=row
     assert sum(len(d['rows']) for d,_ in jobs.values())==len(points)
     expected=set()
-    assert len(jobs)==len({d['panel'] for d,_ in jobs.values()})+sum(bool(d['config'].get('extended')) for d,_ in jobs.values())
+    assert len(jobs)==len({(d['panel'],bool(d['config'].get('extended'))) for d,_ in jobs.values()})
     for j,(data,idx) in jobs.items():
         c=data['config']
         for k in c['models']:

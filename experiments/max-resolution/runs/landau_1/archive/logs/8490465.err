@@ -1,0 +1,93 @@
+E1219 21:43:29.878649 2805894 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+E1219 21:43:32.028686 2806235 numa_hwloc.cc:121] Call to hwloc_set_cpubind() failed: Invalid argument [22]
+W1219 21:47:27.292782 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:47:27.293173 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:47:37.293302 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:47:37.293585 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:47:47.293696 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:47:47.293735 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:47:57.293841 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:47:57.294176 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:07.294273 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:48:07.294324 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:17.294427 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:48:17.294467 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:27.294553 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:48:27.294926 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:37.295034 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:48:37.295176 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:47.295384 2806263 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:48:47.295442 2806263 bfc_allocator.cc:525] ********************************************************____________________________________________
+W1219 21:48:51.927212 2806262 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:48:51.936449 2806268 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:48:52.077327 2806265 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:48:52.320829 2806264 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:48:52.433113 2806264 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:48:52.733533 2806265 hlo_rematerialization.cc:3231] Can't reduce memory use below 86.65GiB (93038281358 bytes) by rematerialization; only reduced to 88.03GiB (94522834960 bytes), down from 88.03GiB (94522834960 bytes) originally
+W1219 21:49:02.981100 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:02.981235 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:49:12.981357 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:12.981407 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:49:22.981515 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:22.981594 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:49:32.981701 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:32.981756 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:49:42.981847 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:42.981895 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:49:52.981998 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:49:52.982050 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:50:02.982152 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:50:02.982205 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________
+W1219 21:50:12.982291 2806266 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 64.00GiB (rounded to 68719476736)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1219 21:50:12.982333 2806266 bfc_allocator.cc:525] *********************************************************************_______________________________

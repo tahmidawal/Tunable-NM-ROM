@@ -4,7 +4,7 @@
 
 **The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. The global bank advances one coefficient per full function. It loses the paired comparison in the lower dimensions and misses the full development target in the highest dimension.
 
-This repeat uses the same 4 test inputs per dimension at side 16. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on NVIDIA H200 job 8495299 with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model.
+This repeat uses the same 4 test inputs per dimension at side 16. Training and development are disjoint from them. Previous test results were known. The main comparison admits only representations that passed all development services. Final-state-only exceptions have a separate comparison below. Each number below compares methods on NVIDIA H200 job 8495299 with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model.
 
 
 | Fastest at equal batch 2 | 2D | 4D | 6D |
@@ -33,6 +33,10 @@ Time ratios below divide the fastest eligible grid time by the reduced time. Abo
 The compact factor state grows through 224 → 3,072 → 21,504 coefficients, a 96× increase overall. The fastest dense grids use 512 → 78,400 → 7,077,888 cells. The full position-grid product solver grows 6,750× in unknowns. The factor advantage for charge grows with dimension. For the dense distribution the first two point estimates are similar and the largest gain occurs in 6D.
 
 **These data do not establish $O(N)$ sampling.** The per-axis output side is fixed. The factor solver still visits a full spatial grid to evaluate the field coupling. It uses full training fields and evaluates the background on a velocity grid. Coefficients count evolving unknowns. Samples and arithmetic costs are separate quantities. The cost of dense output itself grows as $N^d$. A resolution sweep with independent sample-count tuning would be needed to test the proposed law.
+
+The fastest 6D final-state grid has 0.99846% worst error. Its margin is smaller than the 0.016454% spatial refinement gap. The compact factor model still wins if that grid is excluded. The intervals here measure repeated timings on the same inputs. They exclude reference uncertainty and variation across test cohorts.
+
+A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a 6,144-mode global bank meeting the final target at 0.87647%. Its paired grid / global ratio is 0.861×, or 1.030× with the reference buffer. Its development trajectory failed.
 
 [Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)
 
@@ -1440,6 +1444,8 @@ We regenerated the full training fields and measured the span on 24 development 
 | 4 | xPlus2 | 12 | 19.223% | 64 × 64 | 0.32545% | 48 × 64 | 3,072 | 0.883% | 0.9851% |
 | 6 | xLong3 | 16 | 29.681% | 128 × 256 | 0.47792% | 112 × 192 | 21,504 | 0.68951% | 0.90124% |
 
+The first diagnostic factor space has enough directions to span the full requested 16 by 16 output. Its near-zero floor is numerical roundoff. These floors use target-grid samples with a free fit at every time. Different projection meshes and rank pairs need not reproduce the earlier verifier estimates. The six-dimensional training mesh here is 12 by 24 per pair.
+
 Floors refer to the distribution at the requested side. Rollout also checks both observables at 64 total steps in double precision. We selected the smallest passing number of factor coefficients on the registered rank menu. We skipped ranks whose projection alone failed. The velocity basis contains the constant for charge conservation.
 
 ### How many global functions suffice?
@@ -1463,7 +1469,7 @@ For each training size the first two rollout columns describe the largest availa
 | 6 | 768 | 3,072 | 3,072 | 1.0797% | 3.9166% | 6.5339% | — | — | 1148 |
 | 6 | 1536 | 6,144 | 6,144 | 0.46609% | 1.9139% | 1.3343% | 2048 | — | 2288 |
 
-The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.
+The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Each derivative evaluation expands the global vector in this larger space. Those costs are included even though the expanded entries are not independent dynamical unknowns. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.
 
 $$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global bank}.$$
 
@@ -1556,15 +1562,15 @@ Settings list method, two sizes, precision in bits and steps. For a grid use pos
 |---|---|---|---|---|---|---|---|---|---|
 | Final state | Product | 24 | 1,728,000 | Product_10_12_32_13 | 0.81019% | 8.222 | 3.291× [3.277, 3.305] | 9.977 | 0.81015% |
 | Final state | Factor | 24 | 21,504 | Factor_112_192_32_14 | 0.89132% | 2.779 | 9.736× [9.187, 9.750] | 3.533 | 0.89135% |
-| Final state | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Final state | Global | 1536 | 6,144 | Joint miss | — | — | — | — | — |
 | Final state | Grid | 0 | 7,077,888 | FFT_8_24_32_47 | 0.99846% | 27.06 | 1.000× [1.000, 1.000] | 27.98 | 0.99845% |
 | Charge + energy | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.52543% | 10.22 | 1.669× [1.656, 1.671] | 12.42 | 0.5254% |
 | Charge + energy | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.44727% | 3.286 | 5.193× [4.958, 5.248] | 4.215 | 0.44722% |
-| Charge + energy | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Charge + energy | Global | 1536 | 6,144 | Joint miss | — | — | — | — | — |
 | Charge + energy | Grid | 0 | 4,096,000 | FFT_8_20_32_12 | 0.95045% | 17.07 | 1.000× [1.000, 1.000] | 18.49 | 0.9506% |
 | Dense distribution | Product | 24 | 1,728,000 | Product_10_12_32_4 | 0.5439% | 11.11 | 2.909× [2.904, 2.923] | 13.39 | 0.54387% |
 | Dense distribution | Factor | 24 | 21,504 | Factor_112_192_32_4 | 0.81954% | 3.949 | 8.188× [7.816, 8.211] | 4.97 | 0.81956% |
-| Dense distribution | Global | 1536 | 6,144 | Dev miss | — | — | — | — | — |
+| Dense distribution | Global | 1536 | 6,144 | Joint miss | — | — | — | — | — |
 | Dense distribution | Grid | 0 | 7,077,888 | FFT_8_24_32_12 | 0.98152% | 32.33 | 1.000× [1.000, 1.000] | 32.62 | 0.98149% |
 
 ### Larger equal batches
@@ -1635,6 +1641,13 @@ Development devices in dimensional order were NVIDIA H200 → NVIDIA H200 → NV
 | 4 | 16 | 32 | 256 | 1,024 | 3,072 | 25,165,824 |
 | 6 | 12 | 24 | 1,728 | 13,824 | 21,504 | 2,293,235,712 |
 
+
+| Dimensions | Position support | Velocity support | Expanded entries | Largest global training cohort | Training values at cap |
+|---|---|---|---|---|---|
+| 2 | 24 | 40 | 960 | 384 | 1,474,560 |
+| 4 | 112 | 160 | 17,920 | 1,536 | 1,610,612,736 |
+| 6 | 192 | 320 | 61,440 | 1,536 | 146,767,085,568 |
+
 The field sites enter the nonlinear update. Velocity sites enter the initial projection and the fixed operators. Training values count the uncompressed fields. They explain why timing gains in this family do not imply dimension-independent sampling.
 
 ### How close is the grid to the threshold?
@@ -1653,7 +1666,25 @@ This sensitivity check adds the estimated time error and spatial refinement gap 
 
 ### Verification
 
-NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.
+NumPy reproduced all scored configurations and rejected 944 case swaps and 654 shifted trajectories. The largest scaled replay difference was 3.43e-16. Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference. A separate reduction from raw repetition arrays reproduced 138 ratios and intervals across the timed studies.
+
+### Additional global models for final state alone
+
+After the main timing run we identified additional ranks passing the final frame alone on development. They failed the joint requirement. We froze their settings separately before timing them against the same final-state grid menu in NVIDIA H200 job 8496146. The test cases have been reused again. Only the final frame is scored here. These ratios use new within-job clocks. They cannot replace the full-output comparison.
+
+
+| Dimensions | Batch | Global_rank_runs_bits_steps | Dev final | Test final | Global ms | Grid setting | Test final | Grid ms | Grid / global |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 1 | Global_160_96_32_17 | 0.97764% | 0.38739% | 1.192 | Real_16_32_32_40 | 0.98898% | 1.278 | 1.072× [1.060, 1.079] |
+| 2 | 2 | Global_160_96_32_17 | 0.97764% | 0.38747% | 0.9491 | Real_16_32_32_40 | 0.98898% | 0.6289 | 0.663× [0.663, 0.911] |
+| 2 | 64 | Global_160_96_64_17 | 0.97765% | 0.38747% | 0.03242 | Real_16_32_32_40 | 0.98898% | 0.02026 | 0.625× [0.611, 0.868] |
+| 4 | 1 | Global_1536_1536_32_14 | 0.99575% | 0.57358% | 5.501 | Real_16_28_32_40 | 0.98042% | 2.845 | 0.517× [0.516, 0.519] |
+| 4 | 2 | Global_1536_1536_32_14 | 0.99575% | 0.57352% | 4.101 | Real_10_28_32_44 | 0.97731% | 1.588 | 0.387× [0.387, 0.394] |
+| 4 | 64 | Global_1536_1536_32_14 | 0.99575% | 0.57355% | 0.3657 | FFT_10_24_32_40 | 0.96504% | 0.1712 | 0.468× [0.467, 0.471] |
+| 6 | 1 | Global_6144_1536_32_15 | 0.96888% | 0.87652% | 50.35 | FFT_8_24_32_47 | 0.99845% | 27.83 | 0.553× [0.552, 0.553] |
+| 6 | 2 | Global_6144_1536_32_15 | 0.96888% | 0.87647% | 31.18 | FFT_8_24_32_47 | 0.99846% | 26.84 | 0.861× [0.859, 0.866] |
+
+In 6D the final-only bank with 6,144 modes from 1,536 runs had 0.87647% worst final error at batch two. It took 31.18 ms per query, with grid / global 0.861× [0.859, 0.866]. Replay rejected all 262 swaps and 12 reference time shifts. Its largest scaled discrepancy was 2.22e-16. The fastest grid scored 0.99846%, inside the reference uncertainty margin. Under the diagnostic buffer the fastest remaining grid scores 0.97406% and takes 32.11 ms. That gives grid / global 1.030×. The ranking for this exception is sensitive to the reference. Neither result establishes a pass for all output times.
 
 
 ## What happens over a longer cold-beam transient?
@@ -1744,17 +1775,18 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [xFit1](runs/xFit1/output/result.json) | 8494935 | NVIDIA H200 | 123 | 689531f8b0e8 | 2e-14 | 24 | 24 |
 | [xFit2](runs/xFit2/output/result.json) | 8494934 | NVIDIA H200 | 150 | 689531f8b0e8 | 7.7e-15 | 24 | 24 |
 | [xLastDev](runs/xLastDev/output/result.json) | 8495986 | NVIDIA H200 | 1218 | ceee7dba9a4d | 2.1e-12 | 3 | 72 |
+| [xLastTime](runs/xLastTime/output/result.json) | 8496146 | NVIDIA H200 | 2222 | 7e97e1d438d5 | 2.2e-16 | 262 | 12 |
 | [xLong3](runs/xLong3/output/result.json) | 8494990 | NVIDIA A100 80GB PCIe | 3427 | 5ccb0f7d1fad | 5.4e-11 | 24 | 24 |
 | [xPlus2](runs/xPlus2/output/result.json) | 8494957 | NVIDIA H200 | 343 | 000d7696cb87 | 4e-11 | 24 | 24 |
 | [xTime](runs/xTime/output/result.json) | 8495299 | NVIDIA H200 | 3228 | ee126bc33af0 | 3.4e-16 | 944 | 654 |
 
-All 63,511 swapped-case checks and 62,217 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 63,773 swapped-case checks and 62,229 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 68 jobs used 27.8847 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 8 jobs and 2.7658 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 69 jobs used 28.5019 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 

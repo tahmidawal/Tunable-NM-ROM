@@ -66,13 +66,15 @@ def reduce(rows,p,mode,batch,quality):
     return out
 
 
-def generate(check):
-    proof=read('checks/xTime.json')
+def generate(check,last=False):
+    proof=read('checks/xLastTime.json' if last else 'checks/xTime.json')
     result={'job':proof['job']['job'],'seed':SEED,'B':B,'panels':{}}
     for d,s in proof['summary'].items():
-        result['panels'][d]={str(b):{m:reduce(s['entries'],int(d),m,b,s['quality']) for m in MODES}
+        result['panels'][d]={str(b):{m:reduce(s['entries'],int(d),m,b,s['quality']) for m in (['state'] if last else MODES)}
                              for b in ([1,2] if d=='3' else [1,2,64])}
-    write('three_matched',result,check)
+    write('final_matched' if last else 'three_matched',result,check)
 
 
-if __name__=='__main__':generate('--check' in sys.argv)
+if __name__=='__main__':
+    generate('--check' in sys.argv)
+    if Path('checks/xLastTime.json').exists():generate('--check' in sys.argv,True)

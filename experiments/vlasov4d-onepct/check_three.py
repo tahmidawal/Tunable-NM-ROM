@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 
 
-def check():
-    doc=json.loads(Path('checks/three_matched.json').read_text())
-    raw=json.loads(Path('runs/xTime/output/result.json').read_text())
+def check(last=False):
+    doc=json.loads(Path('checks/final_matched.json' if last else 'checks/three_matched.json').read_text())
+    raw=json.loads(Path('runs/xLastTime/output/result.json' if last else 'runs/xTime/output/result.json').read_text())
     assert doc['job']==raw['job_id']
     total=0
     for p,panels in doc['panels'].items():
@@ -46,4 +46,6 @@ def check():
     print('Independent matched ratio and interval checks',total)
 
 
-if __name__=='__main__':check()
+if __name__=='__main__':
+    check()
+    if Path('checks/final_matched.json').exists():check(True)

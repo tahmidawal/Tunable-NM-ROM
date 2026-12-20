@@ -11,7 +11,7 @@ def seq(xs):return ' → '.join(map(str,xs))
 def ratio(r):
     if not r:return '—'
     lo,hi=r['ci']
-    return f"{r['ratio']:.3f}× [{lo:.3f}, {hi:.3f}]"
+    return f"{r['ratio']:.3f}× [{lo:.3f}, {hi:.3f}]"+(f" ({r['omitted']} omitted)" if r['omitted'] else '')
 def short(r):
     return f"{r['ratio']:.3f}×" if r else '—'
 
@@ -65,6 +65,7 @@ def joint(lines,log,proofs,runs,frozen):
     log.extend(['',note,''])
     cols=['Dimensions','Job tag','Inputs','Global span floor','Diagnostic ranks','Factor floor','Selected ranks','Unknowns','Selected floor','Worst rollout']
     table(lines,cols,levels)
+    lines.extend([f"The first diagnostic factor space has enough directions to span the full requested {r['mesh'][0]} by {r['mesh'][0]} output. Its near-zero floor is numerical roundoff. These floors use target-grid samples with a free fit at every time. Different projection meshes and rank pairs need not reproduce the earlier verifier estimates. The six-dimensional training mesh here is {runs[frozen['3']['tag']]['train_mesh'][0]} by {runs[frozen['3']['tag']]['train_mesh'][1]} per pair.",''])
     table(log,cols,levels)
     lines.extend([f"Floors refer to the distribution at the requested side. Rollout also checks both observables at {4*steps} total steps in double precision. We selected the smallest passing number of factor coefficients on the registered rank menu. We skipped ranks whose projection alone failed. The velocity basis contains the constant for charge conservation.",'',
                   '### How many global functions suffice?','',
@@ -72,7 +73,7 @@ def joint(lines,log,proofs,runs,frozen):
     cols=['Dimensions','Runs','Snapshots','Rank cap','Floor at cap','Dense at cap','Common at cap','First floor pass','First rollout pass','Setup s']
     table(lines,cols,grow)
     table(log,cols,grow)
-    lines.extend(['The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.','',
+    lines.extend(['The global bank orders phase-space POD functions in a fixed support learned from the initial training cohort. Each derivative evaluation expands the global vector in this larger space. Those costs are included even though the expanded entries are not independent dynamical unknowns. Increasing the training set refits the global functions within that support. Its floor can differ from the unrestricted training span. The factor and global methods project the full transport equation, retaining field coupling. Spatial differentiation and Poisson use periodic Fourier operators. The force on equilibrium uses integration by parts. The factor method advances a matrix of coefficients. The global method advances one vector, expanding it in the support and projecting the derivative at each stage.','',
                   r'$$h(x,v,t)=X(x)^{\mathsf T}A(t)V(v),\qquad A(t)=\sum_{i=1}^{R}c_i(t)C_i\quad\text{for the global bank}.$$','',
                   'Here the departure from equilibrium is $h$, the learned position and velocity modes are $X$ and $V$, and the fixed matrices $C_i$ represent entire phase-space functions. A global update can still be expensive even for a short vector. The compact factor model evolves every entry of $A$ independently. The product method instead has a spatial grid and separate per-axis velocity modes.','',
                   '### Development step choices','',
@@ -153,7 +154,7 @@ def compare(lines,log,doc,proofs,frozen):
                 if model not in sets['2'][m]:
                     rr=max((k for k in s['floors'] if k.startswith('Global')),key=lambda k:tuple(map(int,k.split('_')[1:])))
                     _,n,R=rr.split('_')
-                    rows.append([L[m],model,n,num(int(R)),'Dev miss','—','—','—','—','—'])
+                    rows.append([L[m],model,n,num(int(R)),'Joint miss','—','—','—','—','—'])
                     continue
                 r=sets['2'][m][model]
                 one=sets['1'][m][model]
@@ -199,6 +200,7 @@ def build(lines,log,proofs,runs):
         doc=read('checks/three_matched.json')
         final(section,lines,log,doc,proofs,runs,frozen)
         all_times(evidence,doc,proofs['xTime'])
+        if 'xLastTime' in proofs:exceptions(section,log,evidence,proofs,runs,frozen)
     evidence+=['## Glossary','',
                '- R counts global basis functions. The projection floor allows exact coefficients. Rollout uses the computed coefficients. A rank counts independent basis directions.',
                '- Common returns charge density and mean electric-field energy. Dense returns distributions. State stops at the native final state.',
@@ -218,7 +220,7 @@ def final(section,lines,log,doc,proofs,runs,frozen):
     top=list(panels)[-1]
     cases=len(runs['xTime']['bydim']['1']['params'])
     times=sum(len(k['entries']) for k in job['summary'].values())
-    for_test=f"This repeat uses the same {cases} test inputs per dimension at side {n}. Training and development are disjoint from them. Previous test results were known. Each number below compares methods on {job['job']['gpu']} job {doc['job']} with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model."
+    for_test=f"This repeat uses the same {cases} test inputs per dimension at side {n}. Training and development are disjoint from them. Previous test results were known. The main comparison admits only representations that passed all development services. Final-state-only exceptions have a separate comparison below. Each number below compares methods on {job['job']['gpu']} job {doc['job']} with the same batch size and the same error ceiling. A grid can meet the ceiling at a different error from the model."
     intro=['## Tuned comparison on the wider family','',
            '**The compact factor model was fastest for all three outputs in every dimension in the equal-pair comparison.** '
            'It learns separate position and joint velocity spaces. The tuned product-grid method also beats the grid on median elapsed time in pairs. '
@@ -244,6 +246,16 @@ def final(section,lines,log,doc,proofs,runs,frozen):
             f"The compact factor state grows through {seq(map(num,u))} coefficients, a {u[-1]/u[0]:,.0f}× increase overall. The fastest dense grids use {seq(map(num,v))} cells. "
             f"The full position-grid product solver grows {dense[-1]['Product']['unknowns']/dense[0]['Product']['unknowns']:,.0f}× in unknowns. The factor advantage for charge grows with dimension. For the dense distribution the first two point estimates are similar and the largest gain occurs in {2*int(top)}D.",'',
             r"**These data do not establish $O(N)$ sampling.** The per-axis output side is fixed. The factor solver still visits a full spatial grid to evaluate the field coupling. It uses full training fields and evaluates the background on a velocity grid. Coefficients count evolving unknowns. Samples and arithmetic costs are separate quantities. The cost of dense output itself grows as $N^d$. A resolution sweep with independent sample-count tuning would be needed to test the proposed law.",'']
+    high=panels[top][b]
+    q=high['state']['Grid']
+    ref=proofs['xTime']['summary'][top]['quality']
+    text=(f"The fastest {2*int(top)}D final-state grid has {pct(q['peak'])} worst error. Its margin is smaller than the {pct(ref['space'])} spatial refinement gap. The compact factor model still wins if that grid is excluded. The intervals here measure repeated timings on the same inputs. They exclude reference uncertainty and variation across test cohorts.")
+    intro.extend([text,''])
+    if 'xLastTime' in proofs:
+        last=read('checks/final_matched.json')['panels'][top][b]['state']
+        small=last['Global']
+        careful=last['Conservative']
+        intro.extend([f"A separate [final-state-only check](#additional-global-models-for-final-state-alone) found a {num(small['unknowns'])}-mode global bank meeting the final target at {pct(small['peak'])}. Its paired grid / global ratio is {short(small['ratio'])}, or {careful['ms']/small['ms']:.3f}× with the reference buffer. Its development trajectory failed.",''])
     intro.extend(['[Matched results and projection floors](#three-reduced-models-on-the-same-wide-family) · [All measured configurations](THREE-MENU.md)',''])
     lines[2:2]=intro
     log[2:2]=intro
@@ -271,6 +283,10 @@ def final(section,lines,log,doc,proofs,runs,frozen):
     g=job['gate']
     replay=(f"NumPy reproduced all scored configurations and rejected {g['swap']['failed']:,} case swaps and {g['shift']['failed']:,} shifted trajectories. The largest scaled replay difference was {g['real']['max_gap']:.3g}. "
             'Replay checked the earlier reference samples, velocity reconstructions at position zero from saved coefficients, sampled errors, full charge and energy, and the complete timed menu. Full phase-space norms reuse GPU block reductions. Float32 sample reconstruction and energy have separate rounding tolerances. These checks do not regenerate a full independent reference.')
+    groups=[doc]
+    if 'xLastTime' in proofs:groups.append(read('checks/final_matched.json'))
+    checks=sum(r['ok'] for g0 in groups for vs in g0['panels'].values() for block in vs.values() for points in block.values() for k,r in points.items() if k in (*ARMS,'Grid32','Grid64'))
+    replay+=f" A separate reduction from raw repetition arrays reproduced {checks} ratios and intervals across the timed studies."
     section.extend(['### Verification','',replay,''])
     log.extend(['',replay,''])
 
@@ -317,4 +333,49 @@ def service_checks(section,log,proofs,runs,frozen,doc):
         p=int(d)
         rows.append([2*p,x,v,num(x**p),num(v**p),num(r*m),num(24*frames*(x*v)**p)])
     table(section,['Dimensions','Position side','Velocity side','Field sites','Velocity sites','Factor unknowns','Original training values'],rows)
+    global_rows=[]
+    for d,s in series.items():
+        t=runs[frozen[d]['tag']]
+        x,v=t['train_mesh']
+        rx,rv=[max(u) for u in t['width']]
+        peak=max(int(k.split('_')[1]) for k in t['basis'] if k.startswith('Global'))
+        global_rows.append([int(d)*2,rx,rv,num(rx*rv),num(peak),num(peak*frames*(x*v)**int(d))])
+    table(section,['Dimensions','Position support','Velocity support','Expanded entries','Largest global training cohort','Training values at cap'],global_rows)
     section+=['The field sites enter the nonlinear update. Velocity sites enter the initial projection and the fixed operators. Training values count the uncompressed fields. They explain why timing gains in this family do not imply dimension-independent sampling.','']
+
+
+def exceptions(lines,log,evidence,proofs,runs,frozen):
+    doc=read('checks/final_matched.json')
+    gate=proofs['xLastTime']['gate']
+    dev=runs['xLastDev']
+    paragraph=(f"After the main timing run we identified additional ranks passing the final frame alone on development. "
+               f"They failed the joint requirement. We froze their settings separately before timing them against the same final-state grid menu in {proofs['xLastTime']['job']['gpu']} job {doc['job']}. "
+               "The test cases have been reused again. Only the final frame is scored here. These ratios use new within-job clocks. They cannot replace the full-output comparison.")
+    rows=[]
+    for d,sets in doc['panels'].items():
+        z=dev['bydim'][d]
+        for b,svc in sets.items():
+            a=svc['state']['Global']
+            g=svc['state']['Grid']
+            pick=selected(a)
+            _,rank,training,bits,_=pick.split('_')
+            key=f'Global_{training}_{rank}_{bits}_state'
+            t=z['tuning'][key]
+            score=np.max(t['attempts'][str(t['steps'])])
+            rows.append([int(d)*2,b,pick,pct(score),pct(a['peak']),sec(a['ms']),selected(g),pct(g['peak']),sec(g['ms']),ratio(a['ratio'])])
+    cols=['Dimensions','Batch','Global_rank_runs_bits_steps','Dev final','Test final','Global ms','Grid setting','Test final','Grid ms','Grid / global']
+    last=doc['panels']['3']['2']['state']['Global']
+    extra=(f"In 6D the final-only bank with {num(last['unknowns'])} modes from {num(last['trains'])} runs had {pct(last['peak'])} worst final error at batch two. "
+           f"It took {sec(last['ms'])} ms per query, with grid / global {ratio(last['ratio'])}. "
+           f"Replay rejected all {gate['swap']['failed']} swaps and {gate['shift']['failed']} reference time shifts. Its largest scaled discrepancy was {gate['real']['max_gap']:.3g}.")
+    last_panel=doc['panels']['3']['2']['state']
+    winner=last_panel['Grid']
+    cautious=last_panel['Conservative']
+    extra+=(f" The fastest grid scored {pct(winner['peak'])}, inside the reference uncertainty margin. Under the diagnostic buffer the fastest remaining grid scores {pct(cautious['peak'])} and takes {sec(cautious['ms'])} ms. "
+            f"That gives grid / global {cautious['ms']/last['ms']:.3f}×. The ranking for this exception is sensitive to the reference. Neither result establishes a pass for all output times.")
+    for dst in (lines,log):
+        dst+=['### Additional global models for final state alone','',paragraph,'']
+        table(dst,cols,rows)
+        dst.extend([extra,''])
+    evidence.extend(['## Post hoc final-state study','',paragraph,''])
+    all_times(evidence,doc,proofs['xLastTime'])

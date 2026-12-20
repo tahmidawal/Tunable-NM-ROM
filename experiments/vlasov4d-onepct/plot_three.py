@@ -25,7 +25,7 @@ def plot(doc,p):
                 ax.barh(i,a['ms'],color=color,height=.38)
                 label=f"{a['ms']:.3g} ms  ·  {100*a['peak']:.3f}%  ·  {a['unknowns']:,}"
             elif a:label=f"Missed on test · {100*a['peak']:.3g}%"
-            else:label='Missed on development'
+            else:label='No joint development pass'
             ax.text(0,i+.36,label,va='center',ha='left',color=color,fontsize=12,fontweight='bold')
         ax.set_yticks(ticks,METHOD if idx==0 else ['']*len(points))
         ax.set_ylim(len(points)-.22,-.45)
@@ -36,7 +36,9 @@ def plot(doc,p):
         ax.tick_params(axis='x',labelsize=12)
         ax.locator_params(axis='x',nbins=4)
         ax.set_xlabel('Milliseconds per query',fontsize=12)
-    fig.text(.53,.022,'Separate time scales per output. Bars require every test case to meet the target.',ha='center',fontsize=12)
+    footer='Separate time scales per output. Bars require every test case to meet the target.'
+    if 'Global' not in z['state']:footer='Only models passing every development output enter this job. A final-only global fit was timed separately.'
+    fig.text(.53,.022,footer,ha='center',fontsize=12)
     save(fig,f'three_{2*int(p)}d')
 
 

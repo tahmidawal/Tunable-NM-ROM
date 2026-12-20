@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,array,xcolor,enumitem,hyperref,tabularx}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\graphicspath{{figs/}}
+\newcommand{\done}{\textcolor{green!45!black}{\textbf{Done}}}
+\newcommand{\partly}{\textcolor{orange!85!black}{\textbf{Partly}}}
+\newcommand{\todo}{\textcolor{red!70!black}{\textbf{Not done}}}
+\newcommand{\running}{\textcolor{blue!70!black}{\textbf{Started}}}
+\newcommand{\Rp}{R'}
+\setlist{itemsep=2pt,topsep=4pt}
+\title{Convergence and cost study of the tunable NM-ROM\\[4pt]\large Working notes: what we have done, what we found, what is left}
+\author{Tahmid Awal}
+\date{Started 19 December 2026. Numbers as of the runs of 11--18 December 2026.}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{How to read this.} Section~\ref{sec:status} is the checklist: every ask from Hari, by meeting,
+with its status. Sections~\ref{sec:problems}--\ref{sec:method} say what the problems are and how each is solved.
+Section~\ref{sec:results} holds the results so far, one question at a time, with the plot. Section~\ref{sec:caveats}
+lists things that are easy to misread. Section~\ref{sec:next} is the work now running. Section~\ref{sec:where}
+says where every number comes from. New results get added as dated entries in Section~\ref{sec:log}.
+
+\tableofcontents
+
+%======================================================================
+\section{Status of every ask}\label{sec:status}
+
+\subsection*{Meeting of 11 December 2026}
+\begin{tabularx}{\textwidth}{@{}p{0.30\textwidth}lX@{}}
+\toprule
+Ask & Status & What we have \\
+\midrule
+Convergence order in the grid & \done & Standard solvers converge at order 2. Our model's error does not depend on the grid (Sec.~\ref{sec:conv}). \\
+How cost grows with grid size & \done & Our solve time is flat; decode grows; standard solvers grow about linearly (Sec.~\ref{sec:time}). \\
+2--3 equations, in 2D and 3D & \done & Burgers 2D/3D and Navier--Stokes 2D/3D, easy and hard flows. \\
+Error against bank width & \partly & Falls with width on four problems (Sec.~\ref{sec:width}). Burgers 2D width 512 needs tuning. Hard 2D shear layer: our learned bank gets worse with width. \\
+Quadrature convergence & \partly & Solve error vs quadrature points for Burgers 2D and Vlasov 4D only (Sec.~\ref{sec:quad}). Navier--Stokes 2D/3D and Burgers 3D only have ``change vs finest rule''. \\
+A 4D Vlasov--Poisson case & \partly & Runs and is verified; errors 0.15--0.24\% in the careful study, but 3--5\% in the fast timing setup (Sec.~\ref{sec:vlasov}). \\
+Pseudo-spectral cost, cited & \partly & Paragraph written in the paper's cost section with five textbook references. Not yet reviewed by me. \\
+Predictable cost to accuracy & \done & Halving the error costs the model 1.3--7.8$\times$ more time, the standard solvers 1.4--1.9$\times$ (Sec.~\ref{sec:joint}). \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Meeting of 18 December 2026}
+\begin{tabularx}{\textwidth}{@{}p{0.30\textwidth}lX@{}}
+\toprule
+Ask & Status & What we have \\
+\midrule
+Cost split per equation: encode, solve, decode against a well-done standard solver & \done & Five figures, with multigrid-preconditioned CG and FFT solvers (Sec.~\ref{sec:time}). \\
+Mesh independence, claimed carefully & \done & True for the solve (iterations 1--4.2 per step, flat). Not true for the total, because decode grows. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Meeting of 19 December 2026}
+\begin{tabularx}{\textwidth}{@{}p{0.30\textwidth}lX@{}}
+\toprule
+Ask & Status & Plan \\
+\midrule
+1. Why Navier--Stokes needs a larger bank at small grids (flat decode at first) & \todo & Run progressively harder variants (extra terms, anisotropy) and see whether the minimum bank size moves. \\
+2. Grids chosen by 1D size $n$: 2D at $n^2$, 3D at $n^3$ (128, 256, 512, 1024 cubed if it fits); 2D up to $4096^2$ & \running & Agent~2 (Sec.~\ref{sec:next}). \\
+3. Two timing plots: scaling, and all solvers side by side at fixed sizes & \running & Agent~2. \\
+4. Our time as stacked bars (encode, solve, decode); standard solvers as lines & \running & Agent~2. \\
+5. Width plot as a ``comb'': error vs width for training data at 128, 256, 512 & \todo & Needs retraining banks at three data resolutions. After the 4D work. \\
+6. 4D Vlasov--Poisson results; cost against dimension & \running & Agent~3: first reach 1\% error, then dimension scaling. \\
+7. High-dimensional comparators: uniform-grid finite differences only & \running & Agent~3. \\
+\bottomrule
+\end{tabularx}
+
+%======================================================================
+\section{The problems}\label{sec:problems}
+
+\subsection{Burgers, 2D and 3D}
+\[
+\partial_t u + u\,(\partial_x u+\partial_y u\,[+\partial_z u]) = \nu\,\Delta u ,\qquad u=0 \text{ on the walls},\qquad \nu\in[0.01,0.1] \text{ (log-uniform)} .
+\]
+\begin{itemize}
+\item \textbf{2D:} unit square, $T=0.25$, outputs every $0.05$. Start: one Gaussian bump
+$u_0=a\exp(-|x-c|^2/2w^2)$ with $a\in[0.5,2]$, $w\in[0.05,0.2]$, $c_i\in[0.15,0.85]$. 38 test cases.
+\item \textbf{3D:} unit cube, $T=0.25$, 5 outputs. Start: 1--3 Gaussian bumps, damped to zero at the walls. 64 test cases.
+\end{itemize}
+
+\subsection{Navier--Stokes, 2D and 3D}
+Incompressible, unforced, periodic unit box.
+\[
+\text{2D (vorticity):}\quad \partial_t\omega+\nabla\!\cdot(u\,\omega)=\nu\,\Delta\omega,\quad u=(\psi_y,-\psi_x),\ \omega=-\Delta\psi .
+\]
+\[
+\text{3D (velocity):}\quad \partial_t u+(u\cdot\nabla)u=-\nabla p+\nu\,\Delta u,\qquad \nabla\!\cdot u=0 .
+\]
+\begin{itemize}
+\item \textbf{2D, vortex pair (easy):} two co-rotating Gaussian vortices, separation $0.12$--$0.24$, strength ratio $0.6$--$1.4$,
+$\nu\in[0.002,0.01]$, $T=0.2$, 5 outputs. 256 training and 16 test cases.
+\item \textbf{2D, double shear layer (hard):} thin layer $\delta=0.00225$, $T=0.04$, $\nu\in[1.6,3.2]\times10^{-5}$.
+\item \textbf{3D, hard family (``family B''):} two interacting vortices, separation $0.06$--$0.12$, strength $0.6$--$1.4$,
+$\nu\in[0.0005,0.0025]$, $T=0.2$. 16 fresh test cases.
+\end{itemize}
+
+\subsection{Vlasov--Poisson, 4D (two space, two velocity directions)}
+\[
+\partial_t f+v\cdot\nabla_x f-E\cdot\nabla_v f=0,\qquad E=-\nabla\phi,\qquad -\Delta\phi=1-\int f\,dv .
+\]
+$f(x,v,t)$ is the density of electrons at position $x$ moving at velocity $v$; the ions are a fixed background.
+Domain: $x\in[0,2\pi/k)^2$ periodic, $v\in[-6,6)^2$. Start: an equilibrium with a small ripple,
+\[
+f_0=F(v)\,(1+a\cos kx_1+a\cos kx_2),\qquad F(v)=H(v_1)H(v_2).
+\]
+\begin{itemize}
+\item \textbf{Landau damping:} $H$ is a Maxwellian. The ripple decays.
+\item \textbf{Two-stream:} $H$ is two opposing beams at $\pm1.9$ (width $0.65$). The ripple grows.
+\item $T=16$, outputs at $t=4,8,12,16$; 10 training and 6 test cases per family.
+\item \textbf{Error measure:} peak over the output times of $\|f-f_{\rm ref}\|/\|f_{\rm ref}-F\|$, i.e.\ relative to the
+ripple, not to $f$.
+\item \textbf{Nonlinear large-grid case:} four cold beams at $\pm3$ (spread $0.128$), four high-wavenumber ripples,
+$a\in[0.030,0.034)$, $T=0.3$, 8 frames; 8 training and 6 test cases. Chosen so that linearized solvers miss a 1\% target by about $17\times$.
+\end{itemize}
+
+%======================================================================
+\section{How each problem is solved}\label{sec:method}
+
+\subsection{Our model: the same three steps everywhere}
+\begin{enumerate}
+\item \textbf{Encode.} Fit the initial condition to $\Rp$ coefficients, one per column of a trained bank of basis
+functions (the bank width $\Rp$).
+\item \textbf{Solve.} March the $\Rp$ coefficients in time with an implicit step. Each step makes the PDE residual
+small against about $4\Rp$ test functions, by Galerkin or by least squares (LSPG). The residual integrals use a
+fixed set of $m$ quadrature points that are not on the output grid, so this step never touches the grid.
+\item \textbf{Decode.} Evaluate the bank on the output grid at the output times. This is the only step whose
+cost grows with the grid.
+\end{enumerate}
+
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}XX@{}}
+\toprule
+Problem & Our model & Standard solver and reference \\
+\midrule
+Burgers 2D & Bank widths 128--512; LSPG or Galerkin; backward Euler, Crank--Nicolson or BDF2; Levenberg--Marquardt. & Centred finite differences + Crank--Nicolson (``CC''), Newton with BiCGStab. Reference: same scheme at $2048^2$--$8192^2$. \\
+Burgers 3D & Bank widths 256--1024; LSPG with fixed sweeps per step; Crank--Nicolson or backward Euler. & CC in 3D. Reference $128^3$--$512^3$. \\
+Navier--Stokes 2D & Bank of divergence-free Fourier fields, widths 8--128, moving with the flow (2 shifts); implicit midpoint; LSPG or Galerkin. & Fourier spectral, Crank--Nicolson diffusion + Adams--Bashforth advection (CN/AB2); also finite differences with FFT, multigrid-PCG, CG. \\
+Navier--Stokes 3D (hard) & Bank of width 96 with a small learned coefficient map (8 inputs) and 3 shifts; implicit midpoint; 3 Gauss--Newton sweeps per step. & Finite differences with an FFT pressure solve; spectral CN/AB2. Reference $256^3$, 800 steps. \\
+Vlasov 4D & Trained bank for the ripple $f-F$, widths 8--40; Galerkin; Crank--Nicolson with fixed-point iteration. & Strang splitting (drift, kick, drift) with FFTs; explicit. Reference $64^4$, 1024 steps. \\
+\bottomrule
+\end{tabularx}
+
+\medskip\noindent\textbf{Note.} The 3D Navier--Stokes model that was timed still has the learned coefficient map
+(``head''), which the paper has dropped in favour of the bank-only model. Those timings need a rerun with the
+bank-only model before they go in the paper.
+
+%======================================================================
+\section{Results so far}\label{sec:results}
+
+\subsection{Time against grid size}\label{sec:time}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{stages.png}
+\caption{Our model's solve time (left) and decode time (right) against the total number of grid points
+$n=L^d$. Solve is flat for every problem; decode grows.}
+\end{figure}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{total.png}
+\caption{Complete time per run: our model (solid) and the standard solver (dashed). \textbf{The two sides are not
+at the same accuracy} (Sec.~\ref{sec:caveats}), so the gap is not a speedup.}
+\end{figure}
+\begin{itemize}
+\item Growth exponent $\alpha$ in time $\propto n^\alpha$: our solve $0.001$--$0.006$; our total $0.03$--$0.42$.
+\item Iterations per step: our solve $1$--$4.2$, flat in the grid. Multigrid-PCG $5$--$8$ cycles, flat. Plain CG grows from $210$ to $856$.
+\item Building the basis table for Burgers decode: $26.8$ GB and $2.3$ s in 2D, $115$ GB and $25.9$ s in 3D.
+\end{itemize}
+
+\subsection{Convergence order}\label{sec:conv}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{error-vs-grid.png}
+\caption{Error against grid size. Standard solvers converge at order 2. Our model's error is flat. In the Burgers
+panels the standard solver's ladder uses a fixed time step, so it levels off at its time error; the order shown
+is from refining space and time together. \emph{Still being worked on.}}
+\end{figure}
+\begin{itemize}
+\item Standard solver order (space and time refined together): $1.994$ in 2D, $1.999$ in 3D Burgers.
+\item Our model against the grid: fitted slopes in $[-0.003,\,0.013]$; 10 of 10 settings flat.
+\item Our model in time (Galerkin, Crank--Nicolson or BDF2): order $2.00$--$2.03$. LSPG with backward Euler: order about $0.97$.
+\end{itemize}
+
+\subsection{Error against bank width}\label{sec:width}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{width-4.png}
+\caption{Median error against bank width. Burgers 2D width 512 ($0.056\%$, above the $0.034\%$ at 384) is left out until it is tuned.}
+\end{figure}
+\begin{itemize}
+\item Burgers floors fall at about $\Rp^{-1.65}$ (2D) and $\Rp^{-1.57}$ (3D).
+\item \textbf{Hard 2D shear layer does not qualify.} With our learned bank the error \emph{rises} with width
+($0.135\%\to0.287\%$ from width 32 to 128) because the extra columns drift. A POD basis of the same training data
+stays at $0.011$--$0.021\%$ (Fig.~\ref{fig:shear}). That is a different basis, not a fix to our bank.
+\end{itemize}
+\begin{figure}[h!]\centering
+\includegraphics[width=0.8\textwidth]{width-shear.png}
+\caption{Hard 2D shear layer: learned bank against a training-data POD bank.}\label{fig:shear}
+\end{figure}
+
+\subsection{Quadrature}\label{sec:quad}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{quad-err.png}
+\caption{Solve error (against the reference solution) against quadrature points, as a percentage of the grid a
+standard solver needs to match our accuracy. Only Burgers 2D and Vlasov 4D measured this.}
+\end{figure}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{quad-4.png}
+\caption{Change of the model's answer against its finest quadrature rule (quadrature error only). This is the
+only quadrature measurement that exists for Navier--Stokes 2D and 3D.}
+\end{figure}
+\begin{itemize}
+\item Burgers 2D: the error stops changing at about $6\%$ of the grid ($64\times64$ points).
+\item Vlasov 4D: needs about as many quadrature points as the $32^4$ grid itself before the error levels off.
+\item Missing: solve error vs quadrature for Burgers 3D, Navier--Stokes 2D and 3D.
+\end{itemize}
+
+\subsection{Time to halve the error}\label{sec:joint}
+\begin{figure}[h!]\centering
+\includegraphics[width=0.85\textwidth]{joint.png}
+\caption{Refining width, quadrature and time step together.}
+\end{figure}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Problem & Model & Standard solver \\
+\midrule
+Burgers 2D & $2.22\times$ & $1.39\times$ \\
+Burgers 3D & $7.47\times$ & $1.83\times$ \\
+Navier--Stokes 2D (vortex) & $1.73\times$ & $1.62\times$ \\
+Navier--Stokes 3D & $7.77\times$ & $1.87\times$ \\
+Vlasov, Landau & $1.28\times$ & $1.49\times$ \\
+Vlasov, two-stream & $1.55\times$ & $1.39\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At the tighter shared accuracy target the standard solver is cheaper in 6 of 6.
+
+\subsection{Speed at equal accuracy}\label{sec:speed}
+Standard-solver time divided by model time \emph{at the same error}; above 1 the model is faster.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Case & Ratio & 95\% interval \\
+\midrule
+Navier--Stokes 2D easy, width 32 & $0.12$ & $[0.12,\,0.13]$ \\
+Navier--Stokes 2D hard, width 32 & $0.77$ & $[0.77,\,0.78]$ \\
+Navier--Stokes 2D hard, width 128 & $0.58$ & $[0.58,\,0.58]$ \\
+Navier--Stokes 2D hard, POD bank, width 64 & $0.80$ & -- \\
+Navier--Stokes 3D easy, $64^3$ (descriptive) & $0.86$ & -- \\
+\textbf{Navier--Stokes 3D hard, $64^3$, output times} & $\mathbf{2.48}$ & $[1.86,\,4.15]$ \\
+\textbf{Navier--Stokes 3D hard, $96^3$, output times} & $\mathbf{2.86}$ & $[1.38,\,4.72]$ \\
+\textbf{Navier--Stokes 3D hard, $128^3$, output times} & $\mathbf{2.41}$ & $[1.15,\,3.87]$ \\
+Navier--Stokes 3D hard, $64^3$, every 0.01 & $1.06$ & $[0.58,\,1.37]$ \\
+Navier--Stokes 3D hard, $96^3$, every 0.01 & $0.66$ & $[0.49,\,0.85]$ \\
+Navier--Stokes 3D hard, $128^3$, every 0.01 & $0.47$ & $[0.29,\,0.58]$ \\
+Vlasov 4D two-stream, small grids & $1.05$ & $[0.99,\,1.06]$ \\
+Vlasov 4D large grids, near-linear & $0.27$ & $[0.27,\,0.27]$ \\
+\textbf{Vlasov 4D large grids, nonlinear} & $\mathbf{7.38}$ & $[7.33,\,7.45]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The model is faster in two places only: the hard 3D flow when the answer is needed at its output times, and the
+nonlinear 4D case.
+
+\subsection{The 4D Vlasov--Poisson case}\label{sec:vlasov}
+\begin{figure}[h!]\centering
+\includegraphics[width=\textwidth]{vlasov4d-top.png}
+\caption{Cost split for Vlasov--Poisson 4D.}
+\end{figure}
+\begin{itemize}
+\item Careful study (enough time steps): error $0.15$--$0.24\%$ of the ripple; order 2 in time; flat in the grid; solve about 8 ms on every grid up to $128^4$.
+\item Fast timing setup (64 steps, largest grid $144^4$): Landau $4.89\%$, two-stream $3.33\%$. \textbf{This is the number to fix} (Agent~3).
+\item Near-linear large grids: a cheap linearized solver wins, ratio $0.27$.
+\item Nonlinear large grids: bank $54.2$ ms against $401.4$ ms for the fastest solver that meets the target,
+$7.40\times$ $[7.36,\,7.45]$; $7.38\times$ after adding a fairer solver that evolves only the ripple; a fully
+optimised standard solver would give about $5.5$--$7.4\times$. Scope: short early-nonlinear run, narrow parameter range; the bank width made no difference.
+\end{itemize}
+
+%======================================================================
+\section{Things that are easy to misread}\label{sec:caveats}
+\begin{enumerate}
+\item \textbf{The total-time plot is not at 1\% error.} Each side runs at its own accuracy. At the largest grid the
+standard solver is more accurate in 6 of 7 cases (our error is $1.4\times$ to $1619\times$ theirs). In the
+meeting of 19 December this plot was described as ``time to reach 1\%''; that needs correcting with Hari.
+The rerun by Agent~2 times both sides at a stated error.
+\item \textbf{The timing panels ran on different GPUs}, not all on A100s. Compare times only within one panel.
+\item \textbf{``Mesh-independent'' is about the solve}, not the total, and not about mesh convergence of the error.
+\item \textbf{Errors are defined per problem} (Vlasov: relative to the ripple). Do not compare levels across problems.
+\item \textbf{The 3D Navier--Stokes timing model has a learned coefficient map} that the paper no longer uses.
+\item Slopes for quadrature in Navier--Stokes and Vlasov were fitted after seeing the data; only the Burgers 2D one was fixed beforehand.
+\end{enumerate}
+
+%======================================================================
+\section{Work started on 19 December}\label{sec:next}
+\begin{description}
+\item[Agent 1: problems and solutions, shown.] For each problem: the equations, regenerated reference data, our
+model's output, and the difference between them, as field plots. Branch \texttt{exp/2026-12-19-problem-gallery}.
+\item[Agent 2: maximum resolution.] Extend every current problem to the largest grids that fit
+(2D to $4096^2$ and beyond, 3D $128^3$ to $1024^3$), with both sides timed at a stated error, stacked bars for
+our stages, and fixed-size snapshots of all solvers. Branch \texttt{exp/2026-12-19-max-resolution}.
+\item[Agent 3: 4D Vlasov--Poisson to 1\%.] Bring the linear (Landau, two-stream) and nonlinear cases to at most
+1\% relative error at every grid size, against uniform-grid finite differences, then measure cost against
+dimension. Branch \texttt{exp/2026-12-19-vlasov4d-onepct}.
+\end{description}
+Not started: ask 1 (why Navier--Stokes needs a larger bank) and ask 5 (the ``comb'' width plot at three data
+resolutions); solve error vs quadrature for Burgers 3D and Navier--Stokes; review of the pseudo-spectral paragraph;
+the setup note to Hari; how the paper presents the two-wins-only speedup result and the POD bank.
+
+%======================================================================
+\section{Where the numbers come from}\label{sec:where}
+All in the repository \texttt{Tunable-NM-ROM}; code-only mirrors on GitHub under \texttt{codeonly/exp/\ldots}.
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}X@{}}
+\toprule
+Branch & What it holds \\
+\midrule
+\texttt{exp/2026-12-18-conv-consolidated} & Merge of the four convergence studies: Burgers (\texttt{conv-complexity}), Navier--Stokes 2D (\texttt{conv-ns2d}), 3D (\texttt{conv-ns3d}), Vlasov (\texttt{vlasov4d}). \\
+\texttt{exp/2026-12-18-cost-split} & Encode/solve/decode timing against standard solvers, all five problems. \\
+\texttt{exp/2026-12-18-joint-refinement} & Time to halve the error. \\
+\texttt{exp/2026-12-18-ns2d-width} & Hard 2D shear layer: learned bank against POD bank. \\
+\texttt{exp/2026-12-18-vlasov4d-large} & Large-grid Vlasov: near-linear and nonlinear cases. \\
+\texttt{exp/2026-11-30-jcp-paper} & The paper; pseudo-spectral paragraph in \texttt{sections/07-cost.tex}. \\
+\texttt{main}: \texttt{reports/2026-12-19-convergence-cost-notes/} & This document, its figures and the scripts that draw them. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Each study was run on the Tufts cluster and checked by an independent verifier that recomputed the numbers from
+the saved outputs. Slides: \url{https://claude.ai/artifact/Usj9pmediYDZvm6NHGiZA6}.
+
+%======================================================================
+\section{Log}\label{sec:log}
+\begin{description}
+\item[11 Dec] Hari's first list of asks. Burgers convergence and cost study run (finished 12 Dec).
+\item[17 Dec] Navier--Stokes 2D, 3D and Vlasov 4D convergence studies finished, including hard flows.
+\item[18 Dec] Hari asks for the cost split and careful mesh-independence wording. Cost split, time to halve the
+error, shear-layer width study and large-grid Vlasov finished and verified. Pseudo-spectral paragraph written.
+\item[19 Dec] Results presented. Seven new asks (Sec.~\ref{sec:status}). This document started; three agents launched (Sec.~\ref{sec:next}).
+\end{description}
+
+\end{document}

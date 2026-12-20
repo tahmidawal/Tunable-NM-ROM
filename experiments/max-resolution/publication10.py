@@ -268,6 +268,33 @@ def difficult_cases(ps):
         table(['Problem','Side','Dev median passes','Rejected by worst','Dev case (settings)','Blind eval cases over target'],rows)])
 
 
+def spectral_gap(ps):
+    p=next(p for p in ps if p.tag=='hard')
+    grouped=defaultdict(list)
+    for r in p.ids.values():
+        if r['dev'] and not r['model']:
+            grouped[r['mesh']].append(r)
+    lines=[]
+    for m,group in sorted(grouped.items()):
+        eligible=[r for r in group if r['screen']]
+        accepted=[r for r in group if r['accepted']]
+        safest=min(accepted,key=worst,default=None)
+        fastest=min(eligible,key=lambda r:ms(r,'core'),default=None)
+        lines.append([m,len(group),len(group)-len(accepted),safest['steps'] if safest else '—',
+                      score(safest),len(eligible),brief(fastest),number(ms(fastest,'core'))])
+    choice=p.ids[p.rank['Standard']['blind']]
+    first=min(m for m,g in grouped.items() if any(r['screen'] for r in g))
+    smaller=max(m for m in grouped if m<first)
+    return '\n\n'.join([
+        "### What happened in the spectral gap?",
+        f"The original timing gap mattered because a cheaper passing solver could have changed both flow comparisons. "
+        f"On the {A10['dev']} new development cases, no spectral grid through side {smaller} qualified. "
+        f"The first qualifying side was {first}. The fastest guarded choice was {brief(choice)}. "
+        "Each row gives the errors at the smallest observed worst case and the fastest passing development setting, if any. "
+        "Numerical rejections stay in the number tested.",
+        table(['Side','Tested','Rejected','Steps minimizing worst','Median / worst','Dev passes','Fastest pass','Core ms'],lines)])
+
+
 def timing_stats(ps,rule,sel):
     lines=[]
     for p,k in entries(ps):
@@ -463,6 +490,7 @@ def build(ps,stats,earlier,nfig,extra_ps):
                   "by the larger of median / median limit and worst / worst limit. It stays outside evaluation. Menu limits refer to each method’s tested range along each axis. "
                   "Interior coordinates do not guarantee that every combination was tested.",diagnostics(ps),
                   '### Which draws drove the worst-case exclusions?',difficult_cases(ps),
+                  spectral_gap(ps),
                   '## Measurement protocol',protocol(ps),'## Cases and reference limits',scoring(ps,stats),
                   '## How to read the family measurements',evidence,
                   "R is the retained bank width. A setting ends with source side / nominal steps. The first table lists distinct selections. "

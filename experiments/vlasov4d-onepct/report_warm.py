@@ -37,7 +37,7 @@ def answer(doc):
     all_panels=[p for panel in panels.values() for p in panel.values()]
     assert all(p['quality']['pass'] for p in all_panels)
     peak={name:max(p['cells'][p['banks'][name]]['worst'] for p in all_panels) for name in BANKS}
-    return (f"On the nonlinear counterstreams, the worst test errors were {pct(peak['Tensor'])} with tensor quadrature and {pct(peak['Sparse'])} with Sobol sampling. "
+    return (('**Provisional until the largest side is replayed.** ' if int(n)<read('checks/sCap.json')['summary']['side'] else '')+f"On the nonlinear counterstreams, the worst test errors were {pct(peak['Tensor'])} with tensor quadrature and {pct(peak['Sparse'])} with Sobol sampling. "
             f"At {n} points per axis, moving through {ds} dimensions, the cheapest qualifying grid solver took "
             f"{trajectory(panels,n,'solve')} the tensor bank time for the final state and {trajectory(panels,n,'dense')} for dense output. "
             f"The minimum final share in new nonzero modes was {pct(min(p['quality']['coupling'] for p in all_panels))}. "
@@ -162,7 +162,7 @@ def detail(doc,lines,log,runs):
     first=next(iter(panels[nmax].values()))
     cfg=runs['sRace'+nmax]
     reg=read('report_config.json')['warm']
-    lines+=['','### Is the dynamics nonlinear?','',
+    lines+=['','### How much energy moves into new modes?','',
             r'Use the sum of squared perturbations over all positions and velocities. At final time subtract the energy at both signs of every driven spatial wavevector and the spatial mean. Divide the remainder by the total perturbation energy. The gate is '
             f"{pct(reg['min_coupling'])} in every case. Mixed tracks the sum of the first and last driven waves. "
             'The spatial mean is a separate nonlinear response. The linearized solver evolves the full velocity profile for each driven mode. It cannot generate the new frequencies.','']

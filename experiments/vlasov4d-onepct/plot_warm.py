@@ -47,7 +47,7 @@ def draw(n,panels,target):
             high=max(high,np.nanmax(y))
             shown=LABELS[arm]
             present.add(arm)
-            handles[shown],=ax.plot(x,y,marker=['o','s','^','D','P'][k],lw=2.7,markersize=9,c=c,
+            handles[shown],=ax.plot(x+{'Delta':.031,'FFT':-.031}.get(arm,0),y,linestyle='--' if arm=='Delta' else '-',marker=['o','s','^','D','P'][k],lw=2.7,markersize=9,c=c,
                                     markeredgecolor='white',markeredgewidth=1,label=shown,zorder=4)
             error.append((shown,c,cells))
         ax.set_title(TITLES[cost],fontsize=18)

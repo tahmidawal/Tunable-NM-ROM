@@ -8,6 +8,7 @@ export OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu PYTHONDONTWRITEBYTECODE=1 MPLCON
 PY=/home/tahmid/Dev/.venv/bin/python
 args=()
 if [[ $mode == --check ]]; then args=(--check); fi
+bash pack.sh --check
 if [[ -s LARGE_FILES.sha256 ]]; then sha256sum --quiet -c LARGE_FILES.sha256; fi
 "$PY" audit.py oldL oldT dL dT aL aT aN ord "${args[@]}"
 if test -f runs/bN/accounting.txt; then

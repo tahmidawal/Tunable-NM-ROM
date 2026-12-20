@@ -138,7 +138,13 @@ def train(r,d):
     start=perf_counter()
     data=make_data(d,train)
     t1=perf_counter()
-    ids,stats=b.learn(data,d)
+    import pod_velocity as pod
+    learned=r['panel'].startswith('wideL1') and len(r['panel'])>6
+    if learned:
+        r.update(architecture='pod',width=pod.RANKS)
+        ids,stats=pod.learn(data)
+    else:
+        ids,stats=b.learn(data,d)
     t2=perf_counter()
     print('data, fit',t1-start,t2-t1,flush=True)
     r.update(values=int(data.size),generation=t1-start,fit=t2-t1)
@@ -163,6 +169,12 @@ def train(r,d):
     del data
     archive={}
     start=perf_counter()
+    if learned:
+        pod.search(d,dev,refs,obs,ids,r,archive,N)
+        r['search']=perf_counter()-start
+        print('selected',r['choices'],flush=True)
+        np.savez_compressed(OUT/'trials.npz',**archive)
+        return
     search(d,dev,refs,obs,ids,r,archive)
     r['search']=perf_counter()-start
     print('selected',r['choices'],flush=True)

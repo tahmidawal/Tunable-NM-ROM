@@ -173,6 +173,21 @@ def sensitivity(panels):
         'Charging both methods for input conversion did not change any verdict.')
 
 
+def changed_nodes(panels):
+    """Use the actual two-lattice dev measurements, including rejected cells."""
+    lines=[]
+    for p in panels:
+        for name in p.models+p.methods:
+            rows=[(r,grid_errors(r)) for r in p.data['rows'] if r['dev'] and r['method']==name and
+                  r['mesh']<r['side'] and r['error'] is not None]
+            changed=[(r,e) for r,e in rows if len(e)==2 and e[0]<=PLAN['target'] and e[1]>PLAN['target']]
+            if not changed:
+                continue
+            r,e=min(changed,key=lambda pair:pair[1][0])
+            lines.append([p.name,LABEL[name],r['id'],r['mesh'],r['side'],r['steps'],pct(e[0]),pct(e[1]),status(r)])
+    return table(['Family','Method','Cell','Source n','Output n','Steps','Aligned*','Shifted*','Gate'],lines)
+
+
 def menus(p):
     lines=[]
     for name,rank in p.data['rank'].items():
@@ -277,7 +292,7 @@ def detail(p):
     out=[f'## {p.name}',
          f"The {name} reference uses side {c['ref'][0]} and {c['ref'][1]} nominal steps. "
          f"The anchor is {c['anchor']}. At the largest output the two sampled lattices have sides {seq(nodes)} "
-         f"and together cover {pct(fraction)} of the nodes. "
+         f"and together cover {pct(fraction)} of the nodes. The aligned sample alone covers {pct((nodes[0]/(p.sides[-1]+wall))**p.d)}. "
          f"All {c['outputs']} positive output times through $T={c['T']}$ count. "
          f"Source, input and output settings are in [the job record]({p.evidence})."]
     if p.tag=='hard':
@@ -382,10 +397,46 @@ def audits(stats,panels):
             f"The largest stage-sum gap in the comparison was {pct(max(gaps))}.")
 
 
+def endpoints(panels):
+    data=[]
+    stats=[]
+    for path in sorted(Path('runs').glob('*z_*/job.id')):
+        folder=path.parent
+        s=json.loads((folder/'verified.json').read_text())
+        stats.append(s)
+        assert s['job']==path.read_text().strip() and s['manifest']==digest(folder/'archive/ARCHIVE.sha256')
+        if s['status']!='COMPLETED' or 'excluded' in s:
+            continue
+        f=folder/'archive/output/result.json'
+        assert digest(f)==s['result_sha']
+        d=json.loads(f.read_text())
+        base=next(p for p in panels if p.tag==d['panel'])
+        assert d['parameters']==base.data['parameters'] and d['config']['endpoint']
+        assert d['commit']==s['commit'] and d['job']==s['job']
+        verify4.selection(d)
+        data.append(Panel(d,f))
+    assert sorted(p.tag for p in data)==['landau','shear']
+    return data,stats
+
+
+def endpoint_text(extra):
+    output=['## Checks at the two smallest unpaired grids',
+            'The larger development grid left no eligible pair here. These separate jobs repeated selection at the requested output and scored every returned node. '
+            'Each source had to fit that output, so an identity transfer can sit at the upper grid limit. These checks do not enter the main count or fits.']
+    for p in extra:
+        output.extend([f"### {p.name} · job {p.data['job']}",menus(p),alternates(p)])
+        for mode in p.modes:
+            output.extend(['#### '+MODES[mode],pairs(p,'Model',mode),stages(p,mode)])
+            if mode in ('transfer','restriction'):
+                output.append(standard(p,mode))
+    return '\n\n'.join(output)
+
+
 def build(panels,stats,old,prior,charts):
     raw={p.tag:p for p in old}
     cal,note,tbl,d,f=calibration(raw['easy'])
-    jobs=stats+cal
+    extra_panels,endpoint_stats=endpoints(panels)
+    jobs=stats+cal+endpoint_stats
     all_jobs=prior+jobs
     total=sum(s['seconds'] for s in all_jobs)
     extra=sum(s['seconds'] for s in jobs)
@@ -479,6 +530,11 @@ def build(panels,stats,old,prior,charts):
             attempts(jobs),verification(jobs),exclusions(panels),
             'The [point table](points.csv) includes development screens, attempt IDs, settings, solver iterations, both lattice errors and the chosen comparisons. '
             'CSV errors are fractions. The [raw archive hashes](LARGE_FILES.sha256) and [verification instructions](README.md) accompany the table.']
+    lines+=['## What the offset sample caught',
+            'For each affected method this table shows the development setting with the smallest aligned median among those that exceeded the target on the shifted sample. '
+            'The physical distribution, including equilibrium, is interpolated in the kinetic experiments. The error denominator is the smaller perturbation norm. '
+            'This can make interpolation error large even when source-node error is small.',
+            changed_nodes(panels),endpoint_text(extra_panels)]
     lines.extend(detail(p) for p in panels)
     lines+=['## Original native and fixed-step evidence',
             'These are the original single-lattice measurements. They retain each original reference, implementation and schedule. '
@@ -490,6 +546,7 @@ def build(panels,stats,old,prior,charts):
     lines.append(GLOSSARY)
     entry=['## '+A4['date'],'### Symmetric maximum resolution · '+META['branch'],headline(panels),count,summary_text,
            caveat,summary(panels),maxima(panels),sensitivity(panels),change,burg,note,training(panels),
+           'Independent smallest-output checks',summary(extra_panels),
            audits(jobs,panels),exclusions(panels),failed(all_jobs),attempts(jobs),
            'Results are under `experiments/max-resolution/`. The Tufts namespace is `max-resolution`. '
            'Remaining limits include the small case count, evaluation fallback, finite menu and absence of fine-grid truth. '
@@ -497,7 +554,7 @@ def build(panels,stats,old,prior,charts):
     control=type('Control',(),dict(data=d,cfg=d['config'],tag='cal',d=2,evidence=str(f),
         frame_size=lambda self,n:2*n*n))()
     return {'REPORT.md':'\n\n'.join(lines).strip()+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(entry).strip()+'\n',
-            'points.csv':point_csv(panels,old+[control])}
+            'points.csv':point_csv(panels+extra_panels,old+[control])}
 
 
 def main():
@@ -514,6 +571,14 @@ def main():
         for name,contents in artifacts.items():
             (dest/name).write_text(contents)
         files=sorted(p.relative_to(dest) for p in dest.rglob('*') if p.is_file())
+        if not args.check:
+            # Retire only generated files linked from the preceding version.
+            previous=Path('REPORT.md')
+            if previous.exists():
+                links=set(re.findall(r'!\[.*?\]\((figures/[^/)]+\.png)\)',previous.read_text()))
+                for stale in set(Path('figures').glob('*.png'))-pngs:
+                    if str(stale) in links:
+                        stale.unlink()
         for p in files:
             if args.check:
                 assert p.read_bytes()==(dest/p).read_bytes(),p

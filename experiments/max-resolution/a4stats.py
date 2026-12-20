@@ -140,16 +140,16 @@ def point_csv(panels,old):
     for p in panels+old:
         new=isinstance(p,Panel)
         for r,item in zip(p.data['rows'],tables.records(p),strict=True):
-            extra=dict(study='A4' if new else 'A5' if p.tag=='cal' else 'historical',input_side=r.get('work'),
+            extra=dict(study='A6' if p.cfg.get('endpoint') else 'A4' if new else 'A5' if p.tag=='cal' else 'historical',input_side=r.get('work'),
                        source_choice=r.get('source'),chosen='',fallback='',ratio='',margin_pct='',verdict='',
                        aligned_error=r['error'],shifted_error=None,decode_at_source_ms=None,
                        decode_precision='float32' if r.get('mode')=='float32' else 'float64')
-            if new:
+            if new or p.tag=='cal':
                 sub=grid_errors(r)
                 extra.update(aligned_error=sub[0] if len(sub) else None,
                              shifted_error=sub[1] if len(sub)>1 else None,
                              decode_at_source_ms=ms(r,'synthesis'))
-                if not r['dev']:
+                if new and not r['dev']:
                     k,n,mode=r['method'],r['side'],r['mode']
                     chosen=p.index.get((mode,k,n)) is r
                     extra.update(chosen=chosen,fallback=p.fallback(r))

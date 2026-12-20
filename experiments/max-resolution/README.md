@@ -2,6 +2,10 @@
 
 Read [the registered design and amendments](DESIGN.md), [the report](REPORT.md) and [the point table](points.csv). The point table stores errors as fractions. Only runs with a successful local verification contribute to timing plots. The files in `checks/` cover local smoke tests and the early development snapshot, which has no role in the analysis.
 
+The active comparison is A4 in [symmetric.json](symmetric.json). Its jobs end in `s` before the attempt number. A5 compares two vortex implementations within job `cal_1`. A6 jobs end in `z` and independently select settings at the smallest fully scored output. Historical rows preserve the original schedules, input contract and aligned scores. The first report is archived in Git at `155c7072eb` and its primary verdict is superseded.
+
+Filter `points.csv` to `study=A4`, `sample=held-out`, `chosen=True` and `role=transfer` for the symmetric table. Use `gate=met` for eligible comparisons. `source_choice` links an evaluation to its development cell within the job. `source` is the mesh used to produce the output before transfer. `input_side` is the working grid, with zero for parameter inputs. A restriction query starts from the requested side. `margin_pct` is the percentage of standard time saved by the model. Fractional error columns are not percentages. In the JSON, `runs[].lattices` stores the separate per-call errors in aligned then shifted order. The median of the case-wise peaks on both lattices is the target statistic.
+
 ## Rebuild
 
 From this lane, run the CPU-only report and compare the resulting Markdown, CSV and PNGs byte for byte.

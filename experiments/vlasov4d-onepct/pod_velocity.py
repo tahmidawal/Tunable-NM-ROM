@@ -56,14 +56,14 @@ def factors(d,Q,x,m,rule,n):
     return (Z,np.array(mult),np.array(der),cold.cardinal(x,x)[1],w.harmonic(d,x))
 
 
-def evolve(z,ops,frames,steps=16):
+def evolve(z,ops,frames,steps=16,interval=None):
     Q,U,D,B,Z=ops
     k,h,t,c=w.params(z)
     p=len(U)
     m=Q.shape[1]
     x=len(B)
     v=len(Q)
-    g=w.marginal(j.arange(v)*12/v-6,h,t)@Q/v
+    g=w.marginal(j.arange(v,dtype=z.dtype)*12/v-6,h,t)@Q/v
     F=prod(w.dm.axis(g,i,p) for i in range(p))
     y=(c@Z).real.reshape((x,)*p+(1,)*p)*F
     G=w.grad(p,x,k)
@@ -76,14 +76,14 @@ def evolve(z,ops,frames,steps=16):
         for i in range(p):
             out-=k*axisop(B,axisop(U[i],y,p+i),i)
             out+=E[i].reshape((x,)*p+(1,)*p)*axisop(D[i],y+F,p+i)
-        return out*(w.T/(steps*4))
+        return out*j.asarray(w.T/(steps*4 if interval is None else interval*frames),z.dtype)
     def step(_,a):
         u=rhs(a)
         v=rhs(a+.5*u)
         g=rhs(a+.5*v)
         return a+(u+2*v+2*g+rhs(a+g))/6
     def chunk(a,_):
-        a=jax.lax.fori_loop(0,steps*(4//frames),step,a)
+        a=jax.lax.fori_loop(0,steps*(4//frames) if interval is None else interval,step,a)
         return a,a
     return jax.lax.scan(chunk,y,None,length=frames)[1]
 

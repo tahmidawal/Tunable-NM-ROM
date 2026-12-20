@@ -8,7 +8,7 @@
 # MAX_BYTES, which are listed on stdout and must be tracked by SHA256 in a manifest.
 # Idempotent: commits and pushes only when the mirrored tree changes.
 #
-# Usage (after every `git commit` on the lane): bash experiments/vlasov4d-large/sync_github.sh
+# Usage (after every `git commit` on the lane): bash experiments/vlasov4d-onepct/sync_github.sh
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -17,14 +17,24 @@ REMOTE_BASE=91481574d30af98269e0daa252f4bcbff3a5b93e   # origin/codeonly/exp/202
 MIRROR=codeonly/$(git rev-parse --abbrev-ref HEAD)
 MAX_BYTES=$((50 * 1024 * 1024))
 
+df -h /home/tahmid
+[[ $(df -B1 --output=avail /home/tahmid | tail -1) -ge 3221225472 ]] || exit 83
 git fetch -q origin "+refs/heads/$MIRROR:refs/remotes/origin/$MIRROR" 2>/dev/null || true
 PARENT=$(git rev-parse -q --verify "refs/remotes/origin/$MIRROR" || echo "$REMOTE_BASE")
 
 export GIT_INDEX_FILE
-GIT_INDEX_FILE=$(mktemp)
+lane=experiments/vlasov4d-onepct
+GIT_INDEX_FILE=$(mktemp "$lane/.mirror.XXXXXXXX")
 trap 'rm -f "$GIT_INDEX_FILE"' EXIT
 git read-tree "$REMOTE_BASE^{tree}"
 
+# Avoid rewriting the entire index once per archive file on a nearly full disk.
+# Fast path applies only to a new lane, with the same size and scope checks.
+if [[ -z $(git ls-tree "$LOCAL_BASE" -- "$lane") && -z $(git ls-tree "$REMOTE_BASE" -- "$lane") ]] &&
+   git diff --quiet "$LOCAL_BASE" HEAD -- . ":(exclude)$lane" &&
+   git ls-tree -rl HEAD -- "$lane" | awk -v cap="$MAX_BYTES" '$4>cap {bad=1} END{exit bad}'; then
+  git read-tree --prefix="$lane/" "HEAD:$lane"
+else
 git diff --no-renames --name-status -z "$LOCAL_BASE" HEAD |
 while IFS= read -r -d '' status && IFS= read -r -d '' path; do
   if [ "$status" = D ]; then
@@ -39,6 +49,7 @@ while IFS= read -r -d '' status && IFS= read -r -d '' path; do
   fi
   git update-index --add --cacheinfo "$mode,$sha,$path"
 done
+fi
 
 TREE=$(git write-tree)
 if [ "$TREE" = "$(git rev-parse "$PARENT^{tree}")" ]; then

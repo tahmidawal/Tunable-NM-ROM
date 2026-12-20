@@ -1,0 +1,38 @@
+W1220 16:01:26.484117 1935138 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 2.68GiB (rounded to 2877292544)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 16:01:26.484581 1935138 bfc_allocator.cc:525] **************************************************************************************************__
+W1220 16:01:36.484861 1935138 bfc_allocator.cc:514] Allocator (GPU_0_bfc) ran out of memory trying to allocate 2.68GiB (rounded to 2877292544)requested by op 
+If the cause is memory fragmentation maybe the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' will improve the situation. 
+Current allocation summary follows.
+Current allocation summary follows.
+W1220 16:01:36.484920 1935138 bfc_allocator.cc:525] **************************************************************************************************__
+W1220 16:01:37.849340 1935386 bfc_allocator.cc:317] Allocator (GPU_0_bfc) ran out of memory trying to allocate 2.70GiB with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+E1220 16:01:37.849732 1935138 config_assigner.cc:383] Could not get config for HLO: %gemm_fusion_dot_general.1 = f64[4,4096,4096]{2,1,0} fusion(%loop_divide_fusion, %loop_divide_fusion), kind=kCustom, calls=
+(parameter_0: f64[4,4096,21952], parameter_1: f64[4,4096,21952]) -> f64[4,4096,4096] {
+  %parameter_0 = f64[4,4096,21952]{2,1,0} parameter(0)
+  %parameter_1 = f64[4,4096,21952]{2,1,0} parameter(1)
+  ROOT %dot_general.0 = f64[4,4096,4096]{2,1,0} dot(%parameter_0, %parameter_1), lhs_batch_dims={0}, lhs_contracting_dims={2}, rhs_batch_dims={0}, rhs_contracting_dims={2}, operand_precision={highest,highest}, metadata={op_name="jit(cov)/dot_general" stack_frame_id=12}
+}, metadata={op_name="jit(cov)/dot_general" stack_frame_id=12}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_gemm"},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: Autotuning failed for HLO: %gemm_fusion_dot_general.1 = f64[4,4096,4096]{2,1,0} fusion(%loop_divide_fusion, %loop_divide_fusion), kind=kCustom, calls=%gemm_fusion_dot_general.1_computation, metadata={op_name="jit(cov)/dot_general" stack_frame_id=12}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_gemm"},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Failed to profile configs: Out of memory while trying to allocate 2.70GiB.
+Traceback (most recent call last):
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/driver.py", line 57, in <module>
+    main(*sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/driver.py", line 48, in main
+    study.run(r, {} if panel.startswith(('sites','seal')) else dict(np.load('weights.npz')))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/sites.py", line 276, in run
+    ops,C,cost=fit(p in POD)
+               ~~~^^^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/sites.py", line 44, in fit
+    H,W=a.factors(P,data)
+        ~~~~~~~~~^^^^^^^^
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/three.py", line 148, in factors
+    gram=sum(A(block) for block in u)
+  File "/cluster/tufts/paralab/tawal01/vlasov4d-onepct/yD324/three.py", line 148, in <genexpr>
+    gram=sum(A(block) for block in u)
+             ~^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Autotuning failed for HLO: %gemm_fusion_dot_general.1 = f64[4,4096,4096]{2,1,0} fusion(%loop_divide_fusion, %loop_divide_fusion), kind=kCustom, calls=%gemm_fusion_dot_general.1_computation, metadata={op_name="jit(cov)/dot_general" stack_frame_id=12}, backend_config={"operation_queue_id":"0","fusion_backend_config":{"kind":"__triton_gemm"},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Failed to profile configs: Out of memory while trying to allocate 2.70GiB.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

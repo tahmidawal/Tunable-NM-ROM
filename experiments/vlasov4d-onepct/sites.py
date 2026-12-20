@@ -40,8 +40,8 @@ def fit(use_pod):
     study.burn()
     start=now()
     zs=a.training(P,24)
-    data=[t.make_data(P,zs[i:i+2]) for i in range(0,len(zs),2)]
-    H,W=a.factors(P,data)
+    data=None if P==3 and N==24 else [t.make_data(P,zs[i:i+2]) for i in range(0,len(zs),2)]
+    H,W=streamed(zs) if data is None else a.factors(P,data)
     ops=jax.block_until_ready(a.operators(P,H,W))
     full=now()-start
     C=None
@@ -170,7 +170,7 @@ def refs(r,zs,host=False):
         saved['sub'+str(i)]=np.asarray(sub(truth))
         saved['rho'+str(i)]=np.asarray(obs[0]).reshape(4,-1)[:,::max(1,N**P//10)][:,:10]
         saved['energy'+str(i)]=np.asarray(obs[1])
-        buf.append((np.asarray(truth) if host and P==3 and N==24 else truth,obs))
+        buf.append((np.asarray(truth) if P==3 and N==24 else truth,obs))
         del truth
     np.savez_compressed('output/reference.npz',**saved)
     return buf
@@ -290,3 +290,28 @@ def run(r,_):
         import site_time
         site_time.run(r,ops,C,buf,freeze)
     else:development(r,ops,C,buf)
+
+def streamed(zs):
+    """Two passes with the same ordering and normalization as three.factors."""
+    r,m=max(a.RANKS[P][0]),max(a.RANKS[P][1])
+    @jax.jit
+    def cov(h):
+        q=a.normalized(h)
+        return (q@q.transpose(0,2,1)).sum(0)
+    def block(z):
+        return w.solution(z,w.harmonic(P,X),V,16).reshape(4,X**P,V**P)
+    gram=0.
+    for z in zs:
+        gram=(gram+cov(block(z))).block_until_ready()
+    H=j.linalg.eigh(gram)[1][:,::-1][:,:r]
+    Z=j.concatenate([(H.T@a.normalized(block(z))).reshape(-1,V**P).block_until_ready() for z in zs])
+    Z=Z-Z.mean(1,keepdims=True)
+    if P==3:
+        O=j.asarray(np.random.default_rng(2026122810+P).normal(size=(V**P,m+64)))
+        for _ in range(3):O=j.linalg.qr(Z.T@(Z@O))[0]
+        L=Z@O
+        W=O@j.linalg.eigh(L.T@L)[1][:,::-1][:,:m-1]
+    else:
+        W=j.linalg.eigh(Z.T@Z)[1][:,::-1][:,:m-1]
+    W=j.linalg.qr(j.column_stack([j.ones(V**P),W]))[0]
+    return H,W.at[:,0].set(1/np.sqrt(V**P))

@@ -100,12 +100,17 @@ def evidence(folder,data):
         read.add(name)
         return np.load(io.BytesIO(raw),allow_pickle=False)
     c,plan=data['config'],data['plan']
+    fresh=data.get('delivery')
     refs={}
     bg={}
     for n in c['sizes']:
         refs[n]=[load(f'ref_{n}_{i}.npy') for i in range(c['count'])]
         bg[n]=load(f'equilibrium_{n}.npy') if c['d']==4 else None
         assert all(v.dtype==np.float64 and np.isfinite(v).all() for v in refs[n])
+        if fresh and c['d']==4:
+            for i,ref in enumerate(refs[n]):
+                e=errors(load(f'alt_{n}_{i}.npy'),ref,bg[n],c)
+                np.testing.assert_allclose(e.max(),data['disagreement'][str(n)][i],rtol=1e-10,atol=1e-13)
     pos=c['outputs']
     entries=[]
     for row in data['rows']:
@@ -114,6 +119,14 @@ def evidence(folder,data):
         reps=1 if row['dev'] and not row['model'] else plan['reps']
         records=row['runs']
         n=row['side']
+        if fresh:
+            cases=list(range(c['dev']) if row['dev'] else range(c['dev'],c['count']))
+            at_anchor=n==c['anchor'] and row['series']=='single' and not row['dev']
+            parts=['total','split'] if row['model'] and at_anchor else ['total']
+            reps=fresh['anchor_reps'] if at_anchor else fresh['reps']
+            assert reps==row['reps']
+            if row['mode']=='batch':
+                reps*=2
         assert sorted((r['case'],r['part'],r['rep']) for r in records)==sorted(
             (i,p,k) for i in cases for p in parts for k in range(reps))
         delta=0.
@@ -129,6 +142,16 @@ def evidence(folder,data):
                 assert np.isfinite(list(times.values())).all() and min(times.values())>=0.
                 if r['part']=='split':
                     np.testing.assert_allclose(times['staged'],sum(times[k] for k in ['encode','solve','decode']),rtol=1e-12)
+                if fresh:
+                    total=times.get('staged',times.get('total'))
+                    np.testing.assert_allclose(total,times['core']+times['output'],rtol=1e-12)
+                    np.testing.assert_allclose(times['core'],times['native']+times['convert'],rtol=1e-12)
+                    if r['part']=='split':
+                        np.testing.assert_allclose(times['native'],sum(times[k] for k in ('encode','solve','bank')),rtol=1e-12)
+                    if row['mesh']==c['interface'] or row['mode']=='float32':
+                        assert times['convert']==0
+                    if row['mode']=='single' and n!=c['interface']:
+                        assert times['output']>0
                 if 'solver' in times:
                     np.testing.assert_allclose(times['total'],times['solver']+times['interpolate'],rtol=1e-12)
                 key=r['archive']
@@ -166,7 +189,8 @@ def evidence(folder,data):
                     assert r['ok'] and e[:,-pos:].max()<=1.
             peaks.append(max(peak) if len(peak)==reps else None)
             for k,t in row['times'].items():
-                val=[r['seconds'][k] for r in subset if k in r['seconds']]
+                val=[r['seconds'][k] for r in subset if k in r['seconds'] and
+                     (not fresh or k not in ('native','convert','core','output') or r['part']=='total')]
                 assert len(val)==reps
                 np.testing.assert_allclose(np.median(val),t[ix],atol=1e-13,rtol=1e-12)
         ms=np.median(row['times']['total'])*1000
@@ -181,7 +205,8 @@ def evidence(folder,data):
         if row['accepted']:
             audit=row['audit']
             f32=row['mode']=='float32'
-            limit=data['overlay']['fp32_audit'] if f32 else plan['audit']
+            from menu import A4
+            limit=A4['fp32_audit'] if f32 else plan['audit']
             assert delta<plan['audit'] and audit['worst']<limit
             assert len(controls)>=len(cases) and np.min(controls)>plan['negative']
             assert np.min(audit['controls'])>plan['negative']

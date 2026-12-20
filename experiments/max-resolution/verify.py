@@ -64,7 +64,10 @@ def provenance(folder):
     assert data['commit']==commit and data['job']==job and 'H200' in data['gpu']
     assert data['jax_backend']=='gpu' and data['dtype']=='float64' and data['precision']=='highest'
     assert data['plan']==json.loads(Path('plan.json').read_text())
-    if "overlay" in data:
+    if 'delivery' in data:
+        from menu7 import config,A7
+        assert data['delivery']==A7
+    elif "overlay" in data:
         from menu import config,A4
         assert data["overlay"]==A4
     else:
@@ -232,7 +235,11 @@ if __name__=='__main__':
     for name in sys.argv[1:]:
         folder=Path('runs')/name
         stat,data=provenance(folder)
-        if data and "overlay" in data:
+        if data and 'delivery' in data:
+            import verify7,verify4
+            verify7.selection(data)
+            stat.update(verify4.evidence(folder,data))
+        elif data and "overlay" in data:
             import verify4
             verify4.selection(data)
             stat.update(verify4.evidence(folder,data))

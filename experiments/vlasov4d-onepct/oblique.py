@@ -26,12 +26,14 @@ T=3.
 ARMS=('FFT','Delta','FD8','Real')
 
 
-def seeds(d):
-    return dict(train=2026122100+d,dev=2026122110+d,test=2026122120+d,net=2026122130+d)
+def seeds(d,more=False):
+    offset=100 if more else 0
+    return dict(train=2026122100+d,dev=2026122110+d+offset,test=2026122120+d+offset,net=2026122130+d)
 
 
-def cases(d,group):
-    z=np.random.default_rng(seeds(d)[group]).random((16 if group=='train' else 4,1+2*d))
+def cases(d,group,more=False):
+    count=64 if more and group=='dev' else 4
+    z=np.random.default_rng(seeds(d,more)[group]).random((16 if group=='train' else count,1+2*d))
     z[:,0]=.48+.04*z[:,0]
     z[:,1:d+1]=(.0008+.0004*z[:,1:d+1])/np.sqrt(d)
     z[:,1+d:]*=2*np.pi
@@ -240,29 +242,42 @@ def projections(d,params,sides):
 def development(r):
     for d in DIMS:
         s.burn()
-        bank,meta,training=train(d)
+        more=r['panel']=='morefitL'
+        if more:
+            bank=dict(np.load(f'bank{d}.npz'))
+            meta=dict(train=cases(d,'train'))
+        else:
+            bank,meta,training=train(d)
         print(d,meta,flush=True)
-        params=cases(d,'dev')
+        params=cases(d,'dev',more)
+        if more:
+            z=np.vstack([cases(d,'train'),cases(d,'dev'),cases(d,'test'),params])
+            assert len(np.unique(z,axis=0))==len(z)
+        start=perf_counter()
         dev=projections(d,params,SIDES)
+        ref_seconds=perf_counter()-start
         archive={}
         study,C=sweep(d,bank,params,dev,archive=archive)
         np.savez_compressed(p.OUT/f'sweep{d}.npz',**archive)
         print('selected',d,study['choice'],flush=True)
         np.savez_compressed(p.OUT/f'bank{d}.npz',**bank)
-        np.savez_compressed(p.OUT/f'fit{d}.npz',**training)
+        if not more: np.savez_compressed(p.OUT/f'fit{d}.npz',**training)
         for n,(h,amp,rem) in dev.items():
-            np.savez_compressed(p.OUT/f'd{d}n{n}.npz',h=h,amp=amp,rem=rem)
+            for j0 in range(0,len(params),4):
+                suffix=f'part{j0}' if more else ''
+                sl=slice(j0,j0+4)
+                np.savez_compressed(p.OUT/f'd{d}n{n}{suffix}.npz',h=h[sl],amp=amp[sl],rem=rem[sl])
         if C is not None: np.savez(p.OUT/f'coef{d}.npz',C=C)
-        r['rows'].append(dict(d=d,params=params,meta=meta,**study))
+        r['rows'].append(dict(d=d,params=params,meta=meta,ref_seconds=ref_seconds,**study))
 
 
 def run(r,w):
     if r['panel']=='symL':
         return symmetry(r,w)
-    r.update(family='oblique',T=T,frames=4,seeds={d:seeds(d) for d in DIMS},
+    r.update(family='oblique',T=T,frames=4,seeds={d:seeds(d,r['panel'].startswith('more')) for d in DIMS},
              reference=REF,fine=FINE,training=TRAIN,mesh=SIDES,steps=128,
              dimensions=[2*d for d in DIMS],rules=RULES,net=dict(rank=12,updates=1000))
-    if r['panel']=='obfitL': development(r)
+    if r['panel'] in ('obfitL','morefitL'): development(r)
     else: evaluation(r)
 
 
@@ -450,13 +465,16 @@ def symmetry(r,w):
 
 
 def evaluation(r):
-    r.update(shuffle=2026122141,menu={str(n):menu(n,False) for n in SIDES},settings={})
+    more=r['panel']=='moretestL'
+    r.update(shuffle=2026122141+100*int(more),menu={str(n):menu(n,False) for n in SIDES},settings={})
     rng=np.random.default_rng(r['shuffle'])
     for d in DIMS:
         bank=dict(np.load(f'bank{d}.npz'))
         r['settings'][d]=dict(width=int(bank['width']),rule=int(bank['rule']))
-        params=cases(d,'test')
-        assert len(np.unique(np.vstack([cases(d,'train'),cases(d,'dev'),params]),axis=0))==24
+        params=cases(d,'test',more)
+        z=np.vstack([cases(d,'train'),cases(d,'dev'),params]+
+                    ([cases(d,'dev',True),cases(d,'test')] if more else []))
+        assert len(np.unique(z,axis=0))==len(z)
         for i,param in enumerate(params):
             _,y=reference(d,*REF,param)
             archive={}

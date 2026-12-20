@@ -15,7 +15,7 @@ if test -f runs/bN/accounting.txt; then
    sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256 PULL.sha256
    grep -qi 'out of memory' logs/*.err)
 fi
-for a in bL bT bNr cL fitN longN fOrder obfit sym obtest; do
+for a in bL bT bNr cL fitN longN fOrder obfit sym obtest morefit moretest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
 for a in runs/[ru][NLT][0-9]*; do

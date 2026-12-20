@@ -24,9 +24,10 @@ def values(bank,d,n):
 
 
 def parameters(r,d,group):
+    more=r['panel'].startswith('more')
     seed=r['seeds'][str(d)][group]
-    assert seed==2026122100+d+10*['train','dev','test'].index(group)
-    z=np.random.default_rng(seed).random((16 if group=='train' else 4,2*d+1))
+    assert seed==2026122100+d+10*['train','dev','test'].index(group)+(100 if more and group!='train' else 0)
+    z=np.random.default_rng(seed).random((16 if group=='train' else 64 if more and group=='dev' else 4,2*d+1))
     return np.c_[.48+.04*z[:,0],(.0008+.0004*z[:,1:d+1])/np.sqrt(d),2*np.pi*z[:,d+1:]]
 
 
@@ -38,7 +39,16 @@ def training(out,r,gate):
         gate.compare(row['params'],params)
         gate.compare(row['meta']['train'],parameters(r,d,'train'))
         bank=dict(np.load(out/f'bank{d}.npz'))
-        fit=dict(np.load(out/f'fit{d}.npz'))
+        more=r['panel']=='morefitL'
+        if more:
+            orig=Path('runs/obfit/output')
+            import json
+            assert sha(orig/f'bank{d}.npz')==sha(out.parent/f'bank{d}.npz')
+            old=dict(np.load(orig/f'bank{d}.npz'))
+            for name in old:
+                if name not in ('width','rule','A','L','J'): gate.compare(bank[name],old[name])
+            row['meta']=json.loads((orig/'result.json').read_text())['rows'][d-1]['meta']
+        fit=dict(np.load((orig if more else out)/f'fit{d}.npz'))
         V=axis(bank,24,'v')/np.sqrt(24)
         gate.compare(V,bank['V'])
         gate.compare(V.T@V,np.eye(12))
@@ -54,8 +64,11 @@ def training(out,r,gate):
         stats={tag:[] for tag in sweep}
         minima={}
         for n in r['mesh']:
-            z=dict(np.load(out/f'd{d}n{n}.npz'))
-            Y=z['h'].reshape(4,4,-1)
+            if more:
+                chunks=[dict(np.load(out/f'd{d}n{n}part{i}.npz')) for i in range(0,len(params),4)]
+                z={k:np.concatenate([x[k] for x in chunks]) for k in chunks[0]}
+            else: z=dict(np.load(out/f'd{d}n{n}.npz'))
+            Y=z['h'].reshape(len(params),4,-1)
             amp=z['amp']
             gate.compare(np.sum(Y*Y,-1)+z['rem'],amp)
             P=values(bank,d,n)
@@ -64,7 +77,7 @@ def training(out,r,gate):
             choices=[]
             for tag,C in sweep.items():
                 w,b=map(int,re.fullmatch('w([0-9]+)b([0-9]+)',tag).groups())
-                assert C.shape==(4,4,w)
+                assert C.shape==(len(params),4,w)
                 def score(A):
                     sq=np.sum((A@G[:w,:w]-2*dot[:,:,:w])*A,-1)
                     return np.sqrt(np.maximum(0.,1+sq/amp))
@@ -136,7 +149,8 @@ def evaluate(out,r,gate):
             fine,temporal=[original[str(2*d)][q] for q in ('fine','time')]
         else:
             name=f'bank{d}.npz'
-            assert sha(out.parent/name)==sha(Path('runs/obfit/output')/name)
+            fit='morefit' if r['panel']=='moretestL' else 'obfit'
+            assert sha(out.parent/name)==sha(Path(f'runs/{fit}/output')/name)
             bank=dict(np.load(out.parent/name))
             assert r['settings'][str(d)]==dict(width=int(bank['width']),rule=int(bank['rule']))
             gate.compare([row['param'] for row in rows],parameters(r,d,'test'))

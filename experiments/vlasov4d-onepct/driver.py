@@ -19,7 +19,7 @@ def main(attempt, panel):
              commit=os.environ['SOURCE_COMMIT'], gpu=jax.devices()[0].device_kind,
              jax_backend=jax.default_backend(), jax=jax.__version__, precision='highest',
              dtype='float64', rows=[])
-    if panel in ('obfitL','obtestL','symL'):
+    if panel in ('obfitL','obtestL','symL','morefitL','moretestL'):
         import oblique as study
     elif panel.startswith(('common','focus','fields')):
         import revision as study

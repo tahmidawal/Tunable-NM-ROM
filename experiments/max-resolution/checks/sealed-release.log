@@ -1,0 +1,59 @@
+Byte-identical 78 files
+For single requests and batches of 16, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair and double shear. For batches of 64, both methods qualified in **3 of 8** comparisons. The model led on two-stream. The standard solver led on vortex pair. The methods tied on double shear.
+803 timed cells, 96 paired rows
+median blind 1 {'neither': 1, 'standard only': 1, 'standard': 2, 'model': 4}
+median blind 16 {'neither': 1, 'standard only': 1, 'standard': 2, 'model': 4}
+median blind 64 {'neither': 1, 'standard only': 1, 'standard': 1, 'tie': 1, 'model': 3, 'memory limit': 1}
+median oracle 1 {'neither': 1, 'standard only': 1, 'standard': 2, 'model': 4}
+median oracle 16 {'neither': 1, 'standard only': 1, 'standard': 1, 'tie': 1, 'model': 4}
+median oracle 64 {'neither': 1, 'standard only': 1, 'standard': 1, 'model': 4, 'memory limit': 1}
+strict blind 1 {'neither': 4, 'standard': 2, 'model': 2}
+strict blind 16 {'neither': 4, 'standard': 2, 'model': 2}
+strict blind 64 {'neither': 4, 'standard': 1, 'tie': 1, 'memory limit': 1, 'model': 1}
+strict oracle 1 {'neither': 1, 'standard only': 3, 'standard': 2, 'model': 2}
+strict oracle 16 {'neither': 1, 'standard only': 3, 'standard': 1, 'tie': 1, 'model': 2}
+strict oracle 64 {'neither': 1, 'standard only': 3, 'standard': 1, 'model': 2, 'memory limit': 1}
+71 linked 200 dpi figures
+361 separate boundary timings, 36 paired rows
+runs/b2_1/evidence.tar: OK
+runs/b2p_1/evidence.tar: OK
+runs/b2p_2/evidence.tar: OK
+runs/b2q_1/evidence.tar: OK
+runs/b2q_2/evidence.tar: OK
+runs/b2s_1/evidence.tar: OK
+runs/b3_1/evidence.tar: OK
+runs/b3p_1/evidence.tar: OK
+runs/b3p_2/evidence.tar: OK
+runs/b3q_1/evidence.tar: OK
+runs/b3s_1/evidence.tar: OK
+runs/b3x_1/evidence.tar: OK
+runs/cal_1/evidence.tar: OK
+runs/easy_1/evidence.tar: OK
+runs/easyp_1/evidence.tar: OK
+runs/easyq_1/evidence.tar: OK
+runs/easys_1/evidence.tar: OK
+runs/easyx_1/evidence.tar: OK
+runs/hard_1/evidence.tar: OK
+runs/hardp_1/evidence.tar: OK
+runs/hardq_1/evidence.tar: OK
+runs/hardq_2/evidence.tar: OK
+runs/hards_1/evidence.tar: OK
+runs/landau_1/evidence.tar: OK
+runs/landau_2/evidence.tar: OK
+runs/landaup_1/evidence.tar: OK
+runs/landaup_2/evidence.tar: OK
+runs/landauq_1/evidence.tar: OK
+runs/landaus_1/evidence.tar: OK
+runs/landauz_1/evidence.tar: OK
+runs/shear_1/evidence.tar: OK
+runs/shearp_1/evidence.tar: OK
+runs/shearp_2/evidence.tar: OK
+runs/shearq_1/evidence.tar: OK
+runs/shears_1/evidence.tar: OK
+runs/shearx_1/evidence.tar: OK
+runs/shearz_1/evidence.tar: OK
+runs/stream_1/evidence.tar: OK
+runs/stream_2/evidence.tar: OK
+runs/streamp_1/evidence.tar: OK
+runs/streamq_1/evidence.tar: OK
+runs/streams_1/evidence.tar: OK

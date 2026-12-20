@@ -36,7 +36,7 @@ def headline(ps,rule,selection):
         which=' and '.join('single requests' if b==1 else f'batches of {b}' for b in batches)
         text.append(f"For {which}, both methods qualified in **{n} of {len(pairs)}** comparisons.")
         for verdict,label in [('model','The model led on '),('standard','The standard solver led on '),('tie','The methods tied on ')]:
-            names=[v.label for v,w in zip(pairs,verdicts) if w==verdict]
+            names=[v.label.lower() if v.p.tag in ('easy','shear','stream') else v.label for v,w in zip(pairs,verdicts) if w==verdict]
             if names:
                 text.append(label+(' and '.join(names) if len(names)<3 else ', '.join(names[:-1])+', and '+names[-1])+'.')
     return ' '.join(text)
@@ -67,6 +67,15 @@ def transitions(ps,rule,selection):
     if not rows:
         return 'The timing and qualification verdicts agree across all measured batch sizes.'
     return table(['Changed comparison','Batch size','Single','At batch size','Batch model error','Batch standard error'],rows)
+
+
+def delivery(ps):
+    rows=[]
+    for p,k in entries(ps):
+        v=p.compare(k)
+        rows.append([v.label,p.K,p.label(p.n),duo(v.t),duo([ms(x,'output') for x in v.rows]),
+                     duo([ms(x) for x in v.rows]),duo([share(x) for x in v.rows],pc)])
+    return table(['Comparison','K','n','Before output ms M / S','Output ms M / S','Total ms M / S','Output share M / S'],rows)
 
 
 def overhead(ps,rule,selection):
@@ -207,7 +216,8 @@ def path_cases(p):
           f"Job [{p.data['job']}]({p.path}) used {A10['dev']} development and {A10['test']} evaluation cases. "
           f"The common side was {p.K} and the requested side was {p.label(p.n)}. "
           "All times are milliseconds per request. IDs link the selected settings to development cells.",
-          settings(p),detail(p)]
+          *([settings(p),detail(p)] if any(g['blind'] for g in p.rank.values()) else
+            [f"No setting passed on {A10['dev']} development cases. The evaluation draw was generated and no solver ran on it."])]
     if p.study=='A10':
         for k in p.models:
             text.append(h.plot('a10-'+p.tag+'-'+k.lower(),p.name_for(k)+' timing and accuracy'))
@@ -422,6 +432,22 @@ def screening_count(ps):
             "even if a different setting passed earlier. It only searches the development passes.")
 
 
+def boundary_result(extra):
+    by_tag={p.tag:p for p in extra}
+    square=by_tag['b2']
+    sq=square.compare('Model')
+    cube=by_tag['b3'].compare('Model')
+    shear=by_tag['shear'].compare('Model',batch=BATCHES[-1])
+    assert sq.verdict=='standard only' and all(by_tag['b3'].compare('Model',batch=b).verdict=='standard' for b in BATCHES)
+    assert shear.verdict=='model'
+    best=min(worst(r) for r in square.ids.values() if r['dev'] and r['model'] and r['accepted'])
+    return (f"**Separate findings.** In the square, {brief(sq.b)} passed. The best model worst case on {A10['dev']} development draws was {pc(best)}, "
+            f"so no model reached evaluation. In the cube, {brief(cube.a)} passed alongside {brief(cube.b)}. "
+            f"CC was {factor(1/cube.q)} faster for a single request and led at every batch size. "
+            f"On double shear the model led at batch {shear.batch} by {factor(shear.q)} with the new grid and evaluation draw. "
+            "The primary comparison tied there. Several settings still touch a tested limit. These menus establish only measured choices.")
+
+
 GLOSSARY=r"""## Glossary
 
 - **Model, M, bank and R** mean the learned solver, its table abbreviation, its fixed set of basis functions and the number retained. Span fits coefficients from the equations. Head uses a learned coefficient map. Encode prepares the starting coefficients. Solve advances them. Bank evaluation turns coefficients into field values.
@@ -456,6 +482,16 @@ def build(ps,stats,earlier,nfig,extra_ps):
     locked=(f"Only settings with development median ≤ {pc(A10['margin'])} and worst ≤ {pc(A10['target'])} entered the test. "
             "The blind choice is the fastest of these on development. There is no replacement. "
             "The same model and standard settings are used at every batch size.")
+    b=BATCHES[1]
+    kinetic_changes=[]
+    for p,k in entries(ps):
+        if p.d==4:
+            kinetic_changes.append(f"{p.name_for(k)} went from {factor(p.compare(k).q)} to {factor(p.compare(k,batch=b).q)}")
+    changes_batch=(f"Batching {b} requests increased the model’s advantage on the kinetic problems, measured as standard time divided by model time. "
+                   +'. '.join(kinetic_changes)+'. '
+                   f"Landau exceeded the batch-{BATCHES[-1]} memory budget. Neither Burgers model cleared the development screen. "
+                   "In three-dimensional Navier–Stokes flow both models and the standard choice missed the worst-case limit on evaluation. "
+                   "The separate search over evaluation results found qualifying standard settings for both three-dimensional problems.")
     oracle=("**Optimistic.** This table selects again using the evaluation measurements. "+screening_count(ps)+
             " Timing noise can also favor a chosen minimum. Batched results retain the selected single-query settings.")
     limits=(f"With {A10['test']} evaluation cases, a single difficult draw can remove a strict comparison. "
@@ -470,9 +506,13 @@ def build(ps,stats,earlier,nfig,extra_ps):
               f"[all {len(csv['comparisons.csv'].splitlines())-1} paired rows](comparisons.csv) give the numbers behind the comparisons. "
               "Use job and cell to join them. Each job link below opens its JSON with settings, inputs and synchronized repetitions. "
               f"The [reproduction instructions](README.md) cover both reports and all {nfig} figures.")
-    lead=[headline(ps,'strict','blind'),intro,read,main_table(ps,'strict','blind'),why(ps,'strict','blind'),locked,scope]
+    lead=[headline(ps,'strict','blind'),intro,changes_batch,read,main_table(ps,'strict','blind'),why(ps,'strict','blind'),locked,scope]
     lines=['# Which method reaches the accuracy target sooner?',*lead,
            '### What changes when requests are batched?',transitions(ps,'strict','blind'),
+           '### How much does returning the requested grid add?',
+           "The blind single-request times below include misses for diagnosis. Each method produces a small grid, pays to reach the common side $K$, "
+           "then pays for the same final interpolation to side $n$. A larger requested side mainly adds common work. "
+           "Read the sampled errors in the blind table above.",delivery(ps),
            '## Oracle on the same evaluation cases',oracle,headline(ps,'strict','oracle'),
            main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),transitions(ps,'strict','oracle'),
            h.plot('a10-strict','Blind and oracle timing ratios, median and worst rule'),
@@ -508,7 +548,7 @@ def build(ps,stats,earlier,nfig,extra_ps):
               "The menus respond to the first screens and the grid conversion cost has changed. "
               "Use these as separate comparisons. They cannot replace a blank in the primary table. "
               "See the [registered schedules](edge12.json), [measurements](boundary-points.csv) and [paired rows](boundary-comparisons.csv).")
-    lines.extend(['## Do the newly exposed menu limits matter?',boundary,screening_count(extra_ps),
+    lines.extend(['## Do the newly exposed menu limits matter?',boundary,boundary_result(extra_ps),screening_count(extra_ps),
                   '### A12 blind, median and worst',main_table(extra_ps,'strict','blind'),why(extra_ps,'strict','blind'),
                   '### A12 oracle, median and worst',main_table(extra_ps,'strict','oracle'),why(extra_ps,'strict','oracle'),
                   traversal(extra_ps),diagnostics(extra_ps),difficult_cases(extra_ps),allocations(extra_ps,stats),memory(extra_ps)])
@@ -524,7 +564,7 @@ def build(ps,stats,earlier,nfig,extra_ps):
          'The lane is `experiments/max-resolution/`. '+progress(stats,prior),intro,headline(ps,'strict','blind'),read,locked,
          main_table(ps,'strict','blind'),why(ps,'strict','blind'),oracle,headline(ps,'strict','oracle'),
          main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),changes,old.precision(previous,extra),
-         boundary,main_table(extra_ps,'strict','blind'),main_table(extra_ps,'strict','oracle'),
+         boundary,boundary_result(extra_ps),'#### A12 blind',main_table(extra_ps,'strict','blind'),'#### A12 oracle',main_table(extra_ps,'strict','oracle'),
          restart(stats,ps),audit(stats,all_panels),scoring(ps,stats),limits]
     return {**csv,'REPORT.md':'\n\n'.join(lines).strip()+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(lab).strip()+'\n',
             'DELIVERY.md':old.supplement(previous,a4,original,prior)}

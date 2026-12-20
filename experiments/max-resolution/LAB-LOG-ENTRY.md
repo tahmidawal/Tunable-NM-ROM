@@ -1,212 +1,105 @@
-## 2026-12-20
+### 2026-12-20 · Maximum resolution, guarded development and sealed evaluation
 
-### Maximum resolution · blind comparison · exp/2026-12-19-max-resolution
+The lane is `experiments/max-resolution/`. The new study used 11 Tufts H200 allocations (8494963, 8495298, 8494959, 8495297, 8494964, 8494958, 8494960, 8495253, 8494962, 8495300, 8494961) for 9.4944 GPU-hours. All 42 attempts together used 36.9183 of 60 GPU-hours, leaving 23.0817. Times come from Slurm elapsed seconds, including failed attempts. Each job ran under `/cluster/tufts/paralab/tawal01/max-resolution/`. Checksums and deletion receipts are archived.
 
-At the 1% target every problem uses small working grids. Most of the extra cost at large sizes comes from returning the fields. We count one comparison for each family and model. The two models for the same flow share cases and a comparator.
+The blind test requires median and worst sampled error at or below 1%. Each family has 16 development cases and 16 fresh evaluation cases. Accuracy results are provisional because they use finite references.
 
-**Both methods qualified in 3 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for the vortex pair. The other comparisons have no speed verdict at the target.
+For single requests and batches of 16, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair and double shear. For batches of 64, both methods qualified in **3 of 8** comparisons. The model led on two-stream. The standard solver led on vortex pair. The methods tied on double shear.
 
-The new study used 9 H200 jobs and 6.2700 GPU-hours. Together with all previous attempts, 31 jobs used 27.4239 of 60 GPU-hours. The report links 82 figures.
+Times are milliseconds per query. Read **M / S** as model / standard. Read each **error** as median / worst on sealed single queries. B gives the number processed together. Each verdict compares time through the common grid, including each method’s conversion. Output is the remaining identical operation, timed separately on single queries. Each batch is scored after that operation. The family tables give its own error. Ratios divide standard time by model time. A ratio above one favors the model outside the timing band. “Only” identifies the sole qualifying method. A dash means no value is available.
 
-**Blind evaluation on 8 fresh cases per family.** The primary rule uses median error ≤ 1%. A second selection requires every case to pass. All errors are provisional, measured at sampled locations. A failure on either side prevents a speed claim. The same settings recur across output sizes.
+Only settings with development median ≤ 0.7% and worst ≤ 1% entered the test. The blind choice is the fastest of these on development. There is no replacement. The same model and standard settings are used at every batch size.
 
-The model advances coefficients of a fixed set of learned fields, the bank. The standard solver advances fields on a grid. Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.
+| Comparison | Model error | Standard error | Output ms M / S | B1 ms M / S | B1 verdict | B16 ms M / S | B16 verdict | B64 ms M / S | B64 verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | — | — / — | — / — | neither | — / — | neither | — / — | neither |
+| Burgers 3D | — | 0.3408% / 1.099% | — / 0.41811 | — / 48.38 | neither | — / 47.902 | neither | — / 41.765 | neither |
+| Vortex pair | 0.546% / 0.8992% | 0.2415% / 0.87% | 0.20015 / 0.20082 | 4.4148 / 1.7937 | standard 0.40629× | 0.52506 / 0.1996 | standard 0.38015× | 0.12221 / 0.048084 | standard 0.39346× |
+| Double shear | 0.4282% / 0.7069% | 0.4392% / 0.7451% | 0.82357 / 0.84243 | 4.1205 / 1.7894 | standard 0.43426× | 0.6574 / 0.432 | standard 0.65712× | 0.29757 / 0.33147 | tie 1.1139× |
+| NS 3D span | 0.4783% / 1.587% | 0.3066% / 1.145% | 5.6116 / 5.6078 | 12.564 / 72.468 | neither | 3.0087 / 80.608 | neither | 1.9417 / 84.27 | neither |
+| NS 3D head | 0.1652% / 1.573% | 0.3066% / 1.145% | 5.6244 / 5.6078 | 23.858 / 72.468 | neither | 6.2827 / 80.608 | neither | 5.4079 / 84.27 | neither |
+| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444 | model 9.2808× | — / — | memory limit |
+| Two-stream | 0.6987% / 0.7817% | 0.7764% / 0.9346% | 8.8437 / 8.8439 | 15.719 / 23.338 | model 1.4847× | 1.8057 / 13.982 | model 7.7431× | 0.98514 / 13.304 | model 13.504× |
 
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 96 | Bank R128 28/10 | 8.8723 | 5.698% | 1.187% / 2.758% | CC 32/25 | 20.407 | 2.363% | 1.236% / 2.698% | 17.09% | — | neither |
-| Burgers 3D | 48 | Bank R128 16/15 | 17.805 | 2.287% | 1.351% / 3.193% | CC 24/20 | 23.878 | 5.252% | 1.082% / 1.322% | 15.75% | — | neither |
-| Vortex pair | 64 | Bank R12 24/5 | 4.3235 | 8.931% | 0.7683% / 1.142% | Spectral 20/10 | 1.7188 | 16.81% | 0.7774% / 2.385% | 50.44% | 0.39756× | standard |
-| Double shear | 512 | Bank R8 512/3 | 3.1021 | 21.07% | 1.087% / 1.703% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 63.2% | — | standard only |
-| NS 3D span | 80 | Span R64 44/10 | 6.26 | 3.261% | 1.715% / 2.522% | Spectral 60/40 | 10.712 | 2.098% | 2.165% / 6.165% | 9.783% | — | neither |
-| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 60/40 | 10.712 | 2.098% | 2.165% / 6.165% | 6.295% | — | model only |
-| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
-| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/88 | 20.767 | 1.276% | 0.822% / 0.9776% | 11.53% | 1.3742× | model |
+| No speed comparison on single requests | Development cases | Model | Standard |
+| --- | --- | --- | --- |
+| Burgers 2D | 16 | no development pass | no development pass |
+| Burgers 3D | 16 | no development pass | accuracy miss |
+| NS 3D span | 16 | accuracy miss | accuracy miss |
+| NS 3D head | 16 | accuracy miss | accuracy miss |
 
-**A timing lead at the selection grid does not guarantee accuracy at every output.** On Landau, both sides pass at $n=128$. The same model misses the median target at $n=64, 160, 256, 288$. Strang passes throughout. At $n=64$ the model median is 0.4928% on the original nodes and 1.078% on the displaced nodes. The displaced nodes change with the requested grid. Variation across those samples limits any claim about the entire field.
+**Optimistic.** This table selects again using the evaluation measurements. Of 584 development settings, 187 passed. All 187 were evaluated, followed by 32 batch timings of selected settings. The oracle uses the fastest qualifying measured single-query time on the evaluation cases, even if a different setting passed earlier. It only searches the development passes. Timing noise can also favor a chosen minimum. Batched results retain the selected single-query settings.
 
-At the largest returned grids, the identical final interpolation accounts for 64.36% to 99.48% of measured total time across the blind median choices. Differences in grid conversion before that step remain charged to each method.
+For single requests, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair and double shear. For batches of 16, both methods qualified in **4 of 8** comparisons. The model led on Landau and two-stream. The standard solver led on vortex pair. The methods tied on double shear. For batches of 64, both methods qualified in **3 of 8** comparisons. The model led on double shear and two-stream. The standard solver led on vortex pair.
 
-| Comparison | n | Model output | Share | Total | Median / worst | Standard output | Share | Total | Median / worst | Ratio | Margin | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 32768† | 45.739 | 82.99% | 55.115 | 1.187% / 2.759% | 45.741 | 67.56% | 67.701 | 1.236% / 2.698% | — | — | neither |
-| Burgers 3D | 1024† | 56.686 | 76.01% | 74.572 | 1.35% / 3.196% | 56.657 | 70.49% | 80.381 | 1.083% / 1.323% | — | — | neither |
-| Vortex pair | 32768† | 161.14 | 97.49% | 165.28 | 0.7683% / 1.142% | 161.79 | 99% | 163.43 | 0.7774% / 2.385% | 0.98883× | -1.129% | tie |
-| Double shear | 32768† | 340.49 | 99.11% | 343.54 | 1.086% / 1.67% | 340.81 | 99.48% | 342.6 | 0.9487% / 1.372% | — | — | standard only |
-| NS 3D span | 512† | 33.65 | 84.33% | 39.903 | 1.708% / 2.522% | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | — | — | neither |
-| NS 3D head | 512† | 33.684 | 64.36% | 52.334 | 0.4375% / 0.6307% | 33.643 | 75.85% | 44.353 | 2.172% / 6.165% | — | — | model only |
-| Landau | 288† | 127.63 | 85.58% | 149.13 | 1.063% / 1.074% | 128.4 | 76.6% | 167.63 | 0.865% / 0.9142% | — | — | standard only |
-| Two-stream | 288† | 127.87 | 89.63% | 142.67 | 0.7714% / 0.9353% | 128.14 | 86.01% | 148.98 | 0.9423% / 1.167% | 1.0442× | +4.236% | tie |
+| Comparison | Model error | Standard error | Output ms M / S | B1 ms M / S | B1 verdict | B16 ms M / S | B16 verdict | B64 ms M / S | B64 verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | — | — / — | — / — | neither | — / — | neither | — / — | neither |
+| Burgers 3D | — | 0.3044% / 0.9204% | — / 0.44585 | — / 53.77 | standard only | — / 71.027 | standard only | — / 65.867 | standard only |
+| Vortex pair | 0.54% / 0.8493% | 0.2754% / 0.982% | 0.20066 / 0.19939 | 4.3919 / 1.7523 | standard 0.39899× | 0.47522 / 0.20566 | standard 0.43277× | 0.12441 / 0.046546 | standard 0.37414× |
+| Double shear | 0.393% / 0.6765% | 0.4392% / 0.7451% | 0.8401 / 0.84243 | 3.8316 / 1.7894 | standard 0.467× | 0.41316 / 0.432 | tie 1.0456× | 0.13973 / 0.33147 | model 2.3723× |
+| NS 3D span | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31 | standard only | — / 138.07 | standard only |
+| NS 3D head | — | 0.1968% / 0.7275% | — / 5.6223 | — / 121.3 | standard only | — / 134.31 | standard only | — / 138.07 | standard only |
+| Landau | 0.6035% / 0.7303% | 0.6744% / 0.7813% | 10.208 / 10.215 | 20.867 / 44.823 | model 2.1481× | 5.0043 / 46.444 | model 9.2808× | — / — | memory limit |
+| Two-stream | 0.6987% / 0.7817% | 0.7764% / 0.9346% | 8.8437 / 8.8439 | 15.719 / 23.338 | model 1.4847× | 1.8057 / 13.982 | model 7.7431× | 0.98514 / 13.304 | model 13.504× |
 
-| Comparison | Model faster | Standard faster | Tie | Model only | Standard only | Neither passes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | — | — | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 |
-| Burgers 3D | — | — | — | — | — | 128, 256, 512, 1024 |
-| Vortex pair | — | 256, 512, 1024, 2048, 4096, 8192, 16384 | 32768 | — | — | — |
-| Double shear | — | — | — | — | 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 | — |
-| NS 3D span | — | — | — | — | — | 128, 256, 512 |
-| NS 3D head | — | — | — | 128, 256, 512 | — | — |
-| Landau | 32, 96, 128, 192, 224 | — | — | — | 64, 160, 256, 288 | — |
-| Two-stream | 32, 64, 96, 128, 160, 192, 224, 256 | — | 288 | — | — | — |
+| No speed comparison on single requests | Development cases | Model | Standard |
+| --- | --- | --- | --- |
+| Burgers 2D | 16 | no development pass | no development pass |
+| Burgers 3D | 16 | no development pass | pass |
+| NS 3D span | 16 | no evaluation pass | pass |
+| NS 3D head | 16 | no evaluation pass | pass |
 
-#### Median and worst reselected
+A7’s replacement search could skip cheaper passes. Its large three-dimensional flow ratios depended on an incomplete spectral search. The new protocol expands the menus, increases both cohorts, requires headroom during development and tests every development pass. The oracle is separate from the locked choices. We also separate reconstruction fidelity from reference accuracy in the earlier float32 probes.
 
-**Both methods qualified in 4 of 8 comparisons** at the selection grid. The model was faster before output for Landau and two-stream. The standard solver was faster for Burgers 3D and the vortex pair. The other comparisons have no speed verdict at the target.
+The earlier float32 direct decoder ran at highest matmul precision. In the paired A7 probes, switching only the decoder to default precision reduced direct-query time by factors of 3.0× and 5.1× in the square and cube, respectively. The largest absolute shift in the median score was 0.01018 percentage points. The default results exceeded the 3e-05 reconstruction-fidelity limit by 22.3× to 63.2×. This gate checks agreement with a double-precision reconstruction. Its failure says nothing by itself about accuracy against the physical reference. Both precision settings missed the median accuracy target in the primary probes. These are measured diagnostic times for the full direct queries, including casts, solve and float64 return. They do not enter selection.
 
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 96 | Bank R192 28/15 | 14.104 | 5.988% | 0.5055% / 1.357% | CC 64/20 | 21.317 | 4.553% | 0.946% / 1.222% | 17.96% | — | neither |
-| Burgers 3D | 48 | Bank R512 16/50 | 238.84 | 0.7234% | 0.2156% / 0.7639% | CC 36/30 | 34.389 | 1.866% | 0.4685% / 0.5788% | 5.599% | 0.14398× | standard |
-| Vortex pair | 64 | Bank R16 32/5 | 4.525 | 3.953% | 0.5093% / 0.6132% | Spectral 24/15 | 1.8131 | 19.79% | 0.3057% / 0.6646% | 59.38% | 0.40069× | standard |
-| Double shear | 512 | Bank R12 336/5 | 4.1657 | 7.901% | 0.4828% / 0.7325% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 43.31% | — | model only |
-| NS 3D span | 80 | Span R96 80/15 | 8.4976 | 2.354% | 0.6548% / 1.148% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 7.063% | — | neither |
-| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
-| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
-| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/96 | 22.479 | 1.067% | 0.736% / 0.895% | 11.53% | 1.4875× | model |
-
-Double shear uses a common grid of side 512. Under the blind median rule, only the standard solver qualifies before output. At $n=32768$, only the standard solver qualifies after output. The same return operation took 340.49 ms for the model and 340.81 ms for the standard solver. The bank-only flow uses a common grid of side 80. Under the blind median rule, both methods miss the target before output. At $n=512$, both methods miss the target after output. The same return operation took 33.65 ms for the model and 33.643 ms for the standard solver.
-
-| Blind comparison | Rule | Before output | n | Model total | Median / worst | Standard total | Median / worst | Band | Margin | Delivered outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Double shear | Median | standard only | 32768† | 343.54 | 1.086% / 1.67% | 342.6 | 0.9487% / 1.372% | 5% | — | standard only |
-| Double shear | Median and worst | model only | 32768† | 347.71 | 0.4834% / 0.7313% | 342.6 | 0.9487% / 1.372% | 5% | — | model only |
-| NS 3D span | Median | neither | 512† | 39.903 | 1.708% / 2.522% | 44.353 | 2.172% / 6.165% | 5% | — | neither |
-| NS 3D span | Median and worst | neither | 512† | 42.184 | 0.6398% / 1.153% | 87.709 | 0.5999% / 1.326% | 5% | — | neither |
-
-#### Batched queries
-
-Time a vectorized batch of 16 requests containing two copies of the 8 cases. Divide by batch size. The repeated cases add no statistical information. Each returned field is separately interpolated and scored outside this batch clock. An upward arrow marks at least a doubling of throughput, evidence that dispatch overhead or low utilization matters for the single-query latency. It does not measure how much of that time is dispatch. Batching also changes kernel efficiency and iterative work. The choices were selected for single queries.
-
-On the blind median choices, 12 of 15 distinct paths show this sensitivity, counting the shared flow comparator once. The paths below the threshold are Spectral on Navier–Stokes 3D · family B (1.2544×), Spectral Strang on Vlasov–Poisson 4D · Landau (0.96701×), Spectral Strang on Vlasov–Poisson 4D · two-stream (1.5817×).
-
-| Comparison | Model single | Batched | Gain | Batch median / worst | Standard single | Batched | Gain | Batch median / worst | Band | Ratio | Batch outcome |
+| Study and family | Job | n | Width | Highest ms | Median / worst | Default ms | Median / worst | Time ratio | Change in pp | Fidelity gap / limit | Default gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 8.8723 | 2.4596 | 3.6072× ↑ | 1.187% / 2.758% | 20.407 | 1.9455 | 10.49× ↑ | 1.236% / 2.698% | 49.59% | — | neither |
-| Burgers 3D | 17.805 | 5.5446 | 3.2112× ↑ | 1.351% / 3.193% | 23.878 | 4.0142 | 5.9485× ↑ | 1.082% / 1.322% | 21.91% | — | neither |
-| Vortex pair | 4.3235 | 0.50592 | 8.5457× ↑ | 0.7683% / 1.142% | 1.7188 | 0.16455 | 10.445× ↑ | 0.7774% / 2.385% | 63.85% | 0.32525× | standard |
-| Double shear | 3.1021 | 0.43268 | 7.1695× ↑ | 1.087% / 1.703% | 1.5875 | 0.26014 | 6.1026× ↑ | 0.9493% / 1.372% | 32.35% | — | standard only |
-| NS 3D span | 6.26 | 1.6806 | 3.725× ↑ | 1.715% / 2.522% | 10.712 | 8.5395 | 1.2544× | 2.165% / 6.165% | 8.65% | — | neither |
-| NS 3D head | 18.697 | 6.7725 | 2.7607× ↑ | 0.4413% / 0.6307% | 10.712 | 8.5395 | 1.2544× | 2.165% / 6.165% | 5% | — | model only |
-| Landau | 21.48 | 2.6538 | 8.0941× ↑ | 0.8818% / 0.9304% | 39.342 | 40.684 | 0.96701× | 0.8418% / 0.918% | 5.681% | 15.33× | model |
-| Two-stream | 15.111 | 2.7313 | 5.5326× ↑ | 0.7714% / 0.8969% | 20.767 | 13.13 | 1.5817× | 0.822% / 0.9776% | 6.695% | 4.8071× | model |
+| A7 · Burgers 2D | 8494256 | 1024 | 128 | 76.435 | 1.22% / 2.93% | 25.752 | 1.23% / 2.934% | 2.9681× | +0.01018 | 63.223× | audit failed |
+| A7 · Burgers 3D | 8494258 | 128 | 128 | 830.97 | 1.339% / 3.085% | 161.77 | 1.339% / 3.083% | 5.1368× | +0.00036 | 22.302× | audit failed |
+| A8 · Burgers 2D | 8494295 | 1024 | 128 | 75.201 | 1.22% / 2.93% | 25.025 | 1.23% / 2.934% | 3.005× | +0.01018 | 63.223× | audit failed |
 
-#### Direct float32 diagnostic
+**Post-data sensitivity.** A12 keeps the 16 difficult development draws from each of these families. It uses 16 new sealed evaluation cases per family. The Burgers menus extend to the full frozen bank widths. The shear menu reaches beyond the original strip choice. Each new job retests every previous development pass and includes larger sources. Every setting now pays a nonzero conversion to its common grid. The menus respond to the first screens and the grid conversion cost has changed. Use these as separate comparisons. They cannot replace a blank in the primary table. See the [registered schedules](edge12.json), [measurements](boundary-points.csv) and [paired rows](boundary-comparisons.csv).
 
-| Family | Job | n | Width | Steps | Float32 matmul | Total ms | Spread | Median / worst | Replay gap | Gate | Highest / default |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A7 · Burgers 2D | 8494256 | 1024 | 128 | 10 | highest | 76.435 | 1.163% | 1.22% / 2.93% | 1.753e-06 | above | — |
-| A7 · Burgers 2D | 8494256 | 1024 | 128 | 10 | default | 25.752 | 2.103% | 1.23% / 2.934% | 0.001897 | audit failed | — |
-| A7 · Burgers 3D | 8494258 | 128 | 128 | 15 | highest | 830.97 | 0.093% | 1.339% / 3.085% | 1.109e-06 | above | — |
-| A7 · Burgers 3D | 8494258 | 128 | 128 | 15 | default | 161.77 | 0.9661% | 1.339% / 3.083% | 0.0006691 | audit failed | — |
-| A8 · Burgers 2D | 8494295 | 1024 | 128 | 10 | highest | 75.201 | 1.011% | 1.22% / 2.93% | 1.753e-06 | above | — |
-| A8 · Burgers 2D | 8494295 | 1024 | 128 | 10 | default | 25.025 | 1.99% | 1.23% / 2.934% | 0.001897 | audit failed | — |
+**Separate findings.** In the square, CC 108/25 passed. The best model worst case on 16 development draws was 1.34%, so no model reached evaluation. In the cube, Bank R896 32/25 passed alongside CC 56/25. CC was 9.1335× faster for a single request and led at every batch size. On double shear the model led at batch 64 by 1.2546× with the new grid and evaluation draw. The primary comparison tied there. Several settings still touch a tested limit. These menus establish only measured choices.
 
-#### Optimistic replacements
+#### A12 blind
 
-After an evaluation miss at the anchor, try up to the next 3 fastest development passes, followed by the lowest-error pass. Stop at the first evaluation success. Reuse that choice for the ladder. A double dagger (‡) marks a change. Without a successful replacement the original choice remains visible. If development had no pass, display the minimum-error diagnostic and deny it eligibility. These optimistic results reuse evaluation outcomes. Unchanged plots are shown only once.
+| Comparison | Model error | Standard error | Output ms M / S | B1 ms M / S | B1 verdict | B16 ms M / S | B16 verdict | B64 ms M / S | B64 verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | 0.4669% / 0.9093% | — / 0.11136 | — / 29.678 | standard only | — / 6.1318 | standard only | — / 3.5441 | standard only |
+| Burgers 3D | 0.1406% / 0.716% | 0.3911% / 0.7332% | 0.5329 / 0.51492 | 394.39 / 43.18 | standard 0.10949× | 339.7 / 41.466 | standard 0.12207× | 336.41 / 36.297 | standard 0.1079× |
+| Double shear | 0.3199% / 0.7477% | 0.5338% / 0.9395% | 1.1151 / 1.1164 | 4.5072 / 2.2036 | standard 0.4889× | 0.84261 / 0.68841 | standard 0.81699× | 0.44653 / 0.56023 | model 1.2546× |
 
-In the fresh Burgers cube test, the two blind median choices miss with errors of 1.351% and 1.082%. Requiring a worst-case pass changes the choices. CC takes 34.389 ms before output and the model takes 238.84 ms. The optimistic median replacements tie at every delivered size ($n=128, 256, 512, 1024$).
+#### A12 oracle
 
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
+| Comparison | Model error | Standard error | Output ms M / S | B1 ms M / S | B1 verdict | B16 ms M / S | B16 verdict | B64 ms M / S | B64 verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Burgers 2D | — | 0.4595% / 0.8043% | — / 0.11412 | — / 29.558 | standard only | — / 7.0912 | standard only | — / 4.8452 | standard only |
+| Burgers 3D | 0.1406% / 0.716% | 0.3911% / 0.7332% | 0.5329 / 0.51492 | 394.39 / 43.18 | standard 0.10949× | 339.7 / 41.466 | standard 0.12207× | 336.41 / 36.297 | standard 0.1079× |
+| Double shear | 0.414% / 0.9161% | 0.5338% / 0.9395% | 1.1108 / 1.1164 | 4.2332 / 2.2036 | standard 0.52054× | 0.78647 / 0.68841 | tie 0.87532× | 0.42208 / 0.56023 | model 1.3273× |
+
+Landau job 8494960 exhausted memory during warm-up of the vectorized conversion. Autotuning a float64 transpose of shape 64 × 2 × 80 × 80 × 80 × 80 needed another 41.94304 GB. We excluded the entire allocation, including its completed single requests. Amendment A11 reserves 3 common-grid buffers for that conversion. Job 8495253 repeated the full study with new disjoint development and evaluation draws. Only that job contributes Landau results.
+
+Numerical checks admitted 1,128 cells and rejected 36. On 18,048 saved returns, the largest reconstruction discrepancy was 2.59e-11. Independent local scoring differed by at most 1.67e-16. Deliberately swapping cases or shifting times changed scores by at least 0.00736 and 0.0745, respectively, above the required 1e-07. The maximum accepted stage-sum gap was 3.309%.
+
+Every job regenerated its cases from recorded seeds. Training seeds differ from both new seeds in all 7 families. Regenerating training parameters found no common draw. The development and evaluation cohorts are also disjoint from each other and the previous A7 cases. Distances are minimum pairwise maximum coordinate differences. The training column takes the minimum across both new cohorts. Seeds are public for reproducibility. Program order enforces the separation.
+
+| Family | Job | K | n | Aligned side | Reference side / steps | Dev seed | Eval seed | Training seeds | Min training distance | Min cohort distance | Dev reference gap | Eval reference gap |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.61 | 1.482% | 0.05955% / 0.3848% | CC 64/20 ‡ | 21.317 | 4.553% | 0.946% / 1.222% | 13.66% | 0.3576× | standard |
-| Burgers 3D ‡ | 48 | Bank R192 12/15 ‡ | 23.071 | 2.575% | 0.9136% / 2.604% | CC 28/20 ‡ | 24.355 | 6.129% | 0.8732% / 1.149% | 18.39% | 1.0557× | tie |
-| Vortex pair | 64 | Bank R12 24/5 | 4.3235 | 8.931% | 0.7683% / 1.142% | Spectral 20/10 | 1.7188 | 16.81% | 0.7774% / 2.385% | 50.44% | 0.39756× | standard |
-| Double shear ‡ | 512 | Bank R32 512/20 ‡ | 8.6139 | 3.217% | 0.107% / 0.1333% | Strip 512/9 | 1.5875 | 14.44% | 0.9493% / 1.372% | 43.31% | 0.1843× | standard |
-| NS 3D span ‡ | 80 | Span R112 80/20 ‡ | 12.299 | 1.293% | 0.4932% / 0.8715% | Spectral 80/120 ‡ | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | 4.3974× | model |
-| NS 3D head ‡ | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 ‡ | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | 2.8926× | model |
-| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
-| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/88 | 20.767 | 1.276% | 0.822% / 0.9776% | 11.53% | 1.3742× | model |
+| Burgers 2D | [8494963](runs/b2p_1/archive/output/result.json) | 96 | 256 | 128 | 2048 / 200 | 20261220801 | 20261220901 | 0, 1000 | 0.01898 | 0.1046 | — | — |
+| Burgers 3D | [8494959](runs/b3p_1/archive/output/result.json) | 64 | 128 | 64 | 256 / 100 | 20261220802 | 20261220902 | 923701 | 0.195 | 0.3096 | — | — |
+| Navier–Stokes 2D · vortex pair | [8494964](runs/easyp_1/archive/output/result.json) | 80 | 256† | 128 | 128 / 1600 | 20261220803 | 20261220903 | 2026121801 | 0.02898 | 0.1081 | — | — |
+| Navier–Stokes 2D · double shear | [8494962](runs/shearp_1/archive/output/result.json) | 640 | 1024 | 256 | 2048 / 1600 | 20261220804 | 20261220904 | 2026121901 | 0.006683 | 0.01318 | — | — |
+| Navier–Stokes 3D · family B | [8494958](runs/hardp_1/archive/output/result.json) | 128 | 256† | 32 | 256 / 800 | 20261220805 | 20261220905 | 2026111111, 2026111131, 2026111141 | 0.01937 | 0.07147 | — | — |
+| Vlasov–Poisson 4D · Landau | [8495253](runs/landaup_2/archive/output/result.json) | 80 | 128† | 32 | 128 / 1024 | 20261220816 | 20261220916 | 2026121801 | 8.753e-05 | 5.384e-05 | 5.774e-05% | 5.9e-05% |
+| Vlasov–Poisson 4D · two-stream | [8494961](runs/streamp_1/archive/output/result.json) | 64 | 128† | 32 | 128 / 1024 | 20261220807 | 20261220907 | 2026121811 | 0.0001344 | 0.0002331 | 7.889e-06% | 7.767e-06% |
 
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D ‡ | 96 | Bank R384 64/50 ‡ | 59.61 | 1.482% | 0.05955% / 0.3848% | CC 96/50 ‡ | 36.913 | 2.983% | 0.2059% / 0.3394% | 8.95% | 0.61923× | standard |
-| Burgers 3D | 48 | Bank R512 16/50 | 238.84 | 0.7234% | 0.2156% / 0.7639% | CC 36/30 | 34.389 | 1.866% | 0.4685% / 0.5788% | 5.599% | 0.14398× | standard |
-| Vortex pair | 64 | Bank R16 32/5 | 4.525 | 3.953% | 0.5093% / 0.6132% | Spectral 24/15 | 1.8131 | 19.79% | 0.3057% / 0.6646% | 59.38% | 0.40069× | standard |
-| Double shear ‡ | 512 | Bank R12 336/5 | 4.1657 | 7.901% | 0.4828% / 0.7325% | Strip 512/20 ‡ | 2.0106 | 8.862% | 0.2834% / 0.4036% | 26.59% | 0.48267× | standard |
-| NS 3D span ‡ | 80 | Span R112 80/20 ‡ | 12.299 | 1.293% | 0.4932% / 0.8715% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
-| NS 3D head | 80 | Head R96 80/10 | 18.697 | 1.38% | 0.4413% / 0.6307% | Spectral 80/120 | 54.083 | 0.6498% | 0.5999% / 1.348% | 5% | — | model only |
-| Landau | 80 | Bank R16 80/256 | 21.48 | 2.13% | 0.8818% / 0.9304% | Spectral Strang 44/56 | 39.342 | 0.7246% | 0.8418% / 0.918% | 6.389% | 1.8315× | model |
-| Two-stream | 80 | Bank R16 32/128 | 15.111 | 3.842% | 0.7714% / 0.8969% | Spectral Strang 32/96 | 22.479 | 1.067% | 0.736% / 0.895% | 11.53% | 1.4875× | model |
+For each case take the maximum over positive output times $j$ and both sampled lattices $\ell$.
+$$e=\max_{j,\ell}\frac{\|y_{j,\ell}-r_{j,\ell}\|_2}{D_{j,\ell}}.$$
+Here $y$ is the delivered field and $r$ is the numerical reference. For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. For Vlasov–Poisson $D_{j,\ell}=\|r_{j,\ell}-F_\ell\|_2$ uses the analytic equilibrium $F$. The aligned lattice includes both wall endpoints for Burgers. The displaced lattice has half the nominal side, shifted along each axis to sample between source nodes. Aligned and displaced columns show separate medians. The combined score takes the larger error within each case before aggregating.
 
-#### Separate Burgers square check
+† marks a delivery with no finer spatial reference. A kinetic reference of side 128 is checked against side 96 at the same step count. The largest evaluation discrepancy is 5.9e-05%. An exclamation mark flags disagreement above 0.25%. These checks cannot exclude shared time-step bias. Prior Landau scores above the earlier reference side could not resolve an accuracy claim there. We withdraw the first study’s aligned-only coarse-source kinetic errors as evidence about the interpolated field. Sampling a finite reference shows consistency at those nodes. It cannot certify the entire larger grid.
 
-The first development screen reached its cheapest bank width and smallest CC grid. A separate allocation repeated the search on the same cases with narrower banks, smaller grids and shorter schedules. This sensitivity is outside the primary comparison. Its times are paired only within its own job.
-
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 96 | Bank R128 24/10 | 8.5856 | 2.6% | 1.174% / 2.742% | CC 32/25 | 20.374 | 1.923% | 1.236% / 2.698% | 7.799% | — | neither |
-
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Burgers 2D | 96 | Bank R192 20/15 | 13.922 | 2.618% | 0.5889% / 1.666% | CC 72/20 | 21.3 | 1.914% | 0.9087% / 1.175% | 7.854% | — | neither |
-
-#### Separate flow cube check
-
-In A7 the smallest development maximum for the spectral solver was 1.288% at Spectral 80/120. With no strict pass, its minimum-error setting is shown only as a diagnostic. After seeing that boundary we added larger sources for both sides in A9 and increased K from 80 to 128. The larger menu had 19 strict spectral development passes and a lowest maximum of 0.1803% at Spectral 128/160. This is a post-data sensitivity on the same cases. Within it, blind means the wider search selects on development alone. Its timings stay in their own allocation and its results do not change the primary counts.
-
-In the post-data flow check, Spectral 88/80 passes the stricter rule on evaluation with median / worst error 0.3902% / 0.8826%. The learned head passes at 0.4343% / 0.6167%. Its time through K is 16.953 ms against 49.837 ms for the spectral solver (2.9398×). The bank-only choice misses at 0.6548% / 1.148%. These results reuse the original evaluation cases.
-
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NS 3D span | 128 | Span R64 64/10 | 6.3788 | 2.61% | 1.214% / 2.136% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | neither |
-| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 60/40 | 11.101 | 2.889% | 2.165% / 6.165% | 8.667% | — | model only |
-
-| Comparison | K | Model | ms | Spread | Median / worst | Standard | ms | Spread | Median / worst | Tie band | Ratio | Outcome |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| NS 3D span | 128 | Span R96 64/15 | 8.7641 | 2.614% | 0.6548% / 1.148% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 7.843% | — | standard only |
-| NS 3D head | 128 | Head R96 128/10 | 16.953 | 1.628% | 0.4343% / 0.6167% | Spectral 88/80 | 49.837 | 0.6186% | 0.3902% / 0.8826% | 5% | 2.9398× | model |
-
-#### Withdrawals and checks
-
-The retired A4 headline counted 31 model wins, 18 standard wins and 1 tie across 50 deliveries. Those deliveries repeat the same problems. 26 used evaluation outcomes. Restricting the old count to pairs with neither side replaced leaves 13 model wins, 10 standard wins and 1 tie in 24 under the old timing rule. The standard exceeded the worst-case target in 34 pairs, including 18 of its wins. The model exceeded it in 8 pairs.
-
-The original repeated totals had median spread 1.363% and 90th percentile 10.72%. Using the registered retrospective band of 32.16%, the old Burgers cube comparison ties at every side. The table gives the old standard/model ratios. Fresh results use their own paired spreads.
-
-| n | Bank ms | Median / worst | CC ms | Median / worst | Ratio | Revised A4 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 128 | 23.292 | 0.8114% / 1.03% | 21.919 | 0.8351% / 1.042% | 0.94106× | tie |
-| 256 | 24.014 | 0.8114% / 1.034% | 22.89 | 0.8351% / 1.041% | 0.95322× | tie |
-| 512 | 28.799 | 0.8114% / 1.032% | 28.826 | 0.8351% / 1.042% | 1.0009× | tie |
-| 1024 | 73.279 | 0.8114% / 1.033% | 74.149 | 0.8351% / 1.041% | 1.0119× | tie |
-
-**Withdrawal.** The first study's aligned-only coarse-source Vlasov errors are withdrawn as measures of the delivered field. Sampling only original nodes can entirely miss interpolation error. A4 added shifted nodes but used an interpolated side-64 reference. At $n=256$ the Landau bank decoded at side 64 scored 0.5386%, versus 1.284% when evaluated directly. A4 cannot reliably discriminate at 1% above side 64. Its earlier fine-grid Landau verdicts are superseded.
-
-The kinetic reference uses 128 points per axis, checked against 96 at the same step count. The discrepancy is the largest over evaluation cases, lattices and times, relative to the finer perturbation norm. The largest observed difference is 0.0001116%. An exclamation mark flags disagreement above 0.25%. The gate uses the finer reference. Neither reference checks time-step bias independently.
-
-| Family | Output n | Reference n | Check n | Max disagreement | Model median / worst | Standard median / worst | Sensitivity |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Vlasov–Poisson 4D · Landau | 32 | 128 | 96 | 1.57e-06% | 0.4928% / 0.5734% | 0.8371% / 0.9129% | below warning |
-| Vlasov–Poisson 4D · Landau | 64 | 128 | 96 | 9.782e-05% | 1.078% / 1.087% | 0.8638% / 0.9129% | below warning |
-| Vlasov–Poisson 4D · Landau | 96 | 128 | 96 | 6.503e-05% | 0.968% / 0.9823% | 0.8589% / 0.9129% | below warning |
-| Vlasov–Poisson 4D · Landau | 128† | 128 | 96 | 5.641e-05% | 0.8818% / 0.9304% | 0.8418% / 0.918% | below warning |
-| Vlasov–Poisson 4D · Landau | 160† | 128 | 96 | 9.78e-05% | 1.038% / 1.057% | 0.8659% / 0.9151% | below warning |
-| Vlasov–Poisson 4D · Landau | 192† | 128 | 96 | 0.0001107% | 0.7609% / 0.828% | 0.8429% / 0.9191% | below warning |
-| Vlasov–Poisson 4D · Landau | 224† | 128 | 96 | 1.896e-05% | 0.9276% / 0.9686% | 0.8425% / 0.9174% | below warning |
-| Vlasov–Poisson 4D · Landau | 256† | 128 | 96 | 8.059e-05% | 1.02% / 1.043% | 0.8623% / 0.9157% | below warning |
-| Vlasov–Poisson 4D · Landau | 288† | 128 | 96 | 0.0001116% | 1.063% / 1.074% | 0.865% / 0.9142% | below warning |
-| Vlasov–Poisson 4D · two-stream | 32 | 128 | 96 | 5.185e-07% | 0.7714% / 0.8969% | 0.6741% / 0.7303% | below warning |
-| Vlasov–Poisson 4D · two-stream | 64 | 128 | 96 | 1.365e-05% | 0.7737% / 0.9499% | 0.9498% / 1.179% | below warning |
-| Vlasov–Poisson 4D · two-stream | 96 | 128 | 96 | 9.645e-06% | 0.7903% / 0.9202% | 0.8904% / 1.088% | below warning |
-| Vlasov–Poisson 4D · two-stream | 128† | 128 | 96 | 7.559e-06% | 0.7714% / 0.8969% | 0.822% / 0.9776% | below warning |
-| Vlasov–Poisson 4D · two-stream | 160† | 128 | 96 | 1.402e-05% | 0.7714% / 0.9042% | 0.9263% / 1.142% | below warning |
-| Vlasov–Poisson 4D · two-stream | 192† | 128 | 96 | 1.543e-05% | 0.7714% / 0.8969% | 0.7506% / 0.8612% | below warning |
-| Vlasov–Poisson 4D · two-stream | 224† | 128 | 96 | 2.031e-06% | 0.7714% / 0.8969% | 0.8519% / 1.025% | below warning |
-| Vlasov–Poisson 4D · two-stream | 256† | 128 | 96 | 1.159e-05% | 0.7714% / 0.8969% | 0.9138% / 1.123% | below warning |
-| Vlasov–Poisson 4D · two-stream | 288† | 128 | 96 | 1.593e-05% | 0.7714% / 0.9353% | 0.9423% / 1.167% | below warning |
-
-Across the new jobs, 2,143 cells passed the numerical checks and 81 failed, counting development screens. For 10,052 saved returns the largest double-precision reconstruction discrepancy was 2.69e-11. The largest admitted float32 discrepancy was 1.75e-06. The largest independent score difference was 1.11e-16. Swapping the case or shifting the time changed scores by at least 0.0729 and 0.0682, respectively. The largest stage-sum gap among numerically accepted cells was 5.767%.
-
-| Attempt | Job | State | GPU seconds | Use | Commit | Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| [b2q_1](runs/b2q_1/verified.json) | 8494256 | COMPLETED | 1847 | used | [bc5712e95c](runs/b2q_1/archive/MANIFEST.sha256) | [logs](runs/b2q_1/archive/logs) |
-| [b2q_2](runs/b2q_2/verified.json) | 8494295 | COMPLETED | 2336 | used | [25b26c5bcb](runs/b2q_2/archive/MANIFEST.sha256) | [logs](runs/b2q_2/archive/logs) |
-| [b3q_1](runs/b3q_1/verified.json) | 8494258 | COMPLETED | 2088 | used | [bc5712e95c](runs/b3q_1/archive/MANIFEST.sha256) | [logs](runs/b3q_1/archive/logs) |
-| [easyq_1](runs/easyq_1/verified.json) | 8494259 | COMPLETED | 1204 | used | [bc5712e95c](runs/easyq_1/archive/MANIFEST.sha256) | [logs](runs/easyq_1/archive/logs) |
-| [hardq_1](runs/hardq_1/verified.json) | 8494254 | COMPLETED | 4023 | used | [bc5712e95c](runs/hardq_1/archive/MANIFEST.sha256) | [logs](runs/hardq_1/archive/logs) |
-| [hardq_2](runs/hardq_2/verified.json) | 8494480 | COMPLETED | 5212 | used | [2d6202d91e](runs/hardq_2/archive/MANIFEST.sha256) | [logs](runs/hardq_2/archive/logs) |
-| [landauq_1](runs/landauq_1/verified.json) | 8494253 | COMPLETED | 1766 | used | [bc5712e95c](runs/landauq_1/archive/MANIFEST.sha256) | [logs](runs/landauq_1/archive/logs) |
-| [shearq_1](runs/shearq_1/verified.json) | 8494257 | COMPLETED | 2299 | used | [bc5712e95c](runs/shearq_1/archive/MANIFEST.sha256) | [logs](runs/shearq_1/archive/logs) |
-| [streamq_1](runs/streamq_1/verified.json) | 8494255 | COMPLETED | 1797 | used | [bc5712e95c](runs/streamq_1/archive/MANIFEST.sha256) | [logs](runs/streamq_1/archive/logs) |
-
-The Tufts namespace is `max-resolution`. Reproduction files are in `experiments/max-resolution/`. The main uncertainties are the small sample, finite menus, overhead sensitivity and lack of fine-grid truth. † marks outputs with no finer reference. Above the reference side the aligned nodes repeat. The displaced nodes use the interpolated finite reference. These scores measure consistency with that reference. They cannot establish that all scales on the larger grid are resolved.
+With 16 evaluation cases, a single difficult draw can remove a strict comparison. An empty development pool leaves that side untested on the sealed cohort. The finite search does not establish the global optimum. The batch experiment holds settings fixed, so optimal throughput and the isolated dispatch cost remain open. Larger grids still lack independent finer truth.

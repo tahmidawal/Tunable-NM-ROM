@@ -40,7 +40,10 @@ def generate():
     log=['# Vlasov–Poisson lane','',lead,'']
     if Path("checks/revised.json").exists():
         from report_revision import leader
-        leader(lines,read('checks/revised.json')['panels'],n)
+        revised=read('checks/revised.json')
+        selected=revised['panels']
+        if revised['focus']: selected['N']=revised['focus']
+        leader(lines,selected,n)
     elif Path("checks/matched.json").exists():
         matched=read("checks/matched.json")["panels"]
         lead_rows=[]

@@ -16,7 +16,7 @@ def read(f):
 
 
 def chart(groups,title,axis_name,tag):
-    methods=[m for m in ORDER if m+'_all' in groups[0][1][0]['matches']]
+    methods=[m for m in ORDER if any(m+'_all' in p['matches'] for _,rows,_ in groups for p in rows)]
     fig=plt.figure(figsize=(7.8+3.8*(len(groups)-1),8.3),facecolor='white')
     grid=fig.add_gridspec(2,len(groups),height_ratios=[1.8,1.15],left=.145 if len(groups)>1 else .24,
                           right=.985,top=.80,bottom=.04,wspace=.16,hspace=.34)
@@ -35,7 +35,7 @@ def chart(groups,title,axis_name,tag):
         high.extend(times[:,0])
         points=[('Bank','#174b73',bank)]
         for m in methods:
-            data=[p['cells'].get(p['matches'][m+'_all']['winner']) for p in series]
+            data=[p['cells'].get(p['matches'].get(m+'_all',{}).get('winner')) for p in series]
             points.append((LABEL[m],COLOR[m],data))
             y=np.array([z['ms'][0] if z else np.nan for z in data])
             if not np.any(np.isfinite(y)): continue
@@ -91,7 +91,8 @@ def paired(data,tag,name):
 
 def draw():
     if Path('checks/revised.json').is_file():
-        for k,panels in read('checks/revised.json')['panels'].items():
+        revised=read('checks/revised.json')
+        for k,panels in [*revised['panels'].items(),('N',revised['focus'])]:
             for tag in set(p['tag'] for p in panels.values()):
                 sides=sorted([n for n,p in panels.items() if p['tag']==tag],key=int)
                 data=[panels[n] for n in sides]

@@ -96,8 +96,8 @@ def series(panels):
 
 
 def method_table(lines,sizes):
-    methods=[z[:-4] for z in next(iter(sizes.values()))['matches'] if z.endswith('_all') and z!='Any_all']
-    table(lines,['Side',*methods],[[n,*[fmt(p['matches'][m+'_all']) for m in methods]] for n,p in sizes.items()])
+    methods=sorted({z[:-4] for p in sizes.values() for z in p['matches'] if z.endswith('_all') and z!='Any_all'})
+    table(lines,['Side',*methods],[[n,*[fmt(p['matches'].get(m+'_all',dict(winner=None))) for m in methods]] for n,p in sizes.items()])
 
 
 def leader(lines,data,n):
@@ -155,12 +155,31 @@ def common(lines,log):
             items={n:read(f"checks/{p['tag']}.json")['summary'][n] for n,p in sizes.items()}
             cold(lines,log,items)
             brackets(lines,log,sizes)
+    if revised['focus']:
+        sizes=series(revised['focus'])
+        note=(f"The refined cold-beam menu adds a Cartesian search after inspecting the first common-grid cases. All methods see the same sources. Any candidate above {revised['target']:.0%} on the first case is already ineligible. The refinement omits those clocks and preserves their raw scores. This cannot change eligibility on the complete cohort. Its intervals condition on that screen. Every surviving candidate and the bank are timed again together.")
+        lines.extend(['','### Cold beams after the finer search','',note])
+        log.extend(['','### Refined cold-beam measurements','',note])
+        counts=[]
+        for n,p in sizes.items():
+            counts.append([n,p['job'],p['gpu'],len(p['failed'])+len(p['cells']),len(p['failed']),len(p['cells'])])
+            menu_detail(menu,p,f"Refined cold beams at {n} in job {p['job']}")
+            table(menu,['Rejected before timing','First-case peak'],[[q,pct(e)] for q,e in sorted(p['failed'].items())])
+        table(lines,['Side','Job','GPU','Candidates','Screen failures','Timed'],counts)
+        cold(lines,log,{n:read(f"checks/{p['tag']}.json")['summary'][n] for n,p in sizes.items()})
+        method_table(lines,sizes)
+        brackets(lines,log,sizes)
+        for tag in dict.fromkeys(p['tag'] for p in sizes.values()):
+            lines.extend(['',f"![Refined menu stage times and errors](figures/{tag}.png)",''])
+    raw=[[key,len(z['scores']),pct(np.max(list(z['scores'].values()))),z['gate']['swap']['failed'],z['gate']['shift']['failed']] for key,z in revised['raw'].items()]
+    lines.append("The raw checks rescore a fixed sub-lattice without any reference projections. Sparse samples can miss errors elsewhere. The full grid remains the qualification metric.")
+    table(lines,['Run','Sides','Worst raw sample error','Rejected swaps','Rejected shifts'],raw)
     menu_end(menu,'COMMON-MENU.md')
 
 
 def brackets(lines,log,sizes):
     lines+=['','#### Where the cold-beam search stops','',
-            'Each column shows the nearest smaller value tested with the other two coordinates and method fixed. Errors are case maxima. Short marches include timed linear interpolation to the required frames. Eligibility for the stricter match also depends on the median.']
+            'Each column shows the nearest smaller value tested with the other two coordinates and method fixed. If that point passes, the next failing point below it is also shown where available. Errors are case maxima except for entries labeled screen, which already failed on the first case. Short marches include timed linear interpolation to the required frames. Eligibility for the stricter match also depends on the median.']
     rows=[]
     for n,p in sizes.items():
         for schema in ('matches','strict'):
@@ -170,18 +189,22 @@ def brackets(lines,log,sizes):
             row=[n,'Threshold' if schema=='matches' else 'Strict',tag]
             for idx in range(3):
                 choices=[]
-                for z,cell in p['cells'].items():
+                candidates={**p['cells'],**{z:dict(worst=v,screen=True) for z,v in p.get('failed',{}).items()}}
+                for z,cell in candidates.items():
                     method,*q=z.split('_')
                     if arm!=method or int(q[idx])>=int(spec[idx]) or q[:idx]+q[idx+1:]!=spec[:idx]+spec[idx+1:]: continue
                     choices.append((int(q[idx]),cell))
                 if not choices: row.append('—')
                 else:
-                    x,c=max(choices)
                     b=p['cells'][p['bank']]
-                    ok=c['worst']<=matched.TARGET and (schema=='matches' or
-                            (c['median']<=b['median'] and c['worst']<=b['worst']))
-                    status='passes' if ok else 'fails'
-                    row.append(f"{x} · {pct(c['worst'])} · {status}")
+                    details=[]
+                    for x,c in sorted(choices,reverse=True):
+                        ok=c['worst']<=matched.TARGET and (schema=='matches' or
+                                (c['median']<=b['median'] and c['worst']<=b['worst']))
+                        status='passes' if ok else 'screen' if c.get('screen') else 'fails'
+                        if not details or not ok: details.append(f"{x} · {pct(c['worst'])} · {status}")
+                        if not ok: break
+                    row.append(' / '.join(details))
             rows.append(row)
     headers=['Side','Match','Winner','Smaller position','Smaller velocity','Fewer steps']
     table(lines,headers,rows)

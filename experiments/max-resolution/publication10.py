@@ -1,0 +1,481 @@
+"""Regenerate the prospective comparison and isolate older deliveries in a supplement."""
+from collections import Counter,defaultdict
+import argparse
+import re
+from pathlib import Path
+import tempfile
+from sealedstats import (A10,BATCHES,SELECTIONS,PLAN,load,exports,entries,ms,spread,worst,
+                         brief,score,share,grid_errors,counts,eligible)
+from tables import table,number,status
+from analyze import seq,valid_split
+import history7 as h
+from legacy10 import factor,pc,margin
+import legacy10 as old
+import figures10 as fig
+
+SELECT={'blind':'Blind','oracle':'Oracle'}
+
+
+def outcome(v):
+    return v.verdict+(' '+factor(v.q) if v.q else '')
+
+
+def duo(values,fmt=number):
+    return ' / '.join(fmt(x) for x in values)
+
+
+def headline(ps,rule,selection):
+    pairs=[p.compare(k,rule,selection) for p,k in entries(ps)]
+    text=[]
+    for B in BATCHES:
+        a=[v.p.compare(v.name,rule,selection,B) for v in pairs]
+        wins=[v for v in a if v.q]
+        counts=Counter(v.verdict for v in wins)
+        prefix='At batch '+str(B) if B>1 else 'For single requests'
+        text.append(f"{prefix}, both methods qualified in **{len(wins)} of {len(pairs)}** comparisons. "
+                    f"The model led in {counts['model']} and the standard in {counts['standard']}, with {counts['tie']} timing "+('tie.' if counts['tie']==1 else 'ties.'))
+    return ' '.join(text)
+
+
+def main_table(ps,rule,selection):
+    lines=[]
+    for p,k in entries(ps):
+        v=p.compare(k,rule,selection)
+        row=[v.label,score(v.a),score(v.b),duo([ms(r,'output') for r in v.rows])]
+        for B in BATCHES:
+            q=p.compare(k,rule,selection,B)
+            row.extend([duo(q.t),outcome(q)])
+        lines.append(row)
+    return table(['Comparison','Model error','Standard error','Output ms M / S',
+                  *[s for b in BATCHES for s in (f'B{b} ms M / S',f'B{b} verdict')]],lines)
+
+
+def transitions(ps,rule,selection):
+    rows=[]
+    for p,k in entries(ps):
+        one=p.compare(k,rule,selection)
+        for b in BATCHES[1:]:
+            many=p.compare(k,rule,selection,b)
+            if one.verdict==many.verdict:
+                continue
+            rows.append([one.label,b,outcome(one),outcome(many),score(many.a),score(many.b)])
+    if not rows:
+        return 'The timing and qualification verdicts agree across all measured batch sizes.'
+    return table(['Changed comparison','Batch size','Single','At batch size','Batch model error','Batch standard error'],rows)
+
+
+def overhead(ps,rule,selection):
+    rows=[]
+    for p in ps:
+        for k in [*p.models,'Standard']:
+            v=p.compare(k if k!='Standard' else p.models[0],rule,selection)
+            i=int(k=='Standard')
+            one=v.rows[i]
+            if not one:
+                continue
+            row=[p.name_for(k) if i==0 else p.name,brief(one),number(v.t[i])]
+            for B in BATCHES[1:]:
+                b=p.rows.get((v.keys[i],B))
+                if b and b['accepted'] and one['accepted']:
+                    gain=v.t[i]/ms(b,'core')
+                    row+=[number(ms(b,'core')),factor(gain)+(' ↑' if gain>=2 else '')]
+                else:
+                    row+=['—','—']
+            rows.append(row)
+    return table(['Problem','Setting','Single ms',*[x for b in BATCHES[1:] for x in (f'B{b} ms','Gain')]],rows)
+
+
+def sensitivity(ps):
+    weak=[]
+    strong=[]
+    B=BATCHES[1]
+    for p in ps:
+        for k in [*p.models,'Standard']:
+            i=int(k=='Standard')
+            a=p.compare(k if i==0 else p.models[0])
+            b=p.rows.get((a.keys[i],B))
+            if a.rows[i] and a.rows[i]['accepted'] and b and b['accepted']:
+                name=(p.name_for(k) if not i else p.name.split(' · ')[-1]+' standard')
+                (strong if a.t[i]>=2*ms(b,'core') else weak).append(name)
+    return (f"Batch {B} at least doubled throughput on {len(strong)} of {len(strong)+len(weak)} measured blind paths. "
+            "This indicates dispatch overhead or low GPU utilization. A batch also changes kernel efficiency and iterative work, so the test cannot isolate dispatch time. "
+            "The table marks these paths with ↑. The common three-dimensional flow comparator is counted once. Accuracy misses are included in this engineering check.")
+
+
+def traversal(ps):
+    rows=[]
+    for p in ps:
+        for k,g in p.rank.items():
+            data=[r for r in p.ids.values() if r['dev'] and (r['method'] if r['model'] else 'Standard')==k]
+            tests=[p.rows[x,1] for x in g['order']]
+            def pick(x):
+                return (x+' · '+brief(p.ids[x])) if x else '—'
+            rows.append([p.name,k,len(data),len(g['order']),len(tests),sum(eligible(r,'strict') for r in tests),
+                         sum(eligible(r,'median') for r in tests),pick(g['blind']),pick(g['strict']),pick(g['median'])])
+    return table(['Family','Side','Screened','Dev passes','Evaluated','Both pass','Median passes','Blind','Strict oracle','Median oracle'],rows)
+
+
+def settings(p):
+    rows=[]
+    for k,g in p.rank.items():
+        chosen={x for x in (g['blind'],g['strict'],g['median']) if x}
+        for source in g['order']:
+            if source not in chosen:
+                continue
+            dev=p.ids[source]
+            labels=seq(name for key,name in [('blind','blind'),('strict','strict oracle'),('median','median oracle')] if g[key]==source)
+            r=p.rows[source,1]
+            a=grid_errors(r)
+            rows.append([k,source,labels,brief(r),r['rule'] or '—',r['work'] or 'parameters',
+                         number(ms(dev,'core')),score(dev),number(ms(r,'core')),score(r),
+                         duo(a,pc) if len(a) else '—',counts(r)])
+    return table(['Side','ID','Selection','Setting','Quadrature','Input','Dev ms','Dev error','Eval ms','Eval error',
+                  'Aligned / displaced','Iterations per step'],rows)
+
+
+def detail(p):
+    rows=[]
+    split=[]
+    for name,g in p.rank.items():
+        for source in g['order']:
+            if source not in [g['blind'],g['strict'],g['median']]:
+                continue
+            for B in BATCHES:
+                r=p.rows.get((source,B))
+                if not r:
+                    continue
+                rows.append([name,source,r['id'],B,number(ms(r,'native')),number(ms(r,'convert')),number(ms(r,'core')),
+                             pc(spread(r,'core')),score(r),number(ms(r,'output')) if B==1 else '—',
+                             number(ms(r)) if B==1 else '—',pc(share(r)),counts(r)])
+                if B==1 and r['model']:
+                    vals=[number(ms(r,k)) for k in ('encode','solve','bank')] if valid_split(r) else ['—']*3
+                    split.append([source,brief(r),*vals,number(ms(r,'native')),pc(r.get('gap'))])
+    return '\n\n'.join([table(['Side','ID','Cell','Batch','Native','Convert','Core','Spread','Error','Output','Total','Share','Iterations per step'],rows),
+                         table(['ID','Model','Encode','Solve','Evaluate bank','Native','Full-query split gap'],split)])
+
+
+def allocations(ps,stats):
+    rows=[]
+    for p in ps:
+        d=p.data
+        dev,ev=[d['cohorts'][k] for k in ('dev','eval')]
+        t=[a['minimum'] for group in [dev,ev] for a in group['training']]
+        rows.append([p.name,f"[{d['job']}]({p.path})",p.K,p.label(p.n),p.cfg['score'],duo(p.cfg['ref'],str),dev['seed'],ev['seed'],
+                     seq(p.cfg['train']),f"{min(t):.4g}",f"{d['separation']:.4g}",pc(p.gap('dev')),pc(p.gap('eval'))])
+    return table(['Family','Job','K','n','Aligned side','Reference side / steps','Dev seed','Eval seed','Training seeds',
+                  'Min training distance','Min cohort distance','Dev reference gap','Eval reference gap'],rows)
+
+
+def rejects(ps):
+    rows=[]
+    for p in ps:
+        for dev in (True,False):
+            trials=[r for r in p.ids.values() if r['dev']==dev]
+            bad=Counter(status(r) for r in trials if not r['accepted'])
+            phase='development' if dev else 'evaluation and batching'
+            rows.append([p.name,phase,len(trials),sum(bad.values()),seq(k+' ('+str(v)+')' for k,v in bad.items()),
+                         seq(r['id'] for r in trials if r.get('gap',0)>PLAN['additivity'])])
+    return table(['Family','Block','Cells','Rejected','Reason','Splits above tolerance'],rows)
+
+
+def audit(stats,ps):
+    z=[s for s in stats if 'accepted' in s]
+    gaps=[r['gap'] for p in ps for r in p.ids.values() if r.get('gap') is not None and r['accepted']]
+    return (f"Numerical checks admitted {sum(s['accepted'] for s in z):,} cells and rejected {sum(s['rejected'] for s in z):,}. "
+            f"On {sum(s['replays'] for s in z):,} saved returns, the largest reconstruction discrepancy was {max(s['job_max'] for s in z):.3g}. "
+            f"Independent local scoring differed by at most {max(s['local_max'] for s in z):.3g}. "
+            f"Deliberately swapping cases or shifting times changed scores by at least {min(s['swap_min'] for s in z):.3g} and {min(s['shift_min'] for s in z):.3g}, "
+            f"respectively, above the required {PLAN['negative']:g}. The maximum accepted stage-sum gap was {pc(max(gaps,default=None))}.")
+
+
+def memory(ps):
+    rows=[[p.name,x['source'],brief(p.ids[x['source']]),x['batch'],number(x['GB'])] for p in ps for x in p.data['skipped']]
+    if rows:
+        return table(['Family','ID','Setting','Omitted batch','Estimated GB'],rows)
+    return 'Every selected setting fit both vectorized batches.'
+
+
+def path_cases(p):
+    text=[f"## {p.name}",
+          f"Job [{p.data['job']}]({p.path}) used {A10['dev']} development and {A10['test']} evaluation cases. "
+          f"The common side was {p.K} and the requested side was {p.label(p.n)}. "
+          "All times are milliseconds per request. IDs link the selected settings to development cells.",
+          settings(p),detail(p)]
+    for k in p.models:
+        text.append(h.plot('a10-'+p.tag+'-'+k.lower(),p.name_for(k)+' batch times and accuracy'))
+    return '\n\n'.join(text)
+
+
+def why(ps,rule,sel):
+    blocked=[]
+    for p,k in entries(ps):
+        v=p.compare(k,rule,sel)
+        if v.q is None:
+            blocked.append([v.label,A10['dev'],v.reason(0),v.reason(1)])
+    if not blocked:
+        return f"All pairs qualified after the {A10['dev']}-case development screen."
+    return table(['No speed comparison on single requests','Development cases','Model','Standard'],blocked)
+
+
+def diagnostics(ps):
+    rows=[]
+    for p in ps:
+        for k,g in p.rank.items():
+            candidates=[r for r in p.ids.values() if r['dev'] and
+                        (r['method'] if r['model'] else 'Standard')==k and r['accepted']]
+            if not candidates:
+                rows.append([p.name,k,A10['dev'],'none accepted',*['—']*5])
+                continue
+            near=min(candidates,key=lambda r:max(r['error']/A10['margin'],worst(r)/A10['target']))
+            chosen=p.ids.get(g['blind'])
+            r=chosen or near
+            data=[x for x in p.ids.values() if x['dev'] and x['method']==r['method']]
+            limits=[]
+            for f in ('width','mesh','steps'):
+                if not r[f]:
+                    continue
+                values={x[f] for x in data}
+                if r[f] in {min(values),max(values)}:
+                    limits.append(f+' '+('fixed' if len(values)==1 else 'min' if r[f]==min(values) else 'max'))
+            e=p.rows.get((r['id'],1))
+            rows.append([p.name,k,A10['dev'],'blind' if chosen else 'dev only',brief(r),score(r),
+                         seq(limits) if limits else 'inside',score(e),
+                         factor(e['error']/r['error']) if e and e['error'] is not None and r['error'] else '—'])
+    return table(['Problem','Side','Dev cases','Use','Setting','Dev error','Menu limits','Eval error','Eval / dev median'],rows)
+
+
+def timing_stats(ps,rule,sel):
+    lines=[]
+    for p,k in entries(ps):
+        v=p.compare(k,rule,sel)
+        line=[v.label]
+        for B in BATCHES:
+            q=p.compare(k,rule,sel,B)
+            line.extend([duo(q.s,pc),pc(q.band),margin(q.margin)])
+        lines.append(line)
+    return table(['Comparison',*[f'B{b} '+x for b in BATCHES for x in ('spread M / S','band','margin')]],lines)
+
+
+def protocol(ps):
+    cube=next(p for p in ps if p.tag=='b3')
+    hard=next(p for p in ps if p.tag=='hard')
+    W=sorted({r['width'] for r in cube.ids.values() if r['dev'] and r['width']})
+    grid=sorted({r['mesh'] for r in hard.ids.values() if r['dev'] and not r['model']})
+    schedule=defaultdict(set)
+    for r in hard.ids.values():
+        if r['dev'] and not r['model']:
+            schedule[r['mesh']].add(r['steps'])
+    side=max(schedule,key=lambda m:len(schedule[m]))
+    return '\n\n'.join([
+        f"The [registered amendment](DESIGN.md) and [search menu](selection10.json) fix the cases, methods and timing rules. "
+        f"The Burgers cube uses widths {seq(W)}. Spectral flow in the cube uses sides {seq(grid)}. "
+        f"At side {side} it tests {seq(sorted(schedule[side]))} nominal steps. Off-schedule output times incur linear interpolation. "
+        "The bank is frozen. The narrow gaps in its stored Burgers coefficient spreads use adjacent-width averages for the trust radius. "
+        "Both sides start with inputs on their own working grids or, for the kinetic problems, with parameters.",
+        f"Each family runs in one isolated H200 job. Every setting runs on the same {A10['dev']} development cases. "
+        f"Require numerical acceptance, median error ≤ {pc(A10['margin'])} and worst error ≤ {pc(A10['target'])}. "
+        "Rank by the single-request median through the common grid, pooling standard methods for that problem. Exact ties follow menu order. "
+        "Record the ordered lists and first choices in `frozen.json` and log its hash before generating any evaluation references. "
+        f"Run all development passes once, in development time order, on {A10['test']} fresh paired cases. "
+        "Each setting gets its own clock repetitions within that run. No cases are discarded. The two flow models in the cube share the exact same standard run.",
+        r"""~~~mermaid
+flowchart LR
+    A[Screen both sides on development cases] --> B[Freeze order and first choices]
+    B --> C[Generate fresh evaluation cases]
+    C --> D[Run every eligible setting once]
+    D --> E[Report frozen choices including misses]
+    D --> F[Find the fastest observed passes]
+    E --> G[Measure fixed choices in batches]
+    F --> G
+    classDef blind fill:#d6f0ef,stroke:#16635f
+    classDef optimistic fill:#fff0d6,stroke:#9a5f0c
+    class B,E blind
+    class F optimistic
+~~~""",
+        "Each method pays to convert its computed field to the same intermediate grid of side $K$. "
+        "Output measures exactly the same interpolation from that grid to the requested side $n$, separately for each method. "
+        "Burgers uses cubic interpolation with one-sided wall stencils. Other problems use periodic Fourier interpolation with the Nyquist mode split. "
+        "The single-query total includes both parts. Medians of components can differ from the median total.",
+        f"Compile and warm up each shape. Burn for {PLAN['burn']} seconds before each timed block. "
+        f"Use float64, highest matrix multiplication precision and {A10['reps']} synchronized repetitions. "
+        "Take the median over repetitions then cases. Check the sum of encode, solve and decode through delivery against the independent total clock. "
+        f"Suppress stage splits if the discrepancy exceeds {pc(PLAN['additivity'])}. "
+        "Exclude initialization of fixed geometry, compilation, score checks and copies to the host.",
+        f"Batch {BATCHES[1]} processes the full evaluation cohort. Batch {BATCHES[2]} repeats those inputs {BATCHES[2]//A10['test']} times, adding no independent cases. "
+        "Divide synchronized vectorized time by the batch count. Each member undergoes the same delivery and scoring outside this clock. "
+        f"Skip a larger batch if the [workspace estimate](menu10.py) exceeds {A10['memory_limit_gb']} decimal GB.",
+        memory(ps),
+        r"Spread is the median over cases of $(\max t-\min t)/\mathrm{median}(t)$ across repetitions. "
+        f"The tie factor is one plus the larger of {pc(A10['floor'])} and {A10['spread_factor']} times the higher of the two spreads. "
+        "Times within that factor in either direction are tied. A batch shares one clock across its members. "
+        "The band describes observed timing variation. It does not quantify population uncertainty."])
+
+
+def scoring(ps,stats):
+    kin=[p for p in ps if p.d==4]
+    kinetic=kin[0].cfg
+    largest=max(p.gap('eval') for p in kin)
+    return '\n\n'.join([
+        f"Every job regenerated its cases from recorded seeds. Training seeds differ from both new seeds in all {len(ps)} families. "
+        "Regenerating training parameters found no common draw. The development and evaluation cohorts are also disjoint from each other and the previous A7 cases. "
+        "Distances are minimum pairwise maximum coordinate differences. The training column takes the minimum across both new cohorts. "
+        "Seeds are public for reproducibility. Program order enforces the separation.",
+        allocations(ps,stats),
+        r"""For each case take the maximum over positive output times $j$ and both sampled lattices $\ell$.
+$$e=\max_{j,\ell}\frac{\|y_{j,\ell}-r_{j,\ell}\|_2}{D_{j,\ell}}.$$
+Here $y$ is the delivered field and $r$ is the numerical reference. For fluids $D_{j,\ell}=\|r_{0,\ell}\|_2$. For Vlasov–Poisson $D_{j,\ell}=\|r_{j,\ell}-F_\ell\|_2$ uses the analytic equilibrium $F$. The aligned lattice includes both wall endpoints for Burgers. The displaced lattice has half the nominal side, shifted along each axis to sample between source nodes. Aligned and displaced columns show separate medians. The combined score takes the larger error within each case before aggregating.""",
+        f"† marks a delivery with no finer spatial reference. A kinetic reference of side {kinetic['ref'][0]} is checked against side {kinetic['second']} at the same step count. "
+        f"The largest evaluation discrepancy is {pc(largest)}. An exclamation mark flags disagreement above {pc(A10['ref_warning'])}. "
+        "These checks cannot exclude shared time-step bias. Prior Landau scores above the earlier reference side could not resolve an accuracy claim there. "
+        "We withdraw the first study’s aligned-only coarse-source kinetic errors as evidence about the interpolated field. "
+        "Sampling a finite reference shows consistency at those nodes. It cannot certify the entire larger grid."])
+
+
+def progress(stats,prior):
+    now=sum(s['seconds'] for s in stats)
+    used=now+sum(s['seconds'] for s in prior)
+    assert used<=PLAN['budget']
+    return (f"The new study used {len(stats)} Tufts H200 allocations ({seq(s['job'] for s in stats)}) "
+            f"for {now/3600:.4f} GPU-hours. All {len(stats)+len(prior)} attempts together used {used/3600:.4f} of "
+            f"{PLAN['budget']/3600:g} GPU-hours, leaving {(PLAN['budget']-used)/3600:.4f}. "
+            "Times come from Slurm elapsed seconds, including failed attempts. "
+            "Each job ran under `/cluster/tufts/paralab/tawal01/max-resolution/`. Checksums and deletion receipts are archived.")
+
+
+def screening_count(ps):
+    data=[r for p in ps for r in p.ids.values()]
+    screened=sum(r['dev'] for r in data)
+    passes=sum(len(g['order']) for p in ps for g in p.rank.values())
+    tested=sum(not r['dev'] and r['batch']==1 for r in data)
+    batches=len(data)-tested-screened
+    assert tested==passes
+    return (f"Of {screened} development settings, {passes} passed. All {tested} were evaluated, followed by "
+            f"{batches} batch timings of selected settings. The oracle uses the fastest qualifying measured single-query time on the evaluation cases, "
+            "even if a different setting passed earlier. It only searches the development passes.")
+
+
+GLOSSARY=r"""## Glossary
+
+- **Model, M, bank and R** mean the learned solver, its table abbreviation, its fixed set of basis functions and the number retained. Span fits coefficients from the equations. Head uses a learned coefficient map. Encode prepares the starting coefficients. Solve advances them. Bank evaluation turns coefficients into field values.
+- **Standard, S and NS** mean the grid solver, its table abbreviation and Navier–Stokes flow. CC uses centered differences and Crank–Nicolson stepping, with shorter startup steps. Spectral or CN/AB2 evolves Fourier modes. Strip uses the repeated part of a shear flow. FD-FFT uses finite differences and a Fourier transform. Strang alternates particle transport and field updates.
+- **Setting, mesh, quadrature and input** identify the method, width when applicable, source side / nominal steps, integration rule and initial grid side. Source means where the answer first becomes a grid. Iterations count solver updates per actual advance. Direct means no iterative linear solve.
+- **Native, convert, core and output** measure producing the source field, converting to the common grid, their combined time and the final common interpolation. Share divides output by total. Total times the full delivery. Gap measures disagreement between the separate stage sum and the independently timed full call.
+- **Dev, eval and blind** refer to choosing settings on development cases, testing on fresh evaluation cases and retaining the first choices even if they miss. Oracle means choosing using the observed evaluation outcomes. Strict requires both median and maximum to qualify. Median only ignores the maximum at evaluation. Both pass counts strict successes for a single side.
+- **B, ms, spread and gain** specify requests per batch, milliseconds per request, relative repeat range and single time divided by batch time per query. ↑ flags at least a doubling of throughput. The band is the fractional tolerance used for a timing tie. Ratio divides standard time by model time. Margin divides the time saved by the model by standard time.
+- **Error, median, worst and pp** denote relative discrepancy, the middle of the case scores, the largest case score and percentage points. Reference gap compares independent spatial resolutions. A dash marks missing or inapplicable data. A fidelity gate checks whether saved coefficients reconstruct the computed field.
+- **ID, cell, job and commit** locate the development choice, a timed setting, the isolated allocation and the source revision. A seed generates the input cases. Admitted and rejected count numerical checks, independent of the accuracy target. Samples count distinct saved returns. Replay and local maxima measure discrepancies upon reconstruction and rescoring. Swap and shift minima measure effects of wrong case and time assignments. An affinity warning concerns CPU thread placement. GB uses decimal bytes."""
+
+
+
+def build(ps,stats,earlier,nfig):
+    previous,a4,original,prior,extra=earlier
+    csv=exports(ps)
+    intro=(f"**{A10['dev']} development cases and {A10['test']} fresh evaluation cases per family.** "
+           f"Both median and worst sampled error must be at most {pc(A10['target'])} on evaluation. "
+           "The first table keeps each development choice fixed even when it misses. "
+           "These measured times and provisional accuracy results apply to the registered settings and finite references.")
+    scope=(f"These are {len(entries(ps))} comparisons across {len(ps)} families. "
+           "The two Navier–Stokes models in the cube share their cases and standard solver. "
+           "Changing the requested size on a ladder repeats the same choice. "
+           "This pass uses one requested grid per family. The [earlier size ladders](DELIVERY.md) show how the common output cost grows.")
+    read=("Times are milliseconds per query. Read **M / S** as model / standard. Read each **error** as median / worst on sealed single queries. "
+          "B gives the number processed together. Each verdict compares time through the common grid, including each method’s conversion. "
+          "Output is the remaining identical operation, timed separately on single queries. "
+          "Each batch is scored after that operation. The family tables give its own error. "
+          "Ratios divide standard time by model time. A ratio above one favors the model outside the timing band. "
+          "“Only” identifies the sole qualifying method. A dash means no value is available.")
+    locked=(f"Only settings with development median ≤ {pc(A10['margin'])} and worst ≤ {pc(A10['target'])} entered the test. "
+            "The blind choice is the fastest of these on development. There is no replacement. "
+            "The same model and standard settings are used at every batch size.")
+    oracle=("**Optimistic.** This table selects again using the evaluation measurements. "+screening_count(ps)+
+            " Timing noise can also favor a chosen minimum. Batched results retain the selected single-query settings.")
+    limits=(f"With {A10['test']} evaluation cases, a single difficult draw can remove a strict comparison. "
+            "An empty development pool leaves that side untested on the sealed cohort. "
+            "The finite search does not establish the global optimum. "
+            "The batch experiment holds settings fixed, so optimal throughput and the isolated dispatch cost remain open. "
+            "Larger grids still lack independent finer truth.")
+    changes=("A7’s replacement search could skip cheaper passes. Its large three-dimensional flow ratios depended on an incomplete spectral search. "
+             "The new protocol expands the menus, increases both cohorts, requires headroom during development and tests every development pass. "
+             "The oracle is separate from the locked choices. We also separate reconstruction fidelity from reference accuracy in the earlier float32 probes.")
+    evidence=(f"[All {len(csv['points.csv'].splitlines())-1} timed settings](points.csv) and "
+              f"[all {len(csv['comparisons.csv'].splitlines())-1} paired rows](comparisons.csv) give the numbers behind the comparisons. "
+              "Use job and cell to join them. Each job link below opens its JSON with settings, inputs and synchronized repetitions. "
+              f"The [reproduction instructions](README.md) cover both reports and all {nfig} figures.")
+    lead=[intro,headline(ps,'strict','blind'),scope,read,locked,main_table(ps,'strict','blind'),why(ps,'strict','blind')]
+    lines=['# Which method reaches the accuracy target sooner?',*lead,
+           '### What changes when requests are batched?',transitions(ps,'strict','blind'),
+           '## Oracle on the same evaluation cases',oracle,headline(ps,'strict','oracle'),
+           main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),transitions(ps,'strict','oracle'),
+           h.plot('a10-strict','Blind and oracle timing ratios, median and worst rule'),
+           '## If the target applies only to the median',
+           f"The {A10['dev']}-case development screen remains unchanged. This relaxes only the test on the {A10['test']} evaluation cases. "
+           "The maximum can exceed the target here."]
+    for sel in SELECTIONS:
+        lines.extend(['### '+SELECT[sel]+(' · optimistic' if sel=='oracle' else ''),
+                      headline(ps,'median',sel),main_table(ps,'median',sel),why(ps,'median',sel)])
+    lines.extend([h.plot('a10-median','Median-only evaluation ratios'),
+                  '## How much of single-request time can batching recover?',sensitivity(ps),
+                  '### Blind choices',overhead(ps,'strict','blind'),'### Strict oracle choices',overhead(ps,'strict','oracle'),
+                  '## Timing uncertainty in the strict comparisons',
+                  "Spread gives the typical range of repeats. Band gives the tolerance for calling a tie. "
+                  "Margin is the fraction of standard time saved by the model, including negative values when the model takes longer.",
+                  '### Blind',timing_stats(ps,'strict','blind'),'### Oracle',timing_stats(ps,'strict','oracle'),
+                  '## Selection record',screening_count(ps),traversal(ps),
+                  "The next table checks the change in error between cohorts. When no development setting passed, “dev only” identifies the closest numerical pass "
+                  "by the larger of median / median limit and worst / worst limit. It stays outside evaluation. Menu limits refer to each method’s tested range along each axis. "
+                  "Interior coordinates do not guarantee that every combination was tested.",diagnostics(ps),
+                  '## Measurement protocol',protocol(ps),'## Cases and reference limits',scoring(ps,stats),
+                  '## How to read the family measurements',evidence,
+                  "R is the retained bank width. A setting ends with source side / nominal steps. The first table lists distinct selections. "
+                  "The next separates source production and conversion, then reports the combined core clock and the single-query return. "
+                  "The last table divides model work into encoding, solving and evaluating the bank. All errors apply to delivered fields."])
+    lines.extend(path_cases(p) for p in ps)
+    lines.extend(['## What changed from the previous report',changes,old.corrections(previous,extra),
+                  '### Direct float32 probes',old.precision(previous,extra),
+                  '## Provenance and checks',progress(stats,prior),h.attempts(stats),audit(stats,ps),h.verification(stats),
+                  "Reconstruct the model from saved coefficients and independently score every distinct stored return on the local CPU. "
+                  "For the negative controls, assign a different case or rotate the output times. Each must change the measured error. "
+                  "Numerical rejection and exceeding the accuracy target are recorded separately. A failed split suppresses the component times only.",
+                  rejects(ps),'## What remains open',limits,GLOSSARY])
+    lab=[f"### {A10['date']} · Maximum resolution, guarded development and sealed evaluation",
+         'The lane is `experiments/max-resolution/`. '+progress(stats,prior),intro,headline(ps,'strict','blind'),read,locked,
+         main_table(ps,'strict','blind'),why(ps,'strict','blind'),oracle,headline(ps,'strict','oracle'),
+         main_table(ps,'strict','oracle'),why(ps,'strict','oracle'),changes,old.precision(previous,extra),
+         audit(stats,ps),scoring(ps,stats),limits]
+    return {**csv,'REPORT.md':'\n\n'.join(lines).strip()+'\n','LAB-LOG-ENTRY.md':'\n\n'.join(lab).strip()+'\n',
+            'DELIVERY.md':old.supplement(previous,a4,original,prior)}
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--check',action='store_true')
+    args=ap.parse_args()
+    panels,stats=load()
+    earlier=old.previous()
+    with tempfile.TemporaryDirectory(dir='.tmp') as work:
+        dest=Path(work)
+        fig.render(panels,dest/'figures')
+        old.render(earlier[0],earlier[2],dest/'figures')
+        pngs={p.relative_to(dest) for p in (dest/'figures').glob('*.png')}
+        artifacts=build(panels,stats,earlier,len(pngs))
+        reports=['REPORT.md','DELIVERY.md']
+        links=lambda s:{Path(x) for x in re.findall(r'!\[.*?\]\((figures/[^/)]+\.png)\)',s)}
+        assert pngs==set.union(*(links(artifacts[f]) for f in reports))
+        for name,contents in artifacts.items():
+            (dest/name).write_text(contents)
+        files=sorted(p.relative_to(dest) for p in dest.rglob('*') if p.is_file())
+        if not args.check:
+            # Retire only generated files linked from the preceding version.
+            for f in map(Path,reports):
+                if f.exists():
+                    for path in links(f.read_text())-pngs:
+                        path.unlink(missing_ok=True)
+        for p in files:
+            if args.check:
+                assert p.read_bytes()==(dest/p).read_bytes(),p
+            else:
+                p.parent.mkdir(exist_ok=True)
+                (dest/p).replace(p)
+        assert set(Path('figures').glob('*.png'))==pngs
+        print('Byte-identical' if args.check else 'Generated',len(files),'files')
+    print(headline(panels,'strict','blind'))

@@ -48,7 +48,7 @@ def overview(panels,rule,fb,folder):
     ax.set_axis_off()
     title='Which method reaches the common grid sooner?'
     fig.text(.04,.93,title,weight='bold',size=24)
-    prefix='Optimistic replacements' if fb else 'Blind evaluation'
+    prefix='Optimistic replacements' if fb else f"Historical A7 · {A7['dev']} development cases"
     fig.text(.04,.871,f"{prefix}   /   Target {RULE[rule].lower()} ≤ {100*A7['target']:g}%   /   standard time divided by model time   /   one H200 per comparison",color=GREY,size=16)
     for i,(p,k) in enumerate(items):
         a=p.pair(k,rule,fb)
@@ -86,7 +86,7 @@ def scale(p,k,rule,fb,folder):
     if p.study!='A7':
         state=p.study+' menu check   /   '+('Optimistic replacement' if fb else 'Development choice')
     fig.text(.05,.932,base.label+'   /   '+state+'   /   Target '+RULE[rule].lower()+f" ≤ {100*A7['target']:g}%",size=24,weight='bold')
-    fig.text(.05,.878,f"One H200   ·   median milliseconds per query   ·   both methods start the same output operation on side {p.K}   ·   each pays its own measured time",size=15,color=GREY)
+    fig.text(.05,.878,f"Historical {p.study}   ·   {A7['dev']} development cases   ·   one H200   ·   median ms per query   ·   both methods pay for the same output operation from side {p.K}",size=15,color=GREY)
     fig.text(.055,.824,'Work before output',size=17,weight='bold')
     fig.text(.40,.824,'How much time goes to returning the requested grid?',size=17,weight='bold')
     a,b=base.a,base.b
@@ -151,7 +151,7 @@ def snapshots(p,folder):
     fig,axs=plt.subplots(1,3,figsize=(19,9.3))
     fig.subplots_adjust(left=.072,right=.975,bottom=.17,top=.744,wspace=.225)
     fig.text(.05,.913,p.name+'   /   blind median selection',size=23,weight='bold')
-    fig.text(.05,.842,'Total query time on one H200. Each label gives sampled median / worst error. Each panel has its own linear scale.',color=GREY,size=15)
+    fig.text(.05,.842,f"Historical {p.study}   ·   {A7['dev']} development cases   ·   total query time on one H200. Labels show median / worst error. Each panel uses its own linear scale.",color=GREY,size=15)
     for ax,n in zip(axs,sides):
         ax.set_title('n = '+p.label(n)+'   ·   '+num(n**p.d)+' points',size=16,pad=13)
         heights=[]

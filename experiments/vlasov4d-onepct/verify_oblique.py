@@ -100,3 +100,115 @@ def training(out,r,gate):
                          rejected=len(row['trials'])-len(sweep),meta=row['meta'],seconds=row['seconds'])
         print('development',d,selected,minima)
     return result
+
+
+def sample_check(f,u,other,cell,gate,d):
+    v=np.arange(4)*3-6
+    h=np.exp(-.5*v*v)/np.sqrt(2*np.pi)
+    F=np.prod(h[np.indices((4,)*d)],axis=0)
+    norm=lambda a:np.linalg.norm(a.reshape(len(a),-1),axis=1)
+    for z,kind in [(u,'real'),(other,'swap'),(np.roll(u,1,0),'shift')]:
+        gate.compare(norm(f-z)/norm(z-F),cell['sample_score'],kind)
+
+
+def linear(C,v,n,d):
+    a=C.reshape(len(C),d,*([v]*d))
+    for _ in range(d):
+        a=np.moveaxis(interp(np.moveaxis(a,2,0),n),0,-1)
+    return np.concatenate([a.real,-a.imag],axis=1).reshape(len(C),2*d,-1)
+
+
+def evaluate(out,r,gate):
+    sym=r['panel']=='symL'
+    results={}
+    if sym:
+        common=Path('runs/cL/output')
+        import json
+        assert r['params']==json.loads((common/'result.json').read_text())['params']
+        bank=dict(np.load(out/'readout.npz'))
+        gate.compare(axis(dict(np.load(out.parent/'weights.npz')),64),bank['Z'])
+        gate.compare(np.linalg.svd(bank['coordinates'],compute_uv=False),bank['spectrum'])
+        original=json.loads(Path('checks/cL.json').read_text())['summary']
+    for d in (1,2,3):
+        rows=[row for row in r['rows'] if row['pairs']==d]
+        assert [q['case'] for q in rows]==list(range(4))
+        if sym:
+            fine,temporal=[original[str(2*d)][q] for q in ('fine','time')]
+        else:
+            name=f'bank{d}.npz'
+            assert sha(out.parent/name)==sha(Path('runs/obfit/output')/name)
+            bank=dict(np.load(out.parent/name))
+            assert r['settings'][str(d)]==dict(width=int(bank['width']),rule=int(bank['rule']))
+            gate.compare([row['param'] for row in rows],parameters(r,d,'test'))
+            gaps=[]
+            for row in rows:
+                ref=np.load(out/('ref%dd%d.npz'%(row['case'],d)))
+                for tag in ('fine','half'): gate.compare(block_score(ref[tag]),row['checks'][tag])
+                gaps.append([max(np.array(row['checks']['fine'])[:,0]),max(np.array(row['checks']['half'])[:,0])/3])
+            fine,temporal=np.max(gaps,axis=0)
+        grids={}
+        for n in r['mesh']:
+            items={}
+            h=np.sqrt(np.diag(background('L',n)))
+            if sym:
+                V=interp(bank['Z'],n)
+            else:
+                V=values(bank,d,n)[:int(bank['width'])]
+                F=np.prod(h[np.indices((n,)*d)],axis=0)
+                sub=(slice(None),)+(slice(None,None,n//4),)*d
+            ds=[dict(np.load(out/f'c{i}d{d}n{n}.npz')) for i in range(4)]
+            menu=r['menu'][str(n)]
+            lists=[[a[1:] for a in menu if a[0]==m] for m in ('Real','FFT','Delta','FD8')]
+            assert lists[0] and all(x==lists[0] for x in lists)
+            for i,row in enumerate(rows):
+                y=ds[i]
+                if sym:
+                    old=np.load(common/f'c{i}d{d}n{n}.npz')
+                    for label in ('proj','amp'): gate.compare(y[label],old[label])
+                else:
+                    gate.compare(np.sum(y['h']**2,axis=(1,2))+y['rem'],y['amp'])
+                data=row['panels'][str(n)]
+                assert set(data)=={'_'.join(map(str,q)) for q in menu}
+                for key,cell in data.items():
+                    method,x,v,t=key.split('_')
+                    score=block_score(y[key+'_blocks'])
+                    gate.compare(score,cell['error'])
+                    gate.compare(y[key+'_wave'],cell['wave'])
+                    sm=y[key+'_sample']
+                    if method in ('Bank','Marg','Lin2','Lin4'):
+                        C=y[key+'_C']
+                        if sym:
+                            if method=='Bank':
+                                pred=modes(n)@np.einsum('tr,rxv->txv',C,bank['core'][:C.shape[1]])@V.T
+                            elif method=='Marg':
+                                H=np.sqrt(np.diag(background('L',int(v))))
+                                pred=interp((C-H).transpose(1,0,2),n).transpose(1,0,2)
+                                pred=interp(pred.transpose(2,0,1),n).transpose(1,2,0)
+                            else:
+                                z0=np.exp(2j*np.pi*np.arange(n)/n)
+                                pred=(z0[None,:,None]*interp(C.T,n).T[:,None,:]).real
+                            raw=sample(pred,h,d)
+                            e=relative(pred,h,y,d)
+                        else:
+                            Y=(C@V).reshape(y['h'].shape) if method=='Bank' else linear(C,int(v),n,d)
+                            e=np.sqrt((np.sum((Y-y['h'])**2,axis=(1,2))+y['rem'])/y['amp'])
+                            subY=Y.reshape(4,2*d,*([n]*d))[(slice(None),)+sub]
+                            raw=(xy(d,4)@subY.reshape(4,2*d,-1)).reshape(sm.shape)+F[sub[1:]]
+                        gate.compare(raw,sm)
+                        gate.compare(e,score[:,0])
+                        sm=raw
+                    sample_check(sm,y['truth'],ds[(i+1)%4]['truth'],cell,gate,d)
+                    times=np.array(cell['times'])*1000
+                    assert times.shape==(3,4) and np.all(times[:,0]>0)
+                    gate.compare(times[:,0],times[:,1:].sum(1))
+                    items.setdefault(key,[]).append(dict(ms=np.median(times,axis=0),error=max(score[:,0]),
+                        full=max(score[:,1]),field=None,slow=int(sum(times[:,0]>3*np.median(times[:,0])))))
+            grids[n]=panel(items,n)
+            for tag,cell in grids[n]['cells'].items():
+                arm,x,v,_=tag.split('_')
+                cell['points']=(max(1,int(x))*int(v))**(1 if arm=='Marg' else d)
+            print('checked',d,n,len(items),flush=True)
+        worst=max(q['cells'][q['bank']]['worst'] for q in grids.values())
+        results[2*d]=dict(grids=grids,fine=fine,time=temporal,worst=worst,
+            qualified=bool(fine<.0025 and temporal<.001 and worst<=.01))
+    return results

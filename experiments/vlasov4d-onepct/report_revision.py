@@ -62,3 +62,127 @@ def orders(lines,log):
     table(lines,headers,rows)
     log.extend(['','## Field convergence','',note])
     table(log,headers,rows)
+
+
+def menu_detail(menu,p,heading):
+    menu.extend(['','### '+heading])
+    def format_field(z):
+        return '—' if z is None else pct(z)
+    table(menu,['Run','Source','Median','Worst','Full','Field','Misses','Slow','Encode / solve / output / total ms'],
+          [[tag,z['source'],pct(z['median']),pct(z['worst']),pct(z['full']),format_field(z['field']),
+            z['misses'],z['slow'],stages(z)] for tag,z in p['cells'].items()])
+    for lab,schema in [('Threshold','matches'),('Bank median and worst','strict')]:
+        if schema in p:
+            table(menu,[lab,'Chosen run','Worst','Ratio and interval','Unmatched draws'],
+                 [[key,m['winner'] or '—',pct(p['cells'][m['winner']]['worst']) if m['winner'] else '—',
+                   fmt(m),m['misses']] for key,m in p[schema].items()])
+
+
+def menu_start(title):
+    return ['# '+title,'','Each run label gives the solver, position side, velocity side and steps. The two linear solvers use a mode in place of a position grid. The bank lists output sides. Each match repeats eligibility and minimum time selection over paired resamples. The [report](REPORT.md) gives the hardware and sampling rules.']
+
+
+def menu_end(menu,path):
+    menu+=['','## Glossary','',
+        '- Bank denotes the learned model. Marg extends one nonlinear marginal. FFT uses spectral translations. Delta advances just the perturbation. FD8 exponentiates a centered stencil through FFTs. Real uses local finite differences. Lin2 and Lin4 are linearized solvers.',
+        '- Median and worst summarize case peak errors relative to the perturbation. Full is the worst error relative to the distribution. Field is the normalized electric energy error where measured. Misses count threshold failures. Slow counts timing repetitions above three times their case median.',
+        '- Native uses the destination side. Coarse uses smaller sources with transfer included. Smallest ranks passing coarse grids by point count. Transfer permits a finer source. All includes every source. Any includes every comparator.',
+        '- Encode initializes the state. Solve advances it. Output includes interpolation or reconstruction. Total is end-to-end time in milliseconds. A ratio divides solver time by bank time. Unmatched draws lack an eligible pair. A dash marks missing or ineligible entries.']
+    emit(path,menu)
+
+
+def series(panels):
+    return {n:panels[n] for n in sorted(panels,key=int)}
+
+
+def method_table(lines,sizes):
+    methods=[z[:-4] for z in next(iter(sizes.values()))['matches'] if z.endswith('_all') and z!='Any_all']
+    table(lines,['Side',*methods],[[n,*[fmt(p['matches'][m+'_all']) for m in methods]] for n,p in sizes.items()])
+
+
+def leader(lines,data,n):
+    rows=[]
+    for k in 'LTN':
+        if str(n) not in data.get(k,{}): continue
+        p=data[k][str(n)]
+        m=p['matches']['Any_all']
+        b=p['cells'][p['bank']]
+        x=p['cells'].get(m['winner'])
+        rows.append([names[k],f"{b['ms'][0]:.4g}",pct(b['worst']),m['winner'] or '—',
+                     f"{x['ms'][0]:.4g}" if x else '—',pct(x['worst']) if x else '—',fmt(m)])
+    if rows:
+        lines.append(f"At side {n}, the updated search gives these within-job comparisons. Each method meets the common threshold. The solver may be less accurate than the bank. A ratio above unity favors the bank.")
+        table(lines,['Family','Bank ms','Bank worst','Cheapest eligible','Solver ms','Solver worst','Ratio and interval'],rows)
+
+
+def common(lines,log):
+    revised=read('checks/revised.json')
+    results=revised['panels']
+    menu=menu_start('Common-grid comparison')
+    lines.extend(['','## Re-timed solvers on identical grids and step counts','',
+           f"Each method must stay within {revised['target']:.0%} on every case. All grid solvers receive exactly the same candidate triples. The linearized solvers share a velocity and step menu. Real uses a local stencil. FD8 uses FFTs. Transfer includes interpolation even when the source is finer than requested. "
+           f"The intervals resample cases in pairs {revised['B']:,} times with seed {revised['seed']}, repeating the search. The winning time is a minimum over the listed trials. The interval excludes uncertainty from repeated benchmarking on other machines.",
+           '',"The [full updated menu](COMMON-MENU.md) includes every error, stage split, native and coarse match, smallest eligible coarse grid and rejected bootstrap draw count. Each ratio uses a single job. Each plot uses a single allocation.",
+           '',"For each measured query the archive now includes raw reference and output values on a common sub-lattice at every time. The [raw replay](revise.py) uses only those values, bank weights and coefficients for its sample checks. Full-grid checks additionally use the job’s block sums and reference projections."])
+    for k in 'LTN':
+        if k not in results: continue
+        sizes=series(results[k])
+        title='### '+names[k]+' on the common menu'
+        lines+=['',title,'']
+        log+=['',title,'']
+        rows=[]
+        for n,p in sizes.items():
+            win=p['matches']['Any_all']
+            b=p['cells'][p['bank']]
+            x=p['cells'].get(win['winner'])
+            rows.append([n,p['job'],p['gpu'],pct(b['worst']),f"{b['ms'][0]:.5g}",win['winner'] or '—',
+                        pct(x['worst']) if x else '—',f"{x['ms'][0]:.5g}" if x else '—',fmt(win)])
+            menu_detail(menu,p,names[k]+f" at {n} in job {p['job']}")
+        headers=['Side','Job','GPU','Bank worst','Bank ms','Cheapest','Solver worst','Solver ms','Ratio and interval']
+        table(lines,headers,rows)
+        table(log,headers,rows)
+        method_table(lines,sizes)
+        for tag in dict.fromkeys(p['tag'] for p in sizes.values()):
+            lines.extend(['',f"![Stage times and eligible solver times with worst errors](figures/{tag}.png)",''])
+        if k!='N':
+            wins=[n for n,p in sizes.items() if (p['matches']['Any_all']['winner'] or '').startswith('Lin')]
+            msg='The linearized solver was fastest at sides '+', '.join(wins)+'.' if wins else 'The linearized solver never won this menu.'
+            lines.append(msg)
+            log.append(msg)
+            if k=='T':
+                lines.append("The old two-stream FFT and FFT-stencil ranking cannot establish a stencil advantage. The two methods previously received different sources.")
+        else:
+            items={n:read(f"checks/{p['tag']}.json")['summary'][n] for n,p in sizes.items()}
+            cold(lines,log,items)
+            brackets(lines,log,sizes)
+    menu_end(menu,'COMMON-MENU.md')
+
+
+def brackets(lines,log,sizes):
+    lines+=['','#### Where the cold-beam search stops','',
+            'Each column shows the nearest smaller value tested with the other two coordinates and method fixed. Errors are case maxima. Short marches include timed linear interpolation to the required frames. Eligibility for the stricter match also depends on the median.']
+    rows=[]
+    for n,p in sizes.items():
+        for schema in ('matches','strict'):
+            tag=p[schema]['Any_all']['winner']
+            if not tag: continue
+            arm,*spec=tag.split('_')
+            row=[n,'Threshold' if schema=='matches' else 'Strict',tag]
+            for idx in range(3):
+                choices=[]
+                for z,cell in p['cells'].items():
+                    method,*q=z.split('_')
+                    if arm!=method or int(q[idx])>=int(spec[idx]) or q[:idx]+q[idx+1:]!=spec[:idx]+spec[idx+1:]: continue
+                    choices.append((int(q[idx]),cell))
+                if not choices: row.append('—')
+                else:
+                    x,c=max(choices)
+                    b=p['cells'][p['bank']]
+                    ok=c['worst']<=matched.TARGET and (schema=='matches' or
+                            (c['median']<=b['median'] and c['worst']<=b['worst']))
+                    status='passes' if ok else 'fails'
+                    row.append(f"{x} · {pct(c['worst'])} · {status}")
+            rows.append(row)
+    headers=['Side','Match','Winner','Smaller position','Smaller velocity','Fewer steps']
+    table(lines,headers,rows)
+    table(log,headers,rows[-2:])

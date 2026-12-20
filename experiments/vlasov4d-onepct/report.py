@@ -38,7 +38,10 @@ def generate():
            f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
            "All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.",'']
     log=['# Vlasov–Poisson lane','',lead,'']
-    if Path("checks/matched.json").exists():
+    if Path("checks/revised.json").exists():
+        from report_revision import leader
+        leader(lines,read('checks/revised.json')['panels'],n)
+    elif Path("checks/matched.json").exists():
         matched=read("checks/matched.json")["panels"]
         lead_rows=[]
         for key,panels in matched.items():
@@ -103,14 +106,20 @@ def generate():
           [[names[k],*[f'{x:.6g}' for x in z['rate_median']],*map(pct,z['ref_worst'])] for k,z in a.items()])
     lines.append("The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
     lines.append("Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.")
+    if 'fOrder' in proofs:
+        from report_revision import orders
+        orders(lines,log)
+    if Path("checks/revised.json").exists():
+        from report_revision import common
+        common(lines,log)
+    if 'obfit' in proofs:
+        from report_coupling import section as coupling
+        coupling(lines,log,proofs)
     if Path('checks/matched.json').exists():
         from report_match import section
         section(lines,log,read('checks/matched.json'))
         from report_revision import historical
         historical(lines,log)
-    if "fOrder" in proofs:
-        from report_revision import orders
-        orders(lines,log)
     if "cL" in proofs:
         from report_dim import dimensions
         dimensions(lines,log)
@@ -157,6 +166,9 @@ def generate():
             '- Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.',
             '- A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.']
     lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
+    lines.extend(['- Real uses direct finite differences for advection. Marg solves one nonlinear grid and extends it across coordinate pairs. Strict requires the solver to meet the bank median and maximum. A threshold match only imposes the shared ceiling.',
+                  '- Oblique waves vary along multiple coordinates at once. A phase shifts a wave. A mode is one spatial frequency. A snapshot is one field at one time. Codes are coordinates of training snapshots in a learned basis.',
+                  '- A moment is an integral against a test function. A node is a numerical integration site. Development cases choose the configuration before the separate test cases are generated. A slope describes how the logarithm of time changes with the logarithm of size.'])
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

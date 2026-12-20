@@ -18,9 +18,17 @@ fi
 for a in bL bT bNr cL fitN longN fOrder obfit sym obtest; do
   if test -f runs/$a/output/COMPLETE; then "$PY" audit.py "$a" "${args[@]}"; fi
 done
+for a in runs/r[NLT][0-9]*; do
+  if test -f "$a/output/COMPLETE"; then
+    "$PY" audit.py "${a#runs/}" "${args[@]}"
+  elif test -f "$a/accounting.txt"; then
+    (cd "$a"; sha256sum --quiet -c MANIFEST.sha256 LOGS.sha256; if test -s PULL.sha256; then sha256sum --quiet -c PULL.sha256; fi)
+  fi
+done
+"$PY" revise.py "${args[@]}"
 if test -s checks/bL.json && test -s checks/bT.json && test -s checks/bNr.json; then
   "$PY" matched.py "${args[@]}"
 fi
-if [[ $mode == --write ]]; then "$PY" figures.py; fi
+if [[ $mode == --write ]]; then "$PY" figures.py; "$PY" plots_revision.py; fi
 "$PY" report.py "${args[@]}"
 "$PY" report.py --check

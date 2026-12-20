@@ -221,6 +221,9 @@ def audit(name,check=False):
     elif r["panel"].startswith("dim"):
         from verify_dim import replay
         summary=replay(out,r,gate)
+    elif r['panel'] in ('obtestL','symL'):
+        from verify_oblique import evaluate
+        summary=evaluate(out,r,gate)
     elif r['panel']=='obfitL':
         from verify_oblique import training
         summary=training(out,r,gate)

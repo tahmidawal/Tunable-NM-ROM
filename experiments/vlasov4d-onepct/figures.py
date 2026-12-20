@@ -13,7 +13,7 @@ OUT=Path('figures')
 OUT.mkdir(exist_ok=True)
 colors=['#e19a27','#23588c','#68b8af']
 palette=dict(FD8='#9d3d71',FFT='#b34725',Delta='#4c502e',Lin2='#7143ad',Lin4='#1a202c')
-labels=dict(FD8='Finite differences',FFT='Spectral',Delta='Perturbation FFT',Lin2='Linear, order 2',Lin4='Linear, order 4')
+labels=dict(FD8='FFT stencil',FFT='Spectral',Delta='Perturbation FFT',Lin2='Linear, order 2',Lin4='Linear, order 4')
 
 
 def save(fig,key):

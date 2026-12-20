@@ -115,6 +115,44 @@ Rates are medians per unit simulation time. Landau uses a damped cosine. Two-str
 The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.
 Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.
 
+## Separate field checks for space and time
+
+Real applies a conservative finite difference stencil directly to each position and velocity line. It translates whole cells by permutation and applies the centered Lax–Wendroff polynomial to the remaining fraction, at most half a cell. Its only FFT in the evolution is for Poisson. FD8 applies exact exponentials of an eighth-order stencil through FFTs, with costs similar to spectral splitting. Spatial order uses smooth periodic fields transported in both directions at Courant number 0.4. Time order uses nonlinear Landau fields on a fixed 32 by 64 grid per pair against 1024 steps of the same method. The spatial test isolates advection and does not measure the full plasma solver’s spatial error.
+
+| Solver | Refined | Sequence | Median field errors | Orders |
+|---|---|---|---|---|
+| Real | mesh | 16, 32, 64, 128 | 0.78586%, 0.004099%, 1.719e-05%, 6.8349e-08% | 7.5829, 7.8976, 7.9744 |
+| Real | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
+| FD8 | mesh | 16, 32, 64, 128 | 1.0077%, 0.0052286%, 2.1923e-05%, 8.7165e-08% | 7.5904, 7.8978, 7.9745 |
+| FD8 | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
+
+
+## Dimension study with oblique waves
+
+For $p$ position and $p$ velocity directions, the initial perturbation is $F\sum_j a_j\cos(q_j\cdot z+\phi_j)$. The first wave vector has all entries equal to one. Each subsequent vector reverses one distinct component. The waves have different phases and amplitudes. Every wave involves all coordinates. Each has the same physical wave number within a case.
+The fully nonlinear reference includes interactions through $T=3.0$. Each bank learns from its dimension’s own fields. A neural network supplies velocity features. A singular value decomposition orders combinations of those features across the driven position modes. The model omits secondary harmonics. This is a short, small-amplitude regime where linearization is competitive. The number of waves also increases with dimension.
+The weak equations integrate position analytically. The velocity nodes form a shifted tensor grid used offline. Moment counts include separate sine and cosine tests. The online solve advances a coefficient vector using preassembled matrices. The output still writes the full grid.
+
+| Dimensions | Waves | Width | Rule side | Nodes | Moments | Development worst | Scored | Rejected |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 1 | 10 | 14 | 14 | 28 | 0.39579% | 54 | 0 |
+| 4 | 2 | 20 | 12 | 144 | 576 | 0.72612% | 121 | 0 |
+| 6 | 3 | 28 | 12 | 1728 | 10368 | 0.85732% | 173 | 0 |
+
+
+| Dimensions | Cases | Snapshots | Full values | MB | Projected values | Codes | Generate s | Fit s | Search s |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 16 | 272 | 39,168 | 0.3133 | 13,056 | 6,528 | 2.007 | 6.509 | 2.494 |
+| 4 | 16 | 272 | 5,640,192 | 45.12 | 626,688 | 156,672 | 2.324 | 0.8182 | 3.457 |
+| 6 | 16 | 272 | 812,187,648 | 6498 | 22,560,768 | 2,820,096 | 8.339 | 1.591 | 7.599 |
+
+
+Job 8491591 on NVIDIA A100-PCIE-40GB generated training snapshots from side 6 in position and 24 in velocity with 128 steps. MB counts uncompressed double-precision values. Projected values retain the driven waves. Codes count the resulting feature coordinates. Timings are elapsed seconds, including compilation where needed. Later dimensions can reuse compiled feature fitting. Search covers assembly and scoring after the development references are ready.
+The first passing width and then smallest passing rule were chosen on 4 development cases per dimension. The search considered even widths and rule sides [6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48]. It stopped at the first joint pass. The [archived sweep](checks/obfit.json) records every evaluated combination and the first pass at each output side. A rejected trial fails the numerical gate.
+The first passing choice stayed fixed as output side increased from 12 to 24 in every dimension. The velocity node counts were 14, 144, 1,728. These data do not support a linear sample law in the output side. The node count rose sharply with dimension under tensor quadrature. Sparse alternatives were not tested.
+
+[Development sweep and complete dimension timings, including native and transferred matches](COUPLED-MENU.md)
+
 ## Historical comparison with unequal solver menus
 
 All matches require the bank and comparator to pass 1% on every case. A ratio above unity means the bank was quicker. Intervals resample cases together and repeat the search for the cheapest passing configuration. They use 2,000 draws at seed 20261211. They describe this cohort and this menu. They exclude training and machine variability.
@@ -249,18 +287,6 @@ Cold beams at two tolerances. The shared threshold allows up to 1% for each meth
 
 The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
 
-## Separate field checks for space and time
-
-Real applies a conservative finite difference stencil directly to each position and velocity line. It translates whole cells by permutation and applies the centered Lax–Wendroff polynomial to the remaining fraction, at most half a cell. Its only FFT in the evolution is for Poisson. FD8 applies exact exponentials of an eighth-order stencil through FFTs, with costs similar to spectral splitting. Spatial order uses smooth periodic fields transported in both directions at Courant number 0.4. Time order uses nonlinear Landau fields on a fixed 32 by 64 grid per pair against 1024 steps of the same method. The spatial test isolates advection and does not measure the full plasma solver’s spatial error.
-
-| Solver | Refined | Sequence | Median field errors | Orders |
-|---|---|---|---|---|
-| Real | mesh | 16, 32, 64, 128 | 0.78586%, 0.004099%, 1.719e-05%, 6.8349e-08% | 7.5829, 7.8976, 7.9744 |
-| Real | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
-| FD8 | mesh | 16, 32, 64, 128 | 1.0077%, 0.0052286%, 2.1923e-05%, 8.7165e-08% | 7.5904, 7.8978, 7.9745 |
-| FD8 | steps | 8, 16, 32, 64 | 0.74008%, 0.18303%, 0.045603%, 0.01136% | 2.0156, 2.0049, 2.0052 |
-
-
 ## Historical dimension comparison on a separable family
 
 The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
@@ -348,11 +374,12 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [fOrder](runs/fOrder/output/result.json) | 8491585 | NVIDIA A100-PCIE-40GB | 36 | f04b0d8050df | 1.9e-16 | 16 | 16 |
 | [fitN](runs/fitN/output/result.json) | 8491252 | NVIDIA H200 | 102 | c09e5ba5c803 | 9.9e-14 | 8 | 8 |
 | [longN](runs/longN/output/result.json) | 8491255 | NVIDIA H200 | 334 | 5c4ac6ccfd81 | 6.7e-15 | 8 | 8 |
+| [obfit](runs/obfit/output/result.json) | 8491591 | NVIDIA A100-PCIE-40GB | 66 | 1d8b93d0eef8 | 2.7e-13 | 1044 | 1044 |
 | [ord](runs/ord/output/result.json) | 8490479 | NVIDIA A100-PCIE-40GB | 46 | 3d6996ad482a | 2.2e-16 | 6 | 6 |
 
-All 4,454 swapped-case checks and 4,454 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
+All 5,498 swapped-case checks and 5,498 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 1.13e-12.
 
-Tufts gpu partition, vlasov4d-onepct namespace. 15 jobs used 3.6283 GPU-hours. Every accepted job used double precision and highest matmul precision.
+Tufts gpu partition, vlasov4d-onepct namespace. 16 jobs used 3.6467 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
@@ -369,3 +396,6 @@ Rejected rN3 in job 8491530 after 243 seconds. Native cold-beam storage exhauste
 - FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.
 - Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.
 - A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.
+- Real uses direct finite differences for advection. Marg solves one nonlinear grid and extends it across coordinate pairs. Strict requires the solver to meet the bank median and maximum. A threshold match only imposes the shared ceiling.
+- Oblique waves vary along multiple coordinates at once. A phase shifts a wave. A mode is one spatial frequency. A snapshot is one field at one time. Codes are coordinates of training snapshots in a learned basis.
+- A moment is an integral against a test function. A node is a numerical integration site. Development cases choose the configuration before the separate test cases are generated. A slope describes how the logarithm of time changes with the logarithm of size.

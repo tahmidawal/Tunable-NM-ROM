@@ -1,0 +1,146 @@
+host=pax008 source_commit=6ff3d6b360c115c53e59847d30534971cbd9538f job=8490460
+10.235.106.36:/projects/paralab  4.6T  2.9T  1.8T  62% /cluster/tufts/paralab
+NVIDIA H200, GPU-0603978b-01ce-16f6-4753-599dad36006b, 143771 MiB
+jax_backend=gpu
+x64=True precision=highest
+[mesh 65] bank rows [(256, 250047)] 3.9s
+[mesh 65] Gram cond 1.0000, A (1027, 256) 6.5s
+reference 0
+reference 1
+reference 2
+reference 3
+reference 4
+begin cell0000 Model 128 128 15 model dev
+end cell0000 True 0.007202340557969929 789.089551079087
+[mesh 65] bank rows [(256, 250047)] 0.3s
+[mesh 65] Gram cond 1.0000, A (1027, 256) 0.6s
+begin cell0001 Model 128 128 25 model dev
+end cell0001 True 0.007069033851029242 808.275887509808
+[mesh 65] bank rows [(512, 250047)] 1.5s
+[mesh 65] Gram cond 1.0000, A (2052, 512) 3.9s
+begin cell0002 Model 128 128 50 model dev
+end cell0002 True 0.001966587068780604 1033.4477190044709
+begin cell0003 CC 16 64 5 search dev
+end cell0003 True 0.03861769576905041 16.932922997511923
+begin cell0004 CC 16 64 10 search dev
+end cell0004 True 0.028258870425424874 19.398146483581513
+begin cell0005 CC 16 64 15 search dev
+end cell0005 True 0.02681581234497992 20.814360468648374
+begin cell0006 CC 16 64 25 search dev
+end cell0006 True 0.026079007456809133 27.563576004467905
+begin cell0007 CC 16 64 50 search dev
+end cell0007 True 0.025767578036277328 44.78111898060888
+begin cell0008 CC 32 64 5 search dev
+end cell0008 True 0.027796603589909957 25.205139943864197
+begin cell0009 CC 32 64 10 search dev
+end cell0009 True 0.012723256268584428 24.70327547052875
+begin cell0010 CC 32 64 15 search dev
+end cell0010 True 0.008377265000751638 26.888951018918306
+begin cell0011 UB 16 64 25 search dev
+end cell0011 True 0.1244700449924383 28.406505996827036
+begin cell0012 UB 16 64 50 search dev
+end cell0012 True 0.12490008954150071 45.37154652643949
+begin cell0013 UB 16 64 100 search dev
+end cell0013 True 0.12516806732226898 76.82912796735764
+begin cell0014 UB 16 64 200 search dev
+end cell0014 True 0.12531604844611682 133.54753504972905
+begin cell0015 UB 32 64 25 search dev
+end cell0015 True 0.07530017634520215 35.38301703520119
+begin cell0016 UB 32 64 50 search dev
+end cell0016 True 0.07487377391596414 52.679859451018274
+begin cell0017 UB 32 64 100 search dev
+end cell0017 True 0.07474206549720566 88.9323764713481
+begin cell0018 UB 32 64 200 search dev
+end cell0018 True 0.07469823191743971 150.57630353840068
+begin cell0019 UB 64 64 25 search dev
+end cell0019 True 0.04416308752280513 50.121186999604106
+begin cell0020 UB 64 64 50 search dev
+end cell0020 True 0.04261833215061885 78.08150548953563
+begin cell0021 UB 64 64 100 search dev
+end cell0021 True 0.04209032200662901 128.37730802129954
+begin cell0022 UB 64 64 200 search dev
+end cell0022 True 0.04186553672441285 218.49983901483938
+begin cell0023 UB 128 128 25 search dev
+end cell0023 True 0.0266355373905591 226.19872097857296
+begin cell0024 UB 128 128 50 search dev
+end cell0024 True 0.023948016966618357 339.4367125001736
+begin cell0025 UB 128 128 100 search dev
+end cell0025 True 0.022907194140278565 545.5495465430431
+begin cell0026 UB 128 128 200 search dev
+end cell0026 True 0.02252626170779349 909.0209610294551
+begin cell0027 UB 256 256 25 search dev
+end cell0027 True 0.018052035331304478 1667.1772274421528
+begin cell0028 UB 256 256 50 search dev
+end cell0028 True 0.014079046203319338 2494.4045914453454
+begin cell0029 UB 256 256 100 search dev
+end cell0029 True 0.012521304509832416 3971.653235494159
+begin cell0030 UB 256 256 200 search dev
+end cell0030 True 0.01191807203562817 6526.279809477273
+skip no eligible coarse source {'method': 'UB'}
+begin cell0031 Model 128 128 15 model test
+end cell0031 True 0.004041708777564798 794.7472310625017
+begin cell0032 CC 32 128 15 coarse test
+end cell0032 True 0.011852372963110615 19.81729408726096
+begin cell0033 Model 256 256 15 model test
+end cell0033 True 0.004041708777564798 6386.413287953474
+begin cell0034 CC 32 256 15 coarse test
+end cell0034 True 0.011852372963110615 20.819743047468364
+begin cell0035 Model 512 512 15 model test
+end cell0035 True 0.004041708777564798 50660.86481499951
+begin cell0036 CC 32 512 15 coarse test
+end cell0036 True 0.011852372963110615 26.829877053387463
+begin cell0037 Model 1024 1024 15 model test
+end cell0037 True 0.004041708777564798 400023.1600489933
+begin cell0038 CC 32 1024 15 coarse test
+end cell0038 True 0.011852372963110615 73.0595689965412
+begin cell0039 CC 128 128 5 search dev
+end cell0039 True 0.025480350271986543 136.4509220002219
+begin cell0040 CC 128 128 10 search dev
+end cell0040 True 0.011013762627191424 150.17607249319553
+begin cell0041 CC 128 128 15 search dev
+end cell0041 True 0.005084928020746733 161.87511751195416
+begin cell0042 CC 128 128 15 native test
+end cell0042 True 0.00972358392552283 105.09743599686772
+begin cell0043 CC 128 128 25 continuity test
+end cell0043 True 0.0034290993564094745 144.6873398963362
+skip no eligible native schedule {'method': 'UB', 'side': 128}
+begin cell0044 UB 128 128 25 continuity test
+end cell0044 True 0.017685455743044344 154.93081405293196
+begin cell0045 CC 256 256 5 search dev
+end cell0045 True 0.0253816228851923 962.7606740104966
+begin cell0046 CC 256 256 10 search dev
+end cell0046 True 0.010950763224310208 1072.513430553954
+begin cell0047 CC 256 256 15 search dev
+end cell0047 True 0.005007028074416079 1165.8192320610397
+begin cell0048 CC 256 256 15 native test
+end cell0048 True 0.009618052904386512 733.0027209827676
+begin cell0049 CC 256 256 25 continuity test
+end cell0049 True 0.003318794240107131 1027.6773879304528
+skip no eligible native schedule {'method': 'UB', 'side': 256}
+begin cell0050 UB 256 256 25 continuity test
+end cell0050 True 0.017554091118310303 1111.9683320866898
+begin cell0051 CC 512 512 5 search dev
+end cell0051 True 0.02535717446764238 7659.106729493942
+begin cell0052 CC 512 512 10 search dev
+end cell0052 True 0.010935309480432807 8575.652840430848
+begin cell0053 CC 512 512 15 search dev
+end cell0053 True 0.004988217588328306 9228.608455974609
+begin cell0054 CC 512 512 15 native test
+end cell0054 True 0.009591720381283517 5882.028141990304
+begin cell0055 CC 512 512 25 continuity test
+end cell0055 True 0.0032913672117654705 8088.5439469711855
+begin cell0056 UB 512 512 25 search dev
+end cell0056 True 0.014271050309754736 13411.08384396648
+begin cell0057 UB 512 512 50 search dev
+end cell0057 True 0.00940873395947682 20019.30820249254
+begin cell0058 UB 512 512 50 native test
+end cell0058 True 0.009107761946915557 14821.341583970934
+begin cell0059 UB 512 512 25 continuity test
+end cell0059 True 0.01779765862670198 8785.36257299129
+skip projected memory {'method': 'CC', 'mesh': 1024, 'side': 1024, 'steps': 5, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 51690750000, 'initial field': 8615125000, 'solver workspace estimate': 172302500000}, 'total': 232608375000, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'CC', 'side': 1024}
+skip projected memory {'method': 'CC', 'mesh': 1024, 'side': 1024, 'steps': 25, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 51690750000, 'initial field': 8615125000, 'solver workspace estimate': 172302500000}, 'total': 232608375000, 'limit': 133000000000}}
+skip projected memory {'method': 'UB', 'mesh': 1024, 'side': 1024, 'steps': 25, 'dev': True, 'role': 'search', 'memory': {'bytes': {'dense output': 51690750000, 'initial field': 8615125000, 'solver workspace estimate': 172302500000}, 'total': 232608375000, 'limit': 133000000000}}
+skip no eligible native schedule {'method': 'UB', 'side': 1024}
+skip projected memory {'method': 'UB', 'mesh': 1024, 'side': 1024, 'steps': 25, 'dev': False, 'role': 'continuity', 'memory': {'bytes': {'dense output': 51690750000, 'initial field': 8615125000, 'solver workspace estimate': 172302500000}, 'total': 232608375000, 'limit': 133000000000}}
+ALL-DONE

@@ -1618,7 +1618,7 @@ Run labels give method, spatial side, velocity side and steps. The linear method
 
 ## Glossary
 
-- FFT uses Fourier translations. Delta evolves the perturbation and adds the analytic background. FD8 uses centered finite differences. Lin2 and Lin4 evolve the linearized fundamental wave by second- and fourth-order splitting.
+- FFT uses Fourier translations. Delta evolves the perturbation and adds the analytic background. FD8 applies exact exponentials of an eighth-order stencil by FFT. Lin2 and Lin4 evolve the linearized fundamental wave by second- and fourth-order splitting.
 - Native uses the requested side. Coarse uses smaller grids and interpolation. Smallest ranks passing coarse grids by point count first. All includes transferred answers. Any compares methods.
 - Median and worst summarize peak errors across cases. Full changes the denominator to the full distribution. Field measures normalized electric energy error. Misses count threshold failures. Slow counts repetitions over three times the case median.
 - Encode prepares data. March advances time. Output includes any transfer. Total is elapsed query time in milliseconds. A ratio divides competitor time by bank time. Unmatched draws lack a valid pair.

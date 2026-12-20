@@ -1,8 +1,8 @@
 # Vlasov–Poisson lane
 
-All 108 held-out case and grid combinations passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
+12 held-out cases, each on 9 output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
 
-The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
+The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
 | Family | Side | Median | Worst | Full | Field | Misses | Slow | Encode ms | Solve ms | Decode ms | Total ms |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -35,10 +35,16 @@ The 64-step march was the main source of the reported 4.8921% and 3.3278% errors
 | 160 | 0.23937% | 67.73 | Delta_56_112_8 | 0.88338% | 159.9 | 2.36× [2.34, 2.37] |
 
 
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 160 | 0.22761% / 0.23937% | 0.1003 / 7.055 / 60.58 / 67.73 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.45 / 46.15 / 111 / 159.9 | 2.36× [2.34, 2.37] | FFT_80_128_8 | 0.10639% / 0.11175% | 6.218 / 129.2 / 133.7 / 269.1 | 3.97× [3.95, 3.99] |
+
+The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
+
 ## Dimensions
 
 The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
-There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.
+The dimension advantage here belongs to separability. A single marginal is reused at every dimension. Comparing it with full grids cannot test sample growth for coupled problems. The linearized solver already exploits this structure and wins throughout.
 
 | Dimensions | Largest side | Worst error | Total ms | Winner | Ratio and interval |
 |---|---|---|---|---|---|
@@ -59,4 +65,4 @@ Open questions include generalization beyond symmetric waves, late-time nonlinea
 Tufts gpu partition, vlasov4d-onepct namespace. 13 jobs used 3.5508 GPU-hours. Every accepted job used double precision and highest matmul precision.
 
 Jobs 8490452, 8490454, 8490453, 8490480, 8490544, 8490481, 8491124, 8490412, 8490413, 8491252, 8491255, 8490479.
-Verified checksums and independent replay. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.
+Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.

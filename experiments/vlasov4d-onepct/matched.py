@@ -40,7 +40,7 @@ def estimates(time,err,points,small=False):
     return values.argmin(1),values.min(1)
 
 
-def panel(items,n):
+def panel(items,n,strict=False):
     stats=cells(items,n)
     bank,=[x for x in items if x.startswith('Bank_')]
     keys=sorted(k for k in items if k!=bank)
@@ -52,6 +52,9 @@ def panel(items,n):
     draws=np.vstack([np.arange(ncase),draws])
     t=np.median(times[:,draws],axis=-1).T
     e=error[:,draws].max(-1).T
+    if strict:
+        med=np.median(error[:,draws],axis=-1).T
+        e=np.where((med<=med[:,[-1]])&(e<=e[:,[-1]]),e,np.inf)
     methods=sorted(set(k.split('_')[0] for k in keys))
     ratios={}
     for method in methods+['Any']:

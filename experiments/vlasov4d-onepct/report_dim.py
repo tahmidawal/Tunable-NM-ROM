@@ -8,7 +8,7 @@ def dimensions(lines,log):
     study=read('runs/cL/output/result.json')
     dims=list(data)
     sides=[str(x) for x in study['mesh']]
-    section=['','## Does adding dimensions increase the advantage?','']
+    section=['','## Historical dimension comparison on a separable family','']
     eligible=all(x['qualified'] for x in data.values())
     increases=[]
     for n in sides:
@@ -39,8 +39,9 @@ def dimensions(lines,log):
     for d,z in data.items():
         for n,v in z["grids"].items():
             method_rows.append([d,n,*[fmt(v["matches"][key+"_all"]) for key in ("FD8","FFT","Delta","Lin2","Lin4")]])
-    section.append("There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.")
-    table(section,["Dimensions","Side","Finite differences","Spectral","Perturbation FFT","Linear Strang","Linear fourth order"],method_rows)
+    section.append("The dimension advantage here belongs to separability. A single marginal is reused at every dimension. Comparing it with full grids cannot test sample growth for coupled problems. The linearized solver already exploits this structure and wins throughout.")
+
+    table(section,["Dimensions","Side","FFT stencil","Spectral","Perturbation FFT","Linear Strang","Linear fourth order"],method_rows)
     summary=[]
     menu=['# Dimension test configurations','',
           'These are the registered finite searches on the symmetry-reduced family. Every error uses the full nonlinear reference.']
@@ -65,5 +66,5 @@ def dimensions(lines,log):
     emit('DIMENSION-MENU.md',menu)
     lines.extend(section)
     log.extend(['','## Dimensions','',answer])
-    log.append(next(s for s in section if s.startswith("There is a narrower result")))
+    log.append(next(s for s in section if s.startswith("The dimension advantage")))
     table(log,['Dimensions','Largest side','Worst error','Total ms','Winner','Ratio and interval'],[[r[i] for i in (0,1,2,3,7,9)] for r in summary if r[1]==sides[-1]])

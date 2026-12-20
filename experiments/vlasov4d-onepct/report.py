@@ -30,13 +30,13 @@ def generate():
     n=sides[-1]
     target=read('report_config.json')['target']
     before=runs['dL']
-    count=m*len(sides)*len(a)
+    count=m*len(a)
     worst={k:max(row['worst'][0] for row in z['grids'].values()) for k,z in a.items()}
-    lead=(f"All {count} held-out case and grid combinations passed the {target:.0%} perturbation target. "
+    lead=(f"{count} held-out cases, each on {len(sides)} output grids, passed the {target:.0%} perturbation target. "
           f"The largest errors over the full ladder were "+', '.join(f"{pct(worst[k])} for {names[k]}" for k in a)+'.')
     lines=['# Accuracy and cost of the trained Vlasov–Poisson bank','',lead,
            f"These are final accuracy results for {m} fresh cases per family on {len(sides)} grids from {sides[0]} to {n} points per axis. "
-           "The cold beams cover only a short transient in a narrow parameter range.",'']
+           "All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.",'']
     log=['# Vlasov–Poisson lane','',lead,'']
     if Path("checks/matched.json").exists():
         matched=read("checks/matched.json")["panels"]
@@ -49,19 +49,21 @@ def generate():
             bank=point["cells"][point["bank"]]
             solver=point["cells"][win["winner"]]
             lead_rows.append([names[key],f"{bank['ms'][0]:.4g}",pct(bank["worst"]),win["winner"],f"{solver['ms'][0]:.4g}",pct(solver["worst"]),f"{win['ratio']:.3g}× [{lo:.3g}, {hi:.3g}]"])
-        lines.extend([f"At {n} points per axis the bank was faster only on the cold beams. The linearized method won on Landau. A finite-difference solve with interpolation won on two-stream. Each row compares queries on the same GPU. A ratio above unity favors the bank.", ""])
+        lines.extend([f"Historical threshold search at {n} points per axis. These comparisons are superseded. The two-stream ranking came from unequal menus. The spectral method never received the winning stencil grid. Each row compares queries on the same GPU. A ratio above unity favors the bank.", ""])
         table(lines,["Family","Bank ms","Bank worst","Best solver","Solver ms","Solver worst","Solver / bank and interval"],lead_rows)
-        lines.append("The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.")
+        lines.append("The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Delta evolves the departure from equilibrium with spectral splitting.")
     core=['## What caused the meeting errors?','']
     old=[summary['d'+k]['original']['median'][0] for k in 'LT']
     base=before['menu'][0]
     deploy=next(z for z in before['menu'] if z[0]=='deploy')
-    text=(f"The {base[1]}-step march was the main source of the reported {pct(old[0])} and {pct(old[1])} errors. "
-          f"The archived scores used only {len(before['sample'])-1} selected times on a common grid with {before['sample'][0]} points per axis. "
-          f"Those points coincide with training nodes, so they hide errors between nodes. "
-          f"Taking {deploy[1]} steps with the same width and rule removed most of the error. "
-          "Interpolating the trained values additionally improved the full-grid result. "
-          "The old timing comparison at different errors cannot establish a speedup at a common target.")
+    diag=summary['dL']
+    def full(name): return pct(diag[name]['median'][1])
+    rule=[q[3] for q in before['menu'] if q[0] in ('rule64','rule128')]
+    text=(f"The {base[1]}-step march alone explains the meeting scores of {pct(old[0])} and {pct(old[1])}. "
+          f"The sampled metric used {len(before['sample'])-1} selected times and {before['sample'][0]} nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. "
+          f"At {deploy[1]} steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from {full('direct512')} to {full('deploy')}. "
+          f"With interpolation, quadrature sides {rule[0]}, {deploy[3]} and {rule[1]} give {full('rule64')}, {full('deploy')} and {full('rule128')} respectively. "
+          "The old timings at different errors cannot establish a speedup at a common target.")
     core.extend([text,''])
     log.append(text)
     core.append(f"Open diagnostic cases only. Sample uses times {before['sample'][1:]} and full uses {before['frames']} at {before['mesh']} points per axis. Each error below is a median of case peaks.")
@@ -99,11 +101,13 @@ def generate():
             "Rates are medians per unit simulation time. Landau uses a damped cosine. Two-stream uses a late-window exponential. Both are finite-time fits, so agreement with the nonlinear reference and agreement with the asymptotic linear dispersion root are separate tests. Cold beams use a short-window density slope and a linear initial-value prediction. There is no saturation claim."]
     table(lines,['Family','Bank rate','Reference rate','Linear prediction','Fine gap','Time estimate'],
           [[names[k],*[f'{x:.6g}' for x in z['rate_median']],*map(pct,z['ref_worst'])] for k,z in a.items()])
-    lines.append("The two-stream growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
+    lines.append("The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.")
     lines.append("Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.")
     if Path('checks/matched.json').exists():
         from report_match import section
         section(lines,log,read('checks/matched.json'))
+        from report_revision import historical
+        historical(lines,log)
     if "cL" in proofs:
         from report_dim import dimensions
         dimensions(lines,log)
@@ -111,7 +115,7 @@ def generate():
         from report_long import section as longer
         longer(lines,log)
     lines+=['','## Evidence and provenance','',
-            "The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected."]
+            "The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. The original replay recomputes neural outputs and Fourier moments but reuses job-computed projections of the reference and block sums. It does not regenerate the reference. The last columns count rejected real-data corruptions. Every attempted corruption must be detected."]
     evidence=[]
     for key,z in proofs.items():
         job=z['job']
@@ -136,14 +140,14 @@ def generate():
         log.extend(['',msg])
     log.append("Open questions include generalization beyond symmetric waves, late-time nonlinear saturation and the cost of training. Threshold matches depend on the finite solver menu.")
     log+=['',usage,'','Jobs '+', '.join(str(z['job']['job']) for z in proofs.values())+'.',
-          'Verified checksums and independent replay. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
+          'Verified checksums and reconstruction using archived reference projections. The jobs listed above were accepted. Results are in experiments/vlasov4d-onepct on exp/2026-12-19-vlasov4d-onepct.']
     lines+=['','## Glossary','',
             '- A bank is a list of learned basis functions. Width counts the functions used. Encode projects the initial wave, solve advances its coefficients, and decode reconstructs the distribution.',
             '- A side counts points along each position and velocity axis. Train side counts velocity samples in the training data. A rule specifies integration points per velocity axis. Tests are the smooth functions used to measure the equation residual.',
             '- A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.',
             '- Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.',
             '- A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.']
-    lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 uses centered finite differences. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
+    lines+=['- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.', '- Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.', '- A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.']
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

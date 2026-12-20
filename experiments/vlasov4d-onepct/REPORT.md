@@ -1,9 +1,9 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
-All 108 held-out case and grid combinations passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
-These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. The cold beams cover only a short transient in a narrow parameter range.
+12 held-out cases, each on 9 output grids, passed the 1% perturbation target. The largest errors over the full ladder were 0.2755% for Landau, 0.16071% for Two-stream, 0.35212% for Cold beams.
+These are final accuracy results for 4 fresh cases per family on 9 grids from 32 to 160 points per axis. All parameter boxes are narrow. The grids reuse the same coefficients for each case. The cold beams cover only a short transient.
 
-At 160 points per axis the bank was faster only on the cold beams. The linearized method won on Landau. A finite-difference solve with interpolation won on two-stream. Each row compares queries on the same GPU. A ratio above unity favors the bank.
+Historical threshold search at 160 points per axis. These comparisons are superseded. The two-stream ranking came from unequal menus. The spectral method never received the winning stencil grid. Each row compares queries on the same GPU. A ratio above unity favors the bank.
 
 
 | Family | Bank ms | Bank worst | Best solver | Solver ms | Solver worst | Solver / bank and interval |
@@ -12,7 +12,7 @@ At 160 points per axis the bank was faster only on the cold beams. The linearize
 | Two-stream | 73.89 | 0.16071% | FD8_10_32_88 | 38.87 | 0.92258% | 0.526× [0.52, 0.536] |
 | Cold beams | 67.73 | 0.23937% | Delta_56_112_8 | 159.9 | 0.88338% | 2.36× [2.34, 2.37] |
 
-The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 uses centered finite differences. Delta evolves the departure from equilibrium with spectral splitting.
+The solver name lists method, position side, velocity side and steps. Lin2 uses a linearized wave with no position grid. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Delta evolves the departure from equilibrium with spectral splitting.
 
 Peak errors across the main ladder use the departure from equilibrium as the denominator. The longer-horizon challenge below uses a separate target relative to the full distribution.
 
@@ -24,7 +24,7 @@ Peak errors across the main ladder use the departure from equilibrium as the den
 
 ## What caused the meeting errors?
 
-The 64-step march was the main source of the reported 4.8921% and 3.3278% errors. The archived scores used only 2 selected times on a common grid with 16 points per axis. Those points coincide with training nodes, so they hide errors between nodes. Taking 512 steps with the same width and rule removed most of the error. Interpolating the trained values additionally improved the full-grid result. The old timing comparison at different errors cannot establish a speedup at a common target.
+The 64-step march alone explains the meeting scores of 4.8921% and 3.3278%. The sampled metric used 2 selected times and 16 nodes per axis, all on the training lattice. Interpolation leaves those scores unchanged. At 512 steps the off-lattice reconstruction matters on the full grid. Interpolation reduces Landau’s median from 0.81276% to 0.26562%. With interpolation, quadrature sides 64, 96 and 128 give 0.56564%, 0.26562% and 0.16995% respectively. The old timings at different errors cannot establish a speedup at a common target.
 
 Open diagnostic cases only. Sample uses times [8, 16] and full uses [4, 8, 12, 16] at 144 points per axis. Each error below is a median of case peaks.
 
@@ -112,16 +112,16 @@ Rates are medians per unit simulation time. Landau uses a damped cosine. Two-str
 | Two-stream | 0.313648 | 0.313715 | 0.27917 | 8.0573e-07% | 0.0050081% |
 | Cold beams | -0.515391 | -0.515491 | -0.515488 | 0.030878% | 0.0012846% |
 
-The two-stream growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.
+The two-stream fit is window-dependent and has not reached a clean asymptotic exponential regime. Its growth rate tracks the nonlinear reference more closely than the linear prediction. The cold-beam density rate alone does not establish distribution accuracy. A linearized slope can agree while the distribution differs.
 Fine gap compares a finer grid against the reference interpolant. Time estimate is the step-halving difference divided by three under second-order convergence. The checks do not bound continuum error.
 
-## Time to meet the shared error target
+## Historical comparison with unequal solver menus
 
 All matches require the bank and comparator to pass 1% on every case. A ratio above unity means the bank was quicker. Intervals resample cases together and repeat the search for the cheapest passing configuration. They use 2,000 draws at seed 20261211. They describe this cohort and this menu. They exclude training and machine variability.
 
 Each comparison uses one allocation, including a fresh bank timing. The source can be smaller or larger than the output grid. Transfer time is included. A dash denotes no eligible point estimate. The [complete tables](MENU.md) give every timed error, the fastest native and coarse matches, the smallest passing coarse source and the number of draws without a match.
 
-The finite-difference solver showed joint space and time orders of 1.993 and 2.002. The derivative and Laplacian symbols gave final orders of 7.954 and 7.962. The split time step limits the joint order.
+The FFT-applied stencil showed effective time-splitting orders of 1.993 and 2.002. The derivative and Laplacian symbols gave final orders of 7.954 and 7.962. The grid varied too. This check alone cannot validate spatial order on fields.
 
 | Side | Steps | Median error | Worst error |
 |---|---|---|---|
@@ -133,7 +133,7 @@ The finite-difference solver showed joint space and time orders of 1.993 and 2.0
 ### Landau on NVIDIA H200 in job 8490480
 
 ![Synchronized latency by stage and eligible method](figures/matchL.png)
-![Largest grid at matched accuracy](figures/fixedL.png)
+![Largest grid at the shared threshold](figures/fixedL.png)
 
 | Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
 |---|---|---|---|---|---|---|
@@ -167,7 +167,7 @@ At side 160, the smallest worst-case error of any linearized method was 0.43663%
 ### Two-stream on NVIDIA H200 in job 8490481
 
 ![Synchronized latency by stage and eligible method](figures/matchT.png)
-![Largest grid at matched accuracy](figures/fixedT.png)
+![Largest grid at the shared threshold](figures/fixedT.png)
 
 | Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
 |---|---|---|---|---|---|---|
@@ -201,7 +201,7 @@ At side 160, the smallest worst-case error of any linearized method was 3.322%.
 ### Cold beams on NVIDIA H200 in job 8490544
 
 ![Synchronized latency by stage and eligible method](figures/matchN.png)
-![Largest grid at matched accuracy](figures/fixedN.png)
+![Largest grid at the shared threshold](figures/fixedN.png)
 
 | Side | Bank worst | Bank ms | Fastest eligible | Its worst | Its ms | Ratio and interval |
 |---|---|---|---|---|---|---|
@@ -231,7 +231,25 @@ The following ratios include transfer. Each column searches only that method.
 
 No native comparator passed at sides 32, 48, 64, 80. The eligible solvers there used larger source grids and returned samples at the requested nodes.
 
-## Does adding dimensions increase the advantage?
+### How matching and output size change the old cold-beam comparison
+
+Cold beams at two tolerances. The shared threshold allows up to 1% for each method. The stricter search also requires the solver to match or improve both the bank median and its worst error. Both limits and the winner are recomputed in each paired bootstrap draw. Errors show median / worst. Times give encode / solve / output / total in ms. Output includes interpolation for transferred solutions and reconstruction for the bank.
+
+| Side | Bank errors | Bank times | 1% solver | Errors | Times | Ratio and interval | Strict solver | Errors | Times | Ratio and interval |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 32 | 0.33248% / 0.35212% | 0.1025 / 7.069 / 0.3148 / 7.487 | FFT_64_120_8 | 0.64603% / 0.66822% | 3.629 / 72.03 / 4.476 / 80.09 | 10.7× [10.7, 10.9] | FFT_80_128_8 | 0.18662% / 0.20151% | 6.208 / 129.1 / 7.003 / 142.3 | 19× [18.9, 19.3] |
+| 48 | 0.24298% / 0.25619% | 0.1088 / 7.081 / 0.7851 / 7.976 | Delta_56_112_8 | 0.77532% / 0.80501% | 2.458 / 46.15 / 5.247 / 53.83 | 6.75× [6.71, 6.87] | FFT_80_128_8 | 0.11793% / 0.12344% | 6.206 / 129.2 / 9.345 / 144.6 | 18.1× [18, 18.5] |
+| 64 | 0.20495% / 0.21592% | 0.1022 / 7.101 / 1.828 / 9.026 | Delta_56_112_8 | 0.64441% / 0.66784% | 2.419 / 46.12 / 7.57 / 56.1 | 6.22× [6.15, 6.26] | FFT_80_128_8 | 0.085783% / 0.09038% | 6.128 / 129.1 / 12.25 / 147.5 | 16.3× [16.2, 16.5] |
+| 80 | 0.21887% / 0.23034% | 0.1035 / 7.049 / 3.993 / 11.11 | Delta_56_112_8 | 0.78859% / 0.82333% | 2.47 / 46.13 / 15.16 / 63.73 | 5.74× [5.7, 5.8] | FFT_80_128_8 | 0.10771% / 0.11316% | 6.208 / 129.1 / 12.6 / 147.8 | 13.3× [13.2, 13.5] |
+| 96 | 0.22651% / 0.23825% | 0.1052 / 7.103 / 7.834 / 15.06 | Delta_56_112_8 | 0.83675% / 0.87552% | 2.461 / 46.15 / 22.24 / 70.85 | 4.7× [4.62, 4.74] | FFT_80_128_8 | 0.10669% / 0.11206% | 6.203 / 129.1 / 30.13 / 165.4 | 11× [10.8, 11.1] |
+| 112 | 0.22757% / 0.23933% | 0.1023 / 7.12 / 14.26 / 21.44 | FFT_56_112_8 | 0.84286% / 0.88205% | 2.45 / 46.07 / 25.24 / 73.73 | 3.44× [3.42, 3.44] | FFT_80_128_8 | 0.109% / 0.11449% | 6.217 / 129.1 / 41.72 / 177 | 8.26× [8.22, 8.26] |
+| 128 | 0.22761% / 0.23937% | 0.1083 / 7.087 / 24.42 / 31.61 | Delta_56_112_8 | 0.8443% / 0.88339% | 2.456 / 46.13 / 46.67 / 95.32 | 3.02× [2.99, 3.03] | FFT_80_128_8 | 0.071046% / 0.074082% | 6.194 / 129.1 / 45.71 / 181 | 5.73× [5.68, 5.75] |
+| 144 | 0.22761% / 0.23937% | 0.1066 / 7.06 / 39.54 / 46.71 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.455 / 46.16 / 82.96 / 131.6 | 2.82× [2.78, 2.84] | FFT_80_128_8 | 0.10897% / 0.11447% | 6.205 / 129.2 / 101.7 / 237.1 | 5.08× [5.03, 5.1] |
+| 160 | 0.22761% / 0.23937% | 0.1003 / 7.055 / 60.58 / 67.73 | Delta_56_112_8 | 0.84429% / 0.88338% | 2.45 / 46.15 / 111 / 159.9 | 2.36× [2.34, 2.37] | FFT_80_128_8 | 0.10639% / 0.11175% | 6.218 / 129.2 / 133.7 / 269.1 | 3.97× [3.95, 3.99] |
+
+The earlier [large-grid study](../vlasov4d-large/REPORT.md) reported 7.38× at 112 position and 128 velocity points per axis. It required the solver to match the bank’s 0.22103% median and 0.23245% worst error. Here the original equal-side menu at 112 gave 8.26× [8.22, 8.26] under that stricter rule. The output shapes, cohorts and candidate lists differ. Much of the gap at small sides disappears as the cost of writing the fields grows. The old threshold winner sat at the cheap edge of the search.
+
+## Historical dimension comparison on a separable family
 
 The fastest eligible solver divided by bank time does not increase consistently with dimension. The point estimates do not support a general growing advantage.
 
@@ -250,9 +268,9 @@ The first passing pair minimizes width and then velocity rule across all cases a
 ![Time against dimension](figures/dimension.png)
 
 ![Time against side](figures/side.png)
-There is a narrower result for the grid solvers. The bank gains on the finite-difference and spectral methods as dimension rises at every fixed side. It beats them in the highest dimension tested. The linearized wave solver remains faster at every side and dimension. Both it and the bank avoid evolving a full tensor of unknowns.
+The dimension advantage here belongs to separability. A single marginal is reused at every dimension. Comparing it with full grids cannot test sample growth for coupled problems. The linearized solver already exploits this structure and wins throughout.
 
-| Dimensions | Side | Finite differences | Spectral | Perturbation FFT | Linear Strang | Linear fourth order |
+| Dimensions | Side | FFT stencil | Spectral | Perturbation FFT | Linear Strang | Linear fourth order |
 |---|---|---|---|---|---|---|
 | 2 | 12 | 0.106× [0.0979, 0.108] | 0.0979× [0.0958, 0.108] | 0.102× [0.0986, 0.106] | 0.0512× [0.0425, 0.0518] | — |
 | 2 | 16 | 0.101× [0.0964, 0.107] | 0.106× [0.0966, 0.108] | 0.108× [0.0999, 0.109] | 0.044× [0.0411, 0.0514] | — |
@@ -302,7 +320,7 @@ The harder perturbation criterion would fail. Even fitting every answer separate
 
 ## Evidence and provenance
 
-The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. Replays use independent neural evaluations, spatial projections, block sums and Fourier moments. The last columns count rejected real-data corruptions. Every attempted corruption must be detected.
+The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and timing rules. Each linked archive records the complete configuration, cases, GPU, precision, source hash, outputs and logs. The original replay recomputes neural outputs and Fourier moments but reuses job-computed projections of the reference and block sums. It does not regenerate the reference. The last columns count rejected real-data corruptions. Every attempted corruption must be detected.
 
 | Run | Job | GPU | Seconds | Commit | Replay gap | Swaps | Shifts |
 |---|---|---|---|---|---|---|---|
@@ -334,6 +352,6 @@ Rejected cold-beam comparison 8490482 (1843 seconds) after GPU allocation failur
 - A case is an amplitude and wave number. Held-out cases were excluded from training and configuration choices. The perturbation is the departure from the equilibrium distribution $F$.
 - Median is the middle case value and worst is the largest. Misses count cases above the target. Slow counts total times above three times the within-case median. A millisecond is denoted by ms.
 - A job is a single GPU allocation. Commit identifies its exact code. Replay gap is the largest scaled disagreement. Swaps change case identity and shifts change output time.
-- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 uses centered finite differences. Lin2 and Lin4 solve the linearized waves with different splitting orders.
+- FFT is the fast Fourier transform. Delta advances only the perturbation. FD8 applies exact exponentials of an eighth-order centered stencil by FFT. Lin2 and Lin4 solve the linearized waves with different splitting orders.
 - Native solves use the output grid. Coarse solves include interpolation. Transfer can also sample a finer source. The ratio divides solver time by bank time. A bootstrap interval measures how that result changes when cases are resampled.
 - A marginal describes one position and velocity pair. An additive bank shares that marginal across pairs. The tensor count multiplies per-pair quadrature sizes.

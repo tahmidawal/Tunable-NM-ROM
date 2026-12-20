@@ -72,6 +72,20 @@ def coverage(panels):
     return table(['Family','Last eligible native n by solver','First model stop n','Output alone GB','Reason'],lines)
 
 
+def cost_driver(panels):
+    primary=[(p,k) for p in panels if not p.tag.endswith('x') for k in p.models]
+    last=[p.rows('model',k,True)[-1] for p,k in primary]
+    count=sum(valid_split(r) and ms(r,'decode')>ms(r,'solve') for r in last)
+    cube=next(p for p,k in primary if p.tag=='b3')
+    r=cube.rows('model','Model',True)[-1]
+    fit=cube.fit
+    return (f"**Decoding took longer than solving at the largest grid for {count} of {len(last)} primary model series.** "
+            f"In the Burgers cube at $n={r['side']}$ the solve took {number(ms(r,'solve'))} ms. "
+            f"Evaluating the fields took {ms(r,'decode')/1000:.2f} seconds of the {ms(r)/1000:.2f} seconds per query. "
+            f"The fitted exponents against grid count were {fit['Model solve']['alpha']:.4f} for the solve and "
+            f"{fit['Model decode']['alpha']:.4f} for decoding. The cost of returning the full grid grew almost linearly with its point count.")
+
+
 def comparison(p,k):
     text=[]
     for state,label in [('faster','was faster'),('slower','was slower'),('tie','tied')]:
@@ -207,9 +221,10 @@ def build(panels,stats):
     caveat=('Starred errors are provisional because the reference and scoring lattice are finite. '
             'A dagger means the output side equals or exceeds the reference side. Empty lists use a dash. '
             'Last n is the largest measured, validated model output. Hardware limits may lie beyond it.')
-    lead=[extent(panels),decision(panels),budget,
+    lead=[extent(panels),decision(panels),cost_driver(panels),budget,
           '![Within-job comparison at each output resolution](figures/overview.png)',caveat,summary(panels),
           'The primary count includes both family B models. It excludes the separate tiled extensions and the fresh-case replication. Each row stands alone. '
+          'Tiled means that we returned the planar velocity fields in strips to reduce temporary memory. '
           'The crossover is the first measured side where decoding was slower than solving. If this occurs at the smallest size, the actual crossing may be earlier.',
           '## Where each solver stopped',coverage(panels),
           'A dash in the native column means no tested setting passed all gates. The final columns show the first omitted model output and its exact array size rounded to GB. '
@@ -243,8 +258,8 @@ def build(panels,stats):
         'The previous total-time graphic used different accuracy levels and GPU types. It cannot support a common-target speed claim. Here every speed comparison stays within one allocation. Neither native times nor earlier configurations imply that both methods attained equal error.',
         '## Execution and verification',provenance,attempts(stats),gate,verification(stats)]
     report=['# How far can the solvers go on one H200?',*lead,*methodology,*[detail(p) for p in panels],GLOSSARY]
-    log=['## '+META['date'],f"### Maximum resolution on H200 · exp/{META['date']}-max-resolution",
-         extent(panels),decision(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
+    log=['## '+META['date'],f"### Maximum resolution on H200 · {META['branch']}",
+         extent(panels),decision(panels),cost_driver(panels),budget,'The lane is `experiments/max-resolution/`. The Tufts namespace was `max-resolution`. '+provenance,
          attempts(stats),caveat,summary(panels),gate,verification(stats),failed(stats),exclusions(panels),
          'The primary count includes both family B models and excludes the post-data extensions. The primary Burgers cube comparator missed on held-out cases. The fresh-case replication is a separate sensitivity check. '
          'The earlier mixed-accuracy total plot cannot substantiate a common-target speedup. The new Burgers decoder pays for on-demand feature evaluation. '

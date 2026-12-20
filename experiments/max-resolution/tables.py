@@ -7,7 +7,9 @@ from analyze import LABEL,PLAN,ROLES,ms,pct,iterations,valid_split,seq
 
 
 def number(x):
-    return '—' if x is None else f'{x:.5g}'
+    if x is None:
+        return '—'
+    return f'{x:,.0f}' if x>=100_000 else f'{x:.5g}'
 
 
 def table(header,rows):

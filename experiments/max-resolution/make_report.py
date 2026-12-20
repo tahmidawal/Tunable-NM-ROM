@@ -66,6 +66,21 @@ def return_cost(ps):
             "of measured total time across the blind median choices. Differences in grid conversion before that step remain charged to each method.")
 
 
+def sampling_note(ps):
+    from a4stats import grid_errors
+    p=next(p for p in ps if p.tag=='landau')
+    v=p.pair('Model')
+    ladder=p.ladder('Model','median',False)
+    misses=[a.n for a in ladder if not a.a_ok]
+    i=max((a for a in ladder if len(grid_errors(a.a))==2),key=lambda a:np.diff(grid_errors(a.a)).item())
+    x,y=grid_errors(i.a)
+    assert v.a_ok and v.b_ok and all(a.b_ok for a in ladder) and misses
+    return (f"**A timing lead at the selection grid does not guarantee accuracy at every output.** "
+            f"On Landau, both sides pass at $n={p.anchor}$. The same model misses the median target at $n={seq(misses)}$. "
+            f"Strang passes throughout. At $n={i.n}$ the model median is {pct(x)} on the original nodes and {pct(y)} on the displaced nodes. "
+            "The displaced nodes change with the requested grid. Variation across those samples limits any claim about the entire field.")
+
+
 def sizes(p,k,rule,fb):
     rows=[]
     for v in p.ladder(k,rule,fb):
@@ -339,6 +354,7 @@ def build(ps,stats,a4,old,prior,nfig,extra):
            "We count one comparison for each family and model. The two models for the same flow share cases and a comparator.")
     read=("Times are milliseconds per query. A setting shows bank width R when applicable, then source grid side / nominal steps. "
           "Each side pays for its own computation and conversion to the common grid K. Spread is the typical range of repeats as a percentage of their median. "
+          "Accuracy for this clock is measured after delivering the selection grid. Each requested size is scored again. "
           "The ratio is standard time divided by model time. Above one favors the model, subject to the timing band. "
           "Error pairs give median / worst. “Only” reports accuracy eligibility, without a speed verdict.")
     references=("† marks outputs with no finer reference. Above the reference side the aligned nodes repeat. The displaced nodes use the interpolated finite reference. "
@@ -378,7 +394,7 @@ def build(ps,stats,a4,old,prior,nfig,extra):
     prior_text,old_band,source,withdrawal=h.reassess(a4)
     lines=['# How long does each solver take before returning the requested grid?',
            intro,headline(ps),caveat,
-           '## Blind comparison before the shared output step',read,pairs(ps,'median',False),repeat_note(ps),noise,
+           '## Blind comparison before the shared output step',read,pairs(ps,'median',False),sampling_note(ps),repeat_note(ps),noise,
            '## What the common output step costs',return_cost(ps),
            'Both methods now return the same shape to the final interpolation. Each executes exactly the same operation from that grid to the requested side. '
            'Share is median interpolation time divided by median full-query time. Margin is the percentage of standard time saved by the model. '
@@ -463,7 +479,7 @@ flowchart LR
     lines.extend(h.historical(p) for p in old)
     lines.append(GLOSSARY)
     entry=['## '+A7['date'],'### Maximum resolution · blind comparison · '+h.META['branch'],intro,headline(ps),cost,caveat,read,
-           pairs(ps,'median',False),return_cost(ps),biggest(ps,'median',False),output_verdicts(ps,'median',False),
+           pairs(ps,'median',False),sampling_note(ps),return_cost(ps),biggest(ps,'median',False),output_verdicts(ps,'median',False),
            '#### Median and worst reselected',headline(ps,'strict'),pairs(ps,'strict',False),reissued(ps),focus(ps),
            '#### Batched queries',batch,batch_note(ps),batch_table(ps,'median',False),
            '#### Direct float32 diagnostic',precision(ps+extra),

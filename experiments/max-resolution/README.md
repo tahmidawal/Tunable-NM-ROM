@@ -12,9 +12,10 @@ From this lane, run the CPU-only report and compare the resulting Markdown, CSV 
 
 ```bash
 bash report.sh make_report.py --check
+bash report.sh check_results.py
 ```
 
-Omit `--check` to regenerate. The report and plots need the per-job JSONs, the verification summaries and the same Matplotlib environment and fonts. To repeat the independent checks with the full local evidence packs, use the following commands in this lane.
+Omit `--check` to regenerate. The report and plots need the per-job JSONs, the verification summaries and the same Matplotlib environment and fonts. The second command independently recomputes the comparisons from the individual repetitions. Join `comparator_cell` to `cell` within a job to recover the paired standard row. To repeat the independent checks with the full local evidence packs, use the following commands in this lane.
 
 ```bash
 sha256sum -c LARGE_FILES.sha256

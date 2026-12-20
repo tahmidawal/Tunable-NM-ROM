@@ -141,7 +141,7 @@ def point_csv(panels,old):
         new=isinstance(p,Panel)
         for r,item in zip(p.data['rows'],tables.records(p),strict=True):
             extra=dict(study='A6' if p.cfg.get('endpoint') else 'A4' if new else 'A5' if p.tag=='cal' else 'historical',input_side=r.get('work'),
-                       source_choice=r.get('source'),chosen='',fallback='',ratio='',margin_pct='',verdict='',
+                       source_choice=r.get('source'),chosen='',fallback='',comparator_cell='',ratio='',margin_pct='',verdict='',
                        aligned_error=r['error'],shifted_error=None,decode_at_source_ms=None,
                        decode_precision='float32' if r.get('mode')=='float32' else 'float64')
             if new or p.tag=='cal':
@@ -155,7 +155,8 @@ def point_csv(panels,old):
                     extra.update(chosen=chosen,fallback=p.fallback(r))
                     if chosen and r['model']:
                         _,b,q,v=p.pair(k,n,mode)
-                        extra.update(ratio=q,margin_pct=100*(1-1/q) if q else None,verdict=v)
+                        extra.update(comparator_cell=b['id'] if b else '',ratio=q,
+                                     margin_pct=100*(1-1/q) if q else None,verdict=v)
             rows.append(dict(item,**extra))
     f=io.StringIO()
     w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')

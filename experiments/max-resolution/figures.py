@@ -86,8 +86,9 @@ def scale(p,mode,model,folder):
     colors={name:LINE[i] for i,name in enumerate(p.methods)}
     title0=MODES[mode] if model else ROLES[mode]+'  ·  original runs'
     suffix='  /  '+LABEL[model] if model and len(p.models)>1 else ''
-    title(fig,caption(p)+suffix+'  /  '+title0,
-          'One H200  ·  median query time  ·  only successful measurements appear in the chart')
+    output=('Both sides pay for the same interpolation rule' if mode in ('transfer','restriction') else
+            'Direct model versus coarse solvers with interpolation' if model else 'Historical standard solvers')
+    title(fig,caption(p)+suffix+'  /  '+title0,'One H200  ·  median query time  ·  '+output)
     times=[ms(r) for r in rows]+[ms(r,k) for r in rows if model and valid_split(r) for k in STAGES]
     lo=min(times)*.40
     hi=max(times)*1.72
@@ -122,7 +123,7 @@ def scale(p,mode,model,folder):
               ncol=len(handles),handlelength=1.45,handletextpad=.4,columnspacing=.9,fontsize=13)
     fig.text(.132,.393,'Side n\nGrid count',ha='right',va='center',size=13,weight='bold')
     fig.text(.035,.327,'Sampled median error',weight='bold',size=15)
-    fig.text(.97,.327,'Red exceeds the median target. A dash means no measurement.',ha='right',size=13,color=GREY)
+    fig.text(.97,.327,f"Red exceeds {100*PLAN['target']:g}%. A dash means no measurement. Errors are provisional.",ha='right',size=13,color=GREY)
     tab=fig.add_axes([.145,.302-.037*len(order),.82,.037*len(order)])
     tab.set_axis_off()
     tab.set_xlim(-.5,len(x)-.5)

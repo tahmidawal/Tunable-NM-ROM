@@ -910,6 +910,81 @@
           "FD-FFT": 0.0025556318723811717,
           "CNAB2": null
         }
+      },
+      "sensitivity": {
+        "job": "8471683",
+        "gpu": "NVIDIA H200, GPU-b0179ed3-a42a-a1ab-60b1-bc208d1ddde2",
+        "jax_backend": "gpu",
+        "dtype": "float64",
+        "precision": "highest",
+        "commit": "e9cfd8e48875d52bfc4248491d9c70f682100c52",
+        "config": {
+          "name": "NS 3D · family B (post-data sensitivity)",
+          "d": 3,
+          "seed": 2026121703,
+          "count": 16,
+          "T": 0.2,
+          "width": 96,
+          "rule": 584,
+          "steps": 20,
+          "full": 160,
+          "outputs": 5,
+          "sizes": [
+            32,
+            64,
+            96,
+            128,
+            192,
+            256,
+            320
+          ],
+          "iter": [],
+          "plain": 128,
+          "ref": [
+            256,
+            800
+          ],
+          "score": 32,
+          "hours": 3,
+          "spectral_steps": 640
+        },
+        "ladder": {
+          "32": {
+            "Model": 0.025398597850725093,
+            "FD-FFT": 0.23908091873805432,
+            "CNAB2": 0.10097485851490595
+          },
+          "64": {
+            "Model": 0.0026022847573824,
+            "CNAB2": 0.011304891012801434,
+            "FD-FFT": 0.06861846824750832
+          },
+          "96": {
+            "CNAB2": 0.002093853639723203,
+            "Model": 0.0018119135177221825,
+            "FD-FFT": 0.030354596213951986
+          },
+          "128": {
+            "Model": 0.0018121834365020743,
+            "CNAB2": 0.00035863628621075075,
+            "FD-FFT": 0.0167744626725392
+          },
+          "192": {
+            "FD-FFT": 0.007328197955786599,
+            "Model": 0.0018121834365021927,
+            "CNAB2": 1.7412918477024595e-05
+          },
+          "256": {
+            "CNAB2": 8.766321455127803e-06,
+            "FD-FFT": 0.004060079691404945,
+            "Model": 0.001812183436501861
+          },
+          "320": {
+            "CNAB2": 9.095731611560464e-06,
+            "Model": 0.0018121834365021046,
+            "FD-FFT": 0.0025556318723811535
+          }
+        }
       }
     },
     "landau": {
@@ -1066,6 +1141,7 @@
     "2026-12-19-problem-gallery/experiments/cost-split/runs/shear_1/archive/output/result.json": "b7276d83fd41bdff6545ab777ef16592ea495b6d3c33fbdc30562d53f9f9561d",
     "2026-12-19-problem-gallery/experiments/cost-split/runs/hard_1/archive/output/result.json": "31adb014139f328390bd69d742cc12c172c848b0fcbf4522196a04b58474ac97",
     "2026-12-19-problem-gallery/experiments/cost-split/runs/landau_1/archive/output/result.json": "3e6315550b780cf10e34704067f9f7fe7769ed17bd0750119b9934e35e80684b",
-    "2026-12-19-problem-gallery/experiments/cost-split/runs/stream_1/archive/output/result.json": "200f2c67017e94199345811309bce78b38ffbf2021e5ac89fdcbb62ae973e1ce"
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/stream_1/archive/output/result.json": "200f2c67017e94199345811309bce78b38ffbf2021e5ac89fdcbb62ae973e1ce",
+    "2026-12-19-problem-gallery/experiments/cost-split/runs/fine_1/archive/output/result.json": "d72abb6a74c2191641ed24327438fca0952c8b134f17a7d62844817b6c61cb17"
   }
 }

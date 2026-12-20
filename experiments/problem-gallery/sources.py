@@ -77,15 +77,28 @@ def extract():
     check=data(H/"checks/fits.json")["floors"]["LSPG"][0]
     verify(cfg["pod"],check["median"][1])
     cfg["pod_steps"]=check["steps"]
+    def ladder(raw,outputs,sizes,cases):
+        rows={}
+        for a in raw["rows"]:
+            scores=[max(z["errors"][-outputs:]) for z in a["runs"] if z["part"]=="total" and z["rep"]==0 and z["ok"]]
+            if a["accepted"]:assert len(scores)==cases
+            rows.setdefault(a["side"],{})[a["method"]]=median(scores) if a["accepted"] else None
+        return {s:rows[s] for s in sizes}
     for tag,c in plan.items():
         if tag=="beam":continue
         raw=data(W/c["history"]["file"])
-        rows={}
-        for a in raw["rows"]:
-            scores=[max(z["errors"][-c["outputs"]:]) for z in a["runs"] if z["part"]=="total" and z["rep"]==0 and z["ok"]]
-            rows.setdefault(a["side"],{})[a["method"]]=median(scores) if a["accepted"] else None
-        documents[tag]["ladder"]={s:rows[s] for s in c["sizes"]}
+        rows=ladder(raw,c['outputs'],c['sizes'],len(c['target']))
+        documents[tag]["ladder"]=rows
         assert rows[c["side"]]["Model"]==median(map(max,c["target"]))
+    # Separate job under cost-split amendment A2, never fill the original rejected cells.
+    raw=data(E/'cost-split/runs/fine_1/archive/output/result.json')
+    meta={k:raw[k] for k in ('job','gpu','jax_backend','dtype','precision','commit','config')}
+    c=meta['config']
+    for key in ['seed','ref','steps','score','outputs','width','sizes','rule','full']:
+        assert c[key]==plan['hard'][key]
+    assert meta['jax_backend']=='gpu' and meta['dtype']=='float64' and meta['precision']=='highest'
+    meta['ladder']=ladder(raw,c['outputs'],c['sizes'],len(plan['hard']['target']))
+    documents['hard']['sensitivity']=meta
     return dict(config=cfg,citations=documents,source_hashes=hashes)
 if __name__=='__main__':
     import sys

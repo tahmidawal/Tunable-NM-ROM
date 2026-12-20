@@ -1,0 +1,28 @@
+#!/bin/bash
+source "$(dirname "$0")/common.sh"
+panel=$2 gpu=$3 minutes=$4 mem=$5
+[[ $panel =~ ^(diag|model|match|order|dim)[LTN][0-9]*$ ]]
+[[ $gpu =~ ^(a100|h100|h200)$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $mem =~ ^[1-9][0-9]{1,2}$ ]]
+test "$(git branch --show-current)" = exp/2026-12-19-vlasov4d-onepct
+D=stage/$A
+test ! -e "runs/$A" && test ! -e "$D" || exit 1
+mkdir -p stage
+mkdir "$D" "$D/logs"
+commit=$(git rev-parse HEAD)
+printf '%s\n' "$commit" > "$D/COMMIT.txt"
+for f in DESIGN.md *.py cluster/job.in; do
+  git show "$commit:experiments/vlasov4d-onepct/$f" > "$D/${f##*/}"
+  cmp "$f" "$D/${f##*/}"
+done
+case "$panel" in
+  *L*) model=vlasov4d/runs/s2l;;
+  *T*) model=vlasov4d/runs/m2t;;
+  *N*) model=vlasov4d-large/v2/runs/v2t/output;;
+esac
+git show "$commit:experiments/$model/weights.npz" > "$D/weights.npz"
+cmp "../$model/weights.npz" "$D/weights.npz"
+duration=$(printf '%02d:%02d:00' "$((minutes/60))" "$((minutes%60))")
+(cd "$D"
+ sed "s@JOBDIR@$NS/$A@g;s/ATTEMPT/$A/g;s/GPU_TYPE/$gpu/g;s/MEMORY/$mem/;s/DURATION/$duration/;s/PANEL/$panel/" job.in > run.sbatch
+ bash -n run.sbatch
+ find . -maxdepth 1 -type f ! -name MANIFEST.sha256 -printf '%f\n' | sort | xargs sha256sum > MANIFEST.sha256)

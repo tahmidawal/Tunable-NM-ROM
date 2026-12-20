@@ -1,0 +1,8 @@
+[CudaDevice(id=0)] x64=True precision=highest
+begin cell0000 Model 16 16 5 model test
+end cell0000 True 0.0 0.7489160634577274
+Model {'worst': 0.0, 'controls': [[4.0, 4.0], [1.2, 4.0], [1.4999999999999998, 4.0]], 'unique': 3}
+begin cell0001 CNAB2 8 16 5 coarse test
+end cell0001 True 8.881784197001252e-16 0.9390939958393574
+CNAB2 {'worst': 0.0, 'controls': [[1.199999999999999, 3.9999999999999996], [3.999999999999999, 3.9999999999999996], [1.4999999999999996, 3.9999999999999996]], 'unique': 3}
+SMOKE PASSED

@@ -61,6 +61,10 @@ def interpolate(n,d,wall,x,P):
             else:
                 u = u@P.T
         return u
+    if d==4 and n>=192:
+        for _ in range(d):
+            x = j.moveaxis(x,-d,-1)@P.T
+        return x
     leading = x.shape[:-d]
     target = (n+int(wall),)*d
     return jax.lax.map(one,x.reshape((-1,)+x.shape[-d:])).reshape(leading+target)
@@ -78,7 +82,8 @@ def transfer(m,n,d,wall):
 def kinetic(n,data,w):
     X,V,offset = data
     # The two axes of V are velocity nodes, stored flattened.
-    def one(c):
-        rows = (V@c).T
-        return jax.lax.map(lambda x:x@rows+offset,X.reshape(n,n,-1))
-    return jax.lax.map(one,w).reshape(len(w),n,n,n,n)
+    factors = (V@w.T).transpose(2,1,0)
+    def slab(k):
+        x = jax.lax.dynamic_slice_in_dim(X,(k%n)*n,n)
+        return x@factors[k//n]+offset
+    return jax.lax.map(slab,j.arange(len(w)*n)).reshape(len(w),n,n,n,n)

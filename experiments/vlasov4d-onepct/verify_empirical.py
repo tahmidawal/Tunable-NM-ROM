@@ -115,9 +115,13 @@ def freeze(allruns,check):
     freeze={}
     for p in (1,2,3):
         data=dict(hashes={},picks=[],rules={},dev={})
-        for arm in ('GF' if p==3 else 'GFP'):
+        for arm in ('GE' if p==3 else 'GEQ' if p==1 else 'GEP'):
             tag='z'+arm+str(p)
             r,h=allruns[tag]
+            if arm in 'EQ':
+                before,sha=allruns['z'+{'E':'F','Q':'P'}[arm]+str(p)]
+                assert before['params']==r['params'] and all(x in r['picks'] for x in before['picks'])
+                assert all(k in r['rules'] and t['points']==r['rules'][k]['points'] for k,t in before['rules'].items())
             data['hashes'][tag]=h
             data['rules'].update(r['rules'])
             for spec,k,target in r['picks']:

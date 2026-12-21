@@ -1,6 +1,6 @@
 """Configuration-level E1 tables, from checked job and statistics records only."""
 from report import table,emit,pct
-from stats_empirical import GRIDS,ROM,LEVELS,expense
+from stats_empirical import GRIDS,ROM,LEVELS,expense,source
 from verify_empirical import name
 import numpy as np
 
@@ -18,7 +18,7 @@ def append(doc,runs):
     totals={'calls':0,'omitted':0,'matches':0}
     for pp,panels in doc['cells'].items():
         p=int(pp);d=2*p
-        dev={a:runs[f'z{a}{p}'] for a in ('FG' if p==3 else 'FGP')}
+        dev={a:runs[source(a,p)] for a in ('FG' if p==3 else 'FGP')}
         test=runs[f'zT{p}']
         for job,r in [*dev.items(),('T',test)]:
             q=r['quality']

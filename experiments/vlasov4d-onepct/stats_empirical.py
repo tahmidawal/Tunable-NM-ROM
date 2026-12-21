@@ -72,6 +72,8 @@ def estimates(r,dev):
         results[level]=services
     return results
 
+def source(a,p):return f"z{('E' if a=='F' else 'Q' if a=='P' and p==1 else a)}{p}"
+
 def sites(p,dev):
     out={}
     for level,target in LEVELS.items():
@@ -118,7 +120,7 @@ def fits(records):
 if __name__=='__main__':
     stats={}; records={}
     for p in [1,2,3]:
-        dev={a:read(f'z{a}{p}') for a in ('F' if p==3 else 'FP')}
+        dev={a:read(source(a,p)) for a in ('F' if p==3 else 'FP')}
         records[str(p)]=sites(p,dev)
         if Path(f'checks/zT{p}.json').exists():
             r=read(f'zT{p}')

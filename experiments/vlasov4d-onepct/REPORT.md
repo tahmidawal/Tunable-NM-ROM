@@ -1,5 +1,128 @@
 # Accuracy and cost of the trained Vlasov–Poisson bank
 
+## Empirical quadrature with accuracy-driven grid refinement
+
+We tested 24 fresh trajectories per dimension (2D → 4D → 6D) with 16 output points per axis. Each method chooses an internal discretization to meet a common perturbation-error ceiling.
+
+**Final state at equal batch 8.** At 1%, grid time divided by model time was 1.637× → 2.359× → 37.317× for positive empirical quadrature (EQ), 1.630× → 2.753× → 53.630× for pivoted interpolation (Q-DEIM) and 1.630× → 2.010× → 24.322× for the regular position sub-grid. These are speed ratios in dimension order. The clock stops at the native final state. Each setting also had to pass the development trajectory test.
+
+**Point growth.** At that ceiling the first passing EQ rules used 24 → 181 → 679 positions (28.29× end to end). Q-DEIM used 15 → 96 → 288 (19.20×), the tensor rule 16 → 144 → 1,000 (62.50×) and the fastest eligible final-state grids 720 → 82,944 → 13,824,000 phase cells (19,200.00×). EQ grew more slowly over these endpoints, starting from every training position in the lowest dimension. In the middle dimension it used more sites than the tensor rule. The counts compare different operations. The joint rules below grow faster than the position tensor and more slowly than the grid. These data give no general linear sampling law.
+
+**Sampling velocity as well.** Joint EQ needed 648 → 34,213 → 636,900 phase pairs (982.87×) and joint Q-DEIM 210 → 9,216 → 110,592 (526.63×). The corresponding final-state ratios were 0.897× → 1.324× → 10.325× and 0.895× → 2.141× → 46.534×. In the highest dimension the principal stage work went from 188,697,600 to 650,076,672 for EQ. Sharing the position contraction across velocities still leaves a costly velocity projection. The initial condition also sees the entire training velocity mesh.
+
+**What changes when the grid refines?** 1% → 0.5% → 0.25% are the successive ceilings. The following comparisons use final states at the same batch. A dash means there was no qualified match.
+
+- In 2D the winning grids used 720 → 1,232 → 1,536 cells and took 0.202 → 0.2868 → 0.3846 ms. EQ used 24 → 24 → 24 positions. Its times were 0.1235 → 0.171 → 0.2033 ms. Grid / EQ was 1.637× → 1.677× → 1.892×, grid / Q-DEIM 1.630× → 1.414× → 1.642×.
+- In 4D the winning grids used 82,944 → 153,664 → 262,144 cells and took 0.8031 → 1.417 → 2.261 ms. EQ used 181 → 193 → 245 positions. Its times were 0.3404 → 0.4834 → 0.8471 ms. Grid / EQ was 2.359× → 2.931× → 2.669×, grid / Q-DEIM 2.753× → 4.371× → 3.735×.
+- In 6D the winning grids used 13,824,000 → 23,887,872 → 37,933,056 cells and took 50.97 → 120.7 → 246 ms. EQ used 679 → 927 → — positions. Its times were 1.366 → 3.204 → — ms. Grid / EQ was 37.317× → 37.685× → —, grid / Q-DEIM 53.630× → 72.497× → —.
+
+**The advantage grew with dimension at the common ceiling. Refinement gave a mixed result.** The smallest cases are launch-bound. Holding each grid winner fixed across batches 1 → 2 → 8 → 64, the lowest-dimensional time per call was 1.612 → 1.615 → 1.616 → 2.051 ms, compared with 59.36 → 109.7 → 407.7 → 3,189 ms in 6D. The middle dimension gained at first and then lost some of that gain. In 6D the EQ ratio changed little at the next target. Q-DEIM went from 53.630× to 72.497×. For dense output in 6D, grid / EQ went from 25.870× to 29.622× and grid / Q-DEIM from 31.512× to 46.016×. No registered reduced support reached the tightest development gate in that dimension.
+
+**How much came from position sampling?** The full factor model already achieved 1.645× → 2.477× → 22.347× against the grid. Dividing full-factor time by sampled time gives 0.995× → 0.952× → 1.670× for EQ and 0.991× → 1.111× → 2.400× for Q-DEIM. The principal per-stage work grew 7,678× for position EQ and 5,660× for Q-DEIM. Joint sampling raised these growth factors to 15,772× and 6,785×. Velocity compression and the large cost of the refined grid account for much of the speedup.
+
+**Batch sensitivity.** At 1%, EQ final-state ratios at batch 1 were 1.870× → 2.987× → 17.455× and at batch 64 were 1.817× → 3.402× → 55.613×. Q-DEIM gave 1.881× → 3.247× → 20.601× and 1.802× → 3.977× → 86.890× respectively. At batch 8, dense ratios were 1.748× → 2.312× → 25.870× and 1.728× → 2.670× → 31.512×. Memory limits exclude the largest dense grid batch in 6D.
+
+**Tensor misses on fresh cases.** The 1,000-site 6D tensor setting reached 0.99137% on the final frame but at least 1.1151% over the trajectory. Its final-only ratio is sensitive to the ceiling. The denser 1,331-site setting met 1% over time but missed 0.5% at 0.51091%. The chart shows the development counts. All development-selected empirical and Q-DEIM supports passed at their own ceilings on the fresh trajectories.
+
+**Global POD.** The ordered surrogate used ranks 256 → 3,072 and 96 → 768 training runs in the lower dimensions. EQ retained 24 → 206 positions there. At 1% the grid / POD-with-EQ ratios were 0.973× → 0.432× for the final state and 1.061× → 0.434× for dense output. Sampling the nonlinear force leaves the full factor transforms in every stage. The global method was near a tie with the lowest-dimensional grid and slower in the middle dimension. The factor solver was faster in both.
+
+![Position samples, conditional pairs and winning grid cells](figures/empirical.png)
+
+**How fast at the same error ceiling?** Each service uses batch 8, with per-query milliseconds, median / worst sealed error and grid time divided by row time. Brackets give paired timing intervals. A value above unity favors the row. Grid mesh lists position × velocity side for state / dense. Grid counts refer to the final-state winner. For a model the table gives the screened factor ranks, first passing point count and estimated matrix multiply-accumulates per stage. POD shows its surrounding support. Joint points count position–velocity pairs. A star marks a timing winner with a different support or budget from the screening row. Setup and payback in queries use the final-state winner.
+
+
+| D | Ceiling | Method | Mesh or ranks | Cells or points | Stage work | State error | State ms | State ratio | Dense error | Dense ms | Dense ratio | Fit s | Payback |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 1% | Grid | 20×36 / 24×36 | 720 | — | 0.55304% / 0.61936% | Real 0.202 | — | 0.71818% / 0.76394% | Real 0.2314 | — | — | — |
+| 2 | 1% | Full | 16×16 | 24 | 24,576 | 0.25014% / 0.47872% | 0.1228 | 1.645 [1.615, 1.662] | 0.27454% / 0.4787% | 0.1335 | 1.734 [1.698, 1.760] | 6.425 | 81,100 |
+| 2 | 1% | Tensor | 16×16 | 16 | 20,480 | 0.25208% / 0.46642% | 0.1239 | 1.630 [1.613, 1.651] | 0.2749% / 0.46642% | 0.1336 | 1.731 [1.673, 1.756] | 6.713 | 85,944 |
+| 2 | 1% | EQ | 16×16 | 24 | 24,576 | 0.25014% / 0.47872% | 0.1235 | 1.637 [1.621, 1.651] | 0.27461% / 0.47872% | 0.1323 | 1.748 [1.712, 1.766] | 16.52 | 210,161 |
+| 2 | 1% | DEIM | 16×16 | 15 | 19,968 | 0.25176% / 0.50131% | 0.124 | 1.630 [1.614, 1.646] | 0.27803% / 0.50129% | 0.1339 | 1.728 [1.710, 1.762] | 12.47 | 159,776 |
+| 2 | 1% | JointEQ | 16×16 | 648 | 41,216 | 0.24985% / 0.48688% | 0.2252 | 0.897 [0.888, 0.903] | 0.27512% / 0.48688% | 0.2341 | 0.988 [0.977, 0.994] | 19.1 | — |
+| 2 | 1% | JointDEIM | 16×16 | 210 | 22,592 | 0.26207% / 0.56254% | 0.2257 | 0.895 [0.888, 0.901] | 0.28425% / 0.57078% | 0.2346 | 0.986 [0.982, 0.990] | 14.86 | — |
+| 2 | 1% | POD | 24×40 | 24 | 637,440 | 0.24088% / 0.4113% | 0.2088 | 0.967 [0.957, 0.973] | 0.26937% / 0.4113% | 0.2168 | 1.067 [1.049, 1.074] | 10.52 | — |
+| 2 | 1% | PodEQ | 24×40 | 24 | 637,440 | 0.24088% / 0.4113% | 0.2077 | 0.973 [0.963, 0.975] | 0.26937% / 0.4113% | 0.2181 | 1.061 [1.051, 1.072] | 20.61 | — |
+| 2 | 0.5% | Grid | 28×44 / 24×40 | 1,232 | — | 0.25374% / 0.27358% | Real 0.2868 | — | 0.34092% / 0.3615% | Real 0.326 | — | — | — |
+| 2 | 0.5% | Full | 20×20 | 24 | 43,200 | 0.090521% / 0.15558% | 0.1723 | 1.665 [1.659, 1.682] | 0.10417% / 0.15557% | 0.1809 | 1.803 [1.794, 1.820] | 6.425 | 56,116 |
+| 2 | 0.5% | Tensor | 20×20 | 18 | 38,400 | 0.092084% / 0.19423% | 0.1725 | 1.663 [1.651, 1.681] | 0.10542% / 0.21892% | 0.1819 | 1.792 [1.779, 1.808] | 6.93 | 60,632 |
+| 2 | 0.5% | EQ | 20×20 | 24 | 43,200 | 0.090521% / 0.15558% | 0.171 | 1.677 [1.660, 1.687] | 0.10417% / 0.15556% | 0.1805 | 1.807 [1.791, 1.819] | 16.32 | 140,950 |
+| 2 | 0.5% | DEIM | 20×20 | 16 | 36,800 | 0.043001% / 0.21322% | 0.2028 | 1.414 [1.403, 1.424] | 0.048248% / 0.21322% | 0.2123 | 1.536 [1.527, 1.550] | 12.97 | 154,375 |
+| 2 | 0.5% | JointEQ | 20×20 | 648 | 61,120 | 0.091247% / 0.16968% | 0.2981 | 0.962 [0.957, 0.968] | 0.10649% / 0.16968% | 0.3065 | 1.064 [1.054, 1.065] | 20.16 | — |
+| 2 | 0.5% | JointDEIM | 20×20 | 288 | 40,320 | 0.043247% / 0.21453% | 0.3526 | 0.813 [0.809, 0.815] | 0.048614% / 0.21453% | 0.3617 | 0.901 [0.892, 0.903] | 15.01 | — |
+| 2 | 0.5% | POD | 24×40 | 24 | 637,440 | 0.094566% / 0.20689% | 0.2576 | 1.113 [1.107, 1.123] | 0.10489% / 0.20689% | 0.2667 | 1.222 [1.217, 1.232] | 10.52 | 360,496 |
+| 2 | 0.5% | PodEQ | 24×40 | 24 | 637,440 | 0.094566% / 0.20689% | 0.257 | 1.116 [1.113, 1.124] | 0.10489% / 0.20689% | 0.2657 | 1.227 [1.217, 1.233] | 20.61 | 692,739 |
+| 2 | 0.25% | Grid | 32×48 / 32×48 | 1,536 | — | 0.13897% / 0.14887% | Real 0.3846 | — | 0.18292% / 0.19506% | Real 0.4252 | — | — | — |
+| 2 | 0.25% | Full | 20×20 | 24 | 43,200 | 0.039729% / 0.090001% | 0.2029 | 1.896 [1.885, 1.932] | 0.045601% / 0.090001% | 0.2111 | 2.014 [1.978, 2.023] | 6.425 | 35,350 |
+| 2 | 0.25% | Tensor | 20×20 | 19 | 39,200 | 0.041052% / 0.11313% | 0.2021 | 1.904 [1.891, 1.910] | 0.046167% / 0.11315% | 0.2118 | 2.007 [1.982, 2.022] | 6.974 | 38,197 |
+| 2 | 0.25% | EQ | 20×20 | 24 | 43,200 | 0.039776% / 0.090015% | 0.2033 | 1.892 [1.885, 1.905] | 0.0456% / 0.089998% | 0.2118 | 2.007 [1.981, 2.017] | 16.32 | 90,011 |
+| 2 | 0.25% | DEIM | 20×20 | 19 | 39,200 | 0.021165% / 0.098376% | 0.2343 | 1.642 [1.634, 1.658] | 0.021931% / 0.098376% | 0.2432 | 1.748 [1.713, 1.759] | 13.77 | 91,573 |
+| 2 | 0.25% | JointEQ | 20×20 | 720 | 64,000 | 0.039031% / 0.088791% | 0.353 | 1.090 [1.084, 1.096] | 0.045067% / 0.088804% | 0.3623 | 1.174 [1.162, 1.178] | 18.48 | 583,833 |
+| 2 | 0.25% | JointDEIM | 20×20 | 342 | 44,880 | 0.023046% / 0.10072% | 0.4098 | 0.939 [0.934, 0.948] | 0.023046% / 0.10072% | 0.4184 | 1.016 [1.003, 1.020] | 16.31 | — |
+| 4 | 1% | Grid | 12×24 / 12×24 | 82,944 | — | 0.54082% / 0.63827% | FFT 0.8031 | — | 0.68673% / 0.74892% | FFT 0.8203 | — | — | — |
+| 4 | 1% | Full | 64×80 | 256 | 7,536,640 | 0.26149% / 0.40227% | 0.3242 | 2.477 [2.442, 2.485] | 0.28405% / 0.40227% | 0.34 | 2.413 [2.392, 2.418] | 10.48 | 21,879 |
+| 4 | 1% | Tensor | 64×80 | 144 | 5,242,880 | 0.20148% / 0.45609% | 0.3995 | 2.010 [1.990, 2.019] | 0.20148% / 0.45609% | 0.4016 | 2.042 [2.015, 2.068] | 11.18 | 27,693 |
+| 4 | 1% | EQ | 64×80 | 181 | 6,000,640 | 0.27654% / 0.44273% | 0.3404 | 2.359 [2.326, 2.373] | 0.29593% / 0.44273% | 0.3547 | 2.312 [2.283, 2.320] | 19.71 | 42,601 |
+| 4 | 1% | DEIM | 64×80 | 96 | 4,259,840 | 0.26199% / 0.40483% | 0.2918 | 2.753 [2.698, 2.769] | 0.28466% / 0.40483% | 0.3072 | 2.670 [2.636, 2.679] | 15.57 | 30,441 |
+| 4 | 1% | JointEQ | 64×80 | 34,213 | 11,539,120 | 0.28014% / 0.55779% | 0.6066 | 1.324 [1.309, 1.329] | 0.28014% / 0.55957% | 0.6221 | 1.319 [1.307, 1.324] | 28.49 | 144,947 |
+| 4 | 1% | JointDEIM | 64×80 | 9,216 | 4,669,440 | 0.26591% / 0.41346% | 0.3751 | 2.141 [2.117, 2.150] | 0.28608% / 0.41346% | 0.4053 | 2.024 [2.003, 2.030] | 18.14 | 42,369 |
+| 4 | 1% | POD | 112×160 | 256 | 143,933,440 | 0.29015% / 0.38796% | 1.859 | 0.432 [0.430, 0.434] | 0.34092% / 0.43115% | 1.889 | 0.434 [0.431, 0.436] | 28.86 | — |
+| 4 | 1% | PodEQ | 112×160 | 206 | 140,349,440 | 0.31703% / 0.44363% | 1.86 | 0.432 [0.430, 0.434] | 0.37016% / 0.51717% | 1.892 | 0.434 [0.431, 0.436] | 41.25 | — |
+| 4 | 0.5% | Grid | 14×28 / 14×28 | 153,664 | — | 0.24842% / 0.28343% | FFT 1.417 | — | 0.32188% / 0.35489% | FFT 1.476 | — | — | — |
+| 4 | 0.5% | Full | 80×96 | 256 | 12,042,240 | 0.23243% / 0.28864% | 0.4088 | 3.465 [3.414, 3.474] | 0.26144% / 0.29736% | 0.4381 | 3.369 [3.334, 3.378] | 10.48 | 10,398 |
+| 4 | 0.5% | Tensor | 80×96 | 196 | 10,199,040 | 0.11067% / 0.24032% | 0.4825 | 2.936 [2.901, 2.939] | 0.11346% / 0.26674% | 0.5005 | 2.949 [2.924, 2.966] | 11.21 | 12,003 |
+| 4 | 0.5% | EQ | 80×96 | 193 | 10,106,880 | 0.1391% / 0.29349% | 0.4834 | 2.931 [2.920, 2.939] | 0.1391% / 0.31654% | 0.5191 | 2.843 [2.822, 2.847] | 21.24 | 22,756 |
+| 4 | 0.5% | DEIM | 80×96 | 96 | 7,127,040 | 0.23559% / 0.30482% | 0.3241 | 4.371 [4.323, 4.384] | 0.26221% / 0.30482% | 0.3402 | 4.339 [4.270, 4.363] | 15.66 | 14,331 |
+| 4 | 0.5% | JointEQ | 80×96 | 51,244 | 20,426,112 | 0.14766% / 0.30216% | 0.6519 | 2.173 [2.161, 2.184] | 0.14855% / 0.32076% | 0.6834 | 2.160 [2.140, 2.164] | 32.07 | 41,938 |
+| 4 | 0.5% | JointDEIM | 80×96 | 12,288 | 7,716,864 | 0.23606% / 0.30596% | 0.4616 | 3.069 [3.024, 3.080] | 0.26216% / 0.30595% | 0.4874 | 3.028 [2.994, 3.032] | 18.9 | 19,794 |
+| 4 | 0.25% | Grid | 16×32 / 16×32 | 262,144 | — | 0.070693% / 0.084184% | FFT4 2.261 | — | 0.10338% / 0.11293% | FFT4 2.32 | — | — | — |
+| 4 | 0.25% | Full | 112×144 | 256 | 29,417,472 | 0.084179% / 0.09991% | 0.6891 | 3.281 [3.262, 3.290] | 0.10041% / 0.11058% | 0.7067 | 3.283 [3.273, 3.293] | 10.48 | 6,666 |
+| 4 | 0.25% | Tensor | 112×144 | 225 | 27,417,600 | 0.085393% / 0.1286% | 0.7068 | 3.199 [3.179, 3.208] | 0.10054% / 0.14871% | 0.7254 | 3.199 [3.183, 3.207] | 11.22 | 7,219 |
+| 4 | 0.25% | EQ | 112×144 | 245 | 28,707,840 | 0.046279% / 0.099432% | 0.8471 | 2.669 [2.653, 2.674] | 0.051488% / 0.11339% | 0.8645 | 2.684 [2.676, 2.693] | 23.14 | 16,365 |
+| 4 | 0.25% | DEIM | 112×144 | 144 | 22,192,128 | 0.084217% / 0.099993% | 0.6053 | 3.735 [3.707, 3.742] | 0.10042% / 0.11054% | 0.6246 | 3.715 [3.693, 3.730] | 16.67 | 10,068 |
+| 4 | 0.25% | JointEQ | 112×144 | 91,010 | 55,476,576 | 0.047638% / 0.1009% | 1.128 | 2.004 [1.989, 2.018] | 0.05191% / 0.11419% | 1.137 | 2.041 [2.028, 2.045] | 35.85 | 31,643 |
+| 4 | 0.25% | JointDEIM | 112×144 | 23,040 | 22,855,680 | 0.084768% / 0.10157% | 0.648 | 3.489 [3.469, 3.497] | 0.10034% / 0.11016% | 0.6667 | 3.480 [3.466, 3.494] | 19.9 | 12,336 |
+| 6 | 1% | Grid | 10×24 / 10×24 | 13,824,000 | — | 0.60959% / 0.80299% | FFT 50.97 | — | 0.74674% / 0.80299% | FFT 56.97 | — | — | — |
+| 6 | 1% | Full | 144×224 | 1,728 | 391,716,864 | 0.35671% / 0.60521% | 2.281 | 22.347 [22.296, 22.394] | 0.35671% / 0.60521% | 3.105 | 18.348 [18.310, 18.398] | 35.15 | 722 |
+| 6 | 1% | Tensor | 144×224 | 1,000 | 250,822,656 | 0.47293% / 0.99137% | 2.096 | 24.322 [24.297, 24.395] | 0.29909% / 0.51094% | 4.203* | 13.556 [13.522, 13.571] | 36.14 | 740 |
+| 6 | 1% | EQ | 144×224 | 679 | 188,697,600 | 0.41727% / 0.69105% | 1.366 | 37.317 [37.250, 37.367] | 0.42491% / 0.69105% | 2.202 | 25.870 [25.854, 25.936] | 60.96 | 1,230 |
+| 6 | 1% | DEIM | 144×224 | 288 | 113,025,024 | 0.36014% / 0.61197% | 0.9504 | 53.630 [53.404, 53.671] | 0.36012% / 0.61198% | 1.808 | 31.512 [31.384, 31.581] | 54.93 | 1,099 |
+| 6 | 1% | JointEQ | 144×224 | 636,900 | 650,076,672 | 0.37723% / 0.70155% | 4.936 | 10.325 [10.304, 10.346] | 0.3832% / 0.72007% | 5.914 | 9.633 [9.591, 9.649] | 94.37 | 2,051 |
+| 6 | 1% | JointDEIM | 144×224 | 110,592 | 153,280,512 | 0.36779% / 0.63015% | 1.095 | 46.534 [46.272, 46.579] | 0.36779% / 0.63015% | 1.989 | 28.642 [28.511, 28.704] | 59.6 | 1,196 |
+| 6 | 0.5% | Grid | 12×24 / 12×24 | 23,887,872 | — | 0.29608% / 0.38409% | FFT 120.7 | — | 0.36036% / 0.39693% | FFT4 128.4 | — | — | — |
+| 6 | 0.5% | Full | 192×320 | 1,728 | 790,364,160 | 0.26631% / 0.40483% | 3.669 | 32.908 [32.892, 32.944] | 0.28145% / 0.40483% | 4.772 | 26.910 [26.829, 26.924] | 35.15 | 301 |
+| 6 | 0.5% | Tensor | 192×320 | 1,331 | 644,014,080 | miss | — | — | miss | — | — | — | — |
+| 6 | 0.5% | EQ | 192×320 | 927 | 495,083,520 | 0.19892% / 0.37698% | 3.204 | 37.685 [37.600, 37.770] | 0.19892% / 0.37698% | 4.335 | 29.622 [29.556, 29.637] | 63.01 | 537 |
+| 6 | 0.5% | DEIM | 192×320 | 384 | 294,912,000 | 0.26768% / 0.40687% | 1.665 | 72.497 [72.364, 72.647] | 0.28218% / 0.40691% | 2.79 | 46.016 [45.996, 46.106] | 55.17 | 464 |
+| 6 | 0.5% | JointEQ | 192×320 | 1,235,217 | 1,789,359,360 | 0.20051% / 0.38618% | 8.469 | 14.256 [14.174, 14.365] | 0.20051% / 0.38618% | 9.652 | 13.304 [13.219, 13.369] | 128.8 | 1,148 |
+| 6 | 0.5% | JointDEIM | 192×320 | 196,608 | 393,216,000 | 0.18298% / 0.36823% | 2.365 | 51.062 [50.989, 51.160] | 0.18298% / 0.36823% | 3.384 | 37.948 [37.865, 37.991] | 60.94 | 515 |
+| 6 | 0.25% | Grid | 12×28 / 12×28 | 37,933,056 | — | 0.090629% / 0.17205% | FFT4 246 | — | 0.11359% / 0.2124% | FFT4 257.3 | — | — | — |
+
+### What the point counts can tell us
+
+Fit counts in log space to proportional dimension, proportional rank and geometric growth, in that order. At 1% the multiplicative prediction errors when leaving one dimension out were 3.98× / 2.02× / 1.83× for EQ, 3.15× / 1.60× / 1.93× for Q-DEIM, 35.05× / 3.52× / 2.47× for joint EQ and 24.16× / 2.40× / 3.07× for joint Q-DEIM. Position rules use position rank. Joint rules use the product of ranks. These short series favor geometric growth for EQ and rank for Q-DEIM. Neither identifies an asymptotic law. They give little evidence for points proportional to dimension. This ladder changes tolerance, so it cannot identify a power of per-axis resolution at fixed accuracy.
+
+The old uniform sub-grid counts at the same output side were 16 → 196 → 1,331 using the separate post hoc repeat for the middle dimension. The new experiment reselects ranks, leaves more room for sampling when possible, and scores different cases. Only the within-experiment controls isolate the sampling rule.
+
+**Limits.** In 6D the best available span (192 × 320) had a development projection floor of 0.2082%. This exceeds the 0.2% development margin for 0.25%. Its full-position rollout reached 0.36516%. The additional rollout error can include dynamics and time integration. The floor alone does not exclude the nominal ceiling. No test timing is inferred for a failed development arm.
+
+**Stability.** Of the screened factor configurations, 3 crossed unit relative error or became nonfinite. Tensor_20_20_4_64_16 (100.07%), JointEQ_112_144_2490160_64_16 (2.4845e+148%), JointEQ_112_144_2490192_64_16 (nonfinite). The conditional rule uses alternating groups of positions. The velocity supports coincided for JointDEIM_20_20_160018, JointDEIM_20_20_190018. Those cases do not demonstrate a non-Cartesian pair set.
+
+### What was measured
+
+The family is the wide nonlinear counterstream test below. Initial amplitudes, wavenumber, beam speed, temperature, relative mode weights and phases vary. Each trajectory runs to 7.2 in plasma units. The error at each of 4 outputs is $\|f-f_{ref}\|_2/\|f_{ref}-F\|_2$, normalized by the reference perturbation away from equilibrium $F$. Dense uses the largest error across times. State uses the last error, with the timed native state decoded afterwards. We held both services to the same trajectory-qualified menu in development. A solver optimized solely for the last frame could be faster.
+
+Factor models used 24 training cases and 96 snapshots per dimension. The development cohorts had 24 → 72 → 24 cases. Each setting had to stay below 0.8% at the loosest ceiling and the same relative margin at tighter ceilings. After seeing development failures, E2 continued the menus through all positions in the lower dimensions and enlarged the velocity budgets. Every original selected setting survived. [The freeze](checks/empirical_freeze.json) at commit 3f0166c29c predates the fresh draws. Each new cohort has 24 distinct cases disjoint from earlier tests, training and development.
+
+The screened counts are the smallest passing tested supports in the registered search order. Neither greedy NNLS nor pivoted interpolation guarantees a global minimum. EQ fits nonnegative weights on the projected nonlinear force of the training snapshots. Q-DEIM chooses rows by pivoted QR on a singular basis and interpolates the force. Joint rules sample physical velocity derivatives conditionally on position. The equilibrium forcing remains exact. The comparison uses the same factor supports for all sampling arms at a given target.
+
+For $p$ position axes, factor ranks $r,m$, position count $a$ and phase-pair count $J$, the position term costs about $2parm+prm^2$ matrix multiply-accumulates per stage. The grouped joint term costs $2arm+(p+1)Jm$. Both include streaming work $prm(r+m)$ in the table. The global POD surrogate also maps into and out of its factor support at cost $2Rrm$ for global rank $R$. These estimates omit lower-order field and vector operations. A grid cell has a different cost.
+
+The grid search includes spectral splitting and its perturbation formulation at both orders, plus the real-space stencil. The last is capped in 6D and qualified only at 1% on development. Meshes, step counts, precisions and point budgets form finite menus. A faster method outside these menus is possible. We bisected steps to an adjacent failure. The highest dimension uses single precision first for grids and double on high-count failure. Lower dimensions try both. Models try both. Test qualification requires every case to pass at the reported batch for the service. We minimize the measured cost over all qualifying frozen choices. Selection on these clocks can favor noisy winners.
+
+We ran batches 1, 2, 8, 64. Batches larger than the cohort cycle through the same inputs. The interval resamples timed groups and repetitions together across methods (2,000 draws, seed 20261211). It recomputes the minima each draw. With a single group it describes clock variability only. It does not cover fresh training sets, tolerance uncertainty, model selection or hardware variation. The lower-dimensional small calls are launch-sensitive. H200 ratios use one allocation per dimension. Elapsed times across dimensions are descriptive. Setup uses development training, the extra force library when used and cumulative fitting of the selected rule. Payback divides setup by savings per query. It excludes reference production and search. Development jobs including repeats took 4,426 GPU-seconds.
+
+**Checks and evidence.** [All settings, timings, error pairs, speed intervals, fit coefficients and failures](EMPIRICAL-MENU.md) cover 1,889 timed configurations and 23 memory exclusions. A second calculation verified 921 ratios and intervals. Full-grid replay sums job-computed norm blocks. It also re-decodes 432 coefficient traces on saved velocity samples, with maximum absolute gap 7.01e-08. Swapping cases and shifting time failed the probe check. The largest test reference change across space and time refinement on the first 2 cases of each dimension was 0.0070171%. This is a spot check, so near-threshold judgments remain sensitive to the reference.
+
 ## Uniform tensor sampling on fresh cases
 
 **6D solve only.** At output sides 16 → 24, final native state took 3.89 → 3.95 ms per sampled query. The grid / sampled ratios were 15.134× → 14.896× for single calls and 43.454× → 42.738× at equal batch 64. Sampling the nonlinear term improved native-state throughput over the full-site factor model by 1.175× → 2.374× in 6D and 1.066× → 1.473× → 2.177× in the separate 4D repeat.
@@ -2322,15 +2445,30 @@ The [design](DESIGN.md) fixes the parameter boxes, training seeds, grids and tim
 | [yT232](runs/yT232/output/result.json) | 8497389 | NVIDIA H200 | 829 | 7f377fefd570 | 6.9e-18 | 24 | 24 |
 | [yT316](runs/yT316/output/result.json) | 8497388 | NVIDIA H200 | 4561 | 7f377fefd570 | 2.6e-18 | 24 | 24 |
 | [yT324](runs/yT324/output/result.json) | 8497387 | NVIDIA H200 | 5762 | 7f377fefd570 | 3.5e-18 | 24 | 24 |
+| [zE1](runs/zE1/output/result.json) | 8498557 | NVIDIA H200 | 252 | 62b08b4b5977 | 0 | 24 | 24 |
+| [zE2](runs/zE2/output/result.json) | 8498556 | NVIDIA H200 | 553 | 62b08b4b5977 | 0 | 72 | 72 |
+| [zE3](runs/zE3/output/result.json) | 8498555 | NVIDIA H200 | 782 | 62b08b4b5977 | 0 | 24 | 24 |
+| [zF1](runs/zF1/output/result.json) | 8498495 | NVIDIA H200 | 206 | d3b6b2666ea8 | 0 | 24 | 24 |
+| [zF2](runs/zF2/output/result.json) | 8498494 | NVIDIA H200 | 490 | d3b6b2666ea8 | 0 | 72 | 72 |
+| [zF3](runs/zF3/output/result.json) | 8498493 | NVIDIA H200 | 726 | d3b6b2666ea8 | 0 | 24 | 24 |
+| [zG1](runs/zG1/output/result.json) | 8498471 | NVIDIA H200 | 116 | 012809c947f4 | 0 | 24 | 24 |
+| [zG2](runs/zG2/output/result.json) | 8498470 | NVIDIA H200 | 304 | 012809c947f4 | 0 | 72 | 72 |
+| [zG3](runs/zG3/output/result.json) | 8498469 | NVIDIA H200 | 728 | 012809c947f4 | 0 | 24 | 24 |
+| [zP1](runs/zP1/output/result.json) | 8498497 | NVIDIA H200 | 68 | d3b6b2666ea8 | 0 | 24 | 24 |
+| [zP2](runs/zP2/output/result.json) | 8498496 | NVIDIA H200 | 130 | d3b6b2666ea8 | 0 | 72 | 72 |
+| [zQ1](runs/zQ1/output/result.json) | 8498558 | NVIDIA H200 | 71 | 62b08b4b5977 | 0 | 24 | 24 |
+| [zT1](runs/zT1/output/result.json) | 8498834 | NVIDIA H200 | 1222 | 3f0166c29c90 | 2.6e-18 | 24 | 24 |
+| [zT2](runs/zT2/output/result.json) | 8498833 | NVIDIA H200 | 2626 | 3f0166c29c90 | 1.7e-18 | 24 | 24 |
+| [zT3](runs/zT3/output/result.json) | 8498832 | NVIDIA H200 | 3723 | 3f0166c29c90 | 3.5e-18 | 24 | 24 |
 
-All 64,445 swapped-case checks and 62,901 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
+All 64,997 swapped-case checks and 63,453 shifted-time checks rejected the corrupted data. Largest accepted scaled replay gap was 7.49e-11.
 
 Excluded job 8496870 after 100 seconds because the full training covariance exhausted GPU memory. Training was repeated in two passes.
 
 Excluded job 8494933 (xFit3) after 751 seconds. The allocator reported out-of-memory errors during the original joint fit. The recovery job operates in smaller blocks.
 
 Excluded sLimit, job 8493467 (125 seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison.
-Tufts gpu partition, vlasov4d-onepct namespace. 92 jobs used 34.3642 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The sampling sweep used 23 jobs and 5.8622 GPU-hours including exclusions. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
+Tufts gpu partition, vlasov4d-onepct namespace. 107 jobs used 37.6967 GPU-hours. All accepted jobs enabled double precision and highest matmul precision. The wide-family comparator menus explicitly include single precision. The empirical quadrature round used 15 jobs and 3.3325 GPU-hours. The sampling sweep used 23 jobs and 5.8622 GPU-hours including exclusions. The three-model follow-up used 9 jobs and 3.3831 GPU-hours, including exclusions. The wider one-period study used 17 jobs and 2.2797 GPU-hours, including all exploratory runs. The coupled nonlinear study used 11 jobs and 1.8628 GPU-hours. The verification follow-up used 19 jobs and 17.4256 GPU-hours, including failed allocations. The initial study used 13 jobs and 3.5508 GPU-hours.
 
 The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates.
 
@@ -2359,3 +2497,5 @@ The reproducibility script checks the archived content hashes, numerical summari
 - A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.
 - Full evaluates the coupling on every training position. Sample uses a smaller position quadrature. Support counts position and joint velocity modes available to the POD surrogate. A stage is one evaluation of the derivative in a time step.
 - Latency times one query. Throughput time is the best measured milliseconds per query over the batch menu. Dim counts all space and velocity dimensions. Fit seconds measure offline model construction.
+- EQ is empirical quadrature. It learns positive integration weights by nonnegative least squares (NNLS). Q-DEIM uses pivoted matrix factorization to choose points for interpolation.
+- A phase pair gives one sampled position and velocity. Stage work counts the main matrix products per derivative evaluation. Payback counts queries to recover one-time costs. The projection floor is the error left by the best fit within the selected span.

@@ -32,7 +32,7 @@ def append(doc,runs):
             for ident,t in r.get('attempts',{}).items():
                 scr=r['screen'][ident+'_64_16']
                 tries.append([d,ident,count(t['positions']),count(t['points']),count(t['stage']),scr['cases'],
-                              pct(scr['peak']) if scr['peak']<1.e98 else 'nonfinite', 'yes' if scr['unstable'] else 'no'])
+                              pct(scr['peak']) if scr['peak']!=1.e99 else 'nonfinite', 'yes' if scr['unstable'] else 'no'])
             for key,t in r['rules'].items():
                 rec=t['rule']
                 v=rec.get('v',[])

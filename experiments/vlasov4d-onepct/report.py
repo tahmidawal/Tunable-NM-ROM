@@ -145,6 +145,9 @@ def generate():
     if Path('checks/sites_stats.json').exists():
         from report_sites import output
         output(lines,log,proofs,runs)
+    if 'zT3' in proofs and Path('checks/empirical_stats.json').exists():
+        from report_empirical import build as empirical_results
+        empirical_results(lines,log,proofs,runs)
     if "longN" in proofs:
         from report_long import section as longer
         longer(lines,log)
@@ -170,6 +173,9 @@ def generate():
     warm={k:v for k,v in records.items() if k[0]=='s' and k[1].isupper()}
     three={k:v for k,v in records.items() if k.startswith('x')}
     sites={k:v for k,v in records.items() if k.startswith('y')}
+    empirical={k:v for k,v in records.items() if k.startswith('z')}
+    if empirical:
+        usage+=f" The empirical quadrature round used {len(empirical)} jobs and {sum(empirical.values())/3600:.4f} GPU-hours."
     if sites:
         usage+=f" The sampling sweep used {len(sites)} jobs and {sum(sites.values())/3600:.4f} GPU-hours including exclusions."
         for k,v in sites.items():
@@ -201,7 +207,7 @@ def generate():
             failed=f"Excluded {k}, job {job} ({v} seconds). XLA ran out of memory tuning an oversized native allocation. No measurements from this job enter a comparison."
             log+=['',failed]
             lines+=['',failed]
-    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)-len(three)-len(sites)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values())-sum(three.values())-sum(sites.values()))/3600:.4f} GPU-hours."
+    usage+=f" The verification follow-up used {len(extra)} jobs and {sum(extra.values())/3600:.4f} GPU-hours, including failed allocations. The initial study used {len(records)-len(extra)-len(warm)-len(wide)-len(three)-len(sites)-len(empirical)} jobs and {(sum(records.values())-sum(extra.values())-sum(warm.values())-sum(wide.values())-sum(three.values())-sum(sites.values())-sum(empirical.values()))/3600:.4f} GPU-hours."
     lines.append(usage)
     lines.extend(["","The first Landau comparator replay required exact equality of floating-point condition estimates from different allocations. Their difference was at roundoff. The verification amendment retains exact parameter and count checks and uses a numerical tolerance for the estimates."])
     if Path('runs/bN/accounting.txt').exists():
@@ -237,6 +243,8 @@ def generate():
                   '- A batch runs several inputs in one compiled call. JIT means compilation before the timed calls. Payback counts queries needed for online savings to recover setup costs. A dash marks an unavailable comparison or no payback.'])
     lines+=['- Full evaluates the coupling on every training position. Sample uses a smaller position quadrature. Support counts position and joint velocity modes available to the POD surrogate. A stage is one evaluation of the derivative in a time step.',
             '- Latency times one query. Throughput time is the best measured milliseconds per query over the batch menu. Dim counts all space and velocity dimensions. Fit seconds measure offline model construction.']
+    lines+=['- EQ is empirical quadrature. It learns positive integration weights by nonnegative least squares (NNLS). Q-DEIM uses pivoted matrix factorization to choose points for interpolation.',
+            '- A phase pair gives one sampled position and velocity. Stage work counts the main matrix products per derivative evaluation. Payback counts queries to recover one-time costs. The projection floor is the error left by the best fit within the selected span.']
     emit('REPORT.md',lines)
     emit('LAB-LOG-ENTRY.md',log)
 

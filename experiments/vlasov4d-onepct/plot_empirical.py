@@ -19,7 +19,7 @@ def draw(doc):
     target,d,y=figdata(doc)
     fig,axes=plt.subplots(1,2,figsize=(13.2,6.4))
     fig.subplots_adjust(left=.09,bottom=.20,top=.73,right=.97,wspace=.31)
-    fig.text(.045,.92,'How many points meet the '+pct(target)+' target?',weight='bold',fontsize=23)
+    fig.text(.045,.92,'Points selected for the '+pct(target)+' target',weight='bold',fontsize=23)
     fig.text(.045,.854,'Development rollout gate for sampled rules  ·  Fastest eligible final-state grid at batch '+str(BATCH[2]),fontsize=14)
     for j,(ax,tags) in enumerate(zip(axes,[('Tensor','EQ','DEIM'),('Grid','JointEQ','JointDEIM')])):
         ax.set_yscale('log')
@@ -38,6 +38,6 @@ def draw(doc):
         ax.margins(y=.13)
         ax.tick_params(labelsize=12)
         ax.legend(loc='upper center',bbox_to_anchor=(.5,-.104),frameon=False,ncol=3,fontsize=12,columnspacing=1)
-    fig.text(.045,.023,'Logarithmic counts   •   The lowest-dimensional EQ rule retains every position. Counts measure different operations.',fontsize=12)
+    fig.text(.045,.023,f'Log counts   •   EQ keeps all positions in {d[0]}D. The {d[-1]}D tensor rule misses the trajectory target on fresh cases.',fontsize=12)
     save(fig,'empirical')
 if __name__=='__main__':draw(read('checks/empirical_stats.json'))

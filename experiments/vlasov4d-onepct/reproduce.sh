@@ -52,5 +52,11 @@ if test -f checks/sites_stats.json; then
   "$PY" check_sites.py
   "$PY" plot_sites.py "${args[@]}"
 fi
+if test -f checks/empirical_freeze.json; then
+  "$PY" verify_empirical.py --freeze "${args[@]}"
+  "$PY" stats_empirical.py "${args[@]}"
+  "$PY" check_empirical.py
+  "$PY" plot_empirical.py "${args[@]}"
+fi
 "$PY" report.py "${args[@]}"
 "$PY" report.py --check

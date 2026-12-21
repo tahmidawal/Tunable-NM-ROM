@@ -99,7 +99,18 @@ def checkjob(tag,check):
             t=r['screen'][name([*spec,k])]
             assert t['cases']==len(z) and t['peak']<=.8*target
             if k>1:assert r['screen'][name([*spec,k-1])]['peak']>.8*target
-            if len(spec)==5:assert name(spec[:-1]) in r['rules']
+            if len(spec)==5:
+                key=name(spec[:-1])
+                selected=r['rules'][key]['points']
+                for candidate,stats in r['attempts'].items():
+                    if stats['points']>=selected or candidate.split('_')[0]!=spec[0]:continue
+                    t0=r['screen'][candidate+'_64_16']
+                    # Comparisons stay on the declared support and conditional
+                    # position choice. Also reject any smaller fully tested pass.
+                    fixed=candidate.split('_')[:3]==key.split('_')[:3]
+                    if spec[0].startswith('Joint'):
+                        fixed &= int(candidate.split('_')[-1])//10000==spec[3]//10000
+                    if fixed or t0['cases']==len(z):assert t0['peak']>.8*target,(key,candidate,target)
         for key,b in r['rules'].items():points(p,*r['mesh'],key,b)
         if r['floors']:
             proof=np.load(out/'span.npz')

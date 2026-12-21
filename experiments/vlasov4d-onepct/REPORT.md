@@ -4,9 +4,39 @@
 
 We tested 24 fresh trajectories per dimension (2D → 4D → 6D) with 16 output points per axis. Each method chooses an internal discretization to meet a common perturbation-error ceiling.
 
-**Final state at equal batch 8.** At 1%, grid time divided by model time was 1.637× → 2.359× → 37.317× for positive empirical quadrature (EQ), 1.630× → 2.753× → 53.630× for pivoted interpolation (Q-DEIM) and 1.630× → 2.010× → 24.322× for the regular position sub-grid. These are speed ratios in dimension order. The clock stops at the native final state. Each setting also had to pass the development trajectory test.
+**Velocity compression and fewer steps explain most of the gain.** At the 1% target in 6D, the model advances 224 velocity modes in 4 Runge–Kutta steps per output interval. The grid solver uses 13,824 velocity cells and 13 steps. At batch 8, the factor model already beats the grid by 22.3× while visiting every training position. Sampling positions by pivoted interpolation (Q-DEIM) adds a factor of 2.4×.
 
-**Point growth.** At that ceiling the first passing EQ rules used 24 → 181 → 679 positions (28.29× end to end). Q-DEIM used 15 → 96 → 288 (19.20×), the tensor rule 16 → 144 → 1,000 (62.50×) and the fastest eligible final-state grids 720 → 82,944 → 13,824,000 phase cells (19,200.00×). EQ grew more slowly over these endpoints, starting from every training position in the lowest dimension. In the middle dimension it used more sites than the tensor rule. The counts compare different operations. The joint rules below grow faster than the position tensor and more slowly than the grid. These data give no general linear sampling law.
+Velocity and streaming terms independent of position sampling account for 57.3 million of 113.0 million principal multiply-accumulates per stage. Even eliminating all remaining position work could reduce this count by at most another 1.97× at these ranks. That ceiling applies to arithmetic, with no guarantee of the same speedup in elapsed time.
+
+**6D final state at 1%.** Each ratio divides the fastest eligible grid time by model time at the same batch. The clock stops at the native state. Each setting had to pass the development trajectory test.
+
+| Position rule | Batch 1 | Batch 8 | Batch 64 |
+|---|---|---|---|
+| Full sum | 13.0× | 22.3× | 30.5× |
+| Empirical quadrature (EQ) | 17.5× | 37.3× | 55.6× |
+| Pivoted interpolation (Q-DEIM) | 20.6× | 53.6× | 86.9× |
+
+**Evidence for a growing advantage rests on one jump, from 4D to 6D.** GPU launch overhead dominates the lower-dimensional measurements through batch 8. In 2D the full sum, tensor, EQ and Q-DEIM calls took 0.123–0.124 ms per query despite different site counts. In 4D the full sum took 1.11× the Q-DEIM time for 1.77× the principal work. Only in 6D does grid computation clearly dominate the launch cost.
+
+The ratio of grid cell updates to model multiply-accumulates dips before rising (0.029 → 0.016 → 0.099). We multiply grid cells by grid steps and divide by Q-DEIM work per stage times 4 stages per Runge–Kutta step times model steps. The two operations cost different amounts, so this ratio cannot predict elapsed time.
+
+At batch 8, grid / EQ was 1.637× → 2.359× → 37.317× and grid / Q-DEIM was 1.630× → 2.753× → 53.630×. The full sums gave 1.645× → 2.477× → 22.347× and the tensor rules 1.630× → 2.010× → 24.322×.
+
+**Which positions were sampled at 1%?** The grid columns refer to the fastest final-state solver at batch 8. The training side counts positions per axis. The rules count positions across all axes. The last column counts the grid’s position and velocity cells together.
+
+| Phase dimension | Training side | Position rank $r$ | Tensor | EQ | Q-DEIM | Grid positions | Grid phase cells |
+|---|---|---|---|---|---|---|---|
+| 2D | 24 | 16 | 16 | 24 | 15 | 20 | 720 |
+| 4D | 16 | 64 | 144 | 181 | 96 | 144 | 82,944 |
+| 6D | 12 | 144 | 1,000 | 679 | 288 | 1,000 | 13,824,000 |
+
+With $p$ position axes the selected ranks follow $r=16p^2$ on this ladder. Q-DEIM used about 1–2 times the position rank (0.94 → 1.5 → 2.0). EQ used 1.5–4.7 times the rank.
+
+The equivalent fraction of each training side used by Q-DEIM, $a^{1/p}/x$ for $a$ positions and training side $x$, stayed roughly flat at 0.63 → 0.61 → 0.55. These 3 observations cannot distinguish rank dependence from geometric growth. They rule out a law linear in dimension on this ladder, since direct proportionality would give only a 3× increase.
+
+**The menu limits precision.** In 6D, 192 Q-DEIM positions reached 0.8048%, just 0.005 percentage points above the 0.8% development gate. The next entry, 288, passed. Relative to 15 positions in 2D, this brackets the tested transition at about 13–19×. Intermediate counts were untested. In 4D, 72 sites reached 0.804% and 96 passed.
+
+**The training mesh capped EQ in 2D.** The 23-point rule failed at 3.3%. The passing rule kept every position with weights all equal to 1.0 to rounding. That endpoint cannot anchor a growth estimate for sparse EQ. EQ used more positions than the grid in both 2D (24 versus 20) and 4D (181 versus 144).
 
 **Sampling velocity as well.** Joint EQ needed 648 → 34,213 → 636,900 phase pairs (982.87×) and joint Q-DEIM 210 → 9,216 → 110,592 (526.63×). The corresponding final-state ratios were 0.897× → 1.324× → 10.325× and 0.895× → 2.141× → 46.534×. In the highest dimension the principal stage work went from 188,697,600 to 650,076,672 for EQ. Sharing the position contraction across velocities still leaves a costly velocity projection. The initial condition also sees the entire training velocity mesh.
 
@@ -16,22 +46,24 @@ We tested 24 fresh trajectories per dimension (2D → 4D → 6D) with 16 output 
 - In 4D the winning grids used 82,944 → 153,664 → 262,144 cells and took 0.8031 → 1.417 → 2.261 ms. EQ used 181 → 193 → 245 positions. Its times were 0.3404 → 0.4834 → 0.8471 ms. Grid / EQ was 2.359× → 2.931× → 2.669×, grid / Q-DEIM 2.753× → 4.371× → 3.735×.
 - In 6D the winning grids used 13,824,000 → 23,887,872 → 37,933,056 cells and took 50.97 → 120.7 → 246 ms. EQ used 679 → 927 → — positions. Its times were 1.366 → 3.204 → — ms. Grid / EQ was 37.317× → 37.685× → —, grid / Q-DEIM 53.630× → 72.497× → —.
 
-**The advantage grew with dimension at the common ceiling. Refinement gave a mixed result.** The smallest cases are launch-bound. Holding each grid winner fixed across batches 1 → 2 → 8 → 64, the lowest-dimensional time per call was 1.612 → 1.615 → 1.616 → 2.051 ms, compared with 59.36 → 109.7 → 407.7 → 3,189 ms in 6D. The middle dimension gained at first and then lost some of that gain. In 6D the EQ ratio changed little at the next target. Q-DEIM went from 53.630× to 72.497×. For dense output in 6D, grid / EQ went from 25.870× to 29.622× and grid / Q-DEIM from 31.512× to 46.016×. No registered reduced support reached the tightest development gate in that dimension.
+**Refinement gave a mixed result.** In the middle dimension the advantage first rose and then fell. In 6D at 0.5%, the final-state Q-DEIM ratio was 31.0× at batch 1 and 72.5× at batch 8. There was no grid measurement at batch 64 for this target. The EQ ratio changed little at batch 8. For dense output at the same batch, tightening the ceiling from 1% to 0.5% changed grid / EQ from 25.870× to 29.622× and grid / Q-DEIM from 31.512× to 46.016×.
 
-**How much came from position sampling?** The full factor model already achieved 1.645× → 2.477× → 22.347× against the grid. Dividing full-factor time by sampled time gives 0.995× → 0.952× → 1.670× for EQ and 0.991× → 1.111× → 2.400× for Q-DEIM. The principal per-stage work grew 7,678× for position EQ and 5,660× for Q-DEIM. Joint sampling raised these growth factors to 15,772× and 6,785×. Velocity compression and the large cost of the refined grid account for much of the speedup.
+**Position sampling alone.** Dividing full-factor time by sampled time at 1% and batch 8 gives 0.995× → 0.952× → 1.670× for EQ and 0.991× → 1.111× → 2.400× for Q-DEIM. The principal per-stage work grew 7,678× for position EQ and 5,660× for Q-DEIM. Joint sampling raised these growth factors to 15,772× and 6,785×.
 
-**Batch sensitivity.** At 1%, EQ final-state ratios at batch 1 were 1.870× → 2.987× → 17.455× and at batch 64 were 1.817× → 3.402× → 55.613×. Q-DEIM gave 1.881× → 3.247× → 20.601× and 1.802× → 3.977× → 86.890× respectively. At batch 8, dense ratios were 1.748× → 2.312× → 25.870× and 1.728× → 2.670× → 31.512×. Memory limits exclude the largest dense grid batch in 6D.
+**Call time and output.** Holding each batch-8 grid winner fixed across batches 1 → 2 → 8 → 64, a whole call took 1.612 → 1.615 → 1.616 → 2.051 ms in the lowest dimension and 59.36 → 109.7 → 407.7 → 3,189 ms in 6D. At 1% and batch 8, dense grid / EQ ratios were 1.748× → 2.312× → 25.870× and grid / Q-DEIM ratios were 1.728× → 2.670× → 31.512×. Memory limits excluded the largest dense grid batch in 6D.
+
+**Fit-only payback.** At 1% in 6D the Q-DEIM fit cost 54.93 seconds, equivalent to 1,099 queries at the batch-8 final-state saving. One 6D factor-model development search took 778 seconds. Recovering that cost at the same saving takes about 15,600 queries. The two payback estimates overlap because the search includes fitting.
 
 **Tensor misses on fresh cases.** The 1,000-site 6D tensor setting reached 0.99137% on the final frame but at least 1.1151% over the trajectory. Its final-only ratio is sensitive to the ceiling. The denser 1,331-site setting met 1% over time but missed 0.5% at 0.51091%. The chart shows the development counts. All development-selected empirical and Q-DEIM supports passed at their own ceilings on the fresh trajectories.
 
-**Global POD.** The ordered surrogate used ranks 256 → 3,072 and 96 → 768 training runs in the lower dimensions. EQ retained 24 → 206 positions there. At 1% the grid / POD-with-EQ ratios were 0.973× → 0.432× for the final state and 1.061× → 0.434× for dense output. Sampling the nonlinear force leaves the full factor transforms in every stage. The global method was near a tie with the lowest-dimensional grid and slower in the middle dimension. The factor solver was faster in both.
+**Global POD.** The ordered surrogate used ranks 256 → 3,072 and 96 → 768 training runs in the lower dimensions. EQ retained 24 → 206 positions there. At 1% the grid / POD-with-EQ ratios were 0.973× → 0.432× for the final state and 1.061× → 0.434× for dense output. In 4D, mapping 3,072 global modes into the factor basis and back costs about 110 million of 140 million multiply-accumulates per stage. Quadrature leaves both dense maps untouched. This explains why the global method stays slower there. It was near a tie with the lowest-dimensional grid. The factor solver was faster in both.
 
 ![Position samples, conditional pairs and winning grid cells](figures/empirical.png)
 
-**How fast at the same error ceiling?** Each service uses batch 8, with per-query milliseconds, median / worst sealed error and grid time divided by row time. Brackets give paired timing intervals. A value above unity favors the row. Grid mesh lists position × velocity side for state / dense. Grid counts refer to the final-state winner. For a model the table gives the screened factor ranks, first passing point count and estimated matrix multiply-accumulates per stage. POD shows its surrounding support. Joint points count position–velocity pairs. A star marks a timing winner with a different support or budget from the screening row. Setup and payback in queries use the final-state winner.
+**How fast at the same error ceiling?** Each service uses batch 8, with per-query milliseconds, median / worst sealed error and grid time divided by row time. Brackets give paired timing intervals. A value above unity favors the row. Grid mesh lists position × velocity side for state / dense. Grid counts refer to the final-state winner. For a model the table gives the screened factor ranks, first passing point count and estimated matrix multiply-accumulates per stage. POD shows its surrounding support. Joint points count position–velocity pairs. A star marks a timing winner with a different support or budget from the screening row. Setup and fit-only payback in queries use the final-state winner.
 
 
-| D | Ceiling | Method | Mesh or ranks | Cells or points | Stage work | State error | State ms | State ratio | Dense error | Dense ms | Dense ratio | Fit s | Payback |
+| D | Ceiling | Method | Mesh or ranks | Cells or points | Stage work | State error | State ms | State ratio | Dense error | Dense ms | Dense ratio | Fit s | Fit-only payback |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2 | 1% | Grid | 20×36 / 24×36 | 720 | — | 0.55304% / 0.61936% | Real 0.202 | — | 0.71818% / 0.76394% | Real 0.2314 | — | — | — |
 | 2 | 1% | Full | 16×16 | 24 | 24,576 | 0.25014% / 0.47872% | 0.1228 | 1.645 [1.615, 1.662] | 0.27454% / 0.4787% | 0.1335 | 1.734 [1.698, 1.760] | 6.425 | 81,100 |
@@ -99,11 +131,11 @@ We tested 24 fresh trajectories per dimension (2D → 4D → 6D) with 16 output 
 
 ### What the point counts can tell us
 
-Fit counts in log space to proportional dimension, proportional rank and geometric growth, in that order. At 1% the multiplicative prediction errors when leaving one dimension out were 3.98× / 2.02× / 1.83× for EQ, 3.15× / 1.60× / 1.93× for Q-DEIM, 35.05× / 3.52× / 2.47× for joint EQ and 24.16× / 2.40× / 3.07× for joint Q-DEIM. Position rules use position rank. Joint rules use the product of ranks. These short series favor geometric growth for EQ and rank for Q-DEIM. Neither identifies an asymptotic law. They give little evidence for points proportional to dimension. This ladder changes tolerance, so it cannot identify a power of per-axis resolution at fixed accuracy.
+Fit counts in log space to proportional dimension, proportional rank and geometric growth, in that order. At 1% the multiplicative prediction errors when leaving one dimension out were 3.98× / 2.02× / 1.83× for EQ, 3.15× / 1.60× / 1.93× for Q-DEIM, 35.05× / 3.52× / 2.47× for joint EQ and 24.16× / 2.40× / 3.07× for joint Q-DEIM. Position rules use position rank. Joint rules use the product of ranks. Rank has the smallest observed Q-DEIM error. The coarse site menu and the full-mesh EQ endpoint limit what these fits can establish. Varying tolerance here cannot identify a power of per-axis resolution at fixed accuracy.
 
-The old uniform sub-grid counts at the same output side were 16 → 196 → 1,331 using the separate post hoc repeat for the middle dimension. The new experiment reselects ranks, leaves more room for sampling when possible, and scores different cases. Only the within-experiment controls isolate the sampling rule.
+**Which result was about 30×?** The previous 6D final-state ratio at batch 8 was 30.3× for the tensor sub-grid at ranks 128 × 224. The comparable tensor result here is 24.3× at ranks 144 × 224. The earlier site counts were 16 → 196 → 1,331, including the separate post hoc repeat in the middle dimension. The ranks and cases changed between rounds.
 
-**Limits.** In 6D the best available span (192 × 320) had a development projection floor of 0.2082%. This exceeds the 0.2% development margin for 0.25%. Its full-position rollout reached 0.36516%. The additional rollout error can include dynamics and time integration. The floor alone does not exclude the nominal ceiling. No test timing is inferred for a failed development arm.
+**The basis and closure limit the tightest target.** At 0.25% in 6D, the largest stored ranks (192 × 320) gave a 0.365% full-position rollout error against a 0.20% development gate. Even the best projection into that span left 0.2082% error. The additional rollout error can include closure and time integration. Position sampling alone cannot clear this gate. The grid reached the target with 37.9 million cells and 246 ms per final state at batch 8 (worst error 0.17205%).
 
 **Stability.** Of the screened factor configurations, 3 crossed unit relative error or became nonfinite. Tensor_20_20_4_64_16 (100.07%), JointEQ_112_144_2490160_64_16 (2.4845e+148%), JointEQ_112_144_2490192_64_16 (nonfinite). The conditional rule uses alternating groups of positions. The velocity supports coincided for JointDEIM_20_20_160018, JointDEIM_20_20_190018. Those cases do not demonstrate a non-Cartesian pair set.
 

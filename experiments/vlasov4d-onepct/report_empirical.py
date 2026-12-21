@@ -3,7 +3,7 @@ from report import read,pct,table
 from stats_empirical import BATCH,ROM,LEVELS
 from empirical_appendix import append,count,num,ci
 from verify_empirical import name
-import numpy as np
+from decimal import Decimal, ROUND_HALF_UP
 
 def seq(it):return ' → '.join(map(str,it))
 def ratios(group,method):return seq(f"{cell[method]['ratio']:.3f}×" if method in cell and 'ratio' in cell[method] else '—' for cell in group)
@@ -43,6 +43,91 @@ def summary(doc,runs,b):
                 rows.append(record+[num(r.get('setup')) if r else '—',count(r.get('pay')) if r else '—'])
     return rows
 
+def previous_screen(run,selection,gate):
+    """Neighbor on the recorded position menu at the same support, precision and step count."""
+    prefix,budget=selection['key'].rsplit('_',1)
+    trials={x['spec'][3]:x for x in run['screen'].values()
+            if name(x['spec'][:3])==prefix and x['spec'][-1]==64 and x['steps']==16}
+    prev=max(i for i in trials if i<int(budget))
+    assert trials[prev]['peak']>gate>=trials[int(budget)]['peak']
+    return prev,trials[prev]['peak']
+
+
+def position_evidence(doc,factors,level,b):
+    target=LEVELS[level]
+    gate=.8*target
+    rows=[]
+    for run in factors:
+        p=run['p']
+        x=run['mesh'][0]
+        selected=doc['points'][str(p)][level]
+        state=doc['cells'][str(p)][level]['state'][b]
+        r=state['DEIM']['spec'][1]
+        a=selected['DEIM']['positions']
+        e=selected['EQ']['positions']
+        assert all(name(state[k]['spec'][:-1])==selected[k]['key'] for k in ('EQ','DEIM'))
+        assert r==state['EQ']['spec'][1] and selected['Full']['positions']==x**p
+        fraction=Decimal(str(a**(1/p)/x)).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)
+        rows.append(dict(d=2*p,p=p,x=x,r=r,a=a,e=e,fraction=fraction,
+                         tensor=selected['Tensor']['positions'],grid=state['Grid']['spec'][1]**p,
+                         cells=state['Grid']['cells']))
+    lo,mid,hi=rows
+    scale=lo['r']
+    assert all(t['r']==scale*t['p']**2 for t in rows)
+    result=[f"**Which positions were sampled at {pct(target)}?** The grid columns refer to the fastest final-state solver at batch {b}. The training side counts positions per axis. The rules count positions across all axes. The last column counts the grid’s position and velocity cells together."]
+    table(result,['Phase dimension','Training side','Position rank $r$','Tensor','EQ','Q-DEIM','Grid positions','Grid phase cells'],
+          [[f"{t['d']}D",t['x'],t['r'],count(t['tensor']),t['e'],t['a'],count(t['grid']),count(t['cells'])] for t in rows])
+    deim=[t['a']/t['r'] for t in rows]
+    eq=[t['e']/t['r'] for t in rows]
+    result.extend([
+        f"With $p$ position axes the selected ranks follow $r={scale}p^2$ on this ladder. Q-DEIM used about {min(deim):.0f}–{max(deim):.0f} times the position rank ({deim[0]:.2f} → {deim[1]:.1f} → {deim[2]:.1f}). EQ used {min(eq):.1f}–{max(eq):.1f} times the rank.",'',
+        f"The equivalent fraction of each training side used by Q-DEIM, $a^{{1/p}}/x$ for $a$ positions and training side $x$, stayed roughly flat at {seq(t['fraction'] for t in rows)}. These {len(rows)} observations cannot distinguish rank dependence from geometric growth. They rule out a law linear in dimension on this ladder, since direct proportionality would give only a {hi['d']/lo['d']:.0f}× increase.",''])
+    prev,err=previous_screen(factors[-1],doc['points'][str(hi['p'])][level]['DEIM'],gate)
+    other,err_mid=previous_screen(factors[1],doc['points'][str(mid['p'])][level]['DEIM'],gate)
+    small=doc['points'][str(lo['p'])][level]['EQ']
+    weights=factors[0]['rules'][small['key']]['rule']['x']['w']
+    assert len(weights)==lo['e']==lo['x'] and all(abs(w-1)<1e-8 for w in weights)
+    short,err_lo=previous_screen(factors[0],small,gate)
+    result.extend([
+        f"**The menu limits precision.** In {hi['d']}D, {prev} Q-DEIM positions reached {err:.4%}, just {100*(err-gate):.3f} percentage points above the {pct(gate)} development gate. The next entry, {hi['a']}, passed. Relative to {lo['a']} positions in {lo['d']}D, this brackets the tested transition at about {prev/lo['a']:.0f}–{hi['a']/lo['a']:.0f}×. Intermediate counts were untested. In {mid['d']}D, {other} sites reached {err_mid:.3%} and {mid['a']} passed.",'',
+        f"**The training mesh capped EQ in {lo['d']}D.** The {short}-point rule failed at {err_lo:.1%}. The passing rule kept every position with weights all equal to {weights[0]:.1f} to rounding. That endpoint cannot anchor a growth estimate for sparse EQ. EQ used more positions than the grid in both {lo['d']}D ({lo['e']} versus {lo['grid']}) and {mid['d']}D ({mid['e']} versus {mid['grid']}).",''])
+    return result
+
+
+def solve_context(doc,level,b):
+    panels=doc['cells']
+    states=[v[level]['state'][b] for v in panels.values()]
+    small,mid,large=states
+    dims=[int(p)*2 for p in panels]
+    p=int(max(panels))
+    deim=large['DEIM']
+    _,r,m,sites,_=deim['spec']
+    fixed=p*r*m*(r+2*m)
+    assert fixed+2*p*r*m*sites==deim['stage']
+    grid=large['Grid']
+    vel=grid['spec'][2]**p
+    speed=large['Full']['ms']/deim['ms']
+    out=[f"**Velocity compression and fewer steps explain most of the gain.** At the {pct(LEVELS[level])} target in {dims[-1]}D, the model advances {m} velocity modes in {deim['steps']} Runge–Kutta steps per output interval. The grid solver uses {count(vel)} velocity cells and {grid['steps']} steps. At batch {b}, the factor model already beats the grid by {large['Full']['ratio']:.1f}× while visiting every training position. Sampling positions by pivoted interpolation (Q-DEIM) adds a factor of {speed:.1f}×.",'',
+         f"Velocity and streaming terms independent of position sampling account for {fixed/1e6:.1f} million of {deim['stage']/1e6:.1f} million principal multiply-accumulates per stage. Even eliminating all remaining position work could reduce this count by at most another {deim['stage']/fixed:.2f}× at these ranks. That ceiling applies to arithmetic, with no guarantee of the same speedup in elapsed time.",'']
+    batches=(BATCH[0],int(b),BATCH[-1])
+    by_batch=panels[str(p)][level]['state']
+    out.append(f"**{dims[-1]}D final state at {pct(LEVELS[level])}.** Each ratio divides the fastest eligible grid time by model time at the same batch. The clock stops at the native state. Each setting had to pass the development trajectory test.")
+    table(out,['Position rule',*[f'Batch {j}' for j in batches]],
+          [[label,*[f"{by_batch[str(j)][tag]['ratio']:.1f}×" for j in batches]]
+           for tag,label in [('Full','Full sum'),('EQ','Empirical quadrature (EQ)'),('DEIM','Pivoted interpolation (Q-DEIM)')]])
+    clocks=[small[k]['ms'] for k in ('Full','Tensor','EQ','DEIM')]
+    time=mid['Full']['ms']/mid['DEIM']['ms']
+    work=mid['Full']['stage']/mid['DEIM']['stage']
+    # Per-interval counts. The common number of output intervals cancels.
+    rk_stages=4
+    proxies=[v['Grid']['cells']*v['Grid']['steps']/(v['DEIM']['stage']*rk_stages*v['DEIM']['steps']) for v in states]
+    out.extend([
+        f"**Evidence for a growing advantage rests on one jump, from {dims[1]}D to {dims[-1]}D.** GPU launch overhead dominates the lower-dimensional measurements through batch {b}. In {dims[0]}D the full sum, tensor, EQ and Q-DEIM calls took {min(clocks):.3f}–{max(clocks):.3f} ms per query despite different site counts. In {dims[1]}D the full sum took {time:.2f}× the Q-DEIM time for {work:.2f}× the principal work. Only in {dims[-1]}D does grid computation clearly dominate the launch cost.",'',
+        f"The ratio of grid cell updates to model multiply-accumulates dips before rising ({seq(f'{x:.3f}' for x in proxies)}). We multiply grid cells by grid steps and divide by Q-DEIM work per stage times {rk_stages} stages per Runge–Kutta step times model steps. The two operations cost different amounts, so this ratio cannot predict elapsed time.",'',
+        f"At batch {b}, grid / EQ was {ratios(states,'EQ')} and grid / Q-DEIM was {ratios(states,'DEIM')}. The full sums gave {ratios(states,'Full')} and the tensor rules {ratios(states,'Tensor')}.",''])
+    return out
+
+
 def build(lines,log,proofs,runs):
     doc=read('checks/empirical_stats.json')
     cells=doc['cells']
@@ -55,7 +140,7 @@ def build(lines,log,proofs,runs):
     batch=BATCH[2]
     b=str(batch)
     levels=list(LEVELS)
-    loose,mid,tight=levels
+    loose,_,tight=levels
     dims=list(cells)
     sizes=seq(str(int(p)*2)+'D' for p in dims)
     n=len(src['params'])
@@ -63,16 +148,14 @@ def build(lines,log,proofs,runs):
         return [counts[p][level][tag][what] for p in dims]
     def shown(a):return seq(map(count,a))
     def grow(a):return f'{a[-1]/a[0]:,.2f}×'
-    def at(level,mode='state',bb=b):return [cells[p][level][mode][bb] for p in dims]
-    s=at(loose)
-    grid=[v['Grid']['cells'] for v in s]
-    t,eq,dq=map(series,('Tensor','EQ','DEIM'))
+    s=[cells[p][loose]['state'][b] for p in dims]
     je,jd=map(series,('JointEQ','JointDEIM'))
     title='## Empirical quadrature with accuracy-driven grid refinement'
     body=[title,'',
-          f"We tested {n} fresh trajectories per dimension ({sizes}) with {src['n']} output points per axis. Each method chooses an internal discretization to meet a common perturbation-error ceiling.",'',
-          f"**Final state at equal batch {batch}.** At {pct(LEVELS[loose])}, grid time divided by model time was {ratios(s,'EQ')} for positive empirical quadrature (EQ), {ratios(s,'DEIM')} for pivoted interpolation (Q-DEIM) and {ratios(s,'Tensor')} for the regular position sub-grid. These are speed ratios in dimension order. The clock stops at the native final state. Each setting also had to pass the development trajectory test.",'',
-          f"**Point growth.** At that ceiling the first passing EQ rules used {shown(eq)} positions ({grow(eq)} end to end). Q-DEIM used {shown(dq)} ({grow(dq)}), the tensor rule {shown(t)} ({grow(t)}) and the fastest eligible final-state grids {shown(grid)} phase cells ({grow(grid)}). EQ grew more slowly over these endpoints, starting from every training position in the lowest dimension. In the middle dimension it used more sites than the tensor rule. The counts compare different operations. The joint rules below grow faster than the position tensor and more slowly than the grid. These data give no general linear sampling law.",'',
+          f"We tested {n} fresh trajectories per dimension ({sizes}) with {src['n']} output points per axis. Each method chooses an internal discretization to meet a common perturbation-error ceiling.",'']
+    body+=solve_context(doc,loose,b)
+    body+=position_evidence(doc,factors,loose,b)
+    body+=[
           f"**Sampling velocity as well.** Joint EQ needed {shown(je)} phase pairs ({grow(je)}) and joint Q-DEIM {shown(jd)} ({grow(jd)}). The corresponding final-state ratios were {ratios(s,'JointEQ')} and {ratios(s,'JointDEIM')}. In the highest dimension the principal stage work went from {count(series('EQ',what='stage')[-1])} to {count(series('JointEQ',what='stage')[-1])} for EQ. Sharing the position contraction across velocities still leaves a costly velocity projection. The initial condition also sees the entire training velocity mesh.",'']
     body+=['**What changes when the grid refines?** '+seq(pct(v) for v in LEVELS.values())+' are the successive ceilings. The following comparisons use final states at the same batch. A dash means there was no qualified match.','']
     for p in dims:
@@ -82,17 +165,22 @@ def build(lines,log,proofs,runs):
     # The interpretation following these rows is checked against the generated comparisons.
     body+=interpret(doc,runs,b)
     body+=['![Position samples, conditional pairs and winning grid cells](figures/empirical.png)','',
-           f"**How fast at the same error ceiling?** Each service uses batch {batch}, with per-query milliseconds, median / worst sealed error and grid time divided by row time. Brackets give paired timing intervals. A value above unity favors the row. Grid mesh lists position × velocity side for state / dense. Grid counts refer to the final-state winner. For a model the table gives the screened factor ranks, first passing point count and estimated matrix multiply-accumulates per stage. POD shows its surrounding support. Joint points count position–velocity pairs. A star marks a timing winner with a different support or budget from the screening row. Setup and payback in queries use the final-state winner.",'']
-    table(body,['D','Ceiling','Method','Mesh or ranks','Cells or points','Stage work','State error','State ms','State ratio','Dense error','Dense ms','Dense ratio','Fit s','Payback'],summary(doc,runs,b))
+           f"**How fast at the same error ceiling?** Each service uses batch {batch}, with per-query milliseconds, median / worst sealed error and grid time divided by row time. Brackets give paired timing intervals. A value above unity favors the row. Grid mesh lists position × velocity side for state / dense. Grid counts refer to the final-state winner. For a model the table gives the screened factor ranks, first passing point count and estimated matrix multiply-accumulates per stage. POD shows its surrounding support. Joint points count position–velocity pairs. A star marks a timing winner with a different support or budget from the screening row. Setup and fit-only payback in queries use the final-state winner.",'']
+    table(body,['D','Ceiling','Method','Mesh or ranks','Cells or points','Stage work','State error','State ms','State ratio','Dense error','Dense ms','Dense ratio','Fit s','Fit-only payback'],summary(doc,runs,b))
     fits=doc['fits'][loose]
     def errors(tag):
         return ' / '.join(f"{fits[tag][name]['loo']:.2f}×" for name in ('dimension','rank','geometric'))
     last=factors[-1]
     final=min(last['floors'],key=last['floors'].get)
+    assert last['screen'][final+'_64_16']['spec'][1:3]==[max(t['spec'][i] for t in last['screen'].values()
+            if t['spec'][0]=='Full') for i in (1,2)]
     err=last['screen'][final+'_64_16']['peak']
     threshold=LEVELS[tight]
     original=read('checks/sites_stats.json')['cells']
+    previous=original[dims[-1]+str(src['n'])]['state'][b]['Sample']
     old=[original[('R' if p=='2' else '')+p+str(src['n'])]['state']['0']['Sample']['spec'][3]**int(p) for p in dims]
+    grid_limit=cells[dims[-1]][tight]['state'][b]['Grid']
+    current=s[-1]['Tensor']
     fails=[(k,t) for r in factors for k,t in r['screen'].items() if t['unstable']]
     decomp=[]
     for r in factors:
@@ -103,9 +191,9 @@ def build(lines,log,proofs,runs):
     omissions=sum(len(r['omitted']) for r in tests)
     assert omissions==totals['omitted']
     body+=['### What the point counts can tell us','',
-           f"Fit counts in log space to proportional dimension, proportional rank and geometric growth, in that order. At {pct(LEVELS[loose])} the multiplicative prediction errors when leaving one dimension out were {errors('EQ')} for EQ, {errors('DEIM')} for Q-DEIM, {errors('JointEQ')} for joint EQ and {errors('JointDEIM')} for joint Q-DEIM. Position rules use position rank. Joint rules use the product of ranks. These short series favor geometric growth for EQ and rank for Q-DEIM. Neither identifies an asymptotic law. They give little evidence for points proportional to dimension. This ladder changes tolerance, so it cannot identify a power of per-axis resolution at fixed accuracy.",'',
-           f"The old uniform sub-grid counts at the same output side were {shown(old)} using the separate post hoc repeat for the middle dimension. The new experiment reselects ranks, leaves more room for sampling when possible, and scores different cases. Only the within-experiment controls isolate the sampling rule.",'',
-           f"**Limits.** In {last['p']*2}D the best available span ({' × '.join(final.split('_')[1:3])}) had a development projection floor of {pct(last['floors'][final])}. This exceeds the {pct(.8*threshold)} development margin for {pct(threshold)}. Its full-position rollout reached {pct(err)}. The additional rollout error can include dynamics and time integration. The floor alone does not exclude the nominal ceiling. No test timing is inferred for a failed development arm.",'',
+           f"Fit counts in log space to proportional dimension, proportional rank and geometric growth, in that order. At {pct(LEVELS[loose])} the multiplicative prediction errors when leaving one dimension out were {errors('EQ')} for EQ, {errors('DEIM')} for Q-DEIM, {errors('JointEQ')} for joint EQ and {errors('JointDEIM')} for joint Q-DEIM. Position rules use position rank. Joint rules use the product of ranks. Rank has the smallest observed Q-DEIM error. The coarse site menu and the full-mesh EQ endpoint limit what these fits can establish. Varying tolerance here cannot identify a power of per-axis resolution at fixed accuracy.",'',
+           f"**Which result was about {previous['ratio']:.0f}×?** The previous {last['p']*2}D final-state ratio at batch {batch} was {previous['ratio']:.1f}× for the tensor sub-grid at ranks {previous['spec'][1]} × {previous['spec'][2]}. The comparable tensor result here is {current['ratio']:.1f}× at ranks {current['spec'][1]} × {current['spec'][2]}. The earlier site counts were {shown(old)}, including the separate post hoc repeat in the middle dimension. The ranks and cases changed between rounds.",'',
+           f"**The basis and closure limit the tightest target.** At {pct(threshold)} in {last['p']*2}D, the largest stored ranks ({' × '.join(final.split('_')[1:3])}) gave a {err:.3%} full-position rollout error against a {.8*threshold:.2%} development gate. Even the best projection into that span left {pct(last['floors'][final])} error. The additional rollout error can include closure and time integration. Position sampling alone cannot clear this gate. The grid reached the target with {grid_limit['cells']/1e6:.1f} million cells and {grid_limit['ms']:.0f} ms per final state at batch {batch} (worst error {pct(grid_limit['peak'])}).",'',
            f"**Stability.** Of the screened factor configurations, {len(fails)} crossed unit relative error or became nonfinite. "
            +', '.join(f"{k} ({'nonfinite' if t['peak']==1.e99 else pct(t['peak'])})" for k,t in fails)+
            f". The conditional rule uses alternating groups of positions. The velocity supports coincided for {', '.join(decomp) or 'none'}. Those cases do not demonstrate a non-Cartesian pair set.",'',
@@ -134,18 +222,24 @@ def audit_text(doc,runs,proofs,totals,b):
 
 def interpret(doc,runs,b):
     levels=list(LEVELS)
-    a,z,y=levels
+    a,z,_=levels
     t=doc['cells']
     dim=max(t)
     n=int(dim)*2
     hi=t[dim]
     series=[c[a]['state'][b] for c in t.values()]
-    def ratio_at(meth,mode,bb,level=a):
-        return ratios([c[level][mode][bb] for c in t.values()],meth)
-    def winners(mode,level):
-        return hi[level][mode][b]
-    qs=winners('state',a)
-    ds=winners('dense',a)
+    def dense_ratios(meth):
+        return ratios([c[a]['dense'][b] for c in t.values()],meth)
+    qs=hi[a]['state'][b]
+    ds=hi[a]['dense'][b]
+    tighter=hi[z]['state']
+    test=runs['zT'+dim]
+    assert not any(len(v['spec'])==4 and v['batch']==BATCH[-1] and v['mode']=='state'
+                   and test['freeze']['dev'][key.rsplit('_',2)[0]]<=.8*LEVELS[z]
+                   for key,v in test['times'].items())
+    deim=qs['DEIM']
+    elapsed=runs['zE'+dim]['elapsed']
+    search_queries=elapsed*1000/(qs['Grid']['ms']-deim['ms'])
     def growth(k):
         u=[v[a][k]['stage'] for v in doc['points'].values()]
         return f'{u[-1]/u[0]:,.0f}×'
@@ -164,11 +258,15 @@ def interpret(doc,runs,b):
         u,v,x,p=int(u),int(v),int(x),r['p']
         ranks.append((r['rules'][key]['stage']//(u*v)-p*(2*x**p+u+2*v))//2)
     pod_pairs=[next(v for v in f['rules'].values() if 'x' in v['rule']) for f in pod]
+    # Global compression and expansion touch both factor ranks in every stage.
+    pod_work=series[-2]['PodEQ']
+    maps=2*ranks[-1]*pod_work['spec'][1]*pod_work['spec'][2]
     def calls(p):
         key=t[p][a]['state'][b]['Grid']['key'].rsplit('_',1)[0]
         return seq(num(runs['zT'+p]['times'][key+'_'+str(j)]['ms']*j) for j in BATCH)
-    return [f"**The advantage grew with dimension at the common ceiling. Refinement gave a mixed result.** The smallest cases are launch-bound. Holding each grid winner fixed across batches {seq(BATCH)}, the lowest-dimensional time per call was {calls(min(t))} ms, compared with {calls(dim)} ms in {n}D. The middle dimension gained at first and then lost some of that gain. In {n}D the EQ ratio changed little at the next target. Q-DEIM went from {token(qs['DEIM'])} to {token(winners('state',z)['DEIM'])}. For dense output in {n}D, grid / EQ went from {token(ds['EQ'])} to {token(winners('dense',z)['EQ'])} and grid / Q-DEIM from {token(ds['DEIM'])} to {token(winners('dense',z)['DEIM'])}. No registered reduced support reached the tightest development gate in that dimension.",'',
-            f"**How much came from position sampling?** The full factor model already achieved {ratios(series,'Full')} against the grid. Dividing full-factor time by sampled time gives {gains('EQ')} for EQ and {gains('DEIM')} for Q-DEIM. The principal per-stage work grew {growth('EQ')} for position EQ and {growth('DEIM')} for Q-DEIM. Joint sampling raised these growth factors to {growth('JointEQ')} and {growth('JointDEIM')}. Velocity compression and the large cost of the refined grid account for much of the speedup.",'',
-            f"**Batch sensitivity.** At {pct(LEVELS[a])}, EQ final-state ratios at batch {BATCH[0]} were {ratio_at('EQ','state',str(BATCH[0]))} and at batch {BATCH[-1]} were {ratio_at('EQ','state',str(BATCH[-1]))}. Q-DEIM gave {ratio_at('DEIM','state',str(BATCH[0]))} and {ratio_at('DEIM','state',str(BATCH[-1]))} respectively. At batch {b}, dense ratios were {ratio_at('EQ','dense',b)} and {ratio_at('DEIM','dense',b)}. Memory limits exclude the largest dense grid batch in {n}D.",'',
+    return [f"**Refinement gave a mixed result.** In the middle dimension the advantage first rose and then fell. In {n}D at {pct(LEVELS[z])}, the final-state Q-DEIM ratio was {tighter[str(BATCH[0])]['DEIM']['ratio']:.1f}× at batch {BATCH[0]} and {tighter[b]['DEIM']['ratio']:.1f}× at batch {b}. There was no grid measurement at batch {BATCH[-1]} for this target. The EQ ratio changed little at batch {b}. For dense output at the same batch, tightening the ceiling from {pct(LEVELS[a])} to {pct(LEVELS[z])} changed grid / EQ from {token(ds['EQ'])} to {token(hi[z]['dense'][b]['EQ'])} and grid / Q-DEIM from {token(ds['DEIM'])} to {token(hi[z]['dense'][b]['DEIM'])}.",'',
+            f"**Position sampling alone.** Dividing full-factor time by sampled time at {pct(LEVELS[a])} and batch {b} gives {gains('EQ')} for EQ and {gains('DEIM')} for Q-DEIM. The principal per-stage work grew {growth('EQ')} for position EQ and {growth('DEIM')} for Q-DEIM. Joint sampling raised these growth factors to {growth('JointEQ')} and {growth('JointDEIM')}.",'',
+            f"**Call time and output.** Holding each batch-{b} grid winner fixed across batches {seq(BATCH)}, a whole call took {calls(min(t))} ms in the lowest dimension and {calls(dim)} ms in {n}D. At {pct(LEVELS[a])} and batch {b}, dense grid / EQ ratios were {dense_ratios('EQ')} and grid / Q-DEIM ratios were {dense_ratios('DEIM')}. Memory limits excluded the largest dense grid batch in {n}D.",'',
+            f"**Fit-only payback.** At {pct(LEVELS[a])} in {n}D the Q-DEIM fit cost {deim['setup']:.2f} seconds, equivalent to {count(deim['pay'])} queries at the batch-{b} final-state saving. One {n}D factor-model development search took {elapsed:.0f} seconds. Recovering that cost at the same saving takes about {round(search_queries,-2):,.0f} queries. The two payback estimates overlap because the search includes fitting.",'',
             f"**Tensor misses on fresh cases.** The {count(qs['Tensor']['points'])}-site {n}D tensor setting reached {pct(qs['Tensor']['peak'])} on the final frame but at least {pct(miss(a))} over the trajectory. Its final-only ratio is sensitive to the ceiling. The denser {count(ds['Tensor']['points'])}-site setting met {pct(LEVELS[a])} over time but missed {pct(LEVELS[z])} at {pct(miss(z))}. The chart shows the development counts. All development-selected empirical and Q-DEIM supports passed at their own ceilings on the fresh trajectories.",'',
-            f"**Global POD.** The ordered surrogate used ranks {seq(map(count,ranks))} and {seq(r['base_runs'] for r in pod)} training runs in the lower dimensions. EQ retained {seq(u['points'] for u in pod_pairs)} positions there. At {pct(LEVELS[a])} the grid / POD-with-EQ ratios were {ratios(series[:-1],'PodEQ')} for the final state and {ratios([c[a]['dense'][b] for c in list(t.values())[:-1]],'PodEQ')} for dense output. Sampling the nonlinear force leaves the full factor transforms in every stage. The global method was near a tie with the lowest-dimensional grid and slower in the middle dimension. The factor solver was faster in both.",'']
+            f"**Global POD.** The ordered surrogate used ranks {seq(map(count,ranks))} and {seq(r['base_runs'] for r in pod)} training runs in the lower dimensions. EQ retained {seq(u['points'] for u in pod_pairs)} positions there. At {pct(LEVELS[a])} the grid / POD-with-EQ ratios were {ratios(series[:-1],'PodEQ')} for the final state and {ratios([c[a]['dense'][b] for c in list(t.values())[:-1]],'PodEQ')} for dense output. In {2*pod[-1]['p']}D, mapping {count(ranks[-1])} global modes into the factor basis and back costs about {maps/1e6:.0f} million of {pod_work['stage']/1e6:.0f} million multiply-accumulates per stage. Quadrature leaves both dense maps untouched. This explains why the global method stays slower there. It was near a tie with the lowest-dimensional grid. The factor solver was faster in both.",'']

@@ -130,7 +130,7 @@ def velocity(A,ops,ids):
     return (j.concatenate(list(D),axis=1)@(u*j.sqrt(j.maximum(d,0.)))).block_until_ready()
 
 def process(method,X,F,velocity0,menu,record=None):
-    U,K=system(X,F,method,velocity0)
+    U,K=(None,None) if record is not None and 'w' in record else system(X,F,method,velocity0)
     x=np.asarray(X)
     if record is None:
         it=qdeim(U,menu) if U is not None else quadrature(K,menu)
